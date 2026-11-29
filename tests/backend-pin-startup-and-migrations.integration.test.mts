@@ -1,5 +1,5 @@
 // Prompt 2B increment D: (1) a missing/invalid PIN_PEPPER is detected BEFORE
-// `db:migrate` can modify the database; (2) migrations 0019 and 0020 apply
+// `db:migrate` can modify the database; (2) migrations 0019 onward apply
 // together, in one run, on a disposable database holding legacy users.
 // Every database here is created and dropped by this file; DATABASE_URL is only
 // used to reach the local server and is never pointed at an existing database.
@@ -125,7 +125,7 @@ test('npm start chain: bad PIN_PEPPER stops before any migration; valid pepper t
 
 // ── 0019 + 0020 together, with legacy users present ──────────────────────────
 
-test('migrations 0019 through 0021 apply together in one run and leave existing users able to sign in', async () => {
+test('migrations 0019 through 0024 apply together, seed only the canonical secondary subjects, and preserve existing users', async () => {
   const db = await createDb();
   try {
     assert.equal(npm('db:bootstrap', db, { NODE_ENV: 'test' }).status, 0);
@@ -142,7 +142,14 @@ test('migrations 0019 through 0021 apply together in one run and leave existing 
         DROP TABLE IF EXISTS auth_sessions, auth_login_lanes, auth_login_attempts CASCADE;
         ALTER TABLE users DROP CONSTRAINT IF EXISTS users_pin_hash_version_check;
         ALTER TABLE users DROP COLUMN IF EXISTS must_set_pin, DROP COLUMN IF EXISTS pin_hash_version, DROP COLUMN IF EXISTS pin_set_at;
-        DELETE FROM public.schema_migrations WHERE version >= '0019';`);
+        DELETE FROM public.schema_migrations WHERE version >= '0019';
+      -- 0024 is data-only; clear its disposable test rows so the migration's insert path is exercised again.
+      DELETE FROM public.subjects WHERE school_code = 'secondary' AND name IN (
+        'Agricultural Science','Biology','Bookkeeping','Catering Craft','Chemistry','Civic Education',
+        'Commerce','Computer Studies','CRS/IRS','Data Processing','Economics','English Language',
+        'Financial Accounting','Food and Nutrition','French','Further Mathematics','Geography','Government',
+        'Literature-in-English','Mathematics','Physical & Health Education','Physics','Technical Drawing','Yoruba'
+      );`);
       const ins = (u: string, role: string, extra = '') => c.query(
         `INSERT INTO users(username,password_hash,role,full_name,school_code,is_active,pending_admin_review,must_change_pw)
          VALUES($1,$2,$3,'Seed',$4,TRUE,FALSE,${extra || 'FALSE'})`,
@@ -162,17 +169,18 @@ test('migrations 0019 through 0021 apply together in one run and leave existing 
     });
     const hashesBefore = await withDb(db, async c => (await c.query('SELECT username,password_hash FROM users ORDER BY username')).rows);
     const versionsBefore = await withDb(db, ledger);
-    assert.ok(!versionsBefore.includes('0019') && !versionsBefore.includes('0020') && !versionsBefore.includes('0021'));
+    assert.ok(!versionsBefore.includes('0019') && !versionsBefore.includes('0020') && !versionsBefore.includes('0021') && !versionsBefore.includes('0024'));
 
     const run = npm('db:migrate', db, { NODE_ENV: 'test' }); // = `db:migrate --all`
     assert.equal(run.status, 0, `${run.stdout}${run.stderr}`);
     const applied = [...run.stdout.matchAll(/Applied (\d{4})/g)].map(m => m[1]);
-    // The ledger is rewound to before 0019, so every later migration is pending too (0022 re-applies idempotently).
-    assert.deepEqual(applied, ['0019', '0020', '0021', '0022', '0023'], 'the pending authentication, teacher-scope, progression-decision and credential-flag migrations apply in order');
+    // The ledger is rewound to before 0019, so every later migration is pending too.
+    assert.deepEqual(applied, ['0019', '0020', '0021', '0022', '0023', '0024'], 'the pending authentication, teacher-scope, progression-decision, credential-flag and secondary-catalogue migrations apply in order');
 
     await withDb(db, async c => {
       const versions = await ledger(c);
-      assert.ok(versions.includes('0019') && versions.includes('0020') && versions.includes('0021'));
+      assert.ok(versions.includes('0019') && versions.includes('0020') && versions.includes('0021') && versions.includes('0024'));
+      assert.equal((await c.query("SELECT count(*)::int AS n FROM public.subjects WHERE school_code='secondary' AND name IN ('Agricultural Science','Biology','Bookkeeping','Catering Craft','Chemistry','Civic Education','Commerce','Computer Studies','CRS/IRS','Data Processing','Economics','English Language','Financial Accounting','Food and Nutrition','French','Further Mathematics','Geography','Government','Literature-in-English','Mathematics','Physical & Health Education','Physics','Technical Drawing','Yoruba')")).rows[0].n, 24, '0024 inserts all 24 canonical secondary subjects');
       assert.equal((await c.query("SELECT to_regclass('teacher_class_subjects') AS table_name")).rows[0].table_name !== null, true, '0021 teacher subject grants table is installed');
       const flags = Object.fromEntries((await c.query(
         'SELECT username, must_set_pin, must_change_pw, pin_hash_version, pin_set_at FROM users')).rows.map(r => [r.username, r]));
