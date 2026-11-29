@@ -16,11 +16,35 @@ const PRIMARY_SUBJECTS = [
   'Cultural & Creative Arts', 'Computer Studies', 'Home Economics',
 ];
 
+// Canonical secondary catalogue: the 16 established seed subjects plus
+// the eight additional subjects identified by the SS1 source-package audit.
+// Keep audit aliases ("English", "Literature") mapped to the canonical names
+// "English Language" and "Literature-in-English"; do not seed duplicate rows.
 const SECONDARY_SUBJECTS = [
-  'English Language', 'Mathematics', 'Physics', 'Chemistry', 'Biology',
-  'Further Mathematics', 'Economics', 'Commerce', 'Government',
-  'Literature-in-English', 'Yoruba', 'CRS/IRS', 'Computer Studies',
-  'Agricultural Science', 'Technical Drawing', 'Physical & Health Education',
+  'Agricultural Science',
+  'Biology',
+  'Bookkeeping',
+  'Catering Craft',
+  'Chemistry',
+  'Civic Education',
+  'Commerce',
+  'Computer Studies',
+  'CRS/IRS',
+  'Data Processing',
+  'Economics',
+  'English Language',
+  'Financial Accounting',
+  'Food and Nutrition',
+  'French',
+  'Further Mathematics',
+  'Geography',
+  'Government',
+  'Literature-in-English',
+  'Mathematics',
+  'Physical & Health Education',
+  'Physics',
+  'Technical Drawing',
+  'Yoruba',
 ];
 
 // Canonical primary names are Primary 1–6. Existing databases should use
