@@ -68,6 +68,7 @@ import { readFileSync, readdirSync, statSync } from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'node:url';
 import mammoth from 'mammoth';
+import { findApprovedRtfConversion, verifyApprovedConversionRows, type ApprovedRtfConversion } from './approvedRtfConversions.js';
 // @ts-ignore — word-extractor ships no types
 import WordExtractor from 'word-extractor';
 import { createHash } from 'node:crypto';
@@ -538,6 +539,20 @@ Always run once WITHOUT --yes first to see the full breakdown.`);
   // Sort the complete relative identities; recursion alone is not sufficient.
   const sourceIdentity = (file: string) => path.relative(root, file).split(path.sep).join('/');
   allFiles.sort((a, b) => sourceIdentity(a) < sourceIdentity(b) ? -1 : sourceIdentity(a) > sourceIdentity(b) ? 1 : 0);
+  // Owner-approved RTF routes (approvedRtfConversions.ts): an RTF is released from the unsupported block only if its
+  // hash is registered AND its registered converted DOCX sits beside it. Rows are verified after parsing.
+  const approvedRtf: Array<{ rtf: string; converted: string; entry: ApprovedRtfConversion }> = [];
+  for (let i = unsupported.length - 1; i >= 0; i--) {
+    const file = unsupported[i];
+    if (!/\.rtf$/i.test(file)) continue;
+    let entry: ApprovedRtfConversion | null = null;
+    try { entry = findApprovedRtfConversion(createHash('sha256').update(readFileSync(file)).digest('hex'), path.basename(file)); } catch { entry = null; }
+    if (!entry) continue;
+    const converted = allFiles.find(f => path.dirname(f) === path.dirname(file) && path.basename(f) === entry!.convertedBasename);
+    if (!converted) continue;
+    unsupported.splice(i, 1);
+    approvedRtf.push({ rtf: file, converted, entry });
+  }
   console.log(`Found ${allFiles.length} candidate file(s) under ${root}.\n`);
 
   const rows: Row[] = [];
@@ -1140,9 +1155,16 @@ Always run once WITHOUT --yes first to see the full breakdown.`);
   for (const r of normalRows) {
     console.log(`  ${r.className} / ${r.subjectName} / ${r.termLabel} #${r.orderIndex}: ${sourceIdentity(r.filePath)} / ${r.weekLabel} / ${r.title}`);
   }
+  const approvedRtfProblems: string[] = [];
+  for (const { rtf, converted, entry } of approvedRtf) {
+    const parsed = normalRows.filter(r => r.filePath === converted);
+    const problems = verifyApprovedConversionRows(entry, parsed);
+    console.log(`\nApproved RTF conversion ${entry.id}: ${sourceIdentity(rtf)} (sha256 ${entry.rtfSha256}) → ${sourceIdentity(converted)}: ${problems.length ? 'MISMATCH' : `verified ${parsed.length} rows`}`);
+    for (const p of problems) { console.log(`  ${p}`); approvedRtfProblems.push(`${entry.id}: ${p}`); }
+  }
   const blocked = unmappedClass.size + classFolderConflicts.size + crossClassDuplicates.size + missingTerm.size + noWeekMarkers.length + errors.length
     + unsupported.length + fallbackSubjects.size + duplicates.length + identityCollisions.length
-    + subjectConflicts.size + suspiciousTopics.size + jss3Gate.length + preservedSequenceErrors.length;
+    + subjectConflicts.size + suspiciousTopics.size + jss3Gate.length + preservedSequenceErrors.length + approvedRtfProblems.length;
   if (blocked || jss3PendingGate.length > 0 || allFiles.length === 0) {
     console.log(`\nAUDIT BLOCKED — resolve the reported conditions before import. No database changes made.${allFiles.length === 0 ? ' No supported source files found.' : ''}`);
     process.exitCode = 1;
