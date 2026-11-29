@@ -1,0 +1,115 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: READY FOR IMPORT DRY-RUN; candidate rows 93
+Parsed 93 topic row(s) from 3 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+  SS 1 / Biology / 1st Term: 46
+  SS 1 / Biology / 2nd Term: 27
+  SS 1 / Biology / 3rd Term: 20
+
+10 row(s) have very short source text (<60 chars) — likely scheme-of-work
+table entries rather than real lesson content (see file-level comment above).
+These are still included below; spot-check before generating exercises from them.
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+  Biology
+
+Normal curriculum order (1-based, per class/subject/term):
+  SS 1 / Biology / 1st Term #1: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / Week 1 / -	Recognizing Living things
+  SS 1 / Biology / 1st Term #2: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / Week 2 / -	Living things and non-living things
+  SS 1 / Biology / 1st Term #3: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / Week 3 / -	Classification of Living things
+  SS 1 / Biology / 1st Term #4: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / Week 4 / -        Organization of life
+  SS 1 / Biology / 1st Term #5: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / Week 5 / -	Plant Nutrition
+  SS 1 / Biology / 1st Term #6: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / Week 6 / - 	Nutrient cycling in Nature
+  SS 1 / Biology / 1st Term #7: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / Week 7 / -	Nutrition in Animals
+  SS 1 / Biology / 1st Term #8: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / Week 8 / -	Mode of Nutrition
+  SS 1 / Biology / 1st Term #9: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / Week 9 / - 	Basic ecological concept
+  SS 1 / Biology / 1st Term #10: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / Week 10 / -Growth, Irritability and Movement
+  SS 1 / Biology / 1st Term #11: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK ONE / BIOLOGY AND INQUIRY
+  SS 1 / Biology / 1st Term #12: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK TWO / LIVING THINGS AND NON-LIVING THINGS
+  SS 1 / Biology / 1st Term #13: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK ONE AND TWO / 1.	Which of the following groups embraces the rest?
+  SS 1 / Biology / 1st Term #14: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK THREE / Living things are first separated into large group called KINGDOM. The division of kingdom smaller group called PHYLA (PHYLUM). The term division rather than phylum is usually used for plant. Phyla ar
+  SS 1 / Biology / 1st Term #15: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK THREE / 1.	Which of these is the odd one out?    (a) bat     (b) shark      (c) rat      (d) whale
+  SS 1 / Biology / 1st Term #16: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK FOUR / Organization of Life
+  SS 1 / Biology / 1st Term #17: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK FIVE / PLANT NUTRITION
+  SS 1 / Biology / 1st Term #18: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK FIVE / 1a.	Define Photosynthesis?
+  SS 1 / Biology / 1st Term #19: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK 6 / NUTRIENT CYCLING IN NATURE
+  SS 1 / Biology / 1st Term #20: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK 6 / 1.	Name the constituent elements, two food sources and two function of each of the following
+  SS 1 / Biology / 1st Term #21: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK 7 / ANIMAL NUTRITION (FOOD SUBSTANCES)
+  SS 1 / Biology / 1st Term #22: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK SEVEN / 1a.	Define enzyme
+  SS 1 / Biology / 1st Term #23: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK EIGHT / MODE OF NUTRITION
+  SS 1 / Biology / 1st Term #24: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK EIGHT / 1.	Explain the following mode of nutrition
+  SS 1 / Biology / 1st Term #25: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK NINE / BASIC ECOLOGICAL CONCEPT
+  SS 1 / Biology / 1st Term #26: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK NINE / 1a.	Define the following
+  SS 1 / Biology / 1st Term #27: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK TEN / GROWTH
+  SS 1 / Biology / 1st Term #28: SSS 1/1st Term SS1_/BIOLOGY 1 alfa term - Copy.docx / WEEK TEN / ASSIGNMENT
+  SS 1 / Biology / 2nd Term #1: SSS 1/2nd Term SS1_/2ND TERM S1 BIOLOGY.doc / WEEK ONE / REPRODUCTION
+  SS 1 / Biology / 2nd Term #2: SSS 1/2nd Term SS1_/2ND TERM S1 BIOLOGY.doc / WEEK TWO / SEXUAL REPRODUCTION
+  SS 1 / Biology / 2nd Term #3: SSS 1/2nd Term SS1_/2ND TERM S1 BIOLOGY.doc / WEEK THREE / REPRODUCTION IN UNICELLULAR ORGANISMS AND INVERTEBRATES
+  SS 1 / Biology / 2nd Term #4: SSS 1/2nd Term SS1_/2ND TERM S1 BIOLOGY.doc / WEEK FOUR / IRRITABILITY / CELL REACTIONS TO ITS ENVIRONMENT
+  SS 1 / Biology / 2nd Term #5: SSS 1/2nd Term SS1_/2ND TERM S1 BIOLOGY.doc / WEEK FIVE / NUTRITION IN ANIMALS
+  SS 1 / Biology / 2nd Term #6: SSS 1/2nd Term SS1_/2ND TERM S1 BIOLOGY.doc / WEEK SIX / BASIC ECOLOGICAL CONCEPTS
+  SS 1 / Biology / 2nd Term #7: SSS 1/2nd Term SS1_/2ND TERM S1 BIOLOGY.doc / WEEK SEVEN / BIOMES
+  SS 1 / Biology / 2nd Term #8: SSS 1/2nd Term SS1_/2ND TERM S1 BIOLOGY.doc / WEEK EIGHT / POPULATION
+  SS 1 / Biology / 2nd Term #9: SSS 1/2nd Term SS1_/2ND TERM S1 BIOLOGY.doc / WEEK NINE / FUNCTIONING ECOSYSTEM
+  SS 1 / Biology / 2nd Term #10: SSS 1/2nd Term SS1_/2ND TERM S1 BIOLOGY.doc / WEEK TEN / ECOLOGICAL MANAGEMENT
+  SS 1 / Biology / 3rd Term #1: SSS 1/3rd Term SS1_/3RD TERM S1 BIOLOGY.docx / WEEK ONE / MICRO-ORGANISMS AROUND US
+  SS 1 / Biology / 3rd Term #2: SSS 1/3rd Term SS1_/3RD TERM S1 BIOLOGY.docx / WEEK TWO / MICRO-ORGANISMS IN ACTION
+  SS 1 / Biology / 3rd Term #3: SSS 1/3rd Term SS1_/3RD TERM S1 BIOLOGY.docx / WEEK SEVEN / SEXUALLY TRANSMITTED INFECTIONS
+  SS 1 / Biology / 3rd Term #4: SSS 1/3rd Term SS1_/3RD TERM S1 BIOLOGY.docx / WEEK FOUR / TOWARDS BETTER HEALTH
+  SS 1 / Biology / 3rd Term #5: SSS 1/3rd Term SS1_/3RD TERM S1 BIOLOGY.docx / WEEK FIVE / RELEVANCE OF BIOLOGY TO AGRICULTURE
+  SS 1 / Biology / 3rd Term #6: SSS 1/3rd Term SS1_/3RD TERM S1 BIOLOGY.docx / WEEK SIX& SEVEN / PEST AND DISEASES OF CROPS AND LIVESTOCK
+  SS 1 / Biology / 3rd Term #7: SSS 1/3rd Term SS1_/3RD TERM S1 BIOLOGY.docx / WEEK THREE / FOOD PRODUCTION AND STORAGE
+  SS 1 / Biology / 1st Term #29: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W01-BIOLOGY-AND-INQUIRY / supplement / Supplementary Lesson: Biology and Scientific Inquiry
+  SS 1 / Biology / 1st Term #30: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W01-INQUIRY-ASSESSMENT / supplement / Supplementary Lesson: Week 1 Biology and Inquiry Assessment
+  SS 1 / Biology / 1st Term #31: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W02-LIVING-NONLIVING / supplement / Supplementary Lesson: Recognising Living and Non-living Things
+  SS 1 / Biology / 1st Term #32: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W02-MICROSCOPE / supplement / Supplementary Lesson: The Compound Light Microscope
+  SS 1 / Biology / 1st Term #33: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W03-AGRICULTURE-ECOLOGY / supplement / Supplementary Lesson: Agriculture, Farming Systems and the Ecosystem
+  SS 1 / Biology / 1st Term #34: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W03-CLASSIFICATION / supplement / Supplementary Lesson: Classification of Living Things
+  SS 1 / Biology / 1st Term #35: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W03-PESTS-DISEASES / supplement / Supplementary Lesson: Agricultural Pests, Diseases and Safe Control
+  SS 1 / Biology / 1st Term #36: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W04-ORGANISATION-OF-LIFE / supplement / Supplementary Lesson: Organisation of Life
+  SS 1 / Biology / 1st Term #37: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W05-PHOTOSYNTHESIS-CONDITIONS / supplement / Supplementary Lesson: Five Conditions for Photosynthesis
+  SS 1 / Biology / 1st Term #38: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W05-PLANT-NUTRITION / supplement / Supplementary Lesson: Photosynthetic and Chemosynthetic Nutrition
+  SS 1 / Biology / 1st Term #39: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W06-CARBON-WATER / supplement / Supplementary Lesson: The Carbon and Water Cycles
+  SS 1 / Biology / 1st Term #40: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W06-NUTRIENT-CYCLE-ASSESSMENT / supplement / Supplementary Lesson: Week 6 Nutrient-Cycle Assessment
+  SS 1 / Biology / 1st Term #41: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W06-SULPHUR / supplement / Supplementary Lesson: The Sulphur Cycle
+  SS 1 / Biology / 1st Term #42: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W07-ANIMAL-NUTRITION / supplement / Supplementary Lesson: Animal Nutrition, Food Substances and Digestive Enzymes
+  SS 1 / Biology / 1st Term #43: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W07-MINERALS-VITAMINS-ENZYMES / supplement / Supplementary Lesson: Minerals, Vitamins and Digestive Enzymes
+  SS 1 / Biology / 1st Term #44: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W08-MODE-OF-NUTRITION / supplement / Supplementary Lesson: Modes of Nutrition
+  SS 1 / Biology / 1st Term #45: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W09-ECOLOGY / supplement / Supplementary Lesson: Basic Ecological Concepts
+  SS 1 / Biology / 1st Term #46: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T1-W10-GROWTH-IRRITABILITY-MOVEMENT / supplement / Supplementary Lesson: Growth, Irritability and Movement
+  SS 1 / Biology / 2nd Term #11: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W01-ARTIFICIAL-PROPAGATION / supplement / Supplementary Lesson: Artificial Vegetative Propagation
+  SS 1 / Biology / 2nd Term #12: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W01-ASEXUAL-ADVANTAGES / supplement / Supplementary Lesson: Advantages and Disadvantages of Asexual Reproduction
+  SS 1 / Biology / 2nd Term #13: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W01-NATURAL-VEGETATIVE-PROPAGATION / supplement / Supplementary Lesson: Natural Vegetative Propagation
+  SS 1 / Biology / 2nd Term #14: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W02-EXCRETION / supplement / Supplementary Lesson: Excretion and Excretory Structures
+  SS 1 / Biology / 2nd Term #15: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W02-SEXUAL-REPRODUCTION-MEIOSIS / supplement / Supplementary Lesson: Sexual Reproduction, Gametogenesis and Meiosis
+  SS 1 / Biology / 2nd Term #16: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W03-REPRODUCTION-ORGANISMS / supplement / Supplementary Lesson: Reproduction in Amoeba, Paramecium, Spirogyra and Selected Invertebrates
+  SS 1 / Biology / 2nd Term #17: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W03-SEXUAL-ADVANTAGES / supplement / Supplementary Lesson: Advantages and Disadvantages of Sexual Reproduction
+  SS 1 / Biology / 2nd Term #18: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W04-IRRITABILITY-MOVEMENT / supplement / Supplementary Lesson: Irritability, Movement and Cyclosis
+  SS 1 / Biology / 2nd Term #19: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W05-ANIMAL-NUTRITION / supplement / Supplementary Lesson: Animal Nutrition, Food Substances and Digestive Enzymes
+  SS 1 / Biology / 2nd Term #20: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W06-ECOLOGY / supplement / Supplementary Lesson: Basic Ecological Concepts
+  SS 1 / Biology / 2nd Term #21: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W07-BIOMES / supplement / Supplementary Lesson: Biomes
+  SS 1 / Biology / 2nd Term #22: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W08-OVERPOPULATION / supplement / Supplementary Lesson: Effects of Overpopulation in a Community
+  SS 1 / Biology / 2nd Term #23: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W08-POPULATION-INSTRUMENTS / supplement / Supplementary Lesson: Population Studies and Ecological Instruments
+  SS 1 / Biology / 2nd Term #24: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W09-FOODWEB-DIAGRAM / supplement / Week 9 Visual Lesson: Reading a Forest Food Web
+  SS 1 / Biology / 2nd Term #25: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W09-FUNCTIONING-ECOSYSTEM / supplement / Supplementary Lesson: Functioning Ecosystems
+  SS 1 / Biology / 2nd Term #26: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W10-ASSOCIATIONS / supplement / Supplementary Lesson: Biological Associations
+  SS 1 / Biology / 2nd Term #27: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T2-W10-ECOLOGICAL-MANAGEMENT / supplement / Supplementary Lesson: Ecological Management
+  SS 1 / Biology / 3rd Term #8: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T3-W01-MICROORGANISMS / supplement / Supplementary Lesson: Micro-organisms Around Us
+  SS 1 / Biology / 3rd Term #9: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T3-W02-GROWTH-PHASES / supplement / Supplementary Lesson: Phases of Microbial Growth
+  SS 1 / Biology / 3rd Term #10: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T3-W02-MICROBIAL-CONTROL / supplement / Supplementary Lesson: General Control of Harmful Microorganisms
+  SS 1 / Biology / 3rd Term #11: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T3-W02-MICROORGANISMS-IN-ACTION / supplement / Supplementary Lesson: Microorganisms in Action — Useful and Harmful Roles
+  SS 1 / Biology / 3rd Term #12: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T3-W02-NITROGEN-CARBON-CYCLES / supplement / Supplementary Lesson: Microorganisms in the Nitrogen and Carbon Cycles
+  SS 1 / Biology / 3rd Term #13: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T3-W03-STI / supplement / Supplementary Lesson: STIs and HIV
+  SS 1 / Biology / 3rd Term #14: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T3-W04-HEALTH / supplement / Supplementary Lesson: Towards Better Health
+  SS 1 / Biology / 3rd Term #15: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T3-W05-PLANTS-AGRICULTURE / supplement / Supplementary Lesson: Relevance of Biology to Agriculture
+  SS 1 / Biology / 3rd Term #16: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T3-W06-W07-FUNGAL-DISEASES / supplement / Supplementary Lesson: Fungal and Fungal-like Crop Diseases
+  SS 1 / Biology / 3rd Term #17: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T3-W06-W07-PARASITE-LIFECYCLES / supplement / Supplementary Lesson: Parasite Life Cycles in Livestock
+  SS 1 / Biology / 3rd Term #18: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T3-W06-W07-PESTS-DISEASES / supplement / Supplementary Lesson: Pests and Diseases of Crops and Livestock
+  SS 1 / Biology / 3rd Term #19: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T3-W08-FOOD-PRODUCTION-STORAGE / supplement / Supplementary Lesson: Food Production and Storage
+  SS 1 / Biology / 3rd Term #20: ../repo/backend/__ss1_supplements__/biology/SUP-SS1-BIOLOGY-T3-W08-STORAGE-STRUCTURES / supplement / Supplementary Lesson: Food Storage Structures — Silos and Barns
+
+FILE AUDIT PASSED — this does not certify curriculum completeness or existing database compatibility.
+Dry run only — no database connection or changes. Review the report before using --yes.

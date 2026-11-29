@@ -1,0 +1,84 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: BLOCKED/PENDING; candidate rows 29
+Parsed 0 topic row(s) from 0 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+
+69 file(s) failed to read:
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-ACTIVITIES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-CYCLE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-DATA
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-ELEMENTS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-EVALUATION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-GENERAL-EVALUATION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-IMPORTANCE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-INPUT-ACTIVITY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-OUTCOMES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-OUTPUT-ACTIVITY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-PROCESSING-ACTIVITY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-PROPERTIES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-READING-ASSIGNMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-SCHEME-1
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-THEORY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-WEEKEND-ASSIGNMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W01-WHAT-IS-DP
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-ABACUS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-CONCLUSION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-DEVICE-LISTS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-DEVICES-UNTAUGHT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-EVALUATION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-GENERAL-EVALUATION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-INTRO-KINDS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-JACQUARD
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-LEIBNITZ
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-NAPIER
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-NUMBER-SYSTEMS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-NUMBER-SYSTEMS-UNTAUGHT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-PASCALINE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-PUNCHED-CARD
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-READING-ASSIGNMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-SCHEME-2
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-THEORY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W02-WEEKEND-ASSIGNMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T1-W03-READING-ASSIGNMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T3-W01-BASIC-FEATURES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T3-W01-FUNCTIONS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T3-W01-MICROSOFT-WORD-HEADING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T3-W01-TEXT-EDITOR-NOTEPAD-QUESTION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T3-W01-USES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-DP-T3-W01-WORD-PROCESSING-DEFINITION
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-DATA-PROCESSING-T1-W01-INPUT-PROCESSING-OUTPUT
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-DATA-PROCESSING-T1-W03-GENERATIONS
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-ALIAS-APPROVAL-T3:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-ALIAS-APPROVAL:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W01-ASSESSMENT-NO-KEY:Owner supplies the key, the mark allocation and who marks each block before any Week 1 assessment is delivered; no answer was invented here.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W01-COVERAGE:Author deliverable lessons for the 11 PARTIAL sections and resolve the 6 UNRESOLVED sections before any Week 1 lesson is published; an entry moves off UNRESOLVED or PARTIAL only when a real lesson or a recorded equivalent representation exists, as it now does for COV-DP-T1-W01-CYCLE-DIAGRAM. Do not mark the week complete while these entries carry no lesson.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W01-CYCLE-DIAGRAM-MISSING:Disposed by DP-VIS-T1-W01-CYCLE on 2026-11-06: the flow is represented as a source-anchored ordered relationship in supplement SUP-SS1-DATA-PROCESSING-T1-W01-INPUT-PROCESSING-OUTPUT, and COV-DP-T1-W01-CYCLE-DIAGRAM now carries that target as IMPLEMENTED_EQUIVALENT. The representation may be taught as text. It still may not be reported as a delivered diagram, no source page render may be committed and no arrow geometry may be claimed as recovered; an original redrawn figure stays available under the asset schema if the owner directs one, which the brief did not (it prefers readable text).
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W01-GENERAL-EVALUATION-4-UNTAUGHT:Owner decides whether the comparison is taught in Week 1 with sources, moved to the week that carries the advantages and disadvantages content, or removed from the block.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W01-MANUAL-VS-ELECTRONIC:Owner decides whether Week 1 teaches the distinction itself, whether the Week Ten content is scheduled earlier, or whether the promise line is dropped from the outcome statement; a lesson may not import Week Ten content into Week 1 without that decision.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W01-PROPERTIES-NOT-EXPLAINED:Teacher or owner supplies the explanation for each property and for the gathering and collation stages, with sources, before a lesson teaches them; the eight labels may be carried as a list only if the lesson says the explanation is not in the source.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W01-READING-RIGHTS:Owner records the rights position and the edition before the reading is set in a delivered lesson.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W01-WEEKEND-ITEM4-TWO-CORRECT-OPTIONS:Teacher or owner decides whether to reword the item, drop the all of the above option, or mark either of the two taught options acceptable; recorded as a defect rather than resolved.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W02-ASSESSMENT-NO-KEY:DP-LES-T1-W02-KEY-ASSESSMENT writes an answer, marks and marker for each of the 13 questions, each key tied to the lines that teach it; items needing untaught content wait for the two lessons.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W02-CLASSIFICATION-MISMATCH:Owner or subject expert records which classification the class is taught; the source wording is kept and not harmonised.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W02-COVERAGE:Author the lessons named in the Week 2 queue items, then update the rows; map new teaching to exact source lines.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W02-DATED-HISTORY-CLAIMS:DP-FACT-T1-W02-HISTORY-CLAIMS verifies each claim against dated authoritative sources before any lesson states it as fact; the source wording stays distinct from the corrected statement.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W02-DEVICES-UNTAUGHT:DP-LES-T1-W02-DEVICES writes original teaching for these devices and headings after the dated claims are verified; the owner confirms whether the four untaught devices are in scope.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W02-NUMBER-SYSTEMS-NOT-TAUGHT:DP-LES-T1-W02-NUMBER-SYSTEMS writes original teaching of the four systems and their bases; the owner confirms whether the revision label means the content is taught elsewhere and should instead be referenced.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W02-READING-RIGHTS:Owner records the rights position and edition before the reading is set in a delivered lesson; the subject stays named Data Processing.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W03-GENERATION-FACTS:Complete DP-FACT-T1-GENERATIONS after Week Four is indexed. Keep the source's printed claims retrievable and record each corrected statement with a dated authoritative source; do not silently overwrite the Week Four table.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T1-W03-READING-RIGHTS:Confirm the exact edition and rights position before importing or summarising the cited pages. Keep the reading pointer only until then.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T2-MISSING-SCHEME:Obtain the official second-term scheme/objectives or explicit owner-approved source material. Do not convert the week labels into scheme objectives or invent a term title.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T2-MISSING-WEEK-1:Obtain the missing Week 1 source material or an owner-approved, scheme-backed equivalent. Do not reconstruct it from later weeks or infer it from the filename.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T2-MISSING-WEEKS-11-12:Obtain the missing Week 11-12 source material or an owner-approved scheme confirming the term's intended scope. Do not invent week labels or content.
+  SS1 packages: OPEN_ITEM:DATA-PROCESSING-T3-W01-NOTEPAD-QUESTION-SEQUENCE:After Week 2 is indexed, reframe or relocate the Week 1 question so that it compares a text editor with a word processor, or asks learners to name a text-editor example. Preserve the original source question separately and do not teach Notepad as a different category from text editors.
+  SS1 packages: PENDING_PACKAGE:data-processing
+  SS1 packages: SOURCE_WITHOUT_COVERAGE:SS1-SRC-6880a598b05b
+
+Normal curriculum order (1-based, per class/subject/term):
+
+AUDIT BLOCKED — resolve the reported conditions before import. No database changes made.

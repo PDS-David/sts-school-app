@@ -1,0 +1,50 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: BLOCKED/PENDING; candidate rows 21
+Parsed 0 topic row(s) from 0 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+
+35 file(s) failed to read:
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W01-DEFINITIONS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W01-DIFFERENCES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W01-EVALUATION-1
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W01-EVALUATION-2
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W01-HISTORY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W01-IMPORTANCE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W01-READING-ASSIGNMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W01-SCHEME-1
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W01-THEORY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W01-USERS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W01-WEEKEND-ASSIGNMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W02-DIAGRAM
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W02-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W02-WEEKEND-CLASSIFICATION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W02-WEEKEND-JAN28
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W03-JOURNAL-FORMAT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W03-LEDGER-FORMAT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FA-T1-W03-READING
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FINANCIAL-ACCOUNTING-T1-W02-TRANSACTIONS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FINANCIAL-ACCOUNTING-T1-W03-LEDGER-JOURNAL
+  SS1 packages: OPEN_ITEM:FINANCIAL-ACCOUNTING-ALIAS-APPROVAL-3RD-TERM:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:FINANCIAL-ACCOUNTING-ALIAS-APPROVAL:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:FINANCIAL-ACCOUNTING-T1-W01-ASSESSMENT-NO-KEY:Author the key and mark allocation only after the decisions in FA-FACT-T1-W01-TEACHER-DECISIONS; FA-LES-T1-W01-KEY-ASSESSMENT carries that work. A model answer is a proposal, not a source key.
+  SS1 packages: OPEN_ITEM:FINANCIAL-ACCOUNTING-T1-W01-COVERAGE:Author the lessons named by the FA-LES-T1-W01 tasks, then upgrade only the entry each lesson fully covers and bind its lesson id. Do not infer coverage of the scheme row from one objective.
+  SS1 packages: OPEN_ITEM:FINANCIAL-ACCOUNTING-T1-W01-DATED-CLAIMS:Verify each claim against an authoritative primary source through FA-FACT-T1-DATED-REFERENCES, using the line numbers recorded here, and keep the source wording visibly separate from any corrected fact. Do not present any of them as verified in a lesson before that.
+  SS1 packages: OPEN_ITEM:FINANCIAL-ACCOUNTING-T1-W01-READING-EXTERNAL:Keep the pointer only, with no quotation or paraphrase of the pages, and record its disposition through FA-FACT-T1-EXTERNAL-MATERIALS.
+  SS1 packages: OPEN_ITEM:FINANCIAL-ACCOUNTING-T1-W01-UNANSWERED-QUESTIONS:Teacher decides which approved material supplies the duties of an accountant; the bounded lesson task FA-LES-T1-W01-ACCOUNTANT-DUTIES carries that decision. Do not invent a list of duties from the definition.
+  SS1 packages: OPEN_ITEM:FINANCIAL-ACCOUNTING-T1-W01-WEEKEND-AMBIGUOUS-ITEMS:Teacher or key author decides the expected answer and wording for items 2 to 4 and records the basis; do not mark an option letter as correct from this indexing.
+  SS1 packages: OPEN_ITEM:FINANCIAL-ACCOUNTING-T1-W02-DIAGRAM-DISPOSITION:Complete FA-VIS-T1-W02-T03-DIAGRAMS by inspecting the original DrawingML visual, recording what the diagram conveys and whether a student-facing textual or visual replacement is required. Do not claim the original diagram has been repaired or rendered by this text lesson.
+  SS1 packages: OPEN_ITEM:FINANCIAL-ACCOUNTING-T1-W02-READING-EXTERNAL:Confirm the exact title/edition and rights position through FA-FACT-T1-EXTERNAL-MATERIALS before reproducing or summarising pages 16–17. Retain the pointer only until then.
+  SS1 packages: OPEN_ITEM:FINANCIAL-ACCOUNTING-T1-W03-ASSESSMENT-NO-KEY:Owner/qualified Financial Accounting teacher reviews the ledger format description, ledger/journal differences, MCQ key and the correction of the double-entry misconception; record an actual approval decision or requested revision. The visual format and external reading remain separate blockers.
+  SS1 packages: OPEN_ITEM:FINANCIAL-ACCOUNTING-T1-W03-READING-EXTERNAL:Resolve through FA-FACT-T1-EXTERNAL-MATERIALS. Do not quote, paraphrase or claim coverage of page 41 until the exact edition is supplied.
+  SS1 packages: PENDING_PACKAGE:financial-accounting
+  SS1 packages: SOURCE_WITHOUT_COVERAGE:SS1-SRC-167817613690
+  SS1 packages: SOURCE_WITHOUT_COVERAGE:SS1-SRC-8165a1af2444
+
+Normal curriculum order (1-based, per class/subject/term):
+
+AUDIT BLOCKED — resolve the reported conditions before import. No database changes made.

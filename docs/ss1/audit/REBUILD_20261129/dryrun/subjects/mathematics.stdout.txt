@@ -1,0 +1,81 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: READY FOR IMPORT DRY-RUN; candidate rows 59
+Parsed 59 topic row(s) from 3 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+  SS 1 / Mathematics / 1st Term: 20
+  SS 1 / Mathematics / 2nd Term: 19
+  SS 1 / Mathematics / 3rd Term: 20
+
+3 row(s) have very short source text (<60 chars) — likely scheme-of-work
+table entries rather than real lesson content (see file-level comment above).
+These are still included below; spot-check before generating exercises from them.
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+  Mathematics
+
+Normal curriculum order (1-based, per class/subject/term):
+  SS 1 / Mathematics / 1st Term #1: SSS 1/1st Term SS1_/MATHss1.docx / Week 1 / REVISION AND BASIC OPERATIONS OF INTEGER
+  SS 1 / Mathematics / 1st Term #2: SSS 1/1st Term SS1_/MATHss1.docx / Week 2 / NUMBER BASES /BASE NUMBER.
+  SS 1 / Mathematics / 1st Term #3: SSS 1/1st Term SS1_/MATHss1.docx / WEEK 3 / RULES OF BASE NUMBER
+  SS 1 / Mathematics / 1st Term #4: SSS 1/1st Term SS1_/MATHss1.docx / WEEK 4 / MODULAR ARITHMETIC
+  SS 1 / Mathematics / 1st Term #5: SSS 1/1st Term SS1_/MATHss1.docx / WEEK 5 / STANDARD FORM AND APPROXIMATION
+  SS 1 / Mathematics / 1st Term #6: SSS 1/1st Term SS1_/MATHss1.docx / WEEK 6 / INDICES
+  SS 1 / Mathematics / 1st Term #7: SSS 1/1st Term SS1_/MATHss1.docx / WEEK 7 / Review of first half  and periodic test
+  SS 1 / Mathematics / 1st Term #8: SSS 1/1st Term SS1_/MATHss1.docx / Week 8 / LOGARITHMS OF WHOLE NUMBERS
+  SS 1 / Mathematics / 1st Term #9: SSS 1/1st Term SS1_/MATHss1.docx / WEEK 9 / SQUARES OR POWERS OF NUMBERS IN LOGARITHMS
+  SS 1 / Mathematics / 1st Term #10: SSS 1/1st Term SS1_/MATHss1.docx / WEEK 10 / SIMPLE EQUATION AND VARIATION
+  SS 1 / Mathematics / 1st Term #11: SSS 1/1st Term SS1_/MATHss1.docx / Week 11 / Revision
+  SS 1 / Mathematics / 2nd Term #1: SSS 1/2nd Term SS1_/2ND TERM S1 MATHEMATICS.docx / WEEK ONE / Quadratic equation by (a) Factorization (b) Completing the square method
+  SS 1 / Mathematics / 2nd Term #2: SSS 1/2nd Term SS1_/2ND TERM S1 MATHEMATICS.docx / WEEK TWO / General form of quadratic equation leading to Formular method
+  SS 1 / Mathematics / 2nd Term #3: SSS 1/2nd Term SS1_/2ND TERM S1 MATHEMATICS.docx / WEEK THREE / Solution of quadratic equation by graphical method.
+  SS 1 / Mathematics / 2nd Term #4: SSS 1/2nd Term SS1_/2ND TERM S1 MATHEMATICS.docx / WEEK FOUR / IDEA OF SETS
+  SS 1 / Mathematics / 2nd Term #5: SSS 1/2nd Term SS1_/2ND TERM S1 MATHEMATICS.docx / WEEK FIVE / SETS
+  SS 1 / Mathematics / 2nd Term #6: SSS 1/2nd Term SS1_/2ND TERM S1 MATHEMATICS.docx / WEEK SIX / Review of the first half term’s work and periodic test
+  SS 1 / Mathematics / 2nd Term #7: SSS 1/2nd Term SS1_/2ND TERM S1 MATHEMATICS.docx / WEEK SEVEN / TRIGONOMETRIC RATIOS
+  SS 1 / Mathematics / 2nd Term #8: SSS 1/2nd Term SS1_/2ND TERM S1 MATHEMATICS.docx / WEEK EIGHT / Application of sine, cosine and tangent, simple problems with respect to right angle triangles.
+  SS 1 / Mathematics / 2nd Term #9: SSS 1/2nd Term SS1_/2ND TERM S1 MATHEMATICS.docx / WEEK NINE / Introduction of circle and its properties
+  SS 1 / Mathematics / 2nd Term #10: SSS 1/2nd Term SS1_/2ND TERM S1 MATHEMATICS.docx / WEEK TEN / LOGIC
+  SS 1 / Mathematics / 3rd Term #1: SSS 1/3rd Term SS1_/3RD TERM S1 MATHEMATICS.docx / WEEK ONE / Mensuration: The concept of B – D a shape cube, cuboids, cylinder, triangular prism, cone, rectangular based pyramid, total surface area of cone, cylinder and their volumes.
+  SS 1 / Mathematics / 3rd Term #2: SSS 1/3rd Term SS1_/3RD TERM S1 MATHEMATICS.docx / WEEK TWO / (a) Volumes of frustums of cone, rectangular based pyramid and other pyramids
+  SS 1 / Mathematics / 3rd Term #3: SSS 1/3rd Term SS1_/3RD TERM S1 MATHEMATICS.docx / WEEK THREE / Revision of Construction of Triangle
+  SS 1 / Mathematics / 3rd Term #4: SSS 1/3rd Term SS1_/3RD TERM S1 MATHEMATICS.docx / WEEK FOUR / CONSTRUCTIONS
+  SS 1 / Mathematics / 3rd Term #5: SSS 1/3rd Term SS1_/3RD TERM S1 MATHEMATICS.docx / WEEK 5 / Deductive proof
+  SS 1 / Mathematics / 3rd Term #6: SSS 1/3rd Term SS1_/3RD TERM S1 MATHEMATICS.docx / WEEK 6 / STATISTICS
+  SS 1 / Mathematics / 3rd Term #7: SSS 1/3rd Term SS1_/3RD TERM S1 MATHEMATICS.docx / WEEK 7 / REVISION
+  SS 1 / Mathematics / 3rd Term #8: SSS 1/3rd Term SS1_/3RD TERM S1 MATHEMATICS.docx / WEEK 8 / Collection, Tabulation and Presentation of Grouped Data
+  SS 1 / Mathematics / 3rd Term #9: SSS 1/3rd Term SS1_/3RD TERM S1 MATHEMATICS.docx / WEEK NINE / Calculation of Range, Median and Mode of Grouped data
+  SS 1 / Mathematics / 3rd Term #10: SSS 1/3rd Term SS1_/3RD TERM S1 MATHEMATICS.docx / WEEK TEN / Statistical Graphs
+  SS 1 / Mathematics / 3rd Term #11: SSS 1/3rd Term SS1_/3RD TERM S1 MATHEMATICS.docx / WEEK ELEVEN / Mean Deviation, Variance and standard Deviation of Grouped Data use in solving practical problems related to real life situations
+  SS 1 / Mathematics / 1st Term #12: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T1-W01-DIVISIBILITY-INTEGERS / supplement / Revision and basic operations on integers (divisibility tests)
+  SS 1 / Mathematics / 1st Term #13: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T1-W02-NUMBER-BASES / supplement / Number bases: converting to and from base ten, and bicimals
+  SS 1 / Mathematics / 1st Term #14: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T1-W03-BASE-OPERATIONS / supplement / Operations on numbers in other bases and binary codes
+  SS 1 / Mathematics / 1st Term #15: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T1-W04-MODULAR-ARITHMETIC / supplement / Modular arithmetic: reducing, operations and equations
+  SS 1 / Mathematics / 1st Term #16: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T1-W05-STANDARD-FORM / supplement / Standard form and approximation
+  SS 1 / Mathematics / 1st Term #17: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T1-W06-INDICES / supplement / Indices: laws and positive, zero, negative and fractional powers
+  SS 1 / Mathematics / 1st Term #18: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T1-W08-LOGARITHMS / supplement / Common logarithms: characteristics, mantissas, antilogarithms, multiplication and division
+  SS 1 / Mathematics / 1st Term #19: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T1-W09-LOG-POWERS / supplement / Logarithms of powers and roots; the link between indices and logarithms
+  SS 1 / Mathematics / 1st Term #20: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T1-W10-EQUATIONS-VARIATION / supplement / Simple equations, change of subject and variation
+  SS 1 / Mathematics / 2nd Term #11: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T2-W01-QUADRATIC-EQUATIONS / supplement / Solving quadratic equations by factorisation and by completing the square
+  SS 1 / Mathematics / 2nd Term #12: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T2-W02-QUADRATIC-FORMULA-DISCRIMINANT / supplement / The quadratic formula, the discriminant, and the sum and product of roots
+  SS 1 / Mathematics / 2nd Term #13: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T2-W03-QUADRATIC-GRAPHS / supplement / Graphs of quadratic functions: roots, maximum and minimum values, line of symmetry
+  SS 1 / Mathematics / 2nd Term #14: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T2-W04-SETS / supplement / Idea of sets: notation, types, subsets and set operations
+  SS 1 / Mathematics / 2nd Term #15: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T2-W05-VENN-DIAGRAMS / supplement / Venn diagrams: solving problems with two and three sets
+  SS 1 / Mathematics / 2nd Term #16: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T2-W07-TRIGONOMETRIC-RATIOS / supplement / Trigonometric ratios of acute angles, tables, chords and graphs of sine and cosine
+  SS 1 / Mathematics / 2nd Term #17: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T2-W08-APPLICATIONS-OF-TRIGONOMETRY / supplement / Applying trigonometry: right-angled triangles, angles of elevation and depression, and bearings
+  SS 1 / Mathematics / 2nd Term #18: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T2-W09-CIRCLES / supplement / Circles: properties, arc length, sector and segment areas
+  SS 1 / Mathematics / 2nd Term #19: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T2-W10-LOGIC / supplement / Logic: statements, negation, and conditional statements
+  SS 1 / Mathematics / 3rd Term #12: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T3-W01-MENSURATION-SOLIDS / supplement / Mensuration of solids: surface area and volume of cubes, cuboids, cylinders, prisms, cones and pyramids
+  SS 1 / Mathematics / 3rd Term #13: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T3-W02-FRUSTUMS-TRIANGLE-ANGLES / supplement / Volumes of frustums, the angle sum of a triangle, and the exterior angle theorem
+  SS 1 / Mathematics / 3rd Term #14: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T3-W03-W04-GEOMETRICAL-CONSTRUCTIONS / supplement / Geometrical constructions with ruler and compasses, quadrilaterals and loci
+  SS 1 / Mathematics / 3rd Term #15: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T3-W05-DEDUCTIVE-PROOFS / supplement / Deductive proofs: congruent triangles, parallelograms and the intercept theorem
+  SS 1 / Mathematics / 3rd Term #16: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T3-W06-STATISTICS-UNGROUPED-DATA / supplement / Statistics 1: collecting, tabulating and presenting data; range, median and mode of ungrouped data
+  SS 1 / Mathematics / 3rd Term #17: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T3-W08-GROUPED-DATA / supplement / Statistics 2: grouped data — frequency tables, mean, median, mode and range
+  SS 1 / Mathematics / 3rd Term #18: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T3-W09-GROUPED-DATA-MEASURES / supplement / Grouped data: range, mean, median and mode
+  SS 1 / Mathematics / 3rd Term #19: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T3-W10-STATISTICAL-GRAPHS / supplement / Statistical graphs: bar charts, pie charts, histograms and cumulative frequency curves
+  SS 1 / Mathematics / 3rd Term #20: ../repo/backend/__ss1_supplements__/mathematics/SUP-SS1-MATHEMATICS-T3-W11-STANDARD-DEVIATION / supplement / Mean deviation, variance and standard deviation of grouped data
+
+FILE AUDIT PASSED — this does not certify curriculum completeness or existing database compatibility.
+Dry run only — no database connection or changes. Review the report before using --yes.
