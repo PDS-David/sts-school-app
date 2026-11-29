@@ -10,3 +10,5 @@ Status: **FINAL (checkpoint 3 of 3). See REPORT.md. Nothing here is approved for
 - Technical checks here establish byte identity only. They are not owner approval and not import approval.
 
 Reproduce: `python3 docs/ss1/audit/REBUILD_20261129/check_archive_registry.py`
+
+Revision 2 (documentation corrections after independent review): added `test_evidence.txt` and `non_blocking_open_items_passing_subjects.csv`; expanded the Agricultural Science veterinary warning and added a non-blocking open items section in REPORT.md (sections 6 and 11); corrected the package-test failure list in REPORT.md section 8 to include food-and-nutrition. No figures changed. Nothing here is approved for import.

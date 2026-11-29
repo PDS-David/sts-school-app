@@ -1,0 +1,46 @@
+SS1 audit rebuild - test evidence (reproduced independently on 2026-11-29)
+Command (repo root, empty environment): env -i PATH="$PATH" HOME="$HOME" node --import tsx --test tests/ss1/*.test.mts
+
+TOTALS
+run                                              tests  pass  fail  skipped
+base  master @ 5e62674554383b5c3592d421f7d8e8e3d2245b83     315   296    17        2   (35 test files)
+head  audit branch @ b85ae461c68e8999888a04b0c2a71c3160386338   321   302    17        2   (36 test files, incl. guard test)
+Difference: +6 passing tests (audit-rebuild-20261129.guard.test.mts); no new failures; no new skips.
+
+FAILURES BY FILE (identical test names on base and head; compared by name)
+   6  tests/ss1/_invariants.test.mts
+   2  tests/ss1/commerce.package.test.mts
+   2  tests/ss1/data-processing.package.test.mts
+   2  tests/ss1/economics.package.test.mts
+   2  tests/ss1/financial-accounting.package.test.mts
+   1  tests/ss1/food-and-nutrition.package.test.mts
+   2  tests/ss1/geography.package.test.mts
+  total 17  (6 in _invariants; 11 in package tests: commerce 2, data-processing 2, economics 2, financial-accounting 2, food-and-nutrition 1, geography 2)
+
+FAILING TEST NAMES (17)
+  [_invariants.test.mts] IDs are unique within every collection
+  [_invariants.test.mts] coverage and open-item references resolve (packages, source locators or queue items)
+  [_invariants.test.mts] every PARTIAL or UNRESOLVED coverage entry is referenced by an open item (subjects whose source indexing is complete)
+  [_invariants.test.mts] no lesson or package records invented approval, verification or acceptance
+  [_invariants.test.mts] package identity: slug matches file, schema version, package_status stays PENDING
+  [_invariants.test.mts] queue files parse and their counts, dependencies and next_runnable are consistent
+  [commerce.package.test.mts] Current Commerce coverage remains partial/unresolved and has no unresolved lesson targets
+  [commerce.package.test.mts] Pending Commerce package does not fabricate lessons, corrections, assets or approval
+  [data-processing.package.test.mts] Current Data Processing coverage references resolve and preserve partial boundaries
+  [data-processing.package.test.mts] Existing Data Processing lesson hash and marking are valid without fabricated approval
+  [economics.package.test.mts] Coverage references resolve and current status counts preserve partial work and scheme markers
+  [economics.package.test.mts] The existing Economics lesson has exact body hash and complete marking totals without invented approval
+  [financial-accounting.package.test.mts] Current coverage remains explicitly partial/unresolved and source references resolve
+  [financial-accounting.package.test.mts] Pending Financial Accounting package does not fabricate lessons, corrections, assets or approval
+  [food-and-nutrition.package.test.mts] Current coverage remains explicitly partial/marker-only and all references resolve
+  [geography.package.test.mts] Current Geography coverage remains supported/partial/unresolved and has no lesson targets
+  [geography.package.test.mts] Pending Geography package does not fabricate lessons, corrections, assets or approval
+
+SKIPPED TEST NAMES (2; identical on base and head)
+  source rows: exact parsed IDs, order, preserved text, zero leakage
+  plan for this subject has only declared blockers
+
+REPRODUCTION NOTES
+  - Needs git on PATH and a git work tree: _invariants 'no extracted originals or renderings are tracked...' runs `git ls-files` and fails outside a repository (18 failures instead of 17).
+  - Needs these packages resolvable from the repo: tsx, typescript, jszip, mammoth, pg, zod, dotenv, word-extractor. 'xlsx' (cdn.sheetjs.com) was not installed and is not used by tests/ss1.
+  - Baseline failures are recorded, not diagnosed or fixed here.

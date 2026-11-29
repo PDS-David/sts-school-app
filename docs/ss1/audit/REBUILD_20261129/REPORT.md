@@ -17,7 +17,7 @@
 
 **Status vocabulary used in this report**
 
-- **READY FOR REVIEW** — the existing dry-run reports no blockers for that subject. This is technical readiness only. It is not owner approval, not independent certification, and not permission to import.
+- **READY FOR REVIEW** — the existing dry-run reports no blockers for that subject. This is technical readiness only. It is not owner approval, not independent certification, and not permission to import. It also does not mean that no review work remains: the seven passing subjects carry 296 non-blocking open items (section 6, "Non-blocking open items") and, for Agricultural Science, one documented veterinary gate that the package does not enforce.
 - **BLOCKED** — the existing dry-run reports one or more blockers.
 - **APPROVED FOR IMPORT** — no subject and no row has this status. Establishing it needs an explicit owner decision and a read-only production check, neither of which exists in this audit.
 
@@ -117,8 +117,36 @@ Weaknesses:
 1. **Readiness does not test approval quality.** `compiler.ts` treats a lesson as approved when it is IMPLEMENTED, `content_approval = APPROVED`, has any non-empty `approval_reference`, and its provenance is `PERMITTED`. Verification is not required.
 2. **Most references are one blanket string reused across a whole subject** (one distinct reference for 27–48 lessons in six of the seven subjects). Several are instructions to do the work rather than a review of the finished lessons.
 3. **Verification is uneven.** French and Catering Craft pass the dry-run with no lesson marked VERIFIED. Verified-lesson references are mostly CI run identifiers (technical verification), not content certification.
-4. **Agricultural Science veterinary gate not represented.** Lesson `SUP-SS1-AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB-PRESENTATION` is APPROVED and VERIFIED in the package, and open item `AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB` has `blocks_delivery = false`. Yet the lesson file ("independent veterinary sign-off REQUIRED before learner release"), the owner decision ("must not be released until a qualified veterinary reviewer signs it off") and the verification addendum ("not a veterinary sign-off") all say the sign-off is still required. No sign-off record was found. This subject passes the dry-run while that documented gate is open.
+4. **Agricultural Science veterinary gate not represented.** Lesson `SUP-SS1-AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB-PRESENTATION` is APPROVED and VERIFIED in the package, and open item `AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB` has `blocks_delivery = false`. Yet the lesson file (\"independent veterinary sign-off REQUIRED before learner release\"), the owner decision (\"must not be released until a qualified veterinary reviewer signs it off\") and the verification addendum (\"not a veterinary sign-off\") all say the sign-off is still required. No sign-off record was found. This subject passes the dry-run while that documented gate is open. The evidence, all under `docs/ss1/work/microtasks/agricultural-science/` (added in revision 2 of this report):
+   - **BLOCKING register entry.** `FACT-AND-CONTENT-REVIEW-REGISTER.md` lists `AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB` as **BLOCKING**. Its required action is to obtain an independent review or sign-off from a qualified veterinarian or veterinary reproduction lecturer, and to \"keep content_approval PENDING and do not certify delivery until review is recorded\". Its reviewer decision, reviewer/qualification, date and approval-reference fields are blank. The register's release rule says no blocking item may be silently closed or reclassified to make the package pass.
+   - **The owner authorization is not veterinary review.** `OWNER-AUTHORIZATION-SS1-MILESTONE-20261111.md` (Decision ID `DEC-AG-SS1-MILESTONE-2026-11-11`) states that the authorization is not evidence that veterinary or animal-health content has been independently reviewed by a qualified veterinary professional, and that a specialist review must not be represented as completed unless it actually occurs. The lesson's `approval_reference` points to `OWNER-DEC-AGRICULTURAL-SCIENCE-CONTENT-20261111.md#DEC-AG-SS1-MILESTONE-2026-11-11`, which carries the same Decision ID; that file says it is not a representation that the owner is a credentialed veterinary reviewer and keeps this lesson's veterinary gate open. Neither document supports reading the package's APPROVED state as veterinary approval.
+   - **Package state conflicts with the source documents.** The package records `content_approval = APPROVED` and `verification = VERIFIED`. The lesson file header says \"Lesson approval PENDING\" and its change notes say \"Package/lesson approval PENDING; verification DEFERRED\". `LESSON-APPROVAL-REGISTER.md` records this lesson as content approval `PENDING`, verification `DEFERRED`, with the review decision and reviewer fields blank (the register carries a general 11 November status-update note about owner approval being recorded later). The queue entry for the lesson is `IMPLEMENTED_TESTING_DEFERRED` and its completion condition names \"PENDING approval\". The dry-run clears this lesson only because the compiler accepts any non-empty `approval_reference` and `blocks_delivery = false` removes the open item from the blocker list. This audit did not change the package or any of these records.
 5. **English** has per-lesson attestations but zero verified lessons and one unapproved asset.
+
+### Non-blocking open items in the seven passing subjects (added in revision 2)
+
+The compiler turns only open items with `blocks_delivery = true` into `OPEN_ITEM` blockers (`compiler.ts:172`). All seven passing subjects therefore show zero open-item blockers, but they still carry **296 open items, every one with `blocks_delivery = false`**. Full list: `non_blocking_open_items_passing_subjects.csv` (generated from the package JSON; 296 unique rows).
+
+| Subject | Open items | By kind |
+|---|---:|---|
+| agricultural-science | 100 | VERIFICATION 56, FACT 31, CONTENT 13 |
+| biology | 124 | CONTENT 50, OWNER_ACTION 40, FACT 32, VERIFICATION 1, PERMISSION 1 |
+| bookkeeping | 28 | CONTENT 17, OWNER_ACTION 6, VERIFICATION 4, FACT 1 |
+| mathematics | 19 | CONTENT 9, VERIFICATION 3, VISUAL 2, FACT 2, OWNER_ACTION 1, no kind 2 |
+| catering-craft | 11 | OWNER_ACTION 4, FACT 4, CONTENT 2, PERMISSION 1 |
+| french | 10 | FACT 3, OWNER_ACTION 4, VERIFICATION 2, CONTENT 1 |
+| literature | 4 | OWNER_ACTION 1, CONTENT 1, VERIFICATION 1, no kind 1 |
+| **Total** | **296** | |
+
+Open items that name an unresolved human review or safety gate yet do not block (verbatim required actions):
+
+- **Biology, `BIOLOGY-T3-W01-COVERAGE` (CONTENT):** \"Student lesson is present. Practical culture activity remains blocked until a qualified teacher/lab provides an approved safety SOP.\" This is a **safety-SOP** gate; the item itself does not block delivery.
+- **Biology, `BIOLOGY-T3-W02-GROWTH-PHASES` (CONTENT):** \"Teacher to review the model and approve student use; no culturing procedure is provided.\" This is a **teacher-review** gate.
+- **Literature, `LITERATURE-T1-W01-TEACHER-REVIEW` (VERIFICATION):** \"Teacher review the corrected wording and source-specific historical claims before independent academic sign-off.\" Its detail adds that the exact intended source correction and independent academic sign-off \"remain subject to Literature teacher confirmation\". This is a **teacher-review** gate, and it is consistent with the finding above that no independent certification exists for Literature.
+- **Biology, other items.** Further Biology open items also assign review to a teacher or safety lead and do not block, for example `BIOLOGY-T3-W02-MICROBIAL-CONTROL` (a teacher/lab safety lead must approve any practical procedure) and `BIOLOGY-T1-W04-COVERAGE`, `BIOLOGY-T1-W07-COVERAGE` and `BIOLOGY-T3-W02-NITROGEN-CARBON-CYCLES` (teacher to review supplements). They are in the CSV; this audit did not triage them item by item.
+- **Agricultural Science:** the veterinary item above (`AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB`) is one of its 100 non-blocking items.
+
+Limits of this section: the CSV's `review_language_keyword_match` column is a coarse keyword search aid only (it also matches phrases such as \"independently authored\"). It is not a classification, and no count of \"unresolved gates\" is claimed beyond the items named above. This audit did not judge whether any of these items should block, and did not change any package.
 
 ## 7. Uniqueness constraint and importer safeguards
 
@@ -140,19 +168,29 @@ Command (repository root, empty environment): `node --import tsx --test tests/ss
 | Audit branch, docs-only (before the guard test) | 296 | 17 | 2 | 315 |
 | **Audit branch with the guard test** | **302** | **17** | **2** | 321 |
 
-The 17 failing and 2 skipped test names are identical on `master` and on the audit branch (compared by name, not only by count). The audit adds 6 passing guard tests and **introduces no new failures**. I confirmed the guard can fail: editing the report's "rows cleared" line, or adding `--yes` to the script, each made one guard test fail (files then restored). Logs were kept outside the repository.
+The 17 failing and 2 skipped test names are identical on `master` and on the audit branch (compared by name, not only by count). The audit adds 6 passing guard tests and **introduces no new failures**. I confirmed the guard can fail: editing the report's "rows cleared" line, or adding `--yes` to the script, each made one guard test fail (files then restored). Full raw logs were kept outside the repository; the totals, the names of all 17 failing tests and 2 skipped tests, and the reproduction notes are committed in `test_evidence.txt`. Revision 2 of this report re-ran both commits independently and matched the figures above exactly (base 296/17/2 of 315; branch 302/17/2 of 321; failing and skipped names identical).
 
 Baseline details (the same 17 tests fail on `master` and on the audit branch):
 
 - 6 failures in `tests/ss1/_invariants.test.mts` (identity 9 violations, unique ids 6, references 23, open items 175, "state" 1,272, queues 70). The "state" test requires every lesson to be PENDING/DEFERRED with no approval reference, which conflicts with approvals recorded in the packages in section 6; I did not enumerate the 1,272 violations.
-- 11 failures in package tests for commerce, data-processing, economics, financial-accounting and geography (strict-equality assertions). Not diagnosed. Not fixed here, as instructed.
+- 11 failures in package tests for commerce (2), data-processing (2), economics (2), financial-accounting (2), **food-and-nutrition (1)** and geography (2) (strict-equality assertions). Revision 1 of this report listed five of these six subjects and omitted food-and-nutrition; the total of 11 was correct. Not diagnosed. Not fixed here, as instructed.
 
 The new guard test is not wired into `package.json` or the CI workflows (both unchanged); it runs with the `tests/ss1/*.test.mts` glob.
 
 ## 9. Files in this audit
 
-`README.md`, `REPORT.md`, `check_archive_registry.py`, `run_dryruns.sh`, `archive_check_output.txt`, `archive_member_check.csv`, `subject_dryrun_summary.csv`, `blockers_by_subject.csv`, `approval_evidence_by_subject.csv`, `coverage_by_subject_term.csv`, `source_gaps.csv`, `duplicate_title_groups.csv`, `dedupe_key_collisions_old_key.csv`, `dryrun/` (stdout and plan hashes), plus `tests/ss1/audit-rebuild-20261129.guard.test.mts`.
+`README.md`, `REPORT.md`, `check_archive_registry.py`, `run_dryruns.sh`, `archive_check_output.txt`, `archive_member_check.csv`, `subject_dryrun_summary.csv`, `blockers_by_subject.csv`, `approval_evidence_by_subject.csv`, `coverage_by_subject_term.csv`, `source_gaps.csv`, `duplicate_title_groups.csv`, `dedupe_key_collisions_old_key.csv`, `non_blocking_open_items_passing_subjects.csv` (revision 2), `test_evidence.txt` (revision 2), `dryrun/` (stdout and plan hashes), plus `tests/ss1/audit-rebuild-20261129.guard.test.mts`.
 
 ## 10. What is needed before any import (not done here)
 
 An explicit owner decision per subject, independent review where documents require it (Agricultural Science veterinary gate first), resolution of English's audio asset, a read-only production check of the live `topics_ingestion_dedupe` definition and existing rows, and separate resolution of the blocked subjects.
+
+## 11. Revision log
+
+**Revision 2 (documentation corrections after independent review).** Documentation only; no importer code, package, approval record, database record or curriculum topic was changed. All figures in sections 1 to 5 and 7 (archive identity, 61/61 reconciliation, 1,210 rows, 1,703 blockers, 21-subject totals, seven passing subjects and 463 rows, English, source gaps, coverage, duplicate and dedupe-key counts) are unchanged; the independent review reproduced them. Changes:
+
+1. Section 8 and PR description: package-test failure list now includes food-and-nutrition (1); the total of 11 is unchanged.
+2. Section 8: committed `test_evidence.txt` with branch and base totals and all failing and skipped test names, plus reproduction prerequisites (git work tree; tsx, typescript, jszip, mammoth, pg, zod, dotenv, word-extractor).
+3. Section 6, weakness 4: Agricultural Science veterinary warning expanded (BLOCKING register entry; owner-authorization disclaimer; APPROVED/VERIFIED versus PENDING/DEFERRED conflict).
+4. Section 6: new subsection on the 296 non-blocking open items, with `non_blocking_open_items_passing_subjects.csv`, naming the Biology safety-SOP and teacher-review items and the Literature teacher-review item.
+5. Section 1: READY FOR REVIEW definition clarified.
