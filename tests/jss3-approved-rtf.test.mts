@@ -12,8 +12,10 @@ const good = (): ParsedRowLike[] => entry.rows.map(r => ({
   className: 'JSS 3', subjectName: 'Music', termLabel: '1st Term', weekLabel: `WEEK ${r.week}`, title: r.title,
 }));
 
-test('registry holds exactly the one approved Music route with eight unique weeks', () => {
+test('registry holds one proposed Music route, inactive pending owner approval', () => {
   assert.equal(APPROVED_RTF_CONVERSIONS.length, 1);
+  assert.equal(entry.ownerApproved, false);
+  assert.match(entry.approval, /PENDING/);
   assert.deepEqual(entry.rows.map(r => r.week), [1, 2, 3, 4, 5, 6, 7, 8]);
   assert.equal(new Set(entry.rows.map(r => r.title.toLowerCase())).size, 8);
 });
@@ -24,8 +26,8 @@ test('registry never registers the repository DOCX hash or any converted-DOCX ha
   assert.equal((dump.match(/[0-9a-f]{64}/g) ?? []).length, 1);
 });
 
-test('matches only the exact RTF hash and basename', () => {
-  assert.ok(findApprovedRtfConversion(RTF_SHA, 'JSS3 Alpha term music Enote.rtf'));
+test('does not release the proposed route until explicit owner approval is recorded', () => {
+  assert.equal(findApprovedRtfConversion(RTF_SHA, 'JSS3 Alpha term music Enote.rtf'), null);
   assert.equal(findApprovedRtfConversion(RTF_SHA.replace(/.$/, '0'), 'JSS3 Alpha term music Enote.rtf'), null);
   assert.equal(findApprovedRtfConversion(RTF_SHA, 'other.rtf'), null);
 });
