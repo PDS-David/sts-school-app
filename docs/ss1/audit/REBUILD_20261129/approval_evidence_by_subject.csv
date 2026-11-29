@@ -1,0 +1,22 @@
+subject,package_status,lessons,lessons_approved,lessons_pending,lessons_other,lessons_verified,lessons_verification_deferred,assets,assets_approved,assets_pending,approval_ref_kinds,distinct_approval_refs,verification_ref_kinds
+agricultural-science,IMPLEMENTED,47,47,0,0,47,0,40,40,0,other free text=47,2,other=47
+biology,IMPLEMENTED,48,48,0,0,48,0,12,12,0,other free text=48,1,other=48
+bookkeeping,IMPLEMENTED,32,32,0,0,32,0,0,0,0,free-text owner instruction (general)=32,1,CI/workflow run reference (technical)=32
+catering-craft,IMPLEMENTED,38,38,0,0,0,38,0,0,0,free-text owner instruction (general)=38,1,n/a
+chemistry,PENDING,9,0,9,0,0,9,0,0,0,n/a,0,n/a
+civic-education,PENDING,2,0,2,0,0,2,0,0,0,n/a,0,n/a
+commerce,PENDING,1,0,1,0,0,1,0,0,0,n/a,0,n/a
+data-processing,PENDING,2,0,2,0,0,2,0,0,0,n/a,0,n/a
+economics,PENDING,2,0,2,0,0,2,0,0,0,n/a,0,n/a
+english,IMPLEMENTED,152,152,0,0,0,152,1,0,1,OWNER-ATTESTATION-<date>:<lesson-id> (per-lesson token)=152,152,n/a
+financial-accounting,PENDING,2,0,2,0,0,2,0,0,0,n/a,0,n/a
+food-and-nutrition,PENDING,0,0,0,0,0,0,0,0,0,n/a,0,n/a
+french,IMPLEMENTED,40,40,0,0,0,40,0,0,0,free-text owner instruction (general)=40,1,n/a
+further-mathematics,PENDING,25,0,25,0,0,25,24,0,24,n/a,0,n/a
+geography,PENDING,21,0,21,0,0,21,0,0,0,n/a,0,n/a
+government,PENDING,21,0,21,0,0,21,0,0,0,n/a,0,n/a
+literature,IMPLEMENTED,27,27,0,0,27,0,0,0,0,free-text owner instruction (general)=27,1,CI/workflow run reference (technical)=27
+mathematics,IMPLEMENTED,27,27,0,0,27,0,12,12,0,free-text owner instruction (general)=27,1,CI/workflow run reference (technical)=27
+physics,PENDING,38,0,38,0,0,38,35,0,35,n/a,0,n/a
+technical-drawing,PENDING,9,0,9,0,0,9,111,0,111,n/a,0,n/a
+yoruba,PENDING,25,0,25,0,0,25,1,0,1,n/a,0,n/a
