@@ -10,6 +10,7 @@ import { generateTempPassword, generateNumericPin } from '../utils/password.js';
 import { PIN_HASH_VERSION, PinConfigError, checkPin, generateTemporaryPin, hashPin } from '../utils/pin.js';
 import { revokeUserSessions } from '../utils/authSessions.js';
 import { accountKeyFor } from '../utils/usernames.js';
+import { classUsernameFromName } from '../utils/usernamePolicy.js';
 import { clearAccountThrottle } from '../utils/loginThrottle.js';
 import { getBackupStatus, runBackup, BackupConfigError } from '../utils/backup.js';
 import { assertTeacherReadyForApproval, normalizeTeacherSubjectIds, TeacherAssignmentValidationError, validateTeacherAssignments } from '../utils/teacherAssignments.js';
@@ -204,9 +205,9 @@ router.get('/parent-logins', async (req, res) => {
 // class teachers only (role==='teacher' with a non-empty assigned_class)
 // — a subject-only teacher (no assigned_class) still gets an
 // admin-chosen username, same as every non-teacher role.
-function classTeacherUsername(className: string): string {
-  return className.toLowerCase().replace(/[^a-z0-9]/g, '');
-}
+// The derivation itself lives in utils/usernamePolicy.ts so the self-registration
+// reserved-name list and this endpoint can never disagree about it.
+const classTeacherUsername = classUsernameFromName;
 
 // Empty or whitespace-only text means "no value" for these optional columns.
 // `?? null` alone does not catch it (an empty string is not null/undefined), and

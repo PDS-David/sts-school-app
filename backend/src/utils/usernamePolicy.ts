@@ -54,7 +54,7 @@ export function validateTeacherSelfRegistrationUsername(raw: unknown): TeacherUs
 /**
  * The username the admin console (routes/admin.ts classTeacherUsername())
  * derives for a class teacher: 'JSS 1' -> 'jss1', 'Pre-Nursery' -> 'prenursery'.
- * admin.ts keeps its own copy; a unit test fails if the two drift apart.
+ * admin.ts imports this function (single source); a unit test fails if a second copy reappears.
  */
 export function classUsernameFromName(className: string): string {
   return className.toLowerCase().replace(/[^a-z0-9]/g, '');

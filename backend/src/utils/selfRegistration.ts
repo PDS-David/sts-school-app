@@ -4,6 +4,7 @@ import { auditInTransaction } from './audit.js';
 import { usernameBaseFromName } from './password.js';
 import { normalizeUsername } from './usernames.js';
 import { isReservedUsername, reservedUsernamesFromClassNames } from './usernamePolicy.js';
+import { isUsernameUniqueViolation } from './dbUniqueErrors.js';
 
 type SelfClaimInput = {
   schoolCode: string;
@@ -66,13 +67,6 @@ async function acquireKeyLock(client: PoolClient, key: string): Promise<void> {
  */
 async function acquireUsernameLock(client: PoolClient, username: string): Promise<void> {
   await acquireKeyLock(client, `username-create:${normalizeUsername(username)}`);
-}
-
-/** Unique-index violations that mean "this username is taken". */
-const USERNAME_UNIQUE_INDEXES = new Set(['users_username_global_non_teacher_uq', 'users_teacher_school_username_uq']);
-function isUsernameUniqueViolation(error: unknown): boolean {
-  const e = error as { code?: string; constraint?: string } | null;
-  return !!e && e.code === '23505' && typeof e.constraint === 'string' && USERNAME_UNIQUE_INDEXES.has(e.constraint);
 }
 
 async function writeSecurityAudit(

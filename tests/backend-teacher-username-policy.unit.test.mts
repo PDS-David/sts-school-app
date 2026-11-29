@@ -119,12 +119,12 @@ test('classUsernameFromName matches the admin console derivation exactly', () =>
   assert.equal(classUsernameFromName('PRY 1'), 'pry1');
   assert.equal(classUsernameFromName('Pre-Nursery'), 'prenursery');
   assert.equal(classUsernameFromName('  Primary   4 '), 'primary4');
-  // admin.ts keeps its own private copy (it is deliberately not edited by this
-  // change). Guard against the two drifting apart.
+  // Single source of truth (Task 5B Stage 1): admin.ts imports this derivation
+  // instead of keeping a private copy, so the two can no longer drift apart.
   const adminSource = readFileSync(new URL('../backend/src/routes/admin.ts', import.meta.url), 'utf8');
-  const match = adminSource.match(/function classTeacherUsername\(className: string\): string \{\s*return ([^;]+);/);
-  assert.ok(match, 'classTeacherUsername() not found in admin.ts');
-  assert.equal(match![1].trim(), "className.toLowerCase().replace(/[^a-z0-9]/g, '')");
+  assert.match(adminSource, /import \{ classUsernameFromName \} from '\.\.\/utils\/usernamePolicy\.js';/, 'admin.ts must import classUsernameFromName');
+  assert.match(adminSource, /const classTeacherUsername = classUsernameFromName;/, 'admin.ts must alias the shared derivation');
+  assert.ok(!adminSource.includes("className.toLowerCase().replace(/[^a-z0-9]/g, '')"), 'admin.ts must not keep its own copy of the derivation');
   const policySource = readFileSync(new URL('../backend/src/utils/usernamePolicy.ts', import.meta.url), 'utf8');
-  assert.ok(policySource.includes("className.toLowerCase().replace(/[^a-z0-9]/g, '')"), 'usernamePolicy.ts must use the same derivation as admin.ts');
+  assert.ok(policySource.includes("className.toLowerCase().replace(/[^a-z0-9]/g, '')"), 'usernamePolicy.ts owns the derivation');
 });

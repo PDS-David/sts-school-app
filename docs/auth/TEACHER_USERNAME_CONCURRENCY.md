@@ -91,11 +91,25 @@ runs plus 5 test runs.
      runner change.
 3. Admin `POST /admin/users` should do the duplicate check and INSERT in one
    transaction under the shared lock and map 23505 to 409.
-4. `classUsernameFromName()` duplicates `classTeacherUsername()` in `admin.ts`;
-   a unit test fails if they drift.
+4. ~~`classUsernameFromName()` duplicates `classTeacherUsername()` in `admin.ts`~~
+   Resolved in Task 5B Stage 1: `admin.ts` now imports `classUsernameFromName()`; a unit
+   test fails if a second copy reappears.
 
 ## 6. Out of scope and unchanged
 
 PIN policy, sessions, teacher assignments, approval logic, `full_name`
 behaviour, login, student/parent/admin registration formats, and all production
 configuration and data.
+
+## 7. Task 5B Stage 1 (shared helpers, still no migration)
+
+- Username normalisation stays in `utils/usernames.ts` (`normalizeUsername`);
+  the policy in `utils/usernamePolicy.ts` and self-registration build on it.
+  `admin.ts` now imports `classUsernameFromName()` instead of keeping a copy.
+- `utils/dbUniqueErrors.ts` maps PostgreSQL unique violations (23505) by the
+  structured `constraint` field, not by parsing `detail`. For the expression
+  indexes above PostgreSQL reports `Key (lower(username))=(...)`; the previous
+  `/Key \(([^)]+)\)/` regex in the global error handler turned that into
+  "That lower(username is already in use." It now says "That username is
+  already in use." Plain-column messages are unchanged.
+- No index is created, changed or dropped. The held `0021` migration is untouched.
