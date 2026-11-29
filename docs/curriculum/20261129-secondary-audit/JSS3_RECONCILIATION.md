@@ -46,3 +46,23 @@ No production database access was available, so existing production rows were **
 1. Supply `JSS3 Alpha term music Enote.docx` (converted Music source), or approve another route, so the importer audit passes.
 2. Owner decisions on the 10 held entries and the Mathematics version.
 3. Existing JSS 3 open gaps (`docs/jss3/OPEN_BLOCKERS.csv`, `CONTENT_GAPS_R9_UNCHANGED.csv`) still apply.
+
+## Addendum — source versions (2026-11-29, follow-up review)
+
+### Mathematics 1st Term: the two versions
+| | Version in nested ZIP (**repo-audited**) | Version in loose term folder |
+|---|---|---|
+| Archive path | `JSS 3/JSS3 1ST TERM -20230730T165411Z-001.zip` → `JSS3 1ST TERM /JSS 3 MATHEMATICS.docx` | `JSS 3/JSS3 1ST TERM_/JSS 3 MATHEMATICS.docx` |
+| SHA-256 | `861fa30027c84849cffdec80fc09679553d0aa7c0f9c38087229f1681dd88be9` | `ea25b549d4a7f1c8a0ab4583cad3f597153ba010bdeff69da95321118d4eddca` |
+| Size / file date | 227,795 bytes / 2020-10-03 | 225,950 bytes / 2023-08-17 |
+| Topics produced | 10 | 10 (identical weeks and titles) |
+
+The repository manifest (`docs/jss3/batch2-close/F_INTEGRATION/EXPECTED_SOURCES.csv`, derived from `SEMANTIC_CLOSURE.csv`) is bound to the nested-ZIP hash `861fa300…`. The loose-folder copy is a later edit. A token-level text comparison shows only formatting differences in the binary-notation working lines and one capitalisation change ("Agric"/"agric"); no heading, week or topic differs. **No version has been chosen or replaced.** The existing audited version remains the reference; the owner should confirm whether the 2023 loose copy supersedes it.
+
+### Music Alpha Term (RTF now supplied)
+`JSS3_Alpha_term_music_Enote.rtf` (sha256 `23473ea2…e9ee58f7…`, i.e. `23473ea2d27720667643842a0b5eaf9b1222aa560cce54b75b918eead58ee9e8`) is byte-identical to the RTF already inside the JSS 3 ZIP, so it adds no new source. The repository's expected converted DOCX (`JSS3 Alpha term music Enote.docx`, sha256 `2556cd7036933ea9e3211652c5fb75054c9fdfd9bc4ee2bf4177f764eab67c3a`) is **still not supplied**. As a scratch-only diagnostic (not committed, not importable, different hash `cad33d40…`) a LibreOffice conversion of the RTF parses as 8 First Term Music rows (weeks 1–8), consistent with the 313 vs 305 difference. These 8 topics remain **unconfirmed and are not in the inventory**.
+
+### Where things are
+- Row inventory: `JSS3_dryrun_inventory.csv`; Third Term map: `JSS3_third_term_map.csv`; counts: `SECONDARY_DRYRUN_COUNTS_BY_CLASS_SUBJECT_TERM.csv`
+- Source-hash comparison: `JSS3_SOURCE_HASH_COMPARISON.csv` (37 match in both layouts, 1 matches nested ZIP only = Mathematics, 1 missing = Music DOCX)
+- Ten held entries (awaiting owner decision, unresolved): `JSS3_pending_held.txt` (8 manifest-pending) plus the two held rows (Yoruba AKANLO EDE, PHE Taekwondo practical) flagged `held` in `JSS3_third_term_map.csv`
