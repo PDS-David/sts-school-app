@@ -1,8 +1,9 @@
 /**
- * Owner-approved RTF → DOCX conversion routes for sources the importer cannot read directly.
+ * Proposed RTF → DOCX conversion routes for sources the importer cannot read directly.
  *
- * The importer rejects every `.rtf` (UNSUPPORTED_DOCUMENT). An RTF is released from that block ONLY when ALL hold:
- *   1. its sha-256 equals a registered, owner-approved RTF hash (so a different or edited RTF still blocks);
+ * The importer rejects every `.rtf` (UNSUPPORTED_DOCUMENT). A route remains inactive until ownerApproved is explicitly true.
+ * Once approved, an RTF is released from that block ONLY when ALL hold:
+ *   1. its sha-256 equals the registered RTF hash (so a different or edited RTF still blocks);
  *   2. the registered converted DOCX sits in the SAME directory under the registered basename;
  *   3. the rows the importer parses from that DOCX equal the registered rows exactly (class, subject, term,
  *      count, week and title), checked after parsing. Any difference blocks the audit.
@@ -22,6 +23,7 @@ export interface ApprovedRtfConversion {
   subjectName: string;
   termLabel: string;
   rows: readonly ApprovedRtfRow[];
+  ownerApproved: boolean;
   approval: string;
   evidence: string;
 }
@@ -45,7 +47,8 @@ export const APPROVED_RTF_CONVERSIONS: readonly ApprovedRtfConversion[] = [
       { week: 7, title: 'MELODY WRITING' },
       { week: 8, title: 'MUSICAL FORMS' },
     ],
-    approval: 'Owner approved the supplied RTF as the source for these eight First Term topics (2026-11-29).',
+    ownerApproved: false,
+    approval: 'PENDING: explicit owner approval of the RTF conversion/import route is required.',
     evidence: 'docs/curriculum/20261129-secondary-audit/music/ (PR #1073): two independent extractions agree 8/8.',
   },
 ];
@@ -62,7 +65,7 @@ export function weekNumber(label: string): number | null {
 }
 
 export function findApprovedRtfConversion(rtfSha256: string, rtfBasename: string): ApprovedRtfConversion | null {
-  return APPROVED_RTF_CONVERSIONS.find(e => e.rtfSha256 === rtfSha256 && e.rtfBasename === rtfBasename) ?? null;
+  return APPROVED_RTF_CONVERSIONS.find(e => e.ownerApproved && e.rtfSha256 === rtfSha256 && e.rtfBasename === rtfBasename) ?? null;
 }
 
 export interface ParsedRowLike { className: string; subjectName: string; termLabel: string; weekLabel: string; title: string }
