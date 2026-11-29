@@ -8,6 +8,7 @@ import { signAccess, verifyRefresh } from '../utils/jwt.js';
 import { pinSetupOutstanding, readLearningAccessPolicy, requireAuth } from '../middleware/auth.js';
 import { audit, auditInTransaction } from '../utils/audit.js';
 import { accountKeyFor, normalizeUsername } from '../utils/usernames.js';
+import { validateTeacherSelfRegistrationUsername } from '../utils/usernamePolicy.js';
 import { PIN_HASH_VERSION, PinConfigError, burnDummyVerification, checkPin, hashPin, verifyCredential } from '../utils/pin.js';
 import { rehashLegacyPinAfterLogin } from '../utils/pinRehash.js';
 import { recordLoginSuccess, reserveLoginAttempt, validDeviceId } from '../utils/loginThrottle.js';
@@ -788,7 +789,15 @@ router.post('/self-register', async (req, res) => {
     }
   }
 
-  const normalizedUsername = username.trim().toLowerCase();
+  let normalizedUsername = username.trim().toLowerCase();
+  if (role === 'teacher') {
+    // Teacher-only policy (format, length, normalisation). Student and parent
+    // self-registration keep their existing behaviour. Reserved-name and
+    // duplicate checks need the database and run in registerSelfServiceAccount.
+    const usernameCheck = validateTeacherSelfRegistrationUsername(username);
+    if (!usernameCheck.ok) return res.status(400).json({ error: usernameCheck.error });
+    normalizedUsername = usernameCheck.username;
+  }
   const normalizedSchool = school_code.trim();
   const normalizedName = full_name.trim();
   const normalizedPhone = phone.trim();
@@ -813,6 +822,9 @@ router.post('/self-register', async (req, res) => {
     wardAdmissionNumber: role === 'parent' ? ward_admission_number?.trim() : undefined,
   });
 
+  if (result.kind === 'username_reserved') {
+    return res.status(400).json({ error: 'That username is reserved and cannot be used — pick another.' });
+  }
   if (result.kind === 'username_taken') {
     return res.status(409).json({ error: 'That username is already taken — pick another.' });
   }
