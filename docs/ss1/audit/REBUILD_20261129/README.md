@@ -1,6 +1,6 @@
 # SS1 read-only audit rebuild — 2026-11-29
 
-Status: **CHECKPOINT 2 of 3 (archive/registry evidence + dry-run and subject-level results). Final report pending.**
+Status: **FINAL (checkpoint 3 of 3). See REPORT.md. Nothing here is approved for import.**
 
 - Base: `master` @ 5e62674554383b5c3592d421f7d8e8e3d2245b83
 - Scope: SS1 only. Read-only. No production database connection, no importer run, no `--yes`.
