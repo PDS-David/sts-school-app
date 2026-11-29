@@ -2,6 +2,9 @@ import type { PoolClient } from 'pg';
 import { withTransaction } from '../db/pool.js';
 import { auditInTransaction } from './audit.js';
 import { usernameBaseFromName } from './password.js';
+import { normalizeUsername } from './usernames.js';
+import { isReservedUsername, reservedUsernamesFromClassNames } from './usernamePolicy.js';
+import { isUsernameUniqueViolation } from './dbUniqueErrors.js';
 
 type SelfClaimInput = {
   schoolCode: string;
@@ -41,6 +44,7 @@ type SelfRegistrationInput = {
 export type SelfRegistrationResult =
   | { kind: 'registered'; username: string }
   | { kind: 'username_taken' }
+  | { kind: 'username_reserved' }
   | { kind: 'school_not_found' }
   | { kind: 'class_not_found' }
   | { kind: 'student_not_found' }
@@ -48,6 +52,21 @@ export type SelfRegistrationResult =
 
 async function acquireKeyLock(client: PoolClient, key: string): Promise<void> {
   await client.query('SELECT pg_advisory_xact_lock(hashtext($1)::bigint)', [key]);
+}
+
+/**
+ * One advisory-lock key per normalised username, shared by every path in this
+ * module that creates a username (self-registration of every role, and the
+ * student self-claim), so they serialise against each other.
+ *
+ * LIMIT: an advisory lock only protects code that takes it. Admin-created
+ * users (routes/admin.ts) and parent auto-provisioning
+ * (utils/parentProvisioning.ts) do NOT take it, and the database does not
+ * enforce cross-role / cross-school username uniqueness. See
+ * docs/auth/TEACHER_USERNAME_CONCURRENCY.md.
+ */
+async function acquireUsernameLock(client: PoolClient, username: string): Promise<void> {
+  await acquireKeyLock(client, `username-create:${normalizeUsername(username)}`);
 }
 
 async function writeSecurityAudit(
@@ -118,25 +137,38 @@ export async function claimStudentAccount(input: SelfClaimInput): Promise<SelfCl
     if (codeCheck.kind !== 'valid') return codeCheck;
 
 
-    const { rows: studentRows } = await client.query(
-      `SELECT id, full_name
-       FROM students
-       WHERE id=$1 AND school_code=$2 AND class_name=$3
-         AND user_id IS NULL AND admission_number=$4 AND deleted_at IS NULL
-       FOR UPDATE`,
-      [input.studentId, input.schoolCode, input.className, input.admissionNumber.trim()],
-    );
-    const student = studentRows[0];
-    if (!student) return { kind: 'student_not_found' };
+    const studentWhere = `id=$1 AND school_code=$2 AND class_name=$3
+         AND user_id IS NULL AND admission_number=$4 AND deleted_at IS NULL`;
+    const studentParams = [input.studentId, input.schoolCode, input.className, input.admissionNumber.trim()];
 
-    const baseUsername = usernameBaseFromName(student.full_name);
-    await acquireKeyLock(client, `self-claim-username:${baseUsername}`);
+    // Lock order is [class code row] -> [username locks] -> [student row], the
+    // same username-before-student-row order registerSelfServiceAccount()
+    // uses, so sharing the username lock key cannot create a deadlock cycle.
+    // The student's name is read WITHOUT a row lock first only to derive the
+    // username; it is re-checked once the row is locked.
+    const { rows: preRows } = await client.query(`SELECT full_name FROM students WHERE ${studentWhere}`, studentParams);
+    if (!preRows[0]) return { kind: 'student_not_found' };
+
+    const baseUsername = usernameBaseFromName(preRows[0].full_name);
     let username = baseUsername;
     for (let suffix = 1; ; suffix++) {
-      const { rows: taken } = await client.query('SELECT id FROM users WHERE username=$1', [username]);
+      // Lock every candidate, not just the base: a teacher registering
+      // 'john.doe1' must serialise against a claim that probes 'john.doe1'.
+      await acquireUsernameLock(client, username);
+      const { rows: taken } = await client.query('SELECT id FROM users WHERE lower(btrim(username))=$1', [username]);
       if (!taken.length) break;
       username = `${baseUsername}${suffix}`;
     }
+
+    const { rows: studentRows } = await client.query(
+      `SELECT id, full_name FROM students WHERE ${studentWhere} FOR UPDATE`,
+      studentParams,
+    );
+    const student = studentRows[0];
+    // Gone, claimed concurrently, or renamed between the read and the lock
+    // (the username above was derived from the old name): safe to refuse; the
+    // caller can simply retry.
+    if (!student || usernameBaseFromName(student.full_name) !== baseUsername) return { kind: 'student_not_found' };
 
     const { rows: users } = await client.query(
       `INSERT INTO users(username,password_hash,role,full_name,school_code,must_change_pw,must_set_pin,pin_hash_version,pin_set_at)
@@ -174,10 +206,23 @@ export async function registerSelfServiceAccount(
   input: SelfRegistrationInput,
 ): Promise<SelfRegistrationResult> {
   return withTransaction(async (client) => {
-    await acquireKeyLock(client, `self-register-username:${input.username}`);
+    // One normalisation everywhere: lower(btrim(username)), the same
+    // expression the login lookup uses. The stored value is the normalised one.
+    const username = normalizeUsername(input.username);
+    await acquireUsernameLock(client, username);
+
+    if (input.role === 'teacher') {
+      // Reserved is decided before duplicate so a 'taken' answer never reveals
+      // whether the admin console has already issued a class-teacher username.
+      const { rows: classRows } = await client.query('SELECT name FROM classes');
+      if (isReservedUsername(username, reservedUsernamesFromClassNames(classRows.map((r: { name: string }) => r.name)))) {
+        return { kind: 'username_reserved' };
+      }
+    }
+
     const { rows: taken } = await client.query(
-      'SELECT id FROM users WHERE username=$1',
-      [input.username],
+      'SELECT id FROM users WHERE lower(btrim(username))=$1',
+      [username],
     );
     if (taken[0]) return { kind: 'username_taken' };
 
@@ -243,12 +288,27 @@ export async function registerSelfServiceAccount(
       studentId = String(wards[0].id);
     }
 
-    const { rows: users } = await client.query(
-      `INSERT INTO users(username,password_hash,role,full_name,phone,school_code,pending_admin_review,must_change_pw,must_set_pin,pin_hash_version,pin_set_at)
-       VALUES($1,$2,$3,$4,$5,$6,TRUE,FALSE,$7::int IS NULL,$7::int,CASE WHEN $7::int IS NULL THEN NULL ELSE clock_timestamp() END)
-       RETURNING id,username`,
-      [input.username, input.passwordHash, input.role, input.fullName, input.phone, input.schoolCode, input.pinHashVersion ?? null],
-    );
+    // A path that does not take the username lock (admin-created users) can
+    // still win the race; the partial unique indexes then reject this INSERT.
+    // Report that as "taken", not as an unhandled database error. The
+    // savepoint keeps the surrounding transaction usable.
+    await client.query('SAVEPOINT username_insert');
+    let users: Array<{ id: string; username: string }>;
+    try {
+      ({ rows: users } = await client.query(
+        `INSERT INTO users(username,password_hash,role,full_name,phone,school_code,pending_admin_review,must_change_pw,must_set_pin,pin_hash_version,pin_set_at)
+         VALUES($1,$2,$3,$4,$5,$6,TRUE,FALSE,$7::int IS NULL,$7::int,CASE WHEN $7::int IS NULL THEN NULL ELSE clock_timestamp() END)
+         RETURNING id,username`,
+        [username, input.passwordHash, input.role, input.fullName, input.phone, input.schoolCode, input.pinHashVersion ?? null],
+      ));
+    } catch (error) {
+      if (isUsernameUniqueViolation(error)) {
+        await client.query('ROLLBACK TO SAVEPOINT username_insert');
+        return { kind: 'username_taken' };
+      }
+      throw error;
+    }
+    await client.query('RELEASE SAVEPOINT username_insert');
     const user = users[0];
 
     if (input.role === 'student' && onlineClassName) {

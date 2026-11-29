@@ -27,6 +27,7 @@ import onlineExamsRouter from './routes/onlineExams.js';
 import { startBackupScheduler } from './utils/backup.js';
 import { pool } from './db/pool.js';
 import { installFatalProcessHandlers } from './utils/fatalProcessHandlers.js';
+import { uniqueViolationMessage } from './utils/dbUniqueErrors.js';
 import {
   assertRateLimitPostgresConfigured,
   createPostgresRateLimitStore,
@@ -118,9 +119,12 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
   // history stays attributable). Neither is a server bug, both are ordinary
   // things an admin will hit, so they get a real 409 with an actionable
   // message instead of a generic crash-shaped error.
-  if (err?.code === '23505') { // unique_violation
-    const field = /Key \(([^)]+)\)/.exec(err.detail ?? '')?.[1] ?? 'value';
-    return res.status(409).json({ error: `That ${field.replace(/_/g, ' ')} is already in use.` });
+  // The message comes from the shared mapper, which classifies by constraint
+  // name: reading `detail` with a "Key (column)" regex mangles expression
+  // indexes such as lower(username).
+  const uniqueMessage = uniqueViolationMessage(err); // 23505 unique_violation
+  if (uniqueMessage) {
+    return res.status(409).json({ error: uniqueMessage });
   }
   if (err?.code === '23503') { // foreign_key_violation
     // Found in QA Pass 8: this used to assume every FK violation was a blocked
