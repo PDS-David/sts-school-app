@@ -91,6 +91,7 @@ jobs:
           python3 -m unittest discover -s tests -p "test_jss3_staging_attach_plan.py"
           python3 -m unittest discover -s tests -p "test_jss3_noun_attribution_assets.py"
           node --test tests/*.cjs
+          node --import tsx --test tests/ingest-subject-canonicalization.test.mts
           node --import tsx --test tests/ss1/bookkeeping.package.test.mts tests/ss1/bookkeeping.assessment.test.mts tests/ss1/biology.package.test.mts
           # english.json is excluded: ENGLISH-BODY-036 is IMPLEMENTED_EQUIVALENT with no supplement (owner decision pending). Remove the exclusion once resolved.
           for f in backend/src/db/ss1/subjects/*.json; do s=$(basename "$f" .json); [ "$s" = english ] && continue; npm --prefix backend run db:ss1:validate-packages -- "$s"; done

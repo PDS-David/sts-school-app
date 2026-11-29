@@ -254,7 +254,10 @@ const SUBJECT_PATTERNS: Array<[RegExp, string]> = [
   [/civic/i, 'Civic Education'],
   [/\bp\.?\s*h\.?\s*e\.?\b|physical/i, 'Physical & Health Education'],
   [/\bcca\b|cultural/i, 'Cultural & Creative Arts'],
-  [/\bict\b|computer|data\s*process/i, 'Computer Studies'],
+  // Keep the approved secondary subjects distinct: Data Processing is not
+  // an alias for Computer Studies.
+  [/data\s*process/i, 'Data Processing'],
+  [/\bict\b|computer/i, 'Computer Studies'],
   [/home\s*eco/i, 'Home Economics'],
   [/literature|\blit\.?\s*in\s*eng/i, 'Literature-in-English'],
   [/english|\beng\.?\s*lang\b/i, 'English Language'],
@@ -272,10 +275,10 @@ const SUBJECT_PATTERNS: Array<[RegExp, string]> = [
   [/basic\s*tech|\bbst\b|\bb\.?\s*tech\b|basci\s*tech/i, 'Basic Technology'],
   [/french/i, 'French'],
   [/\bmusic\b/i, 'Music'],
-  [/book\s*keep/i, 'Book Keeping'],
+  [/book\s*keep/i, 'Bookkeeping'],
   [/financial\s*account/i, 'Financial Accounting'],
-  [/catering/i, 'Catering Craft Practices'],
-  [/f\s*_?\s*n\b|food.*nutrition/i, 'Food & Nutrition'],
+  [/catering/i, 'Catering Craft'],
+  [/f\s*_?\s*n\b|food.*nutrition/i, 'Food and Nutrition'],
 ];
 
 // Best-effort cleanup for a token matching none of the patterns above — so
@@ -294,7 +297,7 @@ function cleanUnmatchedSubjectToken(raw: string): string {
     .join(' ');
 }
 
-function inferSubjectName(...candidates: string[]): { name: string; fallback: boolean } {
+export function inferSubjectName(...candidates: string[]): { name: string; fallback: boolean } {
   for (const candidate of candidates) {
     if (!candidate) continue;
     // Normalize underscore/hyphen separators to spaces before matching —
