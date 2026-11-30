@@ -14,7 +14,7 @@ The builder only creates a bundle when:
 2. the approved topic list aligns in source order with exactly one contiguous run of PDF `Learning Outcome` blocks; any extra blocks are preserved separately and never attached to a topic;
 3. every topic title is present in its corresponding block and the matching offset is unique; an ambiguous alignment fails closed.
 
-It fails closed when counts or title mapping do not match. It does not guess term allocation, generate lesson text, modify canonical curriculum rows or write to the production database.
+It fails closed when the topic register cannot be mapped to one unique contiguous run of source blocks. It does not guess term allocation, generate lesson text, modify canonical curriculum rows or write to the production database.
 
 ## Current generated coverage
 
