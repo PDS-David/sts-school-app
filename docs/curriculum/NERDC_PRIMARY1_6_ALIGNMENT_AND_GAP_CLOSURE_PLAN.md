@@ -210,3 +210,18 @@ An independent curriculum-rollout tracker updated 13 August 2026 reports that th
 Operational implication: do not label Primary 2, 3, 5 or 6 fully NERDC-verified merely because NERDC's landing page has a class link. For each required grade/subject, record separately: (1) approved subject, (2) official grade page exists, (3) exact revised grade/subject PDF retrieved, (4) PDF edition and class verified, (5) topics/outcomes extracted and mapped, and (6) lesson content verified. A subject with an approved listing but no retrievable applicable revised PDF remains an explicit source-availability blocker. Do not fill it from old e-Curriculum content, third-party schemes of work or another grade's PDF.
 
 References checked during this update: NERDC revised curriculum home and its Primary 1–6 links; NERDC's signed 8 September 2025 approved-offerings notice; HeadTeacher.ng's dated 13 August 2026 rollout report (secondary corroboration only); and September 2026 reporting on the three textbook-assessment cycles (secondary corroboration only).
+
+
+### Search-index discovery update — 2026-11-30 (second pass)
+
+A second targeted search pass was run against the official LMIS host for revised Primary 2, Primary 3, Primary 5 and Primary 6 PDFs, using the official curriculum title and class-specific path prefixes. The search index returned no matching revised Primary documents for those four grades in this pass. This is a **search-discovery negative**, not evidence that the documents do not exist or that the grade landing pages are empty; the previously recorded 403/404 fetch outcomes remain access outcomes only.
+
+The same pass reconfirmed two directly indexed official documents:
+- Primary 1 Cultural and Creative Arts, September 2025: https://lmis.nerdcportals.com.ng/pry_1/web/12.pdf
+- Primary 4 Basic Digital Literacy, September 2025: https://lmis.nerdcportals.com.ng/pry_4/necurrdc/viewer.html?file=14.pdf
+
+The Primary 4 Basic Digital Literacy search extraction exposes its table of contents and page references: Basics of Computing (digital devices, history, parts, peripherals, input and output devices); Basics Computer Operation (interface customisation, file management, digital content creation); Safety and Protection / Online Safety (safe internet use, phishing, cyberbullying, inclusivity); Basic Computer Programming (programming/game environment, Scratch, block coding, sequence); and Robotics and Artificial Intelligence (robotics, Pictoblox game development, AI). This confirms a usable topic index for that one document, but not the complete learning-outcome text or the rest of Primary 4 subjects.
+
+A revised JSS1 English Studies PDF and JSS1 Social and Citizenship Studies PDF also surfaced in the same index, both dated September 2025. They are recorded as leads for the separate JSS1 audit, not as evidence of Primary coverage. SSS1 Biology and Digital Technologies PDFs dated October 2025 also surfaced and are leads for the senior-secondary audit. Do not treat search-result snippets as binary retrieval, hash verification, or a completed class register.
+
+**Next retrieval requirement:** obtain the original PDF bytes from the official LMIS endpoints (not merely indexed text), calculate SHA-256, extract the complete class/subject/theme/topic/content-detail/outcome tables, and cite page numbers. Continue searching each class and each approved subject separately; do not stop after the first document discovered for a grade.
