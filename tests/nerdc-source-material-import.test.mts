@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import {
+  canonicalClassName,
+  canonicalSubjectName,
+  classifyExistingPackage,
+  classifyExistingStagedTopics,
+  normalizeCurriculumLabel,
+  parseArgs,
+  readDocuments,
+  schoolCodeForClass,
+  sourceMaterialFor,
+} from '../backend/src/db/importNerdcSourceMaterial.ts';
+
+const sourceTopic = {
+  class: 'JSS1',
+  subject: 'English Studies',
+  theme: 'Listening and Speaking',
+  topic: 'Oral Comprehension',
+  official_page: '1',
+  pdf_printed_page: '2',
+  pdf_page_index: 8,
+  registered_learning_outcome: 'Process and convey spoken information',
+  pdf_learning_outcome: 'Process, understand and convey spoken information effectively',
+  source_material: 'Learning Outcome: Process, understand and convey spoken information effectively\\nOral Comprehension\\nPerformance objectives and learning activities.',
+};
+const document = {
+  schema_version: 'nerdc-topic-source-material-v1',
+  source_id: 'JSS1_ENGLISH',
+  class: 'JSS1',
+  subject: 'English Studies',
+  source_title: 'NEW REVISED BASIC EDUCATION CURRICULUM ENGLISH STUDIES JSS 1',
+  edition: 'September 2025',
+  source_url: 'https://lmis.nerdcportals.com.ng/jss_1/necurrdc/1.pdf',
+  binary_sha256: 'b'.repeat(64),
+  topic_count: 1,
+  topics: [sourceTopic],
+};
+const packageRow = (overrides = {}) => ({
+  id: 17,
+  school_code: 'secondary',
+  class_name: 'JSS 1',
+  subject_name: 'English Studies',
+  source_id: 'JSS1_ENGLISH',
+  source_title: document.source_title,
+  edition: 'September 2025',
+  source_url: document.source_url,
+  source_sha256: document.binary_sha256,
+  topic_count: 1,
+  status: 'STAGED',
+  ...overrides,
+});
+const stagedTopic = (overrides = {}) => ({
+  topic_index: 1,
+  title: 'Oral Comprehension',
+  theme: 'Listening and Speaking',
+  official_page: '1',
+  pdf_printed_page: '2',
+  pdf_page_index: 8,
+  learning_outcome: sourceTopic.pdf_learning_outcome,
+  registered_learning_outcome: sourceTopic.registered_learning_outcome,
+  source_material: sourceMaterialFor(document, sourceTopic),
+  topic_id: null,
+  ...overrides,
+});
+
+test('curriculum labels normalize punctuation and spacing without synonym guessing', () => {
+  assert.equal(normalizeCurriculumLabel('Cultural & Creative Arts'), 'cultural creative arts');
+  assert.equal(normalizeCurriculumLabel('JSS1'), normalizeCurriculumLabel('JSS 1'));
+  assert.notEqual(normalizeCurriculumLabel('CRS/IRS'), normalizeCurriculumLabel('Christian Religious Studies'));
+});
+
+test('source class names are mapped to the exact class labels used by the app', () => {
+  assert.equal(canonicalClassName('Primary 1'), 'Primary 1');
+  assert.equal(canonicalClassName('Primary 4'), 'Primary 4');
+  assert.equal(canonicalClassName('JSS1'), 'JSS 1');
+  assert.equal(canonicalClassName('JSS2'), 'JSS 2');
+  assert.equal(schoolCodeForClass('Primary 4'), 'primary');
+  assert.equal(schoolCodeForClass('JSS 1'), 'secondary');
+  assert.throws(() => canonicalClassName('SS1'), /Unsupported NERDC class label/);
+});
+
+test('approved subject nomenclature is used without rewriting the PDF source title', () => {
+  assert.equal(canonicalSubjectName('P4_CRS', 'Christian Religious Studies'), 'CRS');
+  assert.equal(canonicalSubjectName('JSS1_CRS', 'CRS'), 'CRS');
+  assert.equal(canonicalSubjectName('JSS1_ENGLISH', 'English Studies'), 'English Studies');
+});
+
+test('staged source material preserves official PDF provenance and extracted content', () => {
+  const value = sourceMaterialFor(document, sourceTopic);
+  assert.match(value, /Edition: September 2025/);
+  assert.match(value, /Official TOC page: 1/);
+  assert.match(value, /PDF printed page: 2/);
+  assert.match(value, new RegExp(document.binary_sha256));
+  assert.match(value, /Performance objectives and learning activities/);
+});
+
+test('oversized or empty source material is rejected before staging', () => {
+  assert.throws(() => sourceMaterialFor(document, { ...sourceTopic, source_material: '' }), /Invalid or oversized/);
+  assert.throws(() => sourceMaterialFor(document, { ...sourceTopic, source_material: 'x'.repeat(24001) }), /Invalid or oversized/);
+});
+
+test('a new fingerprinted package is ready to stage', () => {
+  assert.equal(classifyExistingPackage(null, document, 'secondary', 'JSS 1', 'English Studies'), 'ready_to_stage');
+});
+
+test('an identical staged package is idempotent; an active package is recognized', () => {
+  assert.equal(classifyExistingPackage(packageRow(), document, 'secondary', 'JSS 1', 'English Studies'), 'already_staged');
+  assert.equal(classifyExistingPackage(packageRow({ status: 'ACTIVE' }), document, 'secondary', 'JSS 1', 'English Studies'), 'already_active');
+});
+
+test('a different PDF fingerprint or package identity is held as a conflict', () => {
+  assert.equal(classifyExistingPackage(packageRow({ source_sha256: 'c'.repeat(64) }), document, 'secondary', 'JSS 1', 'English Studies'), 'source_version_conflict');
+  assert.equal(classifyExistingPackage(packageRow(), document, 'secondary', 'JSS 2', 'English Studies'), 'source_version_conflict');
+});
+
+test('staged topic rows must match every source record and preserve topic order', () => {
+  assert.equal(classifyExistingStagedTopics(document, [stagedTopic()]), 'all_topics_match');
+  assert.equal(classifyExistingStagedTopics(document, []), 'topic_count_conflict');
+  assert.equal(classifyExistingStagedTopics(document, [stagedTopic({ title: 'Different title' })]), 'topic_content_conflict');
+});
+
+test('the staging-only importer never creates, updates or deletes canonical legacy topic rows', () => {
+  const source = readFileSync(new URL('../backend/src/db/importNerdcSourceMaterial.ts', import.meta.url), 'utf8');
+  assert.match(source, /INSERT INTO nerdc_curriculum_packages/);
+  assert.match(source, /INSERT INTO nerdc_curriculum_topics/);
+  assert.doesNotMatch(source, /INSERT INTO\\s+topics\\b/i);
+  assert.doesNotMatch(source, /UPDATE\\s+topics\\b/i);
+  assert.doesNotMatch(source, /DELETE FROM\\s+topics\\b/i);
+  assert.match(source, /activation is disabled in this staging-only increment/i);
+});
+
+
+test('package activation is rejected until a separate reviewed approval workflow exists', () => {
+  assert.throws(
+    () => parseArgs(['--apply', '--activate-package', 'P1_CCA']),
+    /activation is disabled in this staging-only increment/,
+  );
+  assert.equal(parseArgs([]).apply, false, 'default remains read-only');
+  assert.equal(parseArgs(['--apply']).apply, true, 'staging writes still require explicit --apply');
+});
+
+
+test('the staging importer loads only the six committed Primary/JSS bundles and all 98 topic records', async () => {
+  const sourceDir = fileURLToPath(new URL('../docs/curriculum/nerdc-source-material/', import.meta.url));
+  const documents = await readDocuments(sourceDir);
+  assert.deepEqual(documents.map(item => item.source_id), [
+    'P1_CCA',
+    'P4_CRS',
+    'JSS1_PHE',
+    'JSS1_ENGLISH',
+    'JSS1_SOCIAL_CITIZENSHIP',
+    'JSS2_NIGERIAN_HISTORY',
+  ]);
+  assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 98);
+});
