@@ -43,3 +43,16 @@ test('JSS1 NERDC Christian Religious Studies register contains all 16 official T
   assert(data.every(row => row[11] === '6c465aa9d01935c6956ac897fd91066aa112a6e94b9e926e9e6c3a91b2995f2b'));
   assert(data.every(row => row[12] === 'NOT_SPECIFIED'));
 });
+
+
+test('official NERDC PDF fingerprint manifest contains 14 unique, valid SHA-256 records', () => {
+  const rows = parseCsv(readFileSync(new URL('../docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv', import.meta.url), 'utf8'));
+  const [header, ...data] = rows;
+  assert.deepEqual(header, ['source_id','class','subject','source_url','bytes','sha256','verified_workflow_run','verified_date']);
+  assert.equal(data.length, 14);
+  assert.equal(new Set(data.map(row => row[0])).size, 14);
+  assert(data.every(row => row.length === header.length));
+  assert(data.every(row => /^[a-f0-9]{64}$/.test(row[5])));
+  assert(data.every(row => /^[1-9][0-9]*$/.test(row[4])));
+  assert(data.every(row => /^https:\/\/lmis\.nerdcportals\.com\.ng\//.test(row[3])));
+});
