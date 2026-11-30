@@ -188,3 +188,16 @@ A Primary class can be marked complete only when:
 - students can open, complete, save, resume and progress through the material, with automated and representative end-to-end tests passing.
 
 **Release rule:** no Primary class may be omitted from the first student release. Zero missing NERDC-required curriculum coverage is mandatory across Primary 1–6.
+
+
+## Source-access verification update — 2026-11-30
+
+The official NERDC revised-curriculum landing page was opened and its six Primary class links were verified. It links Primary 1–6 separately to the NERDC LMIS host. The landing page itself does not expose each class package's subject/PDF inventory in its HTML.
+
+The individual class landing routes were then followed directly. At the time of this check, Primary 1, 2, 4 and 5 returned HTTP 403 to the research client; Primary 3 and 6 returned HTTP 404. These are access/fetch outcomes, **not proof that the official curriculum packages do not exist**. Individual September 2025 PDFs remain discoverable through indexing for selected grade/subject combinations, but a complete per-class inventory and binary/hash verification has not yet been achieved.
+
+The NERDC e-Curriculum portal's legacy Subject Listings page is also reachable, but its footer identifies the portal as © 2013–2014 and its Primary lists contain the former subject structure (for example, separate Basic Technology, Information Technology, Civic Education, Security Education, Agriculture and Home Economics). It must not be treated as the revised September 2025 curriculum or used to fill gaps in the new LMIS package. It may be consulted only for historical crosswalk research.
+
+The controlling subject-offering source remains NERDC's signed 8 September 2025 notice, which lists the new Primary 1–3 and Primary 4–6 offerings and states that implementation begins at the entry classes of each three-year cycle as revised curricula are unveiled. The official revised-curriculum home page and subject-offering notice are distinct sources: one identifies grade-package entry points; the other defines approved subject offerings. Neither alone proves that every grade-specific topic PDF has been fully retrieved.
+
+**Current evidence status:** subject-level offering rules are authoritative and verified; complete topic/theme/outcome extraction for all Primary grades remains open. No topics are inferred from the legacy portal, secondary websites or class filenames.
