@@ -4,12 +4,19 @@ on:
   push:
     branches:
       - curriculum/nerdc-topic-source-material-20261130
+      - curriculum/nerdc-source-material-import-20261130
     paths:
       - '.github/workflows/nerdc-topic-source-material.yml'
       - 'scripts/build-nerdc-topic-source-material.mjs'
+      - 'docs/curriculum/**/NERDC_*_TOC.csv'
+      - 'tests/nerdc-topic-source-material.test.mjs'
 
 permissions:
   contents: write
+
+concurrency:
+  group: nerdc-source-material-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   extract-verified-topic-source-material:
@@ -42,7 +49,7 @@ jobs:
           while IFS=, read -r source_id class subject url expected_bytes expected_sha verified_run verified_date; do
             [[ "$source_id" == "source_id" ]] && continue
             case "$source_id" in
-              P1_CCA|P4_CRS|JSS1_PHE|JSS1_ENGLISH|JSS1_SOCIAL_CITIZENSHIP|JSS2_NIGERIAN_HISTORY|SS1_BIOLOGY) ;;
+              P1_CCA|P4_CRS|JSS1_PHE|JSS1_CRS|JSS1_ENGLISH|JSS1_SOCIAL_CITIZENSHIP|JSS2_NIGERIAN_HISTORY|SS1_BIOLOGY|JSS2_ENGLISH|SS1_ENGLISH|SS1_DIGITAL_TECHNOLOGIES|SS2_VISUAL_ARTS) ;;
               *) continue ;;
             esac
             pdf="$pdf_dir/$source_id.pdf"
