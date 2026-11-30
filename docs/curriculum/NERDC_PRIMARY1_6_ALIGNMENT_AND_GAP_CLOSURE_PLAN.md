@@ -285,3 +285,8 @@ The new JSS1/JSS2 documents likewise do not establish that every required subjec
 ## Additional verified Primary 4 official document
 
 - **English Studies, Primary 4, September 2025:** https://lmis.nerdcportals.com.ng/pry_4/necurrdc/1.pdf. The official PDF is directly openable and its contents/overview table identifies 19 topics. A structured topic-and-overview register is stored at `docs/curriculum/primary1-6/NERDC_PRIMARY4_ENGLISH_STUDIES_TOC.csv`. The PDF binary was not downloaded into the repository, so SHA-256 remains `NOT_RETRIEVED`; the term-by-term allocation and full per-topic performance-objective extraction remain pending. This is not a full lesson-ready curriculum package.
+
+
+## Legacy subject-to-NERDC gap matrix
+
+The historical archive baseline contains 11 legacy subject labels, but that does not meet the revised NERDC Primary 1–6 offering. The structured matrix at `docs/curriculum/primary1-6/NERDC_PRIMARY1_6_LEGACY_SUBJECT_GAP_MATRIX.csv` records every required/optional NERDC subject slot and candidate legacy sources. It deliberately marks candidate mappings as requiring content/outcome reconciliation; Nigerian Languages, CRS/Islamic Studies and Nigerian History are missing from the historical baseline, while Basic Digital Literacy, Basic Science and Technology, Social and Citizenship Studies and Pre-vocational Studies require careful content-level mapping. This matrix is not a production import plan and does not declare any class ready.
