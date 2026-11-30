@@ -167,3 +167,17 @@ NERDC's official 9-Year Basic Education Curriculum Islamic Studies PDFs are expl
 The P3 and P6 documents were opened and inspected through NERDC-hosted PDF text; P3 class-labelled rows and P6 theme headings/topics are visible. The P1–3 foreword records the NERDC separation of CRS and Islamic Studies from Religion and National Values following the 2017 NCE direction, so the source should retain the subject name **Islamic Studies** rather than be relabelled as a different subject. Direct local binary retrieval has not succeeded; no file size or SHA-256 is recorded and neither PDF is added to the fingerprint manifest.
 
 **Coverage caution:** this verifies Islamic Studies only. It does not verify the corresponding CRS class content for Christian pupils, nor does it close Nigerian History, Social and Citizenship Studies, Nigerian Language, Arabic, French, or P3 Pre-Vocational source coverage. Keep each unresolved class/subject pair explicit; do not substitute Islamic Studies for CRS or vice versa.
+
+
+### Additional official legacy source verified: National Values Curriculum (P3 only)
+
+- Official NERDC source: https://www.nerdc.gov.ng/content_manager/primary/pri1-3_nvc.pdf
+- The PDF identifies itself as the 9-Year Basic Education Curriculum, National Values Curriculum for Primary 1–3, published by NERDC in July 2018.
+- Its explicitly labelled Primary Three content includes:
+  - **Civic Education:** components and dimensions of civic education; national identity, patriotism and national symbols.
+  - **Social Studies:** family as the basic unit of society; culture and social values; social and health issues, including common medicines, drug-abuse awareness, prevention of common illnesses, road accidents and first aid.
+  - **Security Education:** identification of security agencies and their primary duties.
+- The P3 class-labelled sections appear in the source's printed pages 29–39 and onward. This is a legacy cluster source; do not treat it as a standalone September 2025 revised subject PDF.
+- The source was opened and its P3 content inspected through NERDC-hosted PDF text. Direct local binary retrieval has not succeeded; no file size or SHA-256 is recorded and it is not added to the fingerprint manifest.
+
+**P6 remains unresolved for this source category:** no P4–6 National Values PDF with class-specific P6 contents was verified in this retrieval pass. Also, legacy National Values combines themes (Civic Education, Social Studies and Security Education); it must not be asserted to fully replace the newer distinct offerings of Nigerian History and Social and Citizenship Studies without an explicit reviewed crosswalk.
