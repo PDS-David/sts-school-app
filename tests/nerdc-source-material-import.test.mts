@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
-  classifySourceTopic,
-  expectedSchoolCode,
+  canonicalClassName,
+  canonicalSubjectName,
+  classifyExistingPackage,
+  classifyExistingStagedTopics,
   normalizeCurriculumLabel,
-  sourceReferenceFor,
+  schoolCodeForClass,
+  sourceMaterialFor,
 } from '../backend/src/db/importNerdcSourceMaterial.ts';
 
 const document = {
@@ -15,7 +19,7 @@ const document = {
   source_title: 'NEW REVISED BASIC EDUCATION CURRICULUM ENGLISH STUDIES JSS 1',
   edition: 'September 2025',
   source_url: 'https://lmis.nerdcportals.com.ng/jss_1/necurrdc/1.pdf',
-  binary_sha256: 'a'.repeat(64),
+  binary_sha256: 'b'.repeat(64),
   topic_count: 1,
   topics: [],
 };
@@ -26,68 +30,100 @@ const sourceTopic = {
   topic: 'Oral Comprehension',
   official_page: '1',
   pdf_printed_page: '2',
-  pdf_page_index: 3,
-  registered_learning_outcome: 'Process, understand and convey spoken information effectively',
+  pdf_page_index: 8,
+  registered_learning_outcome: 'Process and convey spoken information',
   pdf_learning_outcome: 'Process, understand and convey spoken information effectively',
-  source_material: 'Learning outcome: Process, understand and convey spoken information effectively\nOral Comprehension\nPerformance objectives and learning activities.',
+  source_material: 'Learning Outcome: Process, understand and convey spoken information effectively\\nOral Comprehension\\nPerformance objectives and learning activities.',
 };
-const dbRow = (overrides = {}) => ({
-  id: 41,
-  title: 'Oral Comprehension',
+const packageRow = (overrides = {}) => ({
+  id: 17,
+  school_code: 'secondary',
   class_name: 'JSS 1',
   subject_name: 'English Studies',
-  term_label: '1st Term',
-  source_reference: null,
+  source_id: 'JSS1_ENGLISH',
+  source_title: document.source_title,
+  edition: 'September 2025',
+  source_url: document.source_url,
+  source_sha256: document.binary_sha256,
+  topic_count: 1,
+  status: 'STAGED',
+  ...overrides,
+});
+const stagedTopic = (overrides = {}) => ({
+  topic_index: 1,
+  title: 'Oral Comprehension',
+  theme: 'Listening and Speaking',
+  official_page: '1',
+  pdf_printed_page: '2',
+  pdf_page_index: 8,
+  learning_outcome: sourceTopic.pdf_learning_outcome,
+  registered_learning_outcome: sourceTopic.registered_learning_outcome,
+  source_material: sourceMaterialFor(document, sourceTopic),
+  topic_id: null,
   ...overrides,
 });
 
 test('curriculum labels normalize punctuation and spacing without synonym guessing', () => {
-  assert.equal(normalizeCurriculumLabel('Cultural & Creative Arts'), 'culturalcreativearts');
-  assert.equal(normalizeCurriculumLabel('JSS1'), 'jss1');
+  assert.equal(normalizeCurriculumLabel('Cultural & Creative Arts'), 'cultural creative arts');
   assert.equal(normalizeCurriculumLabel('JSS1'), normalizeCurriculumLabel('JSS 1'));
   assert.notEqual(normalizeCurriculumLabel('CRS/IRS'), normalizeCurriculumLabel('Christian Religious Studies'));
 });
 
-test('school scope follows the canonical class, not a caller-provided school', () => {
-  assert.equal(expectedSchoolCode('Primary 1'), 'primary');
-  assert.equal(expectedSchoolCode('JSS1'), 'secondary');
-  assert.equal(expectedSchoolCode('SS1'), 'secondary');
+test('source class names are mapped to the exact class labels used by the app', () => {
+  assert.equal(canonicalClassName('Primary 1'), 'Primary 1');
+  assert.equal(canonicalClassName('Primary 4'), 'Primary 4');
+  assert.equal(canonicalClassName('JSS1'), 'JSS 1');
+  assert.equal(canonicalClassName('JSS2'), 'JSS 2');
+  assert.equal(schoolCodeForClass('Primary 4'), 'primary');
+  assert.equal(schoolCodeForClass('JSS 1'), 'secondary');
+  assert.throws(() => canonicalClassName('SS1'), /Unsupported NERDC class label/);
 });
 
-test('source reference preserves exact official PDF provenance and topic material', () => {
-  const value = sourceReferenceFor(document, sourceTopic);
+test('approved subject nomenclature is used without rewriting the PDF source title', () => {
+  assert.equal(canonicalSubjectName('P4_CRS', 'Christian Religious Studies'), 'CRS');
+  assert.equal(canonicalSubjectName('JSS1_CRS', 'CRS'), 'CRS');
+  assert.equal(canonicalSubjectName('JSS1_ENGLISH', 'English Studies'), 'English Studies');
+});
+
+test('staged source material preserves official PDF provenance and extracted content', () => {
+  const value = sourceMaterialFor(document, sourceTopic);
   assert.match(value, /Edition: September 2025/);
-  assert.match(value, /Official NERDC TOC page: 1/);
+  assert.match(value, /Official TOC page: 1/);
   assert.match(value, /PDF printed page: 2/);
-  assert.match(value, /PDF file page index: 3/);
   assert.match(value, new RegExp(document.binary_sha256));
   assert.match(value, /Performance objectives and learning activities/);
 });
 
-test('exact unique topic match is eligible only when the existing source is empty', () => {
-  const result = classifySourceTopic(sourceTopic, [dbRow()], document);
-  assert.equal(result.status, 'ready_to_import');
-  assert.equal(result.candidate?.id, 41);
-  assert.ok(result.sourceReference?.includes('Oral Comprehension'));
+test('oversized or empty source material is rejected before staging', () => {
+  assert.throws(() => sourceMaterialFor(document, { ...sourceTopic, source_material: '' }), /Invalid or oversized/);
+  assert.throws(() => sourceMaterialFor(document, { ...sourceTopic, source_material: 'x'.repeat(24001) }), /Invalid or oversized/);
 });
 
-test('topic with no exact class, subject and title match is not guessed', () => {
-  assert.equal(classifySourceTopic(sourceTopic, [dbRow({ title: 'Listening Comprehension' })], document).status, 'no_exact_database_match');
-  assert.equal(classifySourceTopic(sourceTopic, [dbRow({ subject_name: 'CRS/IRS' })], document).status, 'no_exact_database_match');
+test('a new fingerprinted package is ready to stage', () => {
+  assert.equal(classifyExistingPackage(null, document, 'secondary', 'JSS 1', 'English Studies'), 'ready_to_stage');
 });
 
-test('duplicate topic rows across terms are held for manual disambiguation', () => {
-  const result = classifySourceTopic(sourceTopic, [dbRow(), dbRow({ id: 42, term_label: '2nd Term' })], document);
-  assert.equal(result.status, 'ambiguous_multiple_terms_or_duplicate_topics');
+test('an identical staged package is idempotent; an active package is recognized', () => {
+  assert.equal(classifyExistingPackage(packageRow(), document, 'secondary', 'JSS 1', 'English Studies'), 'already_staged');
+  assert.equal(classifyExistingPackage(packageRow({ status: 'ACTIVE' }), document, 'secondary', 'JSS 1', 'English Studies'), 'already_active');
 });
 
-test('existing non-empty source material is never overwritten', () => {
-  const result = classifySourceTopic(sourceTopic, [dbRow({ source_reference: 'Previously reviewed material' })], document);
-  assert.equal(result.status, 'existing_source_reference_conflict');
+test('a different PDF fingerprint or package identity is held as a conflict', () => {
+  assert.equal(classifyExistingPackage(packageRow({ source_sha256: 'c'.repeat(64) }), document, 'secondary', 'JSS 1', 'English Studies'), 'source_version_conflict');
+  assert.equal(classifyExistingPackage(packageRow(), document, 'secondary', 'JSS 2', 'English Studies'), 'source_version_conflict');
 });
 
-test('identical previously imported source is idempotently recognized', () => {
-  const existing = sourceReferenceFor(document, sourceTopic);
-  const result = classifySourceTopic(sourceTopic, [dbRow({ source_reference: existing })], document);
-  assert.equal(result.status, 'already_imported');
+test('staged topic rows must match every source record and preserve topic order', () => {
+  assert.equal(classifyExistingStagedTopics(document, [stagedTopic()]), 'all_topics_match');
+  assert.equal(classifyExistingStagedTopics(document, []), 'topic_count_conflict');
+  assert.equal(classifyExistingStagedTopics(document, [stagedTopic({ title: 'Different title' })]), 'topic_content_conflict');
+});
+
+test('the importer never updates or overwrites legacy topics.source_reference', () => {
+  const source = readFileSync(new URL('../backend/src/db/importNerdcSourceMaterial.ts', import.meta.url), 'utf8');
+  assert.match(source, /INSERT INTO nerdc_curriculum_packages/);
+  assert.match(source, /INSERT INTO nerdc_curriculum_topics/);
+  assert.match(source, /curriculum_source/);
+  assert.doesNotMatch(source, /UPDATE\\s+topics\\s+SET\\s+source_reference/i);
+  assert.match(source, /source_reference, source_file/);
 });
