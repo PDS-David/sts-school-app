@@ -125,3 +125,19 @@ The English Studies PDF forewords state that the legacy 9-Year BEC implementatio
 - This is another verified legacy source for current transition-year P6 coverage, not a September 2025 revised BEC document.
 - No corresponding Primary 1–3 Pre-Vocational Studies PDF was verified in this pass. The P1–3 NERDC legacy landing page lists Pre-Vocational Studies, but its PDF/image links are not exposed as distinct downloadable targets in the current page extraction. Keep P3 Pre-Vocational source unresolved.
 
+
+
+### Additional official legacy source verified: Basic Science and Technology (P3 and P6)
+
+Both source documents are hosted on the official NERDC domain and explicitly identify class-specific curriculum content. Their forewords/prefaces identify the older 9-Year BEC, whose nationwide implementation commenced in September 2008; they are **legacy transition-year sources**, not September 2025 revised BEC PDFs.
+
+| Class | Official NERDC source | Explicitly class-labelled content | Status |
+|---|---|---|---|
+| Primary 3 | https://www.nerdc.gov.ng/content_manager/primary/pri1-3_basic_science_intro.pdf | **Basic Science:** measurement of length and mass; measurement of time; soil; air in motion; quality and uses of water; plants; animals. **Basic Technology:** forms of technology; forms of energy (light). **Physical and Health Education:** moving body parts; athletics; ball games; swimming; health and hygiene; first aid and safety education. **Information Technology:** history of computers; input and output devices; system unit; storage devices. | Official legacy combined P1–3 source; P3 content is explicitly class-labelled in the contents (printed pages xi–xii). Not 2025 revised. |
+| Primary 6 | https://www.nerdc.gov.ng/content_manager/primary/pri4-6_basic_science_intro.pdf | **Basic Science:** solar system; Earth and its movements; climate change; force; blood circulation; reproduction; air; mineral resources. **Basic Technology:** primary/secondary colours; drawing instruments (board practice); woodwork hand tools; road maintenance and safety; simple machines (levers, pulleys, inclined plane). **Physical and Health Education:** physical fitness/body conditioning; athletics I/II; ball games; indigenous games; personal/environmental health; use of medicine; effects of drug abuse. **Information Technology:** word processing; computer drawing; computer-use precautions; common IT gadgets; Internet II; IT and society. | Official legacy combined P4–6 source; P6 content is explicitly class-labelled in the contents (printed pages xi–xiii). Not 2025 revised. |
+
+The NERDC PDF text was opened and inspected in the browser. P3 topics are in the P3 contents section; P6 topics are in the P6 contents section. The source forewords identify the 9-Year BEC and its 2008 implementation history. This establishes source identity and readable class-specific contents, but **not local byte-level identity**.
+
+**Byte-level verification limitation:** direct local binary retrieval has not succeeded in this environment. Do not record file sizes or SHA-256 values, and do not add either PDF to the byte-fingerprint manifest until the original bytes are downloaded and checked.
+
+**Curriculum naming caution:** the legacy combined P1–3 / P4–6 documents integrate Basic Science, Basic Technology, Physical and Health Education, and Information Technology. The newer approved subject-offerings table uses class-band-specific subject names (for example, Basic Science in P1–3 and Basic Science and Technology in P4–6). Preserve the source's original component labels and do not silently recast the legacy integrated sections as separate revised-curriculum documents.
