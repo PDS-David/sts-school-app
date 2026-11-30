@@ -301,7 +301,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // session that cannot be exited. The outbox is namespaced by user ID
         // and is not deleted by logout, so any recoverable queued work remains
         // associated with this account for its next sign-in.
-        console.warn('[AuthContext] Could not inspect offline queue during logout; preserving it and continuing.');
         return 0;
       }
     };
@@ -336,12 +335,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // the local app from leaving the authenticated screens.
     try { await api.post('/auth/logout'); } catch { /* local sign-out still proceeds */ }
     try { await unregisterPushToken(); } catch { /* best effort */ }
-    try { await deleteSecureItems(['access_token', 'refresh_token']); } catch (error) {
-      console.warn('[AuthContext] Secure token cleanup failed during logout.', error);
-    }
-    try { await AsyncStorage.removeItem('user'); } catch (error) {
-      console.warn('[AuthContext] Saved user cleanup failed during logout.', error);
-    }
+    try { await deleteSecureItems(['access_token', 'refresh_token']); } catch { /* best effort */ }
+    try { await AsyncStorage.removeItem('user'); } catch { /* best effort */ }
     try { await AsyncStorage.removeItem(PIN_GATE_STORAGE_KEY); } catch { /* best effort */ }
     setCacheNamespace(null);
     setUser(null);
