@@ -290,3 +290,8 @@ The new JSS1/JSS2 documents likewise do not establish that every required subjec
 ## Legacy subject-to-NERDC gap matrix
 
 The historical archive baseline contains 11 legacy subject labels, but that does not meet the revised NERDC Primary 1–6 offering. The structured matrix at `docs/curriculum/primary1-6/NERDC_PRIMARY1_6_LEGACY_SUBJECT_GAP_MATRIX.csv` records every required/optional NERDC subject slot and candidate legacy sources. It deliberately marks candidate mappings as requiring content/outcome reconciliation; Nigerian Languages, CRS/Islamic Studies and Nigerian History are missing from the historical baseline, while Basic Digital Literacy, Basic Science and Technology, Social and Citizenship Studies and Pre-vocational Studies require careful content-level mapping. This matrix is not a production import plan and does not declare any class ready.
+
+
+## Additional verified Primary 1 official document
+
+- **Cultural & Creative Arts, Primary 1, September 2025:** https://lmis.nerdcportals.com.ng/pry_1/web/12.pdf. The official PDF's overview and contents identify 16 topics across Arts and Crafts, Culture and Tradition, and Performing Arts and Entertainment. A structured register is stored at `docs/curriculum/primary1-6/NERDC_PRIMARY1_CCA_TOC.csv`. The source PDF is indexed/openable, but its binary SHA-256 remains `NOT_RETRIEVED`; full per-topic performance objectives and term allocation remain pending. This is not a complete lesson-ready class package.
