@@ -294,6 +294,14 @@ The new JSS1/JSS2 documents likewise do not establish that every required subjec
 The historical archive baseline contains 11 legacy subject labels, but that does not meet the revised NERDC Primary 1–6 offering. The structured matrix at `docs/curriculum/primary1-6/NERDC_PRIMARY1_6_LEGACY_SUBJECT_GAP_MATRIX.csv` records every required/optional NERDC subject slot and candidate legacy sources. It deliberately marks candidate mappings as requiring content/outcome reconciliation; Nigerian Languages, CRS/Islamic Studies and Nigerian History are missing from the historical baseline, while Basic Digital Literacy, Basic Science and Technology, Social and Citizenship Studies and Pre-vocational Studies require careful content-level mapping. This matrix is not a production import plan and does not declare any class ready.
 
 
+## Primary 4 Basic Digital Literacy — source-material extraction hold
+
+- Official PDF: https://lmis.nerdcportals.com.ng/pry_4/necurrdc/14.pdf
+- Edition: September 2025; original PDF fingerprint is recorded in `docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv` (3,520,514 bytes; SHA-256 `beb64ca447ee992ad20cdbc052536e0201372d38346814543d1d9fd58558f82d`).
+- The structured TOC register contains 23 topic rows, with TOC page references 1–8, 10–24.
+- The verified PDF extraction pass found printed pages 1–19 and 21–23 containing `Learning Outcome` blocks, but did not find corresponding outcome blocks for TOC pages 20 and 24. The missing pages have not been attached to adjacent topics or filled from another class.
+- **Status: mandatory subject and PDF identity verified; topic list registered; full per-topic outcome/content extraction held.** Do not import its 23 topics as fully source-verified or mark Primary 4 Basic Digital Literacy ready until pages 20 and 24 are reconciled against the original PDF.
+
 ## Additional verified Primary 1 official document
 
 - **Cultural & Creative Arts, Primary 1, September 2025:** https://lmis.nerdcportals.com.ng/pry_1/necurrdc/12.pdf. The official PDF's overview and contents identify 16 topics across Arts and Crafts, Culture and Tradition, and Performing Arts and Entertainment. A structured register is stored at `docs/curriculum/primary1-6/NERDC_PRIMARY1_CCA_TOC.csv`. Its binary SHA-256 is verified in `NERDC_OFFICIAL_PDF_FINGERPRINTS.csv`; full per-topic performance objectives and term allocation remain pending. This is not a complete lesson-ready class package.
