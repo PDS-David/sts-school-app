@@ -218,31 +218,15 @@ test('PostgreSQL 18 migrations and live API: rights approval, eligibility, owner
 
       const lessonTopics=await request('/online-exams/admin/lesson-topics?class_name=SS%203&subject_name=Mathematics','GET',adminToken,undefined,school);
       assert.equal(lessonTopics.status,200);const coveredLesson=lessonTopics.data.topics.find((item:any)=>item.id===coveredTopicId);assert.ok(coveredLesson?.eligible_for_all_candidates);assert.equal(Number(coveredLesson.candidate_count),2,'all active online student accounts in the class count, whether or not they have physical report-roster membership');assert.equal(Number(coveredLesson.completed_count),2);
-      // TEST-ONLY override: exercise the SS1 package-progress integration path without opening
-      // the committed production gate. Production delivery remains closed until real revised-source
-      // evidence, reviewer approval and a validated lesson route are recorded.
-      const packageTestGate = {
-        schema_version: 'ss1-revised-curriculum-gate-v1',
-        approved_subjects: loadPackages().map((p:any) => ({
-          subject_slug: p.subject_slug,
-          revised_source_id: 'TEST_ONLY',
-          revised_source_sha256: '0'.repeat(63) + '1',
-          topics_reviewed_approved: true as const,
-          lesson_route_validated: true as const,
-          approval_reference: 'TEST_ONLY',
-        })),
-      };
-      const packageLesson=listStudentSs1Lessons(undefined,packageTestGate)[0];
-      assert.ok(packageLesson,'the production SS1 student-delivery package must expose an implemented lesson');
-      const packageDraftRequest={board:'WAEC',class_name:'SS 1',subject_name:packageLesson.canonical_subject,lesson_ids:[packageLesson.id]};
-      const missingPackageProgress=await request('/online-exams/admin/exams/generate-package-drafts','POST',adminToken,packageDraftRequest,school);
-      assert.equal(missingPackageProgress.status,409,'package question generation must reject lessons not completed by every eligible roster candidate');
-      const packageFingerprint=packageLesson.body_sha256??createHash('sha256').update(String(packageLesson.body??'')).digest('hex');
-      const packageLessonKey='ss1:'+createHash('sha256').update(['SS 1',packageLesson.canonical_subject,packageLesson.term,String(packageLesson.id),packageFingerprint,JSON.stringify(packageLesson.objectives??[])].join('\\0')).digest('hex');
-      await client.query('INSERT INTO student_curriculum_lesson_progress(student_id,lesson_key,class_name,subject_name,term_label,lesson_title) VALUES($1,$2,$3,$4,$5,$6)',
-        [ss1Student,packageLessonKey,'SS 1',packageLesson.subject,packageLesson.term,packageLesson.title]);
-      const packageProgressAccepted=await request('/online-exams/admin/exams/generate-package-drafts','POST',adminToken,packageDraftRequest,school);
-      assert.equal(packageProgressAccepted.status,502,'the SS1 package progress record must satisfy coverage before the intentionally unavailable AI provider is called');
+      // SS1 revised-curriculum gate is intentionally closed in the committed fixture.
+      // Package presence or fabricated progress must not bypass revised-source approval.
+      const packageSubject=loadPackages().find((p:any)=>p.lessons.length>0);
+      assert.ok(packageSubject,'the SS1 package fixture contains a lesson for the closed-gate assertion');
+      const packageLesson=packageSubject.lessons[0];
+      const packageDraftRequest={board:'WAEC',class_name:'SS 1',subject_name:packageSubject.canonical_subject,lesson_ids:[packageLesson.id]};
+      const blockedPackageDrafts=await request('/online-exams/admin/exams/generate-package-drafts','POST',adminToken,packageDraftRequest,school);
+      assert.equal(blockedPackageDrafts.status,409,'legacy SS1 package content must remain blocked until its revised-curriculum gate is genuinely approved');
+
 
       const examDraft={
         board:'WAEC',subject_name:'Mathematics',class_name:'SS 3',examination_type:'Mock',exam_year:2026,
