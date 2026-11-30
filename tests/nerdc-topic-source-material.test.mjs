@@ -39,6 +39,7 @@ test('NERDC source material audit records seven source PDFs and 118 topic blocks
   assert.equal(audit.schema_version, 'nerdc-topic-source-material-audit-v1');
   assert.equal(audit.source_count, 11);
   assert.equal(audit.topic_count, 217);
+  assert.equal(audit.extracted_block_count, 216);
   assert.equal(audit.sources.length, 11);
 });
 
