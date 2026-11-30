@@ -205,7 +205,7 @@ export function classifyExistingStagedTopics(
       existing.pdf_page_index !== (source.pdf_page_index ?? null) ||
       existing.learning_outcome !== source.pdf_learning_outcome ||
       existing.registered_learning_outcome !== (source.registered_learning_outcome || null) ||
-      existing.source_material !== source.source_material
+      existing.source_material !== sourceMaterialFor(document, source)
     ) return 'topic_content_conflict';
   }
   return 'all_topics_match';
@@ -265,6 +265,7 @@ async function readExistingPackage(client: any, sourceId: string, sha256: string
 async function stageDocuments(client: any, documents: SourceDocument[], apply: boolean) {
   const report: Array<Record<string, unknown>> = [];
   for (const document of documents) {
+    let currentPackageId: number | null = null;
     const schoolCode = schoolCodeForClass(document.class);
     const className = canonicalClassName(document.class);
     const subjectName = canonicalSubjectName(document.source_id, document.subject);
@@ -280,10 +281,11 @@ async function stageDocuments(client: any, documents: SourceDocument[], apply: b
       status = topicState === 'all_topics_match' ? classification : topicState;
     } else if (apply && classification === 'ready_to_stage') {
       const result = await client.query(
-        'INSERT INTO nerdc_curriculum_packages (school_code, class_name, subject_name, source_id, source_title, edition, source_url, source_sha256, topic_count, status) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,\\'STAGED\\') RETURNING id',
-        [schoolCode, className, subjectName, document.source_id, document.source_title, document.edition, document.source_url, document.binary_sha256, document.topic_count],
+        'INSERT INTO nerdc_curriculum_packages (school_code, class_name, subject_name, source_id, source_title, edition, source_url, source_sha256, topic_count, status) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id',
+        [schoolCode, className, subjectName, document.source_id, document.source_title, document.edition, document.source_url, document.binary_sha256, document.topic_count, 'STAGED'],
       );
       const packageId = Number(result.rows[0].id);
+      currentPackageId = packageId;
       for (const [index, topic] of document.topics.entries()) {
         await client.query(
           'INSERT INTO nerdc_curriculum_topics (package_id, topic_index, title, theme, official_page, pdf_printed_page, pdf_page_index, learning_outcome, registered_learning_outcome, source_material) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
@@ -301,7 +303,7 @@ async function stageDocuments(client: any, documents: SourceDocument[], apply: b
       class: className,
       subject: subjectName,
       topic_count: document.topic_count,
-      package_id: existing?.id ?? null,
+      package_id: existing?.id ?? currentPackageId,
       status,
     });
   }
@@ -342,14 +344,14 @@ async function activatePackage(client: any, sourceId: string) {
   for (const topic of stagedTopics) {
     if (topic.topic_id) {
       await client.query(
-        'UPDATE topics SET curriculum_source=\\'NERDC\\', nerdc_package_id=$2, sequence_rank=$3 WHERE id=$1 AND school_code=$4 AND class_name=$5 AND subject_id=$6',
-        [topic.topic_id, pkg.id, topic.topic_index, pkg.school_code, pkg.class_name, subjectId],
+        'UPDATE topics SET curriculum_source=$7, nerdc_package_id=$2, sequence_rank=$3 WHERE id=$1 AND school_code=$4 AND class_name=$5 AND subject_id=$6',
+        [topic.topic_id, pkg.id, topic.topic_index, pkg.school_code, pkg.class_name, subjectId, 'NERDC'],
       );
       continue;
     }
     const insertResult = await client.query(
-      'INSERT INTO topics (school_code, subject_id, class_name, term_id, term_label, title, description, summary, source_reference, source_file, order_index, sequence_rank, curriculum_source, nerdc_package_id) VALUES ($1,$2,$3,NULL,NULL,$4,NULL,NULL,NULL,$5,NULL,$6,\\'NERDC\\',$7) RETURNING id',
-      [pkg.school_code, subjectId, pkg.class_name, topic.title, sourceId + '.pdf', topic.topic_index, pkg.id],
+      'INSERT INTO topics (school_code, subject_id, class_name, term_id, term_label, title, description, summary, source_reference, source_file, order_index, sequence_rank, curriculum_source, nerdc_package_id) VALUES ($1,$2,$3,NULL,NULL,$4,NULL,NULL,NULL,$5,NULL,$6,$7,$8) RETURNING id',
+      [pkg.school_code, subjectId, pkg.class_name, topic.title, sourceId + '.pdf', topic.topic_index, 'NERDC', pkg.id],
     );
     await client.query(
       'UPDATE nerdc_curriculum_topics SET topic_id=$2 WHERE id=$1',
