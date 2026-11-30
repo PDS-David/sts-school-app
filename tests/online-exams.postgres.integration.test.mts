@@ -143,7 +143,7 @@ test('PostgreSQL 18 migrations and live API: rights approval, eligibility, owner
       process.env.GEMINI_API_KEY='';
       process.env.AI_AGENT_SERVICE_URL='';
       const express=require('express');
-      const [{default:router,validateMarkingRubric,validateAiRubricMark,validGeneratedMcqOptions},{default:questionBankRouter},{signAccess},{pool:databasePool},{listStudentSs1Lessons}]=await Promise.all([
+      const [{default:router,validateMarkingRubric,validateAiRubricMark,validGeneratedMcqOptions},{default:questionBankRouter},{signAccess},{pool:databasePool},{listStudentSs1Lessons,loadPackages}]=await Promise.all([
         import('../backend/src/routes/onlineExams.ts'),
         import('../backend/src/routes/questionBank.ts'),
         import('../backend/src/utils/jwt.ts'),
@@ -217,7 +217,21 @@ test('PostgreSQL 18 migrations and live API: rights approval, eligibility, owner
 
       const lessonTopics=await request('/online-exams/admin/lesson-topics?class_name=SS%203&subject_name=Mathematics','GET',adminToken,undefined,school);
       assert.equal(lessonTopics.status,200);const coveredLesson=lessonTopics.data.topics.find((item:any)=>item.id===coveredTopicId);assert.ok(coveredLesson?.eligible_for_all_candidates);assert.equal(Number(coveredLesson.candidate_count),2,'all active online student accounts in the class count, whether or not they have physical report-roster membership');assert.equal(Number(coveredLesson.completed_count),2);
-      const packageLesson=listStudentSs1Lessons()[0];
+      // TEST-ONLY override: exercise the SS1 package-progress integration path without opening
+      // the committed production gate. Production delivery remains closed until real revised-source
+      // evidence, reviewer approval and a validated lesson route are recorded.
+      const packageTestGate = {
+        schema_version: 'ss1-revised-curriculum-gate-v1',
+        approved_subjects: loadPackages().map((p:any) => ({
+          subject_slug: p.subject_slug,
+          revised_source_id: 'TEST_ONLY',
+          revised_source_sha256: '0'.repeat(63) + '1',
+          topics_reviewed_approved: true as const,
+          lesson_route_validated: true as const,
+          approval_reference: 'TEST_ONLY',
+        })),
+      };
+      const packageLesson=listStudentSs1Lessons(undefined,packageTestGate)[0];
       assert.ok(packageLesson,'the production SS1 student-delivery package must expose an implemented lesson');
       const packageDraftRequest={board:'WAEC',class_name:'SS 1',subject_name:packageLesson.canonical_subject,lesson_ids:[packageLesson.id]};
       const missingPackageProgress=await request('/online-exams/admin/exams/generate-package-drafts','POST',adminToken,packageDraftRequest,school);
