@@ -169,3 +169,25 @@ test('register agrees with candidate manifest and never over-states cover-identi
   assert.equal(missing.filter(r => r.class === 'JSS1').length, 6);   // six trades
   assert.equal(missing.filter(r => r.class === 'JSS2').length, 9);   // Igbo, French, Arabic (404 at the JSS1-analogous slots) and six trades
 });
+
+const missingRegister = table('jss1-jss2-revised/MISSING_SOURCE_REGISTER.csv');
+test('every subject without a source has an OPEN missing-source entry with attempted URL and HTTP result', () => {
+  const missing = register.filter(r => r.source_status === 'NOT_RETRIEVED');
+  assert.equal(missingRegister.length, missing.length);
+  for (const r of missing) {
+    const m = missingRegister.find(x => x.class === r.class && x.subject_id === r.subject_id);
+    assert(m, `${r.class} ${r.subject} has no missing-source entry`);
+    assert.equal(m.status, 'OPEN');
+    assert(m.attempted_urls.includes('lmis.nerdcportals.com.ng') || m.attempted_urls.startsWith('/jss_'), `${r.subject}: no attempted URL`);
+    assert(Number(m.attempt_count) >= 1 && /^\d{3}/.test(m.http_results), `${r.subject}: no HTTP result`);
+    assert(m.owner_action_required.startsWith('YES'));
+  }
+  // resolved subjects must not linger in the missing register
+  for (const m of missingRegister) assert.equal(register.find(r => r.class === m.class && r.subject_id === m.subject_id).source_status, 'NOT_RETRIEVED');
+});
+
+test('failed-attempt log contains only non-200 or non-PDF results', () => {
+  const attempts = table('jss1-jss2-revised/MISSING_SOURCE_ATTEMPTS.csv');
+  assert(attempts.length >= 61);
+  assert(attempts.every(a => a.http_status !== '200' || a.is_pdf !== 'yes'));
+});
