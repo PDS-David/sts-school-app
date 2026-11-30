@@ -18,7 +18,7 @@ It fails closed when counts or title mapping do not match. It does not guess ter
 
 ## Current generated coverage
 
-The first extraction batch targets seven source documents and 118 topic blocks:
+The first extraction batch targets eleven source documents and 216 topic blocks:
 - Primary 1 Cultural & Creative Arts — 16
 - Primary 4 CRS — 11
 - JSS1 Physical & Health Education — 18
@@ -26,6 +26,10 @@ The first extraction batch targets seven source documents and 118 topic blocks:
 - JSS1 Social and Citizenship Studies — 29
 - JSS2 Nigerian History — 7
 - SS1 Biology — 20
+- JSS2 English Studies — 19
+- SS1 English Language — 40
+- SS1 Digital Technologies — 17
+- SS2 Visual Arts — 22
 
 Other verified PDFs are intentionally not forced into a one-block-per-topic mapping where their extracted page structure and topic-register counts differ. Those require a page-level mapping audit before source material is attached to topics.
 
