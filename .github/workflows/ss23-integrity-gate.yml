@@ -32,5 +32,7 @@ jobs:
         run: npm run validate:ss23
       - name: SS23 validator tests (with negative controls)
         run: npm run test:ss23
+      - name: Agricultural Science subject-inference regression tests
+        run: node --import tsx --test backend/src/db/subjectInference.test.ts
       - name: SS1 packages still valid
         run: npm run validate:ss1
