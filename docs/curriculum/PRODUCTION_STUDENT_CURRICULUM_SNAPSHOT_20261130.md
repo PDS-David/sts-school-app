@@ -36,7 +36,7 @@ For the 1,408 live Primary topic rows:
 - Zero currently have a displayed `topic_assets` record.
 - The `curriculum_generated_lessons` cache currently has zero rows.
 
-A populated source reference is not a verified lesson. The 1,408 rows still require source-to-topic reconciliation, quality review and an actual successful student lesson-generation check. The 86 short source references are a triage list, not automatically 86 failed topics.
+A populated source reference is not a verified lesson. The 1,408 rows still require source-to-topic reconciliation, quality review and an actual successful student lesson-generation check. The 86 short source references are a triage list, not automatically 86 failed topics. The exact length distribution is:
 
 ## 3. Existing student lesson-generation path
 
