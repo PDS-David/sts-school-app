@@ -47,6 +47,12 @@ function containsTopicTitle(block, topic) {
   return true;
 }
 
+function sourceHeadingFor(sourceId, topic, officialPage) {
+  if (sourceId === 'JSS2_ENGLISH' && officialPage === '18') return 'Reading and Appreciating class-appropriate plays';
+  if (sourceId === 'JSS2_ENGLISH' && officialPage === '19') return 'Skit-making';
+  return topic;
+}
+
 function extractTopicBlocks(source) {
   const matches = [...source.matchAll(/^\s*Learning\s+Outcome\s*:/gim)];
   return matches.map((match, index) => {
@@ -81,7 +87,7 @@ for (const source of sources) {
   const validOffsets = [];
   for (let offset = 0; offset <= blocks.length - data.length; offset++) {
     const matchesInOrder = data.every((row, position) =>
-      containsTopicTitle(blocks[offset + position], row[index.topic]),
+      containsTopicTitle(blocks[offset + position], sourceHeadingFor(source.id, row[index.topic], row[index.official_page])),
     );
     if (matchesInOrder) validOffsets.push(offset);
   }
@@ -105,6 +111,7 @@ for (const source of sources) {
       subject: row[index.subject],
       theme: row[index.theme],
       topic,
+      source_heading: sourceHeadingFor(source.id, topic, row[index.official_page]),
       official_page: row[index.official_page],
       registered_learning_outcome: row[index.learning_outcome] ?? '',
       pdf_learning_outcome: pdfOutcome,
