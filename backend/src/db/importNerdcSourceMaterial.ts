@@ -22,10 +22,8 @@ const SOURCES = [
   'P1_CCA',
   'P4_CRS',
   'JSS1_PHE',
-  'JSS1_CRS',
   'JSS1_ENGLISH',
   'JSS1_SOCIAL_CITIZENSHIP',
-  'JSS2_ENGLISH',
   'JSS2_NIGERIAN_HISTORY',
 ] as const;
 
@@ -88,10 +86,8 @@ const EXPECTED_SOURCE_IDENTITY: Record<SourceId, { class: string; subject: strin
   P1_CCA: { class: 'Primary 1', subject: 'Cultural & Creative Arts' },
   P4_CRS: { class: 'Primary 4', subject: 'Christian Religious Studies' },
   JSS1_PHE: { class: 'JSS1', subject: 'Physical & Health Education' },
-  JSS1_CRS: { class: 'JSS1', subject: 'CRS' },
   JSS1_ENGLISH: { class: 'JSS1', subject: 'English Studies' },
   JSS1_SOCIAL_CITIZENSHIP: { class: 'JSS1', subject: 'Social and Citizenship Studies' },
-  JSS2_ENGLISH: { class: 'JSS2', subject: 'English Studies' },
   JSS2_NIGERIAN_HISTORY: { class: 'JSS2', subject: 'Nigerian History' },
 };
 
@@ -99,10 +95,8 @@ const EXPECTED_SOURCE_SHA256: Record<SourceId, string> = {
   P1_CCA: '14401149d1dd2249f1e443d40d771be2bf99dd83ce7536163311cfc2cc0bbe3b',
   P4_CRS: 'e446b1a7c6adae310d520cc4696de4a060a4b9260391ed05e4c3771866e3f3bc',
   JSS1_PHE: 'ad9529230f2ddedb64c35accfdd3b00f5f9967626ff4f987360b23d4e8dfc18a',
-  JSS1_CRS: '6c465aa9d01935c6956ac897fd91066aa112a6e94b9e926e9e6c3a91b2995f2b',
   JSS1_ENGLISH: 'b7d866a706627d80429a88c0c35654a3138605d8b764d3d57e87f073085673b5',
   JSS1_SOCIAL_CITIZENSHIP: 'f5ec1c33caf64ebc5cac6bd8cc1de00dff5414007dbc734f2127c490ef413aab',
-  JSS2_ENGLISH: '4f845ccc7fffe91185b14488bdb3c3763dd9cb978ed29d98a085a66732c00037',
   JSS2_NIGERIAN_HISTORY: 'c38882f938eb5bf2e9ffe31b0496f612270f72d5e3e5fa04b9c15b31ca16f048',
 };
 
