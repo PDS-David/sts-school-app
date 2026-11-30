@@ -92,3 +92,11 @@ These PRs contain source preparation, audits or proposed code. Their existence d
 ## Owner intervention register
 
 No new source upload is requested at this point. Owner decisions will be requested only for specific unresolved content/rights/subject questions. In particular, JSS3 First Term Music will use the supplied RTF as the authoritative source candidate; conversion is a derived working copy only, with original RTF retained and provenance recorded. This does not authorize a production import.
+
+
+## Latest production evidence (30 November 2026)
+
+- [Production student curriculum snapshot](PRODUCTION_STUDENT_CURRICULUM_SNAPSHOT_20261130.md): read-only live DB confirms 1,408 Primary 1–6 topic rows and zero topic rows for JSS1–3 / SS1–3; all Primary rows have source references/files, but none has a cached generated lesson, summary, description, linked assessment or displayed topic asset. The student route is designed to generate validated lessons on demand from source material; no paid production generation call was made.
+- [SS2/SS3 source-to-student-delivery gap audit](SS23_SOURCE_TO_STUDENT_DELIVERY_GAP_AUDIT.md): 21 source subject slugs per class versus only seven SS2 instructional and two SS3 exam-preparation packages registered; all packages pending.
+- [Primary 1–6 source gaps and owner decisions](PRIMARY1_6_OWNER_DECISIONS_AND_SOURCE_GAPS.md): 28 source/scope gaps and four duplicate-attribution cells are itemised.
+
