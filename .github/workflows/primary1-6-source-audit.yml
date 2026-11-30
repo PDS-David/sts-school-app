@@ -1,6 +1,7 @@
 name: Primary 1-6 Source Audit Tests
 # Includes the exact-source JSS1 regression suite while the legacy archive is reconciled.
 # Validates the official Primary 1 CCA and Primary 4 English NERDC registers.
+# Tracks all grade/subject slots in the Primary 1-6 source-status register.
 
 on:
   push:
@@ -9,6 +10,7 @@ on:
       - curriculum/nerdc-primary-clean-sync-20261130
       - fix/jss1-source-resolution-regressions-20261130
       - curriculum/nerdc-primary1-cca-register-20261130
+      - curriculum/nerdc-primary1-6-source-status-20261130
     paths:
       - 'backend/src/db/ingestTopics.ts'
       - 'backend/src/db/primaryCurriculumResolutions.ts'
