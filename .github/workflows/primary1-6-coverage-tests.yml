@@ -1,0 +1,15 @@
+name: Primary 1-6 Coverage Tests
+on:
+  push:
+    branches: [curriculum/primary1-6-completion]
+    paths: ['docs/curriculum/primary1-6/**', 'tests/primary1-6-coverage-completion.test.mjs', 'scripts/build-primary-*.py', '.github/workflows/primary1-6-coverage-tests.yml']
+  pull_request:
+    paths: ['docs/curriculum/primary1-6/**', 'tests/primary1-6-coverage-completion.test.mjs']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: node --test tests/primary1-6-coverage-completion.test.mjs
