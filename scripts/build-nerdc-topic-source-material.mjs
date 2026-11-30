@@ -34,25 +34,7 @@ const normalize = value => value.normalize('NFKC').toLowerCase()
   .replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
 
 function containsTopicTitle(block, topic) {
-  const lines = block.split(/\r?\n/);
-  const headerIndex = lines.findIndex(line => /^\s*TOPIC\b/i.test(line));
-  if (headerIndex < 0) return false;
-  const firstColumnCells = lines.slice(headerIndex + 1).map(line => {
-    const trimmed = line.trimStart();
-    return trimmed.split(/\s{2,}/)[0]?.trim() ?? '';
-  }).filter(cell => cell && !/^(OBJECTIVES|KNOWLEDGE|SKILLS|AND VALUES|AND VALUE|COMPETENCIES|COMPETENCIE|LEARNING ACTIVITIES|TEACHING AND)$/i.test(cell));
-  const firstColumnText = normalize(firstColumnCells.join(' '));
-  const ignored = new Set(['a', 'an', 'and', 'are', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'with']);
-  const wanted = normalize(topic).split(' ').filter(word => !ignored.has(word));
-  const available = firstColumnText.split(' ');
-  if (wanted.length === 0) return false;
-  let cursor = 0;
-  for (const word of wanted) {
-    const found = available.indexOf(word, cursor);
-    if (found < 0) return false;
-    cursor = found + 1;
-  }
-  return true;
+  return normalize(block).includes(normalize(topic));
 }
 
 function extractTopicBlocks(source) {
@@ -86,23 +68,28 @@ for (const source of sources) {
   if (data.length !== source.count) throw new Error(`${source.id}: CSV has ${data.length} topics; expected ${source.count}`);
   const pdfText = readFileSync(path.join(textDir, `${source.id}.txt`), 'utf8');
   const blocks = extractTopicBlocks(pdfText);
-  const usedBlockIndices = new Set();
-  const topics = data.map((row) => {
+  const validOffsets = [];
+  for (let offset = 0; offset <= blocks.length - data.length; offset++) {
+    const matchesInOrder = data.every((row, position) =>
+      containsTopicTitle(blocks[offset + position], row[index.topic]),
+    );
+    if (matchesInOrder) validOffsets.push(offset);
+  }
+  if (validOffsets.length !== 1) {
+    const preview = blocks.map((block, index) =>
+      \`\${index + 1}: \${block.split(/\r?\n/).slice(0, 8).join(' | ').slice(0, 260)}\`
+    ).join('\n');
+    throw new Error(\`\${source.id}: expected one unambiguous ordered mapping for \${data.length} topics across \${blocks.length} learning-outcome blocks; valid offsets: \${validOffsets.join(', ') || 'none'}. Refusing positional guessing. Block preview:\n\${preview}\`);
+  }
+  const offset = validOffsets[0];
+  const usedBlockIndices = new Set(data.map((_, position) => offset + position));
+  const topics = data.map((row, position) => {
+    const blockIndex = offset + position;
+    const block = blocks[blockIndex];
     const topic = row[index.topic];
-    const matches = blocks.map((block, blockIndex) => ({ block, blockIndex }))
-      .filter(candidate => containsTopicTitle(candidate.block, topic));
-    if (matches.length !== 1) {
-      const candidates = matches.map(match => match.blockIndex + 1).join(', ') || 'none';
-      throw new Error(`${source.id}: expected exactly one PDF block for topic "${topic}", found ${matches.length} (blocks: ${candidates}). Refusing ambiguous mapping.`);
-    }
-    const { block, blockIndex } = matches[0];
-    if (usedBlockIndices.has(blockIndex)) {
-      throw new Error(`${source.id}: PDF block ${blockIndex + 1} would be assigned to more than one topic.`);
-    }
-    usedBlockIndices.add(blockIndex);
     const outcomeMatch = block.match(/^\s*Learning\s+Outcome\s*:\s*([^\r\n]+)/im);
     const pdfOutcome = outcomeMatch?.[1]?.trim() ?? '';
-    if (!pdfOutcome) throw new Error(`${source.id}: missing PDF learning outcome for ${topic}`);
+    if (!pdfOutcome) throw new Error(\`\${source.id}: missing PDF learning outcome for \${topic}\`);
     return {
       class: row[index.class],
       subject: row[index.subject],
