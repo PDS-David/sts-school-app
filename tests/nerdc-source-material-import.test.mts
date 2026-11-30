@@ -7,6 +7,7 @@ import {
   classifyExistingPackage,
   classifyExistingStagedTopics,
   normalizeCurriculumLabel,
+  parseArgs,
   schoolCodeForClass,
   sourceMaterialFor,
 } from '../backend/src/db/importNerdcSourceMaterial.ts';
@@ -126,4 +127,14 @@ test('the importer never updates or overwrites legacy topics.source_reference', 
   assert.match(source, /curriculum_source/);
   assert.doesNotMatch(source, /UPDATE\\s+topics\\s+SET\\s+source_reference/i);
   assert.match(source, /source_reference, source_file/);
+});
+
+
+test('package activation is rejected until a separate reviewed approval workflow exists', () => {
+  assert.throws(
+    () => parseArgs(['--apply', '--activate-package', 'P1_CCA']),
+    /activation is disabled in this staging-only increment/,
+  );
+  assert.equal(parseArgs([]).apply, false, 'default remains read-only');
+  assert.equal(parseArgs(['--apply']).apply, true, 'staging writes still require explicit --apply');
 });
