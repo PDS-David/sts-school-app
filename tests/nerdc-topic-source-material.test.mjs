@@ -11,7 +11,7 @@ const expected = [
   { id: 'JSS1_SOCIAL_CITIZENSHIP', count: 29, cls: 'JSS1', subject: 'Social and Citizenship Studies' },
   { id: 'JSS2_NIGERIAN_HISTORY', count: 7, cls: 'JSS2', subject: 'Nigerian History' },
   { id: 'SS1_BIOLOGY', count: 20, cls: 'SS1', subject: 'Biology' },
-  { id: 'JSS2_ENGLISH', count: 19, cls: 'JSS2', subject: 'English Studies' },
+  { id: 'JSS2_ENGLISH', count: 20, cls: 'JSS2', subject: 'English Studies' },
   { id: 'SS1_ENGLISH', count: 40, cls: 'SS1', subject: 'English Language' },
   { id: 'SS1_DIGITAL_TECHNOLOGIES', count: 17, cls: 'SS1', subject: 'Digital Technologies' },
   { id: 'SS2_VISUAL_ARTS', count: 22, cls: 'SS2', subject: 'Visual Arts' },
@@ -38,7 +38,7 @@ test('NERDC source material audit records seven source PDFs and 118 topic blocks
   const audit = JSON.parse(readFileSync(auditUrl, 'utf8'));
   assert.equal(audit.schema_version, 'nerdc-topic-source-material-audit-v1');
   assert.equal(audit.source_count, 11);
-  assert.equal(audit.topic_count, 216);
+  assert.equal(audit.topic_count, 217);
   assert.equal(audit.sources.length, 11);
 });
 
