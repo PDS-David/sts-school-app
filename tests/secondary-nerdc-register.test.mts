@@ -79,13 +79,30 @@ test('JSS1 PHE and CRS topic registers match the official binary fingerprint man
 const additionalOfficialRegisters = [
   { file: 'NERDC_JSS1_ENGLISH_STUDIES_TOC.csv', cls: 'JSS1', subject: 'English Studies', count: 17, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: 'b7d866a706627d80429a88c0c35654a3138605d8b764d3d57e87f073085673b5' },
   { file: 'NERDC_JSS1_SOCIAL_AND_CITIZENSHIP_STUDIES_TOC.csv', cls: 'JSS1', subject: 'Social and Citizenship Studies', count: 29, outcomeStatus: 'THEME_OUTCOME_VERIFIED', sha: 'f5ec1c33caf64ebc5cac6bd8cc1de00dff5414007dbc734f2127c490ef413aab' },
-  { file: '../jss2/NERDC_JSS2_ENGLISH_STUDIES_TOC.csv', cls: 'JSS2', subject: 'English Studies', count: 19, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: '4f845ccc7fffe91185b14488bdb3c3763dd9cb978ed29d98a085a66732c00037' },
+  { file: '../jss2/NERDC_JSS2_ENGLISH_STUDIES_TOC.csv', cls: 'JSS2', subject: 'English Studies', count: 20, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: '4f845ccc7fffe91185b14488bdb3c3763dd9cb978ed29d98a085a66732c00037' },
   { file: '../jss2/NERDC_JSS2_NIGERIAN_HISTORY_TOC.csv', cls: 'JSS2', subject: 'Nigerian History', count: 7, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: 'c38882f938eb5bf2e9ffe31b0496f612270f72d5e3e5fa04b9c15b31ca16f048' },
   { file: '../ss1/NERDC_SS1_ENGLISH_LANGUAGE_TOC.csv', cls: 'SS1', subject: 'English Language', count: 40, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: '8aa3b6cbfbc53bb9953d0a5bcc86f736cae2b929280f89bfe40a96f7dd68d709' },
   { file: '../ss1/NERDC_SS1_BIOLOGY_TOC.csv', cls: 'SS1', subject: 'Biology', count: 20, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: '7ad0d6d5391e823d618d929267086845ba8bd2742678750a40daa887276a0dbe' },
   { file: '../ss1/NERDC_SS1_DIGITAL_TECHNOLOGIES_TOC.csv', cls: 'SS1', subject: 'Digital Technologies', count: 17, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: '9c7f58956e0f6e32c7b4bd073ea5e536765912538bee525bccaee74212852f36' },
   { file: '../ss2/NERDC_SS2_VISUAL_ARTS_TOC.csv', cls: 'SS2', subject: 'Visual Arts', count: 22, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: 'd8ecad74842bde568f9906d262286de15abea3b1826f32763acae30bb16eda66' },
 ];
+
+
+test('JSS2 English register includes the official page 18 literature topic and exact page 19 title', () => {
+  const rows = parseCsv(readFileSync(new URL('../jss2/NERDC_JSS2_ENGLISH_STUDIES_TOC.csv', root), 'utf8'));
+  const [header, ...data] = rows;
+  const pageIndex = header.indexOf('official_page');
+  const topicIndex = header.indexOf('topic');
+  const outcomeIndex = header.indexOf('learning_outcome');
+  assert.deepEqual(data.map(row => Number(row[pageIndex])), Array.from({ length: 20 }, (_, index) => index + 1));
+  const page18 = data.find(row => row[pageIndex] === '18');
+  const page19 = data.find(row => row[pageIndex] === '19');
+  assert(page18);
+  assert(page19);
+  assert.equal(page18[topicIndex], 'Reading and Appreciation of short plays');
+  assert.equal(page18[outcomeIndex], 'Read, appreciate and act short plays');
+  assert.equal(page19[topicIndex], 'Creating good skits');
+});
 
 for (const source of additionalOfficialRegisters) {
   test(`${source.cls} ${source.subject} NERDC topic register is complete against the PDF table of contents`, () => {

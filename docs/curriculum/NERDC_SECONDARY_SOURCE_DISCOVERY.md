@@ -18,6 +18,13 @@
 NERDC's signed **Special Notice on the List of Approved Subjects/Offerings for the Newly Revised Basic and Senior Secondary Education Curriculum**, dated **8 September 2025**, is the controlling subject-offering list:
 https://nerdc.gov.ng/content_manager/Press%20Release%20On%20New%20FG%20Curriculum.pdf
 
+### Latest Federal Ministry cross-check (November 2026)
+
+The Federal Ministry of Education's **National Operational Guidelines 2026** republishes the NERDC **Special Notice on the List of Approved Subjects/Offerings** on PDF pages 49–51:
+https://education.gov.ng/wp-content/uploads/2026/11/FME-APPROVED-GUIDELINES.pdf
+
+The notice reproduced there is still dated **8 September 2025** and confirms the same approved Primary 1–3, Primary 4–6, JSS1–3 and Senior Secondary offerings recorded below. This November 2026 publication is a current official cross-check of the approved subject list, **not evidence of a new grade-specific curriculum edition or newly released P2/P3/P5/P6/JSS3/SS3 subject PDFs**. Keep individual class packages and PDF fingerprints as separate evidence.
+
 ### JSS 1–3 revised offering
 
 The approved JSS 1–3 offering is **12 required subjects**, with optional subjects increasing the total to 13 or 14:
