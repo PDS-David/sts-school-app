@@ -5,7 +5,7 @@ OUT="${1:?out dir}"; mkdir -p "$OUT/html"
 BASE="https://lmis.nerdcportals.com.ng"
 CSV="$OUT/LMIS_INDEX_CRAWL.csv"; echo "url,http_status,bytes,sha256,note" > "$CSV"
 fetch() { # url -> file
-  local u="$1" f="$OUT/html/$(echo "$u" | sed 's#https\?://##; s#[^A-Za-z0-9._-]#_#g').html"
+  local u="$1"; local f; f="$OUT/html/$(echo "$u" | sed 's#https\?://##; s#[^A-Za-z0-9._-]#_#g').html"
   local code; code=$(curl -sL -m 30 -A "Mozilla/5.0" -o "$f" -w "%{http_code}" "$u")
   echo "\"$u\",$code,$(wc -c <"$f"),$(sha256sum "$f" | cut -d' ' -f1)," >> "$CSV"; echo "$f $code"
 }
