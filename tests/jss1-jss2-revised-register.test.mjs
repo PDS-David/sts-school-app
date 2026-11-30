@@ -23,6 +23,7 @@ function table(rel) {
 const register = table('jss1-jss2-revised/JSS1_JSS2_SUBJECT_REGISTER.csv');
 const coverage = table('jss1-jss2-revised/JSS1_JSS2_COVERAGE_REPORT.csv');
 const fingerprints = table('NERDC_OFFICIAL_PDF_FINGERPRINTS.csv');
+const candidates = table('jss1-jss2-revised/JSS1_JSS2_CANDIDATE_SOURCE_MANIFEST.csv');
 const CLASSES = ['JSS1', 'JSS2'];
 const TERMS = ['First Term', 'Second Term', 'Third Term'];
 const REQUIRED = ['English Studies', 'Mathematics', 'Intermediate Science', 'Physical & Health Education', 'Digital Technologies', 'Nigerian History', 'Social and Citizenship Studies', 'Cultural & Creative Arts', 'Business Studies'];
@@ -71,7 +72,7 @@ test('no accidental legacy-curriculum substitution in the revised register', () 
 });
 
 test('correct curriculum edition and fingerprint alignment for every verified source', () => {
-  const verified = register.filter(r => r.source_status !== 'NOT_RETRIEVED');
+  const verified = register.filter(r => r.source_status === 'SHA256_VERIFIED_TOC_ONLY');
   assert.equal(verified.length, 6);
   for (const r of verified) {
     const fp = fingerprints.find(f => f.source_id === r.source_id);
@@ -135,4 +136,36 @@ test('discovery probe never writes verified status', () => {
 test('scope guard: this work touches no production import path or unrelated class files', () => {
   assert(existsSync(new URL('jss1-jss2-revised/JSS1_JSS2_SUBJECT_REGISTER.csv', base)));
   assert(register.every(r => r.topic_approval !== 'APPROVED'));
+});
+
+test('candidate manifest: 29 sources, each with URL class, September 2025 edition, sha and consistent official fingerprints', () => {
+  assert.equal(candidates.length, 29);
+  assert.equal(new Set(candidates.map(c => `${c.class}|${c.subject_id}`)).size, 29);
+  assert.equal(new Set(candidates.map(c => c.source_url)).size, 29);
+  for (const c of candidates) {
+    assert(c.source_url.includes(c.class === 'JSS1' ? '/jss_1/' : '/jss_2/'), c.source_url);
+    assert.equal(c.edition_evidence, 'September 2025');
+    assert(/^[a-f0-9]{64}$/.test(c.sha256) && /^[1-9][0-9]*$/.test(c.bytes) && /^[1-9][0-9]*$/.test(c.pdf_pages));
+    assert.equal(c.reviewer_confirmed, 'NO', 'no human reviewer sign-off has been recorded yet');
+    const official = fingerprints.find(f => f.source_url === c.source_url);
+    if (official) { assert.equal(official.sha256, c.sha256); assert.equal(official.bytes, c.bytes); assert.equal(c.status, 'SHA256_VERIFIED_OFFICIAL_MANIFEST'); }
+    else assert.equal(c.status, 'COVER_IDENTIFIED_FINGERPRINT_RECORDED');
+  }
+  assert.equal(candidates.filter(c => c.status === 'SHA256_VERIFIED_OFFICIAL_MANIFEST').length, 6);
+});
+
+test('register agrees with candidate manifest and never over-states cover-identified sources', () => {
+  for (const c of candidates) {
+    const r = register.find(x => x.class === c.class && x.subject_id === c.subject_id);
+    assert(r, `${c.class} ${c.subject_id} not in register`);
+    assert.equal(r.sha256, c.sha256); assert.equal(r.source_url, c.source_url);
+    if (c.status === 'COVER_IDENTIFIED_FINGERPRINT_RECORDED') {
+      assert.equal(r.source_status, 'COVER_IDENTIFIED_FINGERPRINT_RECORDED');
+      assert.equal(r.toc_topic_count, '0'); assert.equal(r.topic_approval, 'NOT_APPROVED');
+      assert(coverage.filter(v => v.class === r.class && v.subject_id === r.subject_id).every(v => v.coverage_status === 'BLOCKED_TOPICS_NOT_EXTRACTED'));
+    }
+  }
+  const missing = register.filter(r => r.source_status === 'NOT_RETRIEVED');
+  assert.equal(missing.filter(r => r.class === 'JSS1').length, 6);   // six trades
+  assert.equal(missing.filter(r => r.class === 'JSS2').length, 9);   // Igbo, French, Arabic (404 at the JSS1-analogous slots) and six trades
 });

@@ -7,6 +7,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 cur = root / 'docs/curriculum'
 out = cur / 'jss1-jss2-revised'
 fp = {r['source_id']: r for r in csv.DictReader(open(cur / 'NERDC_OFFICIAL_PDF_FINGERPRINTS.csv', newline=''))}
+cand = {(r['class'], r['subject_id']): r for r in csv.DictReader(open(out / 'JSS1_JSS2_CANDIDATE_SOURCE_MANIFEST.csv', newline=''))}
 toc = {
  'JSS1_ENGLISH': 'secondary/jss1/NERDC_JSS1_ENGLISH_STUDIES_TOC.csv',
  'JSS1_PHE': 'secondary/jss1/NERDC_JSS1_PHE_TOC.csv',
@@ -51,11 +52,14 @@ for cls in ('JSS1','JSS2'):
         f = fp.get(key) if key else None
         if f:
             row = [cls,sid,name,req,grp,'SHA256_VERIFIED_TOC_ONLY',key,f['source_url'],'September 2025',f['bytes'],f['sha256'],topic_count(toc[key]),'NOT_APPROVED','NOT_REVIEWED']
+        elif (cls, sid) in cand:
+            c = cand[(cls, sid)]
+            row = [cls,sid,name,req,grp,'COVER_IDENTIFIED_FINGERPRINT_RECORDED','',c['source_url'],c['edition_evidence'],c['bytes'],c['sha256'],'0','NOT_APPROVED','NOT_REVIEWED']
         else:
             row = [cls,sid,name,req,grp,'NOT_RETRIEVED','','','','','','0','NOT_APPROVED','NOT_REVIEWED']
         reg.append(row)
         for term in ('First Term','Second Term','Third Term'):
-            cov.append([cls,sid,name,req,term,'UNVERIFIED',row[5],'BLOCKED_TERM_ALLOCATION_NOT_VERIFIED' if f else 'BLOCKED_SOURCE_NOT_RETRIEVED','NO'])
+            cov.append([cls,sid,name,req,term,'UNVERIFIED',row[5],'BLOCKED_TERM_ALLOCATION_NOT_VERIFIED' if f else ('BLOCKED_TOPICS_NOT_EXTRACTED' if row[5].startswith('COVER') else 'BLOCKED_SOURCE_NOT_RETRIEVED'),'NO'])
 for fname, cols, rows in (('JSS1_JSS2_SUBJECT_REGISTER.csv',reg_cols,reg),('JSS1_JSS2_COVERAGE_REPORT.csv',cov_cols,cov)):
     with open(out / fname, 'w', newline='') as h:
         w = csv.writer(h, lineterminator='\n'); w.writerow(cols); w.writerows(rows)
