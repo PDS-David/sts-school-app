@@ -11,18 +11,6 @@ import {
   sourceMaterialFor,
 } from '../backend/src/db/importNerdcSourceMaterial.ts';
 
-const document = {
-  schema_version: 'nerdc-topic-source-material-v1',
-  source_id: 'JSS1_ENGLISH',
-  class: 'JSS1',
-  subject: 'English Studies',
-  source_title: 'NEW REVISED BASIC EDUCATION CURRICULUM ENGLISH STUDIES JSS 1',
-  edition: 'September 2025',
-  source_url: 'https://lmis.nerdcportals.com.ng/jss_1/necurrdc/1.pdf',
-  binary_sha256: 'b'.repeat(64),
-  topic_count: 1,
-  topics: [sourceTopic],
-};
 const sourceTopic = {
   class: 'JSS1',
   subject: 'English Studies',
@@ -34,6 +22,18 @@ const sourceTopic = {
   registered_learning_outcome: 'Process and convey spoken information',
   pdf_learning_outcome: 'Process, understand and convey spoken information effectively',
   source_material: 'Learning Outcome: Process, understand and convey spoken information effectively\\nOral Comprehension\\nPerformance objectives and learning activities.',
+};
+const document = {
+  schema_version: 'nerdc-topic-source-material-v1',
+  source_id: 'JSS1_ENGLISH',
+  class: 'JSS1',
+  subject: 'English Studies',
+  source_title: 'NEW REVISED BASIC EDUCATION CURRICULUM ENGLISH STUDIES JSS 1',
+  edition: 'September 2025',
+  source_url: 'https://lmis.nerdcportals.com.ng/jss_1/necurrdc/1.pdf',
+  binary_sha256: 'b'.repeat(64),
+  topic_count: 1,
+  topics: [sourceTopic],
 };
 const packageRow = (overrides = {}) => ({
   id: 17,
