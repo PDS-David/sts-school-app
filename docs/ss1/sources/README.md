@@ -30,3 +30,8 @@ The owner-attached archive was checked against every row in `docs/ss1/IMPLEMENTA
 Each member was hashed directly from the uploaded ZIP bytes and compared with its manifest SHA-256. No member was renamed, rewritten or committed as an extracted file.
 
 **Scope boundary:** this establishes byte identity between the supplied archive members and the manifest. It does not independently establish that a filename/header is mapped to the correct subject, that the source curriculum is factually current, that reuse rights are granted, or that a subject is approved or student-ready. Those checks remain separate queue tasks and gates.
+
+
+## Automated archive integrity recheck — 2026-11-30
+
+GitHub Actions workflow run `46352792072` reverified the archive SHA-256, passed `unzip -t`, and confirmed 61 members. The earlier full source-member audit remains recorded above. This does not approve the legacy SS1 archive for the revised 2026/27 SS1 curriculum.
