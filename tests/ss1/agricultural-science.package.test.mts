@@ -486,7 +486,7 @@ test('Owner source verification, lesson addendum and asset rendering are recorde
   assert.equal(p.package_status, 'IMPLEMENTED');
   assert.equal(p.lessons.length, 47);
   assert.equal(p.assets.length, 40);
-  assert.equal(p.open_items.filter(item => item.blocks_delivery).length, 0);
+  assert.equal(p.open_items.filter(item => item.blocks_delivery).length, 1, 'the independent veterinary sign-off is a release-blocking open item');
   assert.equal(p.coverage.filter(item => item.status === 'PARTIAL').length, 0);
   const addendumLessons = new Set([
     'SUP-SS1-AGRICULTURAL-SCIENCE-T1-W01-CROP-ASPECTS',
