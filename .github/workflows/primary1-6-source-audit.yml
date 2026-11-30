@@ -220,8 +220,11 @@ jobs:
           set -euo pipefail
           manifest="docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv"
           tmp="$RUNNER_TEMP/nerdc-pdfs"
+          text_dir="$RUNNER_TEMP/nerdc-pdf-text"
           report="$RUNNER_TEMP/nerdc-pdf-fingerprints.csv"
-          mkdir -p "$tmp"
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          mkdir -p "$tmp" "$text_dir"
           printf 'source_id,class,subject,source_url,expected_bytes,actual_bytes,expected_sha256,actual_sha256,result\n' > "$report"
           successes=0
           total=0
@@ -246,6 +249,8 @@ jobs:
 
             actual_sha="$(sha256sum "$out" | awk '{print $1}')"
             actual_bytes="$(stat -c '%s' "$out")"
+            pdftotext -layout "$out" "$text_dir/$source_id.txt"
+            [[ -s "$text_dir/$source_id.txt" ]] || { echo "PDF text extraction returned empty output: $source_id" >&2; exit 1; }
             if [[ "$actual_sha" != "$expected_sha" ]] || [[ "$actual_bytes" != "$expected_bytes" ]]; then
               printf '%s,%s,%s,%s,%s,%s,%s,%s,HASH_OR_SIZE_MISMATCH\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "$actual_bytes" "$expected_sha" "$actual_sha" >> "$report"
               echo "Official NERDC PDF fingerprint changed: $source_id" >&2
@@ -270,4 +275,10 @@ jobs:
         with:
           name: official-nerdc-pdf-fingerprints
           path: ${{ runner.temp }}/nerdc-pdf-fingerprints.csv
+          if-no-files-found: error
+      - name: Upload extracted official NERDC PDF text
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-nerdc-pdf-text
+          path: ${{ runner.temp }}/nerdc-pdf-text/
           if-no-files-found: error
