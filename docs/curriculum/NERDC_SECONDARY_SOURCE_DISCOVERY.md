@@ -85,7 +85,7 @@ Preserve the distinction between:
 |---|---|---|---|---|
 | JSS1 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/1.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
 | JSS1 | Social and Citizenship Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/viewer.html?file=10.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
-| JSS1 | Christian Religious Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf | Search-indexed document lead; original PDF bytes/hash and full topic/outcome extraction pending |
+| JSS1 | CRS (PDF title: Christian Religious Studies) | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf | Search-indexed document lead; original PDF bytes/hash and full topic/outcome extraction pending |
 | JSS2 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/viewer.html?file=1.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
 | JSS2 | Nigerian History | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/viewer.html?file=9.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
 | SS1 | English Language | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=1.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
