@@ -56,3 +56,26 @@ test('Primary 4 NERDC CRS register contains all 11 official topics and grouped o
   assert(data.every(row => row[11] === 'NOT_RETRIEVED'));
   assert(data.every(row => row[12] === 'NOT_SPECIFIED'));
 });
+
+test('Primary 1–6 NERDC subject offering denominator preserves optional and pupil-choice rules', () => {
+  const rows = parseCsv(readFileSync(new URL('../docs/curriculum/primary1-6/NERDC_PRIMARY1_6_SUBJECT_OFFERINGS.csv', import.meta.url), 'utf8'));
+  const [header, ...data] = rows;
+  assert.deepEqual(header, ['class','class_band','subject_as_listed_by_nerdc','offering_status','subject_slot','choice_group','choice_option','source_document','source_date','source_url']);
+  assert.equal(data.length, 87);
+  assert(data.every(row => row.length === header.length), 'every subject-offering row must match the header width');
+  for (let grade = 1; grade <= 6; grade++) {
+    const cls = `Primary ${grade}`;
+    const entries = data.filter(row => row[0] === cls);
+    const lower = grade <= 3;
+    assert.equal(entries.length, lower ? 13 : 16);
+    const requiredSlots = new Set(entries.filter(row => row[3] !== 'OPTIONAL').map(row => row[4]));
+    const optionalSlots = new Set(entries.filter(row => row[3] === 'OPTIONAL').map(row => row[4]));
+    assert.equal(requiredSlots.size, lower ? 9 : 11);
+    assert.equal(optionalSlots.size, lower ? 1 : 2);
+    const languages = entries.filter(row => row[5] === 'NIGERIAN_LANGUAGE');
+    const religion = entries.filter(row => row[5] === 'RELIGIOUS_STUDY');
+    assert.deepEqual(languages.map(row => row[6]).sort(), ['Hausa','Igbo','Yoruba']);
+    assert.deepEqual(religion.map(row => row[6]).sort(), ['CRS','IS']);
+    assert(entries.every(row => row[8] === '2025-09-08'));
+  }
+});
