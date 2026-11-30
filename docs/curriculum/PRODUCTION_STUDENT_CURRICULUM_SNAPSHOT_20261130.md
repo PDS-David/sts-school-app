@@ -38,6 +38,16 @@ For the 1,408 live Primary topic rows:
 
 A populated source reference is not a verified lesson. The 1,408 rows still require source-to-topic reconciliation, quality review and an actual successful student lesson-generation check. The 86 short source references are a triage list, not automatically 86 failed topics. The exact length distribution is:
 
+| Class | Under 30 chars | 30–49 chars | 50–99 chars | 100–299 chars | 300+ chars |
+|---|---:|---:|---:|---:|---:|
+| Primary 1 | 3 | 3 | 2 | 6 | 206 |
+| Primary 2 | 8 | 4 | 3 | 2 | 244 |
+| Primary 3 | 2 | 0 | 0 | 1 | 223 |
+| Primary 4 | 3 | 8 | 11 | 14 | 212 |
+| Primary 5 | 1 | 1 | 8 | 3 | 201 |
+| Primary 6 | 6 | 11 | 12 | 27 | 183 |
+| **Total** | **23** | **27** | **36** | **53** | **1,269** |
+
 ## 3. Existing student lesson-generation path
 
 Repository review confirms the mobile student topic screen calls `POST /learning/topics/:id/lesson`, then records completion separately through `POST /learning/topics/:id/progress`.
