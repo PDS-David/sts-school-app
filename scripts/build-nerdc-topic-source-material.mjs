@@ -62,46 +62,48 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
 }
 
 function splitPageBlock(block, rows, sourceId, page, index) {
+  const lines = block.split(/\r?\n/);
+  const findHeading = (title) => {
+    const wanted = normalize(title);
+    return lines.findIndex(line => {
+      const candidate = normalize(line);
+      if (!candidate) return false;
+      if (candidate === wanted) return true;
+      return wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' ');
+    });
+  };
   if (rows.length === 1) {
     const row = rows[0];
     const matchTitle = sourceHeadingMatchFor(sourceId, row[index.topic], page);
-    if (!containsTopicTitle(block, matchTitle)) {
-      throw new Error(`${sourceId} page ${page}: PDF block does not contain topic title "${matchTitle}".`);
-    }
+    if (findHeading(matchTitle) < 0) throw new Error(sourceId + ' page ' + page + ': no exact topic heading found for "' + matchTitle + '".');
     return [{ row, sourceMaterial: block }];
   }
-
-  if (sourceId === 'SS1_ENGLISH' && page === '14') {
-    const lines = block.split(/\r?\n/);
-    const starts = rows.map(row => {
-      const topic = row[index.topic];
-      let lineIndex = -1;
-      if (topic === 'Register: Entrepreneurship') {
-        lineIndex = lines.findIndex(line => /^\s*Register:/i.test(line));
-      } else if (topic === 'Capital Market') {
-        lineIndex = lines.findIndex(line => /^\s*Capital Market\b/i.test(line));
-      }
-      if (lineIndex < 0) throw new Error(`SS1_ENGLISH page 14: cannot locate the detailed row for "${topic}".`);
-      return { row, lineIndex };
-    });
-    if (new Set(starts.map(item => item.lineIndex)).size !== rows.length) {
-      throw new Error('SS1_ENGLISH page 14: topic row starts are not unique.');
-    }
-    const ordered = [...starts].sort((a, b) => a.lineIndex - b.lineIndex);
-    const preamble = lines.slice(0, ordered[0].lineIndex).join('\n');
-    return starts.map(item => {
-      const position = ordered.findIndex(candidate => candidate.lineIndex === item.lineIndex);
-      const nextStart = ordered[position + 1]?.lineIndex ?? lines.length;
-      const sourceMaterial = [preamble, ...lines.slice(item.lineIndex, nextStart)].filter(Boolean).join('\n');
-      const matchTitle = sourceHeadingMatchFor(sourceId, item.row[index.topic], page);
-      if (!containsTopicTitle(sourceMaterial, matchTitle)) {
-        throw new Error(`SS1_ENGLISH page 14: split source block does not contain "${matchTitle}".`);
-      }
-      return { row: item.row, sourceMaterial };
-    });
-  }
-
-  throw new Error(`${sourceId} page ${page}: ${rows.length} topics share one PDF outcome block, but no reviewed page splitter exists.`);
+  const starts = rows.map(row => {
+    const topic = row[index.topic];
+    const matchTitle = sourceHeadingMatchFor(sourceId, topic, page);
+    const lineIndex = findHeading(matchTitle);
+    if (lineIndex < 0) throw new Error(sourceId + ' page ' + page + ': cannot locate exact topic heading "' + matchTitle + '".');
+    return { row, topic, matchTitle, lineIndex };
+  });
+  if (new Set(starts.map(item => item.lineIndex)).size !== rows.length) throw new Error(sourceId + ' page ' + page + ': topic heading locations are not unique.');
+  const ordered = [...starts].sort((a, b) => a.lineIndex - b.lineIndex);
+  const outcomes = lines.map((line, lineIndex) => ({ lineIndex, text: line })).filter(item => /^\s*Learning\s+Outcome\s*:/i.test(item.text));
+  return starts.map(item => {
+    const position = ordered.findIndex(candidate => candidate.lineIndex === item.lineIndex);
+    const nextStart = ordered[position + 1]?.lineIndex ?? lines.length;
+    const nearestOutcome = outcomes.filter(outcome => outcome.lineIndex <= item.lineIndex).at(-1);
+    const topicText = lines.slice(item.lineIndex, nextStart).join('\n').trim();
+    const sourceMaterial = [nearestOutcome?.text ?? '', topicText].filter(Boolean).join('\n');
+    if (!sourceMaterial || findHeadingInText(topicText, item.matchTitle) < 0) throw new Error(sourceId + ' page ' + page + ': extracted topic segment failed heading verification for "' + item.topic + '".');
+    return { row: item.row, sourceMaterial };
+  });
+}
+function findHeadingInText(text, title) {
+  const wanted = normalize(title);
+  return text.split(/\r?\n/).findIndex(line => {
+    const candidate = normalize(line);
+    return candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '));
+  });
 }
 function extractPdfPages(source) {
   const pages = [];
@@ -152,15 +154,22 @@ for (const source of sources) {
   const pdfPages = extractPdfPages(pdfText);
   const requiredPages = [...new Set(data.map(row => row[index.official_page]))]
     .sort((a, b) => Number(a) - Number(b));
-  if (requiredPages.length !== pdfPages.length) {
-    throw new Error(`${source.id}: topic register contains ${requiredPages.length} unique TOC pages, but the PDF has ${pdfPages.length} pages containing Learning Outcome blocks. Refusing to guess a page offset or omit content.`);
+  const pagesByPrintedNumber = new Map();
+  for (const pdfPage of pdfPages) {
+    if (!pdfPage.printed_page) continue;
+    const existing = pagesByPrintedNumber.get(pdfPage.printed_page) ?? [];
+    existing.push(pdfPage);
+    pagesByPrintedNumber.set(pdfPage.printed_page, existing);
   }
-
   const topics = [];
   const mappedBlockIndices = new Set();
-  for (const [pageIndex, page] of requiredPages.entries()) {
+  for (const page of requiredPages) {
     const pageRows = data.filter(row => row[index.official_page] === page);
-    const pageMaterial = pdfPages[pageIndex];
+    const matchingPages = pagesByPrintedNumber.get(String(Number(page))) ?? [];
+    if (matchingPages.length !== 1) {
+      throw new Error(source.id + ': expected one PDF page with printed page number ' + page + ', found ' + matchingPages.length + '. Refusing page-offset guesses.');
+    }
+    const pageMaterial = matchingPages[0];
     const combinedMaterial = pageMaterial.blocks.map(block => block.source_material).join('\n\n');
     const mapped = splitPageBlock(combinedMaterial, pageRows, source.id, page, index);
     const blockIndices = pageMaterial.blocks.map(block => block.source_block_index);
