@@ -108,13 +108,13 @@ Agricultural Science, Biology, Chemistry, Civic Education, Government, Mathemati
 
 SS1 and SS2 student delivery requires: revised source verified, topics reviewed and approved, lesson-generation route validated. A legacy `package_status` (including `IMPLEMENTED`) never satisfies this gate. Existing records are preserved, not deleted or overwritten. Every register row carries `student_release_gate=BLOCKED_REVISED_GATE_NOT_MET`.
 
-Several SS1 legacy packages report `package_status: IMPLEMENTED` (see `legacy_package_state`). They derive from legacy scheme-of-work sources, not the revised curriculum. Before this PR the SS1 delivery code had no revised-source check: a probe showed 364 legacy lessons across seven subjects (biology 48, bookkeeping 32, catering-craft 38, english 152, french 40, literature 27, mathematics 27) were deliverable to students once the existing route gates passed. This PR adds a fail-closed gate ( + empty ); with it the same probe returns 0. SS2 is already closed because all seven packages are PENDING. Re-opening any subject needs a reviewed data change with complete evidence.
+Several SS1 legacy packages report `package_status: IMPLEMENTED` (see `legacy_package_state`). They derive from legacy scheme-of-work sources, not the revised curriculum. Before this PR the SS1 delivery code had no revised-source check: a probe showed 364 legacy lessons across seven subjects (biology 48, bookkeeping 32, catering-craft 38, english 152, french 40, literature 27, mathematics 27) were deliverable to students once the existing route gates passed. This PR adds a fail-closed gate (`backend/src/db/ss1/revisedCurriculumGate.ts` plus an empty `revisedCurriculumGate.json`); with it the same probe returns 0. SS2 is already closed because all seven packages are PENDING. Re-opening any subject needs a reviewed data change with complete evidence.
 
 ## Offering categories
 
 Core subjects are `COMPULSORY` per the revised catalogue. All others are `SCHOOL_SELECTED_OR_OPTIONAL_UNCONFIRMED`. No subject is recorded as offered at any STS school (`sts_school_offering_state=UNCONFIRMED_NOT_OFFERED_UNTIL_CONFIRMED`); the split between school-selected and optional needs the owner.
 
-## Counts not yet audited
+## Candidate audits
 
-The 463 SS1 candidate topic rows, 523 SS2 legacy topic candidates and 58 SS2 files are not audited in this increment.
+SS1: the 463 candidate rows are audited in `audits/SS1_CANDIDATE_AUDIT_SUMMARY.md` (only Biology is assessable; 370 rows have no verified revised source). SS2: the 523 legacy candidates and 58 files are not yet audited.
 
