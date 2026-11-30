@@ -77,8 +77,15 @@ function findTopicHeading(lines, title) {
 
   // NERDC's PDF tables wrap long topic titles inside the first (TOPIC) column.
   // Reassemble only that column, never the adjacent objectives/content columns.
-  const header = lines.find(line => /\bTOPIC\b/i.test(line) && /\bPERFORMANCE\b/i.test(line));
-  const columnEnd = header ? header.search(/\bPERFORMANCE\b/i) : -1;
+  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMANCE\b/i.test(line));
+  const header = headerIndex >= 0 ? lines[headerIndex] : '';
+  const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
+    const matches = ['Pupils should', 'Students should', 'Learners should']
+      .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
+      .filter(position => position >= 0);
+    return matches.length ? Math.min(...matches) : -1;
+  }).filter(position => position >= 0);
+  const columnEnd = objectiveStarts[0] ?? (header ? header.search(/\bPERFORMANCE\b/i) : -1);
   if (columnEnd <= 0) return -1;
   const cells = lines.map(line => line.slice(0, columnEnd).trim());
   for (let start = 0; start < cells.length; start++) {
