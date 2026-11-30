@@ -239,3 +239,8 @@ The official September 2025 Primary 4 CRS PDF has now been opened as a 588-line 
 The eleven topics fall under two themes: “God’s plan for us” (five topics) and “Jesus, the way to the Father” (six topics). The class-level learning outcomes are grouped as printed in the PDF: the first three topics share the relationship-with-God-and-humans outcome; the next two share the revelation/right-and-wrong outcome; the final six share the forgiveness/compassion/love outcome. The CSV preserves this grouping instead of inventing a separate unique outcome for every topic.
 
 The PDF was read through the indexed document service, but the original binary could not be downloaded in the current execution environment. Accordingly the register marks the topic/outcome extraction as verified while the binary SHA-256 remains `NOT_RETRIEVED`. No three-term allocation is specified in the register; school pacing remains a separate future task. Source evidence: official PDF https://lmis.nerdcportals.com.ng/pry_4/web/8.pdf, including its contents and topic/outcome tables on printed pages 1–11.
+
+
+### Primary 4 Islamic Studies extraction limitation
+
+The official September 2025 Primary 4 Islamic Studies PDF was opened at https://lmis.nerdcportals.com.ng/pry_4/web/9.pdf. The indexed text exposes the cover and introductory material but not the curriculum tables on its eleven content pages; the document's text layer appears unavailable for those pages. A page-image retrieval attempt returned HTTP 404 from the PDF host. Therefore no Islamic Studies topics or learning outcomes have been transcribed into the register, and none have been inferred from CRS or another class. This remains a specific OCR/original-page-retrieval blocker for Primary 4 Islamic Studies.
