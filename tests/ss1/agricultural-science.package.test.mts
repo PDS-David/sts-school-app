@@ -182,6 +182,10 @@ test('Agricultural Science original row identities match the real Mammoth parser
   }
 
   const plan = compilePackages([p], inputs, parseTopics);
+  assert.equal(plan.rows.length, 75, 'all 28 source rows and 47 supplements must still compile for review');
+  assert.equal(plan.ready, false, 'student import must remain blocked until the independent veterinary sign-off is recorded');
+  assert.equal(plan.blockers.filter(blocker => blocker.startsWith('OPEN_ITEM:AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB:')).length, 1);
+  assert.equal(plan.blockers.length, 1, 'the veterinary sign-off must be the only package-level release blocker');
   const identified = new Map(plan.identified_rows.map(row => [row.id, row]));
   const expectedOriginalRowIds = [
     'SS1-SRC-7aa642b0085b:BODY:eb23c6d757163ec4e7bfce9f79ede198e00e4437be3317ac9781b3e9dec6c2b9',
