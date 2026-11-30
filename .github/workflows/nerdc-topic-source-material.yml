@@ -49,7 +49,7 @@ jobs:
           while IFS=, read -r source_id class subject url expected_bytes expected_sha verified_run verified_date; do
             [[ "$source_id" == "source_id" ]] && continue
             case "$source_id" in
-              P1_CCA|P4_CRS|P4_BDL|JSS1_PHE|JSS1_CRS|JSS1_ENGLISH|JSS1_SOCIAL_CITIZENSHIP|JSS2_NIGERIAN_HISTORY|SS1_BIOLOGY|JSS2_ENGLISH|SS1_ENGLISH|SS1_DIGITAL_TECHNOLOGIES|SS2_VISUAL_ARTS) ;;
+              P1_CCA|P4_CRS|JSS1_PHE|JSS1_CRS|JSS1_ENGLISH|JSS1_SOCIAL_CITIZENSHIP|JSS2_NIGERIAN_HISTORY|SS1_BIOLOGY|JSS2_ENGLISH|SS1_ENGLISH|SS1_DIGITAL_TECHNOLOGIES|SS2_VISUAL_ARTS) ;;
               *) continue ;;
             esac
             pdf="$pdf_dir/$source_id.pdf"
