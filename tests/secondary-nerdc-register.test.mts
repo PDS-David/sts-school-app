@@ -77,14 +77,14 @@ test('JSS1 PHE and CRS topic registers match the official binary fingerprint man
 
 
 const additionalOfficialRegisters = [
-  { file: 'NERDC_JSS1_ENGLISH_STUDIES_TOC.csv', cls: 'JSS1', subject: 'English Studies', count: 17, sha: 'b7d866a706627d80429a88c0c35654a3138605d8b764d3d57e87f073085673b5' },
-  { file: 'NERDC_JSS1_SOCIAL_AND_CITIZENSHIP_STUDIES_TOC.csv', cls: 'JSS1', subject: 'Social and Citizenship Studies', count: 29, sha: 'f5ec1c33caf64ebc5cac6bd8cc1de00dff5414007dbc734f2127c490ef413aab' },
-  { file: '../jss2/NERDC_JSS2_ENGLISH_STUDIES_TOC.csv', cls: 'JSS2', subject: 'English Studies', count: 19, sha: '4f845ccc7fffe91185b14488bdb3c3763dd9cb978ed29d98a085a66732c00037' },
-  { file: '../jss2/NERDC_JSS2_NIGERIAN_HISTORY_TOC.csv', cls: 'JSS2', subject: 'Nigerian History', count: 7, sha: 'c38882f938eb5bf2e9ffe31b0496f612270f72d5e3e5fa04b9c15b31ca16f048' },
-  { file: '../ss1/NERDC_SS1_ENGLISH_LANGUAGE_TOC.csv', cls: 'SS1', subject: 'English Language', count: 40, sha: '8aa3b6cbfbc53bb9953d0a5bcc86f736cae2b929280f89bfe40a96f7dd68d709' },
-  { file: '../ss1/NERDC_SS1_BIOLOGY_TOC.csv', cls: 'SS1', subject: 'Biology', count: 20, sha: '7ad0d6d5391e823d618d929267086845ba8bd2742678750a40daa887276a0dbe' },
-  { file: '../ss1/NERDC_SS1_DIGITAL_TECHNOLOGIES_TOC.csv', cls: 'SS1', subject: 'Digital Technologies', count: 17, sha: '9c7f58956e0f6e32c7b4bd073ea5e536765912538bee525bccaee74212852f36' },
-  { file: '../ss2/NERDC_SS2_VISUAL_ARTS_TOC.csv', cls: 'SS2', subject: 'Visual Arts', count: 22, sha: 'd8ecad74842bde568f9906d262286de15abea3b1826f32763acae30bb16eda66' },
+  { file: 'NERDC_JSS1_ENGLISH_STUDIES_TOC.csv', cls: 'JSS1', subject: 'English Studies', count: 17, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: 'b7d866a706627d80429a88c0c35654a3138605d8b764d3d57e87f073085673b5' },
+  { file: 'NERDC_JSS1_SOCIAL_AND_CITIZENSHIP_STUDIES_TOC.csv', cls: 'JSS1', subject: 'Social and Citizenship Studies', count: 29, outcomeStatus: 'THEME_OUTCOME_VERIFIED', sha: 'f5ec1c33caf64ebc5cac6bd8cc1de00dff5414007dbc734f2127c490ef413aab' },
+  { file: '../jss2/NERDC_JSS2_ENGLISH_STUDIES_TOC.csv', cls: 'JSS2', subject: 'English Studies', count: 19, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: '4f845ccc7fffe91185b14488bdb3c3763dd9cb978ed29d98a085a66732c00037' },
+  { file: '../jss2/NERDC_JSS2_NIGERIAN_HISTORY_TOC.csv', cls: 'JSS2', subject: 'Nigerian History', count: 7, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: 'c38882f938eb5bf2e9ffe31b0496f612270f72d5e3e5fa04b9c15b31ca16f048' },
+  { file: '../ss1/NERDC_SS1_ENGLISH_LANGUAGE_TOC.csv', cls: 'SS1', subject: 'English Language', count: 40, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: '8aa3b6cbfbc53bb9953d0a5bcc86f736cae2b929280f89bfe40a96f7dd68d709' },
+  { file: '../ss1/NERDC_SS1_BIOLOGY_TOC.csv', cls: 'SS1', subject: 'Biology', count: 20, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: '7ad0d6d5391e823d618d929267086845ba8bd2742678750a40daa887276a0dbe' },
+  { file: '../ss1/NERDC_SS1_DIGITAL_TECHNOLOGIES_TOC.csv', cls: 'SS1', subject: 'Digital Technologies', count: 17, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: '9c7f58956e0f6e32c7b4bd073ea5e536765912538bee525bccaee74212852f36' },
+  { file: '../ss2/NERDC_SS2_VISUAL_ARTS_TOC.csv', cls: 'SS2', subject: 'Visual Arts', count: 22, outcomeStatus: 'NOT_EXTRACTED', sha: 'd8ecad74842bde568f9906d262286de15abea3b1826f32763acae30bb16eda66' },
 ];
 
 for (const source of additionalOfficialRegisters) {
@@ -96,7 +96,8 @@ for (const source of additionalOfficialRegisters) {
     assert(data.every(row => row.length === header.length));
     assert(data.every(row => row[0] === source.cls && row[1] === source.subject));
     assert(data.every(row => row[9] === 'TOC_VERIFIED'));
-    assert(data.every(row => row[10] === 'NOT_EXTRACTED'));
+    assert(data.every(row => row[10] === source.outcomeStatus));
+    assert(data.every(row => source.outcomeStatus === 'NOT_EXTRACTED' ? row[5].trim().length === 0 : row[5].trim().length > 0));
     assert(data.every(row => row[11] === source.sha));
     assert(data.every(row => row[12] === 'NOT_SPECIFIED'));
   });
