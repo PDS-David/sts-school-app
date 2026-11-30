@@ -25,6 +25,8 @@ const sourceTopic = {
   theme: 'Listening and Speaking',
   topic: 'Oral Comprehension',
   official_page: '1',
+  pdf_printed_page: '2',
+  pdf_page_index: 3,
   registered_learning_outcome: 'Process, understand and convey spoken information effectively',
   pdf_learning_outcome: 'Process, understand and convey spoken information effectively',
   source_material: 'Learning outcome: Process, understand and convey spoken information effectively\nOral Comprehension\nPerformance objectives and learning activities.',
@@ -55,7 +57,9 @@ test('school scope follows the canonical class, not a caller-provided school', (
 test('source reference preserves exact official PDF provenance and topic material', () => {
   const value = sourceReferenceFor(document, sourceTopic);
   assert.match(value, /Edition: September 2025/);
-  assert.match(value, /Official PDF page: 1/);
+  assert.match(value, /Official NERDC TOC page: 1/);
+  assert.match(value, /PDF printed page: 2/);
+  assert.match(value, /PDF file page index: 3/);
   assert.match(value, new RegExp(document.binary_sha256));
   assert.match(value, /Performance objectives and learning activities/);
 });
