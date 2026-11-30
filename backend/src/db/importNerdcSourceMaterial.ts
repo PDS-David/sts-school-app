@@ -17,7 +17,9 @@ import { pool, withTransaction } from './pool.js';
 const SOURCES = [
   'P1_CCA',
   'P4_CRS',
+  'P4_BDL',
   'JSS1_PHE',
+  'JSS1_CRS',
   'JSS1_ENGLISH',
   'JSS1_SOCIAL_CITIZENSHIP',
   'JSS2_NIGERIAN_HISTORY',
@@ -31,6 +33,8 @@ const SOURCES = [
 const EXPECTED_SOURCE_IDENTITY: Record<(typeof SOURCES)[number], { class: string; subject: string }> = {
   P1_CCA: { class: 'Primary 1', subject: 'Cultural & Creative Arts' },
   P4_CRS: { class: 'Primary 4', subject: 'Christian Religious Studies' },
+  P4_BDL: { class: 'Primary 4', subject: 'Basic Digital Literacy' },
+  JSS1_CRS: { class: 'JSS1', subject: 'CRS' },
   JSS1_PHE: { class: 'JSS1', subject: 'Physical & Health Education' },
   JSS1_ENGLISH: { class: 'JSS1', subject: 'English Studies' },
   JSS1_SOCIAL_CITIZENSHIP: { class: 'JSS1', subject: 'Social and Citizenship Studies' },
