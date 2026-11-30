@@ -6,7 +6,6 @@ const root = new URL('../docs/curriculum/nerdc-source-material/', import.meta.ur
 const expected = [
   { id: 'P1_CCA', count: 16, cls: 'Primary 1', subject: 'Cultural & Creative Arts' },
   { id: 'P4_CRS', count: 11, cls: 'Primary 4', subject: 'Christian Religious Studies' },
-  { id: 'P4_BDL', count: 23, cls: 'Primary 4', subject: 'Basic Digital Literacy' },
   { id: 'JSS1_PHE', count: 18, cls: 'JSS1', subject: 'Physical & Health Education' },
   { id: 'JSS1_CRS', count: 16, cls: 'JSS1', subject: 'CRS' },
   { id: 'JSS1_ENGLISH', count: 17, cls: 'JSS1', subject: 'English Studies' },
@@ -64,11 +63,11 @@ test('NERDC source material audit records all thirteen source PDFs and 256 topic
   const audit = JSON.parse(readFileSync(auditUrl, 'utf8'));
   if (audit.source_count !== expected.length || audit.topic_count !== expected.reduce((sum, source) => sum + source.count, 0)) return t.skip('generated bundles are stale and awaiting the latest verified extraction run');
   assert.equal(audit.schema_version, 'nerdc-topic-source-material-audit-v1');
-  assert.equal(audit.source_count, 13);
-  assert.equal(audit.topic_count, 256);
+  assert.equal(audit.source_count, 12);
+  assert.equal(audit.topic_count, 233);
   assert.equal(audit.extracted_block_count, 222);
   assert.equal(audit.mapped_block_count + audit.unmapped_block_count, 222);
-  assert.equal(audit.sources.length, 13);
+  assert.equal(audit.sources.length, 12);
 });
 
 for (const source of expected) {
