@@ -50,12 +50,34 @@ The same notice sets **8–9 subjects per learner**, with five core/compulsory s
 
 ### Implementation-cycle constraint
 
-The signed notice says implementation starts at the beginning of each three-year cycle: **Primary 1, Primary 4, JSS1 and SS1**, as the revised curricula are unveiled. Therefore, the existence of a revised JSS 1 or SS 1 PDF does not by itself establish that JSS2/JSS3 or SS2/SS3 learners have already transitioned to that package. Preserve the distinction between:
+The Federal Ministry of Education press release dated **3 September 2025** says the revised curriculum takes effect in the **2025/26 academic year**:
+https://nerdc.gov.ng/content_manager/pdf_files/Press%20Release%20On%20New%20FG%20Curriculum.pdf
+
+The signed NERDC notice dated **8 September 2025** says implementation starts at the beginning of each three-year cycle: **Primary 1, Primary 4, JSS1 and SS1**, as the revised curricula are unveiled:
+https://nerdc.gov.ng/content_manager/Press%20Release%20On%20New%20FG%20Curriculum.pdf
+
+### Working cohort interpretation for the 2026/27 school year
+
+Assuming the 2025/26 entry-class rollout proceeded as announced and no state-specific exception applies:
+
+| Class band | 2026/27 curriculum applicability | App treatment |
+|---|---|---|
+| Primary 1–6 | Project owner explicitly requires the revised NERDC curriculum for every Primary class, including classes that may still be in a legacy transition cohort nationally | Use revised NERDC subject names, grade-specific topics and outcomes for all six classes |
+| JSS1 | Revised cohort (entry class) | Revised NERDC package required |
+| JSS2 | The 2025/26 JSS1 cohort progresses into JSS2 | Revised NERDC package required |
+| JSS3 | Legacy cohort until the revised JSS1 cohort progresses into JSS3 in 2027/28 | Preserve/review legacy source archive; do not relabel it as revised NERDC |
+| SS1 | Revised cohort (entry class) | Revised NERDC package required |
+| SS2 | The 2025/26 SS1 cohort progresses into SS2 | Revised NERDC package required |
+| SS3 | Legacy cohort until the revised SS1 cohort progresses into SS3 in 2027/28 | Exam-preparation only in this app, per project owner decision |
+
+This is a cohort progression derived from the two official notices, not a claim that every grade-specific PDF has been published. Verify any state-specific implementation exception before a production import.
+
+**Immediate consequence for the committed school ZIP packages:** JSS1, JSS2, SS1 and SS2 import-preparation packages contain legacy subject structures and must not be imported as current revised-curriculum student content without a topic/outcome-level reconciliation to the new NERDC package. The JSS3 archive is the legacy cohort source and remains subject to quality review; SS3 remains exam-preparation only. Keep all archive bytes and provenance intact.
+
+Preserve the distinction between:
 - the revised national offering framework;
 - the curriculum package applicable to a particular cohort/class in the current school year; and
 - legacy source archives supplied by the school.
-
-Do not silently force JSS2/JSS3 or SS2/SS3 legacy archive content into the new subject structure without confirming the applicable cohort/transition rule. SS3 app delivery remains exam-preparation only, per the project owner decision.
 
 ## Revised JSS and senior-secondary documents discovered
 
