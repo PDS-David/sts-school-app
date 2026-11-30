@@ -92,10 +92,10 @@ jobs:
             exit 1
           fi
           if ! grep -Fq 'OPEN_ITEM:AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB' "$tmp/import.log"; then
-            echo "::error::Import failed for a reason other than the documented veterinary release gate."
+            echo "::error::The import did not report the required veterinary release blocker."
             exit 1
           fi
-          echo "Verified: the import is fail-closed solely because independent veterinary sign-off is still required. No --yes flag was supplied; no database writes were possible."
+          echo "Verified: the import plan fails closed and includes the required independent veterinary sign-off blocker. Other documented review blockers may also be present. No --yes flag was supplied; no database writes were possible."
       - name: Rebuild source-bound Agricultural Science asset plan and enforce approval withholding
         shell: bash
         run: |
