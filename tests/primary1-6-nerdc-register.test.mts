@@ -72,6 +72,10 @@ test('Primary 1–6 NERDC subject offering denominator preserves optional and pu
     const optionalSlots = new Set(entries.filter(row => row[3] === 'OPTIONAL').map(row => row[4]));
     assert.equal(requiredSlots.size, lower ? 9 : 11);
     assert.equal(optionalSlots.size, lower ? 1 : 2);
+    const optionalNames = entries.filter(row => row[3] === 'OPTIONAL').map(row => row[2]).sort();
+    assert.deepEqual(optionalNames, lower
+      ? ['Arabic Language (Optional)']
+      : ['Arabic Language (Optional)', 'French (Optional)']);
     const languages = entries.filter(row => row[5] === 'NIGERIAN_LANGUAGE');
     const religion = entries.filter(row => row[5] === 'RELIGIOUS_STUDY');
     assert.deepEqual(languages.map(row => row[6]).sort(), ['Hausa','Igbo','Yoruba']);
