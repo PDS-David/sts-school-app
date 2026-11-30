@@ -33,6 +33,20 @@ function parseCsv(source) {
 const normalize = value => value.normalize('NFKC').toLowerCase()
   .replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
 
+function containsTopicTitle(block, topic) {
+  const ignored = new Set(['a', 'an', 'and', 'are', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'with']);
+  const wanted = normalize(topic).split(' ').filter(word => !ignored.has(word));
+  const available = normalize(block).split(' ');
+  if (wanted.length === 0) return false;
+  let cursor = 0;
+  for (const word of wanted) {
+    const found = available.indexOf(word, cursor);
+    if (found < 0) return false;
+    cursor = found + 1;
+  }
+  return true;
+}
+
 function extractTopicBlocks(source) {
   const matches = [...source.matchAll(/^\s*Learning\s+Outcome\s*:/gim)];
   return matches.map((match, index) => {
@@ -65,7 +79,7 @@ for (const source of sources) {
   const topics = data.map((row, position) => {
     const block = blocks[position];
     const topic = row[index.topic];
-    if (!normalize(block).includes(normalize(topic))) {
+    if (!containsTopicTitle(block, topic)) {
       throw new Error(`${source.id}: PDF block ${position + 1} does not contain the expected topic title: ${topic}`);
     }
     const outcomeMatch = block.match(/^\s*Learning\s+Outcome\s*:\s*([^\r\n]+)/im);
