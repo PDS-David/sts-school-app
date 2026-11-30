@@ -114,3 +114,17 @@ test('Primary 1-6 NERDC gap matrix covers every required and optional subject sl
   assert(upper.some(row => row[1] === 'Basic Digital Literacy' && row[3] === 'Computer Studies'));
   assert(upper.every(row => row[5].length > 0));
 });
+
+
+test('Primary 1 NERDC CCA register contains all 16 official TOC topics', () => {
+  const rows = parseCsv(readFileSync(new URL('NERDC_PRIMARY1_CCA_TOC.csv', root), 'utf8'));
+  const [header, ...data] = rows;
+  assert.deepEqual(header, ['class','subject','theme','topic','official_page','learning_outcome','source_title','edition','source_url','extraction_status','outcome_status','binary_sha256','term_allocation']);
+  assert.equal(data.length, 16);
+  assert(data.every(row => row.length === header.length));
+  assert(data.every(row => row[0] === 'Primary 1' && row[1] === 'Cultural & Creative Arts'));
+  assert(data.every(row => row[9] === 'TOC_AND_OVERVIEW_VERIFIED'));
+  assert(data.every(row => row[10] === 'OVERVIEW_ONLY'));
+  assert(data.every(row => row[11] === 'NOT_RETRIEVED'));
+  assert(data.every(row => row[12] === 'NOT_SPECIFIED'));
+});
