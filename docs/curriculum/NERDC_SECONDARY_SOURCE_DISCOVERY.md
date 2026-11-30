@@ -125,6 +125,7 @@ The currently committed JSS1/JSS2/JSS3 import-preparation counts remain historic
 | JSS1 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/1.pdf | Search-indexed full document lead; original binary/hash and full topic/outcome register pending |
 | JSS1 | Social and Citizenship Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/viewer.html?file=10.pdf | Search-indexed full document lead; original binary/hash and full topic/outcome register pending |
 | JSS1 | Christian Religious Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf | Search-indexed cover/document lead; original binary/hash and full topic/outcome register pending |
+| JSS1 | Physical & Health Education | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/6.pdf | Directly opened 32-page PDF; 18 TOC topics and overview outcomes registered; original binary/hash and full per-topic performance-objective extraction pending |
 | JSS2 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/viewer.html?file=1.pdf | Search-indexed full document lead; original binary/hash and full topic/outcome register pending |
 | JSS2 | Nigerian History | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/viewer.html?file=9.pdf | Search-indexed document lead; original binary/hash and full topic/outcome register pending |
 | SS1 | English Language | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=1.pdf | Search-indexed full document lead; original binary/hash and full topic/outcome register pending |
@@ -134,7 +135,7 @@ The currently committed JSS1/JSS2/JSS3 import-preparation counts remain historic
 
 ## Known gaps after this discovery pass
 
-- JSS1: only selected subject PDFs identified; no complete subject corpus.
+- JSS1: selected official subject PDFs identified for English Studies, Physical & Health Education, CRS and Social & Citizenship Studies; no complete subject corpus. The JSS1 PHE PDF contains 18 TOC topics; its original binary/hash and full per-topic performance objectives remain pending.
 - JSS2: only selected subject PDFs identified; no complete subject corpus.
 - JSS3: no complete revised grade-specific document inventory established in this pass.
 - SS1: official subject-offering pages and three individual documents identified; no complete subject corpus or learner field-selection mapping.
