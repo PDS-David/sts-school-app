@@ -78,7 +78,12 @@ for (const source of sources) {
   if (data.length !== source.count) throw new Error(`${source.id}: CSV has ${data.length} topics; expected ${source.count}`);
   const pdfText = readFileSync(path.join(textDir, `${source.id}.txt`), 'utf8');
   const blocks = extractTopicBlocks(pdfText);
-  if (blocks.length !== source.count) throw new Error(`${source.id}: PDF has ${blocks.length} learning-outcome blocks; expected ${source.count}. Do not force a positional mapping.`);
+  if (blocks.length !== source.count) {
+    const preview = blocks.map((block, index) =>
+      `${index + 1}: ${block.split('\\n').slice(0, 8).join(' | ').slice(0, 260)}`
+    ).join('\\n');
+    throw new Error(`${source.id}: PDF has ${blocks.length} learning-outcome blocks; expected ${source.count}. Do not force a positional mapping. Block preview:\\n${preview}`);
+  }
 
   const topics = data.map((row, position) => {
     const block = blocks[position];
