@@ -200,3 +200,70 @@ jobs:
           name: junior-and-ss1-source-archive-integrity
           path: ${{ runner.temp }}/junior-and-ss1-source-archive-integrity.txt
           if-no-files-found: error
+
+  fingerprint-official-nerdc-pdfs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Fetch official NERDC PDFs and record binary fingerprints
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$RUNNER_TEMP/nerdc-pdfs"
+          report="$RUNNER_TEMP/nerdc-pdf-fingerprints.csv"
+          mkdir -p "$tmp"
+          printf 'source_id,url,http_status,content_type,bytes,sha256,result\n' > "$report"
+          successes=0
+
+          while IFS='|' read -r source_id url; do
+            out="$tmp/$source_id.pdf"
+            meta="$(curl -L -sS --retry 2 --retry-delay 1 --connect-timeout 20 --max-time 120 \
+              -A 'Mozilla/5.0' -w '%{http_code}|%{content_type}|%{size_download}' \
+              -o "$out" "$url" || true)"
+            status="${meta%%|*}"
+            rest="${meta#*|}"
+            content_type="${rest%%|*}"
+            bytes="${rest##*|}"
+            if [[ "$status" == "200" ]] && [[ -f "$out" ]] && head -c 5 "$out" | grep -q '^%PDF-'; then
+              sha="$(sha256sum "$out" | awk '{print $1}')"
+              printf '%s,%s,%s,%s,%s,%s,PDF_OK\n' "$source_id" "$url" "$status" "$content_type" "$bytes" "$sha" >> "$report"
+              successes=$((successes + 1))
+            else
+              printf '%s,%s,%s,%s,%s,,NOT_RETRIEVED\n' "$source_id" "$url" "${status:-NETWORK_ERROR}" "${content_type:-unknown}" "${bytes:-0}" >> "$report"
+              rm -f "$out"
+            fi
+          done <<'EOF'
+          P1_CCA|https://lmis.nerdcportals.com.ng/pry_1/web/12.pdf
+          P4_ENGLISH|https://lmis.nerdcportals.com.ng/pry_4/necurrdc/1.pdf
+          P4_BDL|https://lmis.nerdcportals.com.ng/pry_4/necurrdc/14.pdf
+          P4_CRS|https://lmis.nerdcportals.com.ng/pry_4/web/8.pdf
+          JSS1_ENGLISH|https://lmis.nerdcportals.com.ng/jss_1/necurrdc/1.pdf
+          JSS1_PHE|https://lmis.nerdcportals.com.ng/jss_1/necurrdc/6.pdf
+          JSS1_CRS|https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf
+          JSS1_SOCIAL_CITIZENSHIP|https://lmis.nerdcportals.com.ng/jss_1/necurrdc/10.pdf
+          JSS2_ENGLISH|https://lmis.nerdcportals.com.ng/jss_2/necurrdc/1.pdf
+          JSS2_NIGERIAN_HISTORY|https://lmis.nerdcportals.com.ng/jss_2/necurrdc/9.pdf
+          SS1_ENGLISH|https://lmis.nerdcportals.com.ng/sss_1/necurrdc/1.pdf
+          SS1_BIOLOGY|https://lmis.nerdcportals.com.ng/sss_1/necurrdc/6.pdf
+          SS1_DIGITAL_TECHNOLOGIES|https://lmis.nerdcportals.com.ng/sss_1/necurrdc/4.pdf
+          SS2_VISUAL_ARTS|https://lmis.nerdcportals.com.ng/sss_2/necurrdc/24.pdf
+          EOF
+
+          cat "$report"
+          {
+            echo "### Official NERDC PDF binary retrieval"
+            echo
+            echo "Retrieved valid PDF binaries: $successes / 14"
+            echo
+            cat "$report"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$successes" -eq 0 ]]; then
+            echo "No official NERDC PDF binaries could be retrieved from the runner." >&2
+            exit 1
+          fi
+      - name: Upload official NERDC PDF fingerprint report
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-nerdc-pdf-fingerprints
+          path: ${{ runner.temp }}/nerdc-pdf-fingerprints.csv
+          if-no-files-found: error
