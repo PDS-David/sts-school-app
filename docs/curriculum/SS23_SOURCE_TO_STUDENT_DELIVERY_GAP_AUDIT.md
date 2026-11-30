@@ -85,7 +85,7 @@ All nine package files currently present also have `package_status: PENDING`, wi
 
 | Package | Open items | Blocking |
 |---|---:|---:|
-| SS2 Agricultural Science | 7 | 7 |
+| SS2 Agricultural Science | 47 | 46 |
 | SS2 Biology | 7 | 7 |
 | SS2 Chemistry | 4 | 4 |
 | SS2 Civic Education | 7 | 7 |
@@ -95,7 +95,7 @@ All nine package files currently present also have `package_status: PENDING`, wi
 | SS3 Agricultural Science | 9 | 9 |
 | SS3 Biology | 4 | 4 |
 
-The Agricultural Science count above is from its package-level open-item list; the independent source-inference issue is tracked separately. No package is eligible for production import at this point.
+The Agricultural Science count above is from its package-level open-item list; the independent source-inference issue is tracked separately. All nine packages remain in PENDING state, so none is eligible for production import at this point.
 
 ## Required completion sequence
 
