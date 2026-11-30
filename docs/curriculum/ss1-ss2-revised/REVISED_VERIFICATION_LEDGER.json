@@ -1,0 +1,784 @@
+{
+  "schema_version": "ss1-ss2-revised-ledger-v1",
+  "warning": "Only fields backed by committed fingerprint+TOC evidence are true. Legacy packages and candidate rows are NOT revised coverage.",
+  "SS1": [
+    {
+      "subject_slug": "english",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": true,
+      "source_fingerprint_verified": true,
+      "topics_extracted": true,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": "SS1_ENGLISH",
+      "review_requirements": [],
+      "source_url": "https://lmis.nerdcportals.com.ng/sss_1/necurrdc/1.pdf",
+      "bytes": 1833730,
+      "sha256": "8aa3b6cbfbc53bb9953d0a5bcc86f736cae2b929280f89bfe40a96f7dd68d709",
+      "edition": "October 2025",
+      "topic_count": 40
+    },
+    {
+      "subject_slug": "biology",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": true,
+      "source_fingerprint_verified": true,
+      "topics_extracted": true,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": "SS1_BIOLOGY",
+      "review_requirements": [
+        "BIOLOGY_LAB_SAFETY_REVIEW_PENDING"
+      ],
+      "source_url": "https://lmis.nerdcportals.com.ng/sss_1/necurrdc/6.pdf",
+      "bytes": 1273210,
+      "sha256": "7ad0d6d5391e823d618d929267086845ba8bd2742678750a40daa887276a0dbe",
+      "edition": "October 2025",
+      "topic_count": 20
+    },
+    {
+      "subject_slug": "digital-technologies",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": true,
+      "source_fingerprint_verified": true,
+      "topics_extracted": true,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": "SS1_DIGITAL_TECHNOLOGIES",
+      "review_requirements": [],
+      "source_url": "https://lmis.nerdcportals.com.ng/sss_1/necurrdc/4.pdf",
+      "bytes": 759246,
+      "sha256": "9c7f58956e0f6e32c7b4bd073ea5e536765912538bee525bccaee74212852f36",
+      "edition": "October 2025",
+      "topic_count": 17
+    },
+    {
+      "subject_slug": "agricultural-science",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": [
+        "AGRIC_TECHNICAL_VETERINARY_SIGNOFF_PENDING"
+      ]
+    },
+    {
+      "subject_slug": "bookkeeping",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "catering-craft",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "chemistry",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "civic-education",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "commerce",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "data-processing",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "economics",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "financial-accounting",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "food-and-nutrition",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "french",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "further-mathematics",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "geography",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "government",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "literature",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "mathematics",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "physics",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "technical-drawing",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "yoruba",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    }
+  ],
+  "SS2": [
+    {
+      "subject_slug": "agricultural-science",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": [
+        "AGRIC_TECHNICAL_VETERINARY_SIGNOFF_PENDING"
+      ]
+    },
+    {
+      "subject_slug": "biology",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": [
+        "BIOLOGY_LAB_SAFETY_REVIEW_PENDING"
+      ]
+    },
+    {
+      "subject_slug": "bookkeeping",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "catering-craft",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "chemistry",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "civic-education",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "commerce",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "data-processing",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "economics",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "english",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "financial-accounting",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "food-and-nutrition",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "french",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "further-mathematics",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "geography",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "government",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "literature",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "mathematics",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "physics",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "technical-drawing",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "yoruba",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": false,
+      "source_fingerprint_verified": false,
+      "topics_extracted": false,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": null,
+      "review_requirements": []
+    },
+    {
+      "subject_slug": "visual-arts",
+      "terms": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_discovered": true,
+      "source_fingerprint_verified": true,
+      "topics_extracted": true,
+      "topics_reviewed_approved": false,
+      "lesson_generation_path_verified": false,
+      "assessments_verified": false,
+      "student_access_verified": false,
+      "revised_source_id": "SS2_VISUAL_ARTS",
+      "review_requirements": [],
+      "source_url": "https://lmis.nerdcportals.com.ng/sss_2/necurrdc/24.pdf",
+      "bytes": 665939,
+      "sha256": "d8ecad74842bde568f9906d262286de15abea3b1826f32763acae30bb16eda66",
+      "edition": "October 2025",
+      "topic_count": 22
+    }
+  ]
+}
