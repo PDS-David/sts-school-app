@@ -28,6 +28,20 @@ const SOURCES = [
   'SS2_VISUAL_ARTS',
 ] as const;
 
+const EXPECTED_SOURCE_IDENTITY: Record<(typeof SOURCES)[number], { class: string; subject: string }> = {
+  P1_CCA: { class: 'Primary 1', subject: 'Cultural & Creative Arts' },
+  P4_CRS: { class: 'Primary 4', subject: 'Christian Religious Studies' },
+  JSS1_PHE: { class: 'JSS1', subject: 'Physical & Health Education' },
+  JSS1_ENGLISH: { class: 'JSS1', subject: 'English Studies' },
+  JSS1_SOCIAL_CITIZENSHIP: { class: 'JSS1', subject: 'Social and Citizenship Studies' },
+  JSS2_NIGERIAN_HISTORY: { class: 'JSS2', subject: 'Nigerian History' },
+  SS1_BIOLOGY: { class: 'SS1', subject: 'Biology' },
+  JSS2_ENGLISH: { class: 'JSS2', subject: 'English Studies' },
+  SS1_ENGLISH: { class: 'SS1', subject: 'English Language' },
+  SS1_DIGITAL_TECHNOLOGIES: { class: 'SS1', subject: 'Digital Technologies' },
+  SS2_VISUAL_ARTS: { class: 'SS2', subject: 'Visual Arts' },
+};
+
 type SourceTopic = {
   class: string;
   subject: string;
@@ -128,7 +142,9 @@ async function readDocuments(sourceDir: string): Promise<SourceDocument[]> {
   for (const sourceId of SOURCES) {
     const raw = await readFile(path.join(sourceDir, `${sourceId}.json`), 'utf8');
     const doc = JSON.parse(raw) as SourceDocument;
+    const expectedIdentity = EXPECTED_SOURCE_IDENTITY[sourceId];
     if (doc.schema_version !== 'nerdc-topic-source-material-v1' || doc.source_id !== sourceId ||
+        doc.class !== expectedIdentity.class || doc.subject !== expectedIdentity.subject ||
         !/^https:\/\/lmis\.nerdcportals\.com\.ng\//.test(doc.source_url) ||
         !/^[a-f0-9]{64}$/.test(doc.binary_sha256) ||
         !Array.isArray(doc.topics) || doc.topic_count !== doc.topics.length) {
