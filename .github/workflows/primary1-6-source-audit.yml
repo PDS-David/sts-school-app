@@ -19,11 +19,14 @@ on:
       - 'backend/src/db/ingestTopics.ts'
       - 'backend/src/db/primaryCurriculumResolutions.ts'
       - 'backend/src/db/primarySourceTextOverrides.ts'
+      - 'backend/src/db/importNerdcSourceMaterial.ts'
+      - 'backend/package.json'
       - 'docs/curriculum/primary1-6/**'
       - 'docs/curriculum/secondary/**'
       - 'docs/curriculum/nerdc-source-material/**'
       - 'scripts/build-nerdc-topic-source-material.mjs'
       - 'tests/nerdc-topic-source-material.test.mjs'
+      - 'tests/nerdc-source-material-import.test.mts'
       - 'docs/curriculum/NERDC_SECONDARY_SOURCE_DISCOVERY.md'
       - 'docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv'
       - 'tests/secondary-nerdc-register.test.mts'
@@ -80,7 +83,7 @@ jobs:
         run: npm install --prefix backend
       - name: Run Primary 1-6 source-resolution and inventory tests
         working-directory: backend
-        run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts ../tests/secondary-nerdc-register.test.mts ../tests/nerdc-topic-source-material.test.mjs
+        run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts ../tests/secondary-nerdc-register.test.mts ../tests/nerdc-topic-source-material.test.mjs ../tests/nerdc-source-material-import.test.mts
       - name: Build backend
         run: npm run build --prefix backend
 
