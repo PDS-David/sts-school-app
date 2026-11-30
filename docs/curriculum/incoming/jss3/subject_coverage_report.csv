@@ -1,0 +1,43 @@
+class_name,subject,term,importer_rows,from_original_term_source,from_third_term_redistribution,instructional,revision,examination_preparation,held_or_excluded_records_with_this_source_term,rtf_unconfirmed_candidates,order_index_contiguous,source_weeks_seen_for_term,source_weeks_absent_within_range,status
+JSS 3,Agricultural Science,1st Term,10,7,3,10,0,0,0,0,yes,1;2;3;4;5;6;7;8;9,,OK
+JSS 3,Agricultural Science,2nd Term,8,8,0,7,1,0,0,0,yes,1;2;3;4;5;6;7;8;9,,OK
+JSS 3,Agricultural Science,3rd Term (source only; no destination term),0,,3,,1,0,1,0,n/a,,,redistributed into 1st/2nd Term by importer rule; see topic_inventory.csv
+JSS 3,Basic Science,1st Term,11,9,2,11,0,0,0,0,yes,1;2;3;4;5;6;7;8;9,,OK
+JSS 3,Basic Science,2nd Term,12,9,3,12,0,0,0,0,yes,1;2;3;4;5;6;7;8;9;11,10,OK
+JSS 3,Basic Science,3rd Term (source only; no destination term),0,,5,,0,0,0,0,n/a,,,redistributed into 1st/2nd Term by importer rule; see topic_inventory.csv
+JSS 3,Basic Technology,1st Term,10,10,0,10,0,0,2,0,yes,1;2;3;4;5;6;7;8;9;10;11;12,,OK
+JSS 3,Basic Technology,2nd Term,15,10,5,12,2,1,0,0,yes,1;2;3;4;5;6;7;8;9;10;11;12,,OK
+JSS 3,Basic Technology,3rd Term (source only; no destination term),0,,5,,0,1,1,0,n/a,,,redistributed into 1st/2nd Term by importer rule; see topic_inventory.csv
+JSS 3,Business Studies,1st Term,6,6,0,6,0,0,0,0,yes,1;2;3;4;5;6,,OK
+JSS 3,Business Studies,2nd Term,9,4,5,9,0,0,4,0,yes,2;3;4;5;6;7;8;9;10,1,OK
+JSS 3,Business Studies,3rd Term (source only; no destination term),0,,5,,1,1,2,0,n/a,,,redistributed into 1st/2nd Term by importer rule; see topic_inventory.csv
+JSS 3,Civic Education,1st Term,8,8,0,7,1,0,0,0,yes,1;2;3;4;5;6;7;8,,OK
+JSS 3,Civic Education,2nd Term,10,10,0,9,1,0,0,0,yes,1;2;3;4;5;6;7;8;9;10,,OK
+JSS 3,Civic Education,3rd Term (source only; no destination term),0,,0,,2,1,9,0,n/a,,,redistributed into 1st/2nd Term by importer rule; see topic_inventory.csv
+JSS 3,Cultural & Creative Arts,1st Term,12,11,1,11,1,0,0,0,yes,1;2;3;4;5;6;7;8;9;10;11,,OK
+JSS 3,Cultural & Creative Arts,2nd Term,13,9,4,13,0,0,0,0,yes,1;2;3;4;5;6;7;8;9,,OK
+JSS 3,Cultural & Creative Arts,3rd Term (source only; no destination term),0,,5,,1,1,2,0,n/a,,,redistributed into 1st/2nd Term by importer rule; see topic_inventory.csv
+JSS 3,English Language,1st Term,24,20,4,24,0,0,0,0,yes,1;2;3;4;5;6;7;8;9,,OK
+JSS 3,English Language,2nd Term,31,28,3,29,1,1,0,0,yes,2;3;4;5;6;7;8;9;10;11,1,OK
+JSS 3,English Language,3rd Term (source only; no destination term),0,,7,,1,0,1,0,n/a,,,redistributed into 1st/2nd Term by importer rule; see topic_inventory.csv
+JSS 3,French,1st Term,9,9,0,8,1,0,0,0,yes,1;2;3;4;5;6;7;8;9,,OK
+JSS 3,French,2nd Term,8,8,0,8,0,0,0,0,yes,1;2;3;4;5;6;8;9,7,OK
+JSS 3,French,3rd Term (source only; no destination term),0,,0,,0,0,0,0,n/a,,,redistributed into 1st/2nd Term by importer rule; see topic_inventory.csv
+JSS 3,Home Economics,1st Term,9,7,2,9,0,0,0,0,yes,1;2;4;7;8;9;10,3;5;6,OK
+JSS 3,Home Economics,2nd Term,10,7,3,10,0,0,0,0,yes,1;2;3;4;5;6;7;8;9;10,,OK
+JSS 3,Home Economics,3rd Term (source only; no destination term),0,,5,,1,1,2,0,n/a,,,redistributed into 1st/2nd Term by importer rule; see topic_inventory.csv
+JSS 3,Mathematics,1st Term,10,10,0,8,1,1,0,0,yes,1;2;3;4;5;6;8;9;10;11,7,OK
+JSS 3,Mathematics,2nd Term,9,9,0,8,0,1,1,0,yes,2;3;4;5;6;7;8;9;10,1,OK
+JSS 3,Mathematics,3rd Term (source only; no destination term),0,,0,,0,0,0,0,n/a,,,redistributed into 1st/2nd Term by importer rule; see topic_inventory.csv
+JSS 3,Music,1st Term,3,0,3,3,0,0,0,8,yes,,,OK
+JSS 3,Music,2nd Term,11,9,2,10,1,0,0,0,yes,1;2;3;4;5;6;7;8;9,,OK
+JSS 3,Music,3rd Term (source only; no destination term),0,,5,,1,1,2,0,n/a,,,redistributed into 1st/2nd Term by importer rule; see topic_inventory.csv
+JSS 3,Physical & Health Education,1st Term,12,9,3,12,0,0,1,0,yes,1;2;3;4;5;6;7;8;9;10;11,,OK
+JSS 3,Physical & Health Education,2nd Term,11,9,2,11,0,0,0,0,yes,1;2;3;4;5;6;7;8;9;10,,OK
+JSS 3,Physical & Health Education,3rd Term (source only; no destination term),0,,5,,0,1,2,0,n/a,,,redistributed into 1st/2nd Term by importer rule; see topic_inventory.csv
+JSS 3,Social Studies,1st Term,11,11,0,10,1,0,0,0,yes,1;2;3;4;5;6;7;8;9;10;11,,OK
+JSS 3,Social Studies,2nd Term,9,9,0,9,0,0,0,0,yes,2;3;4;5;6;7;8;9;10,1,OK
+JSS 3,Social Studies,3rd Term (source only; no destination term),0,,0,,0,0,0,0,n/a,,,redistributed into 1st/2nd Term by importer rule; see topic_inventory.csv
+JSS 3,Yoruba,1st Term,8,6,2,8,0,0,0,0,yes,1;3;4;5;6;7,2,OK
+JSS 3,Yoruba,2nd Term,6,3,3,6,0,0,0,0,yes,1;2;3,,OK
+JSS 3,Yoruba,3rd Term (source only; no destination term),0,,5,,1,0,2,0,n/a,,,redistributed into 1st/2nd Term by importer rule; see topic_inventory.csv
