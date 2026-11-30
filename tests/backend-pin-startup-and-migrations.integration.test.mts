@@ -123,9 +123,9 @@ test('npm start chain: bad PIN_PEPPER stops before any migration; valid pepper t
   }
 });
 
-// ── 0019 + 0020 together, with legacy users present ──────────────────────────
+// ── 0019 onward together, with legacy users present ──────────────────────────
 
-test('migrations 0019 through 0024 apply together, seed only the canonical secondary subjects, and preserve existing users', async () => {
+test('migrations 0019 through 0025 apply together, seed canonical secondary subjects, stage NERDC packages, and preserve existing users', async () => {
   const db = await createDb();
   try {
     assert.equal(npm('db:bootstrap', db, { NODE_ENV: 'test' }).status, 0);
@@ -133,8 +133,8 @@ test('migrations 0019 through 0024 apply together, seed only the canonical secon
     // measured run below applies exactly the pair under test.
     assert.equal(npm('db:migrate', db, { NODE_ENV: 'test' }).status, 0);
 
-    // Rebuild the pre-Prompt-2 state (migrations 0001-0018 only): remove every
-    // object 0019 adds, then seed legacy users.
+    // Rebuild the pre-Prompt-2 state (migrations 0001-0018 only): remove the
+    // objects added by migrations 0019 and 0025, then seed legacy users.
     await withDb(db, async c => {
       await c.query(`
         DROP TRIGGER IF EXISTS users_enforce_pin_state_trg ON users;
@@ -142,6 +142,8 @@ test('migrations 0019 through 0024 apply together, seed only the canonical secon
         DROP TABLE IF EXISTS auth_sessions, auth_login_lanes, auth_login_attempts CASCADE;
         ALTER TABLE users DROP CONSTRAINT IF EXISTS users_pin_hash_version_check;
         ALTER TABLE users DROP COLUMN IF EXISTS must_set_pin, DROP COLUMN IF EXISTS pin_hash_version, DROP COLUMN IF EXISTS pin_set_at;
+        DROP TABLE IF EXISTS nerdc_curriculum_topics, nerdc_curriculum_packages CASCADE;
+        ALTER TABLE topics DROP COLUMN IF EXISTS curriculum_source, DROP COLUMN IF EXISTS nerdc_package_id;
         DELETE FROM public.schema_migrations WHERE version >= '0019';
       -- 0024 is data-only; clear its disposable test rows so the migration's insert path is exercised again.
       DELETE FROM public.subjects WHERE school_code = 'secondary' AND name IN (
@@ -175,13 +177,17 @@ test('migrations 0019 through 0024 apply together, seed only the canonical secon
     assert.equal(run.status, 0, `${run.stdout}${run.stderr}`);
     const applied = [...run.stdout.matchAll(/Applied (\d{4})/g)].map(m => m[1]);
     // The ledger is rewound to before 0019, so every later migration is pending too.
-    assert.deepEqual(applied, ['0019', '0020', '0021', '0022', '0023', '0024'], 'the pending authentication, teacher-scope, progression-decision, credential-flag and secondary-catalogue migrations apply in order');
+    assert.deepEqual(applied, ['0019', '0020', '0021', '0022', '0023', '0024', '0025'], 'all pending authentication, reporting, catalogue and staged-curriculum migrations apply in order');
 
     await withDb(db, async c => {
       const versions = await ledger(c);
-      assert.ok(versions.includes('0019') && versions.includes('0020') && versions.includes('0021') && versions.includes('0024'));
+      assert.ok(versions.includes('0019') && versions.includes('0020') && versions.includes('0021') && versions.includes('0024') && versions.includes('0025'));
       assert.equal((await c.query("SELECT count(*)::int AS n FROM public.subjects WHERE school_code='secondary' AND name IN ('Agricultural Science','Biology','Bookkeeping','Catering Craft','Chemistry','Civic Education','Commerce','Computer Studies','CRS/IRS','Data Processing','Economics','English Language','Financial Accounting','Food and Nutrition','French','Further Mathematics','Geography','Government','Literature-in-English','Mathematics','Physical & Health Education','Physics','Technical Drawing','Yoruba')")).rows[0].n, 24, '0024 inserts all 24 canonical secondary subjects');
       assert.equal((await c.query("SELECT to_regclass('teacher_class_subjects') AS table_name")).rows[0].table_name !== null, true, '0021 teacher subject grants table is installed');
+      assert.equal((await c.query("SELECT to_regclass('nerdc_curriculum_packages') AS table_name")).rows[0].table_name !== null, true, '0025 staged NERDC package table is installed');
+      assert.equal((await c.query("SELECT to_regclass('nerdc_curriculum_topics') AS table_name")).rows[0].table_name !== null, true, '0025 staged NERDC topic table is installed');
+      const sourceColumn = await c.query("SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='topics' AND column_name IN ('curriculum_source','nerdc_package_id')");
+      assert.deepEqual(sourceColumn.rows.map(r => r.column_name).sort(), ['curriculum_source', 'nerdc_package_id'], '0025 links activated topic rows to staged source packages');
       const flags = Object.fromEntries((await c.query(
         'SELECT username, must_set_pin, must_change_pw, pin_hash_version, pin_set_at FROM users')).rows.map(r => [r.username, r]));
       for (const u of ['seed-student', 'seed-parent', 'seed-teacher']) {
