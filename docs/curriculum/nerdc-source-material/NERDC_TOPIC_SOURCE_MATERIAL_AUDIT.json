@@ -1,0 +1,64 @@
+{
+  "schema_version": "nerdc-topic-source-material-audit-v1",
+  "generated_at": "2026-11-30T04:58:40.126Z",
+  "source_count": 7,
+  "topic_count": 118,
+  "sources": [
+    {
+      "source_id": "P1_CCA",
+      "class": "Primary 1",
+      "subject": "Cultural & Creative Arts",
+      "topic_count": 16,
+      "binary_sha256": "14401149d1dd2249f1e443d40d771be2bf99dd83ce7536163311cfc2cc0bbe3b",
+      "output": "docs/curriculum/nerdc-source-material/P1_CCA.json"
+    },
+    {
+      "source_id": "P4_CRS",
+      "class": "Primary 4",
+      "subject": "Christian Religious Studies",
+      "topic_count": 11,
+      "binary_sha256": "e446b1a7c6adae310d520cc4696de4a060a4b9260391ed05e4c3771866e3f3bc",
+      "output": "docs/curriculum/nerdc-source-material/P4_CRS.json"
+    },
+    {
+      "source_id": "JSS1_PHE",
+      "class": "JSS1",
+      "subject": "Physical & Health Education",
+      "topic_count": 18,
+      "binary_sha256": "ad9529230f2ddedb64c35accfdd3b00f5f9967626ff4f987360b23d4e8dfc18a",
+      "output": "docs/curriculum/nerdc-source-material/JSS1_PHE.json"
+    },
+    {
+      "source_id": "JSS1_ENGLISH",
+      "class": "JSS1",
+      "subject": "English Studies",
+      "topic_count": 17,
+      "binary_sha256": "b7d866a706627d80429a88c0c35654a3138605d8b764d3d57e87f073085673b5",
+      "output": "docs/curriculum/nerdc-source-material/JSS1_ENGLISH.json"
+    },
+    {
+      "source_id": "JSS1_SOCIAL_CITIZENSHIP",
+      "class": "JSS1",
+      "subject": "Social and Citizenship Studies",
+      "topic_count": 29,
+      "binary_sha256": "f5ec1c33caf64ebc5cac6bd8cc1de00dff5414007dbc734f2127c490ef413aab",
+      "output": "docs/curriculum/nerdc-source-material/JSS1_SOCIAL_CITIZENSHIP.json"
+    },
+    {
+      "source_id": "JSS2_NIGERIAN_HISTORY",
+      "class": "JSS2",
+      "subject": "Nigerian History",
+      "topic_count": 7,
+      "binary_sha256": "c38882f938eb5bf2e9ffe31b0496f612270f72d5e3e5fa04b9c15b31ca16f048",
+      "output": "docs/curriculum/nerdc-source-material/JSS2_NIGERIAN_HISTORY.json"
+    },
+    {
+      "source_id": "SS1_BIOLOGY",
+      "class": "SS1",
+      "subject": "Biology",
+      "topic_count": 20,
+      "binary_sha256": "7ad0d6d5391e823d618d929267086845ba8bd2742678750a40daa887276a0dbe",
+      "output": "docs/curriculum/nerdc-source-material/SS1_BIOLOGY.json"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+# NERDC topic source material
+
+These JSON bundles are generated from the original September/October 2025 NERDC PDF binaries listed in `../NERDC_OFFICIAL_PDF_FINGERPRINTS.csv`.
+
+Each topic record contains:
+- the official class, subject, theme, topic label and printed page reference;
+- the registered learning outcome and the outcome printed in the PDF topic block;
+- the complete extracted PDF topic block as `source_material`, retaining the official performance objectives, content/knowledge, competencies, learning activities, resources and evaluation guidance where present.
+
+## Mapping safeguards
+
+The builder only creates a bundle when:
+1. the downloaded PDF matches the committed byte count and SHA-256;
+2. the PDF contains exactly the same number of `Learning Outcome` blocks as the approved topic register;
+3. every topic title can be located in its corresponding block after normalising line wraps and table-column layout.
+
+It fails closed when counts or title mapping do not match. It does not guess term allocation, generate lesson text, modify canonical curriculum rows or write to the production database.
+
+## Current generated coverage
+
+The first extraction batch targets seven source documents and 118 topic blocks:
+- Primary 1 Cultural & Creative Arts — 16
+- Primary 4 CRS — 11
+- JSS1 Physical & Health Education — 18
+- JSS1 English Studies — 17
+- JSS1 Social and Citizenship Studies — 29
+- JSS2 Nigerian History — 7
+- SS1 Biology — 20
+
+Other verified PDFs are intentionally not forced into a one-block-per-topic mapping where their extracted page structure and topic-register counts differ. Those require a page-level mapping audit before source material is attached to topics.
+
+These are source-grounding records for the existing AI lesson generator, not student-facing lessons or a declaration that a subject is ready for release.
