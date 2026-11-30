@@ -29,3 +29,5 @@ The 23 earlier candidates are in `JSS1_JSS2_CANDIDATE_SOURCE_MANIFEST.csv` with 
 9. **Learner subject selection.** Subject-set rules (one Nigerian language, one religion, one trade, optional French/Arabic) need an owner decision on how the app records each learner's choices and which trade(s) the schools offer.
 10. **Student route.** No tested route from verified source bundles to lessons and assessments exists for these subjects yet (`student_route_tested = NO`).
 11. **Staging importer.** PR #1108 is merged to `master` (merge commit `292ffd60948a2aea30bbd772a52cef4677651950`). Migration 0025 and the staging-only importer are included; activation remains disabled. Reuse its schema and importer rather than duplicating staging infrastructure. No production import or activation has been performed.
+
+> Update (Task 4 reconciliation): see `TRADE_PDF_RECONCILIATION.md`. OCR of pages 1-3 now exists for all 11 trade PDFs and reads September 2025, but that is a clue only; edition remains UNRESOLVED pending reviewer cover inspection. Nothing is approved or student-ready.
