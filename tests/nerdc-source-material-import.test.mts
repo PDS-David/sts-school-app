@@ -41,6 +41,7 @@ const dbRow = (overrides = {}) => ({
 
 test('curriculum labels normalize punctuation and spacing without synonym guessing', () => {
   assert.equal(normalizeCurriculumLabel('Cultural & Creative Arts'), 'cultural creative arts');
+  assert.equal(normalizeCurriculumLabel('JSS1'), 'jss1');
   assert.equal(normalizeCurriculumLabel('JSS1'), normalizeCurriculumLabel('JSS 1'));
   assert.notEqual(normalizeCurriculumLabel('CRS/IRS'), normalizeCurriculumLabel('Christian Religious Studies'));
 });
