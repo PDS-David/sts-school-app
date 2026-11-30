@@ -21,7 +21,9 @@ It fails closed when a required printed page cannot be identified, a topic canno
 The first extraction batch targets eleven source documents and 217 topic-level source records from 222 extracted Learning Outcome blocks:
 - Primary 1 Cultural & Creative Arts — 16
 - Primary 4 CRS — 11
+- Primary 4 Basic Digital Literacy — 23
 - JSS1 Physical & Health Education — 18
+- JSS1 CRS — 16
 - JSS1 English Studies — 17
 - JSS1 Social and Citizenship Studies — 29
 - JSS2 Nigerian History — 7
