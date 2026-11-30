@@ -117,7 +117,7 @@ for (const source of sources) {
     edition: metadata[index.edition],
     source_url: metadata[index.source_url],
     binary_sha256: metadata[index.binary_sha256],
-    extraction_method: 'pdftotext -layout; each TOC topic is mapped to exactly one unique Learning Outcome block by topic-heading match; unmatched PDF blocks are preserved separately for review',
+    extraction_method: 'pdftotext -layout; TOC topics are mapped in source order only when exactly one contiguous offset matches every topic title; unmatched PDF blocks are preserved separately for review',
     topic_count: topics.length,
     extracted_block_count: blocks.length,
     unmapped_block_count: unmappedBlocks.length,
