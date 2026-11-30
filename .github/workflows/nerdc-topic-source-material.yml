@@ -79,6 +79,7 @@ jobs:
             echo "No generated source-material changes to commit."
           else
             git commit -m "docs(curriculum): add verified NERDC topic source material [skip ci]"
+            git pull --rebase origin "$GITHUB_REF_NAME"
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
 
