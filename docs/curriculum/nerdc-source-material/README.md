@@ -31,6 +31,8 @@ The first extraction batch targets eleven source documents and 217 topic-level s
 - SS1 Digital Technologies — 17
 - SS2 Visual Arts — 22
 
+Printed PDF page numbers are stored separately from TOC page references. For example, JSS1 Physical & Health Education topic page 1 in the TOC is printed as page 2 in the PDF; the importer preserves both references.
+
 The SS1 English page 14 contains two topic rows under one shared Learning Outcome; the importer splits the page into separate per-topic source extracts while retaining the shared source-block provenance.
 
 The JSS2 English PDF has two TOC/body-heading differences: page 18 is registered as “Reading and Appreciation of short plays” while the body heading reads “Reading and Appreciating class-appropriate plays”; page 19 is registered as “Creating good skits” while the body heading reads “Skit-making”. The canonical TOC wording is retained for learners, and the detailed-page heading is preserved separately in each source bundle.
