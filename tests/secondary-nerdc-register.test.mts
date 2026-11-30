@@ -56,3 +56,21 @@ test('official NERDC PDF fingerprint manifest contains 14 unique, valid SHA-256 
   assert(data.every(row => /^[1-9][0-9]*$/.test(row[4])));
   assert(data.every(row => /^https:\/\/lmis\.nerdcportals\.com\.ng\//.test(row[3])));
 });
+
+
+test('JSS1 PHE and CRS topic registers match the official binary fingerprint manifest', () => {
+  const manifest = parseCsv(readFileSync(new URL('../../NERDC_OFFICIAL_PDF_FINGERPRINTS.csv', root), 'utf8'));
+  const [header, ...data] = manifest;
+  const index = Object.fromEntries(header.map((name, i) => [name, i]));
+  for (const sourceId of ['JSS1_PHE', 'JSS1_CRS']) {
+    const source = data.find(row => row[index.source_id] === sourceId);
+    assert(source, `missing fingerprint manifest entry: ${sourceId}`);
+    const registerFile = sourceId === 'JSS1_PHE' ? 'NERDC_JSS1_PHE_TOC.csv' : 'NERDC_JSS1_CRS_TOC.csv';
+    const register = parseCsv(readFileSync(new URL(registerFile, root), 'utf8'));
+    const registerHeader = register[0];
+    const shaIndex = registerHeader.indexOf('binary_sha256');
+    const urlIndex = registerHeader.indexOf('source_url');
+    assert(register.slice(1).every(row => row[shaIndex] === source[index.sha256]));
+    assert(register.slice(1).every(row => row[urlIndex] === source[index.source_url]));
+  }
+});
