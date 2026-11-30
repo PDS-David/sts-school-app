@@ -110,7 +110,11 @@ Required integration work:
 - Add targeted tests for all four language choices, invalid language values, scope preservation and cache separation. Use human review for representative Yoruba, Igbo and Hausa outputs before declaring language quality verified.
 - Static app navigation/control strings should use the existing app localization approach where available; do not translate the entire curriculum corpus as a separate prerequisite.
 
-**Important implementation status:** the existing generator is verified, but the inspected generator input does not yet expose a delivery-language field. The owner has approved reuse and extension of this capability, not an assumption that four-language delivery is already implemented.
+**Important implementation status (repository inspection, 2026-11-30):** the existing generator is verified, but its input has no delivery-language field. The student profile screen has no language preference control; the inspected authenticated user model and student table have no persisted learner-language preference; and the repository tree contains no evident centralized mobile localization catalogue. Four-language delivery is therefore a requirement, not an already implemented capability.
+
+The current shared lesson cache fingerprints the full generator input, but its canonical topic cache key is language-neutral (for example, `topic:<id>`). A changed language would therefore overwrite the single cached row for that topic rather than preserve independent language variants. The existing standard topic lesson route returns the generated lesson without persisting it to `topics.summary`; do not reintroduce a shared-summary write for translated output. The deprecated compatibility route does write a summary and must not be used as the implementation path for localized lessons.
+
+Implementation must first establish a persisted, authenticated learner preference (English/Yoruba/Igbo/Hausa), then derive the language server-side for lesson generation. Use a language-specific cache key as well as a context fingerprint that includes language and generator version. Never trust a request-body language value as the saved preference, and never write generated translations back into canonical curriculum records or shared language-neutral topic summaries. App navigation, controls, validation messages and accessibility strings also need an explicit localization solution; translating lesson bodies alone does not satisfy the four-language app requirement.
 
 ## Required complete curriculum register
 
