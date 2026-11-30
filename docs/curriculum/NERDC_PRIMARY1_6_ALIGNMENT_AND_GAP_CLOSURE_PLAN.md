@@ -280,3 +280,8 @@ The SS1 and SS2 URLs use the official senior-secondary LMIS routes; their docume
 The new JSS1/JSS2 documents likewise do not establish that every required subject PDF for either class has been found. Continue searching by class and exact NERDC-approved subject, then extract all theme/topic/content/outcome tables from each individual document. Search-indexed text is not binary integrity verification; no PDF is marked hash-verified on this basis.
 
 **New immediate leads:** inspect the JSS1 Social and Citizenship Studies, JSS2 Nigerian History, SS1 English Language, SS1 Biology, SS1 Digital Technologies and SS2 Visual Arts documents in full; add their exact topic/outcome rows to the class-specific register only after source-page review. Continue Primary 2, 3, 5 and 6 retrieval separately; this search pass did not establish their complete subject packages.
+
+
+## Legacy subject-to-NERDC gap matrix
+
+The historical archive baseline contains 11 legacy subject labels, but that does not meet the revised NERDC Primary 1–6 offering. The structured matrix at `docs/curriculum/primary1-6/NERDC_PRIMARY1_6_LEGACY_SUBJECT_GAP_MATRIX.csv` records every required/optional NERDC subject slot and candidate legacy sources. It deliberately marks candidate mappings as requiring content/outcome reconciliation; Nigerian Languages, CRS/Islamic Studies and Nigerian History are missing from the historical baseline, while Basic Digital Literacy, Basic Science and Technology, Social and Citizenship Studies and Pre-vocational Studies require careful content-level mapping. This matrix is not a production import plan and does not declare any class ready.
