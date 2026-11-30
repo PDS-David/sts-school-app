@@ -128,3 +128,21 @@ test('Primary 1 NERDC CCA register contains all 16 official TOC topics', () => {
   assert(data.every(row => row[11] === 'NOT_RETRIEVED'));
   assert(data.every(row => row[12] === 'NOT_SPECIFIED'));
 });
+
+
+test('Primary 1-6 source status register covers all 87 NERDC subject-option rows', () => {
+  const offerings = parseCsv(readFileSync(new URL('NERDC_PRIMARY1_6_SUBJECT_OFFERINGS.csv', root), 'utf8'));
+  const status = parseCsv(readFileSync(new URL('NERDC_PRIMARY1_6_SOURCE_STATUS.csv', root), 'utf8'));
+  const [offeringHeader, ...offeringRows] = offerings;
+  const [statusHeader, ...statusRows] = status;
+  assert.deepEqual(statusHeader, ['class','class_band','nerdc_subject_as_listed','offering_status','subject_slot','choice_group','choice_option','source_status','verified_topic_count','outcome_status','binary_sha256','term_allocation','source_url','notes']);
+  assert.equal(statusRows.length, 87);
+  assert.equal(statusRows.length, offeringRows.length);
+  const key = row => [row[0], row[2], row[6]].join('|');
+  assert.deepEqual(statusRows.map(key).sort(), offeringRows.map(key).sort());
+  assert(statusRows.some(row => row[0] === 'Primary 1' && row[2] === 'Cultural & Creative Arts (CCA)' && row[7] === 'TOC_AND_OVERVIEW_VERIFIED' && row[8] === '16'));
+  assert(statusRows.some(row => row[0] === 'Primary 4' && row[2] === 'English Studies' && row[7] === 'TOC_AND_OVERVIEW_VERIFIED' && row[8] === '19'));
+  assert(statusRows.some(row => row[0] === 'Primary 4' && row[2] === 'Basic Digital Literacy' && row[7] === 'TOC_VERIFIED' && row[8] === '23'));
+  assert(statusRows.some(row => row[0] === 'Primary 4' && row[2] === 'CRS (For Christian Pupils Only)' && row[7] === 'TOPIC_AND_OUTCOME_VERIFIED' && row[8] === '11'));
+  assert(statusRows.every(row => row[10] === 'NOT_RETRIEVED'));
+});
