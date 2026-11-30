@@ -21,6 +21,17 @@ This log does not treat legacy curriculum PDFs, teacher-authored notes, or heuri
    - Primary 4–6 offering: English Studies, Mathematics, one Nigerian Language, Basic Science and Technology, Physical & Health Education, Basic Digital Literacy, CRS / Islamic Studies, Nigerian History, Social and Citizenship Studies, Cultural & Creative Arts, Pre-vocational Studies, optional French and optional Arabic. Minimum 11, maximum 12 or 13.
 3. The official NERDC curriculum index also links to older combined Primary 1–3 and Primary 4–6 pages. Those pages expose legacy subject-grouped documents and are not accepted as proof of the September 2025 revised class-specific curriculum.
 
+## Rollout timing: material finding
+
+NERDC's 8 September 2025 approved-subject notice states that implementation commences at the beginning of each three-year education cycle: Primary 1, Primary 4, JSS1 and SS1.
+
+- This means the revised primary curriculum's initial entry cohorts were Primary 1 and Primary 4 in the 2025/26 school year.
+- Assuming normal annual progression, those cohorts would reach Primary 2 / Primary 5 in 2026/27 and Primary 3 / Primary 6 in 2027/28.
+- Therefore, as at 2026-11-30, it is plausible that the Primary 3 and Primary 6 revised class-specific materials have not yet been released for the next rollout stage. This is an inference from the stated cycle and annual progression, not an official confirmation that the documents do not exist.
+- The NERDC index's separate P3/P6 links remain evidence of intended class-level navigation, but their current targets did not resolve in this retrieval check.
+
+This rollout finding must be used when deciding which curriculum edition applies to a learner's actual class and school year. Do not prematurely mark P3/P6 legacy curriculum invalid solely because the revised rollout is in progress; equally, do not label legacy materials as the September 2025 revised curriculum.
+
 ## Retrieval attempts and outcome
 
 | Candidate | Evidence / attempt | Result | Status |
@@ -42,13 +53,14 @@ The same LMIS host serves verifiable September 2025 revised curriculum PDFs for 
 
 ## What is required to close this blocker
 
-1. Obtain a working NERDC publication route or the official P3 and P6 PDFs from the NERDC LMIS portal.
-2. Verify each PDF's cover/title, class, subject, September 2025 edition, PDF signature, byte size and SHA-256.
-3. Extract and review the actual theme, topic and learning-outcome structure.
-4. Add fingerprints and reviewed curriculum records only after those checks pass.
+1. Confirm the current school-year implementation phase and the curriculum edition applicable to Primary 3 and Primary 6.
+2. Obtain a working NERDC publication route or the official P3 and P6 PDFs when released / made accessible.
+3. Verify each PDF's cover/title, class, subject, edition, PDF signature, byte size and SHA-256.
+4. Extract and review the actual theme, topic and learning-outcome structure.
+5. Add fingerprints and reviewed curriculum records only after those checks pass.
 
 ## Safety / provenance rule
 
-Until the official source files are recovered and verified, Primary 3 and Primary 6 revised curriculum coverage remains SOURCE NOT VERIFIED. This is not a claim that NERDC has not published the documents; it records that the official landing routes and direct candidate paths could not be retrieved in this investigation.
+Until the official source files are recovered and verified, Primary 3 and Primary 6 revised-curriculum source status remains SOURCE NOT VERIFIED. This is not a claim that NERDC has not published the documents; it records that the official landing routes and direct candidate paths could not be retrieved in this investigation.
 
 No production database writes, curriculum imports, student activation, deployment or PR merge were performed.
