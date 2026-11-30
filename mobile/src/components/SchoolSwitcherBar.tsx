@@ -33,13 +33,27 @@ function shortLabel(s: School): string {
 }
 
 export function SchoolSwitcherBar({ compact = false }: { compact?: boolean }) {
-  const { schools, selectedSchoolCode, selectSchool, loading } = useAdminSchool();
+  const { schools, selectedSchoolCode, selectSchool, loading, error, refreshSchools } = useAdminSchool();
 
-  if (loading || schools.length === 0) return null;
+  if (loading && schools.length === 0) {
+    return <View style={compact ? styles.compactStatus : styles.status}><Text style={styles.statusText}>Loading schools…</Text></View>;
+  }
+
+  if (schools.length === 0) {
+    return (
+      <View style={compact ? styles.compactStatus : styles.status}>
+        <Text style={styles.statusText}>{error ?? 'No schools are available for this account.'}</Text>
+        <TouchableOpacity onPress={() => { void refreshSchools(); }} accessibilityRole="button" accessibilityLabel="Retry loading schools">
+          <Text style={styles.retryText}>Retry</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   if (compact) {
     return (
       <View style={styles.compactRow}>
+        {error ? <TouchableOpacity onPress={() => { void refreshSchools(); }} accessibilityRole="button" accessibilityLabel="Retry school list"><Text style={styles.compactRetry}>Retry</Text></TouchableOpacity> : null}
         {schools.map(s => {
           const active = s.code === selectedSchoolCode;
           return (
@@ -62,6 +76,7 @@ export function SchoolSwitcherBar({ compact = false }: { compact?: boolean }) {
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>{selectedSchoolCode ? 'Viewing school:' : 'Select a school to continue:'}</Text>
+      {!!error && <View style={styles.errorRow}><Text style={styles.statusText}>{error}</Text><TouchableOpacity onPress={() => { void refreshSchools(); }} accessibilityRole="button" accessibilityLabel="Retry loading schools"><Text style={styles.retryText}>Retry</Text></TouchableOpacity></View>}
       <View style={styles.row}>
         {schools.map(s => {
           const active = s.code === selectedSchoolCode;
@@ -91,7 +106,13 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   chipText: { fontSize: Fonts.sizes.sm, fontWeight: '700', color: Colors.text },
   chipTextActive: { color: Colors.white },
-  compactRow: { flexDirection: 'row', gap: 6 },
+  compactRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
+  compactStatus: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: 220 },
+  status: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, backgroundColor: Colors.card, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  statusText: { fontSize: Fonts.sizes.xs, color: Colors.white, flexShrink: 1 },
+  retryText: { color: Colors.accent, fontWeight: '800', fontSize: Fonts.sizes.xs, padding: 4 },
+  compactRetry: { color: Colors.white, fontSize: Fonts.sizes.xs, fontWeight: '800', paddingHorizontal: 4 },
+  errorRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
   compactChip: { paddingVertical: 4, paddingHorizontal: Spacing.sm, borderRadius: Radius.lg, backgroundColor: 'rgba(255,255,255,0.15)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.4)' },
   compactChipText: { fontSize: Fonts.sizes.xs, fontWeight: '700', color: Colors.white },
 });
