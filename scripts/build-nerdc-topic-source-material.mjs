@@ -92,7 +92,7 @@ for (const source of sources) {
       throw new Error(`${source.id}: PDF block ${blockIndex + 1} would be assigned to more than one topic.`);
     }
     usedBlockIndices.add(blockIndex);
-    const outcomeMatch = block.match(/^\\s*Learning\\s+Outcome\\s*:\\s*([^\\r\\n]+)/im);
+    const outcomeMatch = block.match(/^\s*Learning\s+Outcome\s*:\s*([^\r\n]+)/im);
     const pdfOutcome = outcomeMatch?.[1]?.trim() ?? '';
     if (!pdfOutcome) throw new Error(`${source.id}: missing PDF learning outcome for ${topic}`);
     return {
