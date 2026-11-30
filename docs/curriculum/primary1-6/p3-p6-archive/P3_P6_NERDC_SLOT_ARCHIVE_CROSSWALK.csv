@@ -1,0 +1,30 @@
+class,nerdc_subject_as_listed,choice_option,offering_status,legacy_subject_candidates,archive_documents_usable,archive_terms_present,archive_documents_flagged,nerdc_source_verified,status,note
+Primary 3,English Studies,,REQUIRED,English Language,3,123,0,NO,LEGACY_ARCHIVE_CANDIDATE_NOT_NERDC_VERIFIED,Legacy school e-note only; do not treat as revised-NERDC topics/outcomes.
+Primary 3,Mathematics,,REQUIRED,Mathematics,3,123,0,NO,LEGACY_ARCHIVE_CANDIDATE_NOT_NERDC_VERIFIED,Legacy school e-note only; do not treat as revised-NERDC topics/outcomes.
+Primary 3,Nigerian Languages (One Nigerian Language),Yoruba,REQUIRED_ONE_OF,,0,NONE,0,NO,NO_SOURCE_AVAILABLE_NERDC_PDF_REQUIRED,No same-named legacy subject in archive; nothing substituted.
+Primary 3,Nigerian Languages (One Nigerian Language),Igbo,REQUIRED_ONE_OF,,0,NONE,0,NO,NO_SOURCE_AVAILABLE_NERDC_PDF_REQUIRED,No same-named legacy subject in archive; nothing substituted.
+Primary 3,Nigerian Languages (One Nigerian Language),Hausa,REQUIRED_ONE_OF,,0,NONE,0,NO,NO_SOURCE_AVAILABLE_NERDC_PDF_REQUIRED,No same-named legacy subject in archive; nothing substituted.
+Primary 3,Basic Science,,REQUIRED,Basic Science,3,123,0,NO,LEGACY_ARCHIVE_CANDIDATE_NOT_NERDC_VERIFIED,Legacy school e-note only; do not treat as revised-NERDC topics/outcomes.
+Primary 3,Physical & Health Education,,REQUIRED,Physical and Health Education,3,123,0,NO,LEGACY_ARCHIVE_CANDIDATE_NOT_NERDC_VERIFIED,Legacy school e-note only; do not treat as revised-NERDC topics/outcomes.
+Primary 3,CRS (For Christian Pupils Only),CRS,REQUIRED_ONE_OF,,0,NONE,0,NO,NO_SOURCE_AVAILABLE_NERDC_PDF_REQUIRED,No same-named legacy subject in archive; nothing substituted.
+Primary 3,IS (For Muslim Pupils Only),IS,REQUIRED_ONE_OF,,0,NONE,0,NO,NO_SOURCE_AVAILABLE_NERDC_PDF_REQUIRED,No same-named legacy subject in archive; nothing substituted.
+Primary 3,Nigerian History,,REQUIRED,,0,NONE,0,NO,NO_SOURCE_AVAILABLE_NERDC_PDF_REQUIRED,No same-named legacy subject in archive; nothing substituted.
+Primary 3,Social and Citizenship Studies,,REQUIRED,Civic Education+Social Studies,6,123,0,NO,LEGACY_ARCHIVE_CANDIDATE_NOT_NERDC_VERIFIED,Legacy school e-note only; do not treat as revised-NERDC topics/outcomes.
+Primary 3,Cultural & Creative Arts (CCA),,REQUIRED,Cultural and Creative Arts,3,123,0,NO,LEGACY_ARCHIVE_CANDIDATE_NOT_NERDC_VERIFIED,Legacy school e-note only; do not treat as revised-NERDC topics/outcomes.
+Primary 3,Arabic Language (Optional),,OPTIONAL,,0,NONE,0,NO,NO_SOURCE_AVAILABLE_NERDC_PDF_REQUIRED,No same-named legacy subject in archive; nothing substituted.
+Primary 6,English Studies,,REQUIRED,English Language,3,123,0,NO,LEGACY_ARCHIVE_CANDIDATE_NOT_NERDC_VERIFIED,Legacy school e-note only; do not treat as revised-NERDC topics/outcomes.
+Primary 6,Mathematics,,REQUIRED,Mathematics,4,123,0,NO,LEGACY_ARCHIVE_CANDIDATE_NOT_NERDC_VERIFIED,Legacy school e-note only; do not treat as revised-NERDC topics/outcomes.
+Primary 6,Nigerian Languages (One Nigerian Language),Yoruba,REQUIRED_ONE_OF,,0,NONE,0,NO,NO_SOURCE_AVAILABLE_NERDC_PDF_REQUIRED,No same-named legacy subject in archive; nothing substituted.
+Primary 6,Nigerian Languages (One Nigerian Language),Igbo,REQUIRED_ONE_OF,,0,NONE,0,NO,NO_SOURCE_AVAILABLE_NERDC_PDF_REQUIRED,No same-named legacy subject in archive; nothing substituted.
+Primary 6,Nigerian Languages (One Nigerian Language),Hausa,REQUIRED_ONE_OF,,0,NONE,0,NO,NO_SOURCE_AVAILABLE_NERDC_PDF_REQUIRED,No same-named legacy subject in archive; nothing substituted.
+Primary 6,Basic Science and Technology,,REQUIRED,Basic Science and Technology+Basic Technology,4,123,2,NO,LEGACY_ARCHIVE_CANDIDATE_NOT_NERDC_VERIFIED,Legacy school e-note only; do not treat as revised-NERDC topics/outcomes.
+Primary 6,Physical & Health Education,,REQUIRED,Physical and Health Education,3,123,0,NO,LEGACY_ARCHIVE_CANDIDATE_NOT_NERDC_VERIFIED,Legacy school e-note only; do not treat as revised-NERDC topics/outcomes.
+Primary 6,Basic Digital Literacy,,REQUIRED,ICT / Computer Studies,3,123,0,NO,LEGACY_ARCHIVE_CANDIDATE_NOT_NERDC_VERIFIED,Legacy school e-note only; do not treat as revised-NERDC topics/outcomes.
+Primary 6,CRS (For Christian Pupils Only),CRS,REQUIRED_ONE_OF,,0,NONE,0,NO,NO_SOURCE_AVAILABLE_NERDC_PDF_REQUIRED,No same-named legacy subject in archive; nothing substituted.
+Primary 6,IS (For Muslim Pupils Only),IS,REQUIRED_ONE_OF,,0,NONE,0,NO,NO_SOURCE_AVAILABLE_NERDC_PDF_REQUIRED,No same-named legacy subject in archive; nothing substituted.
+Primary 6,Nigerian History,,REQUIRED,,0,NONE,0,NO,NO_SOURCE_AVAILABLE_NERDC_PDF_REQUIRED,No same-named legacy subject in archive; nothing substituted.
+Primary 6,Social and Citizenship Studies,,REQUIRED,Civic Education+Social Studies,6,123,0,NO,LEGACY_ARCHIVE_CANDIDATE_NOT_NERDC_VERIFIED,Legacy school e-note only; do not treat as revised-NERDC topics/outcomes.
+Primary 6,Cultural & Creative Arts (CCA),,REQUIRED,Cultural and Creative Arts,3,123,0,NO,LEGACY_ARCHIVE_CANDIDATE_NOT_NERDC_VERIFIED,Legacy school e-note only; do not treat as revised-NERDC topics/outcomes.
+Primary 6,Pre-vocational studies,,REQUIRED,Agricultural Science+Home Economics,3,13,0,NO,LEGACY_ARCHIVE_CANDIDATE_NOT_NERDC_VERIFIED,Legacy school e-note only; do not treat as revised-NERDC topics/outcomes.
+Primary 6,French (Optional),,OPTIONAL,,0,NONE,0,NO,NO_SOURCE_AVAILABLE_NERDC_PDF_REQUIRED,No same-named legacy subject in archive; nothing substituted.
+Primary 6,Arabic Language (Optional),,OPTIONAL,,0,NONE,0,NO,NO_SOURCE_AVAILABLE_NERDC_PDF_REQUIRED,No same-named legacy subject in archive; nothing substituted.
