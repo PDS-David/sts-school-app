@@ -28,14 +28,15 @@ For the 1,408 live Primary topic rows:
 - All 1,408 have a non-empty `source_reference`.
 - All 1,408 have a non-empty `source_file`.
 - 1,269 have `source_reference` length of at least 300 characters.
-- 44 have `source_reference` shorter than 100 characters and need particular review.
+- 86 have `source_reference` shorter than 100 characters and need particular review.
+- The remaining 53 have source references between 100 and 299 characters.
 - Zero have a populated `description`.
 - Zero have a populated `summary`.
 - Zero have a linked `generated_assessment_id`.
 - Zero currently have a displayed `topic_assets` record.
 - The `curriculum_generated_lessons` cache currently has zero rows.
 
-A populated source reference is not a verified lesson. The 1,408 rows still require source-to-topic reconciliation, quality review and an actual successful student lesson-generation check. The 44 short source references are a triage list, not automatically 44 failed topics.
+A populated source reference is not a verified lesson. The 1,408 rows still require source-to-topic reconciliation, quality review and an actual successful student lesson-generation check. The 86 short source references are a triage list, not automatically 86 failed topics.
 
 ## 3. Existing student lesson-generation path
 
