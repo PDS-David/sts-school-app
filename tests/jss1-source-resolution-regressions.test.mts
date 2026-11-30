@@ -7,8 +7,8 @@ import {
 } from '../backend/src/db/jss1CurriculumResolutions.ts';
 
 test('JSS1 English Studies First Term starts at the lesson body, not the 11-row scheme', () => {
-  const scheme = Array.from({ length: 11 }, (_, i) => `WEEK ${i + 1}\\nScheme row ${i + 1}`).join('\\n');
-  const source = `${scheme}\\nWEEK 1\\nINTRODUCTION TO SPEECH\\nLesson body`;
+  const scheme = Array.from({ length: 11 }, (_, i) => `WEEK ${i + 1}\nScheme row ${i + 1}`).join('\n');
+  const source = `${scheme}\nWEEK 1\nINTRODUCTION TO SPEECH\nLesson body`;
   const resolved = applyJss1SourceTextResolution('ENGLISH STUDIES.docx', '1st Term', source);
   assert.equal(resolved.includes('Scheme row 1'), false);
   assert.equal(resolved.includes('Scheme row 11'), false);
