@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/jss12-revised-source-discovery.yml'
       - 'scripts/probe-jss12-nerdc-sources.sh'
+      - 'scripts/identify-jss12-nerdc-candidates.sh'
   workflow_dispatch:
 
 permissions:
@@ -21,9 +22,11 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
       - name: Install poppler
-        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr
       - name: Probe candidate official PDFs (discovery only, never marks verified)
         run: bash scripts/probe-jss12-nerdc-sources.sh docs/curriculum/jss1-jss2-revised/discovery "$RUNNER_TEMP/probe"
+      - name: Identification leads (text pages 1-8 and cover OCR; discovery only)
+        run: bash scripts/identify-jss12-nerdc-candidates.sh docs/curriculum/jss1-jss2-revised/discovery/JSS1_JSS2_PDF_PROBE.csv docs/curriculum/jss1-jss2-revised/discovery/JSS1_JSS2_IDENTIFICATION_LEADS.csv "$RUNNER_TEMP/ident"
       - name: Commit discovery output
         run: |
           git config user.name "github-actions[bot]"
