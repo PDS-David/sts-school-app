@@ -1,32 +1,46 @@
 # NERDC topic source material
 
-These JSON bundles are generated from the original September/October 2025 NERDC PDF binaries listed in `../NERDC_OFFICIAL_PDF_FINGERPRINTS.csv`.
+These JSON bundles are generated from original September/October 2025 NERDC PDF binaries listed in `../NERDC_OFFICIAL_PDF_FINGERPRINTS.csv`.
 
-Each topic record contains:
-- the official class, subject, theme, topic label and printed page reference;
-- the registered learning outcome and the outcome printed in the PDF topic block;
-- the complete extracted PDF topic block as `source_material`, retaining the official performance objectives, content/knowledge, competencies, learning activities, resources and evaluation guidance where present.
+Each topic record contains the official class, subject, theme, topic label, TOC page, PDF printed page and physical PDF page index; registered and PDF learning outcomes; and the extracted PDF topic block as `source_material`, retaining official performance objectives, content/knowledge, competencies, learning activities, resources and evaluation guidance where present.
 
 ## Mapping safeguards
 
 The builder only creates a bundle when:
 1. the downloaded PDF matches the committed byte count and SHA-256;
-2. the PDF contains exactly the same number of `Learning Outcome` blocks as the approved topic register;
-3. every topic title can be located in its corresponding block after normalising line wraps and table-column layout.
+2. each TOC topic matches exactly one PDF page by its topic-column heading;
+3. shared pages are split only at distinct topic headings; and
+4. every required learning-outcome block and topic heading is present.
 
-It fails closed when counts or title mapping do not match. It does not guess term allocation, generate lesson text, modify canonical curriculum rows or write to the production database.
+Ambiguous or missing mappings fail closed. Unmatched PDF blocks are preserved separately and are never attached to topics by guesswork. The builder does not guess term allocation, generate lesson text, modify canonical curriculum rows or write to the production database.
 
-## Current generated coverage
+## Current committed extraction
 
-The first extraction batch targets seven source documents and 118 topic blocks:
-- Primary 1 Cultural & Creative Arts — 16
-- Primary 4 CRS — 11
-- JSS1 Physical & Health Education — 18
-- JSS1 English Studies — 17
-- JSS1 Social and Citizenship Studies — 29
-- JSS2 Nigerian History — 7
-- SS1 Biology — 20
+The committed audit file `NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json` currently records **7 generated source documents and 118 topic records**:
 
-Other verified PDFs are intentionally not forced into a one-block-per-topic mapping where their extracted page structure and topic-register counts differ. Those require a page-level mapping audit before source material is attached to topics.
+| Source | Class / subject | Topics |
+|---|---|---:|
+| P1_CCA | Primary 1 Cultural & Creative Arts | 16 |
+| P4_CRS | Primary 4 Christian Religious Studies | 11 |
+| JSS1_PHE | JSS1 Physical & Health Education | 18 |
+| JSS1_ENGLISH | JSS1 English Studies | 17 |
+| JSS1_SOCIAL_CITIZENSHIP | JSS1 Social and Citizenship Studies | 29 |
+| JSS2_NIGERIAN_HISTORY | JSS2 Nigerian History | 7 |
+| SS1_BIOLOGY | SS1 Biology | 20 |
+| **Total** | **7 source documents** | **118** |
 
-These are source-grounding records for the existing AI lesson generator, not student-facing lessons or a declaration that a subject is ready for release.
+The staging importer accepts only the six generated Primary/JSS bundles above (98 topic records). SS1 Biology is retained as source-grounding evidence for the separate SS1 package-delivery path; it is not inserted into the generic topics table by this importer.
+
+## Configured extraction candidates not yet in the committed audit
+
+The builder script also defines additional source candidates, but their JSON bundles are not present in the committed audit and are **not stageable by this importer yet**: JSS1 CRS, JSS2 English Studies, SS1 English Language, SS1 Digital Technologies and SS2 Visual Arts. Their source fingerprints alone do not mean their topic-block extraction is complete.
+
+Primary 4 Basic Digital Literacy remains a mandatory P4 subject, but its 23-topic register is not part of the current generated output. The official PDF's TOC pages 20 and 24 have no matching extracted Learning Outcome page blocks (the PDF page-number inventory jumps from 19 to 21). No page offset or missing outcome has been guessed. It must be resolved before its source material is imported or the P4 subject is marked content-verified.
+
+## Important examples of preserved provenance
+
+- JSS1 Physical & Health Education TOC page 1 is printed as page 2 in the PDF; both references are retained.
+- SS1 English page 14 has two topic rows under one shared Learning Outcome. The builder is configured to split that page at the distinct topic headings, retaining shared source-block provenance; the SS1 English bundle is not yet part of the committed audit.
+- The JSS2 English PDF has TOC/body-heading differences for the short-play and skit topics. The canonical TOC wording is retained for learners and the detailed-page heading is stored separately when that bundle is generated.
+
+These are source-grounding records for the AI lesson generator, not student-facing lessons or a declaration that any class/subject is ready for release. No package activation or student access is implied.

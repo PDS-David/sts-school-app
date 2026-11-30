@@ -1,0 +1,749 @@
+{
+  "schema": "ss3-exam-prep-subject-register-v1",
+  "generated_on": "2026-11-30",
+  "class_name": "SS 3",
+  "delivery_mode": "EXAM_PREPARATION",
+  "basis": "21 SS3 subject slugs in backend/src/db/ss23/sourceRegistry.json (school archive). Examination eligibility is recorded separately from school coverage; no subject is dropped.",
+  "subjects": [
+    {
+      "subject_slug": "agricultural-science",
+      "canonical_subject": "Agricultural Science",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": null,
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "Agricultural Science listed for 2026 SSCE External",
+          "manifest_source_id": "EXAM-NECO-EXTERNAL-2026-REG"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": "Scheme bodies include substantive crop/animal content before revision weeks; must be mapped to prior learning, not delivered as new teaching.",
+      "exam_prep_package": {
+        "exists": true,
+        "package_status": "PENDING",
+        "units": 12,
+        "open_items_blocking": 9
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "biology",
+      "canonical_subject": "Biology",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": null,
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "Biology listed for 2026 SSCE External",
+          "manifest_source_id": "EXAM-NECO-EXTERNAL-2026-REG"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": "Term 2 scheme and weekly lessons contain instructional units; hold for conversion to revision/practice only.",
+      "exam_prep_package": {
+        "exists": true,
+        "package_status": "PENDING",
+        "units": 2,
+        "open_items_blocking": 4
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "bookkeeping",
+      "canonical_subject": "Bookkeeping",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": "Term 1 and Term 2 text near-identical apart from term marker; distinct term coverage not established.",
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "WAEC",
+          "evidence": "WAEC published a Bookkeeping & Office Practice 2022-2025 WASSCE syllabus; mapping to the school subject Bookkeeping is not yet confirmed",
+          "manifest_source_id": "EXAM-WAEC-BKOP-ARTICLE"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "LOCATED_TEXT_UNUSABLE",
+      "official_syllabus_manifest_source_id": "EXAM-WAEC-BKOP-PDF",
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": null,
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "catering-craft",
+      "canonical_subject": "Catering Craft",
+      "school_scheme_source_present": {
+        "1st Term": false,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": null,
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "Catering Craft practical paper in the 2026 SSCE Internal timetable",
+          "manifest_source_id": "EXAM-NECO-INTERNAL-2026-TIMETABLE"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": null,
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "chemistry",
+      "canonical_subject": "Chemistry",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": null,
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "Chemistry listed for 2026 SSCE External",
+          "manifest_source_id": "EXAM-NECO-EXTERNAL-2026-REG"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": "Term 2 scheme includes Nuclear Chemistry before Revision; no new SS3 teaching unit.",
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "civic-education",
+      "canonical_subject": "Civic Education",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": null,
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "Civic Education listed for 2026 SSCE External",
+          "manifest_source_id": "EXAM-NECO-EXTERNAL-2026-REG"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": "Term 2 scheme includes Constitutional Democracy alongside revision; treat as policy conflict until mapped.",
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "commerce",
+      "canonical_subject": "Commerce",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": null,
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "Commerce listed for 2026 SSCE External",
+          "manifest_source_id": "EXAM-NECO-EXTERNAL-2026-REG"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": null,
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "data-processing",
+      "canonical_subject": "Data Processing",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": null,
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [],
+      "examination_eligibility": "NOT_VERIFIED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": null,
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "economics",
+      "canonical_subject": "Economics",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": "Source-version discrepancy unresolved.",
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "Economics listed for 2026 SSCE External",
+          "manifest_source_id": "EXAM-NECO-EXTERNAL-2026-REG"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": "Term 2 labelled Mock and WAEC Exams but weekly material includes economic-development teaching; keep only verified revision.",
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "english",
+      "canonical_subject": "English",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": null,
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "English Language listed for 2026 SSCE External",
+          "manifest_source_id": "EXAM-NECO-EXTERNAL-2026-REG"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": "Scheme includes exam essay/oral requirements and WAEC past questions; potentially compliant if kept to exam skills and sourced practice.",
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "financial-accounting",
+      "canonical_subject": "Financial Accounting",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": null,
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "NECO External lists \"Accounting\"; whether it corresponds to the school subject Financial Accounting is not confirmed",
+          "manifest_source_id": "EXAM-NECO-EXTERNAL-2026-REG"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": null,
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "food-and-nutrition",
+      "canonical_subject": "Food and Nutrition",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": false,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED"
+      },
+      "source_issue": null,
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "Foods and Nutrition practical paper in the 2026 SSCE Internal timetable",
+          "manifest_source_id": "EXAM-NECO-INTERNAL-2026-TIMETABLE"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": null,
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "french",
+      "canonical_subject": "French",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED_TERM_NOT_STATED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": "Term 1 header does not state the term.",
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "French papers in the 2026 SSCE Internal timetable",
+          "manifest_source_id": "EXAM-NECO-INTERNAL-2026-TIMETABLE"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": null,
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "further-mathematics",
+      "canonical_subject": "Further Mathematics",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED_TERM_NOT_STATED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": "Term 1 header does not state the term.",
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [],
+      "examination_eligibility": "NOT_VERIFIED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": null,
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "geography",
+      "canonical_subject": "Geography",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": null,
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "Geography listed for 2026 SSCE External",
+          "manifest_source_id": "EXAM-NECO-EXTERNAL-2026-REG"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": "Term 2 includes Tourism alongside revision and mock; policy conflict unless evidenced as previously taught.",
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "government",
+      "canonical_subject": "Government",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": null,
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "Government listed for 2026 SSCE External",
+          "manifest_source_id": "EXAM-NECO-EXTERNAL-2026-REG"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": null,
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "literature",
+      "canonical_subject": "Literature",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED_TERM_NOT_STATED",
+        "2nd Term": "HEADER_VERIFIED_TERM_NOT_STATED"
+      },
+      "source_issue": "Term 1 and Term 2 members are byte-identical; distinct Term 2 curriculum not established.",
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "Literature-in-English listed for 2026 SSCE External",
+          "manifest_source_id": "EXAM-NECO-EXTERNAL-2026-REG"
+        },
+        {
+          "board": "WAEC",
+          "evidence": "Literature-in-English appears in the WAEC selected-texts notice for 2026-2030 (page not opened)",
+          "manifest_source_id": "EXAM-WAEC-TEXTS-2026-2030-A"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": null,
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "mathematics",
+      "canonical_subject": "Mathematics",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": "Source-version discrepancy unresolved.",
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "General Mathematics listed for 2026 SSCE External; mapping to the school subject Mathematics is not yet confirmed",
+          "manifest_source_id": "EXAM-NECO-EXTERNAL-2026-REG"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": "Scheme references WAEC/JAMB past questions, revision and mock; each question still needs source and marking verification.",
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "physics",
+      "canonical_subject": "Physics",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED_TERM_NOT_STATED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": "Term 1 header does not state the term.",
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "NECO",
+          "evidence": "Physics listed for 2026 SSCE External",
+          "manifest_source_id": "EXAM-NECO-EXTERNAL-2026-REG"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": null,
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "technical-drawing",
+      "canonical_subject": "Technical Drawing",
+      "school_scheme_source_present": {
+        "1st Term": false,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": null,
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [],
+      "examination_eligibility": "NOT_VERIFIED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": "Term 2 Week 2 begins an AutoCAD introduction; blocked as lesson material.",
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    },
+    {
+      "subject_slug": "yoruba",
+      "canonical_subject": "Yoruba",
+      "school_scheme_source_present": {
+        "1st Term": true,
+        "2nd Term": true,
+        "3rd Term": false
+      },
+      "source_header_status": {
+        "1st Term": "HEADER_VERIFIED",
+        "2nd Term": "HEADER_VERIFIED"
+      },
+      "source_issue": null,
+      "school_teaches_ss3": "ARCHIVE_SCHEME_PRESENT_OWNER_CONFIRMATION_NOT_RECORDED",
+      "examination_board_evidence": [
+        {
+          "board": "WAEC",
+          "evidence": "Yoruba appears in the WAEC selected-texts notice for 2026-2030 (page not opened)",
+          "manifest_source_id": "EXAM-WAEC-TEXTS-2026-2030-B"
+        }
+      ],
+      "examination_eligibility": "EVIDENCE_FOUND_NOT_CONFIRMED",
+      "jamb_applicability": "NOT_ASSESSED",
+      "official_syllabus_status": "NOT_RETRIEVED",
+      "official_syllabus_manifest_source_id": null,
+      "verified_source_material": "SCHEME_DOCUMENTS_ONLY_NOT_CERTIFIED",
+      "policy_conflict_note": null,
+      "exam_prep_package": {
+        "exists": false,
+        "package_status": null,
+        "units": 0,
+        "open_items_blocking": null
+      },
+      "term3_status": "BLOCKED_NO_VERIFIED_BOARD_SYLLABUS",
+      "approved_for_student_delivery": false
+    }
+  ]
+}
