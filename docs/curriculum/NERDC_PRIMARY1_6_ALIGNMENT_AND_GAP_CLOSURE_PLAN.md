@@ -258,3 +258,25 @@ The CSV is based on NERDC's signed 8 September 2025 approved-subject notice. It 
 NERDC's official *Revised 9 Year BEC Implementation Strategy* states that the revised curriculum is introduced in phases beginning at Primary 1, Primary 4 and JSS1, then progresses to the next class levels yearly; it explicitly identifies P2–P3 and P5–P6 as subsequent cohorts. Source: https://nerdc.gov.ng/content_manager/Revised%209%20Year%20BEC%20Implementation%20Strategy%203.pdf (page 5).
 
 This confirms why the release register must not simply assume that a September 2025 revised PDF exists for every Primary grade. The owner requirement remains full Primary 1–6 coverage in the first release, but each class must use the latest applicable official edition for its cohort and must be explicit about any grade-level package not yet retrievable. Do not substitute a Primary 1 or Primary 4 PDF into another class. Where a later cohort's revised package is not yet published or cannot be obtained, keep the source/version status visible and continue the grade-specific retrieval work rather than relabelling an earlier cohort's document.
+
+
+### Cross-level official PDF discovery update — 2026-11-30 (third search pass)
+
+A further targeted search against the official NERDC LMIS host identified additional grade-specific documents. These are recorded as source leads and not as a claim that the full class packages have been retrieved:
+
+| Class | Official document discovered | Edition | Direct official URL | Current verification status |
+|---|---|---|---|---|
+| Primary 1 | Cultural and Creative Arts | September 2025 | https://lmis.nerdcportals.com.ng/pry_1/web/12.pdf | Indexed cover and partial topic text; binary/hash not retrieved |
+| Primary 4 | Basic Digital Literacy | September 2025 | https://lmis.nerdcportals.com.ng/pry_4/necurrdc/viewer.html?file=14.pdf | Indexed contents/topics; full outcomes and binary/hash not yet verified |
+| JSS 1 | Social and Citizenship Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/viewer.html?file=10.pdf | Search-indexed full document text; binary/hash not retrieved |
+| JSS 2 | Nigerian History | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/viewer.html?file=9.pdf | Search-indexed document text; binary/hash not retrieved |
+| SS 1 | English Language | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=1.pdf | Search-indexed document text; binary/hash not retrieved |
+| SS 1 | Biology | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=6.pdf | Search-indexed document text including contents/topics; binary/hash not retrieved |
+| SS 1 | Digital Technologies | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=4.pdf | Search-indexed document text; binary/hash not retrieved |
+| SS 2 | Visual Arts | October 2025 | https://lmis.nerdcportals.com.ng/sss_2/necurrdc/viewer.html?file=24.pdf | Search-indexed document text including contents/topics/outcomes; binary/hash not retrieved |
+
+The SS1 and SS2 URLs use the official senior-secondary LMIS routes; their document covers identify the New Revised Senior Secondary School Curriculum and October 2025 edition. They are useful leads for the separate senior-secondary class/subject inventory, not evidence that all SS1–SS3 subject pathways are covered. In particular, an SS2 Visual Arts document does not establish the student's field-of-study selection or complete SS2/SS3 coverage.
+
+The new JSS1/JSS2 documents likewise do not establish that every required subject PDF for either class has been found. Continue searching by class and exact NERDC-approved subject, then extract all theme/topic/content/outcome tables from each individual document. Search-indexed text is not binary integrity verification; no PDF is marked hash-verified on this basis.
+
+**New immediate leads:** inspect the JSS1 Social and Citizenship Studies, JSS2 Nigerian History, SS1 English Language, SS1 Biology, SS1 Digital Technologies and SS2 Visual Arts documents in full; add their exact topic/outcome rows to the class-specific register only after source-page review. Continue Primary 2, 3, 5 and 6 retrieval separately; this search pass did not establish their complete subject packages.
