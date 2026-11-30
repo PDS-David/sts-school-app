@@ -49,7 +49,7 @@ Full per-topic status: `SS3_T1_ECON_MATHS_TOPIC_COMPARISON_20261130.csv`.
 
 The older registered bytes (Economics `ab8b06a3d112…`, 1,053,005 bytes; Mathematics `7c68878f7df2…`, 338,020 bytes) were not recovered:
 
-- No git object on of the roughly 1,020 remote branches fetched has either size, and a search of all objects found only the two received files.
+- No git object on any of the roughly 1,020 remote branches fetched has either size, and a search of all objects found only the two received files.
 - The 2026-11-17 recovery report already states these bytes were absent from the recovered archives and the Library ZIP inventory.
 - I did not have the ChatGPT Library or any other retained archive in this session.
 
