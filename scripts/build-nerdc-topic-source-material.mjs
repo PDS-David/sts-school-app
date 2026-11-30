@@ -194,7 +194,7 @@ for (const source of sources) {
     }
   }
   if (pageOffsets.length !== 1) {
-    throw new Error(source.id + ': could not determine one unambiguous printed-page offset for the TOC page register; matching offsets: ' + (pageOffsets.join(', ') || 'none') + '. Refusing page-offset guesses.');
+    throw new Error(source.id + ': could not determine one unambiguous printed-page offset for the TOC page register; matching offsets: ' + (pageOffsets.join(', ') || 'none') + '; TOC pages=' + requiredPages.join(',') + '; PDF printed pages=' + [...pagesByPrintedNumber.keys()].join(',') + '. Refusing page-offset guesses.');
   }
   const pageOffset = pageOffsets[0];
   const mappedPrintedPages = new Set();
