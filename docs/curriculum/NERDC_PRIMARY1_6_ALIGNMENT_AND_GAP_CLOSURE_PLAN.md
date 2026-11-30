@@ -295,3 +295,8 @@ The historical archive baseline contains 11 legacy subject labels, but that does
 ## Additional verified Primary 1 official document
 
 - **Cultural & Creative Arts, Primary 1, September 2025:** https://lmis.nerdcportals.com.ng/pry_1/web/12.pdf. The official PDF's overview and contents identify 16 topics across Arts and Crafts, Culture and Tradition, and Performing Arts and Entertainment. A structured register is stored at `docs/curriculum/primary1-6/NERDC_PRIMARY1_CCA_TOC.csv`. The source PDF is indexed/openable, but its binary SHA-256 remains `NOT_RETRIEVED`; full per-topic performance objectives and term allocation remain pending. This is not a complete lesson-ready class package.
+
+
+## Grade-by-grade NERDC source status
+
+`docs/curriculum/primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv` mirrors all 87 class/subject-option rows in the official offering denominator and records the exact current source state. At present, only four class/subject entries have retrieved topic evidence (Primary 1 CCA; Primary 4 English Studies, Basic Digital Literacy and CRS); all other grade/subject options remain `SOURCE_NOT_RETRIEVED`. Even the four known entries still have `binary_sha256=NOT_RETRIEVED` and term allocation/per-topic objective work outstanding. This is a source-acquisition status register, not a readiness claim.
