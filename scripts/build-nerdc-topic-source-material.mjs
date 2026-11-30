@@ -61,57 +61,72 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
   return sourceHeadingFor(sourceId, topic, officialPage);
 }
 
+function findTopicHeading(lines, title) {
+  const wanted = normalize(title);
+  const direct = lines.findIndex(line => {
+    const candidate = normalize(line);
+    if (!candidate) return false;
+    if (candidate === wanted) return true;
+    if (wanted.split(' ').length === 1) {
+      const raw = line.trimStart();
+      return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\s{2,}/.test(raw.slice(wanted.length));
+    }
+    return candidate.startsWith(wanted + ' ');
+  });
+  if (direct >= 0) return direct;
+
+  // NERDC's PDF tables wrap long topic titles inside the first (TOPIC) column.
+  // Reassemble only that column, never the adjacent objectives/content columns.
+  const header = lines.find(line => /\bTOPIC\b/i.test(line) && /\bPERFORMANCE\b/i.test(line));
+  const columnEnd = header ? header.search(/\bPERFORMANCE\b/i) : -1;
+  if (columnEnd <= 0) return -1;
+  const cells = lines.map(line => line.slice(0, columnEnd).trim());
+  for (let start = 0; start < cells.length; start++) {
+    if (!cells[start]) continue;
+    let combined = '';
+    for (let end = start; end < Math.min(cells.length, start + 5); end++) {
+      if (!cells[end]) break;
+      combined = (combined + ' ' + cells[end]).trim();
+      const candidate = normalize(combined);
+      if (candidate === wanted || candidate.startsWith(wanted + ' ')) return start;
+    }
+  }
+  return -1;
+}
+
 function splitPageBlock(block, rows, sourceId, page, index) {
   const lines = block.split(/\r?\n/);
-  const findHeading = (title) => {
-    const wanted = normalize(title);
-    return lines.findIndex(line => {
-      const candidate = normalize(line);
-      if (!candidate) return false;
-      if (candidate === wanted) return true;
-      if (wanted.split(' ').length === 1) {
-        const raw = line.trimStart();
-        return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\s{2,}/.test(raw.slice(wanted.length));
-      }
-      return candidate.startsWith(wanted + ' ');
-    });
-  };
   if (rows.length === 1) {
     const row = rows[0];
     const matchTitle = sourceHeadingMatchFor(sourceId, row[index.topic], page);
-    if (findHeading(matchTitle) < 0) throw new Error(sourceId + ' page ' + page + ': no exact topic heading found for "' + matchTitle + '". Page text preview: ' + lines.slice(0, 35).join(' | ').slice(0, 2400));
+    if (findTopicHeading(lines, matchTitle) < 0) {
+      throw new Error(sourceId + ' page ' + page + ': no unique topic heading found for "' + matchTitle + '". Page text preview: ' + lines.slice(0, 35).join(' | ').slice(0, 2400));
+    }
     return [{ row, sourceMaterial: block }];
   }
   const starts = rows.map(row => {
     const topic = row[index.topic];
     const matchTitle = sourceHeadingMatchFor(sourceId, topic, page);
-    const lineIndex = findHeading(matchTitle);
-    if (lineIndex < 0) throw new Error(sourceId + ' page ' + page + ': cannot locate exact topic heading "' + matchTitle + '".');
+    const lineIndex = findTopicHeading(lines, matchTitle);
+    if (lineIndex < 0) throw new Error(sourceId + ' page ' + page + ': cannot locate topic heading "' + matchTitle + '".');
     return { row, topic, matchTitle, lineIndex };
   });
-  if (new Set(starts.map(item => item.lineIndex)).size !== rows.length) throw new Error(sourceId + ' page ' + page + ': topic heading locations are not unique.');
+  if (new Set(starts.map(item => item.lineIndex)).size !== rows.length) {
+    throw new Error(sourceId + ' page ' + page + ': topic heading locations are not unique.');
+  }
   const ordered = [...starts].sort((a, b) => a.lineIndex - b.lineIndex);
-  const outcomes = lines.map((line, lineIndex) => ({ lineIndex, text: line })).filter(item => /^\s*Learning\s+Outcome\s*:/i.test(item.text));
+  const outcomes = lines.map((line, lineIndex) => ({ lineIndex, text: line }))
+    .filter(item => /^\s*Learning\s+Outcome\s*:/i.test(item.text));
   return starts.map(item => {
     const position = ordered.findIndex(candidate => candidate.lineIndex === item.lineIndex);
     const nextStart = ordered[position + 1]?.lineIndex ?? lines.length;
     const nearestOutcome = outcomes.filter(outcome => outcome.lineIndex <= item.lineIndex).at(-1);
     const topicText = lines.slice(item.lineIndex, nextStart).join('\n').trim();
     const sourceMaterial = [nearestOutcome?.text ?? '', topicText].filter(Boolean).join('\n');
-    if (!sourceMaterial || findHeadingInText(topicText, item.matchTitle) < 0) throw new Error(sourceId + ' page ' + page + ': extracted topic segment failed heading verification for "' + item.topic + '".');
-    return { row: item.row, sourceMaterial };
-  });
-}
-function findHeadingInText(text, title) {
-  const wanted = normalize(title);
-  return text.split(/\r?\n/).findIndex(line => {
-    const candidate = normalize(line);
-    if (candidate === wanted) return true;
-    if (wanted.split(' ').length === 1) {
-      const raw = line.trimStart();
-        return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\s{2,}/.test(raw.slice(wanted.length));
+    if (!sourceMaterial || findTopicHeading(topicText.split(/\r?\n/), item.matchTitle) < 0) {
+      throw new Error(sourceId + ' page ' + page + ': extracted topic segment failed heading verification for "' + item.topic + '".');
     }
-    return candidate.startsWith(wanted + ' ');
+    return { row: item.row, sourceMaterial };
   });
 }
 function extractPdfPages(source) {
