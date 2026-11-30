@@ -103,12 +103,31 @@ function splitPageBlock(block, rows, sourceId, page, index) {
 
   throw new Error(`${sourceId} page ${page}: ${rows.length} topics share one PDF outcome block, but no reviewed page splitter exists.`);
 }
-function extractTopicBlocks(source) {
-  const matches = [...source.matchAll(/^\s*Learning\s+Outcome\s*:/gim)];
-  return matches.map((match, index) => {
-    const end = index + 1 < matches.length ? matches[index + 1].index : source.length;
-    return source.slice(match.index, end).trim();
-  });
+function extractPdfPages(source) {
+  const pages = [];
+  let globalBlockIndex = 0;
+  for (const [pdfPageIndex, pageText] of source.split('\f').entries()) {
+    const matches = [...pageText.matchAll(/^\s*Learning\s+Outcome\s*:/gim)];
+    if (matches.length === 0) continue;
+    const footer = pageText.trimEnd().match(/(?:^|\n)\s*(\d{1,3})\s*$/);
+    if (!footer) {
+      throw new Error(\`PDF page chunk \${pdfPageIndex + 1} contains Learning Outcome blocks but has no readable printed page number.\`);
+    }
+    const blocks = matches.map((match, index) => {
+      const end = index + 1 < matches.length ? matches[index + 1].index : pageText.length;
+      globalBlockIndex += 1;
+      return {
+        source_block_index: globalBlockIndex,
+        source_material: pageText.slice(match.index, end).trim(),
+      };
+    });
+    pages.push({
+      printed_page: String(Number(footer[1])),
+      pdf_page_index: pdfPageIndex + 1,
+      blocks,
+    });
+  }
+  return pages;
 }
 
 const sources = [
@@ -133,26 +152,30 @@ for (const source of sources) {
   const index = Object.fromEntries(header.map((name, position) => [name, position]));
   if (data.length !== source.count) throw new Error(`${source.id}: CSV has ${data.length} topics; expected ${source.count}`);
   const pdfText = readFileSync(path.join(textDir, `${source.id}.txt`), 'utf8');
-  const blocks = extractTopicBlocks(pdfText);
-  const pages = [...new Set(data.map(row => row[index.official_page]))]
+  const pdfPages = extractPdfPages(pdfText);
+  const pageByNumber = new Map(pdfPages.map(page => [page.printed_page, page]));
+  const requiredPages = [...new Set(data.map(row => row[index.official_page]))]
     .sort((a, b) => Number(a) - Number(b));
-  if (pages.length !== blocks.length) {
-    throw new Error(`${source.id}: ${data.length} topic rows cover ${pages.length} unique printed pages, but PDF extraction found ${blocks.length} Learning Outcome blocks. Refusing page-order guessing.`);
+  const missingPages = requiredPages.filter(page => !pageByNumber.has(page));
+  if (missingPages.length > 0) {
+    throw new Error(\`\${source.id}: official topic pages are missing from extracted PDF pages: \${missingPages.join(', ')}.\`);
   }
 
   const topics = [];
-  const usedBlockIndices = new Set();
-  for (const [blockIndex, page] of pages.entries()) {
+  const mappedBlockIndices = new Set();
+  for (const page of requiredPages) {
     const pageRows = data.filter(row => row[index.official_page] === page);
-    const mapped = splitPageBlock(blocks[blockIndex], pageRows, source.id, page, index);
-    usedBlockIndices.add(blockIndex);
+    const pageMaterial = pageByNumber.get(page);
+    const combinedMaterial = pageMaterial.blocks.map(block => block.source_material).join('\n\n');
+    const mapped = splitPageBlock(combinedMaterial, pageRows, source.id, page, index);
+    const blockIndices = pageMaterial.blocks.map(block => block.source_block_index);
+    blockIndices.forEach(blockIndex => mappedBlockIndices.add(blockIndex));
     for (const item of mapped) {
       const row = item.row;
       const topic = row[index.topic];
-      const matchTitle = sourceHeadingMatchFor(source.id, topic, page);
-      const outcomeMatch = item.sourceMaterial.match(/^\s*Learning\s+Outcome\s*:\s*([^\r\n]+)/im);
-      const pdfOutcome = outcomeMatch?.[1]?.trim() ?? '';
-      if (!pdfOutcome) throw new Error(`${source.id}: missing PDF learning outcome for ${topic}`);
+      const outcomeMatches = [...item.sourceMaterial.matchAll(/^\s*Learning\s+Outcome\s*:\s*([^\r\n]+)/gim)];
+      const pdfOutcome = [...new Set(outcomeMatches.map(match => match[1].trim()).filter(Boolean))].join('; ');
+      if (!pdfOutcome) throw new Error(\`\${source.id}: missing PDF learning outcome for \${topic}\`);
       topics.push({
         class: row[index.class],
         subject: row[index.subject],
@@ -163,14 +186,21 @@ for (const source of sources) {
         registered_learning_outcome: row[index.learning_outcome] ?? '',
         pdf_learning_outcome: pdfOutcome,
         source_material: item.sourceMaterial,
-        source_block_index: blockIndex + 1,
+        source_block_index: blockIndices[0],
+        source_block_indices: blockIndices,
       });
     }
   }
-  const unmappedBlocks = blocks.map((sourceMaterial, blockIndex) => ({
-    source_block_index: blockIndex + 1,
-    source_material: sourceMaterial,
-  })).filter(block => !usedBlockIndices.has(block.source_block_index - 1));
+
+  const unmappedBlocks = pdfPages
+    .filter(page => !requiredPages.includes(page.printed_page))
+    .flatMap(page => page.blocks.map(block => ({
+      source_page: page.printed_page,
+      source_block_index: block.source_block_index,
+      source_material: block.source_material,
+    })));
+  const extractedBlockCount = pdfPages.reduce((sum, page) => sum + page.blocks.length, 0);
+  const mappedBlockCount = mappedBlockIndices.size;
 
   const metadata = data[0];
   const document = {
@@ -182,16 +212,18 @@ for (const source of sources) {
     edition: metadata[index.edition],
     source_url: metadata[index.source_url],
     binary_sha256: metadata[index.binary_sha256],
-    extraction_method: 'pdftotext -layout; unique TOC page numbers map in order to Learning Outcome blocks; multi-topic pages use reviewed row splits; TOC/body heading differences are recorded; unmatched blocks are preserved separately',
+    extraction_method: 'pdftotext -layout; PDF pages are identified by printed page number; all Learning Outcome blocks on a topic page are retained; reviewed multi-topic page splits and TOC/body heading aliases are recorded; blocks on unregistered pages are preserved separately',
     topic_count: topics.length,
-    extracted_block_count: blocks.length,
+    mapped_page_count: requiredPages.length,
+    extracted_block_count: extractedBlockCount,
+    mapped_block_count: mappedBlockCount,
     unmapped_block_count: unmappedBlocks.length,
     topics,
     unmapped_blocks: unmappedBlocks,
   };
   const outputPath = path.join(outputDir, `${source.id}.json`);
   writeFileSync(outputPath, JSON.stringify(document, null, 2) + '\n');
-  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: topics.length, extracted_block_count: blocks.length, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: outputPath });
+  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: topics.length, mapped_page_count: requiredPages.length, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: outputPath });
 }
 
 writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JSON.stringify({
@@ -200,6 +232,7 @@ writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JS
   source_count: audit.length,
   topic_count: audit.reduce((sum, source) => sum + source.topic_count, 0),
   extracted_block_count: audit.reduce((sum, source) => sum + source.extracted_block_count, 0),
+  mapped_block_count: audit.reduce((sum, source) => sum + source.mapped_block_count, 0),
   unmapped_block_count: audit.reduce((sum, source) => sum + source.unmapped_block_count, 0),
   sources: audit,
 }, null, 2) + '\n');
