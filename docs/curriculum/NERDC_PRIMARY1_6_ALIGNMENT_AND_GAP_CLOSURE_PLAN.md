@@ -95,6 +95,23 @@ CRS and Islamic Studies are alternative religious-study pathways for the relevan
 
 This is a controlled mapping worklist, **not** permission to assume every legacy topic fits. The official Primary 1–6 curriculum package is the deciding evidence for exact subject, theme, topic, content detail, learning outcome and grade placement.
 
+## AI-assisted content delivery and language support
+
+The repository already contains a reusable AI curriculum lesson generator at `backend/src/services/curriculumLessonGenerator.ts`, backed by the shared model utility in `backend/src/utils/ai.ts`. The generator accepts server-resolved class, subject, term, approved topic, objectives and approved source material, then validates structured lesson/practice output. The app also has a separate Brainee tutoring route in `backend/src/routes/ai.ts`.
+
+Reuse this existing architecture. Do not build a parallel lesson-generation service or require manual/static translation of every lesson before curriculum coverage can be considered complete.
+
+Required integration work:
+- Preserve the canonical NERDC curriculum record and source text in its authoritative language.
+- Pass the learner's selected delivery language (English, Yoruba, Igbo or Hausa) into the existing lesson-generation/tutoring prompt through a validated, server-controlled language preference.
+- Generate age-appropriate explanations and practice wording in that language while preserving the exact curriculum scope, concepts, outcomes and assessment intent.
+- Keep generated translations/renderings separate from the canonical NERDC subject/theme/topic/outcome records and retain the source reference.
+- Reuse existing cache/versioning and validation patterns; include delivery language in the cache identity/fingerprint so one language's output is not incorrectly served to another.
+- Add targeted tests for all four language choices, invalid language values, scope preservation and cache separation. Use human review for representative Yoruba, Igbo and Hausa outputs before declaring language quality verified.
+- Static app navigation/control strings should use the existing app localization approach where available; do not translate the entire curriculum corpus as a separate prerequisite.
+
+**Important implementation status:** the existing generator is verified, but the inspected generator input does not yet expose a delivery-language field. The owner has approved reuse and extension of this capability, not an assumption that four-language delivery is already implemented.
+
 ## Required complete curriculum register
 
 Build a new register from the six current NERDC grade packages. It must include, at minimum:
