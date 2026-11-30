@@ -47,6 +47,7 @@ type SourceTopic = {
   subject: string;
   theme?: string;
   topic: string;
+  source_heading?: string;
   official_page: string;
   registered_learning_outcome: string;
   pdf_learning_outcome: string;
@@ -93,7 +94,8 @@ export function sourceReferenceFor(document: SourceDocument, topic: SourceTopic)
     `Class: ${topic.class}`,
     `Subject: ${topic.subject}`,
     `Theme: ${topic.theme ?? 'Not separately recorded'}`,
-    `Topic: ${topic.topic}`,
+    `Canonical TOC topic: ${topic.topic}`,
+    `Detailed PDF topic heading: ${topic.source_heading ?? topic.topic}`,
     `Official PDF page: ${topic.official_page}`,
     `Learning outcome: ${topic.pdf_learning_outcome}`,
     `Official source URL: ${document.source_url}`,
