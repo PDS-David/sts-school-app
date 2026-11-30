@@ -215,7 +215,7 @@ export function parseArgs(argv: string[]) {
   return { apply, sourceDir: path.resolve(process.cwd(), sourceDir) };
 }
 
-async function readDocuments(sourceDir: string): Promise<SourceDocument[]> {
+export async function readDocuments(sourceDir: string): Promise<SourceDocument[]> {
   const documents: SourceDocument[] = [];
   for (const sourceId of SOURCES) {
     const raw = await readFile(path.join(sourceDir, sourceId + '.json'), 'utf8');
