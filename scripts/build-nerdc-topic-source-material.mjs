@@ -95,7 +95,8 @@ for (const source of sources) {
     const preview = blocks.map((block, index) =>
       String(index + 1) + ': ' + block.slice(0, 1400).replace(/\s+/g, ' ')
     ).join('\n');
-    throw new Error(`${source.id}: expected one unambiguous ordered mapping for ${data.length} topics across ${blocks.length} learning-outcome blocks; valid offsets: ${validOffsets.join(', ') || 'none'}. Refusing positional guessing. Block preview:\n${preview}`);
+    const focusedBlock = source.id === 'SS1_ENGLISH' ? `\nSS1_ENGLISH block 14 detail: ${blocks[13]?.slice(0, 6000).replace(/\\s+/g, ' ') ?? 'missing'}` : '';
+    throw new Error(`${source.id}: expected one unambiguous ordered mapping for ${data.length} topics across ${blocks.length} learning-outcome blocks; valid offsets: ${validOffsets.join(', ') || 'none'}. Refusing positional guessing. Block preview:\n${preview}${focusedBlock}`);
   }
   const offset = validOffsets[0];
   const usedBlockIndices = new Set(data.map((_, position) => offset + position));
