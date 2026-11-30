@@ -84,7 +84,7 @@ const additionalOfficialRegisters = [
   { file: '../ss1/NERDC_SS1_ENGLISH_LANGUAGE_TOC.csv', cls: 'SS1', subject: 'English Language', count: 40, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: '8aa3b6cbfbc53bb9953d0a5bcc86f736cae2b929280f89bfe40a96f7dd68d709' },
   { file: '../ss1/NERDC_SS1_BIOLOGY_TOC.csv', cls: 'SS1', subject: 'Biology', count: 20, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: '7ad0d6d5391e823d618d929267086845ba8bd2742678750a40daa887276a0dbe' },
   { file: '../ss1/NERDC_SS1_DIGITAL_TECHNOLOGIES_TOC.csv', cls: 'SS1', subject: 'Digital Technologies', count: 17, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: '9c7f58956e0f6e32c7b4bd073ea5e536765912538bee525bccaee74212852f36' },
-  { file: '../ss2/NERDC_SS2_VISUAL_ARTS_TOC.csv', cls: 'SS2', subject: 'Visual Arts', count: 22, outcomeStatus: 'NOT_EXTRACTED', sha: 'd8ecad74842bde568f9906d262286de15abea3b1826f32763acae30bb16eda66' },
+  { file: '../ss2/NERDC_SS2_VISUAL_ARTS_TOC.csv', cls: 'SS2', subject: 'Visual Arts', count: 22, outcomeStatus: 'TOPIC_OUTCOME_VERIFIED', sha: 'd8ecad74842bde568f9906d262286de15abea3b1826f32763acae30bb16eda66' },
 ];
 
 for (const source of additionalOfficialRegisters) {
@@ -97,7 +97,7 @@ for (const source of additionalOfficialRegisters) {
     assert(data.every(row => row[0] === source.cls && row[1] === source.subject));
     assert(data.every(row => row[9] === 'TOC_VERIFIED'));
     assert(data.every(row => row[10] === source.outcomeStatus));
-    assert(data.every(row => source.outcomeStatus === 'NOT_EXTRACTED' ? row[5].trim().length === 0 : row[5].trim().length > 0));
+    assert(data.every(row => row[5].trim().length > 0));
     assert(data.every(row => row[11] === source.sha));
     assert(data.every(row => row[12] === 'NOT_SPECIFIED'));
   });
