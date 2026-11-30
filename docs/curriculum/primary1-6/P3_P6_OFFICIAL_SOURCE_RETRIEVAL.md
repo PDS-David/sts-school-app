@@ -195,3 +195,28 @@ The P3 and P6 documents were opened and inspected through NERDC-hosted PDF text;
 - The PDF was opened and its P6 section inspected through NERDC-hosted web PDF text. Direct local binary retrieval has not succeeded; no file size or SHA-256 is recorded and the file is not added to the fingerprint manifest.
 
 No P3 French or P3/P6 Arabic class-specific source was verified in this pass. French is an optional P4–6 offering in the approved subject list; Arabic is optional in the published primary subject offerings, but neither optional subject should be counted as closed for a class without a verified class-specific source and a school-level decision to offer it.
+
+
+## P3/P6 transition-year source coverage checkpoint
+
+This is a source-retrieval checkpoint, **not a release-complete curriculum sign-off**. The approved subject-offerings list is the control list; legacy source grouping is preserved as published and is not silently renamed to the newer subject names.
+
+| Current offering / coverage area | Primary 3 evidence status | Primary 6 evidence status | Notes |
+|---|---|---|---|
+| English Studies | Verified legacy P1–3 English | Verified legacy P4–6 English | Class-specific sections inspected; byte fingerprints pending. |
+| Mathematics | Verified legacy P1–3 Mathematics | Verified legacy P4–6 Mathematics | Class-specific sections inspected; byte fingerprints pending. |
+| Basic Science / Basic Science and Technology | Verified legacy BST Basic Science component | Verified legacy BST Basic Science component | P3/P6 topic sections inspected; retain legacy integrated document label. |
+| Physical & Health Education | Verified legacy BST PHE component | Verified legacy BST PHE component | P3/P6 sections inspected within integrated BST PDF; retain component label. |
+| Cultural & Creative Arts | Verified legacy P1–3 CCA | Verified legacy P4–6 CCA | Class-specific themes/topics inspected. |
+| CRS (Christian pupils) | Not verified | Not verified | Do not substitute Islamic Studies. |
+| Islamic Studies (Muslim pupils) | Verified legacy P1–3 Islamic Studies | Verified legacy P4–6 Islamic Studies | Separate standalone religious-study source. |
+| Nigerian History | Not verified as a distinct class-specific source | Not verified as a distinct class-specific source | Do not assume the legacy National Values cluster is a complete substitute. |
+| Social and Citizenship Studies | Not verified as a distinct current-offering source | Not verified as a distinct current-offering source | P3 legacy National Values includes Civic Education/Social Studies/Security Education; a reviewed crosswalk is still required. |
+| Nigerian Language (one selected language) | Not verified for the selected school language | Not verified for the selected school language | Hausa, Igbo or Yoruba must be matched to the school's actual selection; no language may be inferred. |
+| Basic Digital Literacy | Not a listed P3 offering | Not verified as a separate P6 source | Legacy BST Information Technology content exists for P6, but that is not automatically equivalent to the newer standalone subject. |
+| Pre-Vocational Studies | Not verified | Verified legacy P4–6 Pre-Vocational Studies | P3 source remains unresolved. |
+| French (optional P4–6) | Not applicable to P1–3 offering | Verified legacy P4–6 French | P6 section inspected; school adoption still needs confirmation. |
+| Arabic (optional) | Not verified | Not verified | No class-specific source recovered in this pass. |
+| Revised September 2025 P3/P6 BEC | Not verified / future rollout stage | Not verified / future rollout stage | Current 2026/27 transition-year track uses applicable existing curriculum; monitor 2027/28 rollout and updates. |
+
+**Release gate:** P3 and P6 are not complete for first release merely because some official legacy PDFs have been found. The unresolved class/subject rows must be sourced, reconciled to the actual subject choices made by each school, and reviewed before the release is described as covering all subjects. Optional subjects should be included where a school has elected to offer them; the app must not silently omit a selected language or religion-specific subject.
