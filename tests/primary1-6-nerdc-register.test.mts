@@ -83,3 +83,20 @@ test('Primary 1–6 NERDC subject offering denominator preserves optional and pu
     assert(entries.every(row => row[8] === '2025-09-08'));
   }
 });
+
+
+test('Primary 1-6 NERDC gap matrix covers every required and optional subject slot', () => {
+  const rows = parseCsv(readFileSync(new URL('NERDC_PRIMARY1_6_LEGACY_SUBJECT_GAP_MATRIX.csv', root), 'utf8'));
+  const [header, ...data] = rows;
+  assert.deepEqual(header, ['class_band','nerdc_subject_or_option','offering_status','candidate_legacy_subjects','mapping_status','required_action','source_authority']);
+  assert.equal(data.length, 23);
+  const lower = data.filter(row => row[0] === 'Primary 1-3');
+  const upper = data.filter(row => row[0] === 'Primary 4-6');
+  assert.equal(lower.length, 10);
+  assert.equal(upper.length, 13);
+  assert.equal(lower.filter(row => row[2].startsWith('REQUIRED')).length, 9);
+  assert.equal(upper.filter(row => row[2].startsWith('REQUIRED')).length, 11);
+  assert(lower.some(row => row[1] === 'Nigerian History' && row[4] === 'MISSING_SOURCE'));
+  assert(upper.some(row => row[1] === 'Basic Digital Literacy' && row[3] === 'Computer Studies'));
+  assert(upper.every(row => row[5].length > 0));
+});
