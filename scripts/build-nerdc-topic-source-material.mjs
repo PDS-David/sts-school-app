@@ -78,20 +78,21 @@ for (const source of sources) {
   if (data.length !== source.count) throw new Error(`${source.id}: CSV has ${data.length} topics; expected ${source.count}`);
   const pdfText = readFileSync(path.join(textDir, `${source.id}.txt`), 'utf8');
   const blocks = extractTopicBlocks(pdfText);
-  if (blocks.length !== source.count) {
-    const preview = blocks.map((block, index) =>
-      `${index + 1}: ${block.split('\\n').slice(0, 8).join(' | ').slice(0, 260)}`
-    ).join('\\n');
-    throw new Error(`${source.id}: PDF has ${blocks.length} learning-outcome blocks; expected ${source.count}. Do not force a positional mapping. Block preview:\\n${preview}`);
-  }
-
-  const topics = data.map((row, position) => {
-    const block = blocks[position];
+  const usedBlockIndices = new Set();
+  const topics = data.map((row) => {
     const topic = row[index.topic];
-    if (!containsTopicTitle(block, topic)) {
-      throw new Error(`${source.id}: PDF block ${position + 1} does not contain the expected topic title: ${topic}`);
+    const matches = blocks.map((block, blockIndex) => ({ block, blockIndex }))
+      .filter(candidate => containsTopicTitle(candidate.block, topic));
+    if (matches.length !== 1) {
+      const candidates = matches.map(match => match.blockIndex + 1).join(', ') || 'none';
+      throw new Error(`${source.id}: expected exactly one PDF block for topic "${topic}", found ${matches.length} (blocks: ${candidates}). Refusing ambiguous mapping.`);
     }
-    const outcomeMatch = block.match(/^\s*Learning\s+Outcome\s*:\s*([^\r\n]+)/im);
+    const { block, blockIndex } = matches[0];
+    if (usedBlockIndices.has(blockIndex)) {
+      throw new Error(`${source.id}: PDF block ${blockIndex + 1} would be assigned to more than one topic.`);
+    }
+    usedBlockIndices.add(blockIndex);
+    const outcomeMatch = block.match(/^\\s*Learning\\s+Outcome\\s*:\\s*([^\\r\\n]+)/im);
     const pdfOutcome = outcomeMatch?.[1]?.trim() ?? '';
     if (!pdfOutcome) throw new Error(`${source.id}: missing PDF learning outcome for ${topic}`);
     return {
@@ -103,8 +104,13 @@ for (const source of sources) {
       registered_learning_outcome: row[index.learning_outcome] ?? '',
       pdf_learning_outcome: pdfOutcome,
       source_material: block,
+      source_block_index: blockIndex + 1,
     };
   });
+  const unmappedBlocks = blocks.map((sourceMaterial, blockIndex) => ({
+    source_block_index: blockIndex + 1,
+    source_material: sourceMaterial,
+  })).filter(block => !usedBlockIndices.has(block.source_block_index - 1));
 
   const metadata = data[0];
   const document = {
@@ -116,13 +122,16 @@ for (const source of sources) {
     edition: metadata[index.edition],
     source_url: metadata[index.source_url],
     binary_sha256: metadata[index.binary_sha256],
-    extraction_method: 'pdftotext -layout; one Learning Outcome block mapped to each TOC topic after exact count and title checks',
+    extraction_method: 'pdftotext -layout; each TOC topic is mapped to exactly one unique Learning Outcome block by topic-heading match; unmatched PDF blocks are preserved separately for review',
     topic_count: topics.length,
+    extracted_block_count: blocks.length,
+    unmapped_block_count: unmappedBlocks.length,
     topics,
+    unmapped_blocks: unmappedBlocks,
   };
   const outputPath = path.join(outputDir, `${source.id}.json`);
   writeFileSync(outputPath, JSON.stringify(document, null, 2) + '\n');
-  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: topics.length, binary_sha256: document.binary_sha256, output: outputPath });
+  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: topics.length, extracted_block_count: blocks.length, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: outputPath });
 }
 
 writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JSON.stringify({
@@ -130,6 +139,8 @@ writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JS
   generated_at: new Date().toISOString(),
   source_count: audit.length,
   topic_count: audit.reduce((sum, source) => sum + source.topic_count, 0),
+  extracted_block_count: audit.reduce((sum, source) => sum + source.extracted_block_count, 0),
+  unmapped_block_count: audit.reduce((sum, source) => sum + source.unmapped_block_count, 0),
   sources: audit,
 }, null, 2) + '\n');
 console.log(`Generated ${audit.length} source-material files for ${audit.reduce((sum, source) => sum + source.topic_count, 0)} topics.`);
