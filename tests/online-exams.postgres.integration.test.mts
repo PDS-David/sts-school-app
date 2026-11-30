@@ -143,12 +143,11 @@ test('PostgreSQL 18 migrations and live API: rights approval, eligibility, owner
       process.env.GEMINI_API_KEY='';
       process.env.AI_AGENT_SERVICE_URL='';
       const express=require('express');
-      const [{default:router,validateMarkingRubric,validateAiRubricMark,validGeneratedMcqOptions},{default:questionBankRouter},{signAccess},{pool:databasePool},{listStudentSs1Lessons}]=await Promise.all([
+      const [{default:router,validateMarkingRubric,validateAiRubricMark,validGeneratedMcqOptions},{default:questionBankRouter},{signAccess},{pool:databasePool}]=await Promise.all([
         import('../backend/src/routes/onlineExams.ts'),
         import('../backend/src/routes/questionBank.ts'),
         import('../backend/src/utils/jwt.ts'),
-        import('../backend/src/db/pool.ts'),
-        import('../backend/src/db/ss1/studentDelivery.ts')
+        import('../backend/src/db/pool.ts')
       ]);
       const {loadPackages}=await import('../backend/src/db/ss1/loader.ts');
       const rubric=[{id:'method',description:'Shows the correct method',max_marks:3},{id:'result',description:'States the correct result',max_marks:2}];
