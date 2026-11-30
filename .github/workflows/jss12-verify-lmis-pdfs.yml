@@ -1,0 +1,22 @@
+name: JSS1-JSS2 Verify LMIS PDFs (evidence only; approves nothing)
+on:
+  workflow_dispatch:
+  push:
+    branches: [curriculum/jss1-jss2-lmis-index-crawl]
+    paths: ['scripts/verify-lmis-pdfs.py','.github/workflows/jss12-verify-lmis-pdfs.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr
+      - run: python3 scripts/verify-lmis-pdfs.py docs/curriculum/jss1-jss2-revised/discovery/listing-candidates/LMIS_LISTING_CANDIDATES.csv docs/curriculum/jss1-jss2-revised/evidence/pdf-verification
+      - name: Commit to this branch only
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/curriculum/jss1-jss2-revised/evidence/pdf-verification
+          git diff --cached --quiet || { git commit -m "docs(curriculum): LMIS PDF verification evidence [skip ci]"; git pull --rebase origin "$GITHUB_REF_NAME"; git push origin "HEAD:$GITHUB_REF_NAME"; }
