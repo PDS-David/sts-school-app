@@ -11,14 +11,14 @@ Each topic record contains:
 
 The builder only creates a bundle when:
 1. the downloaded PDF matches the committed byte count and SHA-256;
-2. the number and order of unique printed pages in the approved topic register align with the PDF `Learning Outcome` blocks; multiple topics on one page are split only by an explicit reviewed rule; unmatched blocks are preserved separately and never attached by guesswork;
+2. each approved topic is matched to its printed PDF page; all `Learning Outcome` blocks on that page are retained, including multiple blocks for one topic; the number of unique registered pages must exist in the PDF; multiple topics on one page are split only by an explicit reviewed rule; unmatched blocks are preserved separately and never attached by guesswork;
 3. every topic title or documented detailed-page heading is present in its corresponding page block; an ambiguous alignment fails closed.
 
 It fails closed when the topic register cannot be mapped to one unique contiguous run of source blocks. It does not guess term allocation, generate lesson text, modify canonical curriculum rows or write to the production database.
 
 ## Current generated coverage
 
-The first extraction batch targets eleven source documents and 217 topic-level source records from 216 extracted Learning Outcome blocks:
+The first extraction batch targets eleven source documents and 217 topic-level source records from 222 extracted Learning Outcome blocks:
 - Primary 1 Cultural & Creative Arts — 16
 - Primary 4 CRS — 11
 - JSS1 Physical & Health Education — 18
