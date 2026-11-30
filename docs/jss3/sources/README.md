@@ -10,6 +10,10 @@ The owner explicitly asked for these three supplied JSS 3 term archives to be up
 
 To verify: `cd docs/jss3/sources && sha256sum -c SHA256SUMS`
 
+## Automated archive integrity recheck (2026-11-30)
+
+GitHub Actions workflow run `46352792072` rechecked the SHA-256 values and passed `unzip -t` for all three committed term archives: 14 First-Term members, 14 Second-Term members and 11 Third-Term members.
+
 ## Member integrity check (2026-11-30)
 
 Each member was hashed directly from the ZIP bytes and compared with `docs/curriculum/20261129-secondary-audit/JSS3_SOURCE_HASH_COMPARISON.csv`. The CSV's expected hash and nested-ZIP hash both count as a match.

@@ -21,11 +21,11 @@ The owner has directed that non-conflicting PRs be merged whenever safe. A GitHu
 
 | Class | Source location / evidence | Current interpretation |
 |---|---|---|
-| Primary 1–6 | PR #1085, `docs/curriculum/source-archives/primary/` | Original archives are committed to `master`. Basic 1, 3 and 4 are split into parts; reconstruction and SHA-256 verification remain required before extraction. |
-| JSS1–2 | PR #1083, `docs/curriculum/sources/` | Original JSS1 and JSS2 ZIPs are committed to `master` with SHA256SUMS. |
-| JSS3 | PR #1084, `docs/jss3/sources/` | Three term ZIPs are committed to `master`; the First Term Music RTF/DOCX discrepancy is documented and preserved. |
-| SS1 | `docs/ss1/sources/SSS1-original.zip` | Original archive is in `master`; prior archive check reported 61 members matching recorded hashes. |
-| SS2–SS3 | `docs/ss23/sources/` and `docs/ss23/SOURCE_ARCHIVE_RECOVERY_20261117.md` | SS2 61 files and SS3 39 files are committed; package/delivery verification remains separate. |
+| Primary 1–6 | PR #1085, `docs/curriculum/source-archives/primary/` | All six archive hashes and ZIP structures passed automated verification in workflow run `46352792072`; split Basic 1, 3 and 4 archives were reassembled in temporary storage, not committed. |
+| JSS1–2 | PR #1083, `docs/curriculum/sources/` | JSS1 and JSS2 archive hashes and ZIP structures passed automated verification in run `46352792072`; member counts 17 and 46. |
+| JSS3 | PR #1084, `docs/jss3/sources/` | All three term archive hashes and ZIP structures reverified in run `46352792072`; member counts 14, 14 and 11. The First Term Music RTF/DOCX discrepancy remains documented. |
+| SS1 | `docs/ss1/sources/SSS1-original.zip` | Archive hash and ZIP structure reverified in run `46352792072`; 61 members, with the earlier 61/61 member-level hash audit retained. |
+| SS2–SS3 | `docs/ss23/SOURCE_ARCHIVE_RECOVERY_20261117.md` (archives retained in ChatGPT Library, not Git) | Recovery report records verified SHA-256 and ZIP integrity for SS2 (61 members) and SS3 (39 members); four version conflicts remain quarantined. |
 
 The archive and import-preparation PRs are now merged. Their files are preserved in `master`; do not treat a merge as an import approval. Any regenerated extraction must be compared with the committed inventory and source hashes before it replaces an existing artifact.
 
@@ -105,7 +105,7 @@ No new source upload is requested at this point. Owner decisions will be request
 ## Current verified status after the 30 November 2026 merge sweep
 
 - **All non-conflicting PRs reviewed in the merge sweep were merged; no open PRs remained after the sweep.** Source, audit, gate and curriculum-register PRs are committed to `master`. PR #1089 and the superseded first attempt at the Primary gap matrix were closed as duplicate/replaced branches.
-- **Primary NERDC source status:** the official subject offering register has 87 class/subject-option rows. Four have partial official source evidence (P1 CCA: 16 topics; P4 English Studies: 19 topics; P4 Basic Digital Literacy: 23 TOC entries; P4 CRS: 11 topics with grouped outcomes). The remaining **83 rows are SOURCE_NOT_RETRIEVED**. All four retrieved source leads still have binary SHA-256 NOT_RETRIEVED; full objectives and term allocation are not complete.
+- **Archive-byte integrity:** 12 committed Primary/JSS/SS1 source ZIPs passed SHA-256 and ZIP-structure checks in workflow run `46352792072`; the three split Primary ZIPs were reassembled in temporary storage. The SS2/SS3 Library archives were separately verified in the 2026-11-17 recovery report. This verifies source bytes only, not curriculum correctness or import approval.\n- **Primary NERDC source status:** the official subject offering register has 87 class/subject-option rows. Four have partial official source evidence (P1 CCA: 16 topics; P4 English Studies: 19 topics; P4 Basic Digital Literacy: 23 TOC entries; P4 CRS: 11 topics with grouped outcomes). The remaining **83 rows are SOURCE_NOT_RETRIEVED**. All four retrieved source leads still have binary SHA-256 NOT_RETRIEVED; full objectives and term allocation are not complete.
 - **Production remains unchanged:** the last read-only snapshot records 1,408 Primary 1–6 topics and zero JSS1–3 / SS1–3 topics. GitHub source/validation merges did not create production records.
 - **Secondary cohort rule:** for 2026/27, revised NERDC applies to JSS1/JSS2 and SS1/SS2 cohorts; JSS3/SS3 remain legacy cohorts. The project owner separately requires revised NERDC subject/topic coverage for all Primary 1–6. See `NERDC_SECONDARY_SOURCE_DISCOVERY.md` and `primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv`.
 - **No production import, database write or deployment has been performed.** The Render `sts-school-app` service was listed with automatic deploy disabled; repository merges do not publish a new app build.
