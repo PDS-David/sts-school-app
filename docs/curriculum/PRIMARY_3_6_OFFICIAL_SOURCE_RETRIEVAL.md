@@ -96,3 +96,20 @@ For the first student release, keep two distinct source tracks:
 - **New revised track:** September 2025 class-specific BEC documents, to be added for P3/P6 when their rollout step is reached and NERDC publishes/serves the relevant class-level materials.
 
 This allows verified official legacy material to be used for the applicable transition cohort without mislabelling it as the new curriculum. Teacher-authored ZIP notes remain archive evidence only and cannot substitute for NERDC curriculum.
+
+
+## Browser-level verification of the official legacy curriculum PDFs
+
+The four official NERDC PDFs were opened and inspected through the official website's PDF text extraction. The documents expose the following class-specific content:
+
+| Class | Subject | Verified NERDC structure | Source |
+|---|---|---|---|
+| Primary 3 | English Studies | Reading (phonemic awareness, phonics, fluency, comprehension, vocabulary, concepts of print); Writing (capitalisation/punctuation, 3–4 sentence writing, handwriting, comprehension answers); Listening and Speaking (consonant clusters, stress/intonation, dialogues, oral comprehension, vowels/diphthongs, aural discrimination); Grammatical Accuracy (plural forms, auxiliary verbs, future negatives, past continuous, present perfect). | https://www.nerdc.gov.ng/content_manager/primary/pri1-3_english_studies_intro.pdf |
+| Primary 3 | Mathematics | Explicit P3 pages include Basic Operations (division within 48 by 2, 3, 4, 5 and 6 without remainder; factors and missing factors), Algebraic Processes (open sentences), Mensuration and Geometry (money, measures, capacity, symmetry/shapes). | https://www.nerdc.gov.ng/content_manager/primary/pri1-3_maths.pdf |
+| Primary 6 | English Studies | Reading (phonemic awareness, phonics, fluency, comprehension, vocabulary, concepts of print); Writing (paragraphs, letters/stories, email/text messages, biographies/autobiographies); Listening and Speaking (intonation, incident reporting, drama, guided speech, listening comprehension, stress); Grammatical Accuracy (dictionary use, idioms, synonyms/antonyms, verb forms, direct/indirect speech, similes/metaphors). | https://www.nerdc.gov.ng/content_manager/primary/pri4-6_english_studies_intro.pdf |
+| Primary 6 | Mathematics | Explicit P6 pages include Number and Numeration (whole numbers, fractions, ratios/proportions, percentages), Basic Operations (addition/subtraction and applied ratio/percentage/profit/loss problems), Algebraic Processes (open sentences), Measurement (money, Pythagoras rule, time, perimeter, volume, capacity, speed) and Mensuration/Geometry (shapes, heights and distances). | https://www.nerdc.gov.ng/content_manager/primary/pri4-6_maths.pdf |
+
+The English Studies PDF forewords state that the legacy 9-Year BEC implementation commenced in Primary 1 and JSS1 in September 2008. The P3/P6 class sections are therefore unambiguously part of the older 9-Year BEC edition, not the September 2025 New Revised BEC.
+
+**Retrieval limitation:** the official PDFs are readable through NERDC's web PDF viewer/text extraction, but direct local binary downloads from this execution environment failed. Accordingly, this pass confirms the official URL and readable document content, but does not establish local byte size or SHA-256. The files must not be added to the byte-fingerprint manifest until original bytes are successfully downloaded and hashed.
+
