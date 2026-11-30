@@ -1,0 +1,210 @@
+/**
+ * Import verified NERDC topic source extracts into the existing topics.source_reference
+ * field consumed by /learning/topics/:id/lesson.
+ *
+ * Default mode is READ-ONLY. Writes require --apply; production writes additionally
+ * require CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN.
+ *
+ * Usage from backend/:
+ *   npx tsx src/db/importNerdcSourceMaterial.ts --source-dir ../docs/curriculum/nerdc-source-material
+ *   CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN npx tsx src/db/importNerdcSourceMaterial.ts --apply --source-dir ../docs/curriculum/nerdc-source-material
+ */
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { pool, withTransaction } from './pool.js';
+
+const SOURCES = [
+  'P1_CCA',
+  'P4_CRS',
+  'JSS1_PHE',
+  'JSS1_ENGLISH',
+  'JSS1_SOCIAL_CITIZENSHIP',
+  'JSS2_NIGERIAN_HISTORY',
+  'SS1_BIOLOGY',
+] as const;
+
+type SourceTopic = {
+  class: string;
+  subject: string;
+  topic: string;
+  official_page: string;
+  registered_learning_outcome: string;
+  pdf_learning_outcome: string;
+  source_material: string;
+};
+type SourceDocument = {
+  schema_version: string;
+  source_id: string;
+  class: string;
+  subject: string;
+  source_title: string;
+  edition: string;
+  source_url: string;
+  binary_sha256: string;
+  topic_count: number;
+  topics: SourceTopic[];
+};
+type DbTopic = {
+  id: number;
+  title: string;
+  class_name: string;
+  subject_name: string;
+  term_label: string | null;
+  source_reference: string | null;
+};
+
+export function normalizeCurriculumLabel(value: string): string {
+  return value.normalize('NFKC').toLocaleLowerCase('en')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
+}
+
+export function expectedSchoolCode(className: string): 'primary' | 'secondary' {
+  return /^primary\s/i.test(className) ? 'primary' : 'secondary';
+}
+
+export function sourceReferenceFor(document: SourceDocument, topic: SourceTopic): string {
+  if (!topic.source_material?.trim() || topic.source_material.length > 24000) {
+    throw new Error(`Invalid or oversized source material for "${topic.topic}".`);
+  }
+  return [
+    'OFFICIAL NERDC CURRICULUM SOURCE',
+    `Document: ${document.source_title}`,
+    `Edition: ${document.edition}`,
+    `Class: ${topic.class}`,
+    `Subject: ${topic.subject}`,
+    `Theme: ${topic.theme ?? 'Not separately recorded'}`,
+    `Topic: ${topic.topic}`,
+    `Official PDF page: ${topic.official_page}`,
+    `Learning outcome: ${topic.pdf_learning_outcome}`,
+    `Official source URL: ${document.source_url}`,
+    `Verified source PDF SHA-256: ${document.binary_sha256}`,
+    '',
+    'EXTRACTED OFFICIAL TOPIC CONTENT',
+    topic.source_material.trim(),
+  ].join('\n');
+}
+
+export function classifySourceTopic(
+  source: SourceTopic,
+  candidates: DbTopic[],
+  document: SourceDocument,
+): { status: string; candidate?: DbTopic; sourceReference?: string } {
+  const exact = candidates.filter(row =>
+    normalizeCurriculumLabel(row.class_name) === normalizeCurriculumLabel(source.class) &&
+    normalizeCurriculumLabel(row.subject_name) === normalizeCurriculumLabel(source.subject) &&
+    normalizeCurriculumLabel(row.title) === normalizeCurriculumLabel(source.topic),
+  );
+  if (exact.length === 0) return { status: 'no_exact_database_match' };
+  if (exact.length > 1) return { status: 'ambiguous_multiple_terms_or_duplicate_topics' };
+  const candidate = exact[0];
+  const sourceReference = sourceReferenceFor(document, source);
+  if (candidate.source_reference?.trim() === sourceReference) {
+    return { status: 'already_imported', candidate, sourceReference };
+  }
+  if (candidate.source_reference?.trim()) {
+    return { status: 'existing_source_reference_conflict', candidate };
+  }
+  return { status: 'ready_to_import', candidate, sourceReference };
+}
+
+function parseArgs(argv: string[]) {
+  const apply = argv.includes('--apply');
+  const dirIndex = argv.indexOf('--source-dir');
+  const sourceDir = dirIndex >= 0 ? argv[dirIndex + 1] : '../docs/curriculum/nerdc-source-material';
+  if (!sourceDir || sourceDir.startsWith('--')) throw new Error('--source-dir requires a directory path.');
+  return { apply, sourceDir: path.resolve(process.cwd(), sourceDir) };
+}
+
+async function readDocuments(sourceDir: string): Promise<SourceDocument[]> {
+  const documents: SourceDocument[] = [];
+  for (const sourceId of SOURCES) {
+    const raw = await readFile(path.join(sourceDir, `${sourceId}.json`), 'utf8');
+    const doc = JSON.parse(raw) as SourceDocument;
+    if (doc.schema_version !== 'nerdc-topic-source-material-v1' || doc.source_id !== sourceId ||
+        !/^https:\/\/lmis\.nerdcportals\.com\.ng\//.test(doc.source_url) ||
+        !/^[a-f0-9]{64}$/.test(doc.binary_sha256) ||
+        !Array.isArray(doc.topics) || doc.topic_count !== doc.topics.length) {
+      throw new Error(`Source bundle identity/provenance validation failed: ${sourceId}`);
+    }
+    if (doc.topics.some(topic => topic.class !== doc.class || topic.subject !== doc.subject ||
+        !topic.topic?.trim() || !topic.pdf_learning_outcome?.trim())) {
+      throw new Error(`Topic identity/outcome validation failed: ${sourceId}`);
+    }
+    documents.push(doc);
+  }
+  return documents;
+}
+
+async function main() {
+  const { apply, sourceDir } = parseArgs(process.argv.slice(2));
+  if (apply && process.env.NODE_ENV === 'production' &&
+      process.env.CONFIRM_NERDC_SOURCE_IMPORT !== 'I_HAVE_REVIEWED_THE_DRY_RUN') {
+    throw new Error('Production import blocked. Review the dry-run report, then set CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN explicitly.');
+  }
+
+  const documents = await readDocuments(sourceDir);
+  const report: Array<Record<string, unknown>> = [];
+  const operation = async (client: any) => {
+    for (const doc of documents) {
+      const schoolCode = expectedSchoolCode(doc.class);
+      const { rows } = await client.query(
+        `SELECT t.id, t.title, t.class_name, t.term_label, t.source_reference, s.name AS subject_name
+           FROM topics t JOIN subjects s ON s.id=t.subject_id
+          WHERE t.school_code=$1`,
+        [schoolCode],
+      );
+      const candidates = rows as DbTopic[];
+      for (const topic of doc.topics) {
+        const result = classifySourceTopic(topic, candidates, doc);
+        let status = result.status;
+        if (apply && status === 'ready_to_import' && result.candidate && result.sourceReference) {
+          const updated = await client.query(
+            `UPDATE topics SET source_reference=$2
+              WHERE id=$1 AND (source_reference IS NULL OR btrim(source_reference)='')
+              RETURNING id`,
+            [result.candidate.id, result.sourceReference],
+          );
+          status = updated.rowCount === 1 ? 'imported' : 'concurrent_source_reference_conflict';
+        }
+        report.push({
+          source_id: doc.source_id,
+          class: doc.class,
+          subject: doc.subject,
+          topic: topic.topic,
+          database_topic_id: result.candidate?.id ?? null,
+          database_term: result.candidate?.term_label ?? null,
+          status,
+        });
+      }
+    }
+  };
+
+  if (apply) await withTransaction(operation);
+  else {
+    // Explicit read-only path; no transaction is opened for writes and no mutation SQL is executed.
+    await operation({ query: (sql: string, params: unknown[]) => pool.query(sql, params) });
+  }
+
+  const counts = report.reduce<Record<string, number>>((acc, row) => {
+    const status = String(row.status);
+    acc[status] = (acc[status] ?? 0) + 1;
+    return acc;
+  }, {});
+  console.log(JSON.stringify({
+    mode: apply ? 'APPLY' : 'DRY_RUN_READ_ONLY',
+    source_count: documents.length,
+    topic_count: report.length,
+    status_counts: counts,
+    records: report,
+  }, null, 2));
+  await pool.end();
+  if (!apply && (counts.no_exact_database_match || counts.ambiguous_multiple_terms_or_duplicate_topics || counts.existing_source_reference_conflict)) {
+    console.log('Review unmatched, ambiguous and conflicting rows. No records were changed.');
+  }
+}
+
+main().catch(async error => {
+  console.error('[nerdc-source-import]', error);
+  await pool.end().catch(() => undefined);
+  process.exitCode = 1;
+});
