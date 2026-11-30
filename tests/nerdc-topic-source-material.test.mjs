@@ -47,7 +47,7 @@ test('NERDC source material audit records eleven source PDFs and 217 topic recor
   const audit = JSON.parse(readFileSync(auditUrl, 'utf8'));
   assert.equal(audit.schema_version, 'nerdc-topic-source-material-audit-v1');
   assert.equal(audit.source_count, 13);
-  assert.equal(audit.topic_count, 217);
+  assert.equal(audit.topic_count, 256);
   assert.equal(audit.extracted_block_count, 222);
   assert.equal(audit.mapped_block_count + audit.unmapped_block_count, 222);
   assert.equal(audit.sources.length, 13);
