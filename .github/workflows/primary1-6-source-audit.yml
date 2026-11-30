@@ -15,6 +15,7 @@ on:
       - curriculum/nerdc-primary1-6-source-status-20261130
       - curriculum/primary-archive-integrity-20261130
       - test/secondary-nerdc-register-ci-20261130
+      - curriculum/nerdc-source-material-import-20261130
     paths:
       - 'backend/src/db/ingestTopics.ts'
       - 'backend/src/db/primaryCurriculumResolutions.ts'
