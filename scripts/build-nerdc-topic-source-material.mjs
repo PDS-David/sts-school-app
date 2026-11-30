@@ -77,9 +77,9 @@ for (const source of sources) {
   }
   if (validOffsets.length !== 1) {
     const preview = blocks.map((block, index) =>
-      \`\${index + 1}: \${block.split(/\r?\n/).slice(0, 8).join(' | ').slice(0, 260)}\`
+      \`${index + 1}: ${block.split(/\r?\n/).slice(0, 8).join(' | ').slice(0, 260)}\`
     ).join('\n');
-    throw new Error(\`\${source.id}: expected one unambiguous ordered mapping for \${data.length} topics across \${blocks.length} learning-outcome blocks; valid offsets: \${validOffsets.join(', ') || 'none'}. Refusing positional guessing. Block preview:\n\${preview}\`);
+    throw new Error(\`${source.id}: expected one unambiguous ordered mapping for ${data.length} topics across ${blocks.length} learning-outcome blocks; valid offsets: ${validOffsets.join(', ') || 'none'}. Refusing positional guessing. Block preview:\n${preview}\`);
   }
   const offset = validOffsets[0];
   const usedBlockIndices = new Set(data.map((_, position) => offset + position));
@@ -89,7 +89,7 @@ for (const source of sources) {
     const topic = row[index.topic];
     const outcomeMatch = block.match(/^\s*Learning\s+Outcome\s*:\s*([^\r\n]+)/im);
     const pdfOutcome = outcomeMatch?.[1]?.trim() ?? '';
-    if (!pdfOutcome) throw new Error(\`\${source.id}: missing PDF learning outcome for \${topic}\`);
+    if (!pdfOutcome) throw new Error(\`${source.id}: missing PDF learning outcome for ${topic}\`);
     return {
       class: row[index.class],
       subject: row[index.subject],
