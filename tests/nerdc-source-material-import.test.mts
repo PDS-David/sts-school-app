@@ -120,13 +120,14 @@ test('staged topic rows must match every source record and preserve topic order'
   assert.equal(classifyExistingStagedTopics(document, [stagedTopic({ title: 'Different title' })]), 'topic_content_conflict');
 });
 
-test('the importer never updates or overwrites legacy topics.source_reference', () => {
+test('the staging-only importer never creates, updates or deletes canonical legacy topic rows', () => {
   const source = readFileSync(new URL('../backend/src/db/importNerdcSourceMaterial.ts', import.meta.url), 'utf8');
   assert.match(source, /INSERT INTO nerdc_curriculum_packages/);
   assert.match(source, /INSERT INTO nerdc_curriculum_topics/);
-  assert.match(source, /curriculum_source/);
-  assert.doesNotMatch(source, /UPDATE\\s+topics\\s+SET\\s+source_reference/i);
-  assert.match(source, /source_reference, source_file/);
+  assert.doesNotMatch(source, /INSERT INTO\\s+topics\\b/i);
+  assert.doesNotMatch(source, /UPDATE\\s+topics\\b/i);
+  assert.doesNotMatch(source, /DELETE FROM\\s+topics\\b/i);
+  assert.match(source, /activation is disabled in this staging-only increment/i);
 });
 
 
