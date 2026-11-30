@@ -69,7 +69,11 @@ function splitPageBlock(block, rows, sourceId, page, index) {
       const candidate = normalize(line);
       if (!candidate) return false;
       if (candidate === wanted) return true;
-      return wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' ');
+      if (wanted.split(' ').length === 1) {
+        const raw = line.trimStart();
+        return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\\s{2,}/.test(raw.slice(wanted.length));
+      }
+      return candidate.startsWith(wanted + ' ');
     });
   };
   if (rows.length === 1) {
@@ -102,7 +106,12 @@ function findHeadingInText(text, title) {
   const wanted = normalize(title);
   return text.split(/\r?\n/).findIndex(line => {
     const candidate = normalize(line);
-    return candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '));
+    if (candidate === wanted) return true;
+    if (wanted.split(' ').length === 1) {
+      const raw = line.trimStart();
+      return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\\s{2,}/.test(raw.slice(wanted.length));
+    }
+    return candidate.startsWith(wanted + ' ');
   });
 }
 function extractPdfPages(source) {
