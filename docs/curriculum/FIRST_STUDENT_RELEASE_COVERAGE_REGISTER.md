@@ -29,6 +29,12 @@ No production imports, database writes, merges or deployments are authorized by 
 
 The source-archive PRs #1083–#1085 and import-preparation PRs #1080–#1082 are independent. Keep extraction outputs on coordinated branches to avoid overlapping writes to `docs/curriculum/incoming/jss1/` and `jss2/`.
 
+## SS2/SS3 source registry versus delivery-loader support
+
+The committed SS2/SS3 source registry contains 100 source members (61 SS2 and 39 SS3) mapped across 21 distinct subject slugs. The current `backend/src/db/ss23/loader.ts` registers only seven SS2 instructional subjects (Agricultural Science, Biology, Chemistry, Civic Education, Government, Mathematics and Physics) and two SS3 exam-preparation subjects (Agricultural Science and Biology). The current package directory likewise contains only those seven root packages and two SS3 packages.
+
+This is a confirmed implementation-coverage gap: the presence of source files or a subject in the canonical catalogue does not make it available through the SS2/SS3 student package loader. Each additional subject requires a validated package, explicit registration, delivery-mode enforcement and student-delivery tests. Do not widen the registry alone to make empty or unverified subjects appear complete.
+
 ## Class-level status
 
 | Class | Existing evidence | Known blockers / gaps | Status |
