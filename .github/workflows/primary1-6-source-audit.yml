@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - curriculum/primary1-6-source-audit-20261118
+      - curriculum/nerdc-primary-clean-sync-20261130
     paths:
       - 'backend/src/db/ingestTopics.ts'
       - 'backend/src/db/primaryCurriculumResolutions.ts'
@@ -20,6 +21,7 @@ on:
       - 'docs/curriculum/primary1-6/**'
       - 'tests/primary-subject-resolutions.test.mts'
       - 'tests/primary1-6-source-inventory.test.mts'
+      - 'tests/primary1-6-nerdc-register.test.mts'
       - '.github/workflows/primary1-6-source-audit.yml'
   workflow_dispatch:
 
@@ -45,6 +47,6 @@ jobs:
         run: npm install --prefix backend
       - name: Run Primary 1-6 source-resolution and inventory tests
         working-directory: backend
-        run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts
+        run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts
       - name: Build backend
         run: npm run build --prefix backend
