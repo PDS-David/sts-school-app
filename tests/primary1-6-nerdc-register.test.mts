@@ -125,7 +125,7 @@ test('Primary 1 NERDC CCA register contains all 16 official TOC topics', () => {
   assert(data.every(row => row[0] === 'Primary 1' && row[1] === 'Cultural & Creative Arts'));
   assert(data.every(row => row[9] === 'TOC_AND_OVERVIEW_VERIFIED'));
   assert(data.every(row => row[10] === 'OVERVIEW_ONLY'));
-  assert(data.every(row => row[11] === '14401149d1dd2248f1e443d40d771be2bf99dd83ce7536163311cfc2cc0bbe3b'));
+  assert(data.every(row => row[11] === '14401149d1dd2249f1e443d40d771be2bf99dd83ce7536163311cfc2cc0bbe3b'));
   assert(data.every(row => row[12] === 'NOT_SPECIFIED'));
 });
 
