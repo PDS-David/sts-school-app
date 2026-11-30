@@ -12,6 +12,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: nerdc-source-material-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   extract-verified-topic-source-material:
     runs-on: ubuntu-latest
