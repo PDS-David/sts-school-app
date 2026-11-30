@@ -65,7 +65,7 @@ function splitPageBlock(block, rows, sourceId, page, index) {
     const row = rows[0];
     const matchTitle = sourceHeadingMatchFor(sourceId, row[index.topic], page);
     if (!containsTopicTitle(block, matchTitle)) {
-      throw new Error(\`\${sourceId} page \${page}: PDF block does not contain topic title "\${matchTitle}".\`);
+      throw new Error(`${sourceId} page ${page}: PDF block does not contain topic title "${matchTitle}".`);
     }
     return [{ row, sourceMaterial: block }];
   }
@@ -80,7 +80,7 @@ function splitPageBlock(block, rows, sourceId, page, index) {
       } else if (topic === 'Capital Market') {
         lineIndex = lines.findIndex(line => /^\s*Capital Market\b/i.test(line));
       }
-      if (lineIndex < 0) throw new Error(\`SS1_ENGLISH page 14: cannot locate the detailed row for "\${topic}".\`);
+      if (lineIndex < 0) throw new Error(`SS1_ENGLISH page 14: cannot locate the detailed row for "${topic}".`);
       return { row, lineIndex };
     });
     if (new Set(starts.map(item => item.lineIndex)).size !== rows.length) {
@@ -94,13 +94,13 @@ function splitPageBlock(block, rows, sourceId, page, index) {
       const sourceMaterial = [preamble, ...lines.slice(item.lineIndex, nextStart)].filter(Boolean).join('\n');
       const matchTitle = sourceHeadingMatchFor(sourceId, item.row[index.topic], page);
       if (!containsTopicTitle(sourceMaterial, matchTitle)) {
-        throw new Error(\`SS1_ENGLISH page 14: split source block does not contain "\${matchTitle}".\`);
+        throw new Error(`SS1_ENGLISH page 14: split source block does not contain "${matchTitle}".`);
       }
       return { row: item.row, sourceMaterial };
     });
   }
 
-  throw new Error(\`\${sourceId} page \${page}: \${rows.length} topics share one PDF outcome block, but no reviewed page splitter exists.\`);
+  throw new Error(`${sourceId} page ${page}: ${rows.length} topics share one PDF outcome block, but no reviewed page splitter exists.`);
 }
 function extractTopicBlocks(source) {
   const matches = [...source.matchAll(/^\s*Learning\s+Outcome\s*:/gim)];
@@ -136,7 +136,7 @@ for (const source of sources) {
   const pages = [...new Set(data.map(row => row[index.official_page]))]
     .sort((a, b) => Number(a) - Number(b));
   if (pages.length !== blocks.length) {
-    throw new Error(\`\${source.id}: \${data.length} topic rows cover \${pages.length} unique printed pages, but PDF extraction found \${blocks.length} Learning Outcome blocks. Refusing page-order guessing.\`);
+    throw new Error(`${source.id}: ${data.length} topic rows cover ${pages.length} unique printed pages, but PDF extraction found ${blocks.length} Learning Outcome blocks. Refusing page-order guessing.`);
   }
 
   const topics = [];
@@ -151,7 +151,7 @@ for (const source of sources) {
       const matchTitle = sourceHeadingMatchFor(source.id, topic, page);
       const outcomeMatch = item.sourceMaterial.match(/^\s*Learning\s+Outcome\s*:\s*([^\r\n]+)/im);
       const pdfOutcome = outcomeMatch?.[1]?.trim() ?? '';
-      if (!pdfOutcome) throw new Error(\`\${source.id}: missing PDF learning outcome for \${topic}\`);
+      if (!pdfOutcome) throw new Error(`${source.id}: missing PDF learning outcome for ${topic}`);
       topics.push({
         class: row[index.class],
         subject: row[index.subject],
