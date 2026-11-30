@@ -107,7 +107,7 @@ export function sourceReferenceFor(document: SourceDocument, topic: SourceTopic)
     '',
     'EXTRACTED OFFICIAL TOPIC CONTENT',
     topic.source_material.trim(),
-  ].join('\\n');
+  ].join('\n');
   if (reference.length > 24000) throw new Error(`Source reference exceeds lesson grounding limit for "${topic.topic}".`);
   return reference;
 }
@@ -176,8 +176,8 @@ async function main() {
   const operation = async (client: any) => {
     for (const doc of documents) {
       const schoolCode = expectedSchoolCode(doc.class);
-      const normalizedClass = normalizeCurriculumLabel(doc.class).replace(/\\s/g, '');
-      const normalizedSubject = normalizeCurriculumLabel(doc.subject).replace(/\\s/g, '');
+      const normalizedClass = normalizeCurriculumLabel(doc.class);
+      const normalizedSubject = normalizeCurriculumLabel(doc.subject);
       const lockClause = apply ? ' FOR UPDATE OF t' : '';
       const { rows } = await client.query(
         `SELECT t.id, t.title, t.class_name, (to_jsonb(t)->>'term_label') AS term_label,
