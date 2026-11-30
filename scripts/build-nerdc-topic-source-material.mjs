@@ -83,12 +83,11 @@ function findTopicHeading(lines, title) {
   const cells = lines.map(line => line.slice(0, columnEnd).trim());
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
-    let combined = '';
-    for (let end = start; end < Math.min(cells.length, start + 5); end++) {
-      if (!cells[end]) break;
-      combined = (combined + ' ' + cells[end]).trim();
-      const candidate = normalize(combined);
-      if (candidate === wanted || candidate.startsWith(wanted + ' ')) return start;
+    const fragments = [];
+    for (let end = start; end < Math.min(cells.length, start + 8); end++) {
+      if (cells[end]) fragments.push(cells[end]);
+      const candidate = normalize(fragments.join(' '));
+      if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '))) return start;
     }
   }
   return -1;
