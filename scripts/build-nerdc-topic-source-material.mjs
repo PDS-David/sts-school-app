@@ -104,7 +104,7 @@ function splitPageBlock(block, rows, sourceId, page, index) {
   const lines = block.split(/\r?\n/);
   if (rows.length === 1) {
     const row = rows[0];
-    const matchTitle = sourceHeadingMatchFor(sourceId, row[index.topic], page);
+    const matchTitle = sourceHeadingMatchFor(sourceId, row[index.topic], row[index.official_page]);
     if (findTopicHeading(lines, matchTitle) < 0) {
       throw new Error(sourceId + ' page ' + page + ': no unique topic heading found for "' + matchTitle + '". Page text preview: ' + lines.slice(0, 35).join(' | ').slice(0, 2400));
     }
@@ -112,7 +112,7 @@ function splitPageBlock(block, rows, sourceId, page, index) {
   }
   const starts = rows.map(row => {
     const topic = row[index.topic];
-    const matchTitle = sourceHeadingMatchFor(sourceId, topic, page);
+    const matchTitle = sourceHeadingMatchFor(sourceId, topic, row[index.official_page]);
     const lineIndex = findTopicHeading(lines, matchTitle);
     if (lineIndex < 0) throw new Error(sourceId + ' page ' + page + ': cannot locate topic heading "' + matchTitle + '".');
     return { row, topic, matchTitle, lineIndex };
@@ -183,53 +183,56 @@ for (const source of sources) {
   if (data.length !== source.count) throw new Error(`${source.id}: CSV has ${data.length} topics; expected ${source.count}`);
   const pdfText = readFileSync(path.join(textDir, `${source.id}.txt`), 'utf8');
   const pdfPages = extractPdfPages(pdfText);
-  const requiredPages = [...new Set(data.map(row => row[index.official_page]))]
-    .sort((a, b) => Number(a) - Number(b));
-  const pagesByPrintedNumber = new Map();
-  for (const pdfPage of pdfPages) {
-    if (!pdfPage.printed_page) continue;
-    const existing = pagesByPrintedNumber.get(pdfPage.printed_page) ?? [];
-    existing.push(pdfPage);
-    pagesByPrintedNumber.set(pdfPage.printed_page, existing);
-  }
-  const pageOffsets = [];
-  for (let offset = 0; offset <= 10; offset++) {
-    if (requiredPages.every(page => (pagesByPrintedNumber.get(String(Number(page) + offset)) ?? []).length === 1)) {
-      pageOffsets.push(offset);
+  const pageAssignments = data.map(row => {
+    const topic = row[index.topic];
+    const tocPage = row[index.official_page];
+    const matchTitle = sourceHeadingMatchFor(source.id, topic, tocPage);
+    const matchingPages = pdfPages.filter(pdfPage => {
+      const pageMaterial = pdfPage.blocks.map(block => block.source_material).join('\n\n');
+      return findTopicHeading(pageMaterial.split(/\r?\n/), matchTitle) >= 0;
+    });
+    if (matchingPages.length !== 1) {
+      throw new Error(source.id + ': topic "' + topic + '" on TOC page ' + tocPage +
+        ' matched ' + matchingPages.length + ' PDF pages by exact topic-column heading. Refusing ambiguous or missing mapping.');
     }
+    return { row, pageMaterial: matchingPages[0], matchTitle };
+  });
+
+  const pageGroups = new Map();
+  for (const assignment of pageAssignments) {
+    const key = assignment.pageMaterial.pdf_page_index;
+    const group = pageGroups.get(key) ?? [];
+    group.push(assignment);
+    pageGroups.set(key, group);
   }
-  if (pageOffsets.length !== 1) {
-    throw new Error(source.id + ': could not determine one unambiguous printed-page offset for the TOC page register; matching offsets: ' + (pageOffsets.join(', ') || 'none') + '; TOC pages=' + requiredPages.join(',') + '; PDF printed pages=' + [...pagesByPrintedNumber.keys()].join(',') + '. Refusing page-offset guesses.');
-  }
-  const pageOffset = pageOffsets[0];
-  const mappedPrintedPages = new Set();
+
   const topics = [];
   const mappedBlockIndices = new Set();
-  for (const page of requiredPages) {
-    const pageRows = data.filter(row => row[index.official_page] === page);
-    const printedPage = String(Number(page) + pageOffset);
-    const matchingPages = pagesByPrintedNumber.get(printedPage) ?? [];
-    const pageMaterial = matchingPages[0];
-    mappedPrintedPages.add(printedPage);
+  const mappedPageIndices = new Set();
+  for (const [pdfPageIndex, assignments] of pageGroups) {
+    const pageMaterial = assignments[0].pageMaterial;
+    const pageRows = assignments.map(assignment => assignment.row);
+    const tocPage = pageRows[0][index.official_page];
     const combinedMaterial = pageMaterial.blocks.map(block => block.source_material).join('\n\n');
-    const mapped = splitPageBlock(combinedMaterial, pageRows, source.id, page, index);
+    const mapped = splitPageBlock(combinedMaterial, pageRows, source.id, tocPage, index);
     const blockIndices = pageMaterial.blocks.map(block => block.source_block_index);
     blockIndices.forEach(blockIndex => mappedBlockIndices.add(blockIndex));
+    mappedPageIndices.add(pdfPageIndex);
     for (const item of mapped) {
       const row = item.row;
       const topic = row[index.topic];
       const outcomeMatches = [...item.sourceMaterial.matchAll(/^\s*Learning\s+Outcome\s*:\s*([^\r\n]+)/gim)];
       const pdfOutcome = [...new Set(outcomeMatches.map(match => match[1].trim()).filter(Boolean))].join('; ');
-      if (!pdfOutcome) throw new Error(`${source.id}: missing PDF learning outcome for ${topic}`);
+      if (!pdfOutcome) throw new Error(source.id + ': missing PDF learning outcome for ' + topic);
       topics.push({
         class: row[index.class],
         subject: row[index.subject],
         theme: row[index.theme],
         topic,
-        source_heading: sourceHeadingFor(source.id, topic, page),
-        official_page: page,
+        source_heading: sourceHeadingFor(source.id, topic, row[index.official_page]),
+        official_page: row[index.official_page],
         pdf_printed_page: pageMaterial.printed_page,
-        pdf_page_offset: pageOffset,
+        pdf_page_offset: Number(pageMaterial.printed_page) - Number(row[index.official_page]),
         pdf_page_index: pageMaterial.pdf_page_index,
         registered_learning_outcome: row[index.learning_outcome] ?? '',
         pdf_learning_outcome: pdfOutcome,
@@ -241,7 +244,7 @@ for (const source of sources) {
   }
 
   const unmappedBlocks = pdfPages
-    .filter(page => !mappedPrintedPages.has(page.printed_page))
+    .filter(page => !mappedPageIndices.has(page.pdf_page_index))
     .flatMap(page => page.blocks.map(block => ({
       source_page: page.printed_page,
       source_block_index: block.source_block_index,
@@ -260,9 +263,9 @@ for (const source of sources) {
     edition: metadata[index.edition],
     source_url: metadata[index.source_url],
     binary_sha256: metadata[index.binary_sha256],
-    extraction_method: 'pdftotext -layout; PDF pages are identified by printed page number; all Learning Outcome blocks on a topic page are retained; reviewed multi-topic page splits and TOC/body heading aliases are recorded; blocks on unregistered pages are preserved separately',
+    extraction_method: 'pdftotext -layout; each TOC topic is mapped to exactly one PDF page by its topic-column heading; all Learning Outcome blocks on that page are retained; shared pages are split at distinct headings; unmatched pages are preserved separately',
     topic_count: topics.length,
-    mapped_page_count: requiredPages.length,
+    mapped_page_count: mappedPageIndices.size,
     extracted_block_count: extractedBlockCount,
     mapped_block_count: mappedBlockCount,
     unmapped_block_count: unmappedBlocks.length,
@@ -271,7 +274,7 @@ for (const source of sources) {
   };
   const outputPath = path.join(outputDir, `${source.id}.json`);
   writeFileSync(outputPath, JSON.stringify(document, null, 2) + '\n');
-  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: topics.length, mapped_page_count: requiredPages.length, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: outputPath });
+  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: topics.length, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: outputPath });
 }
 
 writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JSON.stringify({
