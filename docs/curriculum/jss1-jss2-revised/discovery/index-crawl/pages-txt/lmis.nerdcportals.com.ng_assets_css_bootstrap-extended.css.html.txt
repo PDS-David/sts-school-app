@@ -1,0 +1,161 @@
+### RAW (first 4000 bytes, escaped)
+
+.h1, .h2, .h3, .h4, .h5, .h6, h1, h2, h3, h4, h5, h6 {
+    color: #32393f
+}
+
+a {
+	color: #008cff;
+}
+
+.table-responsive {
+	white-space: nowrap;
+}
+
+.form-check-input:checked {
+	background-color: #008cff;
+	border-color: #008cff
+}
+
+.form-check-input[type=checkbox]:indeterminate {
+	background-color: #008cff;
+	border-color: #008cff;
+}
+
+.valid-feedback {
+	color: #15ca20
+}
+
+
+.form-control.is-valid, .was-validated .form-control:valid {
+	border-color: #15ca20;
+}
+
+.form-control.is-valid:focus, .was-validated .form-control:valid:focus {
+	border-color: #15ca20;
+}
+
+.form-select.is-valid, .was-validated .form-select:valid {
+	border-color: #15ca20;
+}
+
+.form-select.is-valid:focus, .was-validated .form-select:valid:focus {
+	border-color: #15ca20;
+}
+.form-check-input.is-valid, .was-validated .form-check-input:valid {
+	border-color: #15ca20
+}
+.form-check-input.is-valid:checked, .was-validated .form-check-input:valid:checked {
+	background-color: #15ca20
+}
+.form-check-input.is-valid~.form-check-label, .was-validated .form-check-input:valid~.form-check-label {
+	color: #15ca20
+}
+
+.invalid-feedback {
+	color: #fd3550
+}
+
+
+.form-control.is-invalid, .was-validated .form-control:invalid {
+	border-color: #fd3550;
+}
+.form-control.is-invalid:focus, .was-validated .form-control:invalid:focus {
+	border-color: #fd3550;
+}
+.form-select.is-invalid, .was-validated .form-select:invalid {
+	border-color: #fd3550;
+}
+.form-select.is-invalid:focus, .was-validated .form-select:invalid:focus {
+	border-color: #fd3550;
+}
+.form-check-input.is-invalid, .was-validated .form-check-input:invalid {
+	border-color: #fd3550
+}
+.form-check-input.is-invalid:checked, .was-validated .form-check-input:invalid:checked {
+	background-color: #fd3550
+}
+.form-check-input.is-invalid~.form-check-label, .was-validated .form-check-input:invalid~.form-check-label {
+	color: #fd3550
+}
+
+.input-group-text {
+	background-color: #ffffff;
+}
+
+.btn {
+    letter-spacing: .5px;
+}
+
+.btn-primary {
+	color: #fff;
+	background-color: #008cff;
+	border-color: #008cff
+}
+.btn-primary:hover {
+	color: #fff;
+	background-color: #037de2;
+	border-color: #037de2
+}
+.btn-check:focus+.btn-primary, .btn-primary:focus {
+	color: #fff;
+	background-color: #037de2;
+	border-color: #037de2;
+	box-shadow: 0 0 0 .25rem rgba(49, 132, 253, .5)
+}
+.btn-check:active+.btn-primary, .btn-check:checked+.btn-primary, .btn-primary.active, .btn-primary:active, .show>.btn-primary.dropdown-toggle {
+	color: #fff;
+	background-color: #037de2;
+	border-color: #037de2
+}
+.btn-check:active+.btn-primary:focus, .btn-check:checked+.btn-primary:focus, .btn-primary.active:focus, .btn-primary:active:focus, .show>.btn-primary.dropdown-toggle:focus {
+	box-shadow: 0 0 0 .25rem rgba(49, 132, 253, .5)
+}
+.btn-primary.disabled, .btn-primary:disabled {
+	color: #fff;
+	background-color: #008cff;
+	border-color: #008cff
+}
+
+
+.btn-success {
+	color: #fff;
+	background-color: #15ca20;
+	border-color: #15ca20
+}
+.btn-success:hover {
+	color: #fff;
+	background-color: #0eb018;
+	border-color: #0eb018
+}
+.btn-check:focus+.btn-success, .btn-success:focus {
+	color: #fff;
+	background-color: #0eb018;
+	border-color: #0eb018;
+	box-shadow: 0 0 0 .25rem rgb(23 160 14 / 52%)
+}
+.btn-check:active+.btn-success, .btn-check:checked+.btn-success, .btn-success.active, .btn-success:active, .show>.btn-success.dropdown-toggle {
+	color: #fff;
+	background-color: #0eb018;
+	border-color: #0eb018
+}
+.btn-check:active+.btn-success:focus, .btn-check:checked+.btn-success:focus, .btn-success.active:focus, .btn-success:active:focus, .show>.btn-success.dropdown-toggle:focus {
+	box-shadow: 0 0 0 .25rem rgb(23 160 14 / 52%)
+}
+.btn-success.disabled, .btn-success:disabled {
+	color: #fff;
+	background-color: #0f8107;
+	border-color: #146c43
+}
+
+
+.btn-danger {
+	color: #fff;
+	background-color: #fd3550;
+	border-color: #fd3550
+}
+.btn-danger:hover {
+	color: #fff;
+	background-color: #d
+### URL-LIKE STRINGS
+http://www.w3.org/2000/svg
