@@ -52,6 +52,9 @@ for (const source of expected) {
     assert.equal(doc.class, source.cls);
     assert.equal(doc.subject, source.subject);
     assert.equal(doc.topic_count, source.count);
+    assert.equal(doc.extracted_block_count, doc.topic_count + doc.unmapped_block_count);
+    assert.equal(doc.unmapped_blocks.length, doc.unmapped_block_count);
+    assert.equal(new Set(doc.topics.map(topic => topic.source_block_index)).size, doc.topic_count);
     assert.match(doc.binary_sha256, /^[a-f0-9]{64}$/);
     assert.match(doc.source_url, /^https:\/\/lmis\.nerdcportals\.com\.ng\//);
     assert.equal(doc.topics.length, source.count);
