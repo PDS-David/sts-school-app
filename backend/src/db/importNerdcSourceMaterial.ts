@@ -26,6 +26,7 @@ const SOURCES = [
 type SourceTopic = {
   class: string;
   subject: string;
+  theme?: string;
   topic: string;
   official_page: string;
   registered_learning_outcome: string;
@@ -47,7 +48,7 @@ type SourceDocument = {
 type DbTopic = {
   id: number;
   title: string;
-  class_name: string;
+  class_name: string | null;
   subject_name: string;
   term_label: string | null;
   source_reference: string | null;
@@ -90,7 +91,7 @@ export function classifySourceTopic(
   document: SourceDocument,
 ): { status: string; candidate?: DbTopic; sourceReference?: string } {
   const exact = candidates.filter(row =>
-    normalizeCurriculumLabel(row.class_name) === normalizeCurriculumLabel(source.class) &&
+    row.class_name !== null && normalizeCurriculumLabel(row.class_name) === normalizeCurriculumLabel(source.class) &&
     normalizeCurriculumLabel(row.subject_name) === normalizeCurriculumLabel(source.subject) &&
     normalizeCurriculumLabel(row.title) === normalizeCurriculumLabel(source.topic),
   );
