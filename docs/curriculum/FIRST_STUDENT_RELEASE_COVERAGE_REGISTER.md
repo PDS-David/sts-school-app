@@ -39,7 +39,7 @@ This is a confirmed implementation-coverage gap: the presence of source files or
 
 | Class | Existing evidence | Known blockers / gaps | Status |
 |---|---|---|---|
-| Primary 1 | Production topic rows exist; primary source audit records a 198-cell subject/term crosswalk across P1–P6. | Primary audit leaves 28 cells without retained source and four cells held for duplicate-source decisions across the six-class set. P1-specific cell mapping and delivery remain to be verified. | Partial; audit required |
+| Primary 1 | Production topic rows exist; primary source audit records a 198-cell subject/term crosswalk across P1–P6. | Owner confirmed on 2026-11-30 that all 11 subjects are officially offered in every Primary class. Therefore all 28 blank cells are genuine source-recovery gaps (not subject-scope exclusions), and four cells remain held for duplicate-source attribution decisions across the six-class set. P1-specific cell mapping and delivery remain to be verified. | Partial; audit required |
 | Primary 2 | Production topic rows exist. | Same six-class source/crosswalk blockers; verify exact P2 subject/term coverage and delivery. | Partial; audit required |
 | Primary 3 | Production topic rows exist. | Same six-class source/crosswalk blockers; verify exact P3 subject/term coverage and delivery. | Partial; audit required |
 | Primary 4 | Production topic rows exist; separate P4 curriculum tests/workflows exist. | Do not infer release readiness from P4 tests alone; reconcile all subjects/terms, duplicates and student generation. | Partial; audit required |
