@@ -1,6 +1,6 @@
 # First student release — curriculum coverage and source recovery register
 
-**Snapshot:** 2026-11-30 (refreshed after 21 safe PR merges)  
+**Snapshot:** 2026-11-30 (refreshed after the non-conflicting PR merge sweep)  
 **Release scope:** Primary 1–6, JSS 1–3 and SS1–3; every applicable subject and all three school terms. SS3 is exam-preparation only. Primary 6 and JSS3 require their exam-preparation coverage in addition to normal curriculum where applicable.
 
 This is a reconciliation register, not an import approval. Counts below are evidence from existing audits/packages and must not be interpreted as production-ready topic counts.
@@ -104,7 +104,7 @@ No new source upload is requested at this point. Owner decisions will be request
 
 ## Current verified status after the 30 November 2026 merge sweep
 
-- **21 PRs merged; no open PRs remain.** All non-conflicting source, audit, gate and curriculum-register PRs have been merged. PR #1089 and the superseded first attempt at the Primary gap matrix were closed as duplicate/replaced branches.
+- **All non-conflicting PRs reviewed in the merge sweep were merged; no open PRs remained after the sweep.** Source, audit, gate and curriculum-register PRs are committed to `master`. PR #1089 and the superseded first attempt at the Primary gap matrix were closed as duplicate/replaced branches.
 - **Primary NERDC source status:** the official subject offering register has 87 class/subject-option rows. Four have partial official source evidence (P1 CCA: 16 topics; P4 English Studies: 19 topics; P4 Basic Digital Literacy: 23 TOC entries; P4 CRS: 11 topics with grouped outcomes). The remaining **83 rows are SOURCE_NOT_RETRIEVED**. All four retrieved source leads still have binary SHA-256 NOT_RETRIEVED; full objectives and term allocation are not complete.
 - **Production remains unchanged:** the last read-only snapshot records 1,408 Primary 1–6 topics and zero JSS1–3 / SS1–3 topics. GitHub source/validation merges did not create production records.
 - **Secondary cohort rule:** for 2026/27, revised NERDC applies to JSS1/JSS2 and SS1/SS2 cohorts; JSS3/SS3 remain legacy cohorts. The project owner separately requires revised NERDC subject/topic coverage for all Primary 1–6. See `NERDC_SECONDARY_SOURCE_DISCOVERY.md` and `primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv`.
@@ -114,7 +114,7 @@ No new source upload is requested at this point. Owner decisions will be request
 
 - **Merged code/data-quality fixes:** #1087 Agricultural Science subject-classification fix; #1088 SS1 veterinary release gate; #1073 JSS3 Music RTF reconciliation audit; #1074 gated RTF conversion route (still disabled by ownerApproved=false).
 - **Merged source and preparation evidence:** #1080 JSS2, #1081 JSS3, #1082 JSS1 import-preparation packages; #1083 JSS1/JSS2 archives; #1084 JSS3 archives; #1085 Primary 1–6 archives; #1075 SS1 read-only audit. None of these merges is a production import.
-- **Merged curriculum authority and registers:** #1086 first-release coverage register; #1090 Primary NERDC alignment/source discovery; #1092 official secondary NERDC subject offerings; #1093 refreshed production snapshot; #1094 Primary 4 English Studies 19-topic register; #1095 2026/27 cohort transition; #1097 Primary legacy-to-NERDC gap matrix; #1098 Primary 1 CCA 16-topic register; #1099 87-row Primary source-status matrix.
+- **Merged curriculum authority and registers:** #1086 first-release coverage register; #1090 Primary NERDC alignment/source discovery; #1092 official secondary NERDC subject offerings; #1093 refreshed production snapshot; #1094 Primary 4 English Studies 19-topic register; #1095 2026/27 cohort transition; #1097 Primary legacy-to-NERDC gap matrix; #1098 Primary 1 CCA 16-topic register; #1099 87-row Primary source-status matrix; #1100 refreshed this first-release register.
 - **Merged JSS1 parser correction:** #1091 fixes five audited source-extraction defects; 22 combined Primary audit tests passed, along with backend build and associated SS1/SS23/JSS3/formal-exam workflow groups.
 - **No open PRs remain.** The source and coverage work is committed, but the student-release requirement is not met: 83 of 87 Primary NERDC subject-option source rows are still missing, and the production database has zero secondary topic rows.
 - **Deployment status:** no deployment was initiated. The Render web service was listed with autoDeploy=no; a repository merge does not make the student app live.
