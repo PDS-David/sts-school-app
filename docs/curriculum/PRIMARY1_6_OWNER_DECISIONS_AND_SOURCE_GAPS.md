@@ -80,13 +80,13 @@ The recovery applies to these legacy First-Term documents whose historical extra
 - Basic Science: 9 recovered source week blocks (Week 4&5 is one combined source block).
 - Cultural & Creative Arts: 5 recovered source week blocks.
 
-The baseline marks these as `SOURCE_RECOVERY_IMPLEMENTED_PENDING_CI`. Do not count them as passed until the relevant focused workflow succeeds on the current head.
+The baseline now marks these as `SOURCE_RECOVERY_IMPLEMENTED_CI_PASSED_PENDING_CONTENT_REVIEW`. The focused Primary 1–6 source audit workflow `46343158342` and Early Years / Primary 1–3 resolver workflow `46343158220` both passed on PR #1087 head `6118c18ae7ce94f110de69b8b08456c0ab53aa57`. The code-level extraction regression is therefore verified; the recovered blocks still require curriculum content review, source scope reconciliation and live student-delivery verification.
 
 ## Release effect
 
 - The 28 missing-source/scope cells remain unresolved.
 - The four duplicate-attribution cells remain blocked.
-- The Primary 1 recovery fixes are not certified until CI passes.
+- The Primary 1 recovery parser tests have passed; the recovered source blocks still require content review and live delivery verification.
 - Existing Primary topic-row counts do not prove source completeness, content quality, asset readiness, assessment readiness or student delivery.
 - No Primary class is release-ready on this evidence alone.
 
