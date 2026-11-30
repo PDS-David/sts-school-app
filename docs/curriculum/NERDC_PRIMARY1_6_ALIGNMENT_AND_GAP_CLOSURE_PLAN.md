@@ -229,12 +229,12 @@ A revised JSS1 English Studies PDF and JSS1 Social and Citizenship Studies PDF a
 
 ### First structured grade/subject extraction artifact
 
-The indexed official Primary 4 Basic Digital Literacy table of contents has now been transcribed into `docs/curriculum/primary1-6/NERDC_PRIMARY4_BASIC_DIGITAL_LITERACY_TOC.csv`. It contains 24 rows with the official subject, theme grouping, topic wording and printed page number. Each row is deliberately marked `TOC_VERIFIED` only; learning outcomes are `NOT_YET_EXTRACTED`, binary retrieval/hash is `NOT_RETRIEVED`, and term allocation is `NOT_SPECIFIED`. The CSV is an auditable starting inventory, not a completed NERDC subject package and not student-delivery authorization. Some table headings are nested (for example, Online Safety appears as a subheading under Safety and Protection); retain the original document's hierarchy when full pages are inspected.
+The indexed official Primary 4 Basic Digital Literacy table of contents has been transcribed into `docs/curriculum/primary1-6/NERDC_PRIMARY4_BASIC_DIGITAL_LITERACY_TOC.csv`. It contains 23 topic rows with the official subject, theme grouping, topic wording and printed page number. The original PDF binary is now retrieved and SHA-256 verified; learning outcomes remain `NOT_YET_EXTRACTED`, and term allocation remains `NOT_SPECIFIED`. The CSV is an auditable topic inventory, not a completed NERDC subject package or student-delivery authorization. Some table headings are nested (for example, Online Safety appears as a subheading under Safety and Protection); retain the original document's hierarchy when full pages are inspected.
 
 
 ### Full topic/outcome extraction: Primary 4 Christian Religious Studies
 
-The official September 2025 Primary 4 CRS PDF has now been opened as a 588-line indexed PDF source and its table of contents plus all eleven topic pages were inspected. A structured register is committed at `docs/curriculum/primary1-6/NERDC_PRIMARY4_CRS_TOPICS_OUTCOMES.csv`. It records the eleven exact topic labels, their printed page numbers, the applicable class-level learning outcome for each topic, and a concise performance-objective summary.
+The official September 2025 Primary 4 CRS PDF has been opened and its table of contents plus all eleven topic pages inspected. A structured register is committed at `docs/curriculum/primary1-6/NERDC_PRIMARY4_CRS_TOPICS_OUTCOMES.csv`. It records the eleven exact topic labels, printed page numbers, applicable class-level learning outcomes and concise performance-objective summaries. The PDF binary is now retrieved and SHA-256 verified; detailed per-topic objectives remain outstanding.
 
 The eleven topics fall under two themes: “God’s plan for us” (five topics) and “Jesus, the way to the Father” (six topics). The class-level learning outcomes are grouped as printed in the PDF: the first three topics share the relationship-with-God-and-humans outcome; the next two share the revelation/right-and-wrong outcome; the final six share the forgiveness/compassion/love outcome. The CSV preserves this grouping instead of inventing a separate unique outcome for every topic.
 
@@ -266,8 +266,8 @@ A further targeted search against the official NERDC LMIS host identified additi
 
 | Class | Official document discovered | Edition | Direct official URL | Current verification status |
 |---|---|---|---|---|
-| Primary 1 | Cultural and Creative Arts | September 2025 | https://lmis.nerdcportals.com.ng/pry_1/web/12.pdf | Indexed cover and partial topic text; binary/hash not retrieved |
-| Primary 4 | Basic Digital Literacy | September 2025 | https://lmis.nerdcportals.com.ng/pry_4/necurrdc/viewer.html?file=14.pdf | Indexed contents/topics; full outcomes and binary/hash not yet verified |
+| Primary 1 | Cultural & Creative Arts | September 2025 | https://lmis.nerdcportals.com.ng/pry_1/necurrdc/12.pdf | 16 TOC topics registered; binary SHA-256 verified against the official PDF fingerprint manifest; detailed performance objectives pending |
+| Primary 4 | Basic Digital Literacy | September 2025 | https://lmis.nerdcportals.com.ng/pry_4/necurrdc/14.pdf | 23 TOC topics registered; binary SHA-256 verified; learning outcomes and detailed objectives pending |
 | JSS 1 | Social and Citizenship Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/viewer.html?file=10.pdf | Search-indexed full document text; binary/hash not retrieved |
 | JSS 2 | Nigerian History | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/viewer.html?file=9.pdf | Search-indexed document text; binary/hash not retrieved |
 | SS 1 | English Language | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=1.pdf | Search-indexed document text; binary/hash not retrieved |
@@ -294,12 +294,12 @@ The historical archive baseline contains 11 legacy subject labels, but that does
 
 ## Additional verified Primary 1 official document
 
-- **Cultural & Creative Arts, Primary 1, September 2025:** https://lmis.nerdcportals.com.ng/pry_1/web/12.pdf. The official PDF's overview and contents identify 16 topics across Arts and Crafts, Culture and Tradition, and Performing Arts and Entertainment. A structured register is stored at `docs/curriculum/primary1-6/NERDC_PRIMARY1_CCA_TOC.csv`. The source PDF is indexed/openable, but its binary SHA-256 remains `NOT_RETRIEVED`; full per-topic performance objectives and term allocation remain pending. This is not a complete lesson-ready class package.
+- **Cultural & Creative Arts, Primary 1, September 2025:** https://lmis.nerdcportals.com.ng/pry_1/necurrdc/12.pdf. The official PDF's overview and contents identify 16 topics across Arts and Crafts, Culture and Tradition, and Performing Arts and Entertainment. A structured register is stored at `docs/curriculum/primary1-6/NERDC_PRIMARY1_CCA_TOC.csv`. Its binary SHA-256 is verified in `NERDC_OFFICIAL_PDF_FINGERPRINTS.csv`; full per-topic performance objectives and term allocation remain pending. This is not a complete lesson-ready class package.
 
 
 ## Grade-by-grade NERDC source status
 
-`docs/curriculum/primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv` mirrors all 87 class/subject-option rows in the official offering denominator and records the exact current source state. At present, only four class/subject entries have retrieved topic evidence (Primary 1 CCA; Primary 4 English Studies, Basic Digital Literacy and CRS); all other grade/subject options remain `SOURCE_NOT_RETRIEVED`. Even the four known entries still have `binary_sha256=NOT_RETRIEVED` and term allocation/per-topic objective work outstanding. This is a source-acquisition status register, not a readiness claim.
+`docs/curriculum/primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv` mirrors all 87 class/subject-option rows in the official offering denominator and records the exact current source state. At present, four class/subject entries have retrieved topic evidence (Primary 1 CCA; Primary 4 English Studies, Basic Digital Literacy and CRS); the binary SHA-256 values for all four are now verified and recorded. The other 83 grade/subject-option rows remain `SOURCE_NOT_RETRIEVED`. Full per-topic objectives and term allocation remain outstanding even for the four retrieved documents. This is a source-acquisition status register, not a readiness claim.
 
 
 ## Source archive integrity automation
