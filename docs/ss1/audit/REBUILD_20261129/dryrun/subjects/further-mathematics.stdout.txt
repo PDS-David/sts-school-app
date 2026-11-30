@@ -1,0 +1,97 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: BLOCKED/PENDING; candidate rows 52
+Parsed 0 topic row(s) from 0 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+
+82 file(s) failed to read:
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T1-W05-VENN-1
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T1-W05-VENN-2
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T1-W05-VENN-3
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T1-W05-VENN-4
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T2-W03-INEQ-1
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T2-W03-INEQ-2
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T2-W03-INEQ-3
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T2-W04-LP-1
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T2-W04-LP-2
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T2-W04-LP-3
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T2-W04-LP-4
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T2-W04-LP-5
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T2-W05-MAPPING-TYPES
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T2-W08-TRIG-1
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T2-W08-TRIG-2
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T2-W08-TRIG-3
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T2-W08-TRIG-4
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T2-W08-TRIG-5
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T3-W02-FLOWCHART-PERIMETER
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T3-W03-AXIS-LINES
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T3-W03-INTERCEPTS
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T3-W03-TANGENT
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T3-W05-VECTOR-COMPONENTS
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-FM-T3-W06-DIRECTION-COSINES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FM-T1-R01
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FM-T2-W06-OBJ-1
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FM-T3-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FM-T3-SCHEME
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T1-W01-INDICES
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T1-W02-EQUATIONS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T1-W03-LOGARITHMS-REPAIR
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T1-W04-SET-THEORY-REVIEW
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T1-W05-SETS-VENN
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T1-W06-REVISION-INDICES-LOGS-SETS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T1-W07-BINARY-OPERATIONS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T1-W08-IDENTITY-INVERSE-TABLES
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T1-W09-SURDS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T1-W10-CENTRAL-TENDENCY
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T2-W01-ARITHMETIC-PROGRESSION
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T2-W02-GEOMETRIC-PROGRESSION
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T2-W03-LINEAR-INEQUALITIES
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T2-W04-TWO-VARIABLE-INEQUALITIES-LP
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T2-W05-MAPPING-FUNCTIONS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T2-W07-COMPOSITE-INVERSE-MAPPINGS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T2-W08-TRIGONOMETRIC-RATIOS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T2-W09-LOGIC
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T2-W10-LOGICAL-CONNECTIVES-TRUTH-TABLES
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T3-W02-FLOWCHARTS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T3-W03-GRADIENTS-LINES-CURVES
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T3-W04-SLOPE-PARALLEL-PERPENDICULAR
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T3-W05-VECTOR-MAGNITUDE-UNIT
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T3-W06-VECTOR-OPERATIONS-DIRECTION-COSINES
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-FURTHER-MATHEMATICS-T3-W08-ANGLE-BETWEEN-LINES-EQUATION-FORMS
+  SS1 packages: OPEN_ITEM:OI-FM-001:Owner/SS1-01/SS1-08: choose whether to implement an equation-aware extractor with a reviewed ID migration or retain the replacement-lesson strategy. Do not infer the contents of the two unresolved Week 2 OLE objects.
+  SS1 packages: OPEN_ITEM:OI-FM-003:Obtain the official Third Term scheme and source lessons for weeks 1, 7 and 9–12; confirm the official placement of the separate PERIOD 3 block. Teacher approval and technical verification of existing replacements remain pending.
+  SS1 packages: OPEN_ITEM:OI-FM-004:Owner to confirm the licence under which the school may deliver the vendor notes, and approve removal of branding and contact details from any delivered asset.
+  SS1 packages: OPEN_ITEM:OI-FM-005:Owner/teacher review, then record approval_reference values.
+  SS1 packages: OPEN_ITEM:OI-FM-007:Owner confirms the licence or approves removal of the branding and contact details from anything delivered (FM-FACT-VENDOR-PERMISSION); FM-VIS-T1-BRANDING records the disposition of each object. Do not copy contact details into the repository.
+  SS1 packages: OPEN_ITEM:OI-FM-T1-W01-ASSESSMENT-GAPS:Teacher/owner reviews the replacement assessment and confirms whether the textbook reading assignment pages 4–6 are correct. Do not reintroduce the Week One exponential-equation questions; they are taught in Week Two. Original source remains unchanged.
+  SS1 packages: OPEN_ITEM:OI-FM-T1-W01-FACT-DEFECTS:Review the corrected replacement lesson and obtain content approval. The Week One item (f) is reproduced only as printed, with exponent 3/8 and value 125√5; whether the author intended 3/4 remains unresolved and must not be guessed. The original wording is preserved.
+  SS1 packages: OPEN_ITEM:OI-FM-T1-W01-NOTATION-LOSS:Replacement lesson writes every index, root and fraction explicitly and now answers the in-scope application and theory items. Owner decision on an equation-aware extractor (OI-FM-001) remains open. Do not alter the source row text.
+  SS1 packages: OPEN_ITEM:OI-FM-T1-W02-ASSESSMENT-GAPS:The Week 2 replacement (FM-PORT-D3-L002, then FM-LES-T1-W02-EQUATIONS) must supply original answered practice with a complete marking breakdown under the contract, must not reuse the printed items as a key, and must not quietly teach the week-3 logarithm step needed by quadratic Evaluation item (a) - either teach it or replace the item. Week 1 delivery remains bound to FM-COR-T1-W01 and is not activated by this finding. Narrowed on 2026-11-06 by FM-PORT-D3-L002: lessons[id=SUP-SS1-FURTHER-MATHEMATICS-T1-W02-EQUATIONS] works each of the thirteen unanswered items in the body with its exact value (including the five weekend options) and sets nine original answered practice items worth 38 marks in total (Q9 added by FM-LES-T1-W02-EQUATIONS), every criterion list summing to its question; no printed source item is reused as the practice key, and the one logarithm step that finishes Evaluation item (a) is taught in section 8 and practised in Q9, while scheme week 3 (Logarithms) is not covered. What remains: no mark here is teacher-approved (content approval PENDING, approval_reference null), the reading-assignment page range at row line 276 is still unchecked against the book, and the row stays unbound until FM-COR-T1-W02. This item stays OPEN and blocking.
+  SS1 packages: OPEN_ITEM:OI-FM-T1-W02-FACT-DEFECTS:Author a replacement for this row (the port decision on PR71 SUP-SS1-FMATHS-002 belongs to FM-PORT-D3-L002, otherwise FM-LES-T1-W02-EQUATIONS) that states the base conditions for the equal-base step and drops the false converse, keeps one letter for the unknown and a distinct multiplication sign, gives the reason for rejecting a negative branch in words rather than as an object, replaces or teaches item (a) of the quadratic Evaluation, and rewords weekend item 4; bind it with FM-COR-T1-W02. FM-FACT-T1-W02-EQ-OBJECTS owns the decision on the two lost equation objects. The original wording is preserved, not edited. Narrowed on 2026-11-06 by FM-PORT-D3-L002: the replacement now exists as lessons[id=SUP-SS1-FURTHER-MATHEMATICS-T1-W02-EQUATIONS] (body_sha256 fe5e13bd865d5efba54ae554d2f6cf70224451b0e2f6491cf39af78e21e64ce9), which states the base conditions and drops the false converse (defect 1), keeps x for the unknown and × for multiplication (defects 2 and 4), gives one clean working for example d) (defect 3), rejects both negative branches in words (defects 5 and 7), reads the quadratic examples in order (defect 6), teaches Evaluation item (a) to the point where the equal-base method stops and, from 2026-11-06 (FM-LES-T1-W02-EQUATIONS), finishes it with the single logarithm step x = log 3 ÷ log 2 in section 8 (defect 8), and teaches weekend item 4 with its missing second value explained (defect 9). What remains: the row is still unbound (FM-COR-T1-W02), the printed row is not edited, and defects 8 and 9 need a teacher decision about the wording the school set. This item stays OPEN and blocking.
+  SS1 packages: OPEN_ITEM:OI-FM-T1-W02-NOTATION-LOSS:The replacement lesson must restate every index, power and equation explicitly, including the two lost conclusions in words. Owner decision on an equation-aware extractor remains open in OI-FM-001, and the per-row census across the term belongs to FM-FACT-EQUATION-LOSS-T1. Do not alter the source row text. Narrowed on 2026-11-06 by FM-PORT-D3-L002: lessons[id=SUP-SS1-FURTHER-MATHEMATICS-T1-W02-EQUATIONS] restates every index, power and equation of this row with carets and brackets and puts both lost conclusions into words, so the replacement no longer depends on the flattened text. What remains: the two embedded equation objects are still unrecovered (FM-FACT-T1-W02-EQ-OBJECTS), the extractor decision remains in OI-FM-001, the per-term census remains in FM-FACT-EQUATION-LOSS-T1, and the source row text is not altered. This item stays OPEN and blocking.
+  SS1 packages: OPEN_ITEM:OI-FM-T1-W03-SOURCE-DEFECTS:Teacher/owner reviews the replacement and confirms the corrected examples before content approval. Technical verification remains in SS1-09.
+  SS1 packages: OPEN_ITEM:OI-FM-T1-W05-FACT-DEFECTS:Retain this source defect record; teacher review of the replacement and the original Venn diagram figures remains required. Do not edit the original source row.
+  SS1 packages: OPEN_ITEM:OI-FM-T1-W05-VISUAL-GAPS:Verify the four registered replacement SVGs in the actual student-facing app and obtain teacher approval.
+  SS1 packages: OPEN_ITEM:OI-FM-T1-W06-PERIODIC-TEST:Teacher reviews and approves the periodic assessment and confirms student delivery.
+  SS1 packages: OPEN_ITEM:OI-FM-T1-W06-REVISION-GAPS:Teacher reviews and approves the replacement revision lesson; verification remains deferred.
+  SS1 packages: OPEN_ITEM:OI-FM-T2-W01-SOURCE-DEFECTS:Keep the original source unchanged. Teacher/owner confirms whether the fifth term was intended to be 84; the replacement uses internally consistent AP problems. Approval PENDING; verification DEFERRED.
+  SS1 packages: OPEN_ITEM:OI-FM-T2-W02-GP-CONDITIONS:Use the replacement lesson's corrected formulas. Preserve both possible signs when data only determine r², and require |r|<1 for a finite sum to infinity. Teacher/owner review remains required.
+  SS1 packages: OPEN_ITEM:OI-FM-T2-W03-QUADRATIC-SOLUTION-ERRORS:Use the replacement's sign analysis and graph equation; preserve the original source unchanged and obtain teacher review.
+  SS1 packages: OPEN_ITEM:OI-FM-T2-W03-WEEKEND-ITEMS:Do not use the printed multiple-choice options. Use the corrected keyed replacement exercises and obtain teacher review.
+  SS1 packages: OPEN_ITEM:OI-FM-T2-W04-SOURCE-GRAPH-AND-OPTIMISATION-DEFECTS:Use corrected feasible vertices and objective comparisons. For the drink example, confirm whether the stated 10k and 15k profits are per litre or per gramme before approving the numerical profit unit. Inspect original graph objects before binding visual assets.
+  SS1 packages: OPEN_ITEM:OI-FM-T2-W05-MAPPING-SOURCE-DEFECTS:Use the replacement's corrected definitions and mapping examples. Do not silently infer the missing x in the source's g(x) item; request teacher clarification if that question is retained. Keep original source unchanged.
+  SS1 packages: OPEN_ITEM:OI-FM-T2-W06-REVISION-ASSESSMENT:Teacher reviews and approves the half-term assessment; verify that the delivery interface can present the separate test document to students.
+  SS1 packages: OPEN_ITEM:OI-FM-T2-W07-SOURCE-ITEM-DEFECTS:Use the replacement's keyed inverse and composite examples; do not use the source's incorrect f(f(x)) options. Keep original source unchanged and obtain teacher approval.
+  SS1 packages: OPEN_ITEM:OI-FM-T2-W08-MISSING-VISUALS-AND-AMBIGUITY:Create original SVG assets for the unit circle, sine/cosine curves, tangent curve and 30°/45°/60° triangles; complete the graph table. Ask the teacher to confirm the intended meaning of y=sinθ/2 before choosing one graph.
+  SS1 packages: OPEN_ITEM:OI-FM-T2-W09-LOGIC-ERRORS:Use the replacement's examples and keyed questions; do not reuse the invalid biconditional/conditional example or weekend item 3 options. Teacher approval remains pending.
+  SS1 packages: OPEN_ITEM:OI-FM-T2-W10-LOGIC-IDENTITY-ERRORS:Use the corrected replacement identities and truth tables. Do not reproduce the damaged expression or the false source claims; teacher approval remains pending.
+  SS1 packages: OPEN_ITEM:OI-FM-T3-ASSESSMENT-REVIEW:Teacher reviews the assessment and supplies the official Third Term scheme/remaining weeks before the term can be declared complete.
+  SS1 packages: PENDING_PACKAGE:further-mathematics
+
+Normal curriculum order (1-based, per class/subject/term):
+
+AUDIT BLOCKED — resolve the reported conditions before import. No database changes made.

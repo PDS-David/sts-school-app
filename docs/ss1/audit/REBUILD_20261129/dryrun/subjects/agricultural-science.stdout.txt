@@ -1,0 +1,97 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: READY FOR IMPORT DRY-RUN; candidate rows 75
+Parsed 75 topic row(s) from 3 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+  SS 1 / Agricultural Science / 1st Term: 33
+  SS 1 / Agricultural Science / 2nd Term: 17
+  SS 1 / Agricultural Science / 3rd Term: 25
+
+1 row(s) have very short source text (<60 chars) — likely scheme-of-work
+table entries rather than real lesson content (see file-level comment above).
+These are still included below; spot-check before generating exercises from them.
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+  Agricultural Science
+
+Normal curriculum order (1-based, per class/subject/term):
+  SS 1 / Agricultural Science / 1st Term #1: SSS 1/1st Term SS1_/1ST TERM S1 AGRICULTURAL SCIENCE.docx / WEEK 1 / INTRODUCTION TO AGRICULTURE: MEANING, BRANCHES AND IMPORTANCE OF AGRICULTURE
+  SS 1 / Agricultural Science / 1st Term #2: SSS 1/1st Term SS1_/1ST TERM S1 AGRICULTURAL SCIENCE.docx / WEEK 2 / TYPES OF AGRICULTURE:SUBSISTENCE AND COMMERCIAL AGRICULTURE
+  SS 1 / Agricultural Science / 1st Term #3: SSS 1/1st Term SS1_/1ST TERM S1 AGRICULTURAL SCIENCE.docx / WEEK 3 / PROBLEMS OF AGRICULTURAL DEVELOPMENT IN NIGERIA AND THEIR POSSIBLE SOLUTIONS
+  SS 1 / Agricultural Science / 1st Term #4: SSS 1/1st Term SS1_/1ST TERM S1 AGRICULTURAL SCIENCE.docx / WEEK 4 / THE ROLE OF GOVERNMENT AND NON-GOVERNMENTAL ORGANIZATION
+  SS 1 / Agricultural Science / 1st Term #5: SSS 1/1st Term SS1_/1ST TERM S1 AGRICULTURAL SCIENCE.docx / WEEK 5 / ROLES OF SCIENCE AND TECHNOLOGY IN AGRICULTURAL DEVELOPMENT
+  SS 1 / Agricultural Science / 1st Term #6: SSS 1/1st Term SS1_/1ST TERM S1 AGRICULTURAL SCIENCE.docx / WEEK 6 / AGRO-ALLIED IDUSTRIES
+  SS 1 / Agricultural Science / 1st Term #7: SSS 1/1st Term SS1_/1ST TERM S1 AGRICULTURAL SCIENCE.docx / WEEK 7 / LAND AND ITS USES
+  SS 1 / Agricultural Science / 1st Term #8: SSS 1/1st Term SS1_/1ST TERM S1 AGRICULTURAL SCIENCE.docx / WEEK 8 / AGRICULTURAL LAWS AND REFORMS
+  SS 1 / Agricultural Science / 1st Term #9: SSS 1/1st Term SS1_/1ST TERM S1 AGRICULTURAL SCIENCE.docx / WEEK 9 / ENVIRONMENTAL FACTORS AFFECTING AGRICULTURAL PRODUCTION (CROPAND ANIMAL DISTRIBUTION AND PRODUCTION)
+  SS 1 / Agricultural Science / 1st Term #10: SSS 1/1st Term SS1_/1ST TERM S1 AGRICULTURAL SCIENCE.docx / WEEK 10 / CLASSIFICATION OF CROPS
+  SS 1 / Agricultural Science / 2nd Term #1: SSS 1/2nd Term SS1_/2ND TERM S1 AGRICULTRAL SCIENCE.docx / WEEK ONE / REVISION OF LAST TERM’S WORK
+  SS 1 / Agricultural Science / 2nd Term #2: SSS 1/2nd Term SS1_/2ND TERM S1 AGRICULTRAL SCIENCE.docx / WEEK TWO AND THREE / CULTURAL PRACTICES
+  SS 1 / Agricultural Science / 2nd Term #3: SSS 1/2nd Term SS1_/2ND TERM S1 AGRICULTRAL SCIENCE.docx / WEEK FOUR AND FIVE / HUSBANDRY AND CULTIVATION OF SOME SELECTED CROPS
+  SS 1 / Agricultural Science / 2nd Term #4: SSS 1/2nd Term SS1_/2ND TERM S1 AGRICULTRAL SCIENCE.docx / WEEK SIX / AGRICULTURAL ECOLOGY
+  SS 1 / Agricultural Science / 2nd Term #5: SSS 1/2nd Term SS1_/2ND TERM S1 AGRICULTRAL SCIENCE.docx / WEEK SEVEN / ROCK FORMATION AND TYPES
+  SS 1 / Agricultural Science / 2nd Term #6: SSS 1/2nd Term SS1_/2ND TERM S1 AGRICULTRAL SCIENCE.docx / WEEK EIGHT / ROCK WEATHERING
+  SS 1 / Agricultural Science / 2nd Term #7: SSS 1/2nd Term SS1_/2ND TERM S1 AGRICULTRAL SCIENCE.docx / WEEK NINE / FACTORS OF SOIL FORMATION
+  SS 1 / Agricultural Science / 2nd Term #8: SSS 1/2nd Term SS1_/2ND TERM S1 AGRICULTRAL SCIENCE.docx / WEEK TEN / REVISION
+  SS 1 / Agricultural Science / 3rd Term #1: SSS 1/3rd Term SS1_/3RD TERM S1 AGRICULTURAL SCIENCE.docx / WEEK ONE / SIMPLE FARM TOOLS
+  SS 1 / Agricultural Science / 3rd Term #2: SSS 1/3rd Term SS1_/3RD TERM S1 AGRICULTURAL SCIENCE.docx / WEEK TWO / FARM POWER
+  SS 1 / Agricultural Science / 3rd Term #3: SSS 1/3rd Term SS1_/3RD TERM S1 AGRICULTURAL SCIENCE.docx / WEEK THREE / FARM MECHANIZATION (TRACTORIZATION)
+  SS 1 / Agricultural Science / 3rd Term #4: SSS 1/3rd Term SS1_/3RD TERM S1 AGRICULTURAL SCIENCE.docx / WEEK FOUR / ANATOMY AND PHYSIOLOGY OF FARM ANIMALS
+  SS 1 / Agricultural Science / 3rd Term #5: SSS 1/3rd Term SS1_/3RD TERM S1 AGRICULTURAL SCIENCE.docx / WEEK FIVE / RESPIRATORY SYSTEM
+  SS 1 / Agricultural Science / 3rd Term #6: SSS 1/3rd Term SS1_/3RD TERM S1 AGRICULTURAL SCIENCE.docx / WEEK SIX / REPRODUCTION IN FARM ANIMALS
+  SS 1 / Agricultural Science / 3rd Term #7: SSS 1/3rd Term SS1_/3RD TERM S1 AGRICULTURAL SCIENCE.docx / WEEK SEVEN / REPRODUCTION IN FARM ANIMALS II
+  SS 1 / Agricultural Science / 3rd Term #8: SSS 1/3rd Term SS1_/3RD TERM S1 AGRICULTURAL SCIENCE.docx / WEEK EIGHT / ENVIRONMENTAL PHYSIOLOGY
+  SS 1 / Agricultural Science / 3rd Term #9: SSS 1/3rd Term SS1_/3RD TERM S1 AGRICULTURAL SCIENCE.docx / WEEK NINE / LIVESTOCK MANAGEMENT
+  SS 1 / Agricultural Science / 3rd Term #10: SSS 1/3rd Term SS1_/3RD TERM S1 AGRICULTURAL SCIENCE.docx / WEEK TEN / LIVESTOCK MANAGEMENT II
+  SS 1 / Agricultural Science / 1st Term #11: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W01-CROP-ASPECTS / supplement / Crop science aspects: agronomy, crop pathology and entomology (Week 1 supplement)
+  SS 1 / Agricultural Science / 1st Term #12: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W01-KEYED-PRACTICE / supplement / Week 1 keyed practice: answers and marking guide (supplement)
+  SS 1 / Agricultural Science / 1st Term #13: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W02-AGRO-INDUSTRIES / supplement / Week 2 cross-week revision supplement: agro-based industries and raw materials
+  SS 1 / Agricultural Science / 1st Term #14: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W02-TOOLS-MACHINES / supplement / Week 2 assessment supplement: simple farm tools and complex farm machines
+  SS 1 / Agricultural Science / 1st Term #15: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W02-W06-SOURCE-TABLE-REFERENCE / supplement / Weeks 2 and 6 source-table reference: agriculture types and agro-based industries
+  SS 1 / Agricultural Science / 1st Term #16: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W03-AGRICULTURAL-DEVELOPMENT / supplement / Problems of agricultural development in Nigeria and practical solutions — Week Three replacement
+  SS 1 / Agricultural Science / 1st Term #17: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W03-EXTENSION-ROLES / supplement / Week 3 supplement: roles of agricultural extension in agricultural development
+  SS 1 / Agricultural Science / 1st Term #18: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W03-INPUT-TERMINOLOGY / supplement / Week 3 terminology supplement: herbicide and related pesticide terms
+  SS 1 / Agricultural Science / 1st Term #19: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W04-NGO-EXAMPLES / supplement / Week 4 assessment supplement: NGOs contributing to agricultural development in Nigeria
+  SS 1 / Agricultural Science / 1st Term #20: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W04-PROGRAMME-OBJECTIVES / supplement / Week 4 supplement: Nigerian agricultural programmes and their objectives
+  SS 1 / Agricultural Science / 1st Term #21: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W05-FARM-MANAGEMENT / supplement / Week 5 assessment supplement: improved farm-management systems
+  SS 1 / Agricultural Science / 1st Term #22: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W05-STORAGE-FACILITIES / supplement / Week 5 assessment supplement: modern agricultural storage facilities
+  SS 1 / Agricultural Science / 1st Term #23: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W05-TECHNOLOGY-DEFINITION / supplement / Week 5 assessment supplement: technology in agriculture
+  SS 1 / Agricultural Science / 1st Term #24: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W06-STORAGE-STRUCTURES / supplement / Week 6 supplement: industry-provided agricultural storage structures and supply chains
+  SS 1 / Agricultural Science / 1st Term #25: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W07-GAME-RESERVES / supplement / Week 7 supplement: Nigerian game reserves and their locations
+  SS 1 / Agricultural Science / 1st Term #26: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W07-LAND-CLARIFICATIONS / supplement / Land immobility and the Land Use Act 1978 (Week 7 clarification supplement)
+  SS 1 / Agricultural Science / 1st Term #27: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W07-SOCIOECONOMIC-FACTORS / supplement / Week 7 supplement: socio-economic factors affecting land use
+  SS 1 / Agricultural Science / 1st Term #28: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W08-AGRICULTURAL-LAWS-REFORMS / supplement / Week 8 supplement: Nigerian agricultural laws and reforms
+  SS 1 / Agricultural Science / 1st Term #29: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W08-TENURE-CLARIFICATION / supplement / Land tenure and plot acquisition: understanding inheritance and rights of occupancy (Week 8 clarification supplement)
+  SS 1 / Agricultural Science / 1st Term #30: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W09-ENVIRONMENTAL-FACTORS / supplement / Environmental factors affecting agricultural production: climatic, biotic and edaphic factors (Week 9 core lesson)
+  SS 1 / Agricultural Science / 1st Term #31: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W09-FARMSTEAD / supplement / Farm and farmstead: meaning, components and five layout principles (Week 9 supplement)
+  SS 1 / Agricultural Science / 1st Term #32: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W09-FORESTRY / supplement / Forestry: forest uses, taungya, regulation and sustainable management (Week 9 supplement)
+  SS 1 / Agricultural Science / 1st Term #33: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T1-W10-MONOCOT-DICOT-TABLE / supplement / Week 10 supplement: seven differences between monocotyledonous and dicotyledonous plants
+  SS 1 / Agricultural Science / 2nd Term #9: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T2-W01-REVISION-PRACTICE / supplement / First-Term revision practice: original questions, model answers and marking guide
+  SS 1 / Agricultural Science / 2nd Term #10: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T2-W02-03-CULTURAL-PRACTICES / supplement / Cultural practices: pre-planting, planting, post-planting and post-harvest — Weeks Two and Three replacement
+  SS 1 / Agricultural Science / 2nd Term #11: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T2-W04-05-SELECTED-CROPS / supplement / Husbandry and cultivation of selected crops — Weeks Four and Five replacement
+  SS 1 / Agricultural Science / 2nd Term #12: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T2-W04-05-YAM-PRACTICES / supplement / Week 4–5 supplement: staking and training yam vines
+  SS 1 / Agricultural Science / 2nd Term #13: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T2-W06-AGRICULTURAL-ECOLOGY / supplement / Agricultural ecology and farm ecosystems — Week Six replacement
+  SS 1 / Agricultural Science / 2nd Term #14: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T2-W06-ECOSYSTEM-INTERACTIONS / supplement / Week Six supplement: ecosystem interactions in fish ponds, forests and savannas
+  SS 1 / Agricultural Science / 2nd Term #15: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T2-W07-ROCK-CHARACTERISTICS / supplement / Rock characteristics: scientific patterns and exceptions (Week 7 clarification supplement)
+  SS 1 / Agricultural Science / 2nd Term #16: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T2-W08-ROCK-WEATHERING / supplement / Rock weathering and its processes — Week Eight replacement
+  SS 1 / Agricultural Science / 2nd Term #17: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T2-W09-SOIL-FORMATION / supplement / Factors of soil formation — Week Nine replacement
+  SS 1 / Agricultural Science / 3rd Term #11: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T3-W01-TOOL-REFERENCE / supplement / Week One supplement: illustrated reference to 30 simple farm tools
+  SS 1 / Agricultural Science / 3rd Term #12: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T3-W02-FARM-POWER-OPERATIONS / supplement / Week Two supplement: farm power operations by source
+  SS 1 / Agricultural Science / 3rd Term #13: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T3-W02-HUMAN-ANIMAL-WATER-BIOGAS / supplement / Human, animal, water and biogas power: completing the eight farm-power sources
+  SS 1 / Agricultural Science / 3rd Term #14: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T3-W04-UNTAUGHT-ASSESSMENT-ITEMS / supplement / Week Four supplement: bile, digestive similarities, blood composition and sphincters
+  SS 1 / Agricultural Science / 3rd Term #15: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T3-W04-W05-ANIMAL-SYSTEMS-ATLAS / supplement / Animal body systems: original digestive, reproductive and respiratory visual atlas
+  SS 1 / Agricultural Science / 3rd Term #16: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T3-W05-RESPIRATION-NERVOUS-GAPS / supplement / Week Five supplement: breathing mechanics, respiration in cattle, neurons and reflex actions
+  SS 1 / Agricultural Science / 3rd Term #17: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB-PRESENTATION / supplement / Week Six supplement: sheep embryo development and normal lamb presentation
+  SS 1 / Agricultural Science / 3rd Term #18: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T3-W07-EGG-FORMATION / supplement / Egg formation in the laying hen: stages and approximate timings (Week 7 clarification supplement)
+  SS 1 / Agricultural Science / 3rd Term #19: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T3-W07-HORMONES / supplement / Reproductive hormones in farm animals: sites and functions (Week 7 clarification supplement)
+  SS 1 / Agricultural Science / 3rd Term #20: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T3-W07-POULTRY-REPRO-SYSTEM / supplement / Week Seven supplement: male and female poultry reproductive systems
+  SS 1 / Agricultural Science / 3rd Term #21: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T3-W08-ENVIRONMENTAL-MEASURES / supplement / Week Eight supplement: humidity measurement, airborne disease and immunity
+  SS 1 / Agricultural Science / 3rd Term #22: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T3-W09-PIG-ASSESSMENT-SUPPLEMENT / supplement / Week Nine supplement: pig housing terms and intensive-rearing limitations
+  SS 1 / Agricultural Science / 3rd Term #23: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T3-W09-PIG-MANAGEMENT-REPLACEMENT / supplement / Pig production and management: complete learner lesson with safe veterinary guidance
+  SS 1 / Agricultural Science / 3rd Term #24: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T3-W10-CATTLE-MANAGEMENT-REPLACEMENT / supplement / Cattle production and management: complete learner lesson with corrected terms and safe veterinary guidance
+  SS 1 / Agricultural Science / 3rd Term #25: ../repo/backend/__ss1_supplements__/agricultural-science/SUP-SS1-AGRICULTURAL-SCIENCE-T3-W10-CATTLE-TATTOOING / supplement / Week Ten supplement: cattle tattooing and grazing terms
+
+FILE AUDIT PASSED — this does not certify curriculum completeness or existing database compatibility.
+Dry run only — no database connection or changes. Review the report before using --yes.

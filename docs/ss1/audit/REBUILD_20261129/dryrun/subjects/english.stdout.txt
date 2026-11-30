@@ -1,0 +1,16 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: BLOCKED/PENDING; candidate rows 241
+Parsed 0 topic row(s) from 0 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+
+1 file(s) failed to read:
+  SS1 packages: ASSET_NOT_APPROVED:ASSET-SS1-ENGLISH-PRONUNCIATION-MODEL-ENGB
+
+Normal curriculum order (1-based, per class/subject/term):
+
+AUDIT BLOCKED — resolve the reported conditions before import. No database changes made.

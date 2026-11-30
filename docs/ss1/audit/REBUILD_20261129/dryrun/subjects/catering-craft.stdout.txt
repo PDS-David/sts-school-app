@@ -1,0 +1,83 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: READY FOR IMPORT DRY-RUN; candidate rows 61
+Parsed 61 topic row(s) from 2 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+  SS 1 / Catering Craft / 1st Term: 14
+  SS 1 / Catering Craft / 2nd Term: 24
+  SS 1 / Catering Craft / 3rd Term: 23
+
+3 row(s) have very short source text (<60 chars) — likely scheme-of-work
+table entries rather than real lesson content (see file-level comment above).
+These are still included below; spot-check before generating exercises from them.
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+  Catering Craft
+
+Normal curriculum order (1-based, per class/subject/term):
+  SS 1 / Catering Craft / 2nd Term #1: SSS 1/2nd Term SS1_/2ND TERM S1 CATERING CRAFT PRACTICES.doc / WEEK ONE / FOOD COMMODITIES
+  SS 1 / Catering Craft / 2nd Term #2: SSS 1/2nd Term SS1_/2ND TERM S1 CATERING CRAFT PRACTICES.doc / WEEK TWO / FOOD COMMODITIES
+  SS 1 / Catering Craft / 2nd Term #3: SSS 1/2nd Term SS1_/2ND TERM S1 CATERING CRAFT PRACTICES.doc / WEEK THREE / FOOD COMMODITIES
+  SS 1 / Catering Craft / 2nd Term #4: SSS 1/2nd Term SS1_/2ND TERM S1 CATERING CRAFT PRACTICES.doc / WEEK FOUR / FOOD COMMODITIES
+  SS 1 / Catering Craft / 2nd Term #5: SSS 1/2nd Term SS1_/2ND TERM S1 CATERING CRAFT PRACTICES.doc / WEEK FIVE / FLOUR COOKERY
+  SS 1 / Catering Craft / 2nd Term #6: SSS 1/2nd Term SS1_/2ND TERM S1 CATERING CRAFT PRACTICES.doc / WEEK SIX / COOKING OF FOODS
+  SS 1 / Catering Craft / 2nd Term #7: SSS 1/2nd Term SS1_/2ND TERM S1 CATERING CRAFT PRACTICES.doc / WEEK SEVEN / METHODS OF COOKING
+  SS 1 / Catering Craft / 2nd Term #8: SSS 1/2nd Term SS1_/2ND TERM S1 CATERING CRAFT PRACTICES.doc / WEEK EIGHT / METHODS OF COOKING
+  SS 1 / Catering Craft / 2nd Term #9: SSS 1/2nd Term SS1_/2ND TERM S1 CATERING CRAFT PRACTICES.doc / WEEK NINE / METHODS OF COOKING - DRY HEAT
+  SS 1 / Catering Craft / 2nd Term #10: SSS 1/2nd Term SS1_/2ND TERM S1 CATERING CRAFT PRACTICES.doc / WEEK TEN / STANDARD AND LOCAL MEASURING EQUIPMENT
+  SS 1 / Catering Craft / 2nd Term #11: SSS 1/2nd Term SS1_/2ND TERM S1 CATERING CRAFT PRACTICES.doc / WEEK ELEVEN / PRACTICAL & REVISION
+  SS 1 / Catering Craft / 2nd Term #12: SSS 1/2nd Term SS1_/2ND TERM S1 CATERING CRAFT PRACTICES.doc / WEEK TWELVE / EXAMINATION
+  SS 1 / Catering Craft / 3rd Term #1: SSS 1/3rd Term SS1_/3RD TERM S1 CATERING CRAFT PRACTICES.doc / WEEK ONE / PERSONNEL IN FOOD AND BEVERAGE AREA
+  SS 1 / Catering Craft / 3rd Term #2: SSS 1/3rd Term SS1_/3RD TERM S1 CATERING CRAFT PRACTICES.doc / WEEK	 TWO / FOODS AND BEVERAGE PERSONNEL AND THEIR FUNCTIONS
+  SS 1 / Catering Craft / 3rd Term #3: SSS 1/3rd Term SS1_/3RD TERM S1 CATERING CRAFT PRACTICES.doc / WEEK THREE / KITCHEN STAFF
+  SS 1 / Catering Craft / 3rd Term #4: SSS 1/3rd Term SS1_/3RD TERM S1 CATERING CRAFT PRACTICES.doc / WEEK FOUR / HOUSE-KEEPING PERSONNEL AND RECEPTIONISTS
+  SS 1 / Catering Craft / 3rd Term #5: SSS 1/3rd Term SS1_/3RD TERM S1 CATERING CRAFT PRACTICES.doc / WEEK	 FIVE / FOOD SERVICE
+  SS 1 / Catering Craft / 3rd Term #6: SSS 1/3rd Term SS1_/3RD TERM S1 CATERING CRAFT PRACTICES.doc / WEEK	 SIX / TYPES OF FOOD SERVICE
+  SS 1 / Catering Craft / 3rd Term #7: SSS 1/3rd Term SS1_/3RD TERM S1 CATERING CRAFT PRACTICES.doc / WEEK SEVEN / TYPES OF SERVICE
+  SS 1 / Catering Craft / 3rd Term #8: SSS 1/3rd Term SS1_/3RD TERM S1 CATERING CRAFT PRACTICES.doc / WEEK EIGHT / TABLE LAYING AND TABLE SETTING
+  SS 1 / Catering Craft / 3rd Term #9: SSS 1/3rd Term SS1_/3RD TERM S1 CATERING CRAFT PRACTICES.doc / WEEK NINE / TABLE (SERVICE) COVER
+  SS 1 / Catering Craft / 3rd Term #10: SSS 1/3rd Term SS1_/3RD TERM S1 CATERING CRAFT PRACTICES.doc / WEEK TEN / PRACTICAL DEMONSTRATION OF TABLE LAYING AND SETTING
+  SS 1 / Catering Craft / 3rd Term #11: SSS 1/3rd Term SS1_/3RD TERM S1 CATERING CRAFT PRACTICES.doc / WEEK	 ELEVEN AND TWELVE / REVISION AND EXAMINATION
+  SS 1 / Catering Craft / 1st Term #1: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T1-W01-ORIGIN-CAREERS / supplement / Introduction to Catering Craft: Origin, Development and Careers
+  SS 1 / Catering Craft / 1st Term #2: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T1-W02-HOSPITALITY-INDUSTRY / supplement / Hospitality Industry in Catering: Meaning, Scope and Relationship
+  SS 1 / Catering Craft / 1st Term #3: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T1-W03-COMPONENTS-IMPORTANCE / supplement / Components, Importance and Characteristics of the Hospitality Industry
+  SS 1 / Catering Craft / 1st Term #4: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T1-W04-CATERING-ESTABLISHMENTS / supplement / Types and Functions of Catering Establishments
+  SS 1 / Catering Craft / 1st Term #5: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T1-W05-ESTABLISHMENT-FUNCTIONS-HOTEL-RATING / supplement / Functions of Catering Establishments and Hotel Rating
+  SS 1 / Catering Craft / 1st Term #6: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T1-W06-CULINARY-TERMS / supplement / Culinary Terms and a Simple Menu in French
+  SS 1 / Catering Craft / 1st Term #7: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T1-W07-MIDTERM-TEST / supplement / Mid-Term Test — First Term Catering Craft
+  SS 1 / Catering Craft / 1st Term #8: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T1-W08-KITCHEN-SAFETY / supplement / Safety Precautions in Catering and Kitchen Operations
+  SS 1 / Catering Craft / 1st Term #9: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T1-W09-FIRST-AID-FIRE / supplement / First Aid and Fire Control in Catering
+  SS 1 / Catering Craft / 1st Term #10: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T1-W10-DEMONSTRATION / supplement / Sanitation Demonstration Practical: Cleaning and Sanitising Food-Contact Surfaces
+  SS 1 / Catering Craft / 1st Term #11: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T1-W10-SANITATION / supplement / Sanitation in Catering: Aims, Types, Cleaning and Waste Management
+  SS 1 / Catering Craft / 1st Term #12: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T1-W11-PERSONAL-FOOD-HYGIENE / supplement / Hygiene in Catering: Personal Hygiene, Food Contamination and Food Poisoning
+  SS 1 / Catering Craft / 1st Term #13: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T1-W12-REVISION / supplement / First Term Revision and Practical Review
+  SS 1 / Catering Craft / 1st Term #14: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T1-W13-EXAMINATION / supplement / First Term Examination — Catering Craft
+  SS 1 / Catering Craft / 2nd Term #13: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T2-W01-MEAT-POULTRY / supplement / Food Commodities: Meat, Poultry and Game
+  SS 1 / Catering Craft / 2nd Term #14: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T2-W02-EGGS-FISH / supplement / Food Commodities: Eggs and Fish
+  SS 1 / Catering Craft / 2nd Term #15: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T2-W03-MILK-VEGETABLES-FRUITS / supplement / Food Commodities: Milk, Vegetables and Fruits
+  SS 1 / Catering Craft / 2nd Term #16: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T2-W04-CEREALS-PULSES / supplement / Food Commodities: Cereals, Pulses, Nuts, Herbs and Flavourings
+  SS 1 / Catering Craft / 2nd Term #17: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T2-W05-FLOUR-COOKERY / supplement / Flour Cookery: Flour Types, Raising Agents and Mixtures
+  SS 1 / Catering Craft / 2nd Term #18: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T2-W06-COOKING-PRINCIPLES / supplement / Principles of Cooking Methods
+  SS 1 / Catering Craft / 2nd Term #19: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T2-W07-BOILING-POACHING-STEAMING / supplement / Methods of Cooking: Boiling, Poaching and Steaming
+  SS 1 / Catering Craft / 2nd Term #20: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T2-W08-STEWING-FRYING / supplement / Methods of Cooking: Stewing and Frying
+  SS 1 / Catering Craft / 2nd Term #21: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T2-W09-BAKING-ROASTING-GRILLING / supplement / Methods of Cooking: Baking, Roasting and Grilling
+  SS 1 / Catering Craft / 2nd Term #22: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T2-W10-MEASURING-EQUIPMENT / supplement / Standard and Local Measuring Equipment
+  SS 1 / Catering Craft / 2nd Term #23: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T2-W11-PRACTICAL-REVISION / supplement / Practical Revision Workshop and Integrated Assessment
+  SS 1 / Catering Craft / 2nd Term #24: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T2-W12-EXAMINATION / supplement / Second Term Examination — Catering Craft
+  SS 1 / Catering Craft / 3rd Term #12: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T3-W01-RESTAURANT-PERSONNEL / supplement / Food and Beverage Personnel: Restaurant Roles and Functions
+  SS 1 / Catering Craft / 3rd Term #13: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T3-W02-BAR-BANQUETS / supplement / Food and Beverage Personnel: Bar and Banquet Teams
+  SS 1 / Catering Craft / 3rd Term #14: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T3-W03-KITCHEN-STAFF / supplement / Kitchen Staff and the Kitchen Brigade
+  SS 1 / Catering Craft / 3rd Term #15: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T3-W04-HOUSEKEEPING-RECEPTION / supplement / Housekeeping Personnel, Bed Linen, Bed Making and Receptionists
+  SS 1 / Catering Craft / 3rd Term #16: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T3-W05-TABLE-SERVICE / supplement / Food Service: Table Service and Gueridon Service
+  SS 1 / Catering Craft / 3rd Term #17: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T3-W06-SELF-SERVICE / supplement / Types of Food Service: Self-Service and Single-Point Service
+  SS 1 / Catering Craft / 3rd Term #18: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T3-W07-SPECIALIZED-BANQUET / supplement / Specialized (In-Situ) Service and Banquet Service
+  SS 1 / Catering Craft / 3rd Term #19: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T3-W08-TABLE-LAYING-SETTING / supplement / Table Laying and Table Setting
+  SS 1 / Catering Craft / 3rd Term #20: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T3-W09-TYPES-OF-COVER / supplement / Types of Table Cover: A La Carte, Basic Lay-Up and Table d’Hôte
+  SS 1 / Catering Craft / 3rd Term #21: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T3-W10-TABLE-LAYING / supplement / Demonstration of Table Laying and Setting
+  SS 1 / Catering Craft / 3rd Term #22: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T3-W11-REVISION / supplement / Third Term Revision Workshop and Practical Review
+  SS 1 / Catering Craft / 3rd Term #23: ../repo/backend/__ss1_supplements__/catering-craft/SUP-SS1-CC-T3-W12-EXAMINATION / supplement / Third Term Examination — Catering Craft
+
+FILE AUDIT PASSED — this does not certify curriculum completeness or existing database compatibility.
+Dry run only — no database connection or changes. Review the report before using --yes.

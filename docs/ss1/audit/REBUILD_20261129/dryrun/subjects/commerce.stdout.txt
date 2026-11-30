@@ -1,0 +1,72 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: BLOCKED/PENDING; candidate rows 29
+Parsed 0 topic row(s) from 0 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+
+57 file(s) failed to read:
+  SS1 packages: INCOMPLETE_COVERAGE:COMMERCE-T2-W02-ADVANTAGES
+  SS1 packages: INCOMPLETE_COVERAGE:COMMERCE-T2-W02-BARRIERS
+  SS1 packages: INCOMPLETE_COVERAGE:COMMERCE-T2-W02-COMPARISON
+  SS1 packages: INCOMPLETE_COVERAGE:COMMERCE-T2-W02-DISADVANTAGES
+  SS1 packages: INCOMPLETE_COVERAGE:COMMERCE-T2-W02-EXPORTS
+  SS1 packages: INCOMPLETE_COVERAGE:COMMERCE-T2-W02-FORMS
+  SS1 packages: INCOMPLETE_COVERAGE:COMMERCE-T2-W02-IMPORTS
+  SS1 packages: INCOMPLETE_COVERAGE:COMMERCE-T2-W02-MEANING
+  SS1 packages: INCOMPLETE_COVERAGE:COMMERCE-T2-W02-REASONS
+  SS1 packages: INCOMPLETE_COVERAGE:COMMERCE-T2-W02-SCHEME
+  SS1 packages: INCOMPLETE_COVERAGE:COMMERCE-T2-W02-SIMILARITIES
+  SS1 packages: INCOMPLETE_COVERAGE:COMMERCE-T2-W02-TRAILING
+  SS1 packages: INCOMPLETE_COVERAGE:COMMERCE-T2-W02-VISIBLE-IMPORTS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-SCHEME-10
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-SCHEME-2
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-SCHEME-3
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-SCHEME-4
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-SCHEME-5
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-SCHEME-6
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-SCHEME-7
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-SCHEME-8
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-SCHEME-9
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W01-DELAYED-FACTORS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W01-DIVISIONS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W01-EVALUATION-1
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W01-EVALUATION-2
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W01-FUNCTIONS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W01-GENERAL-EVALUATION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W01-GROWTH-FACTORS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W01-HISTORY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W01-MEANING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W01-READING-ASSIGNMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W01-SCHEME-1
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W01-SCOPE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W01-THEORY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W01-WEEKEND-ASSIGNMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W02-GENERAL-EVALUATION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-COM-T1-W02-READING
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-COMMERCE-T1-W02-OCCUPATIONS
+  SS1 packages: OPEN_ITEM:COMMERCE-ALIAS-APPROVAL-T2:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:COMMERCE-ALIAS-APPROVAL-T3:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:COMMERCE-ALIAS-APPROVAL:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:COMMERCE-T1-W01-ASSESSMENT-NO-KEY:Teacher decides which blocks need a key and supplies or approves it; COM-LES-T1-W01-KEY-ASSESSMENT then authors the keyed supplement with complete answers and criterion marks that sum exactly. No option letter and no ranking is inferred or invented here.
+  SS1 packages: OPEN_ITEM:COMMERCE-T1-W01-ASSESSMENT-SCOPE:Teacher records one disposition for the Week 1 GENERAL EVALUATION (keep as week work, re-scope it as term work, or move the out-of-week questions) so the lesson task can bind to it. Recorded in COM-FACT-T1-W01-SCOPE together with the scope and ancillary-services questions.
+  SS1 packages: OPEN_ITEM:COMMERCE-T1-W01-COVERAGE:Run the importer for the 1st Term .doc, then author and approve lessons for the objectives that are actually taught, or replace the teaching. Keep the package PENDING until owner approval. An indexed week is not a certified or fully taught week, and indexing Week 1 does not cover the 2nd or 3rd Term sources.
+  SS1 packages: OPEN_ITEM:COMMERCE-T1-W01-HISTORY-FACTS:COM-FACT-T1-HISTORY-NIGERIA must supply dated scholarly or primary sources for each stage and each factor claim, keep the source wording distinct from the corrected statement, and stay neutral on contested historical and political questions. Until then the lines are quoted, not taught as settled fact; no period, people, place or cause is invented.
+  SS1 packages: OPEN_ITEM:COMMERCE-T1-W01-OUT-OF-WEEK-ITEMS:Teacher decides whether these items stay in Week 1 (in which case COM-LES-T1-W01-ANCILLARY-SERVICES authors the missing teaching, clearly labelled as a supplement) or move to the week that teaches the content. Do not answer a question from a topic the source never teaches and do not import the 2nd Term transportation or advertising teaching into this week.
+  SS1 packages: OPEN_ITEM:COMMERCE-T1-W01-READING-RIGHTS:Owner decides whether the cited pages may be obtained and quoted, summarised or only cited. Until then no lesson reproduces, paraphrases or claims to verify textbook page content, and provenance for any lesson drawn from them stays reuse_status PENDING. A citation alone is not reuse permission.
+  SS1 packages: OPEN_ITEM:COMMERCE-T1-W01-SCOPE-GAP:Teacher states what the scope of commerce is to be taught in Week 1, or removes the word from the week objective; COM-LES-T1-W01-SCOPE then authors the bounded supplement from that decision. Do not present the divisions list (89-94) or the definition (47) as the scope without that decision, and do not borrow the Week Five chart as Week 1 content.
+  SS1 packages: OPEN_ITEM:COMMERCE-T1-W02-COMMERCIAL-SECONDARY-LABEL:Teacher/owner reviews and approves the explanatory correction while retaining the original source wording. Do not silently edit the source bytes or claim the school source itself was corrected.
+  SS1 packages: OPEN_ITEM:COMMERCE-T1-W02-GENERAL-EVALUATION-OUT-OF-SCOPE:Complete COM-LES-T1-W02-GENERAL-EVALUATION after the relevant Week One and later-week Commerce lessons are indexed. Do not invent full answers from the Week Two occupation material alone.
+  SS1 packages: OPEN_ITEM:COMMERCE-T1-W02-READING-RIGHTS:Confirm exact editions and rights before importing or summarising pages 9–12 and 42–43. Retain only the pointers until then.
+  SS1 packages: OPEN_ITEM:COMMERCE-T2-TBL-DOMFOR-REPRESENTATION:In whichever Week 2 supplement or delivery replacement restates this comparison, write the header and each row as an explicit pair in one line or one labelled item (for example 'Row 2 - Domestic trade: <cell text>; Foreign trade: <cell text>'), keep the original cell wording visible as the source claim, and apply the factual limits recorded in COMMERCE-T2-TBL-DOMFOR-FOREIGN-CLAIMS before presenting rows 2 and 3 as teaching. No source character is altered and the original row stays delivered unchanged. Display of the result is not verified here.
+  SS1 packages: OPEN_ITEM:COMMERCE-T2-W02-CONTENT-GAPS:Complete COM-LES-T2-W02-CORE and COM-LES-T2-W02-DOMFOR, then bind exact source identity when authorised parser evidence is available.
+  SS1 packages: OPEN_ITEM:COMMERCE-T2-W02-FACT-GAPS:Complete COM-FACT-T2-W02-CLAIMS using dated primary references; separate source wording from corrected teaching.
+  SS1 packages: PENDING_PACKAGE:commerce
+  SS1 packages: SOURCE_WITHOUT_COVERAGE:SS1-SRC-d436db5f412d
+
+Normal curriculum order (1-based, per class/subject/term):
+
+AUDIT BLOCKED — resolve the reported conditions before import. No database changes made.

@@ -1,0 +1,104 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: BLOCKED/PENDING; candidate rows 48
+Parsed 0 topic row(s) from 0 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+
+89 file(s) failed to read:
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T1-IDENTITY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T1-REFERENCE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T1-SCHEME-1
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T1-W01-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T2-SCHEME-1
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T2-SCHEME-10
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T2-SCHEME-6-7
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T2-SCHEME-8
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T2-SCHEME-9
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T2-W01-SOURCE-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T2-W06-07-SOURCE-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T2-W08-GIS-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T2-W09-SOURCE-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T2-W10-SOURCE-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W01-02-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W01-02-LOCATION-COORDINATES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W01-02-POLITICAL-ADMIN-CHRONOLOGY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W01-02-POPULATION-CLAIM
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W01-02-POSITION-BOUNDARIES-SIZE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W03-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W03-DRAINAGE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W03-RELIEF-HIGHLANDS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W03-RELIEF-LOWLANDS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W04-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W04-CLIMATE-FACTORS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W04-CLIMATE-SEASONS-RAINFALL
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W05-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W05-SOIL-TYPES-DISTRIBUTION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W05-VEGETATION-ZONES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W06-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W06-INDUSTRIAL-LOCATION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W06-INDUSTRY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W06-TRANSPORT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W07-POPULATION-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W07-POPULATION-CONCEPTS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W08-AGRICULTURE-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W08-AGRICULTURE-SCOPE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W09-MINERAL-RESOURCES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W09-MINERALS-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W09-MINING-PROBLEMS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W10-POWER-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W10-POWER-PROJECTS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GEO-T3-W10-POWER-RESOURCES
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T1-W01-KEYED-PRACTICE
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T1-W01-NATURE
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T1-W01-STATE-CAPITALS-EXTENSION
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T1-W02-SOLAR-SYSTEM
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T1-W03-EARTH-PLANET-MOVEMENTS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T1-W04-LATITUDE-LONGITUDE-GREAT-CIRCLES
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T1-W05-DISTANCE-AND-LOCAL-TIME
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T1-W06-OUTER-SPHERES
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T1-W07-INTERNAL-STRUCTURE
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T1-W08-ROCKS-OF-THE-EARTH
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T1-W09-GIS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T1-W10-MOUNTAINS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T2-W01-MOUNTAINS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T2-W02-PLATEAUS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T2-W03-04-PLAINS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T2-W05-ENVIRONMENT-AND-ECOSYSTEMS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T2-W06-07-WEATHER-CLIMATE
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T2-W08-GIS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T2-W09-MAP-READING
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T2-W10-MAP-DISTANCES-DIRECTION-BEARING
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GEOGRAPHY-T3-W01-02-LOCATOR-MAP
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-ALIAS-APPROVAL:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T1-MARKER-EXACT-ANCHORS:Read the original Geography .doc member with getBody() and record each full marker line plus enough surrounding exact text to establish a unique anchor. Verify uniqueness against all 708 lines before adding classify_marker rules. If any repeated heading cannot be uniquely anchored, retain a precise per-occurrence open item rather than adding a broad rule.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T1-MISSING-DRAWING-PROMPTS:Record each drawing prompt as a missing-asset/open item and obtain an appropriately licensed or independently created teaching figure only after teacher approval. Do not bind either branding JPEG as a geography diagram.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T1-W03-UNLABELLED-SECTIONS:Map the exact source lines to Week Three coverage, preserve their sequence, and determine whether the dawn/twilight content has any source questions. Do not invent a marker or assessment.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T1-W05-READING-ASSIGNMENT-GLUED:Inspect the original source line and Word formatting to confirm the marker boundary; preserve the preceding question text and assignment label separately in coverage without splitting the source line by guess.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T1-W09-MISSING-EVALUATION-READING:Record the absence as source structure; confirm whether the scheme/teacher requires separate evaluation or reading tasks. Do not invent source questions or classify the General Evaluation marker as teaching.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T1-W10-LETTERED-LISTS:Map each subsection and each tab-aligned list to the appropriate Week Ten objective, preserving labels, tabs, order and the two-column relationship. Do not flatten into unrelated prose.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T2-ALIAS-APPROVAL:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T2-MARKER-EXACT-ANCHORS:Recover the original Week 2 source member and read the complete unmodified getBody() text. For each of the 46 listed occurrences, capture a unique exact anchor or retain a precise per-occurrence open item; validate uniqueness against the complete original source before writing any classify_marker rule. Never mark a marker as teaching coverage.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T2-W01-SOURCE-ASSESSMENT-AND-REVISION:Recover the original Week One source block, transcribe and answer each source assessment prompt with exact line locators, and obtain/identify the First Term revision material if it is genuinely required by the scheme. Do not invent a revision recap or reconstruct source questions from marker headings.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T2-W06-07-SOURCE-TABLES-AND-ASSESSMENT:Recover the original source block and inspect both tables and every assessment prompt. Transcribe exact data/units and question wording with locators, then add complete worked answers and marking. Do not create replacement data and label it as source data.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T2-W08-SOURCE-ASSESSMENT-TEXT:Recover/read the original Week Eight source block lines 451-490, transcribe every question with exact locators, then add complete keyed answers and marking to the GIS lesson or a separately linked assessment lesson. Do not infer prompts from the headings.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T2-W09-SOURCE-ASSESSMENT-TEXT:Recover the original Week Nine source block, transcribe each assessment prompt with exact line locators, and append complete answers and marking to the map-reading lesson or a linked assessment item. Do not reconstruct prompts from marker labels.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T2-W10-SOURCE-ASSESSMENT-AND-DIRECTION-STEP:Recover the original Week Ten source block, establish the missing direction step only from an authoritative/teacher-approved source, and transcribe every assessment prompt with exact locators before adding complete answers and marking. Do not claim the new lesson reproduces source questions.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T3-ALIAS-APPROVAL:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T3-W01-02-FACTS:Verify coordinates/boundaries/area against authoritative mapping; date census and population statements against official statistical sources; verify political/colonial chronology against authoritative historical sources. Never present the 2006 census figure as current population.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T3-W03-RELIEF-DRAINAGE-FACTS:Verify named regions/rivers/basins/lakes and their distribution against authoritative Nigerian geographic, hydrographic and geological sources; preserve source claims separately.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T3-W04-CLIMATE-FACTS:Verify rainfall/temperature values and climate/season descriptions against authoritative Nigerian meteorological sources with stated station, region, period and units.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T3-W05-VEGETATION-SOILS-FACTS:Verify vegetation and soil-zone claims against authoritative Nigerian vegetation, soil-survey and geographic sources. Do not infer or add missing regional boundaries.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T3-W06-FACT-CHECKS:Verify each named firm/site, location, operating status, transport example and economic statistic against dated official Nigerian transport, industry and statistical sources before learner-facing use. Preserve original source claims separately from corrected/current facts.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T3-W07-POPULATION-FACTS:Verify each census reference and distribution claim against dated official Nigerian census/statistical sources. Clearly label historical census figures and distinguish them from current estimates.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T3-W08-AGRICULTURE-FACTS:Verify crop/livestock distribution and production/policy claims against dated official Nigerian agriculture, statistics and ministry/agency sources before student-facing use.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T3-W09-MINING-FACTS:Verify mineral occurrences/locations and production/reserve/industry claims against official geological, mining and statistical sources. Preserve source claims separately from updated data.
+  SS1 packages: OPEN_ITEM:GEOGRAPHY-T3-W10-POWER-FACTS:Verify Kainji and Shiroro locations, hydroelectric status and capacity claims against dated official NERC/energy-sector sources; verify climate/dam claims against dated hydrological and meteorological sources. Keep these separate from the completed thermal-plant table.
+  SS1 packages: PENDING_PACKAGE:geography
+
+Normal curriculum order (1-based, per class/subject/term):
+
+AUDIT BLOCKED — resolve the reported conditions before import. No database changes made.

@@ -1,0 +1,79 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: BLOCKED/PENDING; candidate rows 46
+Parsed 0 topic row(s) from 0 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+
+64 file(s) failed to read:
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W01-BRANCHES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W01-DEFINITIONS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W01-EVALUATION-1
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W01-EVALUATION-2
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W01-EVALUATION-3
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W01-GENERAL-EVALUATION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W01-READING-ASSIGNMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W01-SCHEME-1
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W01-SCOPE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W01-SECTION-B
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W01-WEEKEND-ASSIGNMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W02-ART-OPTION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W02-CAREER-PROSPECT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W02-EVALUATION-1
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W02-EVALUATION-2
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W02-GENERAL-EVALUATION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W02-READING-ASSIGNMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W02-SCHEME-2
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W02-SCIENCE-CONCLUSION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W02-SCIENCE-METHOD
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W02-SECTION-B
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W02-SOCIAL-SCIENCE-REASONS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W02-WEEKEND-ASSIGNMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W03-CHOICE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W03-ECONOMIC-GOODS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W03-HUMAN-WANTS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W03-MONEY-COST
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W03-OPPORTUNITY-COST
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W03-SCALE-PREFERENCE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W03-SCALE-PREFERENCE-IMPORTANCE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W03-SCARCITY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W03-WEST-AFRICA-APPLICATION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W04-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W04-REVISION-1
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W04-REVISION-2
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W04-REVISION-4
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W04-REVISION-5
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W04-SECTION-B-1
+  SS1 packages: INCOMPLETE_COVERAGE:COV-ECON-T1-W04-WEEKEND-3
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-ECONOMICS-T1-W01-WHY-STUDY
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-ECONOMICS-T1-W04-OPPORTUNITY-COST-APPLICATIONS
+  SS1 packages: OPEN_ITEM:ECONOMICS-ALIAS-APPROVAL-T2:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:ECONOMICS-ALIAS-APPROVAL-T3:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:ECONOMICS-ALIAS-APPROVAL:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W01-ASSESSMENT-NO-KEY:The teacher or owner authors the key and the mark allocation as a separate deliverable (ECON-LES-T1-W01-KEY-ASSESSMENT); until then every assessment block stays UNRESOLVED and no lesson may present an option as correct.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W01-COVERAGE:Author the four remaining bounded section lessons listed in the queue, then run the importer and the plan when the owner lifts the testing deferral. Do not upgrade any entry to SUPPORTED before a real source lesson exists for it; the upgrade recorded on 2026-11-06 passed that test, and the same test binds every later entry.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W01-DEFINITION-ATTRIBUTIONS:ECON-FACT-T1-DEFINITIONS verifies every quotation, date, spelling and attribution against authoritative sources and records the effective date of each check. The source spelling stays printed as it is until that item decides otherwise; a corrected statement must be kept visibly separate from the wording at lines 54-60.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W01-ECONOMIC-ACTIVITIES-CONFLICT:Teacher decides which enumeration Week 1 teaches and whether line 66 four-item list or a three-item list is the answer; ECON-FACT-T1-W01-TEACHER-DECISIONS records that decision and ECON-LES-T1-W01-SCOPE-BRANCHES authors from it. Do not silently rewrite line 66 and do not mark an option correct in this package.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W01-READING-RIGHTS:Owner records the rights position and confirms which edition the two title forms refer to before any page range is used in a lesson. Nothing from the cited pages is reproduced, summarised as fact or imported here.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W01-UNANSWERED-QUESTIONS:Teacher decides whether these questions belong to Week 1 at all and, if they do, which approved material supplies them; the bounded lesson task ECON-LES-T1-W01-SCHOOLS-PRODUCER-GOODS carries that decision. Do not invent a list of classical or neo-classical schools, do not import Week Eight goods classifications into Week 1 and do not answer the questions in the package.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W02-ART-NOT-TAUGHT:Teacher decides what the lesson says about art and which approved material supplies it; the lesson task ECON-LES-T1-W02-SCIENCE-SOCIAL-SCIENCE carries that decision. Do not invent reasons the source does not give.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W02-ASSESSMENT-NO-KEY:Author the answer key and mark allocation only after the owner decisions in ECON-FACT-T1-W02-TEACHER-DECISIONS; ECON-LES-T1-W02-KEY-ASSESSMENT carries that work. A model answer is a proposal, not a source key.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W02-CLASSIFICATION-WORDING:Teacher decides the headline classification the lesson teaches (a social science that uses scientific method) and how lines 125, 128, 129, 130 and 131 are reconciled; preserve both source statements visibly and do not pick an answer for the science questions silently.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W02-COVERAGE:Author the lessons named by ECON-LES-T1-W02-SCIENCE-SOCIAL-SCIENCE and ECON-LES-T1-W02-CAREER-PROSPECT, then upgrade only the entry each lesson fully covers and bind its lesson id. Do not infer coverage of the row from one objective.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W02-READING-RIGHTS:Decide the edition and rights together with the Week 1 reading item (ECONOMICS-T1-W01-READING-RIGHTS); until then the package carries the pointer only and no page text.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W02-UNANSWERED-QUESTIONS:Teacher decides which approved material supplies behavioural science, economic rent and the economic units, and whether lines 154-155 are answered from Week 1; the bounded lesson task ECON-LES-T1-W02-UNTAUGHT-TERMS carries that decision. Do not invent definitions or a set of units, and do not import the Week Nine factors table into Week 2.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W03-ECONOMIC-GOODS-OUT-OF-SEQUENCE:Decide whether the Week 3 questions are intentional retrieval from prior learning or should be moved/relabelled after the Week 8 teaching. Do not duplicate the Week 8 definition or present the questions as taught in Week 3.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W03-MONEY-COST-UNTAUGHT:Research a standard, SS1-appropriate definition and distinction between money cost and opportunity cost using reliable economics teaching references. Provide a dated source and examples; add a short sourced teaching note and aligned assessment explanation/marking guide.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W03-WEST-AFRICA-APPLICATION:After the existing ECON-FACT-T1-DATED-EXAMPLES review, add a short, neutral, evidence-based West African application or explicitly label the prompt as open-ended reasoning. Do not fabricate country facts or treat the region as homogeneous.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W04-READING-RIGHTS:Confirm the exact edition and rights position together with ECONOMICS-T1-W01-READING-RIGHTS. Until then retain only the pointer and do not reproduce or summarise pages 6–7.
+  SS1 packages: OPEN_ITEM:ECONOMICS-T1-W04-REVISION-UNANSWERED:Complete a bounded revision supplement only after the relevant Week One attribution review and Week Three scale-of-preference/wants-needs lessons are resolved; do not invent ten names, verify unapproved quotations, or define needs from silence.
+  SS1 packages: PENDING_PACKAGE:economics
+  SS1 packages: SOURCE_WITHOUT_COVERAGE:SS1-SRC-03d0cac39679
+  SS1 packages: SOURCE_WITHOUT_COVERAGE:SS1-SRC-6a6ff668d5a9
+
+Normal curriculum order (1-based, per class/subject/term):
+
+AUDIT BLOCKED — resolve the reported conditions before import. No database changes made.

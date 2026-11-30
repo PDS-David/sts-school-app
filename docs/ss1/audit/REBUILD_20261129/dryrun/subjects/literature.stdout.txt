@@ -1,0 +1,85 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: READY FOR IMPORT DRY-RUN; candidate rows 63
+Parsed 63 topic row(s) from 3 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+  SS 1 / Literature-in-English / 1st Term: 27
+  SS 1 / Literature-in-English / 2nd Term: 18
+  SS 1 / Literature-in-English / 3rd Term: 18
+
+8 row(s) have very short source text (<60 chars) — likely scheme-of-work
+table entries rather than real lesson content (see file-level comment above).
+These are still included below; spot-check before generating exercises from them.
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+  Literature-in-English
+
+Normal curriculum order (1-based, per class/subject/term):
+  SS 1 / Literature-in-English / 1st Term #1: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 1 / :INTRODUCTION TO THE STUDY OF LITERATURE
+  SS 1 / Literature-in-English / 1st Term #2: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 2 / : GENRES OF LITERATURE-DRAMA,PROSE AND POETRY
+  SS 1 / Literature-in-English / 1st Term #3: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 3 / : FICTION AND NON FICTION
+  SS 1 / Literature-in-English / 1st Term #4: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 4 / : ELEMENT OF PROSE FICTION-PLOT,SETTING, NARRATIVE TECHNIQUE
+  SS 1 / Literature-in-English / 1st Term #5: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 5&6 / : WHAT IS PROSE? TYPES OF PROSE
+  SS 1 / Literature-in-English / 1st Term #6: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 7 / : WHAT IS POETRY? FEATURES OF   POETRY.
+  SS 1 / Literature-in-English / 1st Term #7: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 8 / : DIFFERENT FORMS OF POETRY AND TYPES OF POETRY
+  SS 1 / Literature-in-English / 1st Term #8: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 9 / : WHAT IS DRAMA? FEATURES OF DRAMA.
+  SS 1 / Literature-in-English / 1st Term #9: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 10 / : ORAL FORMS OF LITERATURE.
+  SS 1 / Literature-in-English / 1st Term #10: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 1 / Introduction to the study of Literature-In-English
+  SS 1 / Literature-in-English / 1st Term #11: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 2 / GENRE OF LITERATURE – PROSE, POETRY AND DRAMA
+  SS 1 / Literature-in-English / 1st Term #12: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 3 / FICTION AND NON-FICTION
+  SS 1 / Literature-in-English / 1st Term #13: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 4 / ELEMENT OF PROSE
+  SS 1 / Literature-in-English / 1st Term #14: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 5 & 6 / WHAT IS PROSE?
+  SS 1 / Literature-in-English / 1st Term #15: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 7 / WHAT IS POETRY?
+  SS 1 / Literature-in-English / 1st Term #16: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 8 / DIFFERENT FORMS OF POETRY AND TYPES OF POETRY
+  SS 1 / Literature-in-English / 1st Term #17: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 9 / WHAT IS DRAMA
+  SS 1 / Literature-in-English / 1st Term #18: SSS 1/1st Term SS1_/LIT. IN ENGLISH.docx / WEEK 10 / ORAL TRADITION OF LITERATURE
+  SS 1 / Literature-in-English / 2nd Term #1: SSS 1/2nd Term SS1_/LITERATURE.docx / WEEK ONE / INTRODUCTION TO AFRICA DRAMA – HARVEST OF CORRUPTION
+  SS 1 / Literature-in-English / 2nd Term #2: SSS 1/2nd Term SS1_/LITERATURE.docx / WEEK TWO / THE BLOOD OF A STRANGER
+  SS 1 / Literature-in-English / 2nd Term #3: SSS 1/2nd Term SS1_/LITERATURE.docx / WEEK THREE / AFRICAN PEOTRY
+  SS 1 / Literature-in-English / 2nd Term #4: SSS 1/2nd Term SS1_/LITERATURE.docx / WEEK FOUR / TPOIC:  THE DINNING TABLE (GBANABOM HALLOWELL)
+  SS 1 / Literature-in-English / 2nd Term #5: SSS 1/2nd Term SS1_/LITERATURE.docx / WEEK FIVE / THE ANVIL AND THE HAMMER
+  SS 1 / Literature-in-English / 2nd Term #6: SSS 1/2nd Term SS1_/LITERATURE.docx / WEEK SIX / NON – AFRICAN DRAMA – OTHELLO By Shakespare
+  SS 1 / Literature-in-English / 2nd Term #7: SSS 1/2nd Term SS1_/LITERATURE.docx / WEEK SEVEN / SHE STOOPS TO CONQUER
+  SS 1 / Literature-in-English / 2nd Term #8: SSS 1/2nd Term SS1_/LITERATURE.docx / WEEK EIGHT / NON-AFRICAN POETRY
+  SS 1 / Literature-in-English / 2nd Term #9: SSS 1/2nd Term SS1_/LITERATURE.docx / WEEK NINE / THE SCHOOLBOY
+  SS 1 / Literature-in-English / 3rd Term #1: SSS 1/3rd Term SS1_/LITERATURE.docx / WEEK ONE / INTRODUCTION TO AFRICA DRAMA – HARVEST OF CORRUPTION
+  SS 1 / Literature-in-English / 3rd Term #2: SSS 1/3rd Term SS1_/LITERATURE.docx / WEEK TWO / THE BLOOD OF A STRANGER
+  SS 1 / Literature-in-English / 3rd Term #3: SSS 1/3rd Term SS1_/LITERATURE.docx / WEEK THREE / AFRICAN PEOTRY
+  SS 1 / Literature-in-English / 3rd Term #4: SSS 1/3rd Term SS1_/LITERATURE.docx / WEEK FOUR / TPOIC:  THE DINNING TABLE (GBANABOM HALLOWELL)
+  SS 1 / Literature-in-English / 3rd Term #5: SSS 1/3rd Term SS1_/LITERATURE.docx / WEEK FIVE / THE ANVIL AND THE HAMMER
+  SS 1 / Literature-in-English / 3rd Term #6: SSS 1/3rd Term SS1_/LITERATURE.docx / WEEK SIX / NON – AFRICAN DRAMA – OTHELLO By Shakespare
+  SS 1 / Literature-in-English / 3rd Term #7: SSS 1/3rd Term SS1_/LITERATURE.docx / WEEK SEVEN / SHE STOOPS TO CONQUER
+  SS 1 / Literature-in-English / 3rd Term #8: SSS 1/3rd Term SS1_/LITERATURE.docx / WEEK EIGHT / NON-AFRICAN POETRY
+  SS 1 / Literature-in-English / 3rd Term #9: SSS 1/3rd Term SS1_/LITERATURE.docx / WEEK NINE / THE SCHOOLBOY
+  SS 1 / Literature-in-English / 1st Term #19: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T1-W01-CORRECTED / supplement / Introduction to Literature and Literary Appreciation
+  SS 1 / Literature-in-English / 1st Term #20: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T1-W02-PROSE / supplement / Prose: definition, characteristics, elements and types of novel
+  SS 1 / Literature-in-English / 1st Term #21: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T1-W03 / supplement / Fiction and Non-Fiction
+  SS 1 / Literature-in-English / 1st Term #22: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T1-W04 / supplement / Elements of Prose Fiction: Plot, Setting and Narrative Technique
+  SS 1 / Literature-in-English / 1st Term #23: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T1-W05-W06 / supplement / Prose: Types, Narrative Forms and Key Terms
+  SS 1 / Literature-in-English / 1st Term #24: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T1-W07 / supplement / Poetry: Definition, Features and Appreciation
+  SS 1 / Literature-in-English / 1st Term #25: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T1-W08 / supplement / Forms and Types of Poetry
+  SS 1 / Literature-in-English / 1st Term #26: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T1-W09 / supplement / Drama: Features, Forms and Characterization
+  SS 1 / Literature-in-English / 1st Term #27: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T1-W10 / supplement / Oral Tradition and Folklore
+  SS 1 / Literature-in-English / 2nd Term #10: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T2-W01 / supplement / African Drama: Harvest of Corruption
+  SS 1 / Literature-in-English / 2nd Term #11: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T2-W02 / supplement / African Drama: The Blood of a Stranger
+  SS 1 / Literature-in-English / 2nd Term #12: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T2-W03 / supplement / African Poetry: Piano and Drums
+  SS 1 / Literature-in-English / 2nd Term #13: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T2-W04 / supplement / African Poetry: The Dining Table
+  SS 1 / Literature-in-English / 2nd Term #14: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T2-W05 / supplement / African Poetry: The Anvil and the Hammer
+  SS 1 / Literature-in-English / 2nd Term #15: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T2-W06 / supplement / Non-African Drama: Othello
+  SS 1 / Literature-in-English / 2nd Term #16: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T2-W07 / supplement / Non-African Drama: She Stoops to Conquer
+  SS 1 / Literature-in-English / 2nd Term #17: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T2-W08 / supplement / Non-African Poetry: The Pulley
+  SS 1 / Literature-in-English / 2nd Term #18: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T2-W09 / supplement / Non-African Poetry: The Schoolboy
+  SS 1 / Literature-in-English / 3rd Term #10: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T3-W01 / supplement / African Drama: Harvest of Corruption
+  SS 1 / Literature-in-English / 3rd Term #11: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T3-W02 / supplement / African Drama: The Blood of a Stranger
+  SS 1 / Literature-in-English / 3rd Term #12: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T3-W03 / supplement / African Poetry: Piano and Drums
+  SS 1 / Literature-in-English / 3rd Term #13: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T3-W04 / supplement / African Poetry: The Dining Table
+  SS 1 / Literature-in-English / 3rd Term #14: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T3-W05 / supplement / African Poetry: The Anvil and the Hammer
+  SS 1 / Literature-in-English / 3rd Term #15: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T3-W06 / supplement / Non-African Drama: Othello
+  SS 1 / Literature-in-English / 3rd Term #16: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T3-W07 / supplement / Non-African Drama: She Stoops to Conquer
+  SS 1 / Literature-in-English / 3rd Term #17: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T3-W08 / supplement / Non-African Poetry: The Pulley
+  SS 1 / Literature-in-English / 3rd Term #18: ../repo/backend/__ss1_supplements__/literature/SUP-SS1-LITERATURE-T3-W09 / supplement / Non-African Poetry: The Schoolboy
+
+FILE AUDIT PASSED — this does not certify curriculum completeness or existing database compatibility.
+Dry run only — no database connection or changes. Review the report before using --yes.

@@ -1,0 +1,327 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: BLOCKED/PENDING; candidate rows 53
+Parsed 0 topic row(s) from 0 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+
+312 file(s) failed to read:
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W02-FEATURES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W02-FUNCTIONS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W03-AUTHORITY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W03-POWER
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W04-DEMOCRACY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W04-LEGITIMACY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W04-SOVEREIGNTY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W05-COMMUNALISM
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W05-FEUDALISM
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W06-CAPITALISM
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W06-COMMUNISM
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W06-SOCIALISM
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W07-FASCISM
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W07-NAZISM
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W07-TOTALITARIANISM
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W09-POLITICAL-SOCIALIZATION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W10-FEDERAL-GOVERNMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-SCHEME-W10-UNITARY-GOVERNMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-W01-ASSESSMENT-KEYS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-W01-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-W01-WHY-STUDY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-W02-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-W03-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-W04-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-W05-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-W06-ASSESSMENT-KEYS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-W06-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-W07-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-W08-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-W09-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T1-W10-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-SCHEME-W01-02-BRITISH-COLONIAL-POLICY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-SCHEME-W01-02-HISTORICAL-BACKGROUND
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-SCHEME-W01-02-INDIRECT-RULE-MEANING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-SCHEME-W01-02-INDIRECT-RULE-NIGERIA
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-SCHEME-W01-02-REASONS-EUROPEANS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-SCHEME-W06-LAGOS-CONFERENCE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-SCHEME-W10-PROBLEMS-FEDERALISM
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W01-EVALUATION-MARKER
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W01-PRACTICE-POINTERS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W01-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W02-EVALUATION-MARKER
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W02-PRACTICE-POINTER
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W03-EVALUATION-MARKER
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W03-PRACTICE-POINTERS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W04-EVALUATION-MARKER
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W04-PRACTICE-POINTERS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W04-RESISTANCE-LEADERS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W05-EVALUATION-MARKER
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W05-PRACTICE-POINTERS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W06-EVALUATION-MARKER
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W06-PRACTICE-POINTERS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W07-EVALUATION-MARKER
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W07-PRACTICE-POINTERS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W08-EVALUATION-MARKER
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W08-PRACTICE-POINTERS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W10-BOUNDARY-DISPUTES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W10-EVALUATION-MARKER
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W10-PRACTICE-READING-POINTERS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W11-EVALUATION-MARKER
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T2-W11-READING-POINTERS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-SCHEME-W01-FUNDAMENTAL-HUMAN-RIGHTS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W01-ASSESSMENT-KEYS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W01-CONSTITUTIONAL-REASONS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W01-DEFINITION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W01-GENERAL-REVISION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W01-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W01-RIGHTS-LIST
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W01-WEEKEND-CURTAILMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W02-ACQUISITION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W02-ASSESSMENT-KEYS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W02-GENERAL-REVISION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W02-LOSS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W02-MEANING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W02-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W02-SCHEME-CITIZENSHIP
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W02-WEEKEND-ACQUISITION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W03-ASSESSMENT-KEYS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W03-CITIZEN-NONCITIZEN
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W03-GENERAL-REVISION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W03-LIMITATIONS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W03-PRISONER-VOTING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W03-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W03-SAFEGUARDS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W03-SCHEME-RIGHTS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W03-WEEKEND-MCQS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W04-ASSESSMENT-KEYS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W04-GENERAL-REVISION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W04-MEANING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W04-PURPOSES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W04-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W04-RELATIONSHIP
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W04-SCHEME-CONSTITUTIONALISM
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W04-WEEKEND-PLACEMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W05-ASSESSMENT-KEYS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W05-DEFINITION-FEATURES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W05-FORMATION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W05-FUNCTIONS-DEMERITS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W05-GENERAL-REVISION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W05-MEASUREMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W05-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W05-SCHEME-PUBLIC-OPINION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W05-WEEKEND-MCQS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W06-ASSESSMENT-KEYS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W06-DEMERITS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W06-FACTORS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W06-FUNCTIONS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W06-GENERAL-REVISION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W06-MEANING-TYPES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W06-MODES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W06-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W06-SCHEME-PRESSURE-GROUPS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W06-WEEKEND-MCQS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W07-ASSESSMENT-KEYS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W07-COMPARISON
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W07-FUNCTIONS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W07-GENERAL-REVISION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W07-MEANING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W07-PARTY-SYSTEM-MANIFESTO
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W07-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W07-SCHEME-POLITICAL-PARTIES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W07-TYPES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W07-WEEKEND-MCQS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W08-ASSESSMENT-KEYS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W08-DEFINITION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W08-GENERAL-REVISION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W08-MANIFESTO
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W08-MERITS-DEMERITS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W08-MULTI-PARTY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W08-ONE-PARTY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W08-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W08-SCHEME-PARTY-SYSTEM
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W08-TWO-PARTY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W08-WEEKEND-MCQS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W09-ASSESSMENT-KEYS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W09-CANDIDATE-ELIGIBILITY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W09-GENERAL-REVISION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W09-MEANING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W09-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W09-RESTRICTED
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W09-SCHEME-FRANCHISE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W09-TYPES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W09-UNIVERSAL
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W09-WEEKEND-MCQS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W10-ABSOLUTE-SECOND-ROUND
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W10-ALTERNATIVE-VOTE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W10-ASSESSMENT-KEYS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W10-DEFINITION-FEATURES
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W10-GENERAL-REVISION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W10-PLURALITY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W10-PROPORTIONAL
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W10-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W10-SCHEME-ELECTORAL-SYSTEM
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W10-WEEKEND-MCQS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W11-ASSESSMENT-KEYS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W11-DELIMITATION-PROBLEMS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W11-FACTORS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W11-GENERAL-REVISION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W11-MEANING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W11-MULTI-MEMBER
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W11-MULTI-MEMBER-MERITS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W11-READING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W11-SCHEME-CONSTITUENCY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W11-SINGLE-MEMBER
+  SS1 packages: INCOMPLETE_COVERAGE:COV-GOV-T3-W11-WEEKEND-MCQS
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T1-W01-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T1-W02-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T1-W03-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T1-W04-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T1-W05-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T1-W06-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T1-W07-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T1-W08-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T1-W09-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T1-W10-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T2-W01-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T2-W02-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T2-W03-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T2-W04-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T2-W05-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T2-W06-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T2-W07-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T2-W08-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T2-W09-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T2-W10-CORRECTED
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-GOVERNMENT-T2-W11-CORRECTED
+  SS1 packages: OPEN_ITEM:GOVERNMENT-ALIAS-APPROVAL:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-SCHEME-W02-COVERAGE:Execute GOV-WK-T1-W02; inspect the full teaching span, assess each affected scheme objective separately, add exact body evidence and update each coverage status. Do not mark the whole scheme row supported from a single matching heading.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-SCHEME-W03-COVERAGE:Execute GOV-WK-T1-W03; inspect the full teaching span, assess each affected scheme objective separately, add exact body evidence and update each coverage status. Do not mark the whole scheme row supported from a single matching heading.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-SCHEME-W04-COVERAGE:Execute GOV-WK-T1-W04; inspect the full teaching span, assess each affected scheme objective separately, add exact body evidence and update each coverage status. Do not mark the whole scheme row supported from a single matching heading.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-SCHEME-W05-COVERAGE:Execute GOV-WK-T1-W05; inspect the full teaching span, assess each affected scheme objective separately, add exact body evidence and update each coverage status. Do not mark the whole scheme row supported from a single matching heading.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-SCHEME-W06-COVERAGE:Execute GOV-WK-T1-W06; inspect the full teaching span, assess each affected scheme objective separately, add exact body evidence and update each coverage status. Do not mark the whole scheme row supported from a single matching heading.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-SCHEME-W07-COVERAGE:Execute GOV-WK-T1-W07; inspect the full teaching span, assess each affected scheme objective separately, add exact body evidence and update each coverage status. Do not mark the whole scheme row supported from a single matching heading.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-SCHEME-W09-COVERAGE:Execute GOV-WK-T1-W09; inspect the full teaching span, assess each affected scheme objective separately, add exact body evidence and update each coverage status. Do not mark the whole scheme row supported from a single matching heading.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-SCHEME-W10-COVERAGE:Execute GOV-WK-T1-W10; inspect the full teaching span, assess each affected scheme objective separately, add exact body evidence and update each coverage status. Do not mark the whole scheme row supported from a single matching heading.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-VISUAL-BRANDING-PERMISSION:Obtain explicit permission/rights confirmation for the vendor branding and any personal contact details before binding either image to a lesson or distributing it. Until then, keep both image files out of Git and leave the package assets array empty. Do not transcribe or reproduce the contact details.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-VISUAL-HEADER-RENDER:Obtain a private render of the original .doc and inspect page-by-page header placement before deciding whether the image is a repeating letterhead. Do not infer placement from the header-story reference alone; do not commit the render or image bytes.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-W01-WEEKEND-KEY:Owner chooses A, B or C and records the choice with a reference; do not invent a reference. Until then, leave Q1 and Q5 out of keyed practice. Q2–Q4 are handled in the replacement lesson.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-W02-READING-VERIFICATION:If the reading assignment is retained, obtain and inspect the exact editions before confirming the page references. Keep COV-GOV-T1-W02-READING PARTIAL; do not reproduce unavailable textbook pages.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-W03-READING-VERIFICATION:If the reading assignment is retained, obtain and inspect the exact editions before confirming the page references. Keep COV-GOV-T1-W03-READING PARTIAL.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-W04-READING-VERIFICATION:If the reading assignment is retained, obtain and inspect the exact editions before confirming the cited pages. Keep COV-GOV-T1-W04-READING PARTIAL.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-W05-READING-VERIFICATION:If the reading assignment is retained, obtain and inspect the exact editions before confirming the cited pages. Keep COV-GOV-T1-W05-READING PARTIAL.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-W06-READING-VERIFICATION:If the reading assignment is retained, obtain and inspect the exact editions before confirming the cited pages. Keep COV-GOV-T1-W06-READING PARTIAL.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-W07-READING-VERIFICATION:If the reading assignment is retained, obtain and inspect the exact editions before confirming the cited pages. Keep COV-GOV-T1-W07-READING PARTIAL.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T1-W08-READING-VERIFICATION:Obtain and inspect the exact editions before confirming the cited pages or relying on their content. Do not reproduce unavailable textbook pages.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-ALIAS-APPROVAL:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-SCHEME-CHILD9-TEXT-VERIFICATION:Preserve the exact source wording. Ask the source owner/teacher or compare against an authoritative original before proposing a correction; do not guess that the phrase means a particular place or word.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-SCHEME-CLIFFORD-DATE-DISCREPANCY:Preserve both original wordings in their respective locators. A later factual review must check the Clifford Constitution's date against authoritative historical sources and, if warranted, create a separate delivery correction; do not alter the source or scheme wording in this preamble task.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-SCHEME-W03-COVERAGE-PENDING:Use GOV-LES-T2-W03-CORRECTED-WEEK to correct the impact claims and distinguish indirect rule, direct administration, assimilation and association. GOV-VIS-T2 separately handles the table's visual disposition. Do not treat the scheme objectives as absent.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-SCHEME-W04-COVERAGE-PENDING:Use GOV-LES-T2-W04-CORRECTED-WEEK to provide a broader, accurate definition, separate historical periods and verify the named figures/parties. Do not treat the scheme objectives as absent.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-SCHEME-W05-COVERAGE-PENDING:Use GOV-LES-T2-W05-CORRECTED-CONSTITUTIONS to correct the chronology and explain the stated aims of each constitution from authoritative records. Preserve the scheme's 1992 wording until the owner/teacher confirms a scheme correction.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-SCHEME-W06-COVERAGE-PENDING:Use GOV-LES-T2-W06-CORRECTED-WEEK to correct the Lyttleton institutional/electoral/revenue claims and explain the 1958 conference outcomes. Preserve the scheme's venue wording pending owner/teacher confirmation.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-SCHEME-W07-COVERAGE-PENDING:Use GOV-LES-T2-W07-CORRECTED-CONSTITUTIONS to correct the institutional details and add the 1963 Mid-Western Region and constitutional-supremacy facts. Do not treat the scheme objective as absent.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-SCHEME-W08-COVERAGE-PENDING:Use GOV-LES-T2-W08-CORRECTED-CONSTITUTIONS to distinguish the 1989 Third Republic instrument from the 1999 Constitution, correct the origin/implementation facts, and qualify the claims about local government, judiciary and federal power.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-SCHEME-W09-COVERAGE-PENDING:Use GOV-LES-T2-W09-CORRECTED-FEDERALISM to correct the constitutional timeline and distinguish federal and state institutions, constitutional unity, Senate representation and federal character. Correct the Achebe reading pointer.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-SCHEME-W10-COVERAGE-PENDING:Use GOV-LES-T2-W10-CORRECTED-FEDERALISM-PROBLEMS to explain the missing concepts, correct the inter-communal conflict and Bakassi chronology, and verify the assigned reading title. Do not treat the topic as absent.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-SCHEME-W11-COVERAGE-PENDING:Use GOV-LES-T2-W11-CORRECTED-PARTIES to correct party chronology, distinguish objectives from achievements and supply a clearly labelled, sourced NPC objectives summary. Do not treat the NPC objectives as present in the source.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-W01-REGIONAL-SCOPE-DISCREPANCY:Preserve the exact scheme and body wording at their separate locators. Do not harmonize 'South' to 'East' without owner/teacher decision or authoritative source comparison; a later correction may clarify the intended regional scope.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-W02-REGIONAL-SCOPE-DISCREPANCY:Owner/teacher decision required: confirm whether the scheme or source body is intended for the regional scope. Keep the shared regional coverage PARTIAL until resolved.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-W05-SCHEME-YEAR-DISCREPANCY:Addressed or bounded in SUP-SS1-GOVERNMENT-T2-W05-CORRECTED (body SHA-256 fea38ee607fb737588bcb38de42112ee6960749053e9c5ad808ea7ecd79e56aa). The scheme's 1992/1922 discrepancy remains pending teacher/owner confirmation; source evaluation stems and unnamed workbook/WASSCE pointers are not invented.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T2-W06-CONFERENCE-PLACE-DISCREPANCY:Addressed or bounded in SUP-SS1-GOVERNMENT-T2-W06-CORRECTED (body SHA-256 f2b54886301d8c977180f7efa7f18870be11fb0b22f1403e91f6d1a7674241c0). The scheme's Lagos/London venue discrepancy remains pending teacher/owner confirmation; source evaluation stems and unnamed workbook/WASSCE pointers are not invented.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-ALIAS-APPROVAL:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W01-ASSESSMENT-KEYS:If a later task authorizes keyed practice, provide complete answers and criterion-level marks based only on taught/corrected content; preserve unanswered or misaligned stems as open rather than guessing.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W01-CONSTITUTIONAL-REASONS-FACT:Correct the amendment and UN claims with section 9(3), section 12 and the UN's 1948 UDHR adoption record; qualify 'prevents dictatorship' as an aim rather than a guarantee.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W01-DEFINITION-FACT:In later correction work, define human rights accurately and distinguish universal human rights, Chapter IV fundamental rights and citizen-specific political rights; preserve the original wording in source evidence.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W01-READING-VERIFICATION:Verify the exact editions and page contents before using the references as assigned reading or as factual support; do not invent bibliographic details.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W01-REVISION-MISALIGNMENT:Retain the source stems and resolve their instructional placement or provide separately authorized teaching before treating the full revision set as covered; do not fabricate answers or silently move the questions.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W01-RIGHTS-CLASSIFICATION-FACT:Prepare a dated, source-bound correction against the Constitution of Nigeria 1999 as amended through the Fifth Alterations, distinguishing each listed right, its scope and lawful limitations. Do not present the source list as a uniform list of citizen-only fundamental rights.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W01-WEEKEND-CURTAILMENT-FACT:Correct the question or its answer guidance using section 45 and the particular right involved; do not treat a violent demonstration alone as a blanket legal test.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W02-ACQUISITION-FACT:Prepare a dated correction using Constitution ss25–27: explain citizenship by birth including descent, the exact registration/naturalisation conditions, and distinguish symbolic honorary status or historical conquest from current Nigerian constitutional nationality routes. Verify any foreign-law example separately.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W02-ASSESSMENT-KEYS:If later authorized, provide complete answers and criterion-level marking based on corrected/taught content; preserve ambiguous or unsupported items as open rather than guessing.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W02-HONORARY-EXAMPLE-FACT:Before retaining the full example, verify each country-specific status from reliable historical evidence and distinguish honorary recognition/passports from legal nationality. Do not treat honorary status as a Nigerian constitutional citizenship route.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W02-LOSS-FACT:Correct each ground against the precise constitutional conditions and decision process in ss28–30; obtain separate authority for any additional ground not expressly stated there. Do not present loss as automatic where the Constitution assigns a decision to the President.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W02-MEANING-FACT:Correct the definition against Chapter III and distinguish citizenship-based political entitlements from rights held by persons regardless of citizenship; preserve the original source wording separately.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W02-READING-VERIFICATION:Verify the exact editions and cited pages before treating them as checked reading; do not invent bibliographic details.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W02-REVISION-MISALIGNMENT:Resolve the questions' placement or provide separately authorized teaching before treating this revision set as fully covered; retain the original stems and do not invent answers.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W03-ASSESSMENT-KEYS:If later authorized, provide complete answers and criterion-level marks from corrected/taught content; retain unresolved or misaligned stems as open rather than guessing.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W03-CITIZEN-NONCITIZEN-FACT:Correct the comparison by separating universal rights and general legal duties from citizenship-specific rights, public-office eligibility and immigration/work-authorisation rules; cite the relevant provisions rather than making absolute claims.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W03-LIMITATIONS-FACT:Correct each item against the exact right and current constitutional provision. Explain section 45's democratic-society test; distinguish s38(4), s44, s33, s35 and office-specific electoral disqualifications. Do not state a blanket power to restrict rights.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W03-PRISONER-VOTING-FACT:Replace the blanket claim with a dated explanation of s77(2), Electoral Act 2022 s12(1)(e), and the cited inmate-voting decisions/INEC report; distinguish lawful loss of liberty from voting eligibility.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W03-READING-VERIFICATION:Verify exact editions and page contents before treating the reading as checked; do not invent bibliographic details.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W03-REVISION-MISALIGNMENT:Resolve placement or provide separately authorized teaching before treating the whole revision set as covered; preserve the source questions.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W03-SAFEGUARDS-FACT:In later correction work, distinguish legal safeguards, institutional conditions and policy aims; cite the applicable constitutional provisions and avoid claiming that any single factor guarantees rights.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W03-WEEKEND-MCQ-AMBIGUITY:Revise the affected MCQ stems/options under a separately authorized lesson/correction task so each item has one defensible answer; do not write an answer key against the present ambiguous options.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W04-ASSESSMENT-KEYS:If later authorized, provide complete answers and criterion-level marks from corrected/taught content; retain out-of-scope questions as open rather than guessing.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W04-MEANING-SCOPE-FACT:Clarify the distinction between a Constitution as a fundamental legal framework and constitutionalism as effective limits on government/public power; retain the source's wording as source evidence.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W04-POPULAR-SOVEREIGNTY-FACT:Correct the popular-sovereignty point using the Constitution's voter-franchise and office-specific qualification provisions; do not describe all adults as automatically eligible to vote or stand for every office.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W04-READING-VERIFICATION:Verify the exact editions and page contents before treating the references as checked reading; do not invent bibliographic details.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W04-REVISION-MISALIGNMENT:Resolve the questions' placement or provide separately authorized teaching before treating the whole revision set as covered; preserve the original stems.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W04-RIGHTS-ENFORCEMENT-FACT:Correct the description of rights enforcement using section 46 and the relevant court structure; distinguish original High Court jurisdiction from appeals and from broader institutions that safeguard rights.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W04-WEEKEND-PLACEMENT:Resolve placement or provide separately authorized teaching for out-of-scope items before creating a key; do not treat the full set as covered by the constitutionalism lesson.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W05-ASSESSMENT-KEYS:If later authorized, provide complete answers and criterion-level marks from corrected/taught content; preserve ambiguous or out-of-topic stems as open rather than guessing.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W05-DEFINITION-FACT:Refine the definition to cover collective attitudes on public issues without requiring a single majority consensus; distinguish public opinion from a government position or a poll result.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W05-FORMATION-FACT:Teach rumours as a possible influence that may distort opinion, not as a reliable source; distinguish channels that shape opinion from methods that measure it.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W05-FUNCTIONS-DEMERITS-FACT:Qualify functions as possible rather than guaranteed; distinguish legitimate protest from violence or instability and avoid describing civic expression itself as inherently harmful.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W05-MEASUREMENT-FACT:Correct the measurement section: explain representative sampling and disclosure of population, sampling/recruitment, sample size, exact wording, mode, field dates, weighting and precision/limitations; label phone-ins, letters and leader commentary as nonrepresentative unless a valid design supports inference.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W05-READING-VERIFICATION:Verify exact editions and page contents before treating them as checked reading; do not invent bibliographic details.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W05-REVISION-MISALIGNMENT:Resolve the questions' placement or provide separately authorized teaching before treating the revision set as covered; preserve the source stems.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W05-WEEKEND-MCQ-AMBIGUITY:Revise the affected MCQ stems/options under a separately authorized correction task so each item has one defensible answer and democratic civic participation is distinguished from unconstitutional seizure of power; do not key the current ambiguous items.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W06-ASSESSMENT-KEYS:If later authorized, provide complete answers and criterion-level marks from corrected/taught content; retain unresolved or ambiguous items as open rather than guessing.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W06-DEMERITS-FACT:Distinguish legitimate advocacy and lawful collective action from corruption or unlawful conduct; present risks as context-dependent, not inherent properties of all pressure groups.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W06-FACTORS-FACT:Qualify the factors as context-dependent and distinguish organizational capacity/political education from stigmatizing generalizations; avoid treating any single factor as determinative.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W06-FUNCTIONS-MISSING:Keep the objective UNRESOLVED until a separately authorized lesson or verified source covers the functions; do not infer a missing section from the definition or invent content.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W06-READING-VERIFICATION:Verify exact editions and page contents before treating the references as checked reading; do not invent bibliographic details.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W06-REVISION-MISALIGNMENT:Resolve their placement or provide separately authorized teaching before treating the full revision set as covered; preserve the source stems.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W06-TYPES-FACT:Verify official organization names and use clear, non-exclusive distinctions between professional/occupational and other group types; define anomic groups as a theoretical category rather than a universal rule.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W06-VIOLENCE-FACT:Do not reproduce or expand the source's operational examples. In any later authorized correction, replace this item with lawful, peaceful channels such as dialogue, lawful lobbying, peaceful assembly, media advocacy and lawful industrial action.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W06-WEEKEND-MCQ-AMBIGUITY:Correct the category distinctions and rewrite ambiguous items so each has one defensible answer; replace violence/riot with lawful peaceful civic methods. Do not provide operational detail or key the current items.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W07-ASSESSMENT-KEYS:If later authorized, provide complete answers and criterion-level marks from corrected/taught content; preserve unresolved or out-of-topic stems as open rather than guessing.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W07-COMPARISON-FACT:Correct the comparison using the party's electoral/government-seeking role and s221's limits on non-party associations canvassing for candidates or contributing campaign funds; qualify pressure-group generalizations.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W07-FUNCTIONS-FACT:Qualify functions as potential, distinguish presidential from parliamentary/coalition contexts, and preserve the party's core electoral purpose without promising outcomes.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W07-READING-VERIFICATION:Verify exact editions and page contents before treating the references as checked reading; do not invent bibliographic details.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W07-REVISION-MISALIGNMENT:Resolve the questions' placement or provide separately authorized teaching before treating the full revision set as covered; preserve the source stems.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W07-TYPES-FACT:Distinguish political-science typologies from lawful Nigerian party registration; verify examples and explain s222(b) and (e). Do not present an exclusive religious party as a lawful Nigerian party type.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W07-WEEKEND-MCQ-AMBIGUITY:Rewrite the stem/options under a separately authorized correction task so exactly one answer is defensible; do not key the present ambiguous item.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W08-ASSESSMENT-KEYS:If later authorized, provide complete answers and criterion-level marks from corrected/taught content; preserve ambiguous or out-of-topic stems as open rather than guessing.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W08-MANIFESTO-FACT:Clarify that manifestos inform voters and provide accountability benchmarks, while implementation depends on legal powers, budgets, legislative support and other constraints; do not describe them as automatically enforceable contracts.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W08-MERITS-DEMERITS-FACT:Present these as possible context-dependent trade-offs, not universal consequences of party count; distinguish institutional design and political practice.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W08-MULTI-PARTY-FACT:Qualify coalition formation by parliamentary/presidential context and describe the USA as multiparty in formal existence but two-party-dominant in practice; do not present coalition as automatic.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W08-ONE-PARTY-EXAMPLES-FACT:Update the examples with dated, country-specific evidence and distinguish strict single-party systems from dominant-party/hegemonic arrangements. Do not repeat historical one-party examples as current.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W08-READING-VERIFICATION:Verify exact editions and page contents before treating the references as checked reading; do not invent bibliographic details.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W08-REVISION-CONTEXT:Explain zero-party only with its Nigerian historical context (non-partisan local-government elections, including 1987/1996); resolve the separation-of-powers questions' placement or provide separately authorized teaching.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W08-TWO-PARTY-FACT:Teach the distinction between two-party legal systems and two-party-dominant competition; date the Nigerian Third Republic example and qualify the USA/UK examples.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W08-WEEKEND-MCQ-AMBIGUITY:Rewrite ambiguous items/options under a separately authorized correction task so each has one defensible answer and the party-system distinctions are accurate; do not key the current set.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W09-ASSESSMENT-KEYS:If later authorized, provide complete answers and criterion-level marks from corrected/taught content; preserve ambiguous or out-of-topic stems as open rather than guessing.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W09-CANDIDATE-ELIGIBILITY-FACT:Replace the generic list with office-specific constitutional requirements and disqualifications; distinguish voter residence from candidate qualifications, personal eligibility from nomination procedure, and specific disqualifications from a blanket criminal-record rule.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W09-FRANCHISE-SCOPE-FACT:Define franchise primarily as the right to vote; explain that standing for office is governed by separate constitutional eligibility and disqualification provisions.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W09-READING-VERIFICATION:Verify exact editions and page contents before treating the references as checked reading; do not invent bibliographic details.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W09-RESTRICTED-FRANCHISE-FACT:Present restricted suffrage as a historical form of exclusion, distinguish its advocates' arguments from evidence, and do not present race/sex/property/tax restrictions as current Nigerian law.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W09-REVISION-MISALIGNMENT:Resolve their placement or provide separately authorized teaching before treating the whole revision set as covered; preserve the original stems.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W09-UNIVERSAL-FRANCHISE-FACT:Correct the current Nigerian voter qualifications using Electoral Act 2022 s12 and Constitution ss77(2)/117(2); remove stereotypes about literacy and qualify inmate voting with current law/INEC-court context.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W09-WEEKEND-MCQ-AMBIGUITY:Rewrite the ambiguous stems/options under a separately authorized correction task so each has one defensible answer; do not key the current ambiguous questions.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W10-ABSOLUTE-SECOND-ROUND-FACT:Correct the general two-round definition and explain the Nigerian presidential/gubernatorial majority and geographic-spread rules, including the Constitution's specified second-election candidates; do not invent a 10% threshold.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W10-ASSESSMENT-KEYS:If later authorized, provide complete answers and criterion-level marks from corrected/taught content; preserve ambiguous or out-of-topic stems as open rather than guessing.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W10-AV-STV-FACT:Explain AV as a single-winner ranked-preference system with transfers from eliminated candidates; distinguish it from STV in multi-member districts, where surplus votes from elected candidates may also transfer.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W10-DEFINITION-FACT:Define electoral system as the rules translating votes into winners/seats; distinguish formula/district/ballot rules from independent administration, voter education, secrecy and fair counting.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W10-MERITS-DEMERITS-FACT:Present these as possible trade-offs dependent on electoral rules, district magnitude, political institutions and social context; avoid universal causal claims.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W10-PLURALITY-FACT:Use the precise term plurality/FPTP and distinguish it from an absolute majority; qualify cost, stability and representation claims.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W10-PR-STV-FACT:Correctly distinguish List PR (party-centred lists and proportional seat allocation) from STV (candidate-centred ranked ballots, multi-member districts and quota-based transfers).
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W10-READING-VERIFICATION:Verify exact editions and page contents before treating the references as checked reading; do not invent bibliographic details.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W10-REVISION-MISALIGNMENT:Resolve their placement or provide separately authorized teaching before treating the entire revision set as covered; preserve the original stems.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W10-WEEKEND-MCQ-AMBIGUITY:Clarify the intended term and rewrite the item so it has one defensible answer; do not key the current ambiguous item.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W11-ASSESSMENT-KEYS:If later authorized, provide complete answers and criterion-level marks from corrected/taught content; preserve unresolved or out-of-topic stems as open rather than guessing.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W11-CONSTITUENCY-LAW-FACT:Correct the factor list against the constitutional principles: population quota, contiguity, State-boundary integrity, statutory seat allocation and periodic review. Treat other community/administrative considerations as contextual only, not as authority to segregate by ethnicity or religion or to override population equality.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W11-MULTI-MEMBER-FACT:Distinguish List PR, STV and block-vote ballot rules; explain that district magnitude alone does not guarantee proportional/minority representation.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W11-MULTI-MEMBER-MERITS-MISSING:Keep this objective UNRESOLVED until a separately authorized source/lesson provides the missing comparison; do not invent it from the short definition.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W11-PROBLEMS-FACT:Use precise, current and country-specific language; discuss population-data, mapping/accessibility, technical capacity and gerrymandering challenges without stereotyping communities or describing rural residents in derogatory terms.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W11-READING-VERIFICATION:Verify exact editions and page contents before treating the references as checked reading; do not invent bibliographic details.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W11-REVISION-MISALIGNMENT:Resolve their placement or provide separately authorized teaching before treating the full revision set as covered; preserve the original stems.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W11-SINGLE-MEMBER-FACT:Define the type by one seat/representative per district; distinguish this from the total number of ballots cast across concurrent elections. Qualify accountability, stability and democratic-quality claims as possible effects.
+  SS1 packages: OPEN_ITEM:GOVERNMENT-T3-W11-WEEKEND-MCQ-AMBIGUITY:Clarify the intended factor categories and rewrite the options so only one answer is defensible; do not key the current ambiguous item.
+  SS1 packages: PENDING_PACKAGE:government
+
+Normal curriculum order (1-based, per class/subject/term):
+
+AUDIT BLOCKED — resolve the reported conditions before import. No database changes made.

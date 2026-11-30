@@ -1,0 +1,632 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: BLOCKED/PENDING; candidate rows 25
+Parsed 0 topic row(s) from 0 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+
+617 file(s) failed to read:
+  SS1 packages: ASSET_NOT_APPROVED:YO-T1-W03-EDE-VOWEL-CHART-1
+  SS1 packages: INCOMPLETE_COVERAGE:COV-YOR-T1-W07-EDE-SOURCE-TABLE-RECONCILIATION
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W01-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W01-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W01-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W02-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W02-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W02-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W03-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W03-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W03-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W04-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W04-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W04-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W05-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W05-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W05-ASSESS
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W05-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W05-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W05-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W05-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W05-EDE-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W05-EDE-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W05-EDE-07
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W05-LIT-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W05-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W05-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W05-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W06-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W06-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W06-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W06-ASSESS
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W06-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W06-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W06-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W06-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W06-EDE-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W06-EDE-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W06-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W06-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W07-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W07-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W07-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W07-ASSESS
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W07-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W07-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W07-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W07-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W07-EDE-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W07-EDE-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W07-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W07-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W08-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W08-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W08-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W08-ASSESS
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W08-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W08-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W08-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W08-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W08-LIT-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W08-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W08-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T1-W08-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W01-ASSESS-ADJ
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W01-ASSESS-APA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W01-ASSESS-ISE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W01-ASSESS-REVISION
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W01-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W01-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W01-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W01-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W01-EDE-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W01-EDE-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W01-EDE-07
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W01-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W01-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W01-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W02-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W02-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W02-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W02-ASA-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W02-ASSESS-APA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W02-ASSESS-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W02-ASSESS-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W02-ASSESS-ISE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W02-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W02-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W02-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W02-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W02-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W02-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W02-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-ASSESS-APA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-ASSESS-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-ASSESS-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-ASSESS-ISE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-EDE-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-EDE-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-EDE-07
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-EDE-08
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W03-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-ASA-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-ASA-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-ASA-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-ASA-07
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-ASA-08
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-ASSESS-APA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-ASSESS-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-ASSESS-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-ASSESS-ISE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W04-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-ASA-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-ASA-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-ASA-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-ASSESS-APA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-ASSESS-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-ASSESS-ISE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W05-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W06-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W06-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W06-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W06-ASA-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W06-ASA-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W06-ASA-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W06-ASSESS-APA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W06-ASSESS-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W06-ASSESS-ISE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W06-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W06-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W06-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W06-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W06-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-ASA-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-ASA-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-ASSESS-APA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-ASSESS-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-ASSESS-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-LIT-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-LIT-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W07-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W08-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W08-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W08-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W08-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W08-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W08-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W08-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W08-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W08-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-ASA-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-ASA-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-ASSESS-APA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-ASSESS-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-ASSESS-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-ASSESS-ISE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-LIT-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-LIT-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-LIT-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W09-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-ASA-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-ASSESS-APA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-ASSESS-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-ASSESS-ISE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-LIT-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-LIT-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-LIT-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T2-W10-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-ASA-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-ASSESS-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-ASSESS-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-ASSESS-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-ASSESS-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-ASSESS-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-EDE-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-LIT-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-LIT-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W01-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-ASSESS-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-ASSESS-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-ASSESS-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-ASSESS-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-EDE-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-LIT-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-LIT-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W02-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-ASA-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-ASA-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-ASA-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-ASSESS-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-ASSESS-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-ASSESS-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-ASSESS-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-ASSESS-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-ASSESS-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-EDE-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-EDE-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-EDE-07
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-EDE-08
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-LIT-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-LIT-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-LIT-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W03-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-ASA-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-ASA-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-ASA-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-ASA-07
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-ASSESS-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-ASSESS-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-ASSESS-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-EDE-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-EDE-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-EDE-07
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-EDE-08
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-EDE-09
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-LIT-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-LIT-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W04-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W05-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W05-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W05-ASSESS-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W05-ASSESS-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W05-ASSESS-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W05-ASSESS-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W05-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W05-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W05-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W05-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W05-LIT-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W05-REF-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W05-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W05-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W05-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-ASA-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-ASA-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-ASSESS-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-ASSESS-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-ASSESS-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-ASSESS-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-ASSESS-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-ASSESS-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-EDE-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-EDE-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-EDE-07
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-EDE-08
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-EDE-09
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-LIT-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-LIT-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-LIT-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-LIT-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-REF-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W06-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-ASA-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-ASSESS-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-ASSESS-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-ASSESS-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-ASSESS-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-ASSESS-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-ASSESS-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-EDE-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-EDE-06
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-EDE-07
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-LIT-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-LIT-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-LIT-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-LIT-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-REF-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W07-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-APA-KEJI-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-APA-KEJI-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-APAPO-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-APAPO-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-ASA-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-ASA-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-EDE-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-EDE-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-EDE-ASSESS-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-LIT-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-LIT-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-LIT-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-LIT-ASSESS-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-MCQ-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-MCQ-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-MCQ-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-MCQ-04
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-MCQ-05
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W08-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W09-ASSESS-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W09-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W09-EDE-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W09-LIT-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W09-LIT-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W09-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W09-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W09-SCHEME-LIT
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W10-ASA-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W10-ASA-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W10-ASSESS-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W10-ASSESS-02
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W10-ASSESS-03
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W10-EDE-01
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W10-SCHEME-ASA
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W10-SCHEME-EDE
+  SS1 packages: INCOMPLETE_COVERAGE:YO-T3-W10-SCHEME-LIT
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W01-ASA
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W01-EDE
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W01-LIT
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W02-ASA
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W02-EDE
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W02-LIT
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W03-ASA
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W03-EDE
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W03-LIT
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W04-ASA
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W04-EDE
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W04-LIT
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W05-ASA
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W05-EDE
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W05-LIT
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W05-LIT-PRACTICE
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W06-ASA
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W06-EDE
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T1-W07-EDE-ORTHOGRAPHY
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T3-W01-ASA
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T3-W01-EDE
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T3-W01-LIT-PRACTICE
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T3-W08-ASA
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T3-W08-EDE
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-YORUBA-T3-W08-LIT
+  SS1 packages: NO_PARSED_LESSONS:SS1-SRC-48b641249e3b
+  SS1 packages: NO_PARSED_LESSONS:SS1-SRC-4cc6aae9ed7d
+  SS1 packages: NO_PARSED_LESSONS:SS1-SRC-ec4a5095420d
+  SS1 packages: OPEN_ITEM:YORUBA-OBJECTIVE-INDEXING:Complete the pending visual and foundation items, then the remaining 2nd- and 3rd-Term indexes; only then can YO-SCOPE-OBJECTIVE-INDEXING be closed. All three assigned sources are registered; extend the affected_ids of this item if further sources are assigned.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-PRE-SCHEME-LIST:The scheme mapping recorded across YO-T1-W01..W08-SCHEME-* must be confirmed once for the term by the subject owner or expert (the 22 topics in order, the eight week boundaries and the two-topic Weeks 6 and 7), and the irregular term heading must be decided under the notation and defect decisions; until then the per-week SCHEME-MAPPING items stay open. No teaching is authored and no topic is renumbered here.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-TABLES:Every lesson that uses a table must render it as a table with its header row above its columns and one row per source row: tables 1, 2, 3, 4, 5, 7 and 8 with their 3 or 4 columns, and table 6 as a 10-column matrix with its two label columns intact. Keep the empty cells empty, keep stacked cell paragraphs on separate lines, do not fill a gap from the prose, do not reorder rows, and do not pair table 8's last row positionally. The defects already recorded in YORUBA-T1-W01/W04/W06/W07-SOURCE-DEFECTS are corrected only through their YO-FACT items. No render of any table is committed.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W01-GREETING-LEXICON-REVIEW:A Yoruba language expert must inspect the original Week 1 source page and confirm the local occupational greeting forms and responses before any uncertain form is represented as source-exact or fully covered.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W01-ROW-IDENTITY:Adopt the eight split_before rules recorded in YORUBA-T1-WEEK-LABELS (SS1-SRC-48b641249e3b-R003..R010), then re-bind the Week 1 coverage entries to identity targets and re-run the plan audit.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W01-SCHEME-MAPPING:Teacher or owner confirms that the opening list is in chronological week order and that Week 1 is topics 1-3; YO-PRE-T1-1 must hash-account the whole list and classify it. Until then the scheme mapping is PARTIAL.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W02-ASA-LEXICAL-REVIEW:A Yoruba subject expert must inspect the original page and confirm or replace each uncertain term before the ASA objective can be marked fully covered.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W02-ROW-IDENTITY:Adopt the eight split_before rules recorded in YORUBA-T1-WEEK-LABELS (SS1-SRC-48b641249e3b-R003..R010), then re-bind the Week 2 coverage entries to identity targets and re-run the plan audit.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W02-SCHEME-MAPPING:Confirm the position-based mapping of all 22 topics to the eight teaching sections, together with hash-accounting and classification of the whole list, under YO-PRE-T1-1 (PENDING); if the mapping is confirmed, record it once for the term rather than per week. No objective was invented beyond the source text.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W03-ASA-PROVERB-REVIEW:Yoruba subject expert to confirm the source category wording and review any source proverb/gloss that is to be restored as a traditional example.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W03-ROW-IDENTITY:Adopt the eight split_before rules recorded in YORUBA-T1-WEEK-LABELS (SS1-SRC-48b641249e3b-R003..R010), then re-bind the Week 3 coverage entries to identity targets and re-run the plan audit.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W03-SCHEME-MAPPING:Confirm the position-based mapping of all 22 topics to the eight teaching sections, with hash-accounting and classification of the whole list, under YO-PRE-T1-1 (PENDING); if confirmed, record it once for the term rather than per week. No objective was invented beyond the source text.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W03-VOWEL-CHART-RUNTIME-VERIFY:During the later verification phase, render the asset in the student lesson view and confirm title, description, layout, labels and responsive behaviour. Do not claim runtime delivery verified before that check.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W04-ASA-RECIPE-DETAIL:Yoruba home-economics/ASA reviewer to confirm the exact local ingredient names and method intended by the original Week 4 source.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W04-CONSONANT-CHART:Create and validate an accessible consonant place/manner chart and confirm the IPA/phonetic labels with a Yoruba phonetics reviewer.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W04-ROW-IDENTITY:Adopt the eight split_before rules recorded in YORUBA-T1-WEEK-LABELS (SS1-SRC-48b641249e3b-R003..R010), then re-bind the Week 4 coverage entries to identity targets and re-run the plan audit.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W04-SCHEME-MAPPING:Confirm the position-based mapping of all 22 topics to the eight teaching sections, together with hash-accounting and classification of the whole list, under YO-PRE-T1-1 (PENDING); if the mapping is confirmed, record it once for the term rather than per week. No objective was invented beyond the source text.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W05-ASSESSMENT-GAPS:Record the missing answers, marks and completion criteria in YO-FACT-T1-W05-DEFECTS and decide whether the practical keeps its five-and-five demand or is reduced to the examples the text supports; the assessment gap is recorded here, not filled.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W05-LIT-SET-TEXT:Teacher to provide/confirm the exact WAEC/NECO set prose title and authorised student-use text before set-text questions can be completed.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W05-LITIRESO-EMPTY:The owner must name the WAEC/NECO prose text that this Year group is to study (title, author, edition and the year whose syllabus applies) or confirm that the strand is to be dropped for this term; the answer becomes the factual basis of YO-LES-T1-W05-LIT. Until then the LITIRESO objective is UNRESOLVED.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W05-NOTATION:Decide one notation for the whole term (acute, grave, macron and caron forms, how they are encoded, and how they are shown in examples) and apply it to every Week 5 example and proverb before the lessons are authored; record the decision in YO-FACT-T1-W05-DEFECTS. Until then the level-tone and contour-tone examples cannot be verified.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W05-ROW-IDENTITY:Adopt the eight split_before rules recorded in YORUBA-T1-WEEK-LABELS (SS1-SRC-48b641249e3b-R003..R010), then re-bind the Week 5 coverage entries to identity targets and re-run the plan audit.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W05-SCHEME-MAPPING:Confirm the position-based mapping of all 22 topics to the eight teaching sections, together with hash-accounting and classification of the whole list, under YO-PRE-T1-1 (PENDING); if confirmed, record it once for the term rather than per week. No objective was invented beyond the source text.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W05-SOURCE-DEFECTS:Obtain one recorded subject-expert decision on every listed defect together with the notation decision (YORUBA-T1-W05-NOTATION) under YO-FACT-T1-W05-DEFECTS; the Week 5 lessons must not copy the uncorrected text. No correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W05-TONE-EXAMPLES:Yoruba phonology reviewer to confirm the original source word examples and their intended tone patterns before the source examples are restored.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W06-ASA-PROVERB-REVIEW:Yoruba subject expert to confirm the original proverb wording, tone marks and glosses before all source proverb tasks are considered covered.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W06-ASSESSMENT-GAPS:Record the missing answers, marks and completion criteria in YO-FACT-T1-W06-DEFECTS and decide how the practical is to be bounded to occupations the body actually covers; the assessment gap is recorded here, not filled.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W06-EDE-SYLLABIC-NASAL:Yoruba phonology reviewer to confirm the exact syllabic nasal examples and segmentation conventions before this item is closed.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W06-NOTATION:Apply the term-wide notation decision recorded in YO-FACT-T1-W05-DEFECTS (or the superseding decision in YO-FACT-T1-W06-DEFECTS) to every Week 6 example and proverb before the lessons are authored. Until then the syllabic-nasal segmentation and the proverbs cannot be verified.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W06-ROW-IDENTITY:Adopt the eight split_before rules recorded in YORUBA-T1-WEEK-LABELS (SS1-SRC-48b641249e3b-R003..R010), then re-bind the Week 6 coverage entries to identity targets and re-run the plan audit.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W06-SCHEME-MAPPING:Confirm the position-based mapping of all 22 topics to the eight teaching sections, including the two-strand Weeks 6 and 7 and the missing third topic, together with hash-accounting and classification of the whole list, under YO-PRE-T1-1 (PENDING); if confirmed, record it once for the term rather than per week. No objective was invented beyond the source text.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W06-SOURCE-DEFECTS:Obtain one recorded subject-expert decision on every listed defect together with the notation decision (YORUBA-T1-W06-NOTATION) under YO-FACT-T1-W06-DEFECTS; the Week 6 lessons must not copy the uncorrected text and must not reuse the table's misaligned rows. No correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W06-VISUALS:Write each of the five Week 6 examples as a text pair - word, then a colon or right arrow, then the segmentation ("Ke: k – e") - in YO-LES-T1-W06-EDE, and do not reproduce the five connectors as a figure. No asset is created or changed here.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W07-ASSESSMENT-GAPS:Record the missing answers, marks and completion criteria in YO-FACT-T1-W07-DEFECTS and decide how the ten-spelling exercises are to be bounded to forms the corrected table pairs; the assessment gap is recorded here, not filled.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W07-BENEFITS-MISSING:The owner must decide whether the Week 7 ASA lesson teaches the benefits from an authoritative source that must be named (a textbook, the scheme note or a recorded expert statement), or whether the topic is to be scoped to the eight behaviours and the benefits explicitly deferred. No benefit is invented in this item.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W07-ROW-IDENTITY:Adopt the eight split_before rules recorded in YORUBA-T1-WEEK-LABELS (SS1-SRC-48b641249e3b-R003..R010), then re-bind the Week 7 coverage entries to identity targets and re-run the plan audit.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W07-SCHEME-MAPPING:Confirm the position-based mapping of all 22 topics to the eight teaching sections, including the two-topic Weeks 6 and 7 and the three-topic Week 8, together with hash-accounting and classification of the whole list, under YO-PRE-T1-1 (PENDING); if confirmed, record it once for the term rather than per week. No objective was invented beyond the source text.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W07-SOURCE-DEFECTS:Use the orthography policy and supplementary EDE lesson for learner-facing spelling instruction. Recover the original Week Seven DOCX table to reconcile all 24 forms and the missing note. For ASA, obtain an authoritative named source for the benefits or an owner-approved scope decision; then rewrite the definition/eight behaviours and supply a complete answer key and marking scheme. Do not copy the uncorrected source paragraph/table.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W07-SOURCE-TABLE-ALIGNMENT:Recover the exact YORUBA.docx member (SHA-256 7403d8243ee646a221bb3d92fe18d202c73be0bde4deb10fa68a3dec0b4a6aef), inspect the full 5-row table and its cell formatting, then reconcile each original pair against the 1974 official orthography. Do not pair “Okorin” with “Okunrin” unless a qualified Yoruba linguist confirms the intended word. Supply the missing IFIYESI note only from the authoritative original/approved source.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W08-ASSESSMENT-GAPS:Record the missing answers, marks and completion criteria in YO-FACT-T1-W08-DEFECTS and decide how the six-type question is to be reconciled with the seven listed types and how the explanation question is to be supplied; the assessment gap is recorded here, not filled.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W08-LITIRESO-EMPTY:The owner must name the WAEC/NECO literature text that this Year group is to study (title, author, edition and the year whose syllabus applies) or confirm that the strand is to be dropped for this term; the answer becomes the factual basis of YO-LES-T1-W08-LIT. Until then the LITIRESO objectives YO-T1-W08-SCHEME-LIT and YO-T1-W08-LIT-01 are UNRESOLVED.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W08-NOTATION:Apply the term-wide notation decision recorded in YO-FACT-T1-W05-DEFECTS (or the superseding decision in YO-FACT-T1-W06/W07/W08-DEFECTS) to the definition, the seven type names and the six principles before the lessons are authored. Until then the spellings cannot be verified.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W08-ROW-IDENTITY:Adopt the eight split_before rules recorded in YORUBA-T1-WEEK-LABELS (SS1-SRC-48b641249e3b-R003..R010), then re-bind the Week 8 coverage entries to identity targets and re-run the plan audit.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W08-SCHEME-MAPPING:Confirm the position-based mapping of all 22 topics to the eight teaching sections, including the two-topic Weeks 6 and 7 and the three-topic Week 8, together with hash-accounting and classification of the whole list, under YO-PRE-T1-1 (PENDING); if confirmed, record it once for the term rather than per week. No objective was invented beyond the source text.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-W08-SOURCE-DEFECTS:Obtain one recorded subject-expert decision on every listed defect together with the notation decision (YORUBA-T1-W08-NOTATION) and the set-text decision (YORUBA-T1-W08-LITIRESO-EMPTY) under YO-FACT-T1-W08-DEFECTS; the Week 8 lessons must not copy the uncorrected text. No correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T1-WEEK-LABELS:Choose and record one option. Option A (recommended, no foundation change): add eight split_before rules SS1-SRC-48b641249e3b-R003..R010 for source SS1-SRC-48b641249e3b with week_label 1..8 and the anchors "OSE KIN-IN-NI", "OSE KEJI", "OSE KETA", "OSE KERIN", "OSE KARUN-UN", "\tOSE KEFA\t", "OSE KEJE", "OSE KEJO" (each occurs exactly once and starts a line; week 6 "\tOSE KEFA\t" must keep its leading and trailing tab so the anchor starts at a line boundary); this deletes no source character and yields rows titled with the ordinals. Option B only if the stored week label must read "OSE KIN-IN-NI".."OSE KEJO": approve a bounded foundation change (a schema field plus compiler/parser support for an explicit label, with a contract version bump) - not made here. Either way, do not use docs/ss1/work/SS1-02/author_packages.py source(split_lines=...) unchanged: SPLITS has no entry for this source and the label defaults to "1" (line 47), which would collapse all eight weeks. Then re-bind the eight Week 1 rows and re-run the plan audit (deferred by owner).
+  SS1 packages: OPEN_ITEM:YORUBA-T2-PRE-SCHEME-MAPPING:Owner or expert confirms once for the term the 12-row-to-item mapping (rows 9-23, 27-35, 37-43, 45-55, 57-67, 69-79, 81-91, 93-105, 107-123, 125-137, 139 and 141 to YO-WK-T2-W01..W12) and the scheme-only disposition of rows 8, 11 and 12 (Week 8 has no teaching body; Weeks 11 and 12 are the revision and examination pointers), and decides whether the 14 automatically numbered scheme sub-topic paragraphs need their Word bullet or lower-Roman markers preserved in any delivery artefact, since extractRawText emits none; until then the per-week YORUBA-T2-W01..W10-SCHEME-MAPPING items stay open. No teaching is authored and no scheme row is treated as a teaching body.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W01-ASSESSMENT-GAPS:Supply an answer key and marking scheme, or record an explicit decision that these exercises are teacher-marked without a key; do not fabricate answers.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W01-CONTENT-GAPS:Supply source text for Oge sise and for the selected literature text, or record an explicit deferral; replacement lessons YO-LES-T2-W01-ASA and YO-LES-T2-W01-LIT author the missing content once a decision exists. Do not invent content.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W01-NOTATION:Subject expert supplies tone-marked and sub-dotted forms (or approves a documented ASCII convention) for the Week 1 material; no marks were added or normalised in this inventory.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W01-ROW-IDENTITY:Adopt the nine split_before rules recorded in YORUBA-T2-WEEK-LABELS (SS1-SRC-ec4a5095420d-R005..R013), then re-bind the Week 1 coverage entries to identity targets and re-run the plan audit. No rule is added and no parser run is claimed here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W01-SCHEME-MAPPING:Owner or teacher confirms that Week 1 is the scheme row at lines 9-23, that oro aponle and oro apejuwe are in scope under Atunyewo awon isori oro although the sub-list omits them, and that the ASA and LITIRESO objectives are supplied separately or formally deferred. No objective is invented here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W01-SOURCE-DEFECTS:Subject expert confirms or corrects each defect; lessons must not copy the uncorrected text. No correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W02-ASSESSMENT-GAPS:Supply an answer key and marking scheme, or record an explicit decision that these exercises are teacher-marked without a key; do not fabricate answers.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W02-CONTENT-GAPS:Supply source text for Oge sise and for the selected literature text, or record an explicit deferral; YO-LES-T2-W01-ASA is the queued replacement for Oge sise and YO-LES-T2-W02-LIT for the literature objective. Confirm that the function-type exercises belong to Week 3 or supply their teaching in Week 2. Do not invent content.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W02-NOTATION:Subject expert supplies tone-marked and sub-dotted forms (or approves a documented ASCII convention) for the Week 2 material, and confirms the treatment of the soft hyphen; no marks were added or normalised in this inventory.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W02-ROW-IDENTITY:Adopt the nine split_before rules recorded in YORUBA-T2-WEEK-LABELS (SS1-SRC-ec4a5095420d-R005..R013), then re-bind the Week 2 coverage entries to identity targets and re-run the plan audit. No rule is added and no parser run is claimed here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W02-SCHEME-MAPPING:Owner or teacher confirms that Week 2 is the scheme row at lines 27-35, that the body is expected to teach only the three structural types, that the gbolohun ase sentence at 911 is stray text belonging to Week 3, and that Oge sise and the literature objective are supplied separately or formally deferred. No objective is invented here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W02-SOURCE-DEFECTS:Subject expert confirms or corrects each defect; lessons must not copy the uncorrected text. No correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W03-ASSESSMENT-GAPS:Supply an answer key and marking scheme, or record an explicit decision that these exercises are teacher-marked without a key; do not fabricate answers.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W03-CONTENT-GAPS:Supply source text for alaye, for the four undefined patterns and for the selected literature text, or record an explicit deferral; YO-LES-T2-W03-EDE, YO-LES-T2-W03-ASA and YO-LES-T2-W03-LIT are the queued replacements. Do not invent content.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W03-NOTATION:Subject expert supplies tone-marked and sub-dotted forms (or approves a documented ASCII convention) for the Week 3 material; no marks were added or normalised in this inventory.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W03-ROW-IDENTITY:Adopt the nine split_before rules recorded in YORUBA-T2-WEEK-LABELS (SS1-SRC-ec4a5095420d-R005..R013), then re-bind the Week 3 coverage entries to identity targets and re-run the plan audit. No rule is added and no parser run is claimed here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W03-SCHEME-MAPPING:Owner or teacher confirms that Week 3 is the scheme row at lines 37-43, that 1081 is a copy error for the function classification, that oge sise and alakanpo belong to earlier weeks, and that the literature objective is supplied separately or formally deferred. No objective is invented here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W03-SOURCE-DEFECTS:Subject expert confirms or corrects each defect; lessons must not copy the uncorrected text. No correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W04-ASSESSMENT-GAPS:Supply an answer key, essay plan and marking scheme, or record an explicit decision that these exercises are teacher-marked without a key; do not fabricate answers.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W04-CONTENT-GAPS:Supply source text for the essay-writing procedure, the idana items and the selected literature text, or record an explicit deferral; YO-LES-T2-W04-EDE, YO-LES-T2-W04-ASA and YO-LES-T2-W04-LIT are the queued replacements. Do not invent content.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W04-NOTATION:Subject expert supplies tone-marked and sub-dotted forms (or approves a documented ASCII convention) for the Week 4 material; no marks were added or normalised in this inventory.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W04-ROW-IDENTITY:Adopt the nine split_before rules recorded in YORUBA-T2-WEEK-LABELS (SS1-SRC-ec4a5095420d-R005..R013), then re-bind the Week 4 coverage entries to identity targets and re-run the plan audit. No rule is added and no parser run is claimed here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W04-SCHEME-MAPPING:Owner or teacher confirms that Week 4 is the scheme row at lines 45-55, that Asapejuwe and ALAPEJUWE are the same essay type, that ilana kiko aroko and the ohun elo idana are expected to be supplied separately or formally deferred, and that the literature objective has no body. No objective is invented here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W04-SOURCE-DEFECTS:Subject expert confirms or corrects each defect; lessons must not copy the uncorrected text. No correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W05-ASSESSMENT-GAPS:Supply an answer key, the status of the 1539/1543 rendering, a corrected MCQ set and a reference, or record an explicit decision that these exercises are teacher-marked without a key; do not fabricate answers.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W05-CONTENT-GAPS:Supply source text for ana sise, the selected literature text and a reference, and decide whether the rules at 1469-1489 suffice as ilana or a procedure must be supplied; YO-LES-T2-W05-EDE, YO-LES-T2-W05-ASA and YO-LES-T2-W05-LIT are the queued replacements. Do not invent content.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W05-NOTATION:Subject expert supplies tone-marked and sub-dotted forms (or approves a documented ASCII convention) for the Week 5 material; no marks were added or normalised in this inventory.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W05-ROW-IDENTITY:Adopt the nine split_before rules recorded in YORUBA-T2-WEEK-LABELS (SS1-SRC-ec4a5095420d-R005..R013), then re-bind the Week 5 coverage entries to identity targets and re-run the plan audit. No rule is added and no parser run is claimed here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W05-SCHEME-MAPPING:Owner or teacher confirms that Week 5 is the scheme row at lines 57-67, that the four body types and the three scheme sub-items are to be reconciled (in particular whether ana sise is expected to be supplied separately or formally deferred and whether jiji iyawo gbe and pade mi ni diiko are intended), and that the literature objective has no body. No objective is invented here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W05-SOURCE-DEFECTS:Subject expert confirms or corrects each defect; lessons must not copy the uncorrected text. No correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W06-ASSESSMENT-GAPS:Supply an answer key, corrected option lists, a completed part-two heading and full references, or record an explicit decision that these exercises are teacher-marked without a key; do not fabricate answers.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W06-CONTENT-GAPS:Supply source text for the two EDE objectives, the three literature objectives and the Yigi type, and decide whether the comparison at 1633 and 1637 suffices; YO-LES-T2-W06-EDE, YO-LES-T2-W06-ASA and YO-LES-T2-W06-LIT are the queued replacements. Do not invent content.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W06-NOTATION:Subject expert supplies tone-marked and sub-dotted forms (or approves a documented ASCII convention) for the Week 6 material and confirms that the curly quotes and ellipses are formatting accidents; no marks were added or normalised in this inventory.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W06-ROW-IDENTITY:Adopt the nine split_before rules recorded in YORUBA-T2-WEEK-LABELS (SS1-SRC-ec4a5095420d-R005..R013), then re-bind the Week 6 coverage entries to identity targets and re-run the plan audit. No rule is added and no parser run is claimed here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W06-SCHEME-MAPPING:Owner or teacher confirms that Week 6 is the scheme row at lines 69-79, whether iyato ati ijora at line 73 is a separate ASA objective or part of line 71, what Yigi denotes and whether mosolasi replaces or accompanies it, and that the three literature objectives have no body. No objective is invented here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W06-SOURCE-DEFECTS:Subject expert confirms or corrects each defect; lessons must not copy the uncorrected text. No correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W07-ASSESSMENT-GAPS:Supply an answer key, corrected numbering and option lists, a distinct set of questions and a meaning for lekun-un-rere, or record an explicit decision that these exercises are teacher-marked without a key; do not fabricate answers.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W07-CONTENT-GAPS:Supply the missing number forms and ordinals, a description of aajo, a definition of eewo and oro idile, and a definition of itan oloro geere and an account of burial practice, or record an explicit deferral; YO-LES-T2-W07-EDE, YO-LES-T2-W07-ASA and YO-LES-T2-W07-LIT are the queued replacements. Do not invent content.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W07-NOTATION:Subject expert supplies tone-marked and sub-dotted forms (or approves a documented ASCII convention) for the Week 7 material and replaces the en dashes and curly quotes with the agreed punctuation; no marks were added or normalised in this inventory.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W07-ROW-IDENTITY:Adopt the nine split_before rules recorded in YORUBA-T2-WEEK-LABELS (SS1-SRC-ec4a5095420d-R005..R013), then re-bind the Week 7 coverage entries to identity targets and re-run the plan audit. No rule is added and no parser run is claimed here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W07-SCHEME-MAPPING:Owner or teacher confirms that Week 7 is the scheme row at lines 81-91, that oro ile and oro idile name the same thing, and whether itan oloro geere is the same genre as litireso atenudenu or a separate objective to be supplied. No objective is invented here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W07-SOURCE-DEFECTS:Subject expert confirms or corrects each defect, especially the arithmetic of the number examples, the ordinal gap for 21-30 and the medical and ritual claims; lessons must not copy the uncorrected text. No correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W08-ASSESSMENT-GAPS:Author Week 8 assessment together with the replacement lessons, with complete answers, marking that sums exactly and a completion standard, once YO-FACT-T2-W08-DEFECTS is decided; do not fabricate answers.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W08-BODY-ABSENT:The owner must confirm the absence and either supply an authoritative Week 8 body or authorise the three replacement lessons to be written from named sources; no body content is invented in this item. The replacement lessons are YO-LES-T2-W08-EDE, YO-LES-T2-W08-ASA and YO-LES-T2-W08-LIT.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W08-CONTENT-GAPS:Supply the missing dialect, ajumolo, naming-ceremony and literature content from named authoritative sources, or record an explicit deferral; YO-LES-T2-W08-EDE, YO-LES-T2-W08-ASA and YO-LES-T2-W08-LIT are the queued replacements. Do not invent content.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W08-NOTATION:Subject expert supplies tone-marked and sub-dotted forms (or approves a documented ASCII convention) for every Week 8 term before the replacement lessons are authored; no marks were added or normalised in this inventory.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W08-ROW-IDENTITY:Adopt the nine split_before rules recorded in YORUBA-T2-WEEK-LABELS (SS1-SRC-ec4a5095420d-R005..R013), decide how Week 8, which has no section, is represented (the existing UNRESOLVED coverage is the default), then re-bind the Week 8 coverage entries and re-run the plan audit. No rule is added and no parser run is claimed here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W08-SCHEME-MAPPING:Confirm that lines 95 and 97 are EDE sub-objectives, that Week 8 is the absent teaching section, and that the three strands are EDE, ASA and LITIRESO; then classify all 12 scheme rows under YO-PRE-T2-1 (PENDING). No objective was invented beyond the source text.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W08-SOURCE-DEFECTS:Subject expert confirms or corrects each defect and supplies the tone-marked and sub-dotted forms under YO-FACT-T2-W08-DEFECTS; the Week 8 lessons must not copy the uncorrected scheme text. No correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W09-ASSESSMENT-GAPS:Add answers, keys, mark allocations and completion criteria when the lessons are authored, and replace or repair the defective questions listed here; no answer is authored in this item.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W09-CONTENT-GAPS:Author the missing explanations in the three Week 9 lessons, using the source only where it teaches and an expert decision where it does not; no content is supplied here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W09-LITIRESO-ABSENT:Obtain an expert decision that supplies or authorises authoritative aalo content - the types apamo and apagbe and any types cut off after the comma, the uses of aalo, and the language devices in aalo - so YO-LES-T2-W09-LIT can be authored without inventing content; no content is invented here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W09-NOTATION:Supply tone-marked and sub-dotted forms for every Week 9 term before teaching; the lessons must not copy the unmarked spellings.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W09-ROW-IDENTITY:Adopt the nine split_before rules recorded in YORUBA-T2-WEEK-LABELS (SS1-SRC-ec4a5095420d-R005..R013), then re-bind the Week 9 coverage entries to identity targets and re-run the plan audit. No rule is added and no parser run is claimed here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W09-SCHEME-MAPPING:Owner or teacher confirms that Week 9 is scheme 107-123, whether aroko asotan is the same objective as aroko oniroyin, which five name types are intended, and the full list of aalo types and language devices. No objective is invented here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W09-SOURCE-DEFECTS:Correct the listed defects in the lessons without copying the uncorrected text; no correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W10-ASSESSMENT-GAPS:Add answers, keys, mark allocations and completion criteria when the lessons are authored, and replace or repair the defective items, resolving the five-against-ten noun types and five-against-six goods counts.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W10-CONTENT-GAPS:Author the missing explanations in the three Week 10 lessons, using the source only where it teaches and an expert decision where it does not; no definition, example or name is invented here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W10-LITIRESO-ABSENT:Obtain an expert decision that supplies or authorises authoritative content for ewi alohun, oriki orile and ijala, and either author the Week 10 literature lesson from it or confirm that the strand is out of scope; no poem, genre definition or example is invented here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W10-NOTATION:Supply tone-marked and sub-dotted forms for every Week 10 term before teaching; the lessons must not copy the unmarked spellings and no mark is added or normalised here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W10-ROW-IDENTITY:Adopt the nine split_before rules recorded in YORUBA-T2-WEEK-LABELS (SS1-SRC-ec4a5095420d-R005..R013), then re-bind the Week 10 coverage entries to identity targets and re-run the plan audit. No rule is added and no parser run is claimed here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W10-SCHEME-MAPPING:Owner or teacher confirms that Week 10 is scheme lines 125-137 and section lines 2221-2433, decides whether Oriki (127) is a grammar topic or the literature oriki orile (137), supplies or authorises content for ipolowo pelu ohun enu (135), and either supplies the literature content or confirms that the strand is out of scope.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-W10-SOURCE-DEFECTS:Correct the listed defects in the lessons without copying the uncorrected text; no correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T2-WEEK-LABELS:Choose and record one option. Option A (recommended, no foundation change): add nine split_before rules SS1-SRC-ec4a5095420d-R005..R013 with week_label 1-7, 9 and 10 and the exact anchors "\t\t\tOSE KINNI" (149), "OSE KEJI" (855), " OSE KETA " (1075), "OSE KERIN" (1303), "\t\tOSE  KARUN-UN" (1451), "\t\t\t\tOSE KEFA" (1611), "\tOSE  KEJE" (1683), "OSE KESAN-AN" (2017) and "OSE KEWAA" (2221); keep Week 8 represented by its existing UNRESOLVED coverage; and make rows 11-12 contract-compliant by converting R002/R003 to SCHEME_ONLY or binding their coverage to R004, then bind the three 1st Term PRE MARKER entries to SS1-SRC-48b641249e3b-R002. Option B (bounded foundation change): approve an explicit ordinal week_label and/or preamble binding for REVISION/EXAMINATION markers, then schedule the schema/compiler/contract change before any plan run that needs those kinds. Option C: split rows 11-12 into parsed blocks, not recommended. Record the choice and, if declined, the reason. Until then the ten YORUBA-T2-W01..W10 ROW-IDENTITY items stay open and no parsed-row identity is claimed.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W01-ASSESSMENT-GAPS:Supply an answer key and marking scheme, or record an explicit decision that these exercises are teacher-marked without a key; do not fabricate answers.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W01-CONTENT-GAPS:Supply source text for oriki, lilo, abuda, amuye/koko ewi, akude gbolohun, afiwe and the named poetry text, or record an explicit deferral; replacement lessons YO-LES-T3-W01-EDE, -ASA and -LIT author the missing content once a decision exists. Do not invent content.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W01-NOTATION:Subject expert supplies tone-marked and sub-dotted forms (or approves a documented ASCII convention) for the Week 1 material; no marks were added or normalised in this inventory.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W01-ROW-IDENTITY:Decide the 3rd Term row-identity approach in YO-FND-T3-01 (the ten ordinal labels are unique and line-initial, but the scheme supplies no week numbers), then re-bind the Week 1 coverage entries to identity targets and re-run the plan audit. No rule is added and no parser run is claimed here.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W01-SCHEME-MAPPING:Owner or teacher confirms that Week 1 is the first scheme triple at lines 7-11 (the scheme carries no week numbers), that oruko abiku is in scope under "abbl.", and whether the akanlo ede ayaworan teaching satisfies the scheme terms Amuye ewi and koko ewi. No objective is invented here.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W01-SOURCE-DEFECTS:Subject expert confirms or corrects each defect; lessons must not copy the uncorrected text. No correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W02-ASSESSMENT-GAPS:Supply an answer key and marking scheme, or record an explicit decision that these exercises are teacher-marked without a key; do not fabricate answers.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W02-CONTENT-GAPS:Supply source text for ipolowo oja, the selected LITIRESO text, oriki and ate, or record an explicit deferral; replacement lessons YO-LES-T3-W02-EDE, -ASA and -LIT author the missing content once a decision exists. Do not invent content.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W02-NOTATION:Subject expert supplies tone-marked and sub-dotted forms (or approves a documented ASCII convention) for the Week 2 material; no marks were added or normalised in this indexing.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W02-ROW-IDENTITY:Decide the 3rd Term row-identity approach in YO-FND-T3-01, then re-bind the Week 2 coverage entries to identity targets and re-run the plan audit. No rule is added and no parser run is claimed here.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W02-SCHEME-MAPPING:Owner or teacher confirms that Week 2 is the second scheme triple at lines 13-17, that the oriki and ate headings at 431 and 435 are in scope, and which of iwe asayan, ewi keji and Iya Atata is the intended LITIRESO object. No objective is invented here.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W02-SOURCE-DEFECTS:Subject expert confirms or corrects each defect; lessons must not copy the uncorrected text. No correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W03-ASSESSMENT-GAPS:A subject expert supplies the missing answers and marking, and decides whether the untaught items (abuda, ewu, koko ewi, oriki) are dropped or taught in the lesson items; no answer is invented here.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W03-CONTENT-GAPS:The lesson items YO-LES-T3-W03-EDE, -ASA and -LIT must either be written from an approved external source for the missing strands or record that they wait on it; YO-FACT-T3-W03-DEFECTS records the decisions needed first.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W03-NOTATION:A subject expert decides the tone and sub-dot forms for every Week 3 headword and example and how the curly apostrophes are to be rendered; the lessons must then bind to that decision.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W03-ROW-IDENTITY:YO-FND-T3-01 confirms or rejects week-label binding for the 3rd Term; this item records the static identity evidence only and does not resolve row identity.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W03-SCHEME-MAPPING:A curriculum owner confirms the week mapping and the scope of the extra verb types, and the term-wide classification is completed under YO-PRE-T3-1 and YO-FND-T3-01. No objective is added or removed in this item.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W03-SOURCE-DEFECTS:Subject expert confirms or corrects each defect; lessons must not copy the uncorrected text. No correction wording is authored here.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W04-ASSESSMENT-GAPS:Author answers and marking for every Week 4 exercise inside YO-LES-T3-W04-EDE and YO-LES-T3-W04-ASA, and decide in YO-FACT-T3-W04-DEFECTS whether the Apa keji questions are retained, relabelled as revision of earlier topics, or replaced.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W04-CONTENT-GAPS:Author (a) in YO-LES-T3-W04-EDE and (b)-(c) in YO-LES-T3-W04-ASA; treat (d) as part of the numbers lesson's practice. Do not invent beyond the recorded scheme wording and do not copy an external textbook.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W04-NOTATION:Decide one notation for the Week 4 lessons (tone marks, sub-dot and the treatment of the en dash as a minus sign) in YO-FACT-T3-W04-DEFECTS; add no marks to the source and normalise nothing.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W04-ROW-IDENTITY:Decide the parsed-row identity and the split_before rules for this source in YO-FND-T3-01; do not invent a body identity here.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W04-SCHEME-MAPPING:Confirm the group-to-week mapping and the repeated LIT row in YO-PRE-T3-1 and YO-FND-T3-01; no mapping is invented here beyond the documentary position.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W04-SELECTED-TEXT:Owner supplies the chapters or an approved substitute for teaching chapters 3 and 4, or confirms that the LIT lesson is to be authored without the text and limited to method; do not reproduce the text.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W04-SOURCE-DEFECTS:Record one expert decision per numbered defect in YO-FACT-T3-W04-DEFECTS so the Week 4 lessons do not copy the wording; correct nothing in the source.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W05-ASSESSMENT-GAPS:Supply an answer key, mark allocation and completion criteria, or author them in the Week 5 lesson items, and decide whether items 4-5 of the Ise amurele belong to Week 5 at all.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W05-CONTENT-GAPS:Author the missing teaching in the Week 5 lessons (YO-LES-T3-W05-EDE, YO-LES-T3-W05-ASA, YO-LES-T3-W05-LIT) without inventing source facts: a model essay written by the lesson author, a paragraph plan, the traditional-games change, a modern-game explanation and the selected-text position.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W05-NOTATION:Decide the tone and sub-dot notation for the Week 5 vocabulary in YO-FACT-T3-W05-DEFECTS, including the two tab-separated item numbers and the game names; do not silently normalise the source text.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W05-ROW-IDENTITY:Decide whether line-range locators with block hashes are the permanent identity for this source or whether a BODY identity is to be introduced in YO-FND-T3-01; until then no coverage entry may claim a row identity.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W05-SCHEME-MAPPING:Confirm the fifth-group reading in the term preamble and foundation audits (YO-PRE-T3-1, YO-FND-T3-01) and record the mapping rule; no source or package change is made here.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W05-SELECTED-TEXT:Record which selected text, if any, Week 5 is to use, and whether the lesson may quote it or must summarise under permission; then release YO-FACT-T3-W05-SELECTED-TEXT and YO-LES-T3-W05-LIT.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W05-SOURCE-DEFECTS:Decide the correction wording and the notation for the Week 5 text in YO-FACT-T3-W05-DEFECTS before the lessons are authored; no correction is authored here and the lessons must not copy the uncorrected text.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W06-ASSESSMENT-GAPS:Supply an answer key, mark allocation and completion criteria, or author them in the Week 6 lesson items, and decide whether the off-week items at 1577-1581 and 1621 belong to Week 6 at all.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W06-CONTENT-GAPS:Author the missing teaching in the Week 6 lesson items without inventing source facts: an adjective lesson written by the lesson author, an Alo Apagbe lesson from a recorded text or an owner decision, the guarantor-in-marriage position, and a decision on the external pages; record each decision in YO-FACT-T3-W06-CONTENT-DECISIONS.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W06-EXTERNAL-TEXT:Record which editions of Iwe imodotun Yoruba odun kin-in-ni and Eto iro ati girama Yoruba are intended, whether their pages 136, 142, 151 and 99 are to be supplied, and under what permission; then release YO-FACT-T3-W06-CONTENT-DECISIONS and YO-T3-W06-REF-01.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W06-NOTATION:Decide the tone and sub-dot notation for the Week 6 vocabulary in YO-FACT-T3-W06-DEFECTS, including the en dashes used as separators at 1411-1413 and the quotation marks at 1423 and 1557; do not silently normalise the source text.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W06-ROW-IDENTITY:Decide whether line-range locators with block hashes are the permanent identity for this source or whether a BODY identity is to be introduced in YO-FND-T3-01, and reconcile the YO-INV-T3 Section hash for lines 1357-1624; until then no coverage entry may claim a row identity.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W06-SCHEME-MAPPING:Confirm the sixth-group reading in the term preamble and foundation audits (YO-PRE-T3-1, YO-FND-T3-01) and record the mapping rule; no source or package change is made here.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W06-SOURCE-DEFECTS:Decide the correction wording and the notation for the Week 6 text in YO-FACT-T3-W06-DEFECTS before the lessons are authored; no correction is authored here and the lessons must not copy the uncorrected text.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W07-ASSESSMENT-GAPS:Author complete answers and marking in the appended lessons, decide in YO-FACT-T3-W07-DEFECTS whether the off-week funeral items are moved to Week 8 or retained as revision, and record the missing (c) option as a defect to be corrected rather than reproduced.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W07-CONTENT-GAPS:Author the missing teaching in the appended lessons rather than in this index: the oriki and ibi ti o ti n jeyo material and a stated identification procedure in YO-LES-T3-W07-EDE, the osomaalo and elesin/ijoye material in YO-LES-T3-W07-ASA, and the ogede and itan riro material in YO-LES-T3-W07-LIT, which is BLOCKED until the external pages are supplied or the strand is commissioned.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W07-EXTERNAL-TEXT:The owner must supply the two books or the cited pages, or confirm in writing that the lessons may be authored from the section text alone; until then YO-LES-T3-W07-LIT stays BLOCKED and no wording may be copied from a book that was not supplied.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W07-SCHEME-MAPPING:Record in YO-PRE-T3-1's term-wide mapping which of the two LIT titles is authoritative and whether the scheme's osomaalo is a fifth method, a synonym of one of the five, or a misprint, and record the outcome in BK-style numbered decisions in YO-FACT-T3-W07-DEFECTS.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W07-SOURCE-DEFECTS:Correct nothing in the source. Record one numbered decision per defect (retain, correct or replace) in YO-FACT-T3-W07-DEFECTS so that no lesson copies the printed wording or the printed bracket devices unchanged.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W08-ASA-CONTENT-GAPS:Obtain a verified Yoruba cultural source or teacher-authored explanation for each missing scheme item; do not infer or universalise funeral practices. Add coverage and a separate lesson supplement only after verification.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W08-ASA-SCHEME-GAPS:Supply a verified Yoruba cultural source or a teacher-approved account for each missing item; record regional/community attribution and do not present unverified practices as universal.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W08-ASSESSMENT-GAPS:Prepare a corrected assessment set only after aligning each item to taught objectives; provide answers, marks and marking criteria. Do not silently reuse off-week or unsupported items.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W08-EXTERNAL-READING:Supply the cited book/edition/pages or approve independently authored replacement teaching that does not quote or paraphrase the unavailable pages.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W08-LIT-CONTENT-GAPS:Supply or approve a reliable teaching source for the missing oral-poetry forms; do not invent definitions or reproduce unsupplied textbook passages. Add the verified material and answered exercises in a supplement.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W08-LIT-SCHEME-GAPS:Obtain a reliable oral-literature source and rights-cleared examples/audio; author explanations and exercises only after verification.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W08-NOTATION:Obtain a competent Yoruba teacher/speaker review of tone marks, under-dotted vowels and lexical choices before content approval.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W08-ORTHOGRAPHY-REVIEW:Obtain Yoruba-speaker/teacher review of tone marks, sub-dotted vowels and lexical choices before content approval; preserve the original unmarked source separately.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W09-ASA-HISTORICAL-CONTEXT:Have a Yoruba cultural/history subject expert verify the historical claims and provide a respectful, dated context before a student lesson is authored.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W09-ASSESSMENT-KEYS:Prepare verified answers, criterion-level marking and marks for all 26 items after Yoruba-language and cultural review; keep the scheme/proverb mismatch separate.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W09-EDE-VOCABULARY:Author and approve a vocabulary supplement for the difficult words in both passages, with accurate tone/sub-dot notation and learner practice. Do not infer meanings from unmarked text without Yoruba-language review.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W09-LIT-SCHEME-MISMATCH:Supply the exact prescribed WAEC/NECO literature text and authorised proverb collection, or record an explicit teacher/owner scope decision. Do not relabel the two comprehension passages as proverb analysis; do not invent proverbs.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W09-NOTATION:Obtain one subject-expert-approved Yoruba orthography decision for tone marks, sub-dots and any IPA convention before authoring corrected student text. Do not normalise or invent forms.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W10-ASA-DUPLICATION:Obtain teacher/owner decision on whether repeated ASA content is accidental or intended revision. Do not delete or count the repeated copy as new teaching until confirmed.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W10-ASSESSMENT-KEYS:Prepare verified answers and criterion-level marks for all nine items after language/cultural review; flag literature questions as unsupported until the missing LITIRESO teaching is supplied.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W10-EDE-ESSAY-GAP:Author a separate essay-composition lesson and keep informal/friendly letter writing distinct. Include a complete model structure, planning, paragraphs and marked practice after orthography review.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W10-LIT-BODY-ABSENT:Identify and supply the exact prescribed literature text and authorised teaching material; author a complete lesson and assessment only after the named text is verified. Keep the missing strand blocking.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W10-NOTATION:Obtain one subject-expert-approved Yoruba orthography decision for tone marks and sub-dots before authoring corrected student text. Do not normalise or invent forms.
+  SS1 packages: OPEN_ITEM:YORUBA-T3-W10-REFERENCE-GRADE:Verify the intended edition and whether the SS3 reference is deliberate or a source error; do not claim that the pages were inspected.
+  SS1 packages: PENDING_PACKAGE:yoruba
+
+Normal curriculum order (1-based, per class/subject/term):
+
+AUDIT BLOCKED — resolve the reported conditions before import. No database changes made.

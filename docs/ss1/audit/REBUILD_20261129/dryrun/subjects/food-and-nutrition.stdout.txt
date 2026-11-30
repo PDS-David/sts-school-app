@@ -1,0 +1,63 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: BLOCKED/PENDING; candidate rows 32
+Parsed 0 topic row(s) from 0 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+
+48 file(s) failed to read:
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W01-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W01-DEFINITION-FOOD
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W01-DEFINITION-NUTRITION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W01-FACTORS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W01-IMPORTANCE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W01-OPENING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W01-SCHEME-1
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W02-CAREER-CLINICAL-NUTRITION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W02-CAREER-COMMUNITY-NUTRITION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W02-CAREER-DIETETICS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W02-CAREER-FOOD-ENGINEERING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W02-CAREER-FOOD-RD
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W02-CAREER-FOOD-SCIENCE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W02-CAREER-FOOD-SCIENCE-TECH
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W02-CAREER-HOSPITALITY-TOURISM
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W02-CAREER-HOTEL-CATERING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W02-CAREER-INSTITUTIONAL-MATRON
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W02-CAREER-NUTRITION-MEDIA
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W02-CAREER-OVERVIEW
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W02-CAREER-TEACHING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W03-ASSESSMENT
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W03-RELATIONSHIP
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W03-SUBJECT-AGRICULTURAL-SCIENCE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W03-SUBJECT-BIOLOGY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W03-SUBJECT-CHEMISTRY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W03-SUBJECT-ECONOMICS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W03-SUBJECT-FOOD-ENGINEERING
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W03-SUBJECT-FOOD-SCIENCE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W03-SUBJECT-FOOD-TECHNOLOGY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W03-SUBJECT-HOME-ECONOMICS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W03-SUBJECT-MEDICINE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W03-SUBJECT-MICROBIOLOGY
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W03-SUBJECT-PHYSICAL-AND-HEALTH-EDUCATION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W03-SUBJECT-PHYSICS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-FN-T1-W03-SUBJECT-PHYSIOLOGY
+  SS1 packages: OPEN_ITEM:FOOD-AND-NUTRITION-ALIAS-APPROVAL-3RD-TERM:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:FOOD-AND-NUTRITION-ALIAS-APPROVAL:Owner records an approval reference for the alias (or rejects it); do not invent one. The 2nd Term (F _ N.docx) and 3rd Term (FOOD _ NUTRITION.docx) sources are registered separately and may carry different headings.
+  SS1 packages: OPEN_ITEM:FOOD-AND-NUTRITION-T1-W01-COVERAGE:Author the lessons named by FN-LES-T1-W01-DEFINITIONS and FN-LES-T1-W01-IMPORTANCE-FACTORS, then upgrade only the entry each lesson fully covers and bind its lesson id. Do not infer coverage of the scheme row from one objective.
+  SS1 packages: OPEN_ITEM:FOOD-AND-NUTRITION-T1-W01-NO-ASSESSMENT:Owner decides whether an original Week 1 assessment is authored (visibly the author's proposal, not source content) or whether line 185 is adopted as the Week 1 evaluation; FN-LES-T1-W01-ASSESSMENT carries that work. Do not attribute an invented question to the source, and do not index line 185 twice: FN-WK-T1-W02 owns it.
+  SS1 packages: OPEN_ITEM:FOOD-AND-NUTRITION-T1-W01-NUTRITION-CLAIMS:Verify or flag lines 113, 123, 129 and 133 through FN-FACT-T1-NUTRITION-CLAIMS before a lesson adopts them, keeping the source wording separate from any correction; add no dose, treatment or practical observation.
+  SS1 packages: OPEN_ITEM:FOOD-AND-NUTRITION-T1-W02-CAREER-DESCRIPTIONS:After the role/source research task is complete, write a short, accurate, age-appropriate description for each of the twelve listed careers, using dated authoritative Nigerian/professional sources where available. Distinguish regulated professional roles from broader job fields; do not infer licensing or qualifications.
+  SS1 packages: OPEN_ITEM:FOOD-AND-NUTRITION-T1-W02-MISFILED-EVALUATION:Keep the original evaluation attributed to its actual Week 1 objective as a cross-reference; do not count it as Week 2 career assessment. Add a short assessment that directly checks the twelve career opportunities only after their roles have been accurately described and sourced.
+  SS1 packages: OPEN_ITEM:FOOD-AND-NUTRITION-T1-W03-FAO-CLAIM:Verify the precise relationship/mandate and headquarters claim against authoritative FAO primary material, record the source's wording separately from the corrected fact, and leave explicitly unverified if the primary material cannot be consulted. Do not silently endorse the source wording.
+  SS1 packages: OPEN_ITEM:FOOD-AND-NUTRITION-T1-W03-NO-ASSESSMENT:Author a clearly labelled original practice set on the relationship objective, with complete answers, positive mark totals and criterion-level marking. Do not attribute new questions to the source.
+  SS1 packages: OPEN_ITEM:FOOD-AND-NUTRITION-T1-W03-RELATIONSHIP-DETAILS:Author a short, accurate SS1-level explanation and practical example for each named discipline, with exact provenance and clear separation from the source's list. Do not merge Food and Nutrition into Catering Craft.
+  SS1 packages: PENDING_PACKAGE:food-and-nutrition
+  SS1 packages: SOURCE_WITHOUT_COVERAGE:SS1-SRC-0579303326ae
+  SS1 packages: SOURCE_WITHOUT_COVERAGE:SS1-SRC-136db891415d
+
+Normal curriculum order (1-based, per class/subject/term):
+
+AUDIT BLOCKED — resolve the reported conditions before import. No database changes made.

@@ -1,0 +1,36 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: BLOCKED/PENDING; candidate rows 30
+Parsed 0 topic row(s) from 0 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+
+21 file(s) failed to read:
+  SS1 packages: INCOMPLETE_COVERAGE:COV-CIV-T1-W02-DEFINITION
+  SS1 packages: INCOMPLETE_COVERAGE:COV-CIV-T1-W02-JUSTICE
+  SS1 packages: INCOMPLETE_COVERAGE:COV-CIV-T1-W02-SELFLESSNESS
+  SS1 packages: INCOMPLETE_COVERAGE:COV-CIV-T1-W02-TYPES-LIST
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-CIVIC-EDUCATION-T1-W01-MEANING
+  SS1 packages: LESSON_NOT_APPROVED:SUP-SS1-CIVIC-EDUCATION-T1-W02-VALUES-TYPES
+  SS1 packages: OPEN_ITEM:CIVIC-EDUCATION-ALIAS-APPROVAL-T2:Owner records an approval reference for the alias (or rejects it, or chooses the bare-name header_text); do not invent one.
+  SS1 packages: OPEN_ITEM:CIVIC-EDUCATION-ALIAS-APPROVAL-T3:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:CIVIC-EDUCATION-ALIAS-APPROVAL:Owner records an approval reference for the alias (or rejects it); do not invent one.
+  SS1 packages: OPEN_ITEM:CIVIC-EDUCATION-T1-W01-MEANING-DEFINITION-CHOICE:Teacher or owner decides which definition the class teaches and records that decision as an approval reference on SUP-SS1-CIVIC-EDUCATION-T1-W01-MEANING (content_approval is PENDING and stays so until they do); the wording of line 127 is not to be adopted or altered by a worker.
+  SS1 packages: OPEN_ITEM:CIVIC-EDUCATION-T1-W01-MEANING-REFERENCE-REUSE:Owner records permission to reproduce the two quoted phrases, or directs that they be removed and paraphrased, before this supplement can be reported as reusable; do not invent the permission.
+  SS1 packages: OPEN_ITEM:CIVIC-EDUCATION-T1-W02-VALUES-GAPS:Keep this delivery blocker open until the Week 2 definition/source objective and the separate selflessness/justice material receive their own source-grounded fact/content treatment, and required approval/verification gates are met. The four additional scheme labels are recorded as scheme-only in the values supplement; do not add them without a later owner decision. Do not complete or repair source lines 177-179, 199 or 201.
+  SS1 packages: OPEN_ITEM:CIVIC-EDUCATION-T1-W04-COMMUNITY-SERVICE-MISSING:Keep this scheme objective visibly unresolved. Create a dedicated source-week indexing/lesson task only when the assigned source provides the actual community-service teaching content. Do not repurpose the self-defence body or borrow unsupported material.
+  SS1 packages: OPEN_ITEM:CIVIC-EDUCATION-T1-W05-HIV-MEANING-MISSING:Keep the scheme objective unresolved until an exact source-backed teaching section is supplied and indexed. Do not infer health content from the scheme heading or substitute another subject's material.
+  SS1 packages: OPEN_ITEM:CIVIC-EDUCATION-T1-W06-HIV-PREVENTION-MISSING:Keep the scheme objective unresolved until exact source-backed content is located and indexed. Do not invent health advice, prevention claims or care guidance from the scheme outline alone.
+  SS1 packages: OPEN_ITEM:CIVIC-EDUCATION-T1-W11-NATIONALISM-MISSING:Keep the scheme objective unresolved until a source-backed nationalism section is located and indexed. Do not invent the missing lesson or claim it is covered by the Week Seven citizenship goals section.
+  SS1 packages: OPEN_ITEM:CIVIC-EDUCATION-T2-ELECTORAL-MALPRACTICE-MEANING-MISSING:Keep the meaning objective blocking until source-backed content is located or separately authored/approved. Do not infer a definition from the list of forms.
+  SS1 packages: OPEN_ITEM:CIVIC-EDUCATION-T2-FREE-FAIR-MEANING-MISSING:Keep the definition objective blocking until exact source-backed content is located or an approved lesson is authored in a separate task. Do not invent a definition from the heading.
+  SS1 packages: OPEN_ITEM:CIVIC-EDUCATION-T2-INEC-COMPOSITION-MISSING:Keep this objective blocking until authoritative, current INEC composition is sourced and separately indexed/approved. Do not invent membership or appointments from the scheme label.
+  SS1 packages: PENDING_PACKAGE:civic-education
+  SS1 packages: SOURCE_WITHOUT_COVERAGE:SS1-SRC-21ddf6abc2dc
+
+Normal curriculum order (1-based, per class/subject/term):
+
+AUDIT BLOCKED — resolve the reported conditions before import. No database changes made.

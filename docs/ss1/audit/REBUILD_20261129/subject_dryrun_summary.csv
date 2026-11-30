@@ -1,0 +1,22 @@
+subject,status,plan_ready,candidate_rows,dispositions,assets,corrections,blockers_total,approved_for_import,blk_INCOMPLETE_COVERAGE,blk_OPEN_ITEM,blk_ASSET_NOT_APPROVED,blk_LESSON_NOT_APPROVED,blk_PENDING_PACKAGE,blk_SOURCE_WITHOUT_COVERAGE,blk_NO_PARSED_LESSONS,plan_sha256
+agricultural-science,READY_FOR_REVIEW_DRYRUN_PASS,True,75,38,40,12,0,NO (no import approval recorded by this audit),0,0,0,0,0,0,0,3981e69dec333ec69c7ba47f71de5d5e2ea1a0b355cb58308547031e7fe05a19
+biology,READY_FOR_REVIEW_DRYRUN_PASS,True,93,48,12,0,0,NO (no import approval recorded by this audit),0,0,0,0,0,0,0,32811825a52f2caf30579c9f43069c2d4d1f4569a56ddc88b8dafaf8362c6935
+bookkeeping,READY_FOR_REVIEW_DRYRUN_PASS,True,44,21,0,4,0,NO (no import approval recorded by this audit),0,0,0,0,0,0,0,5dcabab44f3fc63f9560b94850c5adc5d152a873602de577a7717c80755a4243
+catering-craft,READY_FOR_REVIEW_DRYRUN_PASS,True,61,28,0,1,0,NO (no import approval recorded by this audit),0,0,0,0,0,0,0,49a1bcb734987b6bfc7cf89b3b000a5238189d0053bfa5f219a5ca26596fac7f
+chemistry,BLOCKED,False,46,43,0,0,89,NO (no import approval recorded by this audit),68,9,0,9,1,2,0,d05535d67869ac7caee8c088f0b0c1af87e1b7e862324527cae05253433fa575
+civic-education,BLOCKED,False,30,39,0,0,21,NO (no import approval recorded by this audit),4,13,0,2,1,1,0,c0fac9bc51c25b6eabab7082f54d61311af9b38a9f6dca7a5285188dfd0d9b43
+commerce,BLOCKED,False,29,31,0,0,57,NO (no import approval recorded by this audit),38,16,0,1,1,1,0,3b625c4c60e23168791ce6cebd37eba11bb531519cd51fb479b8528a8f0a013c
+data-processing,BLOCKED,False,29,30,0,0,69,NO (no import approval recorded by this audit),42,23,0,2,1,1,0,89878305d49ba5b0c521ca37e560e8c802f3586479a3e98fc23a66d1bf98c233
+economics,BLOCKED,False,46,49,0,0,64,NO (no import approval recorded by this audit),39,20,0,2,1,2,0,1749ccc4cf24bfc23834d4e6b0e69233b3e7d54cc47337b7bb0392bc9dd6ad42
+english,BLOCKED,False,241,124,1,24,1,NO (no import approval recorded by this audit),0,0,1,0,0,0,0,294799de90f747ec80b47733cc83e7936cbbc1b8832e572fc2a19aa2a7cb00a7
+financial-accounting,BLOCKED,False,21,22,0,0,35,NO (no import approval recorded by this audit),18,12,0,2,1,2,0,4ae41960b458b3bf04244dd41ac0f1e5761ba6582b537bd2ff68681eb5380070
+food-and-nutrition,BLOCKED,False,32,36,0,0,48,NO (no import approval recorded by this audit),35,10,0,0,1,2,0,4b9244bf90c573b99167847895eba7810ee311b3d0bf841084d9dbac074604fb
+french,READY_FOR_REVIEW_DRYRUN_PASS,True,68,33,0,28,0,NO (no import approval recorded by this audit),0,0,0,0,0,0,0,eb38f28c4753aa6f6160c960043517f53ed743e543d5d33be25d693ad58e33e9
+further-mathematics,BLOCKED,False,52,36,24,8,82,NO (no import approval recorded by this audit),4,28,24,25,1,0,0,5195b1d4c2b304f22d2bc8201daad6d4f8405ae329355986f13fcab83ccb8893
+geography,BLOCKED,False,48,32,0,12,89,NO (no import approval recorded by this audit),43,24,0,21,1,0,0,8b3813da3a0d5426bd044b035e3a012b37ba1b1e0f1d86240aa262d7e793ff5b
+government,BLOCKED,False,53,38,0,21,312,NO (no import approval recorded by this audit),165,125,0,21,1,0,0,1e070bf6922fe7e7f2225da6a6c0a976dcd97eb26683c7a0753184cffbd21b64
+literature,READY_FOR_REVIEW_DRYRUN_PASS,True,63,73,0,1,0,NO (no import approval recorded by this audit),0,0,0,0,0,0,0,5acf31093cc51a6c7733374df6e389dd5e1451816816c9cfe90ba977d71310cb
+mathematics,READY_FOR_REVIEW_DRYRUN_PASS,True,59,45,12,28,0,NO (no import approval recorded by this audit),0,0,0,0,0,0,0,eb162528ec6e71cf44649a59937a87b81c19ff82ea934175ceffd7a9bcaeb657
+physics,BLOCKED,False,67,39,35,14,88,NO (no import approval recorded by this audit),5,9,35,38,1,0,0,0de063e5bf0a1028c5e8249e0b6581c2969af92988230e0b386128948300296b
+technical-drawing,BLOCKED,False,28,32,111,0,131,NO (no import approval recorded by this audit),10,0,111,9,1,0,0,9dfd50b0f99280148305c4ac4b6d5fa8b6641431bb7d39d0244273e8e5752f65
+yoruba,BLOCKED,False,25,6,1,0,617,NO (no import approval recorded by this audit),413,174,1,25,1,0,3,c7928c7e5866c63c444cedbaf557487958ac91c35ad5a3ba966a54e781b38645

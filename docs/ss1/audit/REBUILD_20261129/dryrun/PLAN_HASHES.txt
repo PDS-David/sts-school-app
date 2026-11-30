@@ -1,0 +1,4 @@
+# Plan JSONs contain extracted curriculum text and are intentionally NOT committed (see docs/ss1/sources/README.md).
+# Plan filePath fields embed the extraction directory, so plan hashes are only comparable for the same extraction path.
+# Extraction path used for these hashes: /home/claude/scratch-src
+full_plan.json  230215c001ae4ce61810daf54c0813d0eb972aa6a6032b453766b954aedd33ef

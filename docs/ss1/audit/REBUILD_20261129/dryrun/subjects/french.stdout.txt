@@ -1,0 +1,86 @@
+Found 61 candidate file(s) under /home/claude/scratch-src.
+
+SS1 reviewed packages: READY FOR IMPORT DRY-RUN; candidate rows 68
+Parsed 68 topic row(s) from 3 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+  SS 1 / French / 1st Term: 29
+  SS 1 / French / 2nd Term: 18
+  SS 1 / French / 3rd Term: 21
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+  French
+
+Normal curriculum order (1-based, per class/subject/term):
+  SS 1 / French / 1st Term #1: SSS 1/1st Term SS1_/FRENCH Ss1.docx / WEEK 1 / L’importante de la langue Francaise au Nigeria.
+  SS 1 / French / 1st Term #2: SSS 1/1st Term SS1_/FRENCH Ss1.docx / WEEK 2 / LES PAYS FRANCOPHONE EN AFRIQUE
+  SS 1 / French / 1st Term #3: SSS 1/1st Term SS1_/FRENCH Ss1.docx / WEEK 3 / L’introduction au cours
+  SS 1 / French / 1st Term #4: SSS 1/1st Term SS1_/FRENCH Ss1.docx / WEEK 4 / GRAMMAIRE ET CONJUGASION
+  SS 1 / French / 1st Term #5: SSS 1/1st Term SS1_/FRENCH Ss1.docx / WEEK 5 / L’oral importance des accents francais tells
+  SS 1 / French / 1st Term #6: SSS 1/1st Term SS1_/FRENCH Ss1.docx / WEEK 6 / Les professions/métiers
+  SS 1 / French / 1st Term #7: SSS 1/1st Term SS1_/FRENCH Ss1.docx / WEEK 7 / Parler de son environment immediate
+  SS 1 / French / 1st Term #8: SSS 1/1st Term SS1_/FRENCH Ss1.docx / WEEK 8 / Etre capable de dire ce que l’on fait habituellement.
+  SS 1 / French / 1st Term #9: SSS 1/1st Term SS1_/FRENCH Ss1.docx / WEEK 9 / Exprimer ses gouts et ses preferences.
+  SS 1 / French / 2nd Term #1: SSS 1/2nd Term SS1_/FRENCH.docx / WEEK 1 / L’ORAL IMPORTANCE DES ACCENTS FRANÇAIS TELS QUE ACCENT
+  SS 1 / French / 2nd Term #2: SSS 1/2nd Term SS1_/FRENCH.docx / WEEK 2 / Revision des alphabets francaise
+  SS 1 / French / 2nd Term #3: SSS 1/2nd Term SS1_/FRENCH.docx / WEEK 3 / D’indtifier des consonnes francais
+  SS 1 / French / 2nd Term #4: SSS 1/2nd Term SS1_/FRENCH.docx / WEEK 4 / Les voyelles orales composees (compound oral)
+  SS 1 / French / 2nd Term #5: SSS 1/2nd Term SS1_/FRENCH.docx / WEEK 5 / Culture et civilisation en Frnace
+  SS 1 / French / 2nd Term #6: SSS 1/2nd Term SS1_/FRENCH.docx / WEEK 6 / Les moyens de transport
+  SS 1 / French / 2nd Term #7: SSS 1/2nd Term SS1_/FRENCH.docx / WEEK 7 / Le voyage par avion
+  SS 1 / French / 2nd Term #8: SSS 1/2nd Term SS1_/FRENCH.docx / WEEK 8 / LA GRAMMAIRE
+  SS 1 / French / 2nd Term #9: SSS 1/2nd Term SS1_/FRENCH.docx / WEEK 9 / Grammaire le passe compose passe compose avec avoir
+  SS 1 / French / 3rd Term #1: SSS 1/3rd Term SS1_/FRENCH.docx / WEEK ONE / LES PRACTIQUES DE LA LECTURE LE DIALOQUE
+  SS 1 / French / 3rd Term #2: SSS 1/3rd Term SS1_/FRENCH.docx / WEEK TWO / COMP ARER LE MONDE D’HIER ET D’AUJOURD’HUI?
+  SS 1 / French / 3rd Term #3: SSS 1/3rd Term SS1_/FRENCH.docx / WEEK THREE / EXPRIMER SATISFACTION
+  SS 1 / French / 3rd Term #4: SSS 1/3rd Term SS1_/FRENCH.docx / WEEK FOUR / EXPRIMER SES SENTIMENTS POSITIVES ET NEGATIVES:
+  SS 1 / French / 3rd Term #5: SSS 1/3rd Term SS1_/FRENCH.docx / WEEK FIVE / EXPRIMER SES GOUTS.
+  SS 1 / French / 3rd Term #6: SSS 1/3rd Term SS1_/FRENCH.docx / WEEK SIX / EXPRIMER SON OPINION/ TON AVENIR.
+  SS 1 / French / 3rd Term #7: SSS 1/3rd Term SS1_/FRENCH.docx / WEEK SEVEN / EXPRIMER EN BON FRANCAIS
+  SS 1 / French / 3rd Term #8: SSS 1/3rd Term SS1_/FRENCH.docx / WEEK EIGHT / LA GRAMMAIRE
+  SS 1 / French / 3rd Term #9: SSS 1/3rd Term SS1_/FRENCH.docx / WEEK NINE / LA GRAMMAIRE
+  SS 1 / French / 3rd Term #10: SSS 1/3rd Term SS1_/FRENCH.docx / WEEK TEN / LA GRAMMAIRE / VOCABULAIRE
+  SS 1 / French / 1st Term #10: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-ACCENTS-T1 / supplement / Accents, cédille, tréma et ponctuation
+  SS 1 / French / 2nd Term #10: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-ACCENTS-T2 / supplement / Accents, cédille, tréma et ponctuation
+  SS 1 / French / 2nd Term #11: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-ALPHABET-T2 / supplement / L’alphabet et les sons
+  SS 1 / French / 1st Term #11: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-ANGLOPHONE-T1 / supplement / Les langues officielles : exemples anglophones en Afrique
+  SS 1 / French / 1st Term #12: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-AUXILIARIES-T1 / supplement / Être et avoir au présent
+  SS 1 / French / 1st Term #13: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-AVOIR-DEVOIR-T1 / supplement / Faites des phrases avec avoir : il a, elle a, nous avons, j’ai
+  SS 1 / French / 1st Term #14: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-BENEFITS-T1 / supplement / Les avantages du français pour le Nigéria
+  SS 1 / French / 3rd Term #11: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-CHANGE-T3 / supplement / Comparer hier et aujourd’hui
+  SS 1 / French / 1st Term #15: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-COUNTRIES-T1 / supplement / Pays, capitales, langues et monnaies
+  SS 1 / French / 1st Term #16: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-COURTESY-CELEBRATIONS-T1 / supplement / Courtesy, departure wishes and celebrations in context
+  SS 1 / French / 2nd Term #12: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-CULTURE-T2 / supplement / Culture, école et activités économiques en France
+  SS 1 / French / 1st Term #17: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-DEMONYMS-T1 / supplement / Les gentilés et les adjectifs de nationalité : les pays de la semaine 2
+  SS 1 / French / 3rd Term #12: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-DIALOGUE-T3 / supplement / Lire et jouer un dialogue
+  SS 1 / French / 1st Term #18: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-ENVIRONMENT-T1 / supplement / Décrire l’école, la maison et le quartier
+  SS 1 / French / 3rd Term #13: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-EXAM-T3 / supplement / Évaluation de fin de troisième trimestre
+  SS 1 / French / 2nd Term #13: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-FLIGHT-T2 / supplement / Comprendre un récit de voyage
+  SS 1 / French / 2nd Term #14: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-FUTURE-T2 / supplement / Le futur simple et le futur proche
+  SS 1 / French / 3rd Term #14: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-GRAMMAR-T3 / supplement / Noms, articles, adjectifs et pronoms
+  SS 1 / French / 1st Term #19: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-GREETINGS-T1 / supplement / Saluer et se présenter
+  SS 1 / French / 3rd Term #15: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-ILLNESS-T3 / supplement / Dire qu’on ne se sent pas bien
+  SS 1 / French / 2nd Term #15: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-IMPARFAIT-T2 / supplement / L’imparfait
+  SS 1 / French / 1st Term #20: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-NEIGHBOURS-T1 / supplement / Les pays voisins du Nigéria
+  SS 1 / French / 1st Term #21: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-OPINION-T1 / supplement / Exprimer son accord et justifier son opinion
+  SS 1 / French / 3rd Term #16: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-OPINION-T3 / supplement / Opinion et projets d’avenir
+  SS 1 / French / 1st Term #22: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-ORAL-ACCENTS-T1 / supplement / Oral practice: hearing and using French accents
+  SS 1 / French / 2nd Term #16: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-PASSE-T2 / supplement / Le passé composé
+  SS 1 / French / 1st Term #23: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-PREFERENCES-T1 / supplement / Goûts, préférences et souhaits
+  SS 1 / French / 3rd Term #17: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-PREFERENCES-T3 / supplement / Goûts, préférences et souhaits
+  SS 1 / French / 1st Term #24: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-PROFESSIONS-T1 / supplement / Identifier les métiers
+  SS 1 / French / 1st Term #25: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-PURPOSE-T1 / supplement / Pourquoi apprendre le français ?
+  SS 1 / French / 3rd Term #18: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-REACTIONS-T3 / supplement / Satisfaction, regret et sentiments
+  SS 1 / French / 3rd Term #19: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-REPORTED-T3 / supplement / Pronoms objets et discours indirect
+  SS 1 / French / 3rd Term #20: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-REVISION-T3 / supplement / Révision générale du troisième trimestre
+  SS 1 / French / 1st Term #26: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-ROUTINE-T1 / supplement / La journée habituelle et l’accord
+  SS 1 / French / 1st Term #27: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-SELF-ESSAY-T1 / supplement / Se présenter par écrit : les huit rubriques demandées, un modèle et des exercices corrigés
+  SS 1 / French / 2nd Term #17: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-SOUNDS-T2 / supplement / Consonnes, voyelles et semi-voyelles
+  SS 1 / French / 2nd Term #18: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-TRANSPORT-T2 / supplement / Se déplacer et demander son chemin
+  SS 1 / French / 1st Term #28: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-VERBE-ETRE-T1 / supplement / Phrases avec être : identité, lieu, nationalité, profession, description
+  SS 1 / French / 1st Term #29: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-VOCAB-AVOIR-T1 / supplement / Phrases avec avoir : famille, argent, cours et couleurs
+  SS 1 / French / 3rd Term #21: ../repo/backend/__ss1_supplements__/french/SUP-SS1-FRENCH-VOCABULARY-T3 / supplement / Expliquer un mot avec respect
+
+FILE AUDIT PASSED — this does not certify curriculum completeness or existing database compatibility.
+Dry run only — no database connection or changes. Review the report before using --yes.
