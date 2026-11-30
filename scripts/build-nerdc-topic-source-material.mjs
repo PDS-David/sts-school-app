@@ -53,6 +53,55 @@ function sourceHeadingFor(sourceId, topic, officialPage) {
   return topic;
 }
 
+function sourceHeadingMatchFor(sourceId, topic, officialPage) {
+  if (sourceId === 'SS1_ENGLISH' && officialPage === '14' && topic === 'Register: Entrepreneurship') {
+    return 'Register: Entrepreneurs hip';
+  }
+  return sourceHeadingFor(sourceId, topic, officialPage);
+}
+
+function splitPageBlock(block, rows, sourceId, page, index) {
+  if (rows.length === 1) {
+    const row = rows[0];
+    const matchTitle = sourceHeadingMatchFor(sourceId, row[index.topic], page);
+    if (!containsTopicTitle(block, matchTitle)) {
+      throw new Error(\`\${sourceId} page \${page}: PDF block does not contain topic title "\${matchTitle}".\`);
+    }
+    return [{ row, sourceMaterial: block }];
+  }
+
+  if (sourceId === 'SS1_ENGLISH' && page === '14') {
+    const lines = block.split(/\r?\n/);
+    const starts = rows.map(row => {
+      const topic = row[index.topic];
+      let lineIndex = -1;
+      if (topic === 'Register: Entrepreneurship') {
+        lineIndex = lines.findIndex(line => /^\s*Register:/i.test(line));
+      } else if (topic === 'Capital Market') {
+        lineIndex = lines.findIndex(line => /^\s*Capital Market\b/i.test(line));
+      }
+      if (lineIndex < 0) throw new Error(\`SS1_ENGLISH page 14: cannot locate the detailed row for "\${topic}".\`);
+      return { row, lineIndex };
+    });
+    if (new Set(starts.map(item => item.lineIndex)).size !== rows.length) {
+      throw new Error('SS1_ENGLISH page 14: topic row starts are not unique.');
+    }
+    const ordered = [...starts].sort((a, b) => a.lineIndex - b.lineIndex);
+    const preamble = lines.slice(0, ordered[0].lineIndex).join('\n');
+    return starts.map(item => {
+      const position = ordered.findIndex(candidate => candidate.lineIndex === item.lineIndex);
+      const nextStart = ordered[position + 1]?.lineIndex ?? lines.length;
+      const sourceMaterial = [preamble, ...lines.slice(item.lineIndex, nextStart)].filter(Boolean).join('\n');
+      const matchTitle = sourceHeadingMatchFor(sourceId, item.row[index.topic], page);
+      if (!containsTopicTitle(sourceMaterial, matchTitle)) {
+        throw new Error(\`SS1_ENGLISH page 14: split source block does not contain "\${matchTitle}".\`);
+      }
+      return { row: item.row, sourceMaterial };
+    });
+  }
+
+  throw new Error(\`\${sourceId} page \${page}: \${rows.length} topics share one PDF outcome block, but no reviewed page splitter exists.\`);
+}
 function extractTopicBlocks(source) {
   const matches = [...source.matchAll(/^\s*Learning\s+Outcome\s*:/gim)];
   return matches.map((match, index) => {
@@ -84,42 +133,39 @@ for (const source of sources) {
   if (data.length !== source.count) throw new Error(`${source.id}: CSV has ${data.length} topics; expected ${source.count}`);
   const pdfText = readFileSync(path.join(textDir, `${source.id}.txt`), 'utf8');
   const blocks = extractTopicBlocks(pdfText);
-  const validOffsets = [];
-  for (let offset = 0; offset <= blocks.length - data.length; offset++) {
-    const matchesInOrder = data.every((row, position) =>
-      containsTopicTitle(blocks[offset + position], sourceHeadingFor(source.id, row[index.topic], row[index.official_page])),
-    );
-    if (matchesInOrder) validOffsets.push(offset);
+  const pages = [...new Set(data.map(row => row[index.official_page]))]
+    .sort((a, b) => Number(a) - Number(b));
+  if (pages.length !== blocks.length) {
+    throw new Error(\`\${source.id}: \${data.length} topic rows cover \${pages.length} unique printed pages, but PDF extraction found \${blocks.length} Learning Outcome blocks. Refusing page-order guessing.\`);
   }
-  if (validOffsets.length !== 1) {
-    const preview = blocks.map((block, index) =>
-      String(index + 1) + ': ' + block.slice(0, 1400).replace(/\s+/g, ' ')
-    ).join('\n');
-    const focusedBlock = source.id === 'SS1_ENGLISH' ? `\nSS1_ENGLISH block 14 detail: ${blocks[13]?.slice(0, 6000).replace(/\\s+/g, ' ') ?? 'missing'}` : '';
-    throw new Error(`${source.id}: expected one unambiguous ordered mapping for ${data.length} topics across ${blocks.length} learning-outcome blocks; valid offsets: ${validOffsets.join(', ') || 'none'}. Refusing positional guessing. Block preview:\n${preview}${focusedBlock}`);
+
+  const topics = [];
+  const usedBlockIndices = new Set();
+  for (const [blockIndex, page] of pages.entries()) {
+    const pageRows = data.filter(row => row[index.official_page] === page);
+    const mapped = splitPageBlock(blocks[blockIndex], pageRows, source.id, page, index);
+    usedBlockIndices.add(blockIndex);
+    for (const item of mapped) {
+      const row = item.row;
+      const topic = row[index.topic];
+      const matchTitle = sourceHeadingMatchFor(source.id, topic, page);
+      const outcomeMatch = item.sourceMaterial.match(/^\s*Learning\s+Outcome\s*:\s*([^\r\n]+)/im);
+      const pdfOutcome = outcomeMatch?.[1]?.trim() ?? '';
+      if (!pdfOutcome) throw new Error(\`\${source.id}: missing PDF learning outcome for \${topic}\`);
+      topics.push({
+        class: row[index.class],
+        subject: row[index.subject],
+        theme: row[index.theme],
+        topic,
+        source_heading: sourceHeadingFor(source.id, topic, page),
+        official_page: page,
+        registered_learning_outcome: row[index.learning_outcome] ?? '',
+        pdf_learning_outcome: pdfOutcome,
+        source_material: item.sourceMaterial,
+        source_block_index: blockIndex + 1,
+      });
+    }
   }
-  const offset = validOffsets[0];
-  const usedBlockIndices = new Set(data.map((_, position) => offset + position));
-  const topics = data.map((row, position) => {
-    const blockIndex = offset + position;
-    const block = blocks[blockIndex];
-    const topic = row[index.topic];
-    const outcomeMatch = block.match(/^\s*Learning\s+Outcome\s*:\s*([^\r\n]+)/im);
-    const pdfOutcome = outcomeMatch?.[1]?.trim() ?? '';
-    if (!pdfOutcome) throw new Error(`${source.id}: missing PDF learning outcome for ${topic}`);
-    return {
-      class: row[index.class],
-      subject: row[index.subject],
-      theme: row[index.theme],
-      topic,
-      source_heading: sourceHeadingFor(source.id, topic, row[index.official_page]),
-      official_page: row[index.official_page],
-      registered_learning_outcome: row[index.learning_outcome] ?? '',
-      pdf_learning_outcome: pdfOutcome,
-      source_material: block,
-      source_block_index: blockIndex + 1,
-    };
-  });
   const unmappedBlocks = blocks.map((sourceMaterial, blockIndex) => ({
     source_block_index: blockIndex + 1,
     source_material: sourceMaterial,
