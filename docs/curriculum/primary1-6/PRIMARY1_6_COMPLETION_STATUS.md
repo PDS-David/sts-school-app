@@ -64,7 +64,7 @@ The historical Primary importer used `word-extractor` for legacy `.doc` files. F
 
 This branch adds exact-hash-bound source-text recovery for those three documents. It does not rewrite the original archives or create new curriculum topics. The source member SHA-256, outer archive SHA-256, extraction tool versions and recovered-text hash are stored with the override data. The parser is also extended to preserve explicit slash week labels such as `2/3` and `6/8`.
 
-The recovery is not counted as passed until the focused CI test proves the parser returns 10, 9 and 5 blocks respectively.
+The focused CI tests on PR #1087 head `6118c18ae7ce94f110de69b8b08456c0ab53aa57` passed: Primary 1–6 source audit run `46343158342` and Early Years / Primary 1–3 resolver run `46343158220`. The parser regression is verified to recover 10, 9 and 5 blocks respectively. This is code-level source recovery only; curriculum content review, approved subject scope, assets, assessments and live student delivery remain outstanding.
 
 ## Source-identity decisions and fixes
 
