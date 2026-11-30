@@ -9,6 +9,7 @@ on:
     paths:
       - '.github/workflows/primary1-6-nerdc-discovery.yml'
       - 'scripts/discover-nerdc-primary-pdfs.sh'
+      - 'scripts/discover-nerdc-p3-p6-links.sh'
       - 'scripts/discover-nerdc-p3-p6.sh'
 
 permissions:
@@ -32,6 +33,8 @@ jobs:
         run: bash scripts/discover-nerdc-primary-pdfs.sh docs/curriculum/primary1-6/discovery
       - name: Probe where Primary 3 and 6 PDFs live
         run: bash scripts/discover-nerdc-p3-p6.sh docs/curriculum/primary1-6/discovery
+      - name: Probe Primary 3 and 6 publication locations
+        run: bash scripts/discover-nerdc-p3-p6-links.sh docs/curriculum/primary1-6/discovery
       - name: Commit discovery results to this branch
         run: |
           git config user.name "github-actions[bot]"
