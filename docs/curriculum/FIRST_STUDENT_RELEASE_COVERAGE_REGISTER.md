@@ -1,6 +1,6 @@
 # First student release — curriculum coverage and source recovery register
 
-**Snapshot:** 2026-11-30  
+**Snapshot:** 2026-11-30 (refreshed after 21 safe PR merges)  
 **Release scope:** Primary 1–6, JSS 1–3 and SS1–3; every applicable subject and all three school terms. SS3 is exam-preparation only. Primary 6 and JSS3 require their exam-preparation coverage in addition to normal curriculum where applicable.
 
 This is a reconciliation register, not an import approval. Counts below are evidence from existing audits/packages and must not be interpreted as production-ready topic counts.
@@ -15,19 +15,19 @@ A class/subject/term is not complete merely because a source ZIP or topic count 
 5. successful AI lesson generation and assessment generation; and
 6. student access/progression/save verification.
 
-No production imports, database writes, merges or deployments are authorized by this register.
+The owner has directed that non-conflicting PRs be merged whenever safe. A GitHub merge is not authorization for a production curriculum import, database write or deployment; none of those production actions is authorized by this register.
 
 ## Source archive index
 
 | Class | Source location / evidence | Current interpretation |
 |---|---|---|
-| Primary 1–6 | PR #1085, `docs/curriculum/source-archives/primary/` | Original archives stored. Basic 1, 3 and 4 are split into parts and must be reassembled and hash-checked before extraction. |
-| JSS1–2 | PR #1083, `docs/curriculum/sources/` | Original JSS1 and JSS2 ZIPs stored with SHA256SUMS. |
-| JSS3 | PR #1084, `docs/jss3/sources/` | Three term ZIPs stored and ZIP integrity checked. One source mismatch: First Term Music is RTF, while an older manifest expects DOCX. |
-| SS1 | `docs/ss1/sources/SSS1-original.zip` | Original archive is in repository; prior archive check reported 61 members matching recorded hashes. |
-| SS2–SS3 | `docs/ss23/sources/` and `docs/ss23/SOURCE_ARCHIVE_RECOVERY_20261117.md` (verify exact current paths before extraction) | Prior recovery record reports SS2 61 files and SS3 39 files, checksum-verified. |
+| Primary 1–6 | PR #1085, `docs/curriculum/source-archives/primary/` | Original archives are committed to `master`. Basic 1, 3 and 4 are split into parts; reconstruction and SHA-256 verification remain required before extraction. |
+| JSS1–2 | PR #1083, `docs/curriculum/sources/` | Original JSS1 and JSS2 ZIPs are committed to `master` with SHA256SUMS. |
+| JSS3 | PR #1084, `docs/jss3/sources/` | Three term ZIPs are committed to `master`; the First Term Music RTF/DOCX discrepancy is documented and preserved. |
+| SS1 | `docs/ss1/sources/SSS1-original.zip` | Original archive is in `master`; prior archive check reported 61 members matching recorded hashes. |
+| SS2–SS3 | `docs/ss23/sources/` and `docs/ss23/SOURCE_ARCHIVE_RECOVERY_20261117.md` | SS2 61 files and SS3 39 files are committed; package/delivery verification remains separate. |
 
-The source-archive PRs #1083–#1085 and import-preparation PRs #1080–#1082 are independent. Keep extraction outputs on coordinated branches to avoid overlapping writes to `docs/curriculum/incoming/jss1/` and `jss2/`.
+The archive and import-preparation PRs are now merged. Their files are preserved in `master`; do not treat a merge as an import approval. Any regenerated extraction must be compared with the committed inventory and source hashes before it replaces an existing artifact.
 
 ## SS2/SS3 source registry versus delivery-loader support
 
@@ -45,12 +45,12 @@ This is a confirmed implementation-coverage gap: the presence of source files or
 | Primary 4 | Production topic rows exist; separate P4 curriculum tests/workflows exist. | Rebuild the denominator from the applicable NERDC Primary 4 package and approved subject options; verify edition/cohort applicability and map legacy material by actual content. Historical 11-subject counts are not the compliance denominator. | Partial; NERDC mapping required |
 | Primary 5 | Production topic rows exist. | Rebuild the denominator from the latest applicable NERDC Primary 5 package and approved subject options; map legacy material by actual content. Historical blank cells/duplicate holds are not NERDC gaps by themselves. | Partial; NERDC mapping required |
 | Primary 6 | Production topic rows exist. | Rebuild the denominator from the latest applicable NERDC Primary 6 package and approved subject options; map legacy material by actual content and include required exam-preparation aspects. Historical blank cells/duplicate holds are not NERDC gaps by themselves. | Partial; NERDC mapping required |
-| JSS1 | PR #1082: 369 import-ready rows reported across 16 source subjects (T1 120, T2 112, T3 137). | Nine Music candidates held due RTF; missing CRS T1/T3, Computer Studies T1/T2, IRS and Music T2/T3; Business Studies T1 source appears to be JSS3; Basic Technology T2 importer exclusion; scheme rows, misfiled English/Literature rows, revision weeks and title/week anomalies require resolution. | Partial; not import-ready |
-| JSS2 | PR #1080: 372 import-ready rows reported across 14 subjects (T1 114, T2 133, T3 125). | Eleven Computer Studies T1 candidates held because source is PPTX; corrupt Mathematics T1 duplicate; English T1 only weeks 2–5; week-label anomalies; six subjects absent from current canonical secondary catalogue; source gaps and missing Music source require owner/source review. | Partial; not import-ready |
-| JSS3 | PR #1081: 305 import-ready rows reported across 14 subjects; source inventory records 345 entries including held/revision/duplicate candidates. | Third-term material is folded into the existing two-term BECE-prep structure; 40 inventory entries are held/excluded. No separate JSS3 exam-prep material was found in the reviewed archive. First Term Music RTF is the supplied source; preserve it as source-of-record pending conversion and content verification, do not silently substitute a DOCX. | Partial; not import-ready |
-| SS1 | PR #1075 read-only audit: 463 candidate rows across seven subjects. | Zero rows cleared for production import. Additional original-archive extraction identified parser/coverage anomalies including Bookkeeping T3 empty-pass and Physics T3 review holds. | Blocked; audit/reconciliation |
-| SS2 | Prior raw importer dry-run: 523 rows from 58 files. | Agricultural Science misclassified as CCA by regex precedence; Yoruba files and PPTX unsupported; Further Mathematics source mismatch; duplicated Food & Nutrition term file; Bookkeeping T3 collapsed to one oversized row; scheme-table artifacts and term gaps. | Blocked; extraction/parser repair |
-| SS3 | Prior scheme inventory: 384 records; 52 candidate exam-prep rows and 332 held. | Only Terms 1–2 source files were found; no T3 source. Ordinary instructional topics must remain held; importer misclassifies Agricultural Science and Chemistry title. SS3 must expose exam-prep content only. | Blocked; exam-prep only |
+| JSS1 | PR #1082: 369 legacy import-preparation rows across 16 source subjects (T1 120, T2 112, T3 137). | In 2026/27 JSS1 is a revised-NERDC cohort. The ZIP package is legacy, not the current revised subject structure. Only selected official revised JSS1 documents (English Studies, CRS and Social & Citizenship Studies) have been found; remaining subjects, full outcomes and source hashes are missing. Legacy extraction anomalies still require resolution before any historical use. | Blocked; revised NERDC sources required |
+| JSS2 | PR #1080: 372 legacy import-preparation rows across 14 subjects (T1 114, T2 133, T3 125). | In 2026/27 JSS2 follows the revised JSS1 cohort. The legacy ZIP package is not current revised curriculum. Official revised JSS2 English Studies and Nigerian History leads are found; the remaining required/optional subjects and full outcomes are missing. | Blocked; revised NERDC sources required |
+| JSS3 | PR #1081: 305 legacy candidate rows across 14 subjects; source inventory records 345 entries including held/revision/duplicate candidates. | JSS3 remains the legacy cohort in 2026/27. Third-term material is folded into the existing two-term BECE-prep structure; 40 inventory entries are held/excluded. No separate JSS3 exam-prep source was found. First Term Music RTF is preserved as the source-of-record; gated conversion is merged but remains disabled pending independent sign-off. | Partial; legacy content review and BECE prep missing |
+| SS1 | PR #1075 read-only audit: 463 legacy candidate rows across seven subjects. | In 2026/27 SS1 is a revised-NERDC cohort. The legacy ZIP package is not current revised curriculum. Official revised SS1 English Language, Biology and Digital Technologies leads are found; the remaining required/optional field subjects and full outcomes are missing. | Blocked; revised NERDC sources required |
+| SS2 | Prior raw importer dry-run: 523 legacy rows from 58 files. | In 2026/27 SS2 follows the revised SS1 cohort. The legacy package is not current revised curriculum. Only selected revised SS2 document leads are found; the 8–9-subject learner pathways and remaining subject packages are incomplete. | Blocked; revised NERDC sources required |
+| SS3 | Prior scheme inventory: 384 records; 52 candidate exam-prep rows and 332 held. | SS3 remains the legacy cohort and app delivery is exam-preparation only. Only Agricultural Science and Biology currently have candidate packages; no T3 source and 19 subject slugs remain unrepresented. | Blocked; exam-prep subject coverage incomplete |
 
 ## Known production topic-table baseline
 
@@ -80,14 +80,13 @@ These PRs contain source preparation, audits or proposed code. Their existence d
 
 ## Immediate work sequence
 
-1. Verify source-archive PRs #1083–#1085 and reassemble/hash-check split Primary archives without merging or deploying.
-2. Reconcile each source archive against the corresponding extraction manifests; coordinate JSS1/JSS2 work to avoid branch collisions.
-3. Resolve parser defects with focused tests (first: Agricultural Science being matched as Cultural & Creative Arts).
-4. Complete SS1/SS2/SS3 extraction evidence and class/subject/term mapping; keep all SS3 instructional material held.
-5. Build the Primary 1–6 NERDC grade/subject/topic/outcome denominator first; then map the historical archive crosswalk to it and resolve only genuine NERDC gaps or source-attribution questions.
-6. Verify loaders/routes for every required class/subject and correct lesson mode.
-7. Run end-to-end student checks for topic retrieval, AI lesson creation, assessments, progression and save behavior.
-8. Present unresolved source/content decisions to the owner before import. Obtain explicit approval before production import, merge or deployment.
+1. Retrieve and hash-verify the 83 currently missing Primary 1–6 NERDC class/subject-option source slots; preserve the four partial official source leads and complete their objectives/term mapping.
+2. Obtain the revised NERDC JSS1/JSS2 and SS1/SS2 packages for the 2026/27 cohorts; do not import the legacy ZIP extractions as current student curriculum.
+3. Reconcile the JSS3 legacy archive, resolve held items (including Music RTF sign-off), and add the required BECE-preparation coverage.
+4. Complete SS3 exam-preparation coverage for all applicable exam subjects; keep ordinary instructional content hidden.
+5. Complete SS2/SS3 subject packages and explicit loader registration; do not expose empty/unverified packages.
+6. After all class/subject/term sources and mappings pass, prepare a single auditable import, obtain explicit production-import approval, then run end-to-end student checks for topic retrieval, AI lessons, assessments, progression and save behavior.
+7. Deploy only after the owner explicitly approves deployment and the student-release coverage gate passes.
 
 ## Owner intervention register
 
@@ -102,10 +101,20 @@ No new source upload is requested at this point. Owner decisions will be request
 
 
 
-## Engineering checkpoint — 30 November 2026
 
-- PR #1087 Agricultural Science subject-inference regression: focused Primary source audit, resolver, backend build and SS23 integrity workflow all passed. In particular, the SS23 integrity job confirms the new Agricultural Science inference regression tests ran and passed. The PR remains draft/open; no merge.
-- PR #1088 SS1 Agricultural Science veterinary release gate: after correcting the test to preserve other existing package blockers, Agricultural Science verification and SS1 package integrity passed. The test confirms the package remains blocked by the required independent veterinary sign-off. Its 40 visual assets remain independently withheld pending rendering verification. PR remains draft/open; no merge.
-- PR #1086 remains draft/open. Its latest SS23 package integrity and SS1 package integrity jobs are running; JSS3 implementation/assets checks are also running.
-- SS2/SS3 live production cross-check remains zero topic rows. The nine repository packages remain pending; see [SS2/SS3 source-to-student-delivery gap audit](SS23_SOURCE_TO_STUDENT_DELIVERY_GAP_AUDIT.md).
+## Current verified status after the 30 November 2026 merge sweep
 
+- **21 PRs merged; no open PRs remain.** All non-conflicting source, audit, gate and curriculum-register PRs have been merged. PR #1089 and the superseded first attempt at the Primary gap matrix were closed as duplicate/replaced branches.
+- **Primary NERDC source status:** the official subject offering register has 87 class/subject-option rows. Four have partial official source evidence (P1 CCA: 16 topics; P4 English Studies: 19 topics; P4 Basic Digital Literacy: 23 TOC entries; P4 CRS: 11 topics with grouped outcomes). The remaining **83 rows are SOURCE_NOT_RETRIEVED**. All four retrieved source leads still have binary SHA-256 NOT_RETRIEVED; full objectives and term allocation are not complete.
+- **Production remains unchanged:** the last read-only snapshot records 1,408 Primary 1–6 topics and zero JSS1–3 / SS1–3 topics. GitHub source/validation merges did not create production records.
+- **Secondary cohort rule:** for 2026/27, revised NERDC applies to JSS1/JSS2 and SS1/SS2 cohorts; JSS3/SS3 remain legacy cohorts. The project owner separately requires revised NERDC subject/topic coverage for all Primary 1–6. See `NERDC_SECONDARY_SOURCE_DISCOVERY.md` and `primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv`.
+- **No production import, database write or deployment has been performed.** The Render `sts-school-app` service was listed with automatic deploy disabled; repository merges do not publish a new app build.
+
+## Engineering checkpoint — 30 November 2026 (post-merge)
+
+- **Merged code/data-quality fixes:** #1087 Agricultural Science subject-classification fix; #1088 SS1 veterinary release gate; #1073 JSS3 Music RTF reconciliation audit; #1074 gated RTF conversion route (still disabled by ownerApproved=false).
+- **Merged source and preparation evidence:** #1080 JSS2, #1081 JSS3, #1082 JSS1 import-preparation packages; #1083 JSS1/JSS2 archives; #1084 JSS3 archives; #1085 Primary 1–6 archives; #1075 SS1 read-only audit. None of these merges is a production import.
+- **Merged curriculum authority and registers:** #1086 first-release coverage register; #1090 Primary NERDC alignment/source discovery; #1092 official secondary NERDC subject offerings; #1093 refreshed production snapshot; #1094 Primary 4 English Studies 19-topic register; #1095 2026/27 cohort transition; #1097 Primary legacy-to-NERDC gap matrix; #1098 Primary 1 CCA 16-topic register; #1099 87-row Primary source-status matrix.
+- **Merged JSS1 parser correction:** #1091 fixes five audited source-extraction defects; 22 combined Primary audit tests passed, along with backend build and associated SS1/SS23/JSS3/formal-exam workflow groups.
+- **No open PRs remain.** The source and coverage work is committed, but the student-release requirement is not met: 83 of 87 Primary NERDC subject-option source rows are still missing, and the production database has zero secondary topic rows.
+- **Deployment status:** no deployment was initiated. The Render web service was listed with autoDeploy=no; a repository merge does not make the student app live.
