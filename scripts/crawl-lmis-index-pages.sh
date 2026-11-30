@@ -21,4 +21,6 @@ while read -r l; do
   echo "$seen" | grep -qF "|$u|" && continue; seen="$seen|$u|"
   fetch "$u" >/dev/null
 done < "$OUT/LMIS_LINKS_FOUND.txt"
+mkdir -p "$OUT/pages-txt"
+for h in "$OUT"/html/*; do b=$(basename "$h"); { echo "### RAW (first 4000 bytes, escaped)"; head -c 4000 "$h" | sed 's/&/\&amp;/g; s/</\&lt;/g'; echo; echo "### URL-LIKE STRINGS"; grep -aoE "(https?://[^\"' <>)]+|[A-Za-z0-9_./-]+\.(pdf|php|js|json|html))" "$h" | sort -u; } > "$OUT/pages-txt/$b.txt"; done
 echo "done: $(wc -l < "$CSV") rows"
