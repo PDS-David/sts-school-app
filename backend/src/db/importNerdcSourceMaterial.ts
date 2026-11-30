@@ -46,6 +46,22 @@ const EXPECTED_SOURCE_IDENTITY: Record<(typeof SOURCES)[number], { class: string
   SS2_VISUAL_ARTS: { class: 'SS2', subject: 'Visual Arts' },
 };
 
+const EXPECTED_SOURCE_SHA256: Record<(typeof SOURCES)[number], string> = {
+  P1_CCA: '14401149d1dd2249f1e443d40d771be2bf99dd83ce7536163311cfc2cc0bbe3b',
+  P4_CRS: 'e446b1a7c6adae310d520cc4696de4a060a4b9260391ed05e4c3771866e3f3bc',
+  P4_BDL: 'beb64ca447ee992ad20cdbc052536e0201372d38346814543d1d9fd58558f82d',
+  JSS1_PHE: 'ad9529230f2ddedb64c35accfdd3b00f5f9967626ff4f987360b23d4e8dfc18a',
+  JSS1_CRS: '6c465aa9d01935c6956ac897fd91066aa112a6e94b9e926e9e6c3a91b2995f2b',
+  JSS1_ENGLISH: 'b7d866a706627d80429a88c0c35654a3138605d8b764d3d57e87f073085673b5',
+  JSS1_SOCIAL_CITIZENSHIP: 'f5ec1c33caf64ebc5cac6bd8cc1de00dff5414007dbc734f2127c490ef413aab',
+  JSS2_NIGERIAN_HISTORY: 'c38882f938eb5bf2e9ffe31b0496f612270f72d5e3e5fa04b9c15b31ca16f048',
+  SS1_BIOLOGY: '7ad0d6d5391e823d618d929267086845ba8bd2742678750a40daa887276a0dbe',
+  JSS2_ENGLISH: '4f845ccc7fffe91185b14488bdb3c3763dd9cb978ed29d98a085a66732c00037',
+  SS1_ENGLISH: '8aa3b6cbfbc53bb9953d0a5bcc86f736cae2b929280f89bfe40a96f7dd68d709',
+  SS1_DIGITAL_TECHNOLOGIES: '9c7f58956e0f6e32c7b4bd073ea5e536765912538bee525bccaee74212852f36',
+  SS2_VISUAL_ARTS: 'd8ecad74842bde568f9906d262286de15abea3b1826f32763acae30bb16eda66',
+};
+
 type SourceTopic = {
   class: string;
   subject: string;
@@ -156,7 +172,7 @@ async function readDocuments(sourceDir: string): Promise<SourceDocument[]> {
     if (doc.schema_version !== 'nerdc-topic-source-material-v1' || doc.source_id !== sourceId ||
         doc.class !== expectedIdentity.class || doc.subject !== expectedIdentity.subject ||
         !/^https:\/\/lmis\.nerdcportals\.com\.ng\//.test(doc.source_url) ||
-        !/^[a-f0-9]{64}$/.test(doc.binary_sha256) ||
+        doc.binary_sha256 !== EXPECTED_SOURCE_SHA256[sourceId] ||
         !Array.isArray(doc.topics) || doc.topic_count !== doc.topics.length) {
       throw new Error(`Source bundle identity/provenance validation failed: ${sourceId}`);
     }
