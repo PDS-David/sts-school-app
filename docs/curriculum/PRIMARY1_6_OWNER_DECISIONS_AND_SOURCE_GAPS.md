@@ -2,15 +2,15 @@
 
 **Audit source:** `docs/curriculum/primary1-6/PRIMARY1_6_COVERAGE_BASELINE.csv`  
 **Audit date:** 2026-11-30 review of the committed 2026-11-18 inventory  
-**Scope:** 198 subject/term cells (11 seeded subjects × 3 terms × 6 classes).
+**Scope:** historical 198-cell archive crosswalk (11 legacy seeded subjects × 3 terms × 6 classes). This is not the NERDC compliance denominator.
 
-## Important interpretation
+## Important interpretation — superseded legacy audit
 
-**Owner decision recorded 30 November 2026:** all 11 subjects in the existing Primary subject list are officially offered in every Primary class (Primary 1–6). No subject-scope exclusion is permitted for these 11 subjects in any of the six classes.
+The earlier 30 November 2026 assumption that all 11 seeded legacy school subjects were nationally offered in every Primary class has been **superseded by the owner's later instruction to conform Primary 1–6 exactly to the latest applicable NERDC curriculum**. The official NERDC subject lists, grade-level package, cohort/edition applicability and pupil options now govern the release.
 
-Therefore all 28 blank cells listed below are confirmed **authoritative source-recovery gaps**, not optional subjects and not candidates for a "not offered" decision. Locate the original class/subject/term curriculum or obtain a replacement source explicitly approved by the owner. Do not invent topics or silently reuse a different class/term source.
+The 198-cell / 11-subject matrix below is retained solely as a historical audit of the school's old archives and importer inputs. Its 28 empty cells are **legacy archive source gaps only**; they are not confirmed NERDC curriculum gaps, because several legacy subjects are consolidated, renamed, optional, alternative or not separately offered in the revised framework. Its four duplicate-attribution cells remain historical source-identity holds. Neither the 28 cells nor the four holds may be used as the new NERDC release denominator. Re-map actual source content to exact grade-level NERDC subject/theme/topic/outcome entries before deciding whether any item remains useful.
 
-## 28 cells with no retained source or baseline rows
+## Historical legacy archive: 28 cells with no retained source or baseline rows (not NERDC gaps)
 
 | Class | Subject | Term |
 |---|---|---|
@@ -43,9 +43,9 @@ Therefore all 28 blank cells listed below are confirmed **authoritative source-r
 | Primary 6 | Home Economics | 1st |
 | Primary 6 | Home Economics | 2nd |
 
-These 28 cells are now confirmed source gaps because the owner has confirmed that all 11 subjects are officially offered in every Primary class. Recover the exact class/subject/term source or obtain an owner-approved replacement; do not create substitute topics without authoritative approval.
+These 28 cells record only where the historical legacy archive crosswalk had no source. Do not automatically recover these as separate subjects. First map the relevant learning content and the applicable official NERDC subject/topic/outcome; source or generate missing content only when the NERDC register proves a genuine gap.
 
-## Four cells blocked by two unresolved cross-class duplicate groups
+## Historical archive identity holds: four cells across two cross-class duplicate groups
 
 ### Decision A — Mathematics
 
@@ -81,8 +81,8 @@ The baseline now marks these as `SOURCE_RECOVERY_IMPLEMENTED_CI_PASSED_PENDING_C
 
 ## Release effect
 
-- The 28 confirmed missing-source cells remain unresolved and must be recovered; no scope exclusions are allowed.
-- The four duplicate-attribution cells remain blocked.
+- The 28 empty legacy archive cells are historical evidence only; do not treat them as 28 current NERDC gaps.
+- The four duplicate-attribution cells remain historical source-identity holds; resolve only if a source is selected for a verified NERDC mapping.
 - The Primary 1 recovery parser tests have passed; the recovered source blocks still require content review and live delivery verification.
 - Existing Primary topic-row counts do not prove source completeness, content quality, asset readiness, assessment readiness or student delivery.
 - No Primary class is release-ready on this evidence alone.
