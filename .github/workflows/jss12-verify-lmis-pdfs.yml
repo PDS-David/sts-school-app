@@ -85,7 +85,10 @@ jobs:
           rows = list(csv.DictReader(open(out + "/PDF_VERIFICATION.csv", newline="")))
           oc = collections.Counter(r["outcome"] for r in rows)
           ed = collections.Counter(r["edition_status"] for r in rows)
-          attn = [r for r in rows if not r["outcome"].startswith("VERIFIED_") or r.get("human_review") == "YES"]
+          # Keep every candidate visible until human review, class/subject confirmation and approval are explicitly recorded.
+          attn = [r for r in rows if r.get("human_review") != "YES" or r.get("class_subject_check") != "CONFIRMED" or r.get("approval_status") != "APPROVED" or not r["outcome"].startswith("VERIFIED_")]
+          review = collections.Counter("HUMAN_REVIEW_RECORDED" if r.get("human_review") == "YES" else "HUMAN_REVIEW_PENDING" for r in rows)
+          approval = collections.Counter(r.get("approval_status", "MISSING") for r in rows)
           L = ["# LMIS PDF verification summary", "",
                "**Evidence only. Nothing here approves a curriculum source, class/subject match or student release.**",
                "A month/year found in a PDF is an edition *clue*, not an edition.", "",
@@ -94,20 +97,27 @@ jobs:
           L += ["| %s | %d |" % (k, v) for k, v in sorted(oc.items())]
           L += ["", "| Edition status | Count |", "|---|---|"]
           L += ["| %s | %d |" % (k, v) for k, v in sorted(ed.items())]
-          L += ["", "## Needs attention (failed stage, or flagged for human review)", ""]
+          L += ["", "| Human review status | Count |", "|---|---|"]
+          L += ["| %s | %d |" % (k, v) for k, v in sorted(review.items())]
+          L += ["", "| Approval status | Count |", "|---|---|"]
+          L += ["| %s | %d |" % (k, v) for k, v in sorted(approval.items())]
+          L += ["", "## Needs human review / unresolved confirmation", "",
+                "A candidate remains listed here unless human review, class/subject confirmation and approval are explicitly recorded. Automated download, hash, text extraction or OCR success does not satisfy those checks.", ""]
           if attn:
-              L += ["| Listing | SN | Subject label | HTTP | Outcome | Failed stage | Detail |", "|---|---|---|---|---|---|---|"]
+              L += ["| Listing | SN | Subject label | HTTP | Outcome | Human review | Class/subject | Approval | Detail |", "|---|---|---|---|---|---|---|---|---|"]
               for r in attn:
-                  det = (r.get("failure_detail") or r.get("review_reason") or "").replace("|", "/").replace("\n", " ")[:140]
-                  L.append("| %s | %s | %s | %s | %s | %s | %s |" % (r["listing"], r["sn"], r["subject_label"].replace("|", "/"),
-                           r["http_status"], r["outcome"], r.get("failed_stage", ""), det))
+                  det = (r.get("failure_detail") or r.get("review_reason") or "No human confirmation/approval recorded").replace("|", "/").replace("\\n", " ")[:140]
+                  L.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (r["listing"], r["sn"], r["subject_label"].replace("|", "/"),
+                           r["http_status"], r["outcome"], r.get("human_review", "MISSING"), r.get("class_subject_check", "MISSING"), r.get("approval_status", "MISSING"), det))
           else:
-              L.append("None.")
+              L.append("No outstanding human-review or approval checks.")
           L += ["", "Full per-candidate evidence: `PDF_VERIFICATION.csv` (URL, final URL, HTTP status, content type, bytes, SHA-256, PDF signature, pdfinfo/text/OCR status, edition clues, failure detail)."]
           open(out + "/PDF_VERIFICATION_SUMMARY.md", "w").write("\n".join(L) + "\n")
           failed = sum(v for k, v in oc.items() if not k.startswith("VERIFIED_"))
           if failed:
               print("::warning::%d candidate(s) did not reach a verified outcome; see PDF_VERIFICATION_SUMMARY.md" % failed)
+          if attn:
+              print("::warning::%d candidate(s) still require human review, class/subject confirmation, or approval; see PDF_VERIFICATION_SUMMARY.md" % len(attn))
           PY
           cat "$OUT_DIR/PDF_VERIFICATION_SUMMARY.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload evidence artifact (convenience copy; the committed files are the record)
