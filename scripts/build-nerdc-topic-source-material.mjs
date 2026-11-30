@@ -154,6 +154,7 @@ for (const source of sources) {
   const pdfText = readFileSync(path.join(textDir, `${source.id}.txt`), 'utf8');
   const pdfPages = extractPdfPages(pdfText);
   const pageByNumber = new Map(pdfPages.map(page => [page.printed_page, page]));
+  if (pageByNumber.size !== pdfPages.length) throw new Error(`${source.id}: duplicate printed page numbers in extracted PDF.`);
   const requiredPages = [...new Set(data.map(row => row[index.official_page]))]
     .sort((a, b) => Number(a) - Number(b));
   const missingPages = requiredPages.filter(page => !pageByNumber.has(page));
