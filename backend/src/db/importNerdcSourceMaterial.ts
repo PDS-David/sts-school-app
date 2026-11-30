@@ -68,7 +68,7 @@ export function sourceReferenceFor(document: SourceDocument, topic: SourceTopic)
   if (!topic.source_material?.trim() || topic.source_material.length > 24000) {
     throw new Error(`Invalid or oversized source material for "${topic.topic}".`);
   }
-  return [
+  const reference = [
     'OFFICIAL NERDC CURRICULUM SOURCE',
     `Document: ${document.source_title}`,
     `Edition: ${document.edition}`,
@@ -83,7 +83,9 @@ export function sourceReferenceFor(document: SourceDocument, topic: SourceTopic)
     '',
     'EXTRACTED OFFICIAL TOPIC CONTENT',
     topic.source_material.trim(),
-  ].join('\n');
+  ].join('\\n');
+  if (reference.length > 24000) throw new Error(`Source reference exceeds lesson grounding limit for "${topic.topic}".`);
+  return reference;
 }
 
 export function classifySourceTopic(
@@ -149,11 +151,17 @@ async function main() {
   const operation = async (client: any) => {
     for (const doc of documents) {
       const schoolCode = expectedSchoolCode(doc.class);
+      const normalizedClass = normalizeCurriculumLabel(doc.class).replace(/\\s/g, '');
+      const normalizedSubject = normalizeCurriculumLabel(doc.subject).replace(/\\s/g, '');
+      const lockClause = apply ? ' FOR UPDATE OF t' : '';
       const { rows } = await client.query(
-        `SELECT t.id, t.title, t.class_name, t.term_label, t.source_reference, s.name AS subject_name
+        `SELECT t.id, t.title, t.class_name, (to_jsonb(t)->>'term_label') AS term_label,
+                t.source_reference, s.name AS subject_name
            FROM topics t JOIN subjects s ON s.id=t.subject_id
-          WHERE t.school_code=$1`,
-        [schoolCode],
+          WHERE t.school_code=$1
+            AND regexp_replace(lower(btrim(t.class_name)), '[^[:alnum:]]', '', 'g')=$2
+            AND regexp_replace(lower(btrim(s.name)), '[^[:alnum:]]', '', 'g')=$3${lockClause}`,
+        [schoolCode, normalizedClass, normalizedSubject],
       );
       const candidates = rows as DbTopic[];
       for (const topic of doc.topics) {
