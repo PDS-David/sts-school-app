@@ -111,7 +111,7 @@ function extractPdfPages(source) {
     if (matches.length === 0) continue;
     const footer = pageText.trimEnd().match(/(?:^|\n)\s*(\d{1,3})\s*$/);
     if (!footer) {
-      throw new Error(\`PDF page chunk \${pdfPageIndex + 1} contains Learning Outcome blocks but has no readable printed page number.\`);
+      throw new Error(`PDF page chunk ${pdfPageIndex + 1} contains Learning Outcome blocks but has no readable printed page number.`);
     }
     const blocks = matches.map((match, index) => {
       const end = index + 1 < matches.length ? matches[index + 1].index : pageText.length;
@@ -158,7 +158,7 @@ for (const source of sources) {
     .sort((a, b) => Number(a) - Number(b));
   const missingPages = requiredPages.filter(page => !pageByNumber.has(page));
   if (missingPages.length > 0) {
-    throw new Error(\`\${source.id}: official topic pages are missing from extracted PDF pages: \${missingPages.join(', ')}.\`);
+    throw new Error(`${source.id}: official topic pages are missing from extracted PDF pages: ${missingPages.join(', ')}.`);
   }
 
   const topics = [];
@@ -175,7 +175,7 @@ for (const source of sources) {
       const topic = row[index.topic];
       const outcomeMatches = [...item.sourceMaterial.matchAll(/^\s*Learning\s+Outcome\s*:\s*([^\r\n]+)/gim)];
       const pdfOutcome = [...new Set(outcomeMatches.map(match => match[1].trim()).filter(Boolean))].join('; ');
-      if (!pdfOutcome) throw new Error(\`\${source.id}: missing PDF learning outcome for \${topic}\`);
+      if (!pdfOutcome) throw new Error(`${source.id}: missing PDF learning outcome for ${topic}`);
       topics.push({
         class: row[index.class],
         subject: row[index.subject],
