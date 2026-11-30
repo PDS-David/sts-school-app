@@ -34,9 +34,17 @@ const normalize = value => value.normalize('NFKC').toLowerCase()
   .replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
 
 function containsTopicTitle(block, topic) {
+  const lines = block.split(/\\r?\\n/);
+  const headerIndex = lines.findIndex(line => /^\\s*TOPIC\\b/i.test(line));
+  if (headerIndex < 0) return false;
+  const firstColumnCells = lines.slice(headerIndex + 1).map(line => {
+    const trimmed = line.trimStart();
+    return trimmed.split(/\\s{2,}/)[0]?.trim() ?? '';
+  }).filter(cell => cell && !/^(OBJECTIVES|KNOWLEDGE|SKILLS|AND VALUES|AND VALUE|COMPETENCIES|COMPETENCIE|LEARNING ACTIVITIES|TEACHING AND)$/i.test(cell));
+  const firstColumnText = normalize(firstColumnCells.join(' '));
   const ignored = new Set(['a', 'an', 'and', 'are', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'with']);
   const wanted = normalize(topic).split(' ').filter(word => !ignored.has(word));
-  const available = normalize(block).split(' ');
+  const available = firstColumnText.split(' ');
   if (wanted.length === 0) return false;
   let cursor = 0;
   for (const word of wanted) {
