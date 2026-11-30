@@ -28,7 +28,7 @@ function containsTopicTitle(block, topic) {
     if (candidate === wanted) return true;
     if (wanted.split(' ').length === 1) {
       const raw = line.trimStart();
-      return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\\s{2,}/.test(raw.slice(wanted.length));
+        return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\s{2,}/.test(raw.slice(wanted.length));
     }
     return candidate.startsWith(wanted + ' ');
   });
