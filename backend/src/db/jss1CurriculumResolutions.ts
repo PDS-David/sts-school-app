@@ -208,7 +208,7 @@ export function resolveJss1ParsedTopic<T extends ParsedTopicLike>(
   }
 
   if (termLabel === '3rd Term' && basename === 'AGRIC SCIENCE.docx'
-      && /^factor of production\\s*;\\s*land$/i.test(topic.title.trim())
+      && /^factor of\\s+production\\s*;\\s*land$/i.test(topic.title.trim())
       && topic.body.trim().length < 500) return null;
 
   if (termLabel === '3rd Term' && basename === 'FINE ART.docx'
