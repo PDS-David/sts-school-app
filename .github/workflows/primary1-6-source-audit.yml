@@ -19,6 +19,9 @@ on:
       - 'backend/src/db/primarySourceTextOverrides.ts'
       - 'docs/curriculum/primary1-6/**'
       - 'docs/curriculum/source-archives/primary/**'
+      - 'docs/curriculum/sources/**'
+      - 'docs/jss3/sources/**'
+      - 'docs/ss1/sources/**'
       - 'tests/primary-subject-resolutions.test.mts'
       - 'tests/primary1-6-source-inventory.test.mts'
       - 'backend/src/db/jss1CurriculumResolutions.ts'
@@ -126,4 +129,63 @@ jobs:
         with:
           name: primary-source-archive-integrity
           path: ${{ runner.temp }}/primary-source-archive-integrity.txt
+          if-no-files-found: error
+
+  verify-junior-and-ss1-source-archives:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out JSS1, JSS2, JSS3 and SS1 source archives only
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            docs/curriculum/sources
+            docs/jss3/sources
+            docs/ss1/sources
+          sparse-checkout-cone-mode: true
+      - name: Verify source archive SHA-256 and ZIP integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE"
+          report="$RUNNER_TEMP/junior-and-ss1-source-archive-integrity.txt"
+          : > "$report"
+
+          verify_zip() {
+            local expected="$1"
+            local file="$2"
+            local expected_members="$3"
+            local actual members
+            actual="$(sha256sum "$file" | awk '{print $1}')"
+            [[ "$actual" == "$expected" ]] || { echo "SHA-256 mismatch: $file expected $expected got $actual" >&2; exit 1; }
+            unzip -t "$file" >/dev/null
+            members="$(unzip -Z1 "$file" | wc -l | tr -d ' ')"
+            [[ "$members" == "$expected_members" ]] || { echo "Member-count mismatch: $file expected $expected_members got $members" >&2; exit 1; }
+            printf '%s  %s  members=%s  ZIP_OK\n' "$actual" "$file" "$members" | tee -a "$report"
+          }
+
+          cd "$root/docs/curriculum/sources"
+          sha256sum -c SHA256SUMS
+          verify_zip "2d89d37b6440b63064db1e7332fb74fa805874f6fe1c3748401c5a31b17858a1" "JSS1-original.zip" "17"
+          verify_zip "c11ac3cc76b958f6b20f3ba21f44077a89ef4a82a192443fae5266f672076627" "JSS2-original.zip" "46"
+
+          cd "$root/docs/jss3/sources"
+          sha256sum -c SHA256SUMS
+          verify_zip "1db47925c9a9e1f05b407266b69c98dc472c9adac115ada86decc53bc6a4a20a" "JSS3_1ST_TERM_-20230730T165411Z-001.zip" "14"
+          verify_zip "aa39de84484f35ae43fe591cda544ac08b244a0b5e2935316fdf7aeb4e70e937" "JSS3_2ND_TERM_-20230730T165414Z-001.zip" "14"
+          verify_zip "c8072c2fac6b19ec19073aa294c9f940b8dae833e13e15db071365638cfaf96b" "JSS3_3RD_TERM_-20230730T165421Z-001.zip" "11"
+
+          cd "$root/docs/ss1/sources"
+          verify_zip "024487129a86c3a89e55293b3ad71b0dfe8b8969ea55bbc64dbfdc17565c9a3e" "SSS1-original.zip" "61"
+
+          {
+            echo "### JSS1/JSS2/JSS3/SS1 archive integrity"
+            echo
+            cat "$report"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload verified secondary archive report
+        uses: actions/upload-artifact@v4
+        with:
+          name: junior-and-ss1-source-archive-integrity
+          path: ${{ runner.temp }}/junior-and-ss1-source-archive-integrity.txt
           if-no-files-found: error
