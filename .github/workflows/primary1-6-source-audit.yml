@@ -11,11 +11,13 @@ on:
       - fix/jss1-source-resolution-regressions-20261130
       - curriculum/nerdc-primary1-cca-register-20261130
       - curriculum/nerdc-primary1-6-source-status-20261130
+      - curriculum/primary-archive-integrity-20261130
     paths:
       - 'backend/src/db/ingestTopics.ts'
       - 'backend/src/db/primaryCurriculumResolutions.ts'
       - 'backend/src/db/primarySourceTextOverrides.ts'
       - 'docs/curriculum/primary1-6/**'
+      - 'docs/curriculum/source-archives/primary/**'
       - 'tests/primary-subject-resolutions.test.mts'
       - 'tests/primary1-6-source-inventory.test.mts'
       - 'backend/src/db/jss1CurriculumResolutions.ts'
@@ -60,3 +62,66 @@ jobs:
         run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts
       - name: Build backend
         run: npm run build --prefix backend
+
+  verify-primary-source-archives:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out Primary source archives only
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            docs/curriculum/source-archives/primary
+          sparse-checkout-cone-mode: true
+      - name: Reassemble split archives, verify SHA-256 and ZIP integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="docs/curriculum/source-archives/primary"
+          tmp="$(mktemp -d)"
+          report="$RUNNER_TEMP/primary-source-archive-integrity.txt"
+          : > "$report"
+
+          verify_zip() {
+            local expected="$1"
+            local file="$2"
+            local actual
+            actual="$(sha256sum "$file" | awk '{print $1}')"
+            if [[ "$actual" != "$expected" ]]; then
+              echo "SHA-256 mismatch for $file: expected $expected, got $actual" >&2
+              exit 1
+            fi
+            unzip -t "$file" >/dev/null
+            local members
+            members="$(unzip -Z1 "$file" | wc -l | tr -d ' ')"
+            printf '%s  %s  members=%s  ZIP_OK\n' "$actual" "$file" "$members" | tee -a "$report"
+          }
+
+          cat "$src/BASIC_ONE-20260507T065845Z-3-001.zip.part000" \
+              "$src/BASIC_ONE-20260507T065845Z-3-001.zip.part001" \
+              > "$tmp/BASIC_ONE-20260507T065845Z-3-001.zip"
+          cat "$src/BASIC_THREE-20260507T065900Z-3-001.zip.part000" \
+              "$src/BASIC_THREE-20260507T065900Z-3-001.zip.part001" \
+              > "$tmp/BASIC_THREE-20260507T065900Z-3-001.zip"
+          cat "$src/BASIC_FOUR-20260507T065839Z-3-001.zip.part000" \
+              "$src/BASIC_FOUR-20260507T065839Z-3-001.zip.part001" \
+              > "$tmp/BASIC_FOUR-20260507T065839Z-3-001.zip"
+
+          verify_zip "ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0" "$tmp/BASIC_ONE-20260507T065845Z-3-001.zip"
+          verify_zip "cbb5aacb7b4477d2b2eb126ade0a2639f1ad26a92a935bd4658322a56e848b9f" "$src/BASIC_TWO-20260507T065903Z-3-001.zip"
+          verify_zip "cdc7c24e669cc464b8a8d37389c4f4f997df5446b0162a33f9fefbe8c22b61f3" "$tmp/BASIC_THREE-20260507T065900Z-3-001.zip"
+          verify_zip "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5" "$tmp/BASIC_FOUR-20260507T065839Z-3-001.zip"
+          verify_zip "1cb76583aaa8ecf145e1cd394a3c72be06c34432f625b45c61f6d3af4fe8e4b4" "$src/BASIC_FIVE-20260506T172525Z-3-001.zip"
+          verify_zip "59d6cbebc0542f5d6edded151c18499658c101a208fc6c362bec2a2645d2a466" "$src/BASIC_SIX-20260507T065850Z-3-001.zip"
+
+          {
+            echo "### Primary archive integrity"
+            echo
+            cat "$report"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload verified archive report
+        uses: actions/upload-artifact@v4
+        with:
+          name: primary-source-archive-integrity
+          path: ${{ runner.temp }}/primary-source-archive-integrity.txt
+          if-no-files-found: error
