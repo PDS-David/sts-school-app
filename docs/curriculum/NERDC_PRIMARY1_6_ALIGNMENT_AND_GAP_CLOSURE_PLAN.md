@@ -2,7 +2,7 @@
 
 **Decision date:** 2026-11-30  
 **Scope:** Primary 1–6, all three school terms, first student release  
-**Status:** Current NERDC framework verified; detailed grade-level curriculum package retrieval blocked by NERDC portal access (see below).  
+**Status:** Revised NERDC framework verified; individual official grade/subject PDFs are discoverable and some are fully indexed, but the complete Primary 1–6 subject corpus is not yet retrieved and verified.  
 **Branch:** `curriculum/nerdc-primary-alignment-20261130`
 
 ## Binding owner instruction
@@ -74,7 +74,7 @@ NERDC's approved list gives a minimum of 11 and maximum of 13 subjects:
 12. French (optional)
 13. Arabic Language (optional)
 
-CRS and Islamic Studies are alternative religious-study pathways for the relevant pupils, not a requirement for every pupil to take both. Optional subjects must be recorded as optional and included only where the school offers them. Confirm the school's actual language and optional-subject choices before configuring student enrolment.
+CRS and Islamic Studies are alternative religious-study pathways for the relevant pupils, not a requirement for every pupil to take both. Optional subjects must be recorded as optional and included only where the school offers them. Owner-confirmed choices (2026-11-30): offer Yoruba, Igbo and Hausa as Nigerian-language subject choices, with one selected per pupil; provide both CRS and Islamic Studies as the relevant pupil-selected religious-study pathways; provide Arabic and French as optional subjects wherever the applicable class-level NERDC offering permits them. Arabic is listed as optional for Primary 1–3 and Primary 4–6; French is listed as optional for Primary 4–6. Do not add French to Primary 1–3 unless a later applicable NERDC document authorizes it. Subject selection is per pupil; an unselected optional or alternative religious pathway is not a gap for that pupil.
 
 ## Legacy-to-NERDC normalization map (initial hypotheses; verify against grade-level package)
 
@@ -89,7 +89,7 @@ CRS and Islamic Studies are alternative religious-study pathways for the relevan
 | Computer Studies / ICT | Basic Digital Literacy (P4–6), where the revised curriculum places the content | Verify exact digital literacy outcomes; no automatic title substitution |
 | English Language | English Studies | Normalize subject label and exact theme/topic wording |
 | Mathematics | Mathematics | Retain only exact grade-level topic match and correct sequence |
-| Yoruba / Igbo / Hausa | Nigerian Languages (select one applicable language) | Use the actual NERDC language curriculum and selected school language |
+| Yoruba / Igbo / Hausa | Nigerian Languages (one selected language per pupil) | Offer all three choices; verify each language against its official grade-level curriculum |
 | PHE / Physical Education / Health Education | Physical & Health Education | Reconcile strands and outcomes under the exact subject |
 | CCA / Cultural Arts / Music / Fine Art | Cultural & Creative Arts | Map each component to the correct NERDC strand/topic |
 
@@ -139,9 +139,19 @@ The official landing page links to:
 - https://lmis.nerdcportals.com.ng/pry_5
 - https://lmis.nerdcportals.com.ng/pry_6
 
-Automated retrieval of the LMIS grade pages returned HTTP 403 for Primary 1, 2, 4 and 5, and 404 for Primary 3 and 6 in this retrieval attempt. The legacy NERDC public pages and e-Curriculum portal are accessible, but their visible content is not a verified substitute for the revised 2025/2026 grade-level packages; one older portal subject structure even conflicts with the approved 2025 list. Therefore we must not manufacture an apparently complete "new curriculum" by copying older portal topics.
+The six LMIS grade landing pages were not reliably retrievable in the initial automated attempt (HTTP 403 for Primary 1, 2, 4 and 5; HTTP 404 for Primary 3 and 6). This does **not** mean that all individual curriculum documents are unavailable: direct official PDF URLs are indexed and can be opened independently of the landing pages.
 
-**Current honest status:** the new subject framework is verified; the complete Primary 1–6 grade-level topic/content/outcome corpus has not yet been retrieved, extracted, hash-verified or imported. No class is declared NERDC-complete or student-release-ready on this evidence.
+Direct official documents verified so far include:
+- Primary 1 Cultural and Creative Arts, September 2025: https://lmis.nerdcportals.com.ng/pry_1/web/12.pdf
+- Primary 4 Basic Digital Literacy, September 2025: https://lmis.nerdcportals.com.ng/pry_4/necurrdc/viewer.html?file=14.pdf
+- Primary 4 Christian Religious Studies, September 2025: https://lmis.nerdcportals.com.ng/pry_4/web/8.pdf
+- Primary 4 Islamic Studies, September 2025: https://lmis.nerdcportals.com.ng/pry_4/web/9.pdf
+
+The Primary 4 Basic Digital Literacy PDF exposes its official themes, topics and learning outcomes, including Basics of Computing, Basics Computer Operation, Online Safety, Basic Computer Programming, Robotics and Artificial Intelligence. These are examples of directly verified revised curriculum content, not a complete six-grade inventory. The PDFs must still be obtained as original files and hash-verified before claiming binary-source integrity.
+
+The NERDC 2025 approved-subject notice and Federal Ministry 2026 operational guidelines remain the authority for subject offerings. NERDC's published implementation approach begins revised curricula at Primary 1 and Primary 4 and advances by cohort as the revised packages are unveiled. Therefore, for every class we must identify the correct edition applicable to its cohort: do not assume the September 2025 revised package is already published for all six grades, and do not substitute an older edition without clearly recording its status and applicability.
+
+**Current honest status:** the revised subject framework is verified and four individual revised official documents have been identified; the complete Primary 1–6 grade/subject/topic/content/outcome corpus has not yet been retrieved, extracted and hash-verified. No class is declared NERDC-complete or student-release-ready on this evidence.
 
 ## Release acceptance — no missing gaps
 
