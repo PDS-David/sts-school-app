@@ -1,14 +1,15 @@
 name: SS1-SS2 LMIS Source Fetch (discovery only)
 # Downloads candidate SS1/SS2 revised NERDC PDFs from the official LMIS host,
 # fingerprints them and uploads PDFs + extracted text as a workflow artifact.
-# Discovery only: it never commits, imports, activates or promotes anything.
+# Discovery only: it commits fingerprint CSVs and extracted text (never PDFs)
+# to this branch for review; it never imports, activates or promotes anything.
 on:
   push:
     branches: [curriculum/ss1-ss2-revised-completion]
     paths: ['.github/workflows/ss12-lmis-source-fetch.yml', 'scripts/curriculum/lmis_ss12_fetch.py']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   fetch:
     runs-on: ubuntu-latest
@@ -16,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: scripts/curriculum
+          ref: ${{ github.ref_name }}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
       - run: python3 scripts/curriculum/lmis_ss12_fetch.py "$RUNNER_TEMP/ss12" 40
       - run: |
@@ -30,3 +31,13 @@ jobs:
           path: ${{ runner.temp }}/ss12
           if-no-files-found: error
           retention-days: 30
+      - name: Commit fingerprints and extracted text (no PDFs) to this branch only
+        run: |
+          dest=docs/curriculum/ss1-ss2-revised/discovery/lmis-fetch
+          rm -rf "$dest"; mkdir -p "$dest"
+          cp "$RUNNER_TEMP/ss12/LMIS_SS12_FETCH.csv" "$RUNNER_TEMP/ss12/INDEX_PAGES.csv" "$dest/"
+          cp -r "$RUNNER_TEMP/ss12/txt" "$dest/txt"
+          echo "${{ github.run_id }}" > "$dest/WORKFLOW_RUN_ID"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$dest"
+          git diff --cached --quiet || { git commit -m "docs(curriculum): SS1/SS2 LMIS fetch fingerprints and extracted text (run ${{ github.run_id }}) [skip ci]"; git pull --rebase origin "$GITHUB_REF_NAME"; git push origin "HEAD:$GITHUB_REF_NAME"; }
