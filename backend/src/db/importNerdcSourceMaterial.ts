@@ -210,7 +210,7 @@ export function classifyExistingStagedTopics(
   return 'all_topics_match';
 }
 
-function parseArgs(argv: string[]) {
+export function parseArgs(argv: string[]) {
   const apply = argv.includes('--apply');
   if (argv.includes('--activate-package')) {
     throw new Error('Package activation is disabled in this staging-only increment; it requires a separate reviewed approval workflow.');
