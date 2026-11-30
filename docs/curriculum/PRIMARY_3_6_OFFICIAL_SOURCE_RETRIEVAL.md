@@ -81,10 +81,18 @@ The P1–3 English source's foreword/preface describes the 9-Year Basic Educatio
 
 **Byte-level verification limitation:** the PDFs were inspected through NERDC-hosted web document text, but the files could not be downloaded into the repository working environment during this pass. Therefore no byte size or SHA-256 is recorded, and these references are not added to the official-PDF fingerprint manifest. Before repository ingestion, download the original PDFs, verify their PDF signatures and hashes, and record the exact edition metadata.
 
-## Transition handling recommendation
+## Official implementation schedule and transition handling
 
-For the first student release, keep two distinct source tracks for P3/P6:
-- **Current transition/legacy track:** official NERDC combined P1–3 / P4–6 curriculum documents, class-specific content sections, pending confirmation of the exact school-year transition applicability.
-- **New revised track:** September 2025 class-specific BEC documents, currently SOURCE NOT VERIFIED for P3/P6 in this retrieval pass.
+The NERDC Revised 9-Year BEC Implementation Strategy states that the revised curriculum starts at Primary 1, Primary 4 and JSS1, then progresses to the next class levels yearly. It explicitly identifies P2–P3, P5–P6 and JSS2–JSS3 as the later classes that benefit from prior knowledge and skills built during the rollout.
 
-This allows verified official legacy material to be assessed for transitional use without mislabelling it as the new curriculum. It also prevents teacher-authored ZIP notes from being treated as a substitute for NERDC sources.
+Accordingly, for the 2026/27 school year (the second annual step after the 2025/26 entry cohorts), the expected progression is:
+- Primary 1 cohort -> Primary 2; Primary 4 cohort -> Primary 5; JSS1 cohort -> JSS2.
+- Primary 3 and Primary 6 have not yet reached their revised-curriculum rollout step under this published schedule. They are expected to transition in 2027/28, subject to NERDC/FME implementation updates.
+
+**This resolves the immediate release interpretation:** P3/P6 are not to be blocked waiting for class-specific September 2025 revised PDFs for 2026/27. Use the applicable existing official curriculum for these classes in the current transition year, while keeping the 2025 revised BEC as a future transition target. The 2025 rollout schedule does not mean P3/P6 should be omitted from the first student release.
+
+For the first student release, keep two distinct source tracks:
+- **Current transition/legacy track:** official NERDC combined P1–3 / P4–6 curriculum documents, with the class-specific P3/P6 sections identified and reviewed for the current school year.
+- **New revised track:** September 2025 class-specific BEC documents, to be added for P3/P6 when their rollout step is reached and NERDC publishes/serves the relevant class-level materials.
+
+This allows verified official legacy material to be used for the applicable transition cohort without mislabelling it as the new curriculum. Teacher-authored ZIP notes remain archive evidence only and cannot substitute for NERDC curriculum.
