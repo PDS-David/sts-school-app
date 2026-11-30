@@ -3,6 +3,7 @@ name: Primary 1-6 Source Audit Tests
 # Validates the official Primary 1 CCA and Primary 4 English NERDC registers.
 # Tracks all grade/subject slots in the Primary 1-6 source-status register.
 # Verifies reconstructed Primary and stored JSS/SS1 source ZIPs against original SHA-256.
+# Also tests the revised JSS1 NERDC source-topic register.
 
 on:
   push:
@@ -13,11 +14,15 @@ on:
       - curriculum/nerdc-primary1-cca-register-20261130
       - curriculum/nerdc-primary1-6-source-status-20261130
       - curriculum/primary-archive-integrity-20261130
+      - test/secondary-nerdc-register-ci-20261130
     paths:
       - 'backend/src/db/ingestTopics.ts'
       - 'backend/src/db/primaryCurriculumResolutions.ts'
       - 'backend/src/db/primarySourceTextOverrides.ts'
       - 'docs/curriculum/primary1-6/**'
+      - 'docs/curriculum/secondary/**'
+      - 'docs/curriculum/NERDC_SECONDARY_SOURCE_DISCOVERY.md'
+      - 'tests/secondary-nerdc-register.test.mts'
       - 'docs/curriculum/source-archives/primary/**'
       - 'docs/curriculum/sources/**'
       - 'docs/jss3/sources/**'
@@ -67,7 +72,7 @@ jobs:
         run: npm install --prefix backend
       - name: Run Primary 1-6 source-resolution and inventory tests
         working-directory: backend
-        run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts
+        run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts ../tests/secondary-nerdc-register.test.mts
       - name: Build backend
         run: npm run build --prefix backend
 
