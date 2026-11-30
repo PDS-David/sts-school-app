@@ -87,8 +87,8 @@ for (const source of sources) {
   }
   if (validOffsets.length !== 1) {
     const preview = blocks.map((block, index) =>
-      `${index + 1}: ${block.split(/\r?\n/).slice(0, 8).join(' | ').slice(0, 260)}`
-    ).join('\n');
+      `${index + 1}: ${block.slice(0, 1400).replace(/\\s+/g, ' ')}`
+    ).join('\\n');
     throw new Error(`${source.id}: expected one unambiguous ordered mapping for ${data.length} topics across ${blocks.length} learning-outcome blocks; valid offsets: ${validOffsets.join(', ') || 'none'}. Refusing positional guessing. Block preview:\n${preview}`);
   }
   const offset = validOffsets[0];
