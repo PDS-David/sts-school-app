@@ -7,6 +7,7 @@ import { useAuth } from '../../api/AuthContext';
 import { AppHeader } from '../../components/AppHeader';
 import { openNotifications } from '../../navigation/navigationRef';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { SchoolSwitcherBar } from '../../components/SchoolSwitcherBar';
 
 // AdminTabs.tsx's MoreStack previously had AdminUsersScreen as its FIRST
 // (initial) screen — meaning tapping the "More" tab took admin straight to
@@ -36,7 +37,7 @@ export default function AdminMoreScreen({ navigation }: any) {
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
-      <AppHeader title="More" onPressBell={() => openNotifications()} />
+      <AppHeader title="More" onPressBell={() => openNotifications()} rightExtra={<SchoolSwitcherBar compact />} />
       <ScrollView contentContainerStyle={{ padding: Spacing.md }}>
         <Card style={styles.identity}>
           <View style={styles.bigAvatar}><Text style={styles.bigAvatarText}>{(user?.username?.[0] ?? '?').toUpperCase()}</Text></View>
