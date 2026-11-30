@@ -172,7 +172,7 @@ The Primary 4 Basic Digital Literacy PDF exposes its official themes, topics and
 
 The NERDC 2025 approved-subject notice and Federal Ministry 2026 operational guidelines remain the authority for subject offerings. NERDC's published implementation approach begins revised curricula at Primary 1 and Primary 4 and advances by cohort as the revised packages are unveiled. Therefore, for every class we must identify the correct edition applicable to its cohort: do not assume the September 2025 revised package is already published for all six grades, and do not substitute an older edition without clearly recording its status and applicability.
 
-**Current honest status:** the revised subject framework is verified and four individual revised official documents have been identified; the complete Primary 1–6 grade/subject/topic/content/outcome corpus has not yet been retrieved, extracted and hash-verified. No class is declared NERDC-complete or student-release-ready on this evidence.
+**Current honest status:** the revised subject framework is verified; four individual Primary 1/4 official documents have topic registers and SHA-256-verified PDF binaries. The complete Primary 1–6 grade/subject/topic/content/outcome corpus has not been retrieved or extracted. No class is declared NERDC-complete or student-release-ready on this evidence.
 
 ## Release acceptance — no missing gaps
 
@@ -238,7 +238,7 @@ The official September 2025 Primary 4 CRS PDF has been opened and its table of c
 
 The eleven topics fall under two themes: “God’s plan for us” (five topics) and “Jesus, the way to the Father” (six topics). The class-level learning outcomes are grouped as printed in the PDF: the first three topics share the relationship-with-God-and-humans outcome; the next two share the revelation/right-and-wrong outcome; the final six share the forgiveness/compassion/love outcome. The CSV preserves this grouping instead of inventing a separate unique outcome for every topic.
 
-The PDF was read through the indexed document service, but the original binary could not be downloaded in the current execution environment. Accordingly the register marks the topic/outcome extraction as verified while the binary SHA-256 remains `NOT_RETRIEVED`. No three-term allocation is specified in the register; school pacing remains a separate future task. Source evidence: official PDF https://lmis.nerdcportals.com.ng/pry_4/web/8.pdf, including its contents and topic/outcome tables on printed pages 1–11.
+The PDF's contents and eleven topic/outcome tables were inspected, and the original PDF binary has now been retrieved and SHA-256 verified. The structured register records the exact topic labels, page numbers, applicable class-level outcomes and concise performance-objective summaries; detailed per-topic objectives and three-term allocation remain pending. School pacing is a separate future task. Source evidence: official PDF https://lmis.nerdcportals.com.ng/pry_4/necurrdc/8.pdf, including its contents and topic/outcome tables on printed pages 1–11.
 
 
 ### Primary 4 Islamic Studies extraction limitation
@@ -268,6 +268,8 @@ A further targeted search against the official NERDC LMIS host identified additi
 |---|---|---|---|---|
 | Primary 1 | Cultural & Creative Arts | September 2025 | https://lmis.nerdcportals.com.ng/pry_1/necurrdc/12.pdf | 16 TOC topics registered; binary SHA-256 verified against the official PDF fingerprint manifest; detailed performance objectives pending |
 | Primary 4 | Basic Digital Literacy | September 2025 | https://lmis.nerdcportals.com.ng/pry_4/necurrdc/14.pdf | 23 TOC topics registered; binary SHA-256 verified; learning outcomes and detailed objectives pending |
+| Primary 4 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/pry_4/necurrdc/1.pdf | 19 TOC topics registered; binary SHA-256 verified; detailed per-topic performance objectives pending |
+| Primary 4 | CRS | September 2025 | https://lmis.nerdcportals.com.ng/pry_4/necurrdc/8.pdf | 11 topics and grouped outcomes registered; binary SHA-256 verified; detailed per-topic objectives pending |
 | JSS 1 | Social and Citizenship Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/viewer.html?file=10.pdf | Search-indexed full document text; binary/hash not retrieved |
 | JSS 2 | Nigerian History | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/viewer.html?file=9.pdf | Search-indexed document text; binary/hash not retrieved |
 | SS 1 | English Language | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=1.pdf | Search-indexed document text; binary/hash not retrieved |
