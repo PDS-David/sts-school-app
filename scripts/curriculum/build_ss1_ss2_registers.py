@@ -29,7 +29,7 @@ REV2LEG = {v[0]:k for k,v in LEGACY_MAP.items() if v[0]}
 SS2_NOTES = {('catering-craft','T1'):'LEGACY_NO_ARCHIVE_MEMBER',('catering-craft','T3'):'LEGACY_NO_ARCHIVE_MEMBER',('technical-drawing','T1'):'LEGACY_NO_ARCHIVE_MEMBER',
  ('food-and-nutrition','T1'):'LEGACY_BYTE_IDENTICAL_TO_T2_AND_HEADER_SAYS_T2',('bookkeeping','T1'):'LEGACY_NEAR_IDENTICAL_TO_T2',('bookkeeping','T2'):'LEGACY_NEAR_IDENTICAL_TO_T1',
  ('geography','T2'):'LEGACY_HEADER_SAYS_SS3',('economics','T2'):'LEGACY_VERSION_DIFFERENCE_UNRESOLVED',('further-mathematics','T3'):'LEGACY_VERSION_DIFFERENCE_UNRESOLVED'}
-REVIEW = {'biology':'BIOLOGY_SAFETY_REVIEW_PENDING','agriculture-science':'AGRIC_TECHNICAL_VETERINARY_SIGNOFF_PENDING','chemistry':'CHEMISTRY_SAFETY_REVIEW_OWNER_TO_CONFIRM'}
+REVIEW = {'biology':'BIOLOGY_SAFETY_REVIEW_PENDING','agriculture-science':'AGRIC_TECHNICAL_VETERINARY_SIGNOFF_PENDING','chemistry':'CHEMISTRY_SAFETY_REVIEW_PENDING'}
 fps = {r['source_id']:r for r in csv.DictReader(open('docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv'))}
 def toc(cls, sid, name): return list(csv.DictReader(open(f'docs/curriculum/secondary/{cls.lower()}/NERDC_{cls}_{name}_TOC.csv')))
 reg = json.load(open('backend/src/db/ss23/sourceRegistry.json'))
@@ -61,7 +61,10 @@ for cls in ('SS1','SS2'):
                   'legacy_slug': leg or '', 'legacy_mapping_state': LEGACY_MAP[leg][1] if leg else 'NO_LEGACY_COUNTERPART',
                   'legacy_archive_members_this_term': members[(leg,term)] if cls=='SS2' and leg else ('' if cls=='SS2' else 'NOT_REGISTERED'),
                   'legacy_term_note': note, 'legacy_package_state': pkg_state(cls, leg),
-                  'review_requirements': REVIEW.get(sl,'')})
+                  'review_requirements': REVIEW.get(sl,''),
+                  'offering_category': 'COMPULSORY' if g=='core' else 'SCHOOL_SELECTED_OR_OPTIONAL_UNCONFIRMED',
+                  'sts_school_offering_state': 'UNCONFIRMED_NOT_OFFERED_UNTIL_CONFIRMED',
+                  'student_release_gate': 'BLOCKED_REVISED_GATE_NOT_MET', 'legacy_status_bypasses_gate': 'NO'})
 # legacy subjects with no revised counterpart: recorded so nothing is silently dropped
 unmapped = [l for l in LEGACY21 if not LEGACY_MAP[l][0]]
 os.makedirs(f'{OUT}/registers', exist_ok=True)
@@ -95,7 +98,9 @@ L += ['## Legacy subjects with no confirmed revised counterpart','', ', '.join(u
  '## SS2 legacy-archive anomalies (not revised sources)','']
 L += [f'- {k[0]} {k[1]}: {v}' for k,v in sorted(SS2_NOTES.items())]
 L += ['','## SS2 packages','','Agricultural Science, Biology, Chemistry, Civic Education, Government, Mathematics and Physics remain `PENDING` and must stay so. They are legacy-derived and not independently verified against the revised curriculum.','',
- '## SS1 risk to confirm','','Several SS1 legacy packages report `package_status: IMPLEMENTED` (see `legacy_package_state` column). They derive from legacy scheme-of-work sources, not the revised curriculum. This pass did not examine how SS1 content is exposed to students; the owner should confirm that SS1 student delivery is gated on revised-source verification.','',
+ '## Release gate (owner decision, 2026-11-30)','','SS1 and SS2 student delivery requires: revised source verified, topics reviewed and approved, lesson-generation route validated. A legacy `package_status` (including `IMPLEMENTED`) never satisfies this gate. Existing records are preserved, not deleted or overwritten. Every register row carries `student_release_gate=BLOCKED_REVISED_GATE_NOT_MET`.','',
+ 'Several SS1 legacy packages report `package_status: IMPLEMENTED` (see `legacy_package_state`). They derive from legacy scheme-of-work sources, not the revised curriculum. Before this PR the SS1 delivery code had no revised-source check: a probe showed 364 legacy lessons across seven subjects (biology 48, bookkeeping 32, catering-craft 38, english 152, french 40, literature 27, mathematics 27) were deliverable to students once the existing route gates passed. This PR adds a fail-closed gate ( + empty ); with it the same probe returns 0. SS2 is already closed because all seven packages are PENDING. Re-opening any subject needs a reviewed data change with complete evidence.','',
+ '## Offering categories','','Core subjects are `COMPULSORY` per the revised catalogue. All others are `SCHOOL_SELECTED_OR_OPTIONAL_UNCONFIRMED`. No subject is recorded as offered at any STS school (`sts_school_offering_state=UNCONFIRMED_NOT_OFFERED_UNTIL_CONFIRMED`); the split between school-selected and optional needs the owner.','',
  '## Counts not yet audited','','The 463 SS1 candidate topic rows, 523 SS2 legacy topic candidates and 58 SS2 files are not audited in this increment.','']
 open(f'{OUT}/COVERAGE_STATUS.md','w').write('\n'.join(L)+'\n')
 # ---------- review packets ----------

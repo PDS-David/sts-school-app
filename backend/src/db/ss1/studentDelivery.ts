@@ -3,6 +3,7 @@ import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPackages } from './loader.js';
+import { isRevisedGateOpen, type RevisedGateConfig } from './revisedCurriculumGate.js';
 import type { SubjectPackage } from './subjectPackageSchema.js';
 
 export type StudentSs1Lesson = SubjectPackage['lessons'][number] & {
@@ -33,9 +34,11 @@ function isStudentDeliverable(lesson: SubjectPackage['lessons'][number]): boolea
  * delivery-blocking open items. A lesson whose classroom verification is
  * DEFERRED remains visibly flagged; it is never represented as verified.
  */
-export function listStudentSs1Lessons(subjectName?: string): StudentSs1Lesson[] {
+export function listStudentSs1Lessons(subjectName?: string, gate?: RevisedGateConfig): StudentSs1Lesson[] {
   const expectedSubject = subjectName ? normalize(subjectName) : null;
   return packages.flatMap(subjectPackage => {
+    // Revised-curriculum gate: a legacy package_status of IMPLEMENTED never bypasses this.
+    if (!(gate ? isRevisedGateOpen(subjectPackage.subject_slug, gate) : isRevisedGateOpen(subjectPackage.subject_slug))) return [];
     if (subjectPackage.package_status !== 'IMPLEMENTED' ||
         subjectPackage.open_items.some(item => item.blocks_delivery)) return [];
     if (expectedSubject && normalize(subjectPackage.canonical_subject) !== expectedSubject) return [];
@@ -92,8 +95,8 @@ export function safeStudentSs1Lesson(lesson: StudentSs1Lesson) {
   };
 }
 
-export function getStudentSs1Lesson(lessonId: string): StudentSs1Lesson | null {
-  return listStudentSs1Lessons().find(lesson => lesson.id === lessonId) ?? null;
+export function getStudentSs1Lesson(lessonId: string, gate?: RevisedGateConfig): StudentSs1Lesson | null {
+  return listStudentSs1Lessons(undefined, gate).find(lesson => lesson.id === lessonId) ?? null;
 }
 
 export function isStudentDeliverableSs1Lesson(lesson: SubjectPackage['lessons'][number]): boolean {
@@ -119,8 +122,8 @@ function isStudentDeliverableAsset(asset: SubjectPackage['assets'][number]): boo
     asset.provenance.reuse_status === 'PERMITTED';
 }
 
-export function listStudentSs1Assets(lessonId: string): StudentSs1Asset[] {
-  const lesson = getStudentSs1Lesson(lessonId);
+export function listStudentSs1Assets(lessonId: string, gate?: RevisedGateConfig): StudentSs1Asset[] {
+  const lesson = getStudentSs1Lesson(lessonId, gate);
   if (!lesson) return [];
   const subjectPackage = packages.find(item => item.subject_slug === lesson.subject_slug);
   if (!subjectPackage) return [];
@@ -130,9 +133,9 @@ export function listStudentSs1Assets(lessonId: string): StudentSs1Asset[] {
     .map(asset => ({ ...asset, term: lesson.term }));
 }
 
-export function readStudentSs1Asset(assetId: string): { asset: StudentSs1Asset; bytes: Buffer } | null {
-  for (const lesson of listStudentSs1Lessons()) {
-    const asset = listStudentSs1Assets(lesson.id).find(item => item.id === assetId);
+export function readStudentSs1Asset(assetId: string, gate?: RevisedGateConfig): { asset: StudentSs1Asset; bytes: Buffer } | null {
+  for (const lesson of listStudentSs1Lessons(undefined, gate)) {
+    const asset = listStudentSs1Assets(lesson.id, gate).find(item => item.id === assetId);
     if (!asset) continue;
     const file = path.resolve(repositoryRoot, asset.path);
     const relative = path.relative(repositoryRoot, file);
