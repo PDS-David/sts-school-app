@@ -225,3 +225,8 @@ The Primary 4 Basic Digital Literacy search extraction exposes its table of cont
 A revised JSS1 English Studies PDF and JSS1 Social and Citizenship Studies PDF also surfaced in the same index, both dated September 2025. They are recorded as leads for the separate JSS1 audit, not as evidence of Primary coverage. SSS1 Biology and Digital Technologies PDFs dated October 2025 also surfaced and are leads for the senior-secondary audit. Do not treat search-result snippets as binary retrieval, hash verification, or a completed class register.
 
 **Next retrieval requirement:** obtain the original PDF bytes from the official LMIS endpoints (not merely indexed text), calculate SHA-256, extract the complete class/subject/theme/topic/content-detail/outcome tables, and cite page numbers. Continue searching each class and each approved subject separately; do not stop after the first document discovered for a grade.
+
+
+### First structured grade/subject extraction artifact
+
+The indexed official Primary 4 Basic Digital Literacy table of contents has now been transcribed into `docs/curriculum/primary1-6/NERDC_PRIMARY4_BASIC_DIGITAL_LITERACY_TOC.csv`. It contains 24 rows with the official subject, theme grouping, topic wording and printed page number. Each row is deliberately marked `TOC_VERIFIED` only; learning outcomes are `NOT_YET_EXTRACTED`, binary retrieval/hash is `NOT_RETRIEVED`, and term allocation is `NOT_SPECIFIED`. The CSV is an auditable starting inventory, not a completed NERDC subject package and not student-delivery authorization. Some table headings are nested (for example, Online Safety appears as a subheading under Safety and Protection); retain the original document's hierarchy when full pages are inspected.
