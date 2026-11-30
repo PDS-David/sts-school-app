@@ -161,15 +161,25 @@ for (const source of sources) {
     existing.push(pdfPage);
     pagesByPrintedNumber.set(pdfPage.printed_page, existing);
   }
+  const pageOffsets = [];
+  for (let offset = 0; offset <= 10; offset++) {
+    if (requiredPages.every(page => (pagesByPrintedNumber.get(String(Number(page) + offset)) ?? []).length === 1)) {
+      pageOffsets.push(offset);
+    }
+  }
+  if (pageOffsets.length !== 1) {
+    throw new Error(source.id + ': could not determine one unambiguous printed-page offset for the TOC page register; matching offsets: ' + (pageOffsets.join(', ') || 'none') + '. Refusing page-offset guesses.');
+  }
+  const pageOffset = pageOffsets[0];
+  const mappedPrintedPages = new Set();
   const topics = [];
   const mappedBlockIndices = new Set();
   for (const page of requiredPages) {
     const pageRows = data.filter(row => row[index.official_page] === page);
-    const matchingPages = pagesByPrintedNumber.get(String(Number(page))) ?? [];
-    if (matchingPages.length !== 1) {
-      throw new Error(source.id + ': expected one PDF page with printed page number ' + page + ', found ' + matchingPages.length + '. Refusing page-offset guesses.');
-    }
+    const printedPage = String(Number(page) + pageOffset);
+    const matchingPages = pagesByPrintedNumber.get(printedPage) ?? [];
     const pageMaterial = matchingPages[0];
+    mappedPrintedPages.add(printedPage);
     const combinedMaterial = pageMaterial.blocks.map(block => block.source_material).join('\n\n');
     const mapped = splitPageBlock(combinedMaterial, pageRows, source.id, page, index);
     const blockIndices = pageMaterial.blocks.map(block => block.source_block_index);
@@ -188,6 +198,7 @@ for (const source of sources) {
         source_heading: sourceHeadingFor(source.id, topic, page),
         official_page: page,
         pdf_printed_page: pageMaterial.printed_page,
+        pdf_page_offset: pageOffset,
         pdf_page_index: pageMaterial.pdf_page_index,
         registered_learning_outcome: row[index.learning_outcome] ?? '',
         pdf_learning_outcome: pdfOutcome,
@@ -199,7 +210,7 @@ for (const source of sources) {
   }
 
   const unmappedBlocks = pdfPages
-    .filter(page => !requiredPages.includes(page.printed_page))
+    .filter(page => !mappedPrintedPages.has(page.printed_page))
     .flatMap(page => page.blocks.map(block => ({
       source_page: page.printed_page,
       source_block_index: block.source_block_index,
