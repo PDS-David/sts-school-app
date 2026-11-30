@@ -31,6 +31,8 @@ The first extraction batch targets eleven source documents and 217 topic blocks:
 - SS1 Digital Technologies — 17
 - SS2 Visual Arts — 22
 
+The JSS2 English PDF has two TOC/body-heading differences: page 18 is registered as “Reading and Appreciation of short plays” while the body heading reads “Reading and Appreciating class-appropriate plays”; page 19 is registered as “Creating good skits” while the body heading reads “Skit-making”. The canonical TOC wording is retained for learners, and the detailed-page heading is preserved separately in each source bundle.
+
 Other verified PDFs are intentionally not forced into a one-block-per-topic mapping where their extracted page structure and topic-register counts differ. Those require a page-level mapping audit before source material is attached to topics.
 
 These are source-grounding records for the existing AI lesson generator, not student-facing lessons or a declaration that a subject is ready for release.
