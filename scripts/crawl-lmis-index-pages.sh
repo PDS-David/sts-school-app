@@ -23,7 +23,7 @@ LINKS="$TMP/LMIS_LINKS_FOUND.txt"
 python3 - "$CANDIDATES" "$URLS" "$BASE" <<'PY'
 import csv, re, sys
 source, target, base = sys.argv[1:]
-allowed = re.compile(r"^https://lmis\\.nerdcportals\\.com\\.ng/(?:jss_1|jss_2|j1_trades|j2_trades|viewer/(?:jss_1|jss_2|j1_trades|j2_trades)/[0-9]+)$")
+allowed = re.compile(r"^https://lmis\.nerdcportals\.com\.ng/(?:jss_1|jss_2|j1_trades|j2_trades|viewer/(?:jss_1|jss_2|j1_trades|j2_trades)/[0-9]+)$")
 urls = {
     f"{base}/jss_1", f"{base}/jss_2",
     f"{base}/j1_trades", f"{base}/j2_trades",
