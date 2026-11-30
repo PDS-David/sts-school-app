@@ -146,3 +146,24 @@ test('Primary 1-6 source status register covers all 87 NERDC subject-option rows
   assert(statusRows.some(row => row[0] === 'Primary 4' && row[2] === 'CRS (For Christian Pupils Only)' && row[7] === 'TOPIC_AND_OUTCOME_VERIFIED' && row[8] === '11'));
   assert(statusRows.every(row => row[7] === 'SOURCE_NOT_RETRIEVED' ? row[10] === 'NOT_RETRIEVED' : /^[a-f0-9]{64}$/.test(row[10])));
 });
+
+
+test('Primary NERDC source-status SHA-256 values match the official PDF fingerprint manifest', () => {
+  const status = parseCsv(readFileSync(new URL('NERDC_PRIMARY1_6_SOURCE_STATUS.csv', root), 'utf8'));
+  const manifest = parseCsv(readFileSync(new URL('../NERDC_OFFICIAL_PDF_FINGERPRINTS.csv', root), 'utf8'));
+  const [statusHeader, ...statusRows] = status;
+  const [manifestHeader, ...manifestRows] = manifest;
+  const statusIndex = Object.fromEntries(statusHeader.map((name, index) => [name, index]));
+  const manifestIndex = Object.fromEntries(manifestHeader.map((name, index) => [name, index]));
+  const primaryManifest = manifestRows.filter(row => row[manifestIndex.class].startsWith('Primary '));
+  assert.equal(primaryManifest.length, 4);
+  for (const source of primaryManifest) {
+    const match = statusRows.find(row =>
+      row[statusIndex.class] === source[manifestIndex.class] &&
+      row[statusIndex.source_url] === source[manifestIndex.source_url]
+    );
+    assert(match, `missing source-status row for ${source[manifestIndex.source_id]}`);
+    assert.equal(match[statusIndex.binary_sha256], source[manifestIndex.sha256]);
+    assert.notEqual(match[statusIndex.source_status], 'SOURCE_NOT_RETRIEVED');
+  }
+});
