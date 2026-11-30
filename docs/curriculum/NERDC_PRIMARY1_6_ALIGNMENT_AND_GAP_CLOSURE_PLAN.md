@@ -300,3 +300,8 @@ The historical archive baseline contains 11 legacy subject labels, but that does
 ## Grade-by-grade NERDC source status
 
 `docs/curriculum/primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv` mirrors all 87 class/subject-option rows in the official offering denominator and records the exact current source state. At present, only four class/subject entries have retrieved topic evidence (Primary 1 CCA; Primary 4 English Studies, Basic Digital Literacy and CRS); all other grade/subject options remain `SOURCE_NOT_RETRIEVED`. Even the four known entries still have `binary_sha256=NOT_RETRIEVED` and term allocation/per-topic objective work outstanding. This is a source-acquisition status register, not a readiness claim.
+
+
+## Source archive integrity automation
+
+`.github/workflows/primary1-6-source-audit.yml` now includes a read-only integrity job that reconstructs the split Basic 1/3/4 ZIPs and verifies the original SHA-256 plus ZIP integrity for all six Primary archives. A companion job verifies the committed JSS1/JSS2, JSS3 and SS1 source ZIP identities and member counts. These checks establish archive-byte integrity only; they do not approve curriculum content, subject mapping or production import.
