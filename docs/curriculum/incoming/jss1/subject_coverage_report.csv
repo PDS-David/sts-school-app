@@ -1,0 +1,18 @@
+class_name,subject,term1_import_plan_topics,term2_import_plan_topics,term3_import_plan_topics,import_plan_total,pending_not_in_plan,rows_needing_review,terms_with_topics,coverage_status,notes
+JSS 1,Agricultural Science,7,7,6,20,0,1,1 2 3,all_terms,T3 row #1 is a scheme table (D5).
+JSS 1,Basic Science,10,10,10,30,0,6,1 2 3,all_terms,
+JSS 1,Basic Technology,9,0,10,19,0,1,1 3,partial_terms,T2: whole source file excluded by reviewed rule (0 rows); re-review suggested (D8). T1 starts at week 2.
+JSS 1,Business Studies,0,10,10,20,0,1,2 3,partial_terms,T1: source excluded by reviewed rule (JSS3 lesson body) -> 0 rows (D9). T2 week 9 anomaly still in plan (D7).
+JSS 1,CRS/IRS,0,9,0,9,0,1,2,partial_terms,Only a 2nd Term CRS file supplied; no 1st/3rd Term CRS and no IRS material (D10).
+JSS 1,Civic Education,8,7,6,21,0,0,1 2 3,all_terms,
+JSS 1,Computer Studies,0,0,9,9,0,1,3,partial_terms,Only a 3rd Term file supplied (D10).
+JSS 1,Cultural & Creative Arts,10,10,11,31,0,2,1 2 3,all_terms,T2/T3 come from FINE ART files mapped to CCA by the existing importer. T3 row #1 is a scheme table (D5).
+JSS 1,English Language,21,8,9,38,0,23,1 2 3,all_terms,T1 has 11 scheme rows plus 10 lesson rows (D3). T2 weeks 1-2 misfiled under Literature (D6).
+JSS 1,French,9,9,10,28,0,3,1 2 3,all_terms,
+JSS 1,Home Economics,11,11,9,31,0,7,1 2 3,all_terms,
+JSS 1,Literature-in-English,0,2,0,2,0,2,2,partial_terms,Not a separate JSS1 source: 2 rows are English Studies weeks 1-2 misclassified (D6).
+JSS 1,Mathematics,6,8,9,23,0,4,1 2 3,all_terms,
+JSS 1,Music,0,0,0,0,9,0,,pending_only,"1st Term RTF only, unsupported format and third-party provenance (D1, D2). No 2nd/3rd Term Music."
+JSS 1,Physical & Health Education,7,7,11,25,0,5,1 2 3,all_terms,
+JSS 1,Social Studies,11,9,9,29,0,1,1 2 3,all_terms,
+JSS 1,Yoruba,11,5,18,34,0,11,1 2 3,all_terms,T2 source covers weeks 1-5 only. T3 has 9 scheme rows plus 9 lesson rows (D4).

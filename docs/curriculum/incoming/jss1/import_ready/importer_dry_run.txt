@@ -1,0 +1,444 @@
+Found 41 candidate file(s) under <JSS1-archive-root>.
+
+  verified JSS1 source excluded from topic rows: JSS 1/JSS1 1ST TERM_/BUSINESS STUDIES_1.docx
+  verified JSS1 source excluded from topic rows: JSS 1/JSS1 2ND TERM/basic tech js 1.docx
+Parsed 369 topic row(s) from 39 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+  JSS 1 / Agricultural Science / 1st Term: 7
+  JSS 1 / Agricultural Science / 2nd Term: 7
+  JSS 1 / Agricultural Science / 3rd Term: 6
+  JSS 1 / Basic Science / 1st Term: 10
+  JSS 1 / Basic Science / 2nd Term: 10
+  JSS 1 / Basic Science / 3rd Term: 10
+  JSS 1 / Basic Technology / 1st Term: 9
+  JSS 1 / Basic Technology / 3rd Term: 10
+  JSS 1 / Business Studies / 2nd Term: 10
+  JSS 1 / Business Studies / 3rd Term: 10
+  JSS 1 / CRS/IRS / 2nd Term: 9
+  JSS 1 / Civic Education / 1st Term: 8
+  JSS 1 / Civic Education / 2nd Term: 7
+  JSS 1 / Civic Education / 3rd Term: 6
+  JSS 1 / Computer Studies / 3rd Term: 9
+  JSS 1 / Cultural & Creative Arts / 1st Term: 10
+  JSS 1 / Cultural & Creative Arts / 2nd Term: 10
+  JSS 1 / Cultural & Creative Arts / 3rd Term: 11
+  JSS 1 / English Language / 1st Term: 21
+  JSS 1 / English Language / 2nd Term: 8
+  JSS 1 / English Language / 3rd Term: 9
+  JSS 1 / French / 1st Term: 9
+  JSS 1 / French / 2nd Term: 9
+  JSS 1 / French / 3rd Term: 10
+  JSS 1 / Home Economics / 1st Term: 11
+  JSS 1 / Home Economics / 2nd Term: 11
+  JSS 1 / Home Economics / 3rd Term: 9
+  JSS 1 / Literature-in-English / 2nd Term: 2
+  JSS 1 / Mathematics / 1st Term: 6
+  JSS 1 / Mathematics / 2nd Term: 8
+  JSS 1 / Mathematics / 3rd Term: 9
+  JSS 1 / Physical & Health Education / 1st Term: 7
+  JSS 1 / Physical & Health Education / 2nd Term: 7
+  JSS 1 / Physical & Health Education / 3rd Term: 11
+  JSS 1 / Social Studies / 1st Term: 11
+  JSS 1 / Social Studies / 2nd Term: 9
+  JSS 1 / Social Studies / 3rd Term: 9
+  JSS 1 / Yoruba / 1st Term: 11
+  JSS 1 / Yoruba / 2nd Term: 5
+  JSS 1 / Yoruba / 3rd Term: 18
+
+31 row(s) have very short source text (<60 chars) — likely scheme-of-work
+table entries rather than real lesson content (see file-level comment above).
+These are still included below; spot-check before generating exercises from them.
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+  Agricultural Science
+  Basic Science
+  Basic Technology
+  Business Studies
+  CRS/IRS
+  Civic Education
+  Computer Studies
+  Cultural & Creative Arts
+  English Language
+  French
+  Home Economics
+  Literature-in-English
+  Mathematics
+  Physical & Health Education
+  Social Studies
+  Yoruba
+
+Normal curriculum order (1-based, per class/subject/term):
+  JSS 1 / Agricultural Science / 1st Term #1: JSS 1/JSS1 1ST TERM_/Agric .doc / Week 1 / MEANING AND IMPORTANCE OFAGRICULTURE
+  JSS 1 / Agricultural Science / 1st Term #2: JSS 1/JSS1 1ST TERM_/Agric .doc / Week  2 and 3 / D. IMPORTANCE OF AGRICULTURE
+  JSS 1 / Agricultural Science / 1st Term #3: JSS 1/JSS1 1ST TERM_/Agric .doc / WEEK 4 and 5 / Forms of Agriculture Introduction
+  JSS 1 / Agricultural Science / 1st Term #4: JSS 1/JSS1 1ST TERM_/Agric .doc / WEEK 6 / Fishery : This is a special area of Agriculture which deals with the production and management of fish and other aquatic animals of agricultural importance. Such animals include lobster, squids, shrim
+  JSS 1 / Agricultural Science / 1st Term #5: JSS 1/JSS1 1ST TERM_/Agric .doc / WEEK 7 / Parts of a Plant | Functions of Plant Parts
+  JSS 1 / Agricultural Science / 1st Term #6: JSS 1/JSS1 1ST TERM_/Agric .doc / WEEK 8 / Plant Forms
+  JSS 1 / Agricultural Science / 1st Term #7: JSS 1/JSS1 1ST TERM_/Agric .doc / WEEK 9 / Annual, Perennial, Biennial
+  JSS 1 / Basic Technology / 1st Term #1: JSS 1/JSS1 1ST TERM_/BASIC TECH.docx / week 2 / ; safety guidelines
+  JSS 1 / Basic Technology / 1st Term #2: JSS 1/JSS1 1ST TERM_/BASIC TECH.docx / week 3 / ; work shop safety
+  JSS 1 / Basic Technology / 1st Term #3: JSS 1/JSS1 1ST TERM_/BASIC TECH.docx / week 4 / ; workshop safety
+  JSS 1 / Basic Technology / 1st Term #4: JSS 1/JSS1 1ST TERM_/BASIC TECH.docx / week 5 / ; properties of materials
+  JSS 1 / Basic Technology / 1st Term #5: JSS 1/JSS1 1ST TERM_/BASIC TECH.docx / week 6 / ; wood
+  JSS 1 / Basic Technology / 1st Term #6: JSS 1/JSS1 1ST TERM_/BASIC TECH.docx / week 7 / ; properties of metals
+  JSS 1 / Basic Technology / 1st Term #7: JSS 1/JSS1 1ST TERM_/BASIC TECH.docx / week 8 / ; metals
+  JSS 1 / Basic Technology / 1st Term #8: JSS 1/JSS1 1ST TERM_/BASIC TECH.docx / week 9 / ; properties of ceramics and glass
+  JSS 1 / Basic Technology / 1st Term #9: JSS 1/JSS1 1ST TERM_/BASIC TECH.docx / week 10 / ; rubber and plastics
+  JSS 1 / Cultural & Creative Arts / 1st Term #1: JSS 1/JSS1 1ST TERM_/CCA  jss1ALP 2018.docm / WEEK 1 / INTRODUCTION TO CULTURAL & CREATIVE ART
+  JSS 1 / Cultural & Creative Arts / 1st Term #2: JSS 1/JSS1 1ST TERM_/CCA  jss1ALP 2018.docm / WEEK 2 / INTRODUCTION TO ART
+  JSS 1 / Cultural & Creative Arts / 1st Term #3: JSS 1/JSS1 1ST TERM_/CCA  jss1ALP 2018.docm / WEEK 3 / THEORY OF MUSICS
+  JSS 1 / Cultural & Creative Arts / 1st Term #4: JSS 1/JSS1 1ST TERM_/CCA  jss1ALP 2018.docm / WEEK 4 / DEFINITION OF DRAMA AND THEATER
+  JSS 1 / Cultural & Creative Arts / 1st Term #5: JSS 1/JSS1 1ST TERM_/CCA  jss1ALP 2018.docm / WEEK 5 / TEAM WORK AND SENSE OF BELONGING
+  JSS 1 / Cultural & Creative Arts / 1st Term #6: JSS 1/JSS1 1ST TERM_/CCA  jss1ALP 2018.docm / WEEK 6 / TOPIC:  DANCE
+  JSS 1 / Cultural & Creative Arts / 1st Term #7: JSS 1/JSS1 1ST TERM_/CCA  jss1ALP 2018.docm / WEEK 7 / PRINCIPLES AND ELEMENTS OF ARTS
+  JSS 1 / Cultural & Creative Arts / 1st Term #8: JSS 1/JSS1 1ST TERM_/CCA  jss1ALP 2018.docm / WEEK 8 / RUDIMENTS AND THEORY OF MUSIC IC
+  JSS 1 / Cultural & Creative Arts / 1st Term #9: JSS 1/JSS1 1ST TERM_/CCA  jss1ALP 2018.docm / WEEK 9 / FORMS/TYPES OF DRAMA
+  JSS 1 / Cultural & Creative Arts / 1st Term #10: JSS 1/JSS1 1ST TERM_/CCA  jss1ALP 2018.docm / WEEK 10 / TOPIC:  MOLD WITH PAPER MACHE
+  JSS 1 / Civic Education / 1st Term #1: JSS 1/JSS1 1ST TERM_/CIVIC EDUCATION (1).docx / WEEK ONE / VALUE
+  JSS 1 / Civic Education / 1st Term #2: JSS 1/JSS1 1ST TERM_/CIVIC EDUCATION (1).docx / WEEK 2 and 3 / FACTOR THAT PROMOTES GOOD VALUES SYSTEMS.
+  JSS 1 / Civic Education / 1st Term #3: JSS 1/JSS1 1ST TERM_/CIVIC EDUCATION (1).docx / WEEK 4 / TYPES OF VALUES 2 (Honesty)
+  JSS 1 / Civic Education / 1st Term #4: JSS 1/JSS1 1ST TERM_/CIVIC EDUCATION (1).docx / WEEK FIVE / DISHONESTY
+  JSS 1 / Civic Education / 1st Term #5: JSS 1/JSS1 1ST TERM_/CIVIC EDUCATION (1).docx / WEEK SIX / CO – OPERATION AS A VALUE
+  JSS 1 / Civic Education / 1st Term #6: JSS 1/JSS1 1ST TERM_/CIVIC EDUCATION (1).docx / WEEK 7 / FACTORS THAT PROMOTES COOPERATION
+  JSS 1 / Civic Education / 1st Term #7: JSS 1/JSS1 1ST TERM_/CIVIC EDUCATION (1).docx / WEEK EIGHT and NINE / SELF – RELIANCE
+  JSS 1 / Civic Education / 1st Term #8: JSS 1/JSS1 1ST TERM_/CIVIC EDUCATION (1).docx / WEEK 10 / PROCESS OF IDENTIFYING ONE’S NATURAL TALENTS
+  JSS 1 / English Language / 1st Term #1: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 1 / . INTRODUCTION TO SPEECH, ORGANS OF SPEECH
+  JSS 1 / English Language / 1st Term #2: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 2 / . GRAMMAR. PARTS OF SPEECH. FUNCTION OF NOUN
+  JSS 1 / English Language / 1st Term #3: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 3 / . TYPES OF NOUNS AND THEIR USE IN SENTENCES
+  JSS 1 / English Language / 1st Term #4: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 4 / . ESSAY WRITING, MEANING AND DEFINITION/ TYPES OF ESSAY
+  JSS 1 / English Language / 1st Term #5: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 5 / . LITERATURE IN ENGLISH, INTRODUCTION TO LITERATURE
+  JSS 1 / English Language / 1st Term #6: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 6 / . PART OF SPEECH, PRONOUNS/TYPES AND FUNCTION
+  JSS 1 / English Language / 1st Term #7: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 7 / . VOCABULARY DEVELOPMENT/ MEMBERS OF THE FAMILY, VOCABULARY                       DEVELOPMENT/THE SCHOOL SUBJECTS
+  JSS 1 / English Language / 1st Term #8: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 8 / . ELEMENTS OF COMPOSITION/ HOW I SPENT MY LAST HOLIDAY
+  JSS 1 / English Language / 1st Term #9: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 9 / . SPEECH SOUNDS/ LONG AND SHORT VOWELS
+  JSS 1 / English Language / 1st Term #10: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 10 / . PART OF SPEECH, ADJECTIVES/TYPES AND COMPARISON OF ADJECTIVES
+  JSS 1 / English Language / 1st Term #11: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 11 / . VOCABULARY DEVELOPMENT/REGISTER ON FARMING
+  JSS 1 / English Language / 1st Term #12: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 1 / INTRODUCTION TO SPEECH
+  JSS 1 / English Language / 1st Term #13: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 2 / All the parts of speech are:
+  JSS 1 / English Language / 1st Term #14: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 3 / Essay-Meaning and Definition
+  JSS 1 / English Language / 1st Term #15: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 4 / Literature
+  JSS 1 / English Language / 1st Term #16: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 5 / A pronoun is a word that is used instead of a noun.
+  JSS 1 / English Language / 1st Term #17: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 6 / Vocabulary Development
+  JSS 1 / English Language / 1st Term #18: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 7 / Elements of Composition
+  JSS 1 / English Language / 1st Term #19: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 8 / SPEECH SOUNDS. LONG AND SHORT VOWELS
+  JSS 1 / English Language / 1st Term #20: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 9 / Adjectives
+  JSS 1 / English Language / 1st Term #21: JSS 1/JSS1 1ST TERM_/ENGLISH STUDIES.docx / WEEK 10 / Register
+  JSS 1 / French / 1st Term #1: JSS 1/JSS1 1ST TERM_/FRENCH Jss1.docx / WEEK 2 / LES SALUATATIONS
+  JSS 1 / French / 1st Term #2: JSS 1/JSS1 1ST TERM_/FRENCH Jss1.docx / WEEK 3 / LES ALPHABETSFRANCAISE
+  JSS 1 / French / 1st Term #3: JSS 1/JSS1 1ST TERM_/FRENCH Jss1.docx / WEEK 4 / SE PRESENTER
+  JSS 1 / French / 1st Term #4: JSS 1/JSS1 1ST TERM_/FRENCH Jss1.docx / WEEK 5 / CONTINUATION
+  JSS 1 / French / 1st Term #5: JSS 1/JSS1 1ST TERM_/FRENCH Jss1.docx / WEEK 6 / Les Chiffres 					Un cent
+  JSS 1 / French / 1st Term #6: JSS 1/JSS1 1ST TERM_/FRENCH Jss1.docx / WEEK 7 / Grammaire
+  JSS 1 / French / 1st Term #7: JSS 1/JSS1 1ST TERM_/FRENCH Jss1.docx / WEEK 8 / La Grammaire
+  JSS 1 / French / 1st Term #8: JSS 1/JSS1 1ST TERM_/FRENCH Jss1.docx / WEEK 8 / LESSON 2 CONTINUATION
+  JSS 1 / French / 1st Term #9: JSS 1/JSS1 1ST TERM_/FRENCH Jss1.docx / WEEK 9 / Epeler un mot, Ecrire un mot epele Dictee
+  JSS 1 / Home Economics / 1st Term #1: JSS 1/JSS1 1ST TERM_/HOME ECONS.docx / WEEK: ONE / INTRODUCTION TO HOME ECONOMICS
+  JSS 1 / Home Economics / 1st Term #2: JSS 1/JSS1 1ST TERM_/HOME ECONS.docx / WEEK: TWO / HOME ECONOMICS AND NATIONAL DEVELOPMENT
+  JSS 1 / Home Economics / 1st Term #3: JSS 1/JSS1 1ST TERM_/HOME ECONS.docx / WEEK: THREE / THE HUMAN BODY
+  JSS 1 / Home Economics / 1st Term #4: JSS 1/JSS1 1ST TERM_/HOME ECONS.docx / WEEK: FOUR / THE HUMAN BODY
+  JSS 1 / Home Economics / 1st Term #5: JSS 1/JSS1 1ST TERM_/HOME ECONS.docx / WEEK: FIVE / THE HUMAN BODY
+  JSS 1 / Home Economics / 1st Term #6: JSS 1/JSS1 1ST TERM_/HOME ECONS.docx / WEEK: SIX / THE HUMAN BODY
+  JSS 1 / Home Economics / 1st Term #7: JSS 1/JSS1 1ST TERM_/HOME ECONS.docx / WEEK: SEVEN / GOOD POSTURE AND EXERCISE
+  JSS 1 / Home Economics / 1st Term #8: JSS 1/JSS1 1ST TERM_/HOME ECONS.docx / WEEK: EIGHT & NINE / HEALTHY FEEDING AND EATING PRACTICES
+  JSS 1 / Home Economics / 1st Term #9: JSS 1/JSS1 1ST TERM_/HOME ECONS.docx / WEEK: TEN / HEALTHY FEEDING AND EATING PRACTICES
+  JSS 1 / Home Economics / 1st Term #10: JSS 1/JSS1 1ST TERM_/HOME ECONS.docx / WEEK ELEVEN / : REVISION
+  JSS 1 / Home Economics / 1st Term #11: JSS 1/JSS1 1ST TERM_/HOME ECONS.docx / WEEK TWELVE / : EXAMINATION
+  JSS 1 / Basic Science / 1st Term #1: JSS 1/JSS1 1ST TERM_/JSS 1 - BASIC SCIENCE.docx / WEEK 1 / MATTER
+  JSS 1 / Basic Science / 1st Term #2: JSS 1/JSS1 1ST TERM_/JSS 1 - BASIC SCIENCE.docx / WEEK 2 / CHARACTERISTICS OF LIVING AND NON-LIVING THINGS
+  JSS 1 / Basic Science / 1st Term #3: JSS 1/JSS1 1ST TERM_/JSS 1 - BASIC SCIENCE.docx / WEEK 3 / CHARACTERISTICS OF LIVING THINGS
+  JSS 1 / Basic Science / 1st Term #4: JSS 1/JSS1 1ST TERM_/JSS 1 - BASIC SCIENCE.docx / WEEK 4 / METALS
+  JSS 1 / Basic Science / 1st Term #5: JSS 1/JSS1 1ST TERM_/JSS 1 - BASIC SCIENCE.docx / WEEK 5 / HUMAN DEVELOPMENT
+  JSS 1 / Basic Science / 1st Term #6: JSS 1/JSS1 1ST TERM_/JSS 1 - BASIC SCIENCE.docx / WEEK 6 / FAMILY HEALTH (1)
+  JSS 1 / Basic Science / 1st Term #7: JSS 1/JSS1 1ST TERM_/JSS 1 - BASIC SCIENCE.docx / WEEK 9 / FAMILY HEALTH (II)
+  JSS 1 / Basic Science / 1st Term #8: JSS 1/JSS1 1ST TERM_/JSS 1 - BASIC SCIENCE.docx / WEEK 10 / REPRODUCTIVE SYSTEM
+  JSS 1 / Basic Science / 1st Term #9: JSS 1/JSS1 1ST TERM_/JSS 1 - BASIC SCIENCE.docx / WEEK 11 / Revision
+  JSS 1 / Basic Science / 1st Term #10: JSS 1/JSS1 1ST TERM_/JSS 1 - BASIC SCIENCE.docx / WEEK 12 / Examination
+  JSS 1 / Mathematics / 1st Term #1: JSS 1/JSS1 1ST TERM_/JSS 1 GENERAL MATHEMATICS.docx / WEEK 1 / TOPIC: WHOLE NUMBERS (COUNTING IN M ILLINS, BILLINS AND TRILLIONS)
+  JSS 1 / Mathematics / 1st Term #2: JSS 1/JSS1 1ST TERM_/JSS 1 GENERAL MATHEMATICS.docx / WEEK 3AND 4 / FRACTIONS (TYPES OF FRACTIONS)
+  JSS 1 / Mathematics / 1st Term #3: JSS 1/JSS1 1ST TERM_/JSS 1 GENERAL MATHEMATICS.docx / WEEK 5 / FRACTIONS (CONVERTION FROM PERCENTAGE TO DECIMAL AND DECIMAL TO FRACTION)
+  JSS 1 / Mathematics / 1st Term #4: JSS 1/JSS1 1ST TERM_/JSS 1 GENERAL MATHEMATICS.docx / WEEK 6 / OPERATIONS ON FRACTIONS
+  JSS 1 / Mathematics / 1st Term #5: JSS 1/JSS1 1ST TERM_/JSS 1 GENERAL MATHEMATICS.docx / WEEK 9 / L.C.M AND H.C.F (LOWEST AND HIGHEST COMMON FACTOR)
+  JSS 1 / Mathematics / 1st Term #6: JSS 1/JSS1 1ST TERM_/JSS 1 GENERAL MATHEMATICS.docx / WEEK 10 / ESTIMATION
+  JSS 1 / Physical & Health Education / 1st Term #1: JSS 1/JSS1 1ST TERM_/P H E.docx / WEEK 1 & 2 / INTRODUCTION TO PHYSICAL AND HEALTH EDUCATION
+  JSS 1 / Physical & Health Education / 1st Term #2: JSS 1/JSS1 1ST TERM_/P H E.docx / WEEK 3 / PHYSICAL FITNESS AND BODY CONDITIONING PROGRAMMES
+  JSS 1 / Physical & Health Education / 1st Term #3: JSS 1/JSS1 1ST TERM_/P H E.docx / WEEK 4 / CHARACTERISTICS OF PHYSICALLY PERSON
+  JSS 1 / Physical & Health Education / 1st Term #4: JSS 1/JSS1 1ST TERM_/P H E.docx / WEEK- 5 / EXERCISES TO DEVELOP THE DIFFERENT COMPONENTS OF       PHYSICAL FITNESS
+  JSS 1 / Physical & Health Education / 1st Term #5: JSS 1/JSS1 1ST TERM_/P H E.docx / WEEK 6 / SAFETY PRECAUTIONS WHILE PERFORMING EXERCISES
+  JSS 1 / Physical & Health Education / 1st Term #6: JSS 1/JSS1 1ST TERM_/P H E.docx / WEEK 8 & 9 / MEANING OF SEWAGE AND REFUSE
+  JSS 1 / Physical & Health Education / 1st Term #7: JSS 1/JSS1 1ST TERM_/P H E.docx / WEEK  9 / WATER SUPPLY
+  JSS 1 / Social Studies / 1st Term #1: JSS 1/JSS1 1ST TERM_/SOCIAL STUDIES..docx / WEEK ONE / MEANING, SCOPE AN NATURE OF SOCIAL STUDIES.
+  JSS 1 / Social Studies / 1st Term #2: JSS 1/JSS1 1ST TERM_/SOCIAL STUDIES..docx / WEEK TWO / OBJECTIVES AND IMPORTANCE OF SOCIAL STUDIES.
+  JSS 1 / Social Studies / 1st Term #3: JSS 1/JSS1 1ST TERM_/SOCIAL STUDIES..docx / WEEK THREE / PHYSICAL ENVIRONMENT: MEANING, TYPES AND FEATURES.
+  JSS 1 / Social Studies / 1st Term #4: JSS 1/JSS1 1ST TERM_/SOCIAL STUDIES..docx / WEEK FOUR / RESOURCES IN OUR ENVIRONMENT AND THEIR USES
+  JSS 1 / Social Studies / 1st Term #5: JSS 1/JSS1 1ST TERM_/SOCIAL STUDIES..docx / WEEK FIVE / ENVIRONMENTAL PROBLEMS: CAUSES, EFFECTS AND SOLUTIONS.
+  JSS 1 / Social Studies / 1st Term #6: JSS 1/JSS1 1ST TERM_/SOCIAL STUDIES..docx / WEEK SIX / SOCIAL ENVIRONMENT: MEANING, TYPES, ROLE AND RESPONSIBILITIES OF MEMBER
+  JSS 1 / Social Studies / 1st Term #7: JSS 1/JSS1 1ST TERM_/SOCIAL STUDIES..docx / WEEK SEVEN / FRIENDSHIP
+  JSS 1 / Social Studies / 1st Term #8: JSS 1/JSS1 1ST TERM_/SOCIAL STUDIES..docx / WEEK EIGHT / SECONDARY SOCIAL GROUPS
+  JSS 1 / Social Studies / 1st Term #9: JSS 1/JSS1 1ST TERM_/SOCIAL STUDIES..docx / WEEK NINE / INFLUENCE OF MAN IN THE ENVIRONMENT
+  JSS 1 / Social Studies / 1st Term #10: JSS 1/JSS1 1ST TERM_/SOCIAL STUDIES..docx / WEEK TEN / ACCIDENTS IN THE HOME AND IN SCHOOL; NEEDS FOR SAFETY
+  JSS 1 / Social Studies / 1st Term #11: JSS 1/JSS1 1ST TERM_/SOCIAL STUDIES..docx / WEEK ELEVEN / ACCIDENT IN THE HOME AND SCHOOL MEASURES FOR SAFETY
+  JSS 1 / Yoruba / 1st Term #1: JSS 1/JSS1 1ST TERM_/YORUBA LANGUAGE JSS 1 E NOTE   NEW1.docx / WEEK 1 / AKOLE ISE – ALIFABETI YORUBA
+  JSS 1 / Yoruba / 1st Term #2: JSS 1/JSS1 1ST TERM_/YORUBA LANGUAGE JSS 1 E NOTE   NEW1.docx / WEEK 2 / EKA ISE	EDE
+  JSS 1 / Yoruba / 1st Term #3: JSS 1/JSS1 1ST TERM_/YORUBA LANGUAGE JSS 1 E NOTE   NEW1.docx / WEEK 3 / Eka Ise Ede
+  JSS 1 / Yoruba / 1st Term #4: JSS 1/JSS1 1ST TERM_/YORUBA LANGUAGE JSS 1 E NOTE   NEW1.docx / WEEK 4 / EKA ISE: EDE
+  JSS 1 / Yoruba / 1st Term #5: JSS 1/JSS1 1ST TERM_/YORUBA LANGUAGE JSS 1 E NOTE   NEW1.docx / WEEK 5 / EKA ISEl LITIRESO
+  JSS 1 / Yoruba / 1st Term #6: JSS 1/JSS1 1ST TERM_/YORUBA LANGUAGE JSS 1 E NOTE   NEW1.docx / WEEK 6 / EKA ISE: EDE
+  JSS 1 / Yoruba / 1st Term #7: JSS 1/JSS1 1ST TERM_/YORUBA LANGUAGE JSS 1 E NOTE   NEW1.docx / WEEK 7 / EKA ISE: EDE
+  JSS 1 / Yoruba / 1st Term #8: JSS 1/JSS1 1ST TERM_/YORUBA LANGUAGE JSS 1 E NOTE   NEW1.docx / WEEK 8 / EKA ISE: EDE
+  JSS 1 / Yoruba / 1st Term #9: JSS 1/JSS1 1ST TERM_/YORUBA LANGUAGE JSS 1 E NOTE   NEW1.docx / WEEK 9 / EKA ISE: EDE
+  JSS 1 / Yoruba / 1st Term #10: JSS 1/JSS1 1ST TERM_/YORUBA LANGUAGE JSS 1 E NOTE   NEW1.docx / WEEK 10 / EKA ISE: EDE
+  JSS 1 / Yoruba / 1st Term #11: JSS 1/JSS1 1ST TERM_/YORUBA LANGUAGE JSS 1 E NOTE   NEW1.docx / WEEK 11 / EKA ISE: EDE
+  JSS 1 / Yoruba / 2nd Term #1: JSS 1/JSS1 2ND TERM/1. 2nd term YORUBA e note js  20 17.docx / WEEK 1 / Akole Ise: 			Atunyewo ise saa kin-in-ni
+  JSS 1 / Yoruba / 2nd Term #2: JSS 1/JSS1 2ND TERM/1. 2nd term YORUBA e note js  20 17.docx / WEEK 2 / Akole Ise – Ede: Oriki Ati Eya gbolohun ede Yoruba pelu apeere (sentence)
+  JSS 1 / Yoruba / 2nd Term #3: JSS 1/JSS1 2ND TERM/1. 2nd term YORUBA e note js  20 17.docx / WEEK 3 / AKOLE ISE- EDE:- AROKO ATONISONA ONIROYIN (NARRATIVE ESSAY)
+  JSS 1 / Yoruba / 2nd Term #4: JSS 1/JSS1 2ND TERM/1. 2nd term YORUBA e note js  20 17.docx / WEEK 4 / Akole Ise – Ede:- ISE ORO ORUKO ATI ORO AROPO ORUKO NINU GBOLOHUN
+  JSS 1 / Yoruba / 2nd Term #5: JSS 1/JSS1 2ND TERM/1. 2nd term YORUBA e note js  20 17.docx / WEEK 5 / AKOLE ISE – Ede:- Ise oro – Apejuwe at oro-aponle ninu gbolohun
+  JSS 1 / CRS/IRS / 2nd Term #1: JSS 1/JSS1 2ND TERM/2ND TERM E-NOTE JSS 1C R S.docx / WEEK TWO / CALL TO SERVICE.
+  JSS 1 / CRS/IRS / 2nd Term #2: JSS 1/JSS1 2ND TERM/2ND TERM E-NOTE JSS 1C R S.docx / WEEK THREE / JOSEPH RESPONDED TO CALL SERVICE.
+  JSS 1 / CRS/IRS / 2nd Term #3: JSS 1/JSS1 2ND TERM/2ND TERM E-NOTE JSS 1C R S.docx / WEEK FOUR / THE CALL OF MOSES (Exo 3)
+  JSS 1 / CRS/IRS / 2nd Term #4: JSS 1/JSS1 2ND TERM/2ND TERM E-NOTE JSS 1C R S.docx / WEEK FIVE / THE CALL OF JOSHUA TO SERVICE (Josh 1:1-18)
+  JSS 1 / CRS/IRS / 2nd Term #5: JSS 1/JSS1 2ND TERM/2ND TERM E-NOTE JSS 1C R S.docx / WEEK SIX / ABRAHAM’S OBEDIENCE TO GOD’S CALL
+  JSS 1 / CRS/IRS / 2nd Term #6: JSS 1/JSS1 2ND TERM/2ND TERM E-NOTE JSS 1C R S.docx / WEEK SEVEN / RELATIONSHIP IN THE FAMILY
+  JSS 1 / CRS/IRS / 2nd Term #7: JSS 1/JSS1 2ND TERM/2ND TERM E-NOTE JSS 1C R S.docx / WEEK EIGHT / RELATIONSHIP IN THE SCHOOL COMMUNITY
+  JSS 1 / CRS/IRS / 2nd Term #8: JSS 1/JSS1 2ND TERM/2ND TERM E-NOTE JSS 1C R S.docx / WEEK NINE / RELATIONSHIP IN THE CHURCH
+  JSS 1 / CRS/IRS / 2nd Term #9: JSS 1/JSS1 2ND TERM/2ND TERM E-NOTE JSS 1C R S.docx / Week 10 and 11 / Revision
+  JSS 1 / Civic Education / 2nd Term #1: JSS 1/JSS1 2ND TERM/2nd term JS1 CIVIC ED.docx / WEEK 2 / Citizenship
+  JSS 1 / Civic Education / 2nd Term #2: JSS 1/JSS1 2ND TERM/2nd term JS1 CIVIC ED.docx / WEEK 3 / Process of becoming a citizenship of a country
+  JSS 1 / Civic Education / 2nd Term #3: JSS 1/JSS1 2ND TERM/2nd term JS1 CIVIC ED.docx / WEEK FOUR / : Right and Duties of Citizens.
+  JSS 1 / Civic Education / 2nd Term #4: JSS 1/JSS1 2ND TERM/2nd term JS1 CIVIC ED.docx / WEEK FIVE / DIFFERENCES BETWEEN RIGHTS AND DUTIES OF CITIZEN
+  JSS 1 / Civic Education / 2nd Term #5: JSS 1/JSS1 2ND TERM/2nd term JS1 CIVIC ED.docx / WEEK 6 / Importance Of citizens’ rights and duties
+  JSS 1 / Civic Education / 2nd Term #6: JSS 1/JSS1 2ND TERM/2nd term JS1 CIVIC ED.docx / WEEK 7/8 / TYPES OF HUMAN RIGHTS
+  JSS 1 / Civic Education / 2nd Term #7: JSS 1/JSS1 2ND TERM/2nd term JS1 CIVIC ED.docx / WEEK 9 / CONSEQUENCES OF NON-PERFORMANCE OF OBLIGATIONS
+  JSS 1 / Agricultural Science / 2nd Term #1: JSS 1/JSS1 2ND TERM/AGRIC JS 1.docx / WEEK 1 / Food and feed for ourselves and our livestock.  Those crops include:
+  JSS 1 / Agricultural Science / 2nd Term #2: JSS 1/JSS1 2ND TERM/AGRIC JS 1.docx / WEEK 2-3 / FORMS OF FARM ANIMALS
+  JSS 1 / Agricultural Science / 2nd Term #3: JSS 1/JSS1 2ND TERM/AGRIC JS 1.docx / WEEK 4 / GENERAL CHARACTERISTICS OF FARM ANIMAL
+  JSS 1 / Agricultural Science / 2nd Term #4: JSS 1/JSS1 2ND TERM/AGRIC JS 1.docx / WEEK 6 / IMPORTANT OF FARM ANIMAL
+  JSS 1 / Agricultural Science / 2nd Term #5: JSS 1/JSS1 2ND TERM/AGRIC JS 1.docx / WEEK 7 / WEEDS
+  JSS 1 / Agricultural Science / 2nd Term #6: JSS 1/JSS1 2ND TERM/AGRIC JS 1.docx / WEEK 8 / PESTS
+  JSS 1 / Agricultural Science / 2nd Term #7: JSS 1/JSS1 2ND TERM/AGRIC JS 1.docx / WEEK 9 / ECONOMIC IMPORTANCE, PREVENTION AND CONTROL OF INSECT PESTS
+  JSS 1 / Home Economics / 2nd Term #1: JSS 1/JSS1 2ND TERM/J.S.S. ONE hmoe econs.docx / WEEK:	ONE / REVISION OF LAST TERM’S WORK
+  JSS 1 / Home Economics / 2nd Term #2: JSS 1/JSS1 2ND TERM/J.S.S. ONE hmoe econs.docx / WEEK:		TWO / THE FAMILY
+  JSS 1 / Home Economics / 2nd Term #3: JSS 1/JSS1 2ND TERM/J.S.S. ONE hmoe econs.docx / WEEK:		THREE / THE HOME
+  JSS 1 / Home Economics / 2nd Term #4: JSS 1/JSS1 2ND TERM/J.S.S. ONE hmoe econs.docx / WEEK:		FOUR / CARE OF THE FAMILY HOUSE
+  JSS 1 / Home Economics / 2nd Term #5: JSS 1/JSS1 2ND TERM/J.S.S. ONE hmoe econs.docx / WEEK:		FIVE / PRODUCTION OF CLEANING AGENTS
+  JSS 1 / Home Economics / 2nd Term #6: JSS 1/JSS1 2ND TERM/J.S.S. ONE hmoe econs.docx / WEEK:		SIX / COSMETICS AND DEODORANTS
+  JSS 1 / Home Economics / 2nd Term #7: JSS 1/JSS1 2ND TERM/J.S.S. ONE hmoe econs.docx / WEEK:		SEVEN / SAFETY, QUALITY AND REGULATORY CONTROL OF COSMETICS PRODUCTS IN NIGERIA
+  JSS 1 / Home Economics / 2nd Term #8: JSS 1/JSS1 2ND TERM/J.S.S. ONE hmoe econs.docx / WEEK:		EIGHT AND NINE / FAMILY NEEDS, GOALS AND STANDARDS
+  JSS 1 / Home Economics / 2nd Term #9: JSS 1/JSS1 2ND TERM/J.S.S. ONE hmoe econs.docx / WEEK:		TEN / DECISION MAKING IN THE FAMILY
+  JSS 1 / Home Economics / 2nd Term #10: JSS 1/JSS1 2ND TERM/J.S.S. ONE hmoe econs.docx / WEEK:		ELEVEN / REVISION
+  JSS 1 / Home Economics / 2nd Term #11: JSS 1/JSS1 2ND TERM/J.S.S. ONE hmoe econs.docx / WEEK:		TWELVE / EXAMINATION
+  JSS 1 / French / 2nd Term #1: JSS 1/JSS1 2ND TERM/JS  1 FRENCH.docx / WEEK 1 / J.S.S.1
+  JSS 1 / French / 2nd Term #2: JSS 1/JSS1 2ND TERM/JS  1 FRENCH.docx / WEEK 2 / LECON 1
+  JSS 1 / French / 2nd Term #3: JSS 1/JSS1 2ND TERM/JS  1 FRENCH.docx / WEEK 3 / Situer les expression du temp
+  JSS 1 / French / 2nd Term #4: JSS 1/JSS1 2ND TERM/JS  1 FRENCH.docx / WEEK 4 / LECON 1
+  JSS 1 / French / 2nd Term #5: JSS 1/JSS1 2ND TERM/JS  1 FRENCH.docx / WEEK 5 / Los dates importnates au Nigeria
+  JSS 1 / French / 2nd Term #6: JSS 1/JSS1 2ND TERM/JS  1 FRENCH.docx / WEEK 6 / Les members de la famille proche
+  JSS 1 / French / 2nd Term #7: JSS 1/JSS1 2ND TERM/JS  1 FRENCH.docx / WEEK 7 / LECON 1
+  JSS 1 / French / 2nd Term #8: JSS 1/JSS1 2ND TERM/JS  1 FRENCH.docx / WEEK 8 / DECRIRE LA VIE RURALS
+  JSS 1 / French / 2nd Term #9: JSS 1/JSS1 2ND TERM/JS  1 FRENCH.docx / WEEK 9 / VISITER LES LIEUX PUBLICS
+  JSS 1 / Cultural & Creative Arts / 2nd Term #1: JSS 1/JSS1 2ND TERM/JS 1 FINE ART.docx / WEEK1 / RUDIMENTS AND THEORY OF MUSIC
+  JSS 1 / Cultural & Creative Arts / 2nd Term #2: JSS 1/JSS1 2ND TERM/JS 1 FINE ART.docx / WEEK 2 / INTRODUCTION TO LOCAL CRAFT
+  JSS 1 / Cultural & Creative Arts / 2nd Term #3: JSS 1/JSS1 2ND TERM/JS 1 FINE ART.docx / WEEK3- 4 / FUNCTION, ELEMENT AND TERMS IN DRAMA
+  JSS 1 / Cultural & Creative Arts / 2nd Term #4: JSS 1/JSS1 2ND TERM/JS 1 FINE ART.docx / WEEK 5 / TOPIC;  CONTEMPORARY DANCE
+  JSS 1 / Cultural & Creative Arts / 2nd Term #5: JSS 1/JSS1 2ND TERM/JS 1 FINE ART.docx / WEEK 6 / TOPIC;  HOW TO ACHIEVE SENSE OF BE LONGING
+  JSS 1 / Cultural & Creative Arts / 2nd Term #6: JSS 1/JSS1 2ND TERM/JS 1 FINE ART.docx / WEEK   7 / TOPIC;   EAT TRAINING
+  JSS 1 / Cultural & Creative Arts / 2nd Term #7: JSS 1/JSS1 2ND TERM/JS 1 FINE ART.docx / WEEK 8 / TOPIC;   PAPER CRAFT
+  JSS 1 / Cultural & Creative Arts / 2nd Term #8: JSS 1/JSS1 2ND TERM/JS 1 FINE ART.docx / WEEK 9 / STUDY OF MUSICAL INSTRUMENT
+  JSS 1 / Cultural & Creative Arts / 2nd Term #9: JSS 1/JSS1 2ND TERM/JS 1 FINE ART.docx / WEEK  10 / COLLAGE PRODUCTION
+  JSS 1 / Cultural & Creative Arts / 2nd Term #10: JSS 1/JSS1 2ND TERM/JS 1 FINE ART.docx / WEEK11 / DRAMA DIRECTOR
+  JSS 1 / Mathematics / 2nd Term #1: JSS 1/JSS1 2ND TERM/JS 1 MATHS.docx / WEEK2 / :			APPROXIMATION
+  JSS 1 / Mathematics / 2nd Term #2: JSS 1/JSS1 2ND TERM/JS 1 MATHS.docx / WEEK 3 / :	 ADDITION AND SUBTRACTION OF APPROXIMATIONS
+  JSS 1 / Mathematics / 2nd Term #3: JSS 1/JSS1 2ND TERM/JS 1 MATHS.docx / WEEK 4 / :			NUMBER BASE
+  JSS 1 / Mathematics / 2nd Term #4: JSS 1/JSS1 2ND TERM/JS 1 MATHS.docx / WEEK 5 / NUMBER SYSTEM
+  JSS 1 / Mathematics / 2nd Term #5: JSS 1/JSS1 2ND TERM/JS 1 MATHS.docx / WEEK 6 / BASIC OPERATION
+  JSS 1 / Mathematics / 2nd Term #6: JSS 1/JSS1 2ND TERM/JS 1 MATHS.docx / WEEK 7 / MID TERM
+  JSS 1 / Mathematics / 2nd Term #7: JSS 1/JSS1 2ND TERM/JS 1 MATHS.docx / WEEK 8 / ADDITION AND SUBTRACTION (DIRECTED NUMBERS
+  JSS 1 / Mathematics / 2nd Term #8: JSS 1/JSS1 2ND TERM/JS 1 MATHS.docx / WEEK 9 & 10 / ALGEBRAIC PROCESS
+  JSS 1 / Basic Science / 2nd Term #1: JSS 1/JSS1 2ND TERM/JSS 1 - BASIC  SCIENCE SECOND TERM.docx / WEEK ONE / REPRODUCTIVE SYSTEM
+  JSS 1 / Basic Science / 2nd Term #2: JSS 1/JSS1 2ND TERM/JSS 1 - BASIC  SCIENCE SECOND TERM.docx / WEEK TWO / ENVIRONMENTAL POLLUTION I
+  JSS 1 / Basic Science / 2nd Term #3: JSS 1/JSS1 2ND TERM/JSS 1 - BASIC  SCIENCE SECOND TERM.docx / WEEK THREE / ENVIRONMENTAL POLLUTION II
+  JSS 1 / Basic Science / 2nd Term #4: JSS 1/JSS1 2ND TERM/JSS 1 - BASIC  SCIENCE SECOND TERM.docx / WEEK FOUR / SEXUALLY TRANSMITTED INFECTIONS (STIS)
+  JSS 1 / Basic Science / 2nd Term #5: JSS 1/JSS1 2ND TERM/JSS 1 - BASIC  SCIENCE SECOND TERM.docx / WEEK FIVE / HIV/AIDS (I)
+  JSS 1 / Basic Science / 2nd Term #6: JSS 1/JSS1 2ND TERM/JSS 1 - BASIC  SCIENCE SECOND TERM.docx / WEEK SIX / HIV/AIDS (II)
+  JSS 1 / Basic Science / 2nd Term #7: JSS 1/JSS1 2ND TERM/JSS 1 - BASIC  SCIENCE SECOND TERM.docx / WEEK NINE / RENEWABLE AND NON-RENEWABLE ENERGY
+  JSS 1 / Basic Science / 2nd Term #8: JSS 1/JSS1 2ND TERM/JSS 1 - BASIC  SCIENCE SECOND TERM.docx / WEEK TEN / ENERGY AND SOCIETY
+  JSS 1 / Basic Science / 2nd Term #9: JSS 1/JSS1 2ND TERM/JSS 1 - BASIC  SCIENCE SECOND TERM.docx / WEEK ELEVEN / REVISION
+  JSS 1 / Basic Science / 2nd Term #10: JSS 1/JSS1 2ND TERM/JSS 1 - BASIC  SCIENCE SECOND TERM.docx / WEEK TWELVE / EXAMINATION
+  JSS 1 / Physical & Health Education / 2nd Term #1: JSS 1/JSS1 2ND TERM/PHE JS_1.docx / WEEK 1 / REVISION OF LAST TERMS WORK
+  JSS 1 / Physical & Health Education / 2nd Term #2: JSS 1/JSS1 2ND TERM/PHE JS_1.docx / WEEK 2 / CONTACT AND NON-CONTACT SPORTS
+  JSS 1 / Physical & Health Education / 2nd Term #3: JSS 1/JSS1 2ND TERM/PHE JS_1.docx / WEEK 3 & 4 / BENEFITS OF CONTACT AND NON-CONTACT SPORTS
+  JSS 1 / Physical & Health Education / 2nd Term #4: JSS 1/JSS1 2ND TERM/PHE JS_1.docx / WEEK 5 / BASIC SKILLS IN CONTACT AND NON-CONTACT SPORT
+  JSS 1 / Physical & Health Education / 2nd Term #5: JSS 1/JSS1 2ND TERM/PHE JS_1.docx / WEEK 6 / PATHOGENS, DISEASES AND THEIR PREVENTIONS
+  JSS 1 / Physical & Health Education / 2nd Term #6: JSS 1/JSS1 2ND TERM/PHE JS_1.docx / WEEK 7 & 8 / FOOD,NUTRITION AND HEALTH
+  JSS 1 / Physical & Health Education / 2nd Term #7: JSS 1/JSS1 2ND TERM/PHE JS_1.docx / WEEK 9 / IMPORTANCE OF FOOD NUTRIENTS
+  JSS 1 / Literature-in-English / 2nd Term #1: JSS 1/JSS1 2ND TERM/Sigma Term 2018 Eng JSS1.docx / WEEK 1 / Contrast of pure vowel /u/ /u:/D/
+  JSS 1 / Literature-in-English / 2nd Term #2: JSS 1/JSS1 2ND TERM/Sigma Term 2018 Eng JSS1.docx / WEEK 2 / Grammar:  Tenses –The present tense
+  JSS 1 / English Language / 2nd Term #1: JSS 1/JSS1 2ND TERM/Sigma Term 2018 Eng JSS1.docx / WEEK: 3 / The Simple past Tense
+  JSS 1 / English Language / 2nd Term #2: JSS 1/JSS1 2ND TERM/Sigma Term 2018 Eng JSS1.docx / WEEK 4 / Speech Work:  Contrast of pure vowel /Ɔ/
+  JSS 1 / English Language / 2nd Term #3: JSS 1/JSS1 2ND TERM/Sigma Term 2018 Eng JSS1.docx / WEEK 5 / Grammar:  The Past Continuous tense
+  JSS 1 / English Language / 2nd Term #4: JSS 1/JSS1 2ND TERM/Sigma Term 2018 Eng JSS1.docx / WEEK 6 / Grammar:  Making Sentence with the Present Tense and Past Tense
+  JSS 1 / English Language / 2nd Term #5: JSS 1/JSS1 2ND TERM/Sigma Term 2018 Eng JSS1.docx / WEEK 7 / Speech work:  Contrasting Vowel /e/ and /Ʒ:/
+  JSS 1 / English Language / 2nd Term #6: JSS 1/JSS1 2ND TERM/Sigma Term 2018 Eng JSS1.docx / WEEK 8 / Speech work:  Introduction to Diphthongs
+  JSS 1 / English Language / 2nd Term #7: JSS 1/JSS1 2ND TERM/Sigma Term 2018 Eng JSS1.docx / WEEK 9 / General Revision Class (GRC) Speech work---- Revision on the contrast of pure vowels /u/, /u:/, /Ɔ/, /Ɔ:/, /Ʒ:/, /e/ - Diphthongs – The 8 diphthongs.
+  JSS 1 / English Language / 2nd Term #8: JSS 1/JSS1 2ND TERM/Sigma Term 2018 Eng JSS1.docx / WEEK 10 / General Revision Class (GRC)
+  JSS 1 / Business Studies / 2nd Term #1: JSS 1/JSS1 2ND TERM/business_studies JSS1.docx / WEEK ONE / PRODUCTION
+  JSS 1 / Business Studies / 2nd Term #2: JSS 1/JSS1 2ND TERM/business_studies JSS1.docx / WEEK TWO / FACTORS OF PRODUCTION
+  JSS 1 / Business Studies / 2nd Term #3: JSS 1/JSS1 2ND TERM/business_studies JSS1.docx / WEEK THREE / ENTREPRENEURSHIP
+  JSS 1 / Business Studies / 2nd Term #4: JSS 1/JSS1 2ND TERM/business_studies JSS1.docx / WEEK FOUR / IMPORTANCE OF ENTREPRENEURSHIP
+  JSS 1 / Business Studies / 2nd Term #5: JSS 1/JSS1 2ND TERM/business_studies JSS1.docx / WEEK FIVE / SOLE TRADE
+  JSS 1 / Business Studies / 2nd Term #6: JSS 1/JSS1 2ND TERM/business_studies JSS1.docx / WEEK SIX / PUBLIC CORPORATION
+  JSS 1 / Business Studies / 2nd Term #7: JSS 1/JSS1 2ND TERM/business_studies JSS1.docx / WEEK SEVEN / LIMITED LIABILITY COMPANY
+  JSS 1 / Business Studies / 2nd Term #8: JSS 1/JSS1 2ND TERM/business_studies JSS1.docx / WEEK EIGHT / CONSUMER AMD SOCIETY
+  JSS 1 / Business Studies / 2nd Term #9: JSS 1/JSS1 2ND TERM/business_studies JSS1.docx / WEEK NINE / NEED FOR MONITORING AND CONTROL OF CHEMICALS
+  JSS 1 / Business Studies / 2nd Term #10: JSS 1/JSS1 2ND TERM/business_studies JSS1.docx / WEEK TEN / INTRODUCTION TO BOOK – KEEPING
+  JSS 1 / Social Studies / 2nd Term #1: JSS 1/JSS1 2ND TERM/new 2nd term SOCIAL STUDIES e note  2017 ..docx / WEEK ONE / Revision of last term’s work.
+  JSS 1 / Social Studies / 2nd Term #2: JSS 1/JSS1 2ND TERM/new 2nd term SOCIAL STUDIES e note  2017 ..docx / WEEK TWO / OUR ROLES IN PROMOTING SAFETY IN OUR COMMUNITY
+  JSS 1 / Social Studies / 2nd Term #3: JSS 1/JSS1 2ND TERM/new 2nd term SOCIAL STUDIES e note  2017 ..docx / WEEK THREE / Safety clubs as an  agent of socialization, structure and process of forming road safety club in schools
+  JSS 1 / Social Studies / 2nd Term #4: JSS 1/JSS1 2ND TERM/new 2nd term SOCIAL STUDIES e note  2017 ..docx / WEEK FOUR / COMMON SOCIAL PROBLEMS IN NIGERIA
+  JSS 1 / Social Studies / 2nd Term #5: JSS 1/JSS1 2ND TERM/new 2nd term SOCIAL STUDIES e note  2017 ..docx / WEEK FIVE / Ways of solving common social problems in Nigeria.
+  JSS 1 / Social Studies / 2nd Term #6: JSS 1/JSS1 2ND TERM/new 2nd term SOCIAL STUDIES e note  2017 ..docx / WEEK SIX / Abstinence I
+  JSS 1 / Social Studies / 2nd Term #7: JSS 1/JSS1 2ND TERM/new 2nd term SOCIAL STUDIES e note  2017 ..docx / WEEK SEVEN / Abstinence II
+  JSS 1 / Social Studies / 2nd Term #8: JSS 1/JSS1 2ND TERM/new 2nd term SOCIAL STUDIES e note  2017 ..docx / WEEK EIGHT / Uniqueness of Nigeria Culture
+  JSS 1 / Social Studies / 2nd Term #9: JSS 1/JSS1 2ND TERM/new 2nd term SOCIAL STUDIES e note  2017 ..docx / WEEK NINE / E:-  ADAPTABILITY
+  JSS 1 / Agricultural Science / 3rd Term #1: JSS 1/JSS1 3RD TERM/AGRIC SCIENCE.docx / WEEK 1 / Factor of  production ; Land
+  JSS 1 / Agricultural Science / 3rd Term #2: JSS 1/JSS1 3RD TERM/AGRIC SCIENCE.docx / WEEK 1 / FACTORS OF PRODUCTION
+  JSS 1 / Agricultural Science / 3rd Term #3: JSS 1/JSS1 3RD TERM/AGRIC SCIENCE.docx / WEEK2 / LABOUR
+  JSS 1 / Agricultural Science / 3rd Term #4: JSS 1/JSS1 3RD TERM/AGRIC SCIENCE.docx / WEEK 3 / CAPITAL
+  JSS 1 / Agricultural Science / 3rd Term #5: JSS 1/JSS1 3RD TERM/AGRIC SCIENCE.docx / WEEK 4-5 / MANAGEMENT OR ENTREPRENEUR
+  JSS 1 / Agricultural Science / 3rd Term #6: JSS 1/JSS1 3RD TERM/AGRIC SCIENCE.docx / WEEK8 / Problems of a Farm Manager
+  JSS 1 / Basic Science / 3rd Term #1: JSS 1/JSS1 3RD TERM/BASIC SCIENCE.docx / WEEK ONE / HUMAN REPRODUCTION (I)
+  JSS 1 / Basic Science / 3rd Term #2: JSS 1/JSS1 3RD TERM/BASIC SCIENCE.docx / WEEK TWO / HUMAN REPRODUCTION (II)
+  JSS 1 / Basic Science / 3rd Term #3: JSS 1/JSS1 3RD TERM/BASIC SCIENCE.docx / WEEK THREE / FORCE
+  JSS 1 / Basic Science / 3rd Term #4: JSS 1/JSS1 3RD TERM/BASIC SCIENCE.docx / WEEK FOUR / CALCULATION OF GRAVITATIONAL FORCE
+  JSS 1 / Basic Science / 3rd Term #5: JSS 1/JSS1 3RD TERM/BASIC SCIENCE.docx / WEEK FIVE / SPACE TRAVEL
+  JSS 1 / Basic Science / 3rd Term #6: JSS 1/JSS1 3RD TERM/BASIC SCIENCE.docx / WEEK SIX / GRAVITATION AND WEIGHTLESSNESS
+  JSS 1 / Basic Science / 3rd Term #7: JSS 1/JSS1 3RD TERM/BASIC SCIENCE.docx / WEEK NINE / SATELLITE
+  JSS 1 / Basic Science / 3rd Term #8: JSS 1/JSS1 3RD TERM/BASIC SCIENCE.docx / WEEK TEN / Meaning of teenage pregnancy
+  JSS 1 / Basic Science / 3rd Term #9: JSS 1/JSS1 3RD TERM/BASIC SCIENCE.docx / WEEK ELEVEN / Revision
+  JSS 1 / Basic Science / 3rd Term #10: JSS 1/JSS1 3RD TERM/BASIC SCIENCE.docx / WEEK TWELVE / Examination
+  JSS 1 / Basic Technology / 3rd Term #1: JSS 1/JSS1 3RD TERM/BASIC TECHNOLOGY.docx / Week 1 / ; revision
+  JSS 1 / Basic Technology / 3rd Term #2: JSS 1/JSS1 3RD TERM/BASIC TECHNOLOGY.docx / Week 2 / ; wood work hand tools
+  JSS 1 / Basic Technology / 3rd Term #3: JSS 1/JSS1 3RD TERM/BASIC TECHNOLOGY.docx / Week 3 / ; wood work hand tools [cont]
+  JSS 1 / Basic Technology / 3rd Term #4: JSS 1/JSS1 3RD TERM/BASIC TECHNOLOGY.docx / Week 4 / ; metal work hand tools
+  JSS 1 / Basic Technology / 3rd Term #5: JSS 1/JSS1 3RD TERM/BASIC TECHNOLOGY.docx / Week 5 / ; metal work hand tools [cont]
+  JSS 1 / Basic Technology / 3rd Term #6: JSS 1/JSS1 3RD TERM/BASIC TECHNOLOGY.docx / Week 6 / .importance of maintenance
+  JSS 1 / Basic Technology / 3rd Term #7: JSS 1/JSS1 3RD TERM/BASIC TECHNOLOGY.docx / Week 7 / .  Basic electricity
+  JSS 1 / Basic Technology / 3rd Term #8: JSS 1/JSS1 3RD TERM/BASIC TECHNOLOGY.docx / Week 8 / Basic electricity Electrical measuring instruments, from the name itself, refer to devices used for measuring various electrical aspects such as the presence and amount of current, voltage, resistance
+  JSS 1 / Basic Technology / 3rd Term #9: JSS 1/JSS1 3RD TERM/BASIC TECHNOLOGY.docx / Week 9 / .basic electricity
+  JSS 1 / Basic Technology / 3rd Term #10: JSS 1/JSS1 3RD TERM/BASIC TECHNOLOGY.docx / Week 10 / Electrical circuit connection
+  JSS 1 / Business Studies / 3rd Term #1: JSS 1/JSS1 3RD TERM/BUSINESS STUDIES.docx / WEEK ONE / SOURCE DOCUMENT
+  JSS 1 / Business Studies / 3rd Term #2: JSS 1/JSS1 3RD TERM/BUSINESS STUDIES.docx / WEEK TWO / JOURNAL / DAY BOOK
+  JSS 1 / Business Studies / 3rd Term #3: JSS 1/JSS1 3RD TERM/BUSINESS STUDIES.docx / WEEK THREE / PURCHASES JOURNAL
+  JSS 1 / Business Studies / 3rd Term #4: JSS 1/JSS1 3RD TERM/BUSINESS STUDIES.docx / WEEK FOUR / INTRODUCTION TO TYPEWRITING / KEYBOARDING
+  JSS 1 / Business Studies / 3rd Term #5: JSS 1/JSS1 3RD TERM/BUSINESS STUDIES.docx / WEEK FIVE / INTRODUCTION TO KEYBOARDING II
+  JSS 1 / Business Studies / 3rd Term #6: JSS 1/JSS1 3RD TERM/BUSINESS STUDIES.docx / WEEK SIX / CARE OF THE COMPUTER
+  JSS 1 / Business Studies / 3rd Term #7: JSS 1/JSS1 3RD TERM/BUSINESS STUDIES.docx / WEEK SEVEN / CORRECT KEYBOARDING TECHNIQUES
+  JSS 1 / Business Studies / 3rd Term #8: JSS 1/JSS1 3RD TERM/BUSINESS STUDIES.docx / WEEK EIGHT / HOME ROW KEYS
+  JSS 1 / Business Studies / 3rd Term #9: JSS 1/JSS1 3RD TERM/BUSINESS STUDIES.docx / WEEK NINE / ALPHANUMERIC KEYS
+  JSS 1 / Business Studies / 3rd Term #10: JSS 1/JSS1 3RD TERM/BUSINESS STUDIES.docx / WEEK TEN / BASIC SERVICE KEYS
+  JSS 1 / Civic Education / 3rd Term #1: JSS 1/JSS1 3RD TERM/CIVIC.docx / WEEK 1 AND 2 / National Consciousness and Identity
+  JSS 1 / Civic Education / 3rd Term #2: JSS 1/JSS1 3RD TERM/CIVIC.docx / WEEK 3 and 4 / OBJECTIVES : At the end of the lesson,students should be able to say
+  JSS 1 / Civic Education / 3rd Term #3: JSS 1/JSS1 3RD TERM/CIVIC.docx / WEEK 5 / OBJECTIVES : At the end of the lesson,students should be able to say
+  JSS 1 / Civic Education / 3rd Term #4: JSS 1/JSS1 3RD TERM/CIVIC.docx / WEEK 6 and 7 / Promoting National Unity
+  JSS 1 / Civic Education / 3rd Term #5: JSS 1/JSS1 3RD TERM/CIVIC.docx / WEEK 8 / Promoting National Unity
+  JSS 1 / Civic Education / 3rd Term #6: JSS 1/JSS1 3RD TERM/CIVIC.docx / WEEK 9 / Nigerian Constitution
+  JSS 1 / Computer Studies / 3rd Term #1: JSS 1/JSS1 3RD TERM/COMPUTER.docx / WEEK 1 / REVISION
+  JSS 1 / Computer Studies / 3rd Term #2: JSS 1/JSS1 3RD TERM/COMPUTER.docx / WEEK 2 / Importance of Computer as a Tool For Processing Data Computer is the most powerful machine in today's world. It has become the need in everyone's life. A computer can perform task very quickly and accurately. Computer has its own features and characteristics.
+  JSS 1 / Computer Studies / 3rd Term #3: JSS 1/JSS1 3RD TERM/COMPUTER.docx / WEEK 3 / Device
+  JSS 1 / Computer Studies / 3rd Term #4: JSS 1/JSS1 3RD TERM/COMPUTER.docx / WEEK 4 / TYPES OF COMPUTER
+  JSS 1 / Computer Studies / 3rd Term #5: JSS 1/JSS1 3RD TERM/COMPUTER.docx / WEEK FIVE / COMPUTER USES
+  JSS 1 / Computer Studies / 3rd Term #6: JSS 1/JSS1 3RD TERM/COMPUTER.docx / WEEK SIX / Advantages of using computers for information processing include
+  JSS 1 / Computer Studies / 3rd Term #7: JSS 1/JSS1 3RD TERM/COMPUTER.docx / WEEK SEVEN AND EIGHT / TYPES OF COMPUTER KEYBOARDS
+  JSS 1 / Computer Studies / 3rd Term #8: JSS 1/JSS1 3RD TERM/COMPUTER.docx / WEEK NINE / POINTING DEVICES
+  JSS 1 / Computer Studies / 3rd Term #9: JSS 1/JSS1 3RD TERM/COMPUTER.docx / WEEK TEN / Mouse
+  JSS 1 / English Language / 3rd Term #1: JSS 1/JSS1 3RD TERM/ENGLISH.docx / WEEK ONE / DIPHTHONG
+  JSS 1 / English Language / 3rd Term #2: JSS 1/JSS1 3RD TERM/ENGLISH.docx / WEEK TWO / WORDS ASSOCIATED WITH AIR TRANSPORT AND AIR TRAVEL
+  JSS 1 / English Language / 3rd Term #3: JSS 1/JSS1 3RD TERM/ENGLISH.docx / WEEK THREE / HIGHLIGHTING ACTIVE VOICE AND PASSIVE VOICE
+  JSS 1 / English Language / 3rd Term #4: JSS 1/JSS1 3RD TERM/ENGLISH.docx / WEEK FOUR / SYLLABLE
+  JSS 1 / English Language / 3rd Term #5: JSS 1/JSS1 3RD TERM/ENGLISH.docx / WEEK FIVE / WRITING A COMPOSITION
+  JSS 1 / English Language / 3rd Term #6: JSS 1/JSS1 3RD TERM/ENGLISH.docx / WEEK SIX / MORE ON TYPES OF PRONOUNS – MAKING SENTENCES WITH PRONOUNS
+  JSS 1 / English Language / 3rd Term #7: JSS 1/JSS1 3RD TERM/ENGLISH.docx / WEEK SEVEN / THE JOB OF TEACHING
+  JSS 1 / English Language / 3rd Term #8: JSS 1/JSS1 3RD TERM/ENGLISH.docx / WEEK EIGHT / DIPHTHONGS- CONTRACTING
+  JSS 1 / English Language / 3rd Term #9: JSS 1/JSS1 3RD TERM/ENGLISH.docx / WEEK NINE / DIPHTHONGS
+  JSS 1 / Cultural & Creative Arts / 3rd Term #1: JSS 1/JSS1 3RD TERM/FINE ART.docx / WEEK  1 / .        	COSTUME IN DRAMA.
+  JSS 1 / Cultural & Creative Arts / 3rd Term #2: JSS 1/JSS1 3RD TERM/FINE ART.docx / WEEK   1 / TOPIC; COSTUME IN DRAMA.
+  JSS 1 / Cultural & Creative Arts / 3rd Term #3: JSS 1/JSS1 3RD TERM/FINE ART.docx / WEEK 2 / TOPIC;  MOSAIC.
+  JSS 1 / Cultural & Creative Arts / 3rd Term #4: JSS 1/JSS1 3RD TERM/FINE ART.docx / WEEK 3 / TOPIC; THEORY OF MUSIC
+  JSS 1 / Cultural & Creative Arts / 3rd Term #5: JSS 1/JSS1 3RD TERM/FINE ART.docx / WEEK 4 / INTRODUCTION TO CHOREOGRAPHY
+  JSS 1 / Cultural & Creative Arts / 3rd Term #6: JSS 1/JSS1 3RD TERM/FINE ART.docx / WEEK  5 / MAKE UP IN DRAMA
+  JSS 1 / Cultural & Creative Arts / 3rd Term #7: JSS 1/JSS1 3RD TERM/FINE ART.docx / WEEK 6 -7 / CONSEQUENCES OF USING FAKE AND ADULTRATED          GOODS
+  JSS 1 / Cultural & Creative Arts / 3rd Term #8: JSS 1/JSS1 3RD TERM/FINE ART.docx / WEEK 8 / TOPIC; BEAD WORKS
+  JSS 1 / Cultural & Creative Arts / 3rd Term #9: JSS 1/JSS1 3RD TERM/FINE ART.docx / WEEK 9 / AFRICAN MUSICAL INSTRUMENTS.
+  JSS 1 / Cultural & Creative Arts / 3rd Term #10: JSS 1/JSS1 3RD TERM/FINE ART.docx / WEEK 10 / TIE – DYE.
+  JSS 1 / Cultural & Creative Arts / 3rd Term #11: JSS 1/JSS1 3RD TERM/FINE ART.docx / WEEK 11 / PLAYING OF MUSICAL INSTRUMENTS.
+  JSS 1 / French / 3rd Term #1: JSS 1/JSS1 3RD TERM/FRENCH.docx / WEEK ONE / LA REVISION DE L’EXAMEN
+  JSS 1 / French / 3rd Term #2: JSS 1/JSS1 3RD TERM/FRENCH.docx / WEEK TWO / PARLER DE CE QUE L’ON FAIT POUR SE DISTRAIRE
+  JSS 1 / French / 3rd Term #3: JSS 1/JSS1 3RD TERM/FRENCH.docx / WEEK THREE / PARLER DE SES LOISIRS
+  JSS 1 / French / 3rd Term #4: JSS 1/JSS1 3RD TERM/FRENCH.docx / WEEK FOUR / EXPRIMER SES GOUTES ET SES PREFERENCES:
+  JSS 1 / French / 3rd Term #5: JSS 1/JSS1 3RD TERM/FRENCH.docx / WEEK FIVE / PARLER DES GOUTS ET PREFERENCES DE QUELQU’UN.
+  JSS 1 / French / 3rd Term #6: JSS 1/JSS1 3RD TERM/FRENCH.docx / WEEK SIX / PARLER DES VOYAGES
+  JSS 1 / French / 3rd Term #7: JSS 1/JSS1 3RD TERM/FRENCH.docx / WEEK SEVEN / REAGER A’ UN PROBLEME DE TRANSPORT
+  JSS 1 / French / 3rd Term #8: JSS 1/JSS1 3RD TERM/FRENCH.docx / WEEK EIGHT / DIRE LIEU DE DEPART/D’ARRIVEE.
+  JSS 1 / French / 3rd Term #9: JSS 1/JSS1 3RD TERM/FRENCH.docx / WEEK NINE / ACHETER ET VENDRE
+  JSS 1 / French / 3rd Term #10: JSS 1/JSS1 3RD TERM/FRENCH.docx / WEEK TEN / IDENTIFIER LES PARTIES DU CORPS HUMAIN:
+  JSS 1 / Home Economics / 3rd Term #1: JSS 1/JSS1 3RD TERM/HOME ECONS.docx / WEEK: 		ONE / BASIC SEWING PROCESSES
+  JSS 1 / Home Economics / 3rd Term #2: JSS 1/JSS1 3RD TERM/HOME ECONS.docx / WEEK: 		TWO / BASIC SEWING PROCESSES (CONTD.)
+  JSS 1 / Home Economics / 3rd Term #3: JSS 1/JSS1 3RD TERM/HOME ECONS.docx / WEEK: 	THREE & FOUR / PRODUCTION OF CLOTHING AND HOUSEHOLD ARTICLES/CRAFTS
+  JSS 1 / Home Economics / 3rd Term #4: JSS 1/JSS1 3RD TERM/HOME ECONS.docx / WEEK: 		FIVE & SIX / PUBERTY AND ADOLESCENCE
+  JSS 1 / Home Economics / 3rd Term #5: JSS 1/JSS1 3RD TERM/HOME ECONS.docx / WEEK: 		SEVEN / SEXUALLY TRANSMITTED INFECTIONS (STIs, HIV/AIDs)
+  JSS 1 / Home Economics / 3rd Term #6: JSS 1/JSS1 3RD TERM/HOME ECONS.docx / WEEK:		EIGHT / FUNDAMENTAL HUMAN RIGHTS
+  JSS 1 / Home Economics / 3rd Term #7: JSS 1/JSS1 3RD TERM/HOME ECONS.docx / WEEK:		NINE & TEN / ENTERTAINMENT IN THE HOME
+  JSS 1 / Home Economics / 3rd Term #8: JSS 1/JSS1 3RD TERM/HOME ECONS.docx / WEEK:		ELEVEN / REVISION
+  JSS 1 / Home Economics / 3rd Term #9: JSS 1/JSS1 3RD TERM/HOME ECONS.docx / WEEK:		TWELVE / EXAMINATION
+  JSS 1 / Mathematics / 3rd Term #1: JSS 1/JSS1 3RD TERM/MATHS.docx / WEEK 2 / SIMPLE EQUATION
+  JSS 1 / Mathematics / 3rd Term #2: JSS 1/JSS1 3RD TERM/MATHS.docx / WEEK 3 / GEOMETRY (PLANE SHAPES AND THEIR PROPERTIES)
+  JSS 1 / Mathematics / 3rd Term #3: JSS 1/JSS1 3RD TERM/MATHS.docx / WEEK 3 / AREA AND PERIMETER OF PLANE SHAPES
+  JSS 1 / Mathematics / 3rd Term #4: JSS 1/JSS1 3RD TERM/MATHS.docx / WEEK 4 / THREE DIMENSIONAL SHAPES
+  JSS 1 / Mathematics / 3rd Term #5: JSS 1/JSS1 3RD TERM/MATHS.docx / WEEK 5 AND 6 / IDENTIFICATION AND PROPERTIES OF ANGLES
+  JSS 1 / Mathematics / 3rd Term #6: JSS 1/JSS1 3RD TERM/MATHS.docx / WEEK 7 / REVIEWS OF FIRST HALF LESSON
+  JSS 1 / Mathematics / 3rd Term #7: JSS 1/JSS1 3RD TERM/MATHS.docx / WEEK 8 / CONSTRUCTION
+  JSS 1 / Mathematics / 3rd Term #8: JSS 1/JSS1 3RD TERM/MATHS.docx / WEEK 9 / STATISTICS
+  JSS 1 / Mathematics / 3rd Term #9: JSS 1/JSS1 3RD TERM/MATHS.docx / WEEK 10 / STATISTICS: AVERAGE, MEAN, MEDIAN  AND MODE
+  JSS 1 / Physical & Health Education / 3rd Term #1: JSS 1/JSS1 3RD TERM/PHE.docx / Week 1 / Recreation, Leisure and Dance
+  JSS 1 / Physical & Health Education / 3rd Term #2: JSS 1/JSS1 3RD TERM/PHE.docx / WEEK TWO / - FOOD
+  JSS 1 / Physical & Health Education / 3rd Term #3: JSS 1/JSS1 3RD TERM/PHE.docx / WEEK 3 / ATHLETICS(Track and Field events)
+  JSS 1 / Physical & Health Education / 3rd Term #4: JSS 1/JSS1 3RD TERM/PHE.docx / WEEK 4 / BASIC SKILLS AND TECHNIQUES IN SHOT PUT AND DISCUS EVENTS.
+  JSS 1 / Physical & Health Education / 3rd Term #5: JSS 1/JSS1 3RD TERM/PHE.docx / WEEK 5 / EXECUTION OF BASIC SKILLS AND TECHNIQUES IN SHOT PUT
+  JSS 1 / Physical & Health Education / 3rd Term #6: JSS 1/JSS1 3RD TERM/PHE.docx / WEEK 6 / -   HISTORY OF VOLLEYBALL
+  JSS 1 / Physical & Health Education / 3rd Term #7: JSS 1/JSS1 3RD TERM/PHE.docx / WEEK 7 & 8 / PRACTICAL PERFORMANCE OF VOLLEYBALL
+  JSS 1 / Physical & Health Education / 3rd Term #8: JSS 1/JSS1 3RD TERM/PHE.docx / WEEK 9 / HISTORY OF SOCCER
+  JSS 1 / Physical & Health Education / 3rd Term #9: JSS 1/JSS1 3RD TERM/PHE.docx / WEEK TEN / PRACTICAL PERFORMANCE OF SOCCER
+  JSS 1 / Physical & Health Education / 3rd Term #10: JSS 1/JSS1 3RD TERM/PHE.docx / WEEK ELEVEN / Revision
+  JSS 1 / Physical & Health Education / 3rd Term #11: JSS 1/JSS1 3RD TERM/PHE.docx / WEEK TWELVE / Examination
+  JSS 1 / Social Studies / 3rd Term #1: JSS 1/JSS1 3RD TERM/S0CIAL STUDIES.docx / WEEK ONE / COMMON SOCIAL PROBLEMS IN NIGERIA
+  JSS 1 / Social Studies / 3rd Term #2: JSS 1/JSS1 3RD TERM/S0CIAL STUDIES.docx / WEEK TWO / NEGOTIATION 1
+  JSS 1 / Social Studies / 3rd Term #3: JSS 1/JSS1 3RD TERM/S0CIAL STUDIES.docx / WEEK THREE / NEGOTIATION 2
+  JSS 1 / Social Studies / 3rd Term #4: JSS 1/JSS1 3RD TERM/S0CIAL STUDIES.docx / WEEK FOUR / STIS/HIV/AIDS
+  JSS 1 / Social Studies / 3rd Term #5: JSS 1/JSS1 3RD TERM/S0CIAL STUDIES.docx / WEEK FIVE / SOCIAL ISSUES AND PROBLEMS
+  JSS 1 / Social Studies / 3rd Term #6: JSS 1/JSS1 3RD TERM/S0CIAL STUDIES.docx / WEEK SIX / CULTISM
+  JSS 1 / Social Studies / 3rd Term #7: JSS 1/JSS1 3RD TERM/S0CIAL STUDIES.docx / WEEK  SEVEN / NATIONAL UNITY AND INTEGRATION
+  JSS 1 / Social Studies / 3rd Term #8: JSS 1/JSS1 3RD TERM/S0CIAL STUDIES.docx / WEEK EIGHT / INFLUENCE OF MAN IN THE ENVIRONMENT
+  JSS 1 / Social Studies / 3rd Term #9: JSS 1/JSS1 3RD TERM/S0CIAL STUDIES.docx / WEEK NINE / ENVIRONMENTAL PROBLEM
+  JSS 1 / Yoruba / 3rd Term #1: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 1 / ATUNYEWO ISE SAA KEJI
+  JSS 1 / Yoruba / 3rd Term #2: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 2 / EDE: LETA KIKO
+  JSS 1 / Yoruba / 3rd Term #3: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 3 / LITIRESO: ASAYAN IWE TI IJOBA YAN
+  JSS 1 / Yoruba / 3rd Term #4: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 4 / EDE: ISE ORO ISE NINU GBOLOHUN
+  JSS 1 / Yoruba / 3rd Term #5: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 5 / EDE: IHUN GBOLOHUN ABODE ATI ATUPALE
+  JSS 1 / Yoruba / 3rd Term #6: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 6 / ASA: IGBESE TI AGBE YOO GBE KI IRE OKO TO JADE
+  JSS 1 / Yoruba / 3rd Term #7: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 7 / EDE:   IHUN GBOLOHUN OLOPO ORO ISE ATI ATUPALE
+  JSS 1 / Yoruba / 3rd Term #8: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 8 / ASA: ASA IRAN-RA-ENI LOWO LAWUJO YORUBA
+  JSS 1 / Yoruba / 3rd Term #9: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 9 / ASA: IWA OMOLUABI
+  JSS 1 / Yoruba / 3rd Term #10: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 1 / ATUNYEWO ISE SAA KEJI
+  JSS 1 / Yoruba / 3rd Term #11: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 2 / EKA ISE: EDE
+  JSS 1 / Yoruba / 3rd Term #12: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 2 / EKA ISE: LITIRESO
+  JSS 1 / Yoruba / 3rd Term #13: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 4 / EKA ISE: EDE
+  JSS 1 / Yoruba / 3rd Term #14: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 5 / EKA ISE: EDE
+  JSS 1 / Yoruba / 3rd Term #15: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 6 / EKA ISE: ASA
+  JSS 1 / Yoruba / 3rd Term #16: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 7 / EKA ISE: EDE
+  JSS 1 / Yoruba / 3rd Term #17: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 8 / EKA ISE:A SA
+  JSS 1 / Yoruba / 3rd Term #18: JSS 1/JSS1 3RD TERM/YORUBA.docx / WEEK 9 / EKA EDE: IASA
+
+FILE AUDIT PASSED — this does not certify curriculum completeness or existing database compatibility.
+Dry run only — no database connection or changes. Review the report before using --yes.
