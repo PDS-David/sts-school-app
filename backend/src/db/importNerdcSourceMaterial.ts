@@ -2,8 +2,8 @@
  * Import verified NERDC topic source extracts into the existing topics.source_reference
  * field consumed by /learning/topics/:id/lesson.
  *
- * Default mode is READ-ONLY. Writes require --apply; production writes additionally
- * require CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN.
+ * Default mode is READ-ONLY. Every write requires --apply and
+ * CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN.
  *
  * Usage from backend/:
  *   npx tsx src/db/importNerdcSourceMaterial.ts --source-dir ../docs/curriculum/nerdc-source-material
@@ -163,9 +163,8 @@ async function readDocuments(sourceDir: string): Promise<SourceDocument[]> {
 
 async function main() {
   const { apply, sourceDir } = parseArgs(process.argv.slice(2));
-  if (apply && process.env.NODE_ENV === 'production' &&
-      process.env.CONFIRM_NERDC_SOURCE_IMPORT !== 'I_HAVE_REVIEWED_THE_DRY_RUN') {
-    throw new Error('Production import blocked. Review the dry-run report, then set CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN explicitly.');
+  if (apply && process.env.CONFIRM_NERDC_SOURCE_IMPORT !== 'I_HAVE_REVIEWED_THE_DRY_RUN') {
+    throw new Error('Import writes blocked. Review the dry-run report, then set CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN explicitly.');
   }
 
   const documents = await readDocuments(sourceDir);
