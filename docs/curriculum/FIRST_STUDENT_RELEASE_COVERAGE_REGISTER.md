@@ -100,3 +100,12 @@ No new source upload is requested at this point. Owner decisions will be request
 - [SS2/SS3 source-to-student-delivery gap audit](SS23_SOURCE_TO_STUDENT_DELIVERY_GAP_AUDIT.md): 21 source subject slugs per class versus only seven SS2 instructional and two SS3 exam-preparation packages registered; all packages pending.
 - [Primary 1–6 source gaps and owner decisions](PRIMARY1_6_OWNER_DECISIONS_AND_SOURCE_GAPS.md): 28 source/scope gaps and four duplicate-attribution cells are itemised.
 
+
+
+## Engineering checkpoint — 30 November 2026
+
+- PR #1087 Agricultural Science subject-inference regression: focused Primary source audit, resolver, backend build and SS23 integrity workflow all passed. In particular, the SS23 integrity job confirms the new Agricultural Science inference regression tests ran and passed. The PR remains draft/open; no merge.
+- PR #1088 SS1 Agricultural Science veterinary release gate: after correcting the test to preserve other existing package blockers, Agricultural Science verification and SS1 package integrity passed. The test confirms the package remains blocked by the required independent veterinary sign-off. Its 40 visual assets remain independently withheld pending rendering verification. PR remains draft/open; no merge.
+- PR #1086 remains draft/open. Its latest SS23 package integrity and SS1 package integrity jobs are running; JSS3 implementation/assets checks are also running.
+- SS2/SS3 live production cross-check remains zero topic rows. The nine repository packages remain pending; see [SS2/SS3 source-to-student-delivery gap audit](SS23_SOURCE_TO_STUDENT_DELIVERY_GAP_AUDIT.md).
+
