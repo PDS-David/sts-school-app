@@ -36,13 +36,13 @@ export function SchoolSwitcherBar({ compact = false }: { compact?: boolean }) {
   const { schools, selectedSchoolCode, selectSchool, loading, error, refreshSchools } = useAdminSchool();
 
   if (loading && schools.length === 0) {
-    return <View style={compact ? styles.compactStatus : styles.status}><Text style={styles.statusText}>Loading schools…</Text></View>;
+    return <View style={compact ? styles.compactStatus : styles.status}><Text style={compact ? styles.statusText : styles.normalStatusText}>Loading schools…</Text></View>;
   }
 
   if (schools.length === 0) {
     return (
       <View style={compact ? styles.compactStatus : styles.status}>
-        <Text style={styles.statusText}>{error ?? 'No schools are available for this account.'}</Text>
+        <Text style={compact ? styles.statusText : styles.normalStatusText}>{error ?? 'No schools are available for this account.'}</Text>
         <TouchableOpacity onPress={() => { void refreshSchools(); }} accessibilityRole="button" accessibilityLabel="Retry loading schools">
           <Text style={styles.retryText}>Retry</Text>
         </TouchableOpacity>
@@ -76,7 +76,7 @@ export function SchoolSwitcherBar({ compact = false }: { compact?: boolean }) {
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>{selectedSchoolCode ? 'Viewing school:' : 'Select a school to continue:'}</Text>
-      {!!error && <View style={styles.errorRow}><Text style={styles.statusText}>{error}</Text><TouchableOpacity onPress={() => { void refreshSchools(); }} accessibilityRole="button" accessibilityLabel="Retry loading schools"><Text style={styles.retryText}>Retry</Text></TouchableOpacity></View>}
+      {!!error && <View style={styles.errorRow}><Text style={styles.normalStatusText}>{error}</Text><TouchableOpacity onPress={() => { void refreshSchools(); }} accessibilityRole="button" accessibilityLabel="Retry loading schools"><Text style={styles.retryText}>Retry</Text></TouchableOpacity></View>}
       <View style={styles.row}>
         {schools.map(s => {
           const active = s.code === selectedSchoolCode;
@@ -110,6 +110,7 @@ const styles = StyleSheet.create({
   compactStatus: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: 220 },
   status: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, backgroundColor: Colors.card, borderBottomWidth: 1, borderBottomColor: Colors.border },
   statusText: { fontSize: Fonts.sizes.xs, color: Colors.white, flexShrink: 1 },
+  normalStatusText: { fontSize: Fonts.sizes.xs, color: Colors.textSub, flexShrink: 1 },
   retryText: { color: Colors.accent, fontWeight: '800', fontSize: Fonts.sizes.xs, padding: 4 },
   compactRetry: { color: Colors.white, fontSize: Fonts.sizes.xs, fontWeight: '800', paddingHorizontal: 4 },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
