@@ -21,7 +21,7 @@ const document = {
   source_url: 'https://lmis.nerdcportals.com.ng/jss_1/necurrdc/1.pdf',
   binary_sha256: 'b'.repeat(64),
   topic_count: 1,
-  topics: [],
+  topics: [sourceTopic],
 };
 const sourceTopic = {
   class: 'JSS1',
