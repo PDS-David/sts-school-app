@@ -6,6 +6,7 @@ import { navigationRef } from '../navigation/navigationRef';
 import { useIsWide } from './layout';
 import { useAuth } from '../api/AuthContext';
 import { ConfirmDialog } from './ConfirmDialog';
+import { SchoolSwitcherBar } from './SchoolSwitcherBar';
 
 export interface SidebarItem {
   routeName: string;   // the Tab.Screen `name` this item navigates to
@@ -52,7 +53,7 @@ export function Sidebar({ items, activeRouteName, quickActions }: {
   activeRouteName?: string;
   quickActions?: SidebarAction[];
 }) {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const [confirmingLogout, setConfirmingLogout] = React.useState(false);
 
   return (
@@ -75,6 +76,13 @@ export function Sidebar({ items, activeRouteName, quickActions }: {
             </TouchableOpacity>
           );
         })}
+
+        {(user?.role === 'admin' || user?.role === 'finance_admin') && (
+          <View style={styles.schoolSwitcher}>
+            <Text style={styles.sectionLabel}>School</Text>
+            <SchoolSwitcherBar />
+          </View>
+        )}
 
         {quickActions && quickActions.length > 0 && (
           <>
@@ -160,6 +168,7 @@ const styles = StyleSheet.create({
   labelActive: { color: Colors.primary, fontWeight: '700' },
   logoutItem: { marginBottom: Spacing.sm },
   logoutLabel: { color: Colors.error, fontWeight: '700' },
+  schoolSwitcher: { marginTop: Spacing.md, marginBottom: Spacing.xs },
   sectionLabel: {
     fontSize: Fonts.sizes.xs, fontWeight: '700', color: Colors.textSub,
     textTransform: 'uppercase', marginTop: Spacing.lg, marginBottom: Spacing.xs, paddingHorizontal: Spacing.sm,
