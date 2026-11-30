@@ -70,9 +70,11 @@ One source file in the Primary 2 and Primary 6 sets is byte-identical across cla
 
 **No automatic choice is safe.** Preserve both archive identities and their hashes until the owner confirms the intended class/term source or supplies an authoritative replacement.
 
-## Additional Primary 1 source-parser recovery under CI
+## Additional Primary 1 source-parser recovery — CI passed
 
-The audit branch contains exact-hash-bound source-text recovery for three legacy First-Term documents whose historical extraction lost explicit week blocks:
+The exact-hash-bound source-text recovery for three legacy First-Term documents has now passed the focused source-resolution and inventory CI checks. Evidence on PR #1087 head `6118c18ae7ce94f110de69b8b08456c0ab53aa57`: workflow run `46343158342` passed the Primary 1–6 source-resolution and inventory tests plus backend build; workflow run `46343158220` passed the Early Years / Primary 1–3 resolver tests. The tests verify the committed resolver and inventory logic; they do not establish live student delivery.
+
+The recovery applies to these legacy First-Term documents whose historical extraction lost explicit week blocks:
 
 - English Language: 10 recovered source week blocks.
 - Basic Science: 9 recovered source week blocks (Week 4&5 is one combined source block).
