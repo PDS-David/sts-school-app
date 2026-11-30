@@ -1,4 +1,5 @@
 name: Primary 1-6 Source Audit Tests
+# Includes the exact-source JSS1 regression suite while the legacy archive is reconciled.
 
 on:
   push:
