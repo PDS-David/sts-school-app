@@ -11,10 +11,10 @@ Each topic record contains:
 
 The builder only creates a bundle when:
 1. the downloaded PDF matches the committed byte count and SHA-256;
-2. each approved topic is matched to its printed PDF page; the PDF printed-page offset is resolved uniquely from the registered TOC pages; the outcome nearest each topic heading is retained; multiple topics on one page are split at distinct topic headings; pages not represented in the TOC are preserved separately and never attached by guesswork;
+2. each approved topic is matched to its printed PDF page; each TOC topic is matched to exactly one PDF page by its topic-column heading, with printed page and physical PDF page index recorded; the outcome nearest each topic heading is retained; multiple topics on one page are split at distinct topic headings; pages not represented in the TOC are preserved separately and never attached by guesswork;
 3. every topic title or documented detailed-page heading is present in its corresponding page block; an ambiguous alignment fails closed.
 
-It fails closed when the TOC-to-PDF page offset is ambiguous, a required page cannot be identified, a topic heading cannot be matched uniquely, or multiple topics share a page without distinct headings. It does not guess term allocation, generate lesson text, modify canonical curriculum rows or write to the production database.
+It fails closed when a topic heading matches zero or multiple PDF pages, when a required page has no Learning Outcome block, or when multiple topics share a page without distinct headings. It does not guess term allocation, generate lesson text, modify canonical curriculum rows or write to the production database.
 
 ## Current generated coverage
 
