@@ -181,3 +181,17 @@ The P3 and P6 documents were opened and inspected through NERDC-hosted PDF text;
 - The source was opened and its P3 content inspected through NERDC-hosted PDF text. Direct local binary retrieval has not succeeded; no file size or SHA-256 is recorded and it is not added to the fingerprint manifest.
 
 **P6 remains unresolved for this source category:** no P4–6 National Values PDF with class-specific P6 contents was verified in this retrieval pass. Also, legacy National Values combines themes (Civic Education, Social Studies and Security Education); it must not be asserted to fully replace the newer distinct offerings of Nigerian History and Social and Citizenship Studies without an explicit reviewed crosswalk.
+
+
+### Additional official legacy source verified: French Language (P6)
+
+- Official NERDC source: https://nerdc.gov.ng/content_manager/primary/pri4-6_french.pdf
+- The PDF contains explicitly labelled Primary Four, Primary Five and Primary Six sections, with the Primary Six section on printed pages 7–10.
+- Verified P6 communicative themes and topics include:
+  - **Identité / Identification:** identifying classroom and household objects and describing their uses; identifying and naming public places.
+  - **Environnement immédiat:** naming the months of the year; locating places and giving/responding to directions; speaking about young people in the community.
+  - **Activités humaines:** identifying items for purchase; asking and stating prices in naira; locating shops and markets; expressing likes, preferences and dislikes.
+- The PDF includes an NERDC resource-person/development section. It is an official legacy source for P6 French, not a September 2025 revised BEC document.
+- The PDF was opened and its P6 section inspected through NERDC-hosted web PDF text. Direct local binary retrieval has not succeeded; no file size or SHA-256 is recorded and the file is not added to the fingerprint manifest.
+
+No P3 French or P3/P6 Arabic class-specific source was verified in this pass. French is an optional P4–6 offering in the approved subject list; Arabic is optional in the published primary subject offerings, but neither optional subject should be counted as closed for a class without a verified class-specific source and a school-level decision to offer it.
