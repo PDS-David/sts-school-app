@@ -26,7 +26,7 @@ test('JSS1 NERDC Physical & Health Education register contains all 18 official T
   assert(data.every(row => row[0] === 'JSS1' && row[1] === 'Physical & Health Education'));
   assert(data.every(row => row[9] === 'TOC_AND_OVERVIEW_VERIFIED'));
   assert(data.every(row => row[10] === 'CONCISE_OVERVIEW_PARAPHRASE'));
-  assert(data.every(row => row[11] === 'NOT_RETRIEVED'));
+  assert(data.every(row => row[11] === 'ad9529230f2ddedb64c35accfdd3b00f5f9967626ff4f987360b23d4e8dfc18a'));
   assert(data.every(row => row[12] === 'NOT_SPECIFIED'));
 });
 
@@ -40,6 +40,6 @@ test('JSS1 NERDC Christian Religious Studies register contains all 16 official T
   assert(data.every(row => row[0] === 'JSS1' && row[1] === 'CRS'));
   assert(data.every(row => row[9] === 'TOC_AND_OVERVIEW_VERIFIED'));
   assert(data.every(row => row[10] === 'CONCISE_OVERVIEW_PARAPHRASE'));
-  assert(data.every(row => row[11] === 'NOT_RETRIEVED'));
+  assert(data.every(row => row[11] === '6c465aa9d01935c6956ac897fd91066aa112a6e94b9e926e9e6c3a91b2995f2b'));
   assert(data.every(row => row[12] === 'NOT_SPECIFIED'));
 });
