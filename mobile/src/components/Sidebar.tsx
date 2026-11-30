@@ -77,7 +77,7 @@ export function Sidebar({ items, activeRouteName, quickActions }: {
           );
         })}
 
-        {(user?.role === 'admin' || user?.role === 'finance_admin') && (
+        {user?.role === 'admin' && (
           <View style={styles.schoolSwitcher}>
             <Text style={styles.sectionLabel}>School</Text>
             <SchoolSwitcherBar />
