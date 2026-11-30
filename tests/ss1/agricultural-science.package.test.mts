@@ -182,6 +182,9 @@ test('Agricultural Science original row identities match the real Mammoth parser
   }
 
   const plan = compilePackages([p], inputs, parseTopics);
+  assert.equal(plan.rows.length, 75, 'all 28 source rows and 47 supplements must still compile for review');
+  assert.equal(plan.ready, false, 'student import must remain blocked until the independent veterinary sign-off is recorded');
+  assert.equal(plan.blockers.some(blocker => blocker.startsWith('OPEN_ITEM:AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB:')), true, 'the independent veterinary sign-off must appear among the release blockers');
   const identified = new Map(plan.identified_rows.map(row => [row.id, row]));
   const expectedOriginalRowIds = [
     'SS1-SRC-7aa642b0085b:BODY:eb23c6d757163ec4e7bfce9f79ede198e00e4437be3317ac9781b3e9dec6c2b9',
@@ -486,7 +489,7 @@ test('Owner source verification, lesson addendum and asset rendering are recorde
   assert.equal(p.package_status, 'IMPLEMENTED');
   assert.equal(p.lessons.length, 47);
   assert.equal(p.assets.length, 40);
-  assert.equal(p.open_items.filter(item => item.blocks_delivery).length, 0);
+  assert.equal(p.open_items.filter(item => item.blocks_delivery).length, 1, 'the independent veterinary sign-off is a release-blocking open item');
   assert.equal(p.coverage.filter(item => item.status === 'PARTIAL').length, 0);
   const addendumLessons = new Set([
     'SUP-SS1-AGRICULTURAL-SCIENCE-T1-W01-CROP-ASPECTS',
@@ -517,7 +520,7 @@ test('Owner source verification, lesson addendum and asset rendering are recorde
   assert(visualOnlyChecks.every(item => !item.blocks_delivery),
     'asset-only visual checks must not suppress otherwise verified lesson text');
   const veterinaryGate = p.open_items.find(item => item.id === 'AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB');
-  assert.equal(veterinaryGate?.blocks_delivery, false);
+  assert.equal(veterinaryGate?.blocks_delivery, true, 'the package must fail closed until the explicitly required independent veterinary sign-off is recorded');
   assert.match(veterinaryGate?.detail ?? '', /non-procedural theory/);
   assert.match(veterinaryGate?.detail ?? '', /does not claim independent veterinary sign-off/);
   assert(p.coverage.find(item => item.id === 'COV-AG-T1-W01-MEANING')?.lesson_ids.includes('SUP-SS1-AGRICULTURAL-SCIENCE-T1-W01-CROP-ASPECTS'));

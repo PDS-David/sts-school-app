@@ -37,6 +37,18 @@ test('SS1 student delivery filters by canonical subject name', () => {
   }
 });
 
+
+test('Agricultural Science is withheld from student delivery until the required independent veterinary sign-off is recorded', () => {
+  const subject = loadPackages().find(item => item.subject_slug === 'agricultural-science');
+  assert.ok(subject, 'Agricultural Science package must remain registered');
+  const gate = subject.open_items.find(item => item.id === 'AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB');
+  assert.equal(gate?.blocks_delivery, true);
+  assert.deepEqual(listStudentSs1Lessons('Agricultural Science'), []);
+  const withheldLesson = subject.lessons.find(item => item.id === 'SUP-SS1-AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB-PRESENTATION');
+  assert.ok(withheldLesson, 'the reviewed lesson remains preserved in the package for staff review');
+  assert.equal(getStudentSs1Lesson(withheldLesson.id), null);
+});
+
 test('SS1 student delivery lookup rejects unknown lesson IDs', () => {
   const lesson = listStudentSs1Lessons()[0];
   if (lesson) assert.deepEqual(getStudentSs1Lesson(lesson.id), lesson);
