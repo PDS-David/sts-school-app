@@ -34,7 +34,17 @@ const normalize = value => value.normalize('NFKC').toLowerCase()
   .replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
 
 function containsTopicTitle(block, topic) {
-  return normalize(block).includes(normalize(topic));
+  const ignored = new Set(['a', 'an', 'and', 'are', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'with']);
+  const wanted = normalize(topic).split(' ').filter(word => !ignored.has(word));
+  const available = normalize(block).split(' ');
+  if (wanted.length === 0) return false;
+  let cursor = 0;
+  for (const word of wanted) {
+    const found = available.indexOf(word, cursor);
+    if (found < 0) return false;
+    cursor = found + 1;
+  }
+  return true;
 }
 
 function extractTopicBlocks(source) {
