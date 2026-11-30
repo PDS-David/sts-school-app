@@ -71,7 +71,7 @@ function splitPageBlock(block, rows, sourceId, page, index) {
       if (candidate === wanted) return true;
       if (wanted.split(' ').length === 1) {
         const raw = line.trimStart();
-        return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\\s{2,}/.test(raw.slice(wanted.length));
+        return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\s{2,}/.test(raw.slice(wanted.length));
       }
       return candidate.startsWith(wanted + ' ');
     });
@@ -109,7 +109,7 @@ function findHeadingInText(text, title) {
     if (candidate === wanted) return true;
     if (wanted.split(' ').length === 1) {
       const raw = line.trimStart();
-      return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\\s{2,}/.test(raw.slice(wanted.length));
+        return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\s{2,}/.test(raw.slice(wanted.length));
     }
     return candidate.startsWith(wanted + ' ');
   });
