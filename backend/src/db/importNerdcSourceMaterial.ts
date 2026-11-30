@@ -17,7 +17,6 @@ import { pool, withTransaction } from './pool.js';
 const SOURCES = [
   'P1_CCA',
   'P4_CRS',
-  'P4_BDL',
   'JSS1_PHE',
   'JSS1_CRS',
   'JSS1_ENGLISH',
@@ -33,7 +32,6 @@ const SOURCES = [
 const EXPECTED_SOURCE_IDENTITY: Record<(typeof SOURCES)[number], { class: string; subject: string }> = {
   P1_CCA: { class: 'Primary 1', subject: 'Cultural & Creative Arts' },
   P4_CRS: { class: 'Primary 4', subject: 'Christian Religious Studies' },
-  P4_BDL: { class: 'Primary 4', subject: 'Basic Digital Literacy' },
   JSS1_CRS: { class: 'JSS1', subject: 'CRS' },
   JSS1_PHE: { class: 'JSS1', subject: 'Physical & Health Education' },
   JSS1_ENGLISH: { class: 'JSS1', subject: 'English Studies' },
@@ -49,7 +47,6 @@ const EXPECTED_SOURCE_IDENTITY: Record<(typeof SOURCES)[number], { class: string
 const EXPECTED_SOURCE_SHA256: Record<(typeof SOURCES)[number], string> = {
   P1_CCA: '14401149d1dd2249f1e443d40d771be2bf99dd83ce7536163311cfc2cc0bbe3b',
   P4_CRS: 'e446b1a7c6adae310d520cc4696de4a060a4b9260391ed05e4c3771866e3f3bc',
-  P4_BDL: 'beb64ca447ee992ad20cdbc052536e0201372d38346814543d1d9fd58558f82d',
   JSS1_PHE: 'ad9529230f2ddedb64c35accfdd3b00f5f9967626ff4f987360b23d4e8dfc18a',
   JSS1_CRS: '6c465aa9d01935c6956ac897fd91066aa112a6e94b9e926e9e6c3a91b2995f2b',
   JSS1_ENGLISH: 'b7d866a706627d80429a88c0c35654a3138605d8b764d3d57e87f073085673b5',
