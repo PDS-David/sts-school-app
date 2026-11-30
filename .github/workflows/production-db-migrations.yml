@@ -168,19 +168,25 @@ jobs:
               raise SystemExit("::error::Row-count snapshots are not JSON objects.")
 
           missing = sorted(set(before) - set(after))
-          changed = sorted(
-              (table, before[table], after[table])
-              for table in set(before) & set(after)
-              if before[table] != after[table]
-          )
+          changed = []
+          for table in sorted(set(before) & set(after)):
+              old_count = int(before[table])
+              new_count = int(after[table])
+              if table == "subjects":
+                  # Migration 0024 intentionally adds exactly 24 canonical
+                  # secondary subjects. Any other subjects-table delta fails.
+                  if new_count != old_count + 24:
+                      changed.append((table, old_count, new_count))
+              elif new_count != old_count:
+                  changed.append((table, old_count, new_count))
           added = sorted(set(after) - set(before))
 
           if missing or changed:
-              print("::error::A pre-existing table disappeared or its row count changed during migration.")
+              print("::error::A pre-existing table disappeared or an unexpected row-count change occurred during migration.")
               for table in missing:
                   print(f"Missing pre-existing table: {table}")
               for table, old_count, new_count in changed:
-                  print(f"Changed row count: {table}: {old_count} -> {new_count}")
+                  print(f"Unexpected row-count change: {table}: {old_count} -> {new_count}")
               sys.exit(1)
 
           if added:
@@ -192,6 +198,8 @@ jobs:
           verification_sql="DO \$\$ BEGIN
             IF (SELECT count(*) FROM public.schema_migrations WHERE version IN ('0001','0002','0003','0004','0005','0006')) <> 6 THEN RAISE EXCEPTION 'Expected migrations 0001-0006'; END IF;
             IF (SELECT count(*) FROM public.schema_migrations WHERE version IN ('0019','0020')) <> 2 THEN RAISE EXCEPTION 'Expected migrations 0019 and 0020 in the ledger'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0024') THEN RAISE EXCEPTION 'Migration 0024 is missing from the ledger'; END IF;
+            IF (SELECT count(*) FROM public.subjects WHERE school_code = 'secondary' AND name IN ('Agricultural Science','Biology','Bookkeeping','Catering Craft','Chemistry','Civic Education','Commerce','Computer Studies','CRS/IRS','Data Processing','Economics','English Language','Financial Accounting','Food and Nutrition','French','Further Mathematics','Geography','Government','Literature-in-English','Mathematics','Physical & Health Education','Physics','Technical Drawing','Yoruba')) <> 24 THEN RAISE EXCEPTION 'Expected exactly the 24 canonical secondary subjects'; END IF;
             IF (SELECT count(*) FROM public.schema_migrations) <> $migration_file_count THEN RAISE EXCEPTION 'Migration ledger row count does not match the number of migration files'; END IF;
             IF (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='users' AND column_name IN ('must_set_pin','pin_hash_version','pin_set_at')) <> 3 THEN RAISE EXCEPTION 'users PIN columns incomplete'; END IF;
             IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.users'::regclass AND conname='users_pin_hash_version_check' AND convalidated) THEN RAISE EXCEPTION 'users_pin_hash_version_check missing or unvalidated'; END IF;
@@ -250,5 +258,5 @@ jobs:
             echo '- Report-roster tables, three indexes, append-only function and two triggers exist; no provisional 0005 backfill or unaudited enrolment is active; explicitly sourced physical-roster enrolments remain valid.'
             echo '- Existing student rows are preserved; provisional 0005 memberships are inactive until the physical source roster is reconciled.'
             echo '- No unvalidated constraints or invalid indexes.'
-            echo '- Existing application table row counts are unchanged.'
+            echo '- Existing application table row counts are unchanged except for the explicitly approved +24 canonical secondary subjects in subjects.'
           } >> "$GITHUB_STEP_SUMMARY"
