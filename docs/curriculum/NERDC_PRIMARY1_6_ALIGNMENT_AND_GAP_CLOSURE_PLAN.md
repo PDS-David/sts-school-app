@@ -230,3 +230,12 @@ A revised JSS1 English Studies PDF and JSS1 Social and Citizenship Studies PDF a
 ### First structured grade/subject extraction artifact
 
 The indexed official Primary 4 Basic Digital Literacy table of contents has now been transcribed into `docs/curriculum/primary1-6/NERDC_PRIMARY4_BASIC_DIGITAL_LITERACY_TOC.csv`. It contains 24 rows with the official subject, theme grouping, topic wording and printed page number. Each row is deliberately marked `TOC_VERIFIED` only; learning outcomes are `NOT_YET_EXTRACTED`, binary retrieval/hash is `NOT_RETRIEVED`, and term allocation is `NOT_SPECIFIED`. The CSV is an auditable starting inventory, not a completed NERDC subject package and not student-delivery authorization. Some table headings are nested (for example, Online Safety appears as a subheading under Safety and Protection); retain the original document's hierarchy when full pages are inspected.
+
+
+### Full topic/outcome extraction: Primary 4 Christian Religious Studies
+
+The official September 2025 Primary 4 CRS PDF has now been opened as a 588-line indexed PDF source and its table of contents plus all eleven topic pages were inspected. A structured register is committed at `docs/curriculum/primary1-6/NERDC_PRIMARY4_CRS_TOPICS_OUTCOMES.csv`. It records the eleven exact topic labels, their printed page numbers, the applicable class-level learning outcome for each topic, and a concise performance-objective summary.
+
+The eleven topics fall under two themes: “God’s plan for us” (five topics) and “Jesus, the way to the Father” (six topics). The class-level learning outcomes are grouped as printed in the PDF: the first three topics share the relationship-with-God-and-humans outcome; the next two share the revelation/right-and-wrong outcome; the final six share the forgiveness/compassion/love outcome. The CSV preserves this grouping instead of inventing a separate unique outcome for every topic.
+
+The PDF was read through the indexed document service, but the original binary could not be downloaded in the current execution environment. Accordingly the register marks the topic/outcome extraction as verified while the binary SHA-256 remains `NOT_RETRIEVED`. No three-term allocation is specified in the register; school pacing remains a separate future task. Source evidence: official PDF https://lmis.nerdcportals.com.ng/pry_4/web/8.pdf, including its contents and topic/outcome tables on printed pages 1–11.
