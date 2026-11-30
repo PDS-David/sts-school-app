@@ -64,3 +64,27 @@ The same LMIS host serves verifiable September 2025 revised curriculum PDFs for 
 Until the official source files are recovered and verified, Primary 3 and Primary 6 revised-curriculum source status remains SOURCE NOT VERIFIED. This is not a claim that NERDC has not published the documents; it records that the official landing routes and direct candidate paths could not be retrieved in this investigation.
 
 No production database writes, curriculum imports, student activation, deployment or PR merge were performed.
+
+
+## Official legacy NERDC class-level content found (separate from 2025 revised BEC)
+
+The NERDC legacy combined-class curriculum PDFs do contain explicit Primary 3 and Primary 6 sections. These are useful authoritative references for the pre-transition curriculum, but they must remain labelled as legacy and must not be fingerprinted or represented as September 2025 revised BEC.
+
+| Class | Subject | Official NERDC source | Confirmed content in source | Status |
+|---|---|---|---|---|
+| Primary 3 | English Studies | https://www.nerdc.gov.ng/content_manager/primary/pri1-3_english_studies_intro.pdf | Explicit “Contents of the Primary Three Curriculum”: Reading, Writing, Listening and Speaking, Grammatical Accuracy; includes phonemic awareness, phonics, fluency, comprehension, vocabulary, punctuation, short compositions, consonant clusters, dialogues, auxiliary verbs and tenses. | Official legacy combined P1–3 source; not 2025 revised |
+| Primary 3 | Mathematics | https://www.nerdc.gov.ng/content_manager/primary/pri1-3_maths.pdf | Explicit Primary Three section under Basic Operations; includes addition of 2-digit/3-digit numbers, addition of three numbers, and fractions with the same denominator. | Official legacy combined P1–3 source; not 2025 revised |
+| Primary 6 | English Studies | https://www.nerdc.gov.ng/content_manager/primary/pri4-6_english_studies_intro.pdf | Explicit “Contents of the Primary Six Curriculum”: Reading, Writing, Listening and Speaking, Grammatical Accuracy; includes paragraphs, letters/stories, email/text messages, biographies, intonation, incident reporting, drama, dictionary use, idioms, synonyms/antonyms, verb forms and direct/indirect speech. | Official legacy combined P4–6 source; not 2025 revised |
+| Primary 6 | Mathematics | https://www.nerdc.gov.ng/content_manager/primary/pri4-6_maths.pdf | Explicit Primary Six sections include Number and Numeration, Basic Operations, Algebraic Processes, Measurement, Mensuration and Geometry, Everyday Statistics; topics include fractions, ratios/proportions, percentages, open sentences, Pythagoras rule, weights, volume, capacity and speed. | Official legacy combined P4–6 source; not 2025 revised |
+
+The P1–3 English source's foreword/preface describes the 9-Year Basic Education Curriculum and its implementation history beginning in 2008, confirming that this is a legacy curriculum edition rather than the September 2025 revised BEC. The P3 English and P3 Mathematics contents are explicitly class-labelled in their respective documents. The P6 English and P6 Mathematics documents likewise contain explicit Primary Six sections.
+
+**Byte-level verification limitation:** the PDFs were inspected through NERDC-hosted web document text, but the files could not be downloaded into the repository working environment during this pass. Therefore no byte size or SHA-256 is recorded, and these references are not added to the official-PDF fingerprint manifest. Before repository ingestion, download the original PDFs, verify their PDF signatures and hashes, and record the exact edition metadata.
+
+## Transition handling recommendation
+
+For the first student release, keep two distinct source tracks for P3/P6:
+- **Current transition/legacy track:** official NERDC combined P1–3 / P4–6 curriculum documents, class-specific content sections, pending confirmation of the exact school-year transition applicability.
+- **New revised track:** September 2025 class-specific BEC documents, currently SOURCE NOT VERIFIED for P3/P6 in this retrieval pass.
+
+This allows verified official legacy material to be assessed for transitional use without mislabelling it as the new curriculum. It also prevents teacher-authored ZIP notes from being treated as a substitute for NERDC sources.
