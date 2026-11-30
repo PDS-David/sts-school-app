@@ -13,6 +13,74 @@
 - Do not fill missing classes or subjects from legacy curriculum documents, third-party schemes of work, filenames or another class's PDF.
 - SS3 remains exam-preparation only in the app. Do not infer a new instructional SS3 curriculum from SS1/SS2 documents.
 
+## Official revised subject-offering authority
+
+NERDC's signed **Special Notice on the List of Approved Subjects/Offerings for the Newly Revised Basic and Senior Secondary Education Curriculum**, dated **8 September 2025**, is the controlling subject-offering list:
+https://nerdc.gov.ng/content_manager/Press%20Release%20On%20New%20FG%20Curriculum.pdf
+
+### JSS 1–3 revised offering
+
+The approved JSS 1–3 offering is **12 required subjects**, with optional subjects increasing the total to 13 or 14:
+
+1. English Studies
+2. Mathematics
+3. Nigerian Languages — one of Hausa, Igbo or Yoruba
+4. Intermediate Science
+5. Physical & Health Education
+6. Digital Technologies
+7. Christian Religious Studies (Christian pupils) **or** Islamic Studies (Muslim pupils)
+8. Nigerian History
+9. Social and Citizenship Studies
+10. Cultural & Creative Arts (CCA)
+11. One trade subject, chosen from Solar Photovoltaic Installation and Maintenance; Fashion Design and Garment Making; Livestock Farming; Beauty and Cosmetology; Computer Hardware and GSM Repairs; or Horticulture and Crop Production
+12. Business Studies
+13. French (optional)
+14. Arabic Language (optional)
+
+The notice states a minimum of 12 and maximum of 13 or 14 subjects. It explicitly makes Nigerian History compulsory and identifies the religion and Nigerian-language choices.
+
+### Senior Secondary revised offering
+
+The same notice sets **8–9 subjects per learner**, with five core/compulsory subjects: English Language, General Mathematics, one trade subject, Citizenship and Heritage Studies, and Digital Technologies. Learners select from Science, Humanities and Business fields; not every field subject applies to every learner.
+
+- Science: Biology, Chemistry, Physics, Agriculture, Further Mathematics, Physical Education, Health Education, Foods & Nutrition, Geography, Technical Drawing.
+- Humanities: Nigerian History, Government, CRS, Islamic Studies, one Nigerian language, French, Arabic, Visual Arts, Music, Literature in English, Home Management, Catering Craft.
+- Business: Accounting, Commerce, Marketing, Economics.
+- Trade: one of the six approved practical trade areas listed above.
+
+### Implementation-cycle constraint
+
+The signed notice says implementation starts at the beginning of each three-year cycle: **Primary 1, Primary 4, JSS1 and SS1**, as the revised curricula are unveiled. Therefore, the existence of a revised JSS 1 or SS 1 PDF does not by itself establish that JSS2/JSS3 or SS2/SS3 learners have already transitioned to that package. Preserve the distinction between:
+- the revised national offering framework;
+- the curriculum package applicable to a particular cohort/class in the current school year; and
+- legacy source archives supplied by the school.
+
+Do not silently force JSS2/JSS3 or SS2/SS3 legacy archive content into the new subject structure without confirming the applicable cohort/transition rule. SS3 app delivery remains exam-preparation only, per the project owner decision.
+
+## Revised JSS and senior-secondary documents discovered
+
+| Class | Subject | Edition | Official source | Evidence status |
+|---|---|---|---|---|
+| JSS1 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/1.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
+| JSS1 | Social and Citizenship Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/viewer.html?file=10.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
+| JSS1 | Christian Religious Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf | Search-indexed document lead; original PDF bytes/hash and full topic/outcome extraction pending |
+| JSS2 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/viewer.html?file=1.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
+| JSS2 | Nigerian History | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/viewer.html?file=9.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
+| SS1 | English Language | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=1.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
+| SS1 | Biology | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=6.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
+| SS1 | Digital Technologies | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=4.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
+| SS2 | Visual Arts | October 2025 | https://lmis.nerdcportals.com.ng/sss_2/necurrdc/viewer.html?file=24.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
+
+**Critical reconciliation warning:** the school ZIP import-preparation packages for JSS1–JSS3 contain legacy subject labels (for example Basic Science, Basic Technology, Civic Education, Computer Studies, Literature-in-English, Music and Social Studies). Those are not automatically equivalent to the revised JSS offering list above. In particular:
+- Basic Science must not simply be renamed Intermediate Science without topic/outcome matching.
+- Computer Studies must not simply be renamed Digital Technologies.
+- Civic Education and Social Studies must be mapped by actual content to the revised Social and Citizenship Studies and Nigerian History requirements; do not collapse or duplicate them blindly.
+- Music/Literature and legacy trade/vocational subjects require a content-level disposition against CCA, English Studies and the selected trade subject(s).
+- Legacy Agricultural Science, Basic Technology and Home Economics topics must not be relabelled as one of the six trades unless the actual content matches the specific approved trade curriculum.
+- A learner's applicable subject set must respect one Nigerian language, one religion option, one trade subject, and optional French/Arabic.
+
+The currently committed JSS1/JSS2/JSS3 import-preparation counts remain historical archive extraction counts, not revised-NERDC compliance counts or production-ready rows.
+
 ## Official senior-secondary subject offering pages
 
 | Class | Official NERDC page | Published offering group |
