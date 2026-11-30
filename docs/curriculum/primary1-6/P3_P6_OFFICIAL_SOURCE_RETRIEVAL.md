@@ -141,3 +141,15 @@ The NERDC PDF text was opened and inspected in the browser. P3 topics are in the
 **Byte-level verification limitation:** direct local binary retrieval has not succeeded in this environment. Do not record file sizes or SHA-256 values, and do not add either PDF to the byte-fingerprint manifest until the original bytes are downloaded and checked.
 
 **Curriculum naming caution:** the legacy combined P1–3 / P4–6 documents integrate Basic Science, Basic Technology, Physical and Health Education, and Information Technology. The newer approved subject-offerings table uses class-band-specific subject names (for example, Basic Science in P1–3 and Basic Science and Technology in P4–6). Preserve the source's original component labels and do not silently recast the legacy integrated sections as separate revised-curriculum documents.
+
+
+### Additional official legacy source verified: Cultural and Creative Arts (P3 and P6)
+
+NERDC's official legacy combined-class CCA PDFs provide explicitly class-labelled Primary 3 and Primary 6 contents. Their forewords identify the 9-Year BEC and its September 2008 implementation history; these are legacy transition-year sources, not the September 2025 revised BEC.
+
+| Class | Official NERDC source | Class-specific themes and topics verified | Status |
+|---|---|---|---|
+| Primary 3 | https://www.nerdc.gov.ng/content_manager/primary/pri1-3_cca_intro.pdf | **Arts and Crafts / Arts:** introduction to nature drawing; types of flowering plants; use of lines in designs; modelling objects with clay/Plast icine. **Performing Arts and Entertainment / Entertainment:** creating a drama sketch from a story or folk tale; staging. **Customs and Traditions / Fashion and Accessories:** traditional fabrics and dresses; traditional fashion accessories. | Official legacy combined P1–3 source; P3 section explicitly labelled (printed pages vii; detailed content on pp. 13–17). Not 2025 revised. |
+| Primary 6 | https://www.nerdc.gov.ng/content_manager/primary/pri4-6_cca_intro.pdf | **Arts and Crafts / Arts:** introduction to life drawing; imaginative and creative drawing. **Craft:** fabric decoration by tie-and-dye methods. **Performing Arts and Entertainment / Music:** rhythmic patterns; choral singing. **Drama:** theatrical elements and personnel; casting and rehearsal; introduction to play production. **Dance:** forms of dance. **Customs and Traditions / Maintenance Culture:** care of tools/equipment used in arts and performing arts; recycling. | Official legacy combined P4–6 source; P6 section explicitly labelled (printed pages viii; detailed content on pp. 23–30). Not 2025 revised. |
+
+The CCA PDFs were opened and their class-specific contents inspected through the NERDC-hosted PDF text. The P3 source explicitly labels the P3 block and its topics; the P6 source explicitly labels the P6 block and its topics. Direct local binary retrieval has not succeeded, so no byte size or SHA-256 is recorded and neither PDF is added to the fingerprint manifest.
