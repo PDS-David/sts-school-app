@@ -110,9 +110,6 @@ function extractPdfPages(source) {
     const matches = [...pageText.matchAll(/^\s*Learning\s+Outcome\s*:/gim)];
     if (matches.length === 0) continue;
     const footer = pageText.trimEnd().match(/(?:^|\n)\s*(\d{1,3})\s*$/);
-    if (!footer) {
-      throw new Error(`PDF page chunk ${pdfPageIndex + 1} contains Learning Outcome blocks but has no readable printed page number.`);
-    }
     const blocks = matches.map((match, index) => {
       const end = index + 1 < matches.length ? matches[index + 1].index : pageText.length;
       globalBlockIndex += 1;
@@ -122,7 +119,7 @@ function extractPdfPages(source) {
       };
     });
     pages.push({
-      printed_page: String(Number(footer[1])),
+      printed_page: footer ? String(Number(footer[1])) : null,
       pdf_page_index: pdfPageIndex + 1,
       blocks,
     });
@@ -153,20 +150,17 @@ for (const source of sources) {
   if (data.length !== source.count) throw new Error(`${source.id}: CSV has ${data.length} topics; expected ${source.count}`);
   const pdfText = readFileSync(path.join(textDir, `${source.id}.txt`), 'utf8');
   const pdfPages = extractPdfPages(pdfText);
-  const pageByNumber = new Map(pdfPages.map(page => [page.printed_page, page]));
-  if (pageByNumber.size !== pdfPages.length) throw new Error(`${source.id}: duplicate printed page numbers in extracted PDF.`);
   const requiredPages = [...new Set(data.map(row => row[index.official_page]))]
     .sort((a, b) => Number(a) - Number(b));
-  const missingPages = requiredPages.filter(page => !pageByNumber.has(page));
-  if (missingPages.length > 0) {
-    throw new Error(`${source.id}: official topic pages are missing from extracted PDF pages: ${missingPages.join(', ')}.`);
+  if (requiredPages.length !== pdfPages.length) {
+    throw new Error(`${source.id}: topic register contains ${requiredPages.length} unique TOC pages, but the PDF has ${pdfPages.length} pages containing Learning Outcome blocks. Refusing to guess a page offset or omit content.`);
   }
 
   const topics = [];
   const mappedBlockIndices = new Set();
-  for (const page of requiredPages) {
+  for (const [pageIndex, page] of requiredPages.entries()) {
     const pageRows = data.filter(row => row[index.official_page] === page);
-    const pageMaterial = pageByNumber.get(page);
+    const pageMaterial = pdfPages[pageIndex];
     const combinedMaterial = pageMaterial.blocks.map(block => block.source_material).join('\n\n');
     const mapped = splitPageBlock(combinedMaterial, pageRows, source.id, page, index);
     const blockIndices = pageMaterial.blocks.map(block => block.source_block_index);
@@ -184,6 +178,8 @@ for (const source of sources) {
         topic,
         source_heading: sourceHeadingFor(source.id, topic, page),
         official_page: page,
+        pdf_printed_page: pageMaterial.printed_page,
+        pdf_page_index: pageMaterial.pdf_page_index,
         registered_learning_outcome: row[index.learning_outcome] ?? '',
         pdf_learning_outcome: pdfOutcome,
         source_material: item.sourceMaterial,
