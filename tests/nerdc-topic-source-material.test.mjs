@@ -23,7 +23,12 @@ function containsTopicTitle(block, topic) {
   const wanted = normalize(topic);
   return block.split(/\\r?\\n/).some(line => {
     const candidate = normalize(line);
-    return candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '));
+    if (candidate === wanted) return true;
+    if (wanted.split(' ').length === 1) {
+      const raw = line.trimStart();
+      return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\\s{2,}/.test(raw.slice(wanted.length));
+    }
+    return candidate.startsWith(wanted + ' ');
   });
 }
 
@@ -31,6 +36,7 @@ test('short topic names must match an exact heading line, not incidental prose',
   assert.equal(containsTopicTitle('Learning outcome: create cultural and creative arts activities', 'Arts'), false);
   assert.equal(containsTopicTitle('Learning outcome: create cultural and creative arts activities\\nArts', 'Arts'), true);
   assert.equal(containsTopicTitle('Arts Education', 'Arts'), false);
+  assert.equal(containsTopicTitle('Arts      Pupils should be able to state the meaning of Arts', 'Arts'), true);
 });
 
 test('NERDC source material audit records eleven source PDFs and 217 topic records', t => {
