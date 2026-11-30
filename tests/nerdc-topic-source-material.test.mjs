@@ -20,17 +20,18 @@ const normalize = value => value.normalize('NFKC').toLowerCase()
   .replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
 
 function containsTopicTitle(block, topic) {
-  const ignored = new Set(['a', 'an', 'and', 'are', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'with']);
-  const wanted = normalize(topic).split(' ').filter(word => !ignored.has(word));
-  const available = normalize(block).split(' ');
-  let cursor = 0;
-  for (const word of wanted) {
-    const found = available.indexOf(word, cursor);
-    if (found < 0) return false;
-    cursor = found + 1;
-  }
-  return wanted.length > 0;
+  const wanted = normalize(topic);
+  return block.split(/\\r?\\n/).some(line => {
+    const candidate = normalize(line);
+    return candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '));
+  });
 }
+
+test('short topic names must match an exact heading line, not incidental prose', () => {
+  assert.equal(containsTopicTitle('Learning outcome: create cultural and creative arts activities', 'Arts'), false);
+  assert.equal(containsTopicTitle('Learning outcome: create cultural and creative arts activities\\nArts', 'Arts'), true);
+  assert.equal(containsTopicTitle('Arts Education', 'Arts'), false);
+});
 
 test('NERDC source material audit records eleven source PDFs and 217 topic records', t => {
   const auditUrl = new URL('NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json', root);
