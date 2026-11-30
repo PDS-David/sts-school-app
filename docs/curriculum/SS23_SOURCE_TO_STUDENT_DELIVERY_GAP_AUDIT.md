@@ -76,6 +76,27 @@ The two SS3 package files report `package_status: PENDING`. SS3 packages must re
 
 This is correct fail-closed behavior. Do not weaken it to make draft material appear to students. The release work must satisfy the gates.
 
+
+## 30 November production cross-check
+
+The read-only production database snapshot independently confirms **zero live topic rows for SS2 and zero for SS3**. Repository package files are not production curriculum records.
+
+All nine package files currently present also have `package_status: PENDING`, with every recorded open item marked as delivery-blocking:
+
+| Package | Open items | Blocking |
+|---|---:|---:|
+| SS2 Agricultural Science | 7 | 7 |
+| SS2 Biology | 7 | 7 |
+| SS2 Chemistry | 4 | 4 |
+| SS2 Civic Education | 7 | 7 |
+| SS2 Government | 7 | 7 |
+| SS2 Mathematics | 9 | 9 |
+| SS2 Physics | 3 | 3 |
+| SS3 Agricultural Science | 9 | 9 |
+| SS3 Biology | 4 | 4 |
+
+The Agricultural Science count above is from its package-level open-item list; the independent source-inference issue is tracked separately. No package is eligible for production import at this point.
+
 ## Required completion sequence
 
 1. Finish the Agricultural Science subject-inference regression fix and retain its tests.
