@@ -1,0 +1,90 @@
+name: NERDC Topic Source Material Extraction
+
+on:
+  push:
+    branches:
+      - curriculum/nerdc-topic-source-material-20261130
+    paths:
+      - '.github/workflows/nerdc-topic-source-material.yml'
+      - 'scripts/build-nerdc-topic-source-material.mjs'
+
+permissions:
+  contents: write
+
+jobs:
+  extract-verified-topic-source-material:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install PDF text extraction utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+
+      - name: Download and verify official NERDC PDFs
+        shell: bash
+        run: |
+          set -euo pipefail
+          pdf_dir="$RUNNER_TEMP/nerdc-source-pdfs"
+          text_dir="$RUNNER_TEMP/nerdc-source-text"
+          mkdir -p "$pdf_dir" "$text_dir"
+          while IFS=, read -r source_id class subject url expected_bytes expected_sha verified_run verified_date; do
+            [[ "$source_id" == "source_id" ]] && continue
+            case "$source_id" in
+              P1_CCA|P4_CRS|JSS1_PHE|JSS1_ENGLISH|JSS1_SOCIAL_CITIZENSHIP|JSS2_NIGERIAN_HISTORY|SS1_BIOLOGY) ;;
+              *) continue ;;
+            esac
+            pdf="$pdf_dir/$source_id.pdf"
+            meta="$(curl -L -sS --retry 2 --retry-delay 1 --connect-timeout 20 --max-time 120 \
+              -A 'Mozilla/5.0' -w '%{http_code}|%{size_download}' -o "$pdf" "$url")"
+            status="${meta%%|*}"
+            downloaded="${meta##*|}"
+            [[ "$status" == "200" ]] || { echo "HTTP $status for $source_id" >&2; exit 1; }
+            head -c 5 "$pdf" | grep -q '^%PDF-' || { echo "Not a PDF: $source_id" >&2; exit 1; }
+            actual_bytes="$(stat -c '%s' "$pdf")"
+            actual_sha="$(sha256sum "$pdf" | awk '{print $1}')"
+            [[ "$actual_bytes" == "$expected_bytes" ]] || { echo "Byte-size mismatch: $source_id ($actual_bytes != $expected_bytes)" >&2; exit 1; }
+            [[ "$actual_sha" == "$expected_sha" ]] || { echo "SHA-256 mismatch: $source_id" >&2; exit 1; }
+            pdftotext -layout "$pdf" "$text_dir/$source_id.txt"
+            [[ -s "$text_dir/$source_id.txt" ]] || { echo "Empty extracted text: $source_id" >&2; exit 1; }
+            echo "Verified and extracted $source_id ($actual_bytes bytes, $actual_sha)"
+          done < docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv
+          echo "NERDC_TEXT_DIR=$text_dir" >> "$GITHUB_ENV"
+
+      - name: Build per-topic source material bundles
+        run: node scripts/build-nerdc-topic-source-material.mjs --text-dir "$NERDC_TEXT_DIR" --output-dir docs/curriculum/nerdc-source-material
+
+      - name: Validate generated source material
+        run: node --test tests/nerdc-topic-source-material.test.mjs
+
+      - name: Commit generated source material to this branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/curriculum/nerdc-source-material/
+          if git diff --cached --quiet; then
+            echo "No generated source-material changes to commit."
+          else
+            git commit -m "docs(curriculum): add verified NERDC topic source material [skip ci]"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+
+      - name: Upload source material audit and bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: nerdc-topic-source-material
+          path: docs/curriculum/nerdc-source-material/
+          if-no-files-found: error
