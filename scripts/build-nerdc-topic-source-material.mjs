@@ -75,7 +75,7 @@ function splitPageBlock(block, rows, sourceId, page, index) {
   if (rows.length === 1) {
     const row = rows[0];
     const matchTitle = sourceHeadingMatchFor(sourceId, row[index.topic], page);
-    if (findHeading(matchTitle) < 0) throw new Error(sourceId + ' page ' + page + ': no exact topic heading found for "' + matchTitle + '".');
+    if (findHeading(matchTitle) < 0) throw new Error(sourceId + ' page ' + page + ': no exact topic heading found for "' + matchTitle + '". Page text preview: ' + lines.slice(0, 35).join(' | ').slice(0, 2400));
     return [{ row, sourceMaterial: block }];
   }
   const starts = rows.map(row => {
