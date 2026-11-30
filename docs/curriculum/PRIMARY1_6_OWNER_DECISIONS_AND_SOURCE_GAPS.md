@@ -6,12 +6,9 @@
 
 ## Important interpretation
 
-The 11 subjects are the current global Primary seed list. The repository has not yet established that every subject is officially offered in every Primary class. Therefore each blank cell below requires one of two evidence-backed dispositions:
+**Owner decision recorded 30 November 2026:** all 11 subjects in the existing Primary subject list are officially offered in every Primary class (Primary 1–6). No subject-scope exclusion is permitted for these 11 subjects in any of the six classes.
 
-- supply/locate the authoritative source curriculum for that class, subject and term; or
-- record an explicit, approved class-specific subject-scope decision that the subject is not offered there.
-
-Do not fill a blank with invented topics, and do not infer "not offered" merely because a file is absent.
+Therefore all 28 blank cells listed below are confirmed **authoritative source-recovery gaps**, not optional subjects and not candidates for a "not offered" decision. Locate the original class/subject/term curriculum or obtain a replacement source explicitly approved by the owner. Do not invent topics or silently reuse a different class/term source.
 
 ## 28 cells with no retained source or baseline rows
 
@@ -46,7 +43,7 @@ Do not fill a blank with invented topics, and do not infer "not offered" merely 
 | Primary 6 | Home Economics | 1st |
 | Primary 6 | Home Economics | 2nd |
 
-These are audit gaps, not a request to generate 28 new lessons automatically. First confirm the subject offering and curriculum version for the class, then locate the authoritative source or approve a documented scope exclusion.
+These 28 cells are now confirmed source gaps because the owner has confirmed that all 11 subjects are officially offered in every Primary class. Recover the exact class/subject/term source or obtain an owner-approved replacement; do not create substitute topics without authoritative approval.
 
 ## Four cells blocked by two unresolved cross-class duplicate groups
 
@@ -84,7 +81,7 @@ The baseline now marks these as `SOURCE_RECOVERY_IMPLEMENTED_CI_PASSED_PENDING_C
 
 ## Release effect
 
-- The 28 missing-source/scope cells remain unresolved.
+- The 28 confirmed missing-source cells remain unresolved and must be recovered; no scope exclusions are allowed.
 - The four duplicate-attribution cells remain blocked.
 - The Primary 1 recovery parser tests have passed; the recovered source blocks still require content review and live delivery verification.
 - Existing Primary topic-row counts do not prove source completeness, content quality, asset readiness, assessment readiness or student delivery.
