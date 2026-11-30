@@ -517,7 +517,7 @@ test('Owner source verification, lesson addendum and asset rendering are recorde
   assert(visualOnlyChecks.every(item => !item.blocks_delivery),
     'asset-only visual checks must not suppress otherwise verified lesson text');
   const veterinaryGate = p.open_items.find(item => item.id === 'AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB');
-  assert.equal(veterinaryGate?.blocks_delivery, false);
+  assert.equal(veterinaryGate?.blocks_delivery, true, 'the package must fail closed until the explicitly required independent veterinary sign-off is recorded');
   assert.match(veterinaryGate?.detail ?? '', /non-procedural theory/);
   assert.match(veterinaryGate?.detail ?? '', /does not claim independent veterinary sign-off/);
   assert(p.coverage.find(item => item.id === 'COV-AG-T1-W01-MEANING')?.lesson_ids.includes('SUP-SS1-AGRICULTURAL-SCIENCE-T1-W01-CROP-ASPECTS'));
