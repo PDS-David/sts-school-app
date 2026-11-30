@@ -111,7 +111,9 @@ const EXPECTED_SOURCE_SHA256: Record<SourceId, string> = {
 
 export function normalizeCurriculumLabel(value: string): string {
   return value.normalize('NFKC').toLocaleLowerCase('en')
-    .replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replace(/\b(jss|primary)\s*(\d+)\b/g, '$1 $2')
+    .replace(/\s+/g, ' ').trim();
 }
 
 export function canonicalClassName(value: string): string {
