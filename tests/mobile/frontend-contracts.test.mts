@@ -168,3 +168,34 @@ test('admin teacher edit form keeps the existing display-name derivation', () =>
   assert.ok(screen.includes('(selectedTeacherDisplayName || form.username)'));
   assert.ok(screen.includes('const selectedTeacherDisplayName = selectedTeacherClass?.name ?? selectedTeacherSubject?.name ?? \'\';'));
 });
+
+
+test('admin school selection survives lookup failures and remains reachable in admin navigation', () => {
+  const context = read('mobile/src/api/AdminSchoolContext.tsx');
+  const switcher = read('mobile/src/components/SchoolSwitcherBar.tsx');
+  const sidebar = read('mobile/src/components/Sidebar.tsx');
+  assert.ok(context.includes('error:string|null'));
+  assert.ok(context.includes('setError(e?.response?.data?.error'));
+  assert.ok(context.includes('Keep previously loaded schools'));
+  assert.ok(context.includes("user?.role==='finance_admin'"), 'Finance Admin school header follows the selected campus too');
+  assert.ok(switcher.includes('refreshSchools()'));
+  assert.ok(switcher.includes('Retry'));
+  assert.ok(sidebar.includes('<SchoolSwitcherBar />'));
+  assert.ok(sidebar.includes("user?.role === 'admin'"), 'Operations Admin can change school from the persistent wide-screen sidebar');
+});
+
+test('admin Users and logout routes fail visibly and use cross-platform confirmation', () => {
+  const users = read('mobile/src/screens/AdminUsersScreen.tsx');
+  const auth = read('mobile/src/api/AuthContext.tsx');
+  const adminMore = read('mobile/src/screens/admin/AdminMoreScreen.tsx');
+  const financeMore = read('mobile/src/screens/admin/FinanceAdminMoreScreen.tsx');
+  assert.ok(users.includes('<ErrorBoundary fallbackLabel="Couldn’t load the Users screen">'));
+  assert.ok(auth.includes("pending > 0 && Platform.OS !== 'web'"), 'web logout must not wait for a native-only Alert');
+  assert.ok(auth.includes("try { await deleteSecureItems(['access_token', 'refresh_token']); } catch"));
+  assert.ok(auth.includes("try { await AsyncStorage.removeItem('user'); } catch"));
+  for (const screen of [adminMore, financeMore]) {
+    assert.ok(screen.includes('<ConfirmDialog'));
+    assert.ok(screen.includes('setConfirmingLogout(true)'));
+    assert.ok(screen.includes('void logout()'));
+  }
+});
