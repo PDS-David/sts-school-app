@@ -49,6 +49,8 @@ type SourceTopic = {
   topic: string;
   source_heading?: string;
   official_page: string;
+  pdf_printed_page?: string | null;
+  pdf_page_index?: number;
   registered_learning_outcome: string;
   pdf_learning_outcome: string;
   source_material: string;
@@ -96,7 +98,9 @@ export function sourceReferenceFor(document: SourceDocument, topic: SourceTopic)
     `Theme: ${topic.theme ?? 'Not separately recorded'}`,
     `Canonical TOC topic: ${topic.topic}`,
     `Detailed PDF topic heading: ${topic.source_heading ?? topic.topic}`,
-    `Official PDF page: ${topic.official_page}`,
+    `Official NERDC TOC page: ${topic.official_page}`,
+    `PDF printed page: ${topic.pdf_printed_page ?? 'not separately readable'}`,
+    `PDF file page index: ${topic.pdf_page_index ?? 'not recorded'}`,
     `Learning outcome: ${topic.pdf_learning_outcome}`,
     `Official source URL: ${document.source_url}`,
     `Verified source PDF SHA-256: ${document.binary_sha256}`,
