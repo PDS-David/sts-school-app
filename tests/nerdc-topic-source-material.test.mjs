@@ -57,10 +57,10 @@ function containsTopicTitle(block, topic) {
 
 test('short and wrapped topic names match only their NERDC topic-column headings', () => {
   assert.equal(containsTopicTitle('Learning outcome: create cultural and creative arts activities', 'Arts'), false);
-  assert.equal(containsTopicTitle('Learning outcome: create cultural and creative arts activities\\nArts', 'Arts'), true);
+  assert.equal(containsTopicTitle('Learning outcome: create cultural and creative arts activities\nArts', 'Arts'), true);
   assert.equal(containsTopicTitle('Arts Education', 'Arts'), false);
   assert.equal(containsTopicTitle('Arts      Pupils should be able to state the meaning of Arts', 'Arts'), true);
-  assert.equal(containsTopicTitle('TOPIC          PERFORMANCE\\nScribbling and Pupils should be able\\nDrawing        to: draw simple lines', 'Scribbling and Drawing'), true);
+  assert.equal(containsTopicTitle('TOPIC          PERFORMANCE\nScribbling and Pupils should be able\nDrawing        to: draw simple lines', 'Scribbling and Drawing'), true);
 });
 
 test('NERDC source material audit records all twelve source PDFs and 233 topic records', t => {
