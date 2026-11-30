@@ -39,7 +39,8 @@ test('NERDC source material audit records eleven source PDFs and 217 topic recor
   assert.equal(audit.schema_version, 'nerdc-topic-source-material-audit-v1');
   assert.equal(audit.source_count, 11);
   assert.equal(audit.topic_count, 217);
-  assert.equal(audit.extracted_block_count, 216);
+  assert.equal(audit.extracted_block_count, 222);
+  assert.equal(audit.mapped_block_count + audit.unmapped_block_count, 222);
   assert.equal(audit.sources.length, 11);
 });
 
@@ -53,15 +54,17 @@ for (const source of expected) {
     assert.equal(doc.class, source.cls);
     assert.equal(doc.subject, source.subject);
     assert.equal(doc.topic_count, source.count);
-    assert.equal(doc.extracted_block_count, new Set(doc.topics.map(topic => topic.source_block_index)).size + doc.unmapped_block_count);
+    assert.equal(doc.extracted_block_count, doc.mapped_block_count + doc.unmapped_block_count);
     assert.equal(doc.unmapped_blocks.length, doc.unmapped_block_count);
-    assert.equal(new Set(doc.topics.map(topic => topic.source_block_index)).size, doc.extracted_block_count - doc.unmapped_block_count);
+    assert.equal(new Set(doc.topics.flatMap(topic => topic.source_block_indices)).size, doc.mapped_block_count);
     assert.match(doc.binary_sha256, /^[a-f0-9]{64}$/);
     assert.match(doc.source_url, /^https:\/\/lmis\.nerdcportals\.com\.ng\//);
     assert.equal(doc.topics.length, source.count);
     for (const topic of doc.topics) {
       assert(topic.topic.length > 0);
       assert(topic.source_heading.length > 0);
+      assert(topic.source_block_indices.length > 0);
+      assert.equal(topic.source_block_index, topic.source_block_indices[0]);
       assert(topic.pdf_learning_outcome.length > 0);
       assert(topic.source_material.length > 500);
       assert(containsTopicTitle(topic.source_material, topic.source_heading));
@@ -82,6 +85,7 @@ test('SS1 English page 14 topics sharing one outcome block retain separate sourc
   assert.equal(entrepreneurship.official_page, '14');
   assert.equal(capitalMarket.official_page, '14');
   assert.equal(entrepreneurship.source_block_index, capitalMarket.source_block_index);
+  assert.deepEqual(entrepreneurship.source_block_indices, capitalMarket.source_block_indices);
   assert.match(entrepreneurship.source_material, /terminologies relating to entrepreneurship/i);
   assert.doesNotMatch(entrepreneurship.source_material, /Stock Exchange/);
   assert.match(capitalMarket.source_material, /Stock Exchange/);
