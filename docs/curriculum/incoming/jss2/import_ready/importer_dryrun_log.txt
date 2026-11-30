@@ -1,0 +1,449 @@
+Found 42 candidate file(s) under /home/claude/work/root.
+
+Parsed 372 topic row(s) from 41 file(s).
+
+SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
+Breakdown (class / subject / term → topic count):
+  JSS 2 / Agricultural Science / 1st Term: 6
+  JSS 2 / Agricultural Science / 2nd Term: 9
+  JSS 2 / Agricultural Science / 3rd Term: 5
+  JSS 2 / Basic Science / 1st Term: 9
+  JSS 2 / Basic Science / 2nd Term: 10
+  JSS 2 / Basic Science / 3rd Term: 9
+  JSS 2 / Basic Technology / 1st Term: 10
+  JSS 2 / Basic Technology / 2nd Term: 11
+  JSS 2 / Basic Technology / 3rd Term: 9
+  JSS 2 / Business Studies / 1st Term: 10
+  JSS 2 / Business Studies / 2nd Term: 10
+  JSS 2 / Business Studies / 3rd Term: 9
+  JSS 2 / Civic Education / 1st Term: 10
+  JSS 2 / Civic Education / 2nd Term: 10
+  JSS 2 / Civic Education / 3rd Term: 6
+  JSS 2 / Computer Studies / 2nd Term: 9
+  JSS 2 / Computer Studies / 3rd Term: 8
+  JSS 2 / Cultural & Creative Arts / 1st Term: 11
+  JSS 2 / Cultural & Creative Arts / 2nd Term: 9
+  JSS 2 / Cultural & Creative Arts / 3rd Term: 10
+  JSS 2 / English Language / 1st Term: 4
+  JSS 2 / English Language / 2nd Term: 9
+  JSS 2 / English Language / 3rd Term: 11
+  JSS 2 / French / 1st Term: 9
+  JSS 2 / French / 2nd Term: 9
+  JSS 2 / French / 3rd Term: 9
+  JSS 2 / Home Economics / 1st Term: 9
+  JSS 2 / Home Economics / 2nd Term: 11
+  JSS 2 / Home Economics / 3rd Term: 10
+  JSS 2 / Mathematics / 1st Term: 9
+  JSS 2 / Mathematics / 2nd Term: 7
+  JSS 2 / Mathematics / 3rd Term: 6
+  JSS 2 / Physical & Health Education / 1st Term: 8
+  JSS 2 / Physical & Health Education / 2nd Term: 9
+  JSS 2 / Physical & Health Education / 3rd Term: 11
+  JSS 2 / Social Studies / 1st Term: 9
+  JSS 2 / Social Studies / 2nd Term: 10
+  JSS 2 / Social Studies / 3rd Term: 10
+  JSS 2 / Yoruba / 1st Term: 10
+  JSS 2 / Yoruba / 2nd Term: 10
+  JSS 2 / Yoruba / 3rd Term: 12
+
+24 row(s) have very short source text (<60 chars) — likely scheme-of-work
+table entries rather than real lesson content (see file-level comment above).
+These are still included below; spot-check before generating exercises from them.
+
+Normal-curriculum subject names (only created after audit passes, if new — school_code='secondary'):
+  Agricultural Science
+  Basic Science
+  Basic Technology
+  Business Studies
+  Civic Education
+  Computer Studies
+  Cultural & Creative Arts
+  English Language
+  French
+  Home Economics
+  Mathematics
+  Physical & Health Education
+  Social Studies
+  Yoruba
+
+1 file(s) failed to read:
+  JSS 2/JSS2 1ST TERM_/ 2 MATHEMATICS.docx: Can't find end of central directory : is this a zip file ? If it is, see https://stuk.github.io/jszip/documentation/howto/read_zip.html
+
+Unsupported source format — convert/review before import: 1
+  JSS 2/JSS2 1ST TERM_/E- note Jss 2.pptx
+
+Normal curriculum order (1-based, per class/subject/term):
+  JSS 2 / Basic Science / 1st Term #1: JSS 2/JSS2 1ST TERM_/BASIC SC 1STTERM.docx / WEEK       1 / HABITAT OF LIVING THINGS
+  JSS 2 / Basic Science / 1st Term #2: JSS 2/JSS2 1ST TERM_/BASIC SC 1STTERM.docx / WEEK 2 / Adaptations
+  JSS 2 / Basic Science / 1st Term #3: JSS 2/JSS2 1ST TERM_/BASIC SC 1STTERM.docx / WEEK3 / RELATIONSHIPS BETWEEN LIVING THINGS IN THEIR HABITAT
+  JSS 2 / Basic Science / 1st Term #4: JSS 2/JSS2 1ST TERM_/BASIC SC 1STTERM.docx / WEEK 4 / MAN AS AN INTELLIGENT ANIMAL
+  JSS 2 / Basic Science / 1st Term #5: JSS 2/JSS2 1ST TERM_/BASIC SC 1STTERM.docx / WEEK5 / Definition of growth and development
+  JSS 2 / Basic Science / 1st Term #6: JSS 2/JSS2 1ST TERM_/BASIC SC 1STTERM.docx / WEEK 7 / TEMPORARY AND  PERMANENT CHANGES
+  JSS 2 / Basic Science / 1st Term #7: JSS 2/JSS2 1ST TERM_/BASIC SC 1STTERM.docx / WEEK  8 / HUMAN GROWTH AND DEVELOPMENT 2
+  JSS 2 / Basic Science / 1st Term #8: JSS 2/JSS2 1ST TERM_/BASIC SC 1STTERM.docx / WEEK 9 / HANDLING PUBERTAL CHANGES IN BOYS AND GIRLS
+  JSS 2 / Basic Science / 1st Term #9: JSS 2/JSS2 1ST TERM_/BASIC SC 1STTERM.docx / WEEK 10 / BODY IMAGE
+  JSS 2 / Basic Technology / 1st Term #1: JSS 2/JSS2 1ST TERM_/BASIC TECH.docx / Week 1 / ; first aid
+  JSS 2 / Basic Technology / 1st Term #2: JSS 2/JSS2 1ST TERM_/BASIC TECH.docx / week 2 / ;  rescue operation
+  JSS 2 / Basic Technology / 1st Term #3: JSS 2/JSS2 1ST TERM_/BASIC TECH.docx / week 3 / ; materials and uses
+  JSS 2 / Basic Technology / 1st Term #4: JSS 2/JSS2 1ST TERM_/BASIC TECH.docx / week 4 / ; materials and their uses
+  JSS 2 / Basic Technology / 1st Term #5: JSS 2/JSS2 1ST TERM_/BASIC TECH.docx / week 5 / ; geometric construction
+  JSS 2 / Basic Technology / 1st Term #6: JSS 2/JSS2 1ST TERM_/BASIC TECH.docx / week 6 / ; angles
+  JSS 2 / Basic Technology / 1st Term #7: JSS 2/JSS2 1ST TERM_/BASIC TECH.docx / week 7 / ; angles
+  JSS 2 / Basic Technology / 1st Term #8: JSS 2/JSS2 1ST TERM_/BASIC TECH.docx / week 8 / ; triangle
+  JSS 2 / Basic Technology / 1st Term #9: JSS 2/JSS2 1ST TERM_/BASIC TECH.docx / week 9 / ; triangles
+  JSS 2 / Basic Technology / 1st Term #10: JSS 2/JSS2 1ST TERM_/BASIC TECH.docx / Week 10 / ; circles
+  JSS 2 / Business Studies / 1st Term #1: JSS 2/JSS2 1ST TERM_/BUSINESS STUDIES.docx / WEEK ONE / THE RECEPTION OFFICE
+  JSS 2 / Business Studies / 1st Term #2: JSS 2/JSS2 1ST TERM_/BUSINESS STUDIES.docx / WEEK TWO / DUTIES OF A RECEPTIONIST
+  JSS 2 / Business Studies / 1st Term #3: JSS 2/JSS2 1ST TERM_/BUSINESS STUDIES.docx / WEEK THREE / RIGHT ATTITUDE TO WORK
+  JSS 2 / Business Studies / 1st Term #4: JSS 2/JSS2 1ST TERM_/BUSINESS STUDIES.docx / WEEK FOUR / DOCUMENTS HANDLED BY A RECEPTIONIST
+  JSS 2 / Business Studies / 1st Term #5: JSS 2/JSS2 1ST TERM_/BUSINESS STUDIES.docx / WEEK FIVE / OFFICE CORRESPONDENCE
+  JSS 2 / Business Studies / 1st Term #6: JSS 2/JSS2 1ST TERM_/BUSINESS STUDIES.docx / WEEK SIX / PROCEDURES FOR HANDLING INCOMING MAILS
+  JSS 2 / Business Studies / 1st Term #7: JSS 2/JSS2 1ST TERM_/BUSINESS STUDIES.docx / WEEK SEVEN / OFFICE DOCUMENTS
+  JSS 2 / Business Studies / 1st Term #8: JSS 2/JSS2 1ST TERM_/BUSINESS STUDIES.docx / WEEK EIGHT / TRADE
+  JSS 2 / Business Studies / 1st Term #9: JSS 2/JSS2 1ST TERM_/BUSINESS STUDIES.docx / WEEK NINE / AIDS TO TRADE
+  JSS 2 / Business Studies / 1st Term #10: JSS 2/JSS2 1ST TERM_/BUSINESS STUDIES.docx / WEEK TEN / MARKET
+  JSS 2 / Cultural & Creative Arts / 1st Term #1: JSS 2/JSS2 1ST TERM_/CCA  jss2 ALP 2018.docx / WEEK 1 / ELEMENTS OF ART/DESIGN.
+  JSS 2 / Cultural & Creative Arts / 1st Term #2: JSS 2/JSS2 1ST TERM_/CCA  jss2 ALP 2018.docx / WEEK 2 / HISTORY OF MUSIC
+  JSS 2 / Cultural & Creative Arts / 1st Term #3: JSS 2/JSS2 1ST TERM_/CCA  jss2 ALP 2018.docx / WEEK 3 / DESIGN IN THEATRE
+  JSS 2 / Cultural & Creative Arts / 1st Term #4: JSS 2/JSS2 1ST TERM_/CCA  jss2 ALP 2018.docx / WEEK 4 / DANCE
+  JSS 2 / Cultural & Creative Arts / 1st Term #5: JSS 2/JSS2 1ST TERM_/CCA  jss2 ALP 2018.docx / WEEK 5 / SELF CONTROL
+  JSS 2 / Cultural & Creative Arts / 1st Term #6: JSS 2/JSS2 1ST TERM_/CCA  jss2 ALP 2018.docx / WEEK 6 / PRINCIPLES OF ART/DESIGN
+  JSS 2 / Cultural & Creative Arts / 1st Term #7: JSS 2/JSS2 1ST TERM_/CCA  jss2 ALP 2018.docx / WEEK 7 / HISTORY OF MUSIC
+  JSS 2 / Cultural & Creative Arts / 1st Term #8: JSS 2/JSS2 1ST TERM_/CCA  jss2 ALP 2018.docx / WEEK8 / THE STUDY OF COLOUR
+  JSS 2 / Cultural & Creative Arts / 1st Term #9: JSS 2/JSS2 1ST TERM_/CCA  jss2 ALP 2018.docx / WEEK 9 / VOICE TRAINING
+  JSS 2 / Cultural & Creative Arts / 1st Term #10: JSS 2/JSS2 1ST TERM_/CCA  jss2 ALP 2018.docx / WEEK 10 / THE STUDY OF COLOURS (COLOUR APPLICATION)
+  JSS 2 / Cultural & Creative Arts / 1st Term #11: JSS 2/JSS2 1ST TERM_/CCA  jss2 ALP 2018.docx / WEEK 11 / LISTENING AND MUSIC APPRECIATION
+  JSS 2 / Civic Education / 1st Term #1: JSS 2/JSS2 1ST TERM_/CIVIC EDUCATION (2).docx / WEEK 1 / INTEGRITY
+  JSS 2 / Civic Education / 1st Term #2: JSS 2/JSS2 1ST TERM_/CIVIC EDUCATION (2).docx / WEEK 2 / NEEDS FOR PEOPLE OF INTEGRITY
+  JSS 2 / Civic Education / 1st Term #3: JSS 2/JSS2 1ST TERM_/CIVIC EDUCATION (2).docx / WEEK THREE / CONTENTMENT
+  JSS 2 / Civic Education / 1st Term #4: JSS 2/JSS2 1ST TERM_/CIVIC EDUCATION (2).docx / WEEK 4 / EFFECTS OF LACK OF CONTENTMENT
+  JSS 2 / Civic Education / 1st Term #5: JSS 2/JSS2 1ST TERM_/CIVIC EDUCATION (2).docx / WEEK FIVE / DISCIPLINE
+  JSS 2 / Civic Education / 1st Term #6: JSS 2/JSS2 1ST TERM_/CIVIC EDUCATION (2).docx / WEEK 6 / General School Rules
+  JSS 2 / Civic Education / 1st Term #7: JSS 2/JSS2 1ST TERM_/CIVIC EDUCATION (2).docx / WEEK 7 / What is courage?
+  JSS 2 / Civic Education / 1st Term #8: JSS 2/JSS2 1ST TERM_/CIVIC EDUCATION (2).docx / WEEK 8 / Attributes of a Courageous Persons
+  JSS 2 / Civic Education / 1st Term #9: JSS 2/JSS2 1ST TERM_/CIVIC EDUCATION (2).docx / WEEK NINE / NIGERIA AS A FEDERATION
+  JSS 2 / Civic Education / 1st Term #10: JSS 2/JSS2 1ST TERM_/CIVIC EDUCATION (2).docx / WEEK 10 / CHARACTERISTICS OF FEDERATIONS
+  JSS 2 / English Language / 1st Term #1: JSS 2/JSS2 1ST TERM_/ENGLISH STUDIES.docx / WEEK TWO / SPEECH WORK
+  JSS 2 / English Language / 1st Term #2: JSS 2/JSS2 1ST TERM_/ENGLISH STUDIES.docx / WEEK THREE / SPEECH WORK: Listening and speaking
+  JSS 2 / English Language / 1st Term #3: JSS 2/JSS2 1ST TERM_/ENGLISH STUDIES.docx / WEEK FOUR / SPEECH WORK: The /əʊ/ sound e.g. /go, blow, mow, know/
+  JSS 2 / English Language / 1st Term #4: JSS 2/JSS2 1ST TERM_/ENGLISH STUDIES.docx / WEEK FIVE / A place of worship (Word Associated with place of worship)
+  JSS 2 / Social Studies / 1st Term #1: JSS 2/JSS2 1ST TERM_/ENOTE SOCIAL STUDIES JSS2 1ST TERM.docx / WEEK TWO / GENERAL OBJECTIVES OF SOCIAL STUDIES
+  JSS 2 / Social Studies / 1st Term #2: JSS 2/JSS2 1ST TERM_/ENOTE SOCIAL STUDIES JSS2 1ST TERM.docx / WEEK THREE / ABUSES TO WHICH CHILDREN COULD BE SUBJECTED
+  JSS 2 / Social Studies / 1st Term #3: JSS 2/JSS2 1ST TERM_/ENOTE SOCIAL STUDIES JSS2 1ST TERM.docx / WEEK FOUR / DRUG ABUSE
+  JSS 2 / Social Studies / 1st Term #4: JSS 2/JSS2 1ST TERM_/ENOTE SOCIAL STUDIES JSS2 1ST TERM.docx / WEEK FIVE / EFFECT OF DRUG ABUSE  II
+  JSS 2 / Social Studies / 1st Term #5: JSS 2/JSS2 1ST TERM_/ENOTE SOCIAL STUDIES JSS2 1ST TERM.docx / WEEK SIX / DRUG TRAFFICKING
+  JSS 2 / Social Studies / 1st Term #6: JSS 2/JSS2 1ST TERM_/ENOTE SOCIAL STUDIES JSS2 1ST TERM.docx / WEEK SEVEN / GROUP BEHAVIOUR
+  JSS 2 / Social Studies / 1st Term #7: JSS 2/JSS2 1ST TERM_/ENOTE SOCIAL STUDIES JSS2 1ST TERM.docx / WEEK EIGHT / CORRUPTION
+  JSS 2 / Social Studies / 1st Term #8: JSS 2/JSS2 1ST TERM_/ENOTE SOCIAL STUDIES JSS2 1ST TERM.docx / WEEK NINE / CORRUPTION II
+  JSS 2 / Social Studies / 1st Term #9: JSS 2/JSS2 1ST TERM_/ENOTE SOCIAL STUDIES JSS2 1ST TERM.docx / WEEK TEN / CORRUPTION III
+  JSS 2 / French / 1st Term #1: JSS 2/JSS2 1ST TERM_/FRENCH Jss2.docx / WEEK 1 / La Grammaire
+  JSS 2 / French / 1st Term #2: JSS 2/JSS2 1ST TERM_/FRENCH Jss2.docx / Week 2 / La composition
+  JSS 2 / French / 1st Term #3: JSS 2/JSS2 1ST TERM_/FRENCH Jss2.docx / Week 3 / la description du chemin
+  JSS 2 / French / 1st Term #4: JSS 2/JSS2 1ST TERM_/FRENCH Jss2.docx / WEEK 4 / Savoir demander/indiques des horaires
+  JSS 2 / French / 1st Term #5: JSS 2/JSS2 1ST TERM_/FRENCH Jss2.docx / WEEK 5 / GRAMMAIRE
+  JSS 2 / French / 1st Term #6: JSS 2/JSS2 1ST TERM_/FRENCH Jss2.docx / WEEK 6 / Grammaire et orthographe.
+  JSS 2 / French / 1st Term #7: JSS 2/JSS2 1ST TERM_/FRENCH Jss2.docx / WEEK 7 / LA GRAMMAIRE
+  JSS 2 / French / 1st Term #8: JSS 2/JSS2 1ST TERM_/FRENCH Jss2.docx / WEEK 8 / Conjugaison du verbe “ER”
+  JSS 2 / French / 1st Term #9: JSS 2/JSS2 1ST TERM_/FRENCH Jss2.docx / WEEK 9 / Conjugaison an passé compose
+  JSS 2 / Home Economics / 1st Term #1: JSS 2/JSS2 1ST TERM_/HOME ECONS JS 2.docx / WEEK: TWO & THREE / MEANING OF A HOME MAKER
+  JSS 2 / Home Economics / 1st Term #2: JSS 2/JSS2 1ST TERM_/HOME ECONS JS 2.docx / WEEK: THREE AND FOUR / THE FAMILY HOUSE
+  JSS 2 / Home Economics / 1st Term #3: JSS 2/JSS2 1ST TERM_/HOME ECONS JS 2.docx / WEEK: FIVE / MAINTENANCE OF THE FAMILY HOUSE
+  JSS 2 / Home Economics / 1st Term #4: JSS 2/JSS2 1ST TERM_/HOME ECONS JS 2.docx / WEEK: SIX AND SEVEN / FLOWER ARRANGEMENT
+  JSS 2 / Home Economics / 1st Term #5: JSS 2/JSS2 1ST TERM_/HOME ECONS JS 2.docx / WEEK: EIGHT / CARE OF FAMILY CLOTHING AND HOUSEHOLD LINEN
+  JSS 2 / Home Economics / 1st Term #6: JSS 2/JSS2 1ST TERM_/HOME ECONS JS 2.docx / WEEK: NINE / CARE OF FAMILY CLOTHING AND HOUSEHOLD LINEN
+  JSS 2 / Home Economics / 1st Term #7: JSS 2/JSS2 1ST TERM_/HOME ECONS JS 2.docx / WEEK: TEN / CARE OF FAMILY CLOTHING AND HOUSEHOLD LINEN
+  JSS 2 / Home Economics / 1st Term #8: JSS 2/JSS2 1ST TERM_/HOME ECONS JS 2.docx / WEEK: ELEVEN / : REVISION
+  JSS 2 / Home Economics / 1st Term #9: JSS 2/JSS2 1ST TERM_/HOME ECONS JS 2.docx / WEEK: TWELVE / : EXAMINATION.
+  JSS 2 / Mathematics / 1st Term #1: JSS 2/JSS2 1ST TERM_/JSS 2 MATHEMATICS.docx / WEEK 1 & 2 / WHOLE NUMBER AND DECIMALS NUMBERS
+  JSS 2 / Mathematics / 1st Term #2: JSS 2/JSS2 1ST TERM_/JSS 2 MATHEMATICS.docx / WEEK 3 / HIGHEST COMMON FACTOR AND LOWEST COMMON FACTOR
+  JSS 2 / Mathematics / 1st Term #3: JSS 2/JSS2 1ST TERM_/JSS 2 MATHEMATICS.docx / WEEK 4 / FRACTIONS (TYPES OF FRACTIONS), RATIO AND PERCENTAGES
+  JSS 2 / Mathematics / 1st Term #4: JSS 2/JSS2 1ST TERM_/JSS 2 MATHEMATICS.docx / WEEK 5 / HOUSEHOLD ARITHMETIC (SIMPLE INTEREST, PROFIT AND LOSS, DISCOUNT AND COMMISSION)
+  JSS 2 / Mathematics / 1st Term #5: JSS 2/JSS2 1ST TERM_/JSS 2 MATHEMATICS.docx / WEEK 6 / APPROXIMATION AND ESTIMATION (SIGNIFCANT AND DECIMAL PLACES)
+  JSS 2 / Mathematics / 1st Term #6: JSS 2/JSS2 1ST TERM_/JSS 2 MATHEMATICS.docx / WEEK 7 / MID TERM EXAMINATION
+  JSS 2 / Mathematics / 1st Term #7: JSS 2/JSS2 1ST TERM_/JSS 2 MATHEMATICS.docx / WEEK 8 / MULTIPLICATION AND DIVISION OF DIRECTED NUMBERS
+  JSS 2 / Mathematics / 1st Term #8: JSS 2/JSS2 1ST TERM_/JSS 2 MATHEMATICS.docx / WEEK 9 / ALGEBRAIC EXPRESSION
+  JSS 2 / Mathematics / 1st Term #9: JSS 2/JSS2 1ST TERM_/JSS 2 MATHEMATICS.docx / WEEK10 / ALGERAIC FRACTIONS
+  JSS 2 / Agricultural Science / 1st Term #1: JSS 2/JSS2 1ST TERM_/Jss2 Agric.doc / WEEK 2 AND 3 / FARM STRUCTURES AND BUILDINGS
+  JSS 2 / Agricultural Science / 1st Term #2: JSS 2/JSS2 1ST TERM_/Jss2 Agric.doc / WEEK 4 / CULTURAL PRACTICES
+  JSS 2 / Agricultural Science / 1st Term #3: JSS 2/JSS2 1ST TERM_/Jss2 Agric.doc / WEEK 5 / PLANTING OPERATION: These are activities done during planting. They are:
+  JSS 2 / Agricultural Science / 1st Term #4: JSS 2/JSS2 1ST TERM_/Jss2 Agric.doc / WEEK 6 / POST-PLANTING OPERATION: These are the activities that are done
+  JSS 2 / Agricultural Science / 1st Term #5: JSS 2/JSS2 1ST TERM_/Jss2 Agric.doc / WEEK 7 and 8 / FARMING SYSTEM
+  JSS 2 / Agricultural Science / 1st Term #6: JSS 2/JSS2 1ST TERM_/Jss2 Agric.doc / WEEK 9 / FIELD WORK ………………
+  JSS 2 / Physical & Health Education / 1st Term #1: JSS 2/JSS2 1ST TERM_/PHE JS2.docx / WEEK 0 / RECREATION, LEISURE AND DANCE
+  JSS 2 / Physical & Health Education / 1st Term #2: JSS 2/JSS2 1ST TERM_/PHE JS2.docx / WEEK TWO / DEMONSTRATION OF RECREATIONAL ACTIVITIES
+  JSS 2 / Physical & Health Education / 1st Term #3: JSS 2/JSS2 1ST TERM_/PHE JS2.docx / WEEK THREE / DEMONSTRATION OF DRAMATIC AND CREATIVE RHYTHMS
+  JSS 2 / Physical & Health Education / 1st Term #4: JSS 2/JSS2 1ST TERM_/PHE JS2.docx / WEEK FOUR / DANCE
+  JSS 2 / Physical & Health Education / 1st Term #5: JSS 2/JSS2 1ST TERM_/PHE JS2.docx / WEEK FIVE / FIRST AID AND SAFETY EDUCATION
+  JSS 2 / Physical & Health Education / 1st Term #6: JSS 2/JSS2 1ST TERM_/PHE JS2.docx / WEEK SIX ANDSEVEN / DOMESTIC ACCIDENT
+  JSS 2 / Physical & Health Education / 1st Term #7: JSS 2/JSS2 1ST TERM_/PHE JS2.docx / WEEK NINE / FIELD EVENTS
+  JSS 2 / Physical & Health Education / 1st Term #8: JSS 2/JSS2 1ST TERM_/PHE JS2.docx / WEEK TEN / JUDO
+  JSS 2 / Yoruba / 1st Term #1: JSS 2/JSS2 1ST TERM_/YORUBA.docx / WEEK 1 / EKA ISE – EDE
+  JSS 2 / Yoruba / 1st Term #2: JSS 2/JSS2 1ST TERM_/YORUBA.docx / WEEK 2 / EKA ISE – EDE
+  JSS 2 / Yoruba / 1st Term #3: JSS 2/JSS2 1ST TERM_/YORUBA.docx / WEEK 3 / EKA ISE:	EDE
+  JSS 2 / Yoruba / 1st Term #4: JSS 2/JSS2 1ST TERM_/YORUBA.docx / WEEK 4 / EKA ISE:	EDE
+  JSS 2 / Yoruba / 1st Term #5: JSS 2/JSS2 1ST TERM_/YORUBA.docx / WEEK 5 / EKA ISE:	EDE
+  JSS 2 / Yoruba / 1st Term #6: JSS 2/JSS2 1ST TERM_/YORUBA.docx / WEEK 6 / Eka Ise:- Ede
+  JSS 2 / Yoruba / 1st Term #7: JSS 2/JSS2 1ST TERM_/YORUBA.docx / WEEK 7 / EKA ISE: EDE
+  JSS 2 / Yoruba / 1st Term #8: JSS 2/JSS2 1ST TERM_/YORUBA.docx / WEEK 8 / EKA ISE: EDE
+  JSS 2 / Yoruba / 1st Term #9: JSS 2/JSS2 1ST TERM_/YORUBA.docx / WEEK 9 / EKA ISA: EDE
+  JSS 2 / Yoruba / 1st Term #10: JSS 2/JSS2 1ST TERM_/YORUBA.docx / WEEK 10 / EKA ISE: EDE
+  JSS 2 / Yoruba / 2nd Term #1: JSS 2/JSS2 2ND TERM_/2. 2nd term YORUBA e note js   2017.docx / WEEK 1 / AKOLE ISE-ATUNYEWO ISE SAA KIN-IN-NI
+  JSS 2 / Yoruba / 2nd Term #2: JSS 2/JSS2 2ND TERM_/2. 2nd term YORUBA e note js   2017.docx / WEEK 2 / AKOLE ISE: EDE :AROSO ALAPEJUWE
+  JSS 2 / Yoruba / 2nd Term #3: JSS 2/JSS2 2ND TERM_/2. 2nd term YORUBA e note js   2017.docx / WEEK 3 / (DISCRIPTIVE ESSAY)
+  JSS 2 / Yoruba / 2nd Term #4: JSS 2/JSS2 2ND TERM_/2. 2nd term YORUBA e note js   2017.docx / WEEK 4 / (NARRATIVE ESSAY)
+  JSS 2 / Yoruba / 2nd Term #5: JSS 2/JSS2 2ND TERM_/2. 2nd term YORUBA e note js   2017.docx / WEEK 5 / Akole Ise:-  Ede:-  Aroko Asotan/Oniroyin (Narrative Essay)
+  JSS 2 / Yoruba / 2nd Term #6: JSS 2/JSS2 2ND TERM_/2. 2nd term YORUBA e note js   2017.docx / WEEK 6 / Akole Ise:-  Ede:-  Akaye Oloro Geere wuuru
+  JSS 2 / Yoruba / 2nd Term #7: JSS 2/JSS2 2ND TERM_/2. 2nd term YORUBA e note js   2017.docx / WEEK 7 / Akole Ise:-  Ede:-  Akaye oloro geere.
+  JSS 2 / Yoruba / 2nd Term #8: JSS 2/JSS2 2ND TERM_/2. 2nd term YORUBA e note js   2017.docx / WEEK 8 / Akole Ise:-  Ede:-  ilana Kika akaye onisorongbesi
+  JSS 2 / Yoruba / 2nd Term #9: JSS 2/JSS2 2ND TERM_/2. 2nd term YORUBA e note js   2017.docx / WEEK 9 / Akoole Ise:  Ede:- Akaye onisoro-n-gbesi
+  JSS 2 / Yoruba / 2nd Term #10: JSS 2/JSS2 2ND TERM_/2. 2nd term YORUBA e note js   2017.docx / WEEK 10 / Akole Ise:-  Ede:-  Atunyewo orisirisi gbolohun ede Yoruba
+  JSS 2 / Social Studies / 2nd Term #1: JSS 2/JSS2 2ND TERM_/2ND TERM E-NOTE SOCIAL STUDIES.docx / WEEK ONE / Revision of last term work
+  JSS 2 / Social Studies / 2nd Term #2: JSS 2/JSS2 2ND TERM_/2ND TERM E-NOTE SOCIAL STUDIES.docx / WEEK TWO / VALUES
+  JSS 2 / Social Studies / 2nd Term #3: JSS 2/JSS2 2ND TERM_/2ND TERM E-NOTE SOCIAL STUDIES.docx / WEEK THREE / CULTURE AND SOCIAL VALUES
+  JSS 2 / Social Studies / 2nd Term #4: JSS 2/JSS2 2ND TERM_/2ND TERM E-NOTE SOCIAL STUDIES.docx / WEEK FOUR / Culture and social values
+  JSS 2 / Social Studies / 2nd Term #5: JSS 2/JSS2 2ND TERM_/2ND TERM E-NOTE SOCIAL STUDIES.docx / WEEK FIVE / Conditions for marriage
+  JSS 2 / Social Studies / 2nd Term #6: JSS 2/JSS2 2ND TERM_/2ND TERM E-NOTE SOCIAL STUDIES.docx / WEEK SIX / Family as the basic Unit of the Society.
+  JSS 2 / Social Studies / 2nd Term #7: JSS 2/JSS2 2ND TERM_/2ND TERM E-NOTE SOCIAL STUDIES.docx / WEEK SEVEN / Gender
+  JSS 2 / Social Studies / 2nd Term #8: JSS 2/JSS2 2ND TERM_/2ND TERM E-NOTE SOCIAL STUDIES.docx / WEEK EIGHT / Gender Stereo types
+  JSS 2 / Social Studies / 2nd Term #9: JSS 2/JSS2 2ND TERM_/2ND TERM E-NOTE SOCIAL STUDIES.docx / WEEK NINE / Accident in Schools
+  JSS 2 / Social Studies / 2nd Term #10: JSS 2/JSS2 2ND TERM_/2ND TERM E-NOTE SOCIAL STUDIES.docx / WEEK TEN / Health Issues
+  JSS 2 / Basic Science / 2nd Term #1: JSS 2/JSS2 2ND TERM_/BASIC SC 2ND TERM E-NOTE.dox 2.docx / WEEK 1 / WORK, ENERGY AND POWER
+  JSS 2 / Basic Science / 2nd Term #2: JSS 2/JSS2 2ND TERM_/BASIC SC 2ND TERM E-NOTE.dox 2.docx / WEEK 2 / CONCEPT OF WORK,ENERGY AND POWER.
+  JSS 2 / Basic Science / 2nd Term #3: JSS 2/JSS2 2ND TERM_/BASIC SC 2ND TERM E-NOTE.dox 2.docx / WEEK  3 / POTENTIAL AND KINETIC ENERGY
+  JSS 2 / Basic Science / 2nd Term #4: JSS 2/JSS2 2ND TERM_/BASIC SC 2ND TERM E-NOTE.dox 2.docx / WEEK  4 / Energy Transfer When Work Is Done
+  JSS 2 / Basic Science / 2nd Term #5: JSS 2/JSS2 2ND TERM_/BASIC SC 2ND TERM E-NOTE.dox 2.docx / WEEK 5 / FAMILY LIFE EDUCATION
+  JSS 2 / Basic Science / 2nd Term #6: JSS 2/JSS2 2ND TERM_/BASIC SC 2ND TERM E-NOTE.dox 2.docx / WEEK 6 / FAMILY LIFE EDUCATION
+  JSS 2 / Basic Science / 2nd Term #7: JSS 2/JSS2 2ND TERM_/BASIC SC 2ND TERM E-NOTE.dox 2.docx / WEEK 7 / KINETIC ENERGY
+  JSS 2 / Basic Science / 2nd Term #8: JSS 2/JSS2 2ND TERM_/BASIC SC 2ND TERM E-NOTE.dox 2.docx / WEEK  8 / EXPLANATION  OF MOLECULAR STRUCTURES USING KINETIC THEORY
+  JSS 2 / Basic Science / 2nd Term #9: JSS 2/JSS2 2ND TERM_/BASIC SC 2ND TERM E-NOTE.dox 2.docx / WEEK 9 / EXPLANATION OF SOME CHANGES IN STATES OF MATTER USING KINETIC THEORY
+  JSS 2 / Basic Science / 2nd Term #10: JSS 2/JSS2 2ND TERM_/BASIC SC 2ND TERM E-NOTE.dox 2.docx / WEEK 10 / EXPLANATION OF SOME CHANGES IN STATES OF MATTER USING KINETIC THEORY
+  JSS 2 / Home Economics / 2nd Term #1: JSS 2/JSS2 2ND TERM_/E-NOTES FOR J.S.S. TWO  H ECONS.docx / WEEK: 	ONE / REVISION OF LAST TERM’S WORK
+  JSS 2 / Home Economics / 2nd Term #2: JSS 2/JSS2 2ND TERM_/E-NOTES FOR J.S.S. TWO  H ECONS.docx / WEEK: 		TWO / IMPACTS OF FAMILY VALUES AND LIFESTYLE
+  JSS 2 / Home Economics / 2nd Term #3: JSS 2/JSS2 2ND TERM_/E-NOTES FOR J.S.S. TWO  H ECONS.docx / WEEK: 		THREE / FAMILY CONFLICTS AND CRISIS
+  JSS 2 / Home Economics / 2nd Term #4: JSS 2/JSS2 2ND TERM_/E-NOTES FOR J.S.S. TWO  H ECONS.docx / WEEK: 		FOUR / WAYS OF RESOLVING FAMILY CONFLICTS AND CRISIS
+  JSS 2 / Home Economics / 2nd Term #5: JSS 2/JSS2 2ND TERM_/E-NOTES FOR J.S.S. TWO  H ECONS.docx / WEEK: 		FIVE AND SIX / HYGIENE AND PUBERTY
+  JSS 2 / Home Economics / 2nd Term #6: JSS 2/JSS2 2ND TERM_/E-NOTES FOR J.S.S. TWO  H ECONS.docx / WEEK: 		SEVEN / ADOLESCENCE AND SEXUALITY
+  JSS 2 / Home Economics / 2nd Term #7: JSS 2/JSS2 2ND TERM_/E-NOTES FOR J.S.S. TWO  H ECONS.docx / WEEK: 		EIGHT / SEXUALLY TRANSMITTED DISEASES (STDS) AND HIV/AIDS
+  JSS 2 / Home Economics / 2nd Term #8: JSS 2/JSS2 2ND TERM_/E-NOTES FOR J.S.S. TWO  H ECONS.docx / WEEK: 		NINE / BASIC PATTERN DRAFTING TECHNIQUES AND FASHION DESIGNING
+  JSS 2 / Home Economics / 2nd Term #9: JSS 2/JSS2 2ND TERM_/E-NOTES FOR J.S.S. TWO  H ECONS.docx / WEEK: 		TEN / PRACTICAL WORK ON BASIC PATTERN DRAFTING
+  JSS 2 / Home Economics / 2nd Term #10: JSS 2/JSS2 2ND TERM_/E-NOTES FOR J.S.S. TWO  H ECONS.docx / WEEK: 		ELEVEN / REVISION
+  JSS 2 / Home Economics / 2nd Term #11: JSS 2/JSS2 2ND TERM_/E-NOTES FOR J.S.S. TWO  H ECONS.docx / WEEK: 		TWELVE / EXAMINATION
+  JSS 2 / Cultural & Creative Arts / 2nd Term #1: JSS 2/JSS2 2ND TERM_/JS 2 FINE ART.docx / WEEK 1 / NIGERIA ART COMPOSER
+  JSS 2 / Cultural & Creative Arts / 2nd Term #2: JSS 2/JSS2 2ND TERM_/JS 2 FINE ART.docx / WEEK 2-  3 / CRAFT
+  JSS 2 / Cultural & Creative Arts / 2nd Term #3: JSS 2/JSS2 2ND TERM_/JS 2 FINE ART.docx / WEEK  4 / REHEARSAL
+  JSS 2 / Cultural & Creative Arts / 2nd Term #4: JSS 2/JSS2 2ND TERM_/JS 2 FINE ART.docx / WEEK 5 / DANCE
+  JSS 2 / Cultural & Creative Arts / 2nd Term #5: JSS 2/JSS2 2ND TERM_/JS 2 FINE ART.docx / WEEK 6 / MUSICAL INSTRUMENT
+  JSS 2 / Cultural & Creative Arts / 2nd Term #6: JSS 2/JSS2 2ND TERM_/JS 2 FINE ART.docx / WEEK7 / PAINTING
+  JSS 2 / Cultural & Creative Arts / 2nd Term #7: JSS 2/JSS2 2ND TERM_/JS 2 FINE ART.docx / WEEK   8 / SCALE CONSTRUCTION
+  JSS 2 / Cultural & Creative Arts / 2nd Term #8: JSS 2/JSS2 2ND TERM_/JS 2 FINE ART.docx / WEEK9 / PAINTING PRACTICAL
+  JSS 2 / Cultural & Creative Arts / 2nd Term #9: JSS 2/JSS2 2ND TERM_/JS 2 FINE ART.docx / WEEK10 / MUSICAL TERMS
+  JSS 2 / French / 2nd Term #1: JSS 2/JSS2 2ND TERM_/JS 2 FRENCH.docx / WEEK 1 / Les objets dans la maison
+  JSS 2 / French / 2nd Term #2: JSS 2/JSS2 2ND TERM_/JS 2 FRENCH.docx / WEEK 2 / Caracteristiques de la vie rurale/village/la fete nationale au village
+  JSS 2 / French / 2nd Term #3: JSS 2/JSS2 2ND TERM_/JS 2 FRENCH.docx / WEEK 3 / Degager les caracteristiques  de la vie urbaine.
+  JSS 2 / French / 2nd Term #4: JSS 2/JSS2 2ND TERM_/JS 2 FRENCH.docx / WEEK 4 / Parler Des resemblances et difference.
+  JSS 2 / French / 2nd Term #5: JSS 2/JSS2 2ND TERM_/JS 2 FRENCH.docx / WEEK 5 / LE PORTRAIT DE ROI
+  JSS 2 / French / 2nd Term #6: JSS 2/JSS2 2ND TERM_/JS 2 FRENCH.docx / WEEK 6 / La Grammaire
+  JSS 2 / French / 2nd Term #7: JSS 2/JSS2 2ND TERM_/JS 2 FRENCH.docx / WEEK 7 / Identifier les choses nouvelles dans la communaute
+  JSS 2 / French / 2nd Term #8: JSS 2/JSS2 2ND TERM_/JS 2 FRENCH.docx / WEEK 8 / Parler de la juenesse dans  la communaute
+  JSS 2 / French / 2nd Term #9: JSS 2/JSS2 2ND TERM_/JS 2 FRENCH.docx / WEEK 9 / Parler de la mode dans la communate
+  JSS 2 / Agricultural Science / 2nd Term #1: JSS 2/JSS2 2ND TERM_/JSS 2 SECOND TERM AGRIC SCIENCE (1).docx / WEEK ONE / FARM STRUCTURES
+  JSS 2 / Agricultural Science / 2nd Term #2: JSS 2/JSS2 2ND TERM_/JSS 2 SECOND TERM AGRIC SCIENCE (1).docx / WEEK 2 / FEED OF FARM ANIMALS
+  JSS 2 / Agricultural Science / 2nd Term #3: JSS 2/JSS2 2ND TERM_/JSS 2 SECOND TERM AGRIC SCIENCE (1).docx / WEEK 3 / Animals feed can be classified according to the nutrients they supply into the following:
+  JSS 2 / Agricultural Science / 2nd Term #4: JSS 2/JSS2 2ND TERM_/JSS 2 SECOND TERM AGRIC SCIENCE (1).docx / WEEK 4 / FACTORS TO CONSIDER BEFORE DESIDING ANIMAL FEED
+  JSS 2 / Agricultural Science / 2nd Term #5: JSS 2/JSS2 2ND TERM_/JSS 2 SECOND TERM AGRIC SCIENCE (1).docx / WEEK 5 / DISEASES OF FARM ANIMALS
+  JSS 2 / Agricultural Science / 2nd Term #6: JSS 2/JSS2 2ND TERM_/JSS 2 SECOND TERM AGRIC SCIENCE (1).docx / WEEK 6 / Common Disease of Farm Animals
+  JSS 2 / Agricultural Science / 2nd Term #7: JSS 2/JSS2 2ND TERM_/JSS 2 SECOND TERM AGRIC SCIENCE (1).docx / WEEK 7 / COMMON DISEASES OF FARM ANIMALS
+  JSS 2 / Agricultural Science / 2nd Term #8: JSS 2/JSS2 2ND TERM_/JSS 2 SECOND TERM AGRIC SCIENCE (1).docx / WEEK 8 / COMMON DISEASES OF FARM ANIMALS
+  JSS 2 / Agricultural Science / 2nd Term #9: JSS 2/JSS2 2ND TERM_/JSS 2 SECOND TERM AGRIC SCIENCE (1).docx / WEEK 9 / COMMON DISEASES OF FARM ANIMALS
+  JSS 2 / Civic Education / 2nd Term #1: JSS 2/JSS2 2ND TERM_/Jss 2 civic edu.docx / WEEK ONE / Revision
+  JSS 2 / Civic Education / 2nd Term #2: JSS 2/JSS2 2ND TERM_/Jss 2 civic edu.docx / WEEK TWO / Relationship between federal, state and local government.
+  JSS 2 / Civic Education / 2nd Term #3: JSS 2/JSS2 2ND TERM_/Jss 2 civic edu.docx / WEEK THREE / THE RULE OF LAW
+  JSS 2 / Civic Education / 2nd Term #4: JSS 2/JSS2 2ND TERM_/Jss 2 civic edu.docx / WEEK FOUR / PUNISHABLE OFFENCES AND PUNISHMENT FOR BREAKING THE LAW
+  JSS 2 / Civic Education / 2nd Term #5: JSS 2/JSS2 2ND TERM_/Jss 2 civic edu.docx / WEEK FIVE / :  Protection Of Human Rights And Rule Of Law
+  JSS 2 / Civic Education / 2nd Term #6: JSS 2/JSS2 2ND TERM_/Jss 2 civic edu.docx / WEEK SIX / Groups That Assist In Protecting The Human Rights Of Citizens
+  JSS 2 / Civic Education / 2nd Term #7: JSS 2/JSS2 2ND TERM_/Jss 2 civic edu.docx / WEEK SEVEN / : Consumer Rights And Responsibilities
+  JSS 2 / Civic Education / 2nd Term #8: JSS 2/JSS2 2ND TERM_/Jss 2 civic edu.docx / WEEK EIGHT / Definitions of Democracy
+  JSS 2 / Civic Education / 2nd Term #9: JSS 2/JSS2 2ND TERM_/Jss 2 civic edu.docx / WEEK NINE / : Democratic Institutions
+  JSS 2 / Civic Education / 2nd Term #10: JSS 2/JSS2 2ND TERM_/Jss 2 civic edu.docx / WEEK TEN / : Pillars Of Democracy
+  JSS 2 / Mathematics / 2nd Term #1: JSS 2/JSS2 2ND TERM_/MATHS.docx / WEEK 2 / WORD PROBLEM LEADING TO ALGEBRAIC EXPRESSION
+  JSS 2 / Mathematics / 2nd Term #2: JSS 2/JSS2 2ND TERM_/MATHS.docx / WEEK 3 / LINEAR INEQUALITIES
+  JSS 2 / Mathematics / 2nd Term #3: JSS 2/JSS2 2ND TERM_/MATHS.docx / WEEK 4 / SOLVING INEQUALITIES
+  JSS 2 / Mathematics / 2nd Term #4: JSS 2/JSS2 2ND TERM_/MATHS.docx / WEEK 5 / GRAPH OF LINEAR EQUATIO N
+  JSS 2 / Mathematics / 2nd Term #5: JSS 2/JSS2 2ND TERM_/MATHS.docx / WEEK 6 / PLANE SHAPES AND THEIR PROPERTIES
+  JSS 2 / Mathematics / 2nd Term #6: JSS 2/JSS2 2ND TERM_/MATHS.docx / WEEK 7 / MID TERM REVIEW HALF LESSON
+  JSS 2 / Mathematics / 2nd Term #7: JSS 2/JSS2 2ND TERM_/MATHS.docx / WEEK 8 / SCALE DRAWING
+  JSS 2 / Physical & Health Education / 2nd Term #1: JSS 2/JSS2 2ND TERM_/PHE JS_2.docx / WEEK ONE / THE STRIKING GAME
+  JSS 2 / Physical & Health Education / 2nd Term #2: JSS 2/JSS2 2ND TERM_/PHE JS_2.docx / WEEK TWO / Table Tennis
+  JSS 2 / Physical & Health Education / 2nd Term #3: JSS 2/JSS2 2ND TERM_/PHE JS_2.docx / WEEK THREE / Tennis
+  JSS 2 / Physical & Health Education / 2nd Term #4: JSS 2/JSS2 2ND TERM_/PHE JS_2.docx / WEEK FOUR / Tennis
+  JSS 2 / Physical & Health Education / 2nd Term #5: JSS 2/JSS2 2ND TERM_/PHE JS_2.docx / WEEK  5 / Personal, School and Community health
+  JSS 2 / Physical & Health Education / 2nd Term #6: JSS 2/JSS2 2ND TERM_/PHE JS_2.docx / WEEK SIX / Types of Environmental pollution
+  JSS 2 / Physical & Health Education / 2nd Term #7: JSS 2/JSS2 2ND TERM_/PHE JS_2.docx / WEEK 7 & 8 / Effects of pollution on environmental and personal health
+  JSS 2 / Physical & Health Education / 2nd Term #8: JSS 2/JSS2 2ND TERM_/PHE JS_2.docx / WEEK 9 / Preventive measures against environmental pollution
+  JSS 2 / Physical & Health Education / 2nd Term #9: JSS 2/JSS2 2ND TERM_/PHE JS_2.docx / WEEK 10 / Fresh approach to School health programme
+  JSS 2 / Basic Technology / 2nd Term #1: JSS 2/JSS2 2ND TERM_/basic tech.docx / Week 1 / ; revision
+  JSS 2 / Basic Technology / 2nd Term #2: JSS 2/JSS2 2ND TERM_/basic tech.docx / Week 2 / ; quadrilaterals
+  JSS 2 / Basic Technology / 2nd Term #3: JSS 2/JSS2 2ND TERM_/basic tech.docx / Week 3 / ; plane figure
+  JSS 2 / Basic Technology / 2nd Term #4: JSS 2/JSS2 2ND TERM_/basic tech.docx / Week 4&5 / ;   area of plane figure
+  JSS 2 / Basic Technology / 2nd Term #5: JSS 2/JSS2 2ND TERM_/basic tech.docx / Week 6 / ; wood work machine
+  JSS 2 / Basic Technology / 2nd Term #6: JSS 2/JSS2 2ND TERM_/basic tech.docx / Week 7 / ; metal work machine
+  JSS 2 / Basic Technology / 2nd Term #7: JSS 2/JSS2 2ND TERM_/basic tech.docx / Week 8 / ; maintenance and care of machines
+  JSS 2 / Basic Technology / 2nd Term #8: JSS 2/JSS2 2ND TERM_/basic tech.docx / Week 9 / ; friction
+  JSS 2 / Basic Technology / 2nd Term #9: JSS 2/JSS2 2ND TERM_/basic tech.docx / Week 10 / ; reducing friction
+  JSS 2 / Basic Technology / 2nd Term #10: JSS 2/JSS2 2ND TERM_/basic tech.docx / Week 11 / ; revision
+  JSS 2 / Basic Technology / 2nd Term #11: JSS 2/JSS2 2ND TERM_/basic tech.docx / Week 12 / ; examination
+  JSS 2 / Business Studies / 2nd Term #1: JSS 2/JSS2 2ND TERM_/business_studies JSS2.docx / WEEK ONE / CONSUMER RIGHT
+  JSS 2 / Business Studies / 2nd Term #2: JSS 2/JSS2 2ND TERM_/business_studies JSS2.docx / WEEK TWO / SHOPPING TIPS
+  JSS 2 / Business Studies / 2nd Term #3: JSS 2/JSS2 2ND TERM_/business_studies JSS2.docx / WEEK THREE / BOOK – KEEPING ETHICS
+  JSS 2 / Business Studies / 2nd Term #4: JSS 2/JSS2 2ND TERM_/business_studies JSS2.docx / WEEK FOUR / LEDGER ENTRIEES
+  JSS 2 / Business Studies / 2nd Term #5: JSS 2/JSS2 2ND TERM_/business_studies JSS2.docx / WEEK FIVE / PETTY CASH BOOK
+  JSS 2 / Business Studies / 2nd Term #6: JSS 2/JSS2 2ND TERM_/business_studies JSS2.docx / WEEK SIX / CASH BOOK
+  JSS 2 / Business Studies / 2nd Term #7: JSS 2/JSS2 2ND TERM_/business_studies JSS2.docx / WEEK SEVEN / DOUBLE COLUMN CASH BOOK
+  JSS 2 / Business Studies / 2nd Term #8: JSS 2/JSS2 2ND TERM_/business_studies JSS2.docx / WEEK EIGHT / THREE COLUMN CASH BOOK
+  JSS 2 / Business Studies / 2nd Term #9: JSS 2/JSS2 2ND TERM_/business_studies JSS2.docx / WEEK NINE / PRINTER’S CORRECTION SIGNS
+  JSS 2 / Business Studies / 2nd Term #10: JSS 2/JSS2 2ND TERM_/business_studies JSS2.docx / WEEK TEN / DEVELOPMENT IN KEYBOARDING
+  JSS 2 / English Language / 2nd Term #1: JSS 2/JSS2 2ND TERM_/english.js 2.docx / WEEK ONE / RIVISION OF LAST TERM WORK
+  JSS 2 / English Language / 2nd Term #2: JSS 2/JSS2 2ND TERM_/english.js 2.docx / WEEK TWO / INTONATION
+  JSS 2 / English Language / 2nd Term #3: JSS 2/JSS2 2ND TERM_/english.js 2.docx / WEEK TWO / SPEECH WORK: Intonation / Stress
+  JSS 2 / English Language / 2nd Term #4: JSS 2/JSS2 2ND TERM_/english.js 2.docx / WEEK FOUR / Identification of the correct points of pauses in different words. (Im’port/’import, ‘refuse/re’fuse)
+  JSS 2 / English Language / 2nd Term #5: JSS 2/JSS2 2ND TERM_/english.js 2.docx / WEEK FIVE / LESSON 1: COMPOSITION
+  JSS 2 / English Language / 2nd Term #6: JSS 2/JSS2 2ND TERM_/english.js 2.docx / WEEK SIX / LESSON WORK: Review of /stress/ Intonation. Reference to week 3 and 4
+  JSS 2 / English Language / 2nd Term #7: JSS 2/JSS2 2ND TERM_/english.js 2.docx / WEEK SEVEN / LESSON ONE: CONSTANT /S/ AND /Z/
+  JSS 2 / English Language / 2nd Term #8: JSS 2/JSS2 2ND TERM_/english.js 2.docx / WEEK EIGHT / LESSON ONE: SPEECH WORK – Consonant Sounds /k/ and /g/
+  JSS 2 / English Language / 2nd Term #9: JSS 2/JSS2 2ND TERM_/english.js 2.docx / WEEK NINE / TITLE: SPEECH WORK: Consonant /m/, /n/ and /⌡/
+  JSS 2 / Computer Studies / 2nd Term #1: JSS 2/JSS2 2ND TERM_/jss 2 computer.doc / WEEK 1 / Programming Language
+  JSS 2 / Computer Studies / 2nd Term #2: JSS 2/JSS2 2ND TERM_/jss 2 computer.doc / WEEK 2 / BASIC programming language
+  JSS 2 / Computer Studies / 2nd Term #3: JSS 2/JSS2 2ND TERM_/jss 2 computer.doc / WEEK 3 / Examples of BASIC PL
+  JSS 2 / Computer Studies / 2nd Term #4: JSS 2/JSS2 2ND TERM_/jss 2 computer.doc / WEEK 4 / Graphic Packages
+  JSS 2 / Computer Studies / 2nd Term #5: JSS 2/JSS2 2ND TERM_/jss 2 computer.doc / WEEK 5 / features of the graphics Packages
+  JSS 2 / Computer Studies / 2nd Term #6: JSS 2/JSS2 2ND TERM_/jss 2 computer.doc / WEEK 5 / Graphic Packages-Paint tools
+  JSS 2 / Computer Studies / 2nd Term #7: JSS 2/JSS2 2ND TERM_/jss 2 computer.doc / WEEK 7-8 / Information and Communication Technology
+  JSS 2 / Computer Studies / 2nd Term #8: JSS 2/JSS2 2ND TERM_/jss 2 computer.doc / WEEK 9 / ICT Gadgets - the GSM
+  JSS 2 / Computer Studies / 2nd Term #9: JSS 2/JSS2 2ND TERM_/jss 2 computer.doc / WEEK 10 / ICT Gadget- fax and telephone
+  JSS 2 / Agricultural Science / 3rd Term #1: JSS 2/JSS2 3RD TERM_/AGRIC.docx / WEEK 1 / FISH FARMING
+  JSS 2 / Agricultural Science / 3rd Term #2: JSS 2/JSS2 3RD TERM_/AGRIC.docx / WEEK2 / CLASSIFICATION OF FISHES
+  JSS 2 / Agricultural Science / 3rd Term #3: JSS 2/JSS2 3RD TERM_/AGRIC.docx / WEEK3-4 / CONDITIONS OR FACTORS NECESSARY FOR SITING A FISH POND
+  JSS 2 / Agricultural Science / 3rd Term #4: JSS 2/JSS2 3RD TERM_/AGRIC.docx / WEEK 5 & 6 / FOREST AND FOREST USES
+  JSS 2 / Agricultural Science / 3rd Term #5: JSS 2/JSS2 3RD TERM_/AGRIC.docx / WEEK 8 & 9 / FOREST RESOURCES AND USES
+  JSS 2 / Basic Science / 3rd Term #1: JSS 2/JSS2 3RD TERM_/BASIC SCIENCE.docx / WEEK 1 / : THERMAL ENERGY.
+  JSS 2 / Basic Science / 3rd Term #2: JSS 2/JSS2 3RD TERM_/BASIC SCIENCE.docx / WEEK2 / : THERMAL ENERGY {2}
+  JSS 2 / Basic Science / 3rd Term #3: JSS 2/JSS2 3RD TERM_/BASIC SCIENCE.docx / WEEK 3 / : REPRODUCTIVE HEALTH
+  JSS 2 / Basic Science / 3rd Term #4: JSS 2/JSS2 3RD TERM_/BASIC SCIENCE.docx / WEEK4 / : ABSTINENCE
+  JSS 2 / Basic Science / 3rd Term #5: JSS 2/JSS2 3RD TERM_/BASIC SCIENCE.docx / WEEK 5 / : CHEMICALS
+  JSS 2 / Basic Science / 3rd Term #6: JSS 2/JSS2 3RD TERM_/BASIC SCIENCE.docx / WEEK 6 / : SAFETY MEASURES
+  JSS 2 / Basic Science / 3rd Term #7: JSS 2/JSS2 3RD TERM_/BASIC SCIENCE.docx / WEEK 7&8 / : DRUG ABUSE
+  JSS 2 / Basic Science / 3rd Term #8: JSS 2/JSS2 3RD TERM_/BASIC SCIENCE.docx / WEEK9 / : CRUDE OIL AND PETROCHEMICALS (1)
+  JSS 2 / Basic Science / 3rd Term #9: JSS 2/JSS2 3RD TERM_/BASIC SCIENCE.docx / WEEK 10 / : CRUDE OIL AND PETROCHEMICALS
+  JSS 2 / Basic Technology / 3rd Term #1: JSS 2/JSS2 3RD TERM_/BASIC TECHNOLOGY.docx / Week1 / . revision of last term work
+  JSS 2 / Basic Technology / 3rd Term #2: JSS 2/JSS2 3RD TERM_/BASIC TECHNOLOGY.docx / Week2 / Belt and chain drive
+  JSS 2 / Basic Technology / 3rd Term #3: JSS 2/JSS2 3RD TERM_/BASIC TECHNOLOGY.docx / Week 4 / .        gears                                                                                                              A gear or cogwheel is a rotating machine part having cut teeth, or cogs, whi
+  JSS 2 / Basic Technology / 3rd Term #4: JSS 2/JSS2 3RD TERM_/BASIC TECHNOLOGY.docx / Week 5 / gear ratio
+  JSS 2 / Basic Technology / 3rd Term #5: JSS 2/JSS2 3RD TERM_/BASIC TECHNOLOGY.docx / Week 8 / setting out tools
+  JSS 2 / Basic Technology / 3rd Term #6: JSS 2/JSS2 3RD TERM_/BASIC TECHNOLOGY.docx / Week 9 / building services
+  JSS 2 / Basic Technology / 3rd Term #7: JSS 2/JSS2 3RD TERM_/BASIC TECHNOLOGY.docx / week  10 / Building project
+  JSS 2 / Basic Technology / 3rd Term #8: JSS 2/JSS2 3RD TERM_/BASIC TECHNOLOGY.docx / week  11 / revision
+  JSS 2 / Basic Technology / 3rd Term #9: JSS 2/JSS2 3RD TERM_/BASIC TECHNOLOGY.docx / week 12 / exam
+  JSS 2 / Business Studies / 3rd Term #1: JSS 2/JSS2 3RD TERM_/BUSINESS STUDIES.docx / WEEK ONE / SPEED DEVELOPMENT AND ACCURACY SKILLS
+  JSS 2 / Business Studies / 3rd Term #2: JSS 2/JSS2 3RD TERM_/BUSINESS STUDIES.docx / WEEK TWO / TECHNIQUES DEVELOPMENT IN KEYBOARDING
+  JSS 2 / Business Studies / 3rd Term #3: JSS 2/JSS2 3RD TERM_/BUSINESS STUDIES.docx / WEEK THREE / PARAGRAPHING
+  JSS 2 / Business Studies / 3rd Term #4: JSS 2/JSS2 3RD TERM_/BUSINESS STUDIES.docx / WEEK FOUR / PAGE SET – UP
+  JSS 2 / Business Studies / 3rd Term #5: JSS 2/JSS2 3RD TERM_/BUSINESS STUDIES.docx / WEEK FIVE / MEMORANDUM
+  JSS 2 / Business Studies / 3rd Term #6: JSS 2/JSS2 3RD TERM_/BUSINESS STUDIES.docx / WEEK SIX / E-MAIL
+  JSS 2 / Business Studies / 3rd Term #7: JSS 2/JSS2 3RD TERM_/BUSINESS STUDIES.docx / WEEK	7 / PRINTER CORRECTION SIGNS
+  JSS 2 / Business Studies / 3rd Term #8: JSS 2/JSS2 3RD TERM_/BUSINESS STUDIES.docx / WEEK 8 / OFFICE EQUIPMENT
+  JSS 2 / Business Studies / 3rd Term #9: JSS 2/JSS2 3RD TERM_/BUSINESS STUDIES.docx / WEEK 9 / OFFICE PROCEDURE
+  JSS 2 / Civic Education / 3rd Term #1: JSS 2/JSS2 3RD TERM_/CIVIC.docx / WEEK 2 / Voter’s Education
+  JSS 2 / Civic Education / 3rd Term #2: JSS 2/JSS2 3RD TERM_/CIVIC.docx / WEEK 3 / Voters’ Responsibilities
+  JSS 2 / Civic Education / 3rd Term #3: JSS 2/JSS2 3RD TERM_/CIVIC.docx / WEEK 4 / BASIC QUALIFICATIONS FOR ELECTION
+  JSS 2 / Civic Education / 3rd Term #4: JSS 2/JSS2 3RD TERM_/CIVIC.docx / WEEK 5 / Importance of Voting
+  JSS 2 / Civic Education / 3rd Term #5: JSS 2/JSS2 3RD TERM_/CIVIC.docx / WEEK 6 AND 7 / Electoral Malpractices in Nigeria
+  JSS 2 / Civic Education / 3rd Term #6: JSS 2/JSS2 3RD TERM_/CIVIC.docx / WEEK 8 AND 9 / How to Prevent Electoral Malpractices
+  JSS 2 / Computer Studies / 3rd Term #1: JSS 2/JSS2 3RD TERM_/COMPUTER.docx / WEEK : 1 / REVISION
+  JSS 2 / Computer Studies / 3rd Term #2: JSS 2/JSS2 3RD TERM_/COMPUTER.docx / WEEK : 2 / INTERNET
+  JSS 2 / Computer Studies / 3rd Term #3: JSS 2/JSS2 3RD TERM_/COMPUTER.docx / WEEK: THREE / BENEFITS OF THE INTERNET
+  JSS 2 / Computer Studies / 3rd Term #4: JSS 2/JSS2 3RD TERM_/COMPUTER.docx / WEEK FOUR / INTERNET ENVIRONMENT
+  JSS 2 / Computer Studies / 3rd Term #5: JSS 2/JSS2 3RD TERM_/COMPUTER.docx / WEEK 5 / NETWORK GROUPS
+  JSS 2 / Computer Studies / 3rd Term #6: JSS 2/JSS2 3RD TERM_/COMPUTER.docx / WEEK 6 / FILE SHARING
+  JSS 2 / Computer Studies / 3rd Term #7: JSS 2/JSS2 3RD TERM_/COMPUTER.docx / WEEK: 7-8 / COMPUTER ETHICS II
+  JSS 2 / Computer Studies / 3rd Term #8: JSS 2/JSS2 3RD TERM_/COMPUTER.docx / WEEK: 9-10 / SAFETY MEASURES
+  JSS 2 / English Language / 3rd Term #1: JSS 2/JSS2 3RD TERM_/ENGLISH.docx / WEEK ONE / (REVISION
+  JSS 2 / English Language / 3rd Term #2: JSS 2/JSS2 3RD TERM_/ENGLISH.docx / WEEK TWO / MORE ON MYTHS AND LEGENDS
+  JSS 2 / English Language / 3rd Term #3: JSS 2/JSS2 3RD TERM_/ENGLISH.docx / WEEK THREE / CONSONANT SOUNDS / ∫//and
+  JSS 2 / English Language / 3rd Term #4: JSS 2/JSS2 3RD TERM_/ENGLISH.docx / WEEK FOUR / Consonant sound /θ/ and /α/ think / father, mouth/ lather
+  JSS 2 / English Language / 3rd Term #5: JSS 2/JSS2 3RD TERM_/ENGLISH.docx / WEEK FIVE / (Consonant Sound) /w/ and /j/
+  JSS 2 / English Language / 3rd Term #6: JSS 2/JSS2 3RD TERM_/ENGLISH.docx / WEEK SIX / CONTRASTING: VOWEL/U/ AND /U:/
+  JSS 2 / English Language / 3rd Term #7: JSS 2/JSS2 3RD TERM_/ENGLISH.docx / WEEK SEVEN / CONTRAST BETWEEN VOWELS/⊃: /∧ /
+  JSS 2 / English Language / 3rd Term #8: JSS 2/JSS2 3RD TERM_/ENGLISH.docx / WEEK EIGHT / CONSONANT AND VOWELS SOUNDS DIFFERENTIATED
+  JSS 2 / English Language / 3rd Term #9: JSS 2/JSS2 3RD TERM_/ENGLISH.docx / WEEK NINE / REVIEW OF THE CONSONANT SOUND /θ/ AND /ϑ/
+  JSS 2 / English Language / 3rd Term #10: JSS 2/JSS2 3RD TERM_/ENGLISH.docx / WEEK TEN / (10
+  JSS 2 / English Language / 3rd Term #11: JSS 2/JSS2 3RD TERM_/ENGLISH.docx / WEEK ELEVEN AND TWELVE / EXAMINATIONS.
+  JSS 2 / Cultural & Creative Arts / 3rd Term #1: JSS 2/JSS2 3RD TERM_/FINE ART.docx / WEEK 1 / TOPIC; PATTERNS.
+  JSS 2 / Cultural & Creative Arts / 3rd Term #2: JSS 2/JSS2 3RD TERM_/FINE ART.docx / WEEK 2 / TOPIC; KEY – SIGNATURE.
+  JSS 2 / Cultural & Creative Arts / 3rd Term #3: JSS 2/JSS2 3RD TERM_/FINE ART.docx / WEEK  3 / TOPIC; DANCE AS A CAREER.
+  JSS 2 / Cultural & Creative Arts / 3rd Term #4: JSS 2/JSS2 3RD TERM_/FINE ART.docx / WEEK 4 / TOPIC; BEAD WORKS.
+  JSS 2 / Cultural & Creative Arts / 3rd Term #5: JSS 2/JSS2 3RD TERM_/FINE ART.docx / WEEK 5 / TOPIC; TIME SIGNATURE
+  JSS 2 / Cultural & Creative Arts / 3rd Term #6: JSS 2/JSS2 3RD TERM_/FINE ART.docx / WEEK 6 / TOPIC; CROCHETING.
+  JSS 2 / Cultural & Creative Arts / 3rd Term #7: JSS 2/JSS2 3RD TERM_/FINE ART.docx / WEEK 7 / TOPIC; PAPER MACHE.
+  JSS 2 / Cultural & Creative Arts / 3rd Term #8: JSS 2/JSS2 3RD TERM_/FINE ART.docx / WEEK 8 / TOPIC; INTERVALS.
+  JSS 2 / Cultural & Creative Arts / 3rd Term #9: JSS 2/JSS2 3RD TERM_/FINE ART.docx / WEEK 9 / TOPIC; TIE – DYE.
+  JSS 2 / Cultural & Creative Arts / 3rd Term #10: JSS 2/JSS2 3RD TERM_/FINE ART.docx / WEEK 10 / SINGING AND RECORDER PLAYING.
+  JSS 2 / French / 3rd Term #1: JSS 2/JSS2 3RD TERM_/FRENCH-1.docx / WEEK ONE / LA REVISION
+  JSS 2 / French / 3rd Term #2: JSS 2/JSS2 3RD TERM_/FRENCH-1.docx / WEEK TWO / EXPLIQUER L’IMPRESSION DU SPORT.
+  JSS 2 / French / 3rd Term #3: JSS 2/JSS2 3RD TERM_/FRENCH-1.docx / WEEK THREE / SAVOIR NOMMER: LES UTENSIls LES.
+  JSS 2 / French / 3rd Term #4: JSS 2/JSS2 3RD TERM_/FRENCH-1.docx / WEEK FOUR / SAVOIR DIRE- CE QU’ON MANGE.
+  JSS 2 / French / 3rd Term #5: JSS 2/JSS2 3RD TERM_/FRENCH-1.docx / WEEK FIVE / SAVOIR DIRE CE QU’ON BOIT.
+  JSS 2 / French / 3rd Term #6: JSS 2/JSS2 3RD TERM_/FRENCH-1.docx / WEEK SIX / LES FRUITS.
+  JSS 2 / French / 3rd Term #7: JSS 2/JSS2 3RD TERM_/FRENCH-1.docx / WEEK SEVEN / DEMANDER POLIMENTS.
+  JSS 2 / French / 3rd Term #8: JSS 2/JSS2 3RD TERM_/FRENCH-1.docx / WEEK EIGHT / EXPRIMER LA GRATITUDE ET REPONDRE A UNE GRATITUDEE.
+  JSS 2 / French / 3rd Term #9: JSS 2/JSS2 3RD TERM_/FRENCH-1.docx / WEEK NINE / SAVOIR DEMANDER UN REMEDE DANS UNE
+  JSS 2 / Home Economics / 3rd Term #1: JSS 2/JSS2 3RD TERM_/HOME ECONS-1.docx / WEEK: 	ONE / REVISION OF LAST TERM’S WORK
+  JSS 2 / Home Economics / 3rd Term #2: JSS 2/JSS2 3RD TERM_/HOME ECONS-1.docx / WEEK: 		TWO / RESOURCES AND DECISION MAKING
+  JSS 2 / Home Economics / 3rd Term #3: JSS 2/JSS2 3RD TERM_/HOME ECONS-1.docx / WEEK: 		THREE / FOOD NUTRIENTS
+  JSS 2 / Home Economics / 3rd Term #4: JSS 2/JSS2 3RD TERM_/HOME ECONS-1.docx / WEEK: 		FOUR / FOOD HYGIENE AND PREPARATION
+  JSS 2 / Home Economics / 3rd Term #5: JSS 2/JSS2 3RD TERM_/HOME ECONS-1.docx / WEEK: 		FIVE / KITCHEN AND KITCHEN EQUIPMENT
+  JSS 2 / Home Economics / 3rd Term #6: JSS 2/JSS2 3RD TERM_/HOME ECONS-1.docx / WEEK: 	SIX & SEVEN / FOOD PURCHASING, PROCESSING, PRESERVATION AND SAFETY
+  JSS 2 / Home Economics / 3rd Term #7: JSS 2/JSS2 3RD TERM_/HOME ECONS-1.docx / WEEK: 	EIGHT / FOOD PURCHASING, PROCESSING, PRESERVATION AND SAFETY
+  JSS 2 / Home Economics / 3rd Term #8: JSS 2/JSS2 3RD TERM_/HOME ECONS-1.docx / WEEK: 	NINE / EDGE FINISHES
+  JSS 2 / Home Economics / 3rd Term #9: JSS 2/JSS2 3RD TERM_/HOME ECONS-1.docx / WEEK: 	TEN / OPENING AND FASTENING
+  JSS 2 / Home Economics / 3rd Term #10: JSS 2/JSS2 3RD TERM_/HOME ECONS-1.docx / WEEK: 	ELEVEN & TWELVE / REVISION AND EXAMINATION
+  JSS 2 / Mathematics / 3rd Term #1: JSS 2/JSS2 3RD TERM_/MATHS.docx / WEEK 1 AND  2 / DISTANCES AND TIME, REAL LIFE GRAPH
+  JSS 2 / Mathematics / 3rd Term #2: JSS 2/JSS2 3RD TERM_/MATHS.docx / WEEK 3 / ANGLES AND POLYGON
+  JSS 2 / Mathematics / 3rd Term #3: JSS 2/JSS2 3RD TERM_/MATHS.docx / WEEK 4 / ANGLES OF ELEVATION AND DEPRESSION
+  JSS 2 / Mathematics / 3rd Term #4: JSS 2/JSS2 3RD TERM_/MATHS.docx / WEEK 5AND 6 / STATISTICS
+  JSS 2 / Mathematics / 3rd Term #5: JSS 2/JSS2 3RD TERM_/MATHS.docx / WEEK 7 / REVIEW OF FIRST HALF TERM’S
+  JSS 2 / Mathematics / 3rd Term #6: JSS 2/JSS2 3RD TERM_/MATHS.docx / WEEK 8AND 9 / PROBABILITY
+  JSS 2 / Physical & Health Education / 3rd Term #1: JSS 2/JSS2 3RD TERM_/PHE.docx / Week 1 / NON COMMUNICABLE DISEASES
+  JSS 2 / Physical & Health Education / 3rd Term #2: JSS 2/JSS2 3RD TERM_/PHE.docx / WEEK 2 / PREVENTION OF NON COMMUNICABLE DISEASES
+  JSS 2 / Physical & Health Education / 3rd Term #3: JSS 2/JSS2 3RD TERM_/PHE.docx / WEEK 3 / POSTURE AND POSTURAL DEFECTS
+  JSS 2 / Physical & Health Education / 3rd Term #4: JSS 2/JSS2 3RD TERM_/PHE.docx / WEEkFOUR / POSTURAL DEFECTS.
+  JSS 2 / Physical & Health Education / 3rd Term #5: JSS 2/JSS2 3RD TERM_/PHE.docx / WEEK 5 / CAUSES OF POSTURAL DEFECTS
+  JSS 2 / Physical & Health Education / 3rd Term #6: JSS 2/JSS2 3RD TERM_/PHE.docx / WEEK 6 / SPORTS AND THE SOCIETY
+  JSS 2 / Physical & Health Education / 3rd Term #7: JSS 2/JSS2 3RD TERM_/PHE.docx / WEEK 7&8 / ISSUES AND CHALLENGES IN PHYSICAL AND HEALTH EDUCATION
+  JSS 2 / Physical & Health Education / 3rd Term #8: JSS 2/JSS2 3RD TERM_/PHE.docx / WEEK 9 / HEALTH IMPLICATIONS OF HUMAN TRAFFICKING ON VICTIM
+  JSS 2 / Physical & Health Education / 3rd Term #9: JSS 2/JSS2 3RD TERM_/PHE.docx / WEEK 10 / SPORT LAWS
+  JSS 2 / Physical & Health Education / 3rd Term #10: JSS 2/JSS2 3RD TERM_/PHE.docx / WEEK ELEVEN / REVISION
+  JSS 2 / Physical & Health Education / 3rd Term #11: JSS 2/JSS2 3RD TERM_/PHE.docx / WEEK TWELVE / EXAMINATION
+  JSS 2 / Social Studies / 3rd Term #1: JSS 2/JSS2 3RD TERM_/SOCIAL STUDIES.docx / WEEK ONE / : REVISION OF LAST TERM WORK
+  JSS 2 / Social Studies / 3rd Term #2: JSS 2/JSS2 3RD TERM_/SOCIAL STUDIES.docx / WEEK TWO / SCIENCE, TECHNOLOGY AND SOCIETY – MEANING AND IMPORTANCE
+  JSS 2 / Social Studies / 3rd Term #3: JSS 2/JSS2 3RD TERM_/SOCIAL STUDIES.docx / WEEK THREE / SCIENCE AND TECHNOLOGY IN TRADITIONAL  SOCEITY.
+  JSS 2 / Social Studies / 3rd Term #4: JSS 2/JSS2 3RD TERM_/SOCIAL STUDIES.docx / WEEK FOUR / HOME APPLIANCE
+  JSS 2 / Social Studies / 3rd Term #5: JSS 2/JSS2 3RD TERM_/SOCIAL STUDIES.docx / WEEK FIVE / DANGERS IN WRONG USE OF APPLIANCES
+  JSS 2 / Social Studies / 3rd Term #6: JSS 2/JSS2 3RD TERM_/SOCIAL STUDIES.docx / WEEK SIX / ASSERTIVENESS
+  JSS 2 / Social Studies / 3rd Term #7: JSS 2/JSS2 3RD TERM_/SOCIAL STUDIES.docx / WEEK SEVEN / NATIONAL ECONOMY – SAVING AND WAYS OF SAVING
+  JSS 2 / Social Studies / 3rd Term #8: JSS 2/JSS2 3RD TERM_/SOCIAL STUDIES.docx / WEEK EIGHT / KEEPING MONEY IN THE BANK
+  JSS 2 / Social Studies / 3rd Term #9: JSS 2/JSS2 3RD TERM_/SOCIAL STUDIES.docx / WEEK NINE / NATIONAL ECONOMY COMMUNICATION
+  JSS 2 / Social Studies / 3rd Term #10: JSS 2/JSS2 3RD TERM_/SOCIAL STUDIES.docx / WEEK TEN / FINDING HELP
+  JSS 2 / Yoruba / 3rd Term #1: JSS 2/JSS2 3RD TERM_/YORUBA.docx / WEEK 1 / EKA ISE: EDE
+  JSS 2 / Yoruba / 3rd Term #2: JSS 2/JSS2 3RD TERM_/YORUBA.docx / WEEK 2 / EKA ISE : EDE
+  JSS 2 / Yoruba / 3rd Term #3: JSS 2/JSS2 3RD TERM_/YORUBA.docx / WEEK 3 / EKA ISE : EDE
+  JSS 2 / Yoruba / 3rd Term #4: JSS 2/JSS2 3RD TERM_/YORUBA.docx / WEEK 5 / EKA ISE: ASA
+  JSS 2 / Yoruba / 3rd Term #5: JSS 2/JSS2 3RD TERM_/YORUBA.docx / WEEK 6 / EKA ISE: EDE
+  JSS 2 / Yoruba / 3rd Term #6: JSS 2/JSS2 3RD TERM_/YORUBA.docx / WEEK 7 / EKA ISE: EDE
+  JSS 2 / Yoruba / 3rd Term #7: JSS 2/JSS2 3RD TERM_/YORUBA.docx / WEEK 8 / EKA ISE : EDE
+  JSS 2 / Yoruba / 3rd Term #8: JSS 2/JSS2 3RD TERM_/YORUBA.docx / WEEK 9 / EKA ISE: EDE
+  JSS 2 / Yoruba / 3rd Term #9: JSS 2/JSS2 3RD TERM_/YORUBA.docx / WEEK 10 / EKA ISE :  EDE
+  JSS 2 / Yoruba / 3rd Term #10: JSS 2/JSS2 3RD TERM_/YORUBA.docx / WEEK 11 & 12 / EKA ISE : EDE
+  JSS 2 / Yoruba / 3rd Term #11: JSS 2/JSS2 3RD TERM_/YORUBA.docx / WEEK 11 & 12 / EKA ISE: ASA
+  JSS 2 / Yoruba / 3rd Term #12: JSS 2/JSS2 3RD TERM_/YORUBA.docx / WEEK 11 & 12 / EKA ISE: LITIRESO
+
+AUDIT BLOCKED — resolve the reported conditions before import. No database changes made.
