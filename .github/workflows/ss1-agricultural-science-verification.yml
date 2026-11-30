@@ -86,11 +86,13 @@ jobs:
           node --input-type=module - "$tmp/agricultural-science-text-plan.json" <<'NODE'
           import fs from 'node:fs';
           const plan = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-          if (plan.ready !== true) throw new Error('Agricultural Science text import plan is not ready: ' + JSON.stringify(plan.blockers));
-          if (plan.blockers.length !== 0) throw new Error('Unexpected text import blockers: ' + JSON.stringify(plan.blockers));
-          if (plan.rows.length !== 75) throw new Error('Expected 28 source rows plus 47 approved supplements; found ' + plan.rows.length);
+          const veterinaryGate = plan.blockers.filter(blocker => blocker.startsWith('OPEN_ITEM:AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB:'));
+          if (plan.ready !== false) throw new Error('Agricultural Science plan must remain blocked until independent veterinary sign-off: ' + JSON.stringify(plan.blockers));
+          if (veterinaryGate.length !== 1) throw new Error('Expected exactly the documented veterinary sign-off blocker: ' + JSON.stringify(plan.blockers));
+          if (plan.blockers.length !== 1) throw new Error('Unexpected additional Agricultural Science blockers: ' + JSON.stringify(plan.blockers));
+          if (plan.rows.length !== 75) throw new Error('Expected 28 source rows plus 47 reviewed lesson supplements; found ' + plan.rows.length);
           if (plan.identified_rows.filter(row => row.source_id !== null).length !== 28) throw new Error('Expected all 28 source rows to be parser-identified');
-          console.log('Verified: 28 ZIP source rows and 47 approved lesson supplements produce a blocker-free 75-row text import plan.');
+          console.log('Verified: all 28 ZIP source rows and 47 lesson supplements compile; student release remains blocked only by the required independent veterinary sign-off.');
           NODE
       - name: Rebuild source-bound Agricultural Science asset plan and enforce approval withholding
         shell: bash
