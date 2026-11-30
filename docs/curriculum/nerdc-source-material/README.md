@@ -18,7 +18,7 @@ It fails closed when the topic register cannot be mapped to one unique contiguou
 
 ## Current generated coverage
 
-The first extraction batch targets eleven source documents and 216 topic blocks:
+The first extraction batch targets eleven source documents and 217 topic blocks:
 - Primary 1 Cultural & Creative Arts — 16
 - Primary 4 CRS — 11
 - JSS1 Physical & Health Education — 18
@@ -26,7 +26,7 @@ The first extraction batch targets eleven source documents and 216 topic blocks:
 - JSS1 Social and Citizenship Studies — 29
 - JSS2 Nigerian History — 7
 - SS1 Biology — 20
-- JSS2 English Studies — 19
+- JSS2 English Studies — 20
 - SS1 English Language — 40
 - SS1 Digital Technologies — 17
 - SS2 Visual Arts — 22
