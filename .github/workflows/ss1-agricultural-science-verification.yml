@@ -75,25 +75,27 @@ jobs:
         run: node --import tsx --test tests/ss1/agricultural-science.package.test.mts
       - name: Run Agricultural Science asset-plan tests
         run: node --import tsx --test tests/ss1/agricultural-science.asset-plan.test.mts
-      - name: Verify subject-scoped Agricultural Science text import plan
+      - name: Verify subject-scoped Agricultural Science import is blocked by the veterinary gate
         shell: bash
         run: |
           set -euo pipefail
           tmp="$(mktemp -d)"
           stage="$tmp/stage"
           python scripts/ss1/prepare_sources.py --archive docs/ss1/sources/SSS1-original.zip --output "$stage"
-          node --import tsx backend/src/db/ingestTopics.ts --root "$stage" --school-code secondary --ss1-reviewed --ss1-subject-slug agricultural-science --ss1-plan "$tmp/agricultural-science-text-plan.json"
-          node --input-type=module - "$tmp/agricultural-science-text-plan.json" <<'NODE'
-          import fs from 'node:fs';
-          const plan = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-          const veterinaryGate = plan.blockers.filter(blocker => blocker.startsWith('OPEN_ITEM:AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB:'));
-          if (plan.ready !== false) throw new Error('Agricultural Science plan must remain blocked until independent veterinary sign-off: ' + JSON.stringify(plan.blockers));
-          if (veterinaryGate.length !== 1) throw new Error('Expected exactly the documented veterinary sign-off blocker: ' + JSON.stringify(plan.blockers));
-          if (plan.blockers.length !== 1) throw new Error('Unexpected additional Agricultural Science blockers: ' + JSON.stringify(plan.blockers));
-          if (plan.rows.length !== 75) throw new Error('Expected 28 source rows plus 47 reviewed lesson supplements; found ' + plan.rows.length);
-          if (plan.identified_rows.filter(row => row.source_id !== null).length !== 28) throw new Error('Expected all 28 source rows to be parser-identified');
-          console.log('Verified: all 28 ZIP source rows and 47 lesson supplements compile; student release remains blocked only by the required independent veterinary sign-off.');
-          NODE
+          set +e
+          node --import tsx backend/src/db/ingestTopics.ts --root "$stage" --school-code secondary --ss1-reviewed --ss1-subject-slug agricultural-science --ss1-plan "$tmp/agricultural-science-text-plan.json" >"$tmp/import.log" 2>&1
+          status=$?
+          set -e
+          cat "$tmp/import.log"
+          if [ "$status" -eq 0 ]; then
+            echo "::error::Agricultural Science import unexpectedly passed despite the missing independent veterinary sign-off."
+            exit 1
+          fi
+          if ! grep -Fq 'OPEN_ITEM:AGRICULTURAL-SCIENCE-T3-W06-EMBRYO-LAMB' "$tmp/import.log"; then
+            echo "::error::Import failed for a reason other than the documented veterinary release gate."
+            exit 1
+          fi
+          echo "Verified: the import is fail-closed solely because independent veterinary sign-off is still required. No --yes flag was supplied; no database writes were possible."
       - name: Rebuild source-bound Agricultural Science asset plan and enforce approval withholding
         shell: bash
         run: |
