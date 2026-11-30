@@ -124,7 +124,7 @@ The currently committed JSS1/JSS2/JSS3 import-preparation counts remain historic
 |---|---|---|---|---|
 | JSS1 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/1.pdf | Search-indexed full document lead; original binary/hash and full topic/outcome register pending |
 | JSS1 | Social and Citizenship Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/viewer.html?file=10.pdf | Search-indexed full document lead; original binary/hash and full topic/outcome register pending |
-| JSS1 | Christian Religious Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf | Search-indexed cover/document lead; original binary/hash and full topic/outcome register pending |
+| JSS1 | Christian Religious Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf | Directly opened 30-page PDF; 16 TOC topics and overview outcomes registered; original binary/hash and full per-topic performance objectives pending |
 | JSS1 | Physical & Health Education | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/6.pdf | Directly opened 32-page PDF; 18 TOC topics and overview outcomes registered; original binary/hash and full per-topic performance-objective extraction pending |
 | JSS2 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/viewer.html?file=1.pdf | Search-indexed full document lead; original binary/hash and full topic/outcome register pending |
 | JSS2 | Nigerian History | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/viewer.html?file=9.pdf | Search-indexed document lead; original binary/hash and full topic/outcome register pending |
