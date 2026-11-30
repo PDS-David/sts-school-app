@@ -1,0 +1,54 @@
+# Primary 3 and Primary 6 revised NERDC source retrieval log
+
+**Date checked:** 2026-11-30  
+**Repository:** PDS-David/sts-school-app  
+**Branch:** curriculum/primary3-6-official-source-retrieval-20261130  
+**Parent:** Agent 3 archive closure commit 5136aca5220880f2eca6be7478578bbb369bd28c
+
+## Purpose
+
+Recover the official September 2025 New Revised Basic Education Curriculum (BEC) documents for Primary 3 and Primary 6, verify their identity and bytes, and then add only source-verified curriculum material to the class/subject register.
+
+This log does not treat legacy curriculum PDFs, teacher-authored notes, or heuristic archive topic extraction as substitutes for the revised NERDC documents.
+
+## Official publication routes verified
+
+1. NERDC's official New Revised Basic Education Curriculum index: https://nerdc.gov.ng/content_manager/new_curriculum_home.html
+   - The page explicitly lists separate links for Primary School 1, 2, 3, 4, 5 and 6.
+   - The Primary 3 and Primary 6 links point to the NERDC LMIS host at https://lmis.nerdcportals.com.ng/pry_3 and https://lmis.nerdcportals.com.ng/pry_6, respectively.
+2. NERDC's official approved subject-offerings document: https://www.nerdc.gov.ng/content_manager/Basic%20and%20Senior%20Secondary%20Education%20Curriculum%20Offerings.pdf
+   - Primary 1–3 offering: English Studies, Mathematics, one Nigerian Language, Basic Science, Physical & Health Education, CRS for Christian pupils / Islamic Studies for Muslim pupils, Nigerian History, Social and Citizenship Studies, Cultural & Creative Arts, and optional Arabic. Minimum 9, maximum 10.
+   - Primary 4–6 offering: English Studies, Mathematics, one Nigerian Language, Basic Science and Technology, Physical & Health Education, Basic Digital Literacy, CRS / Islamic Studies, Nigerian History, Social and Citizenship Studies, Cultural & Creative Arts, Pre-vocational Studies, optional French and optional Arabic. Minimum 11, maximum 12 or 13.
+3. The official NERDC curriculum index also links to older combined Primary 1–3 and Primary 4–6 pages. Those pages expose legacy subject-grouped documents and are not accepted as proof of the September 2025 revised class-specific curriculum.
+
+## Retrieval attempts and outcome
+
+| Candidate | Evidence / attempt | Result | Status |
+|---|---|---|---|
+| Primary 3 official landing route | Linked from NERDC's New Revised BEC index to https://lmis.nerdcportals.com.ng/pry_3 | Link target could not be fetched by the research client (returned 404) | Official route identified; content unresolved |
+| Primary 6 official landing route | Linked from NERDC's New Revised BEC index to https://lmis.nerdcportals.com.ng/pry_6 | Link target could not be fetched by the research client (returned 404) | Official route identified; content unresolved |
+| Primary 3 direct PDF candidate | https://lmis.nerdcportals.com.ng/pry_3/necurrdc/1.pdf | Not accessible; path inferred from other class folders and not confirmed by NERDC | Unverified candidate; do not register |
+| Primary 6 direct PDF candidate | https://lmis.nerdcportals.com.ng/pry_6/necurrdc/1.pdf | Not accessible; path inferred from other class folders and not confirmed by NERDC | Unverified candidate; do not register |
+| Search-engine indexed revised PDFs | Targeted searches for Primary 3 / Primary 6, September 2025, and the LMIS host | No matching P3/P6 revised curriculum PDF surfaced | No source recovered |
+
+The same LMIS host serves verifiable September 2025 revised curriculum PDFs for other levels (for example, Primary 4 English Studies at https://lmis.nerdcportals.com.ng/pry_4/necurrdc/1.pdf). That validates the general publication host and document format, but does not validate any guessed Primary 3 or Primary 6 path.
+
+## Register and archive reconciliation
+
+- The existing official-PDF fingerprint manifest on the parent branch contains 14 verified documents, but none is for Primary 3 or Primary 6.
+- Agent 3's PR #1116 contains the separate archive identity register and crosswalk. Its teacher-authored legacy notes remain archive evidence only, not NERDC source evidence.
+- No P3/P6 document has been added to the official fingerprint manifest from this investigation.
+- No topics or outcomes have been promoted from the archive's heuristic/unreviewed extraction into verified curriculum content.
+
+## What is required to close this blocker
+
+1. Obtain a working NERDC publication route or the official P3 and P6 PDFs from the NERDC LMIS portal.
+2. Verify each PDF's cover/title, class, subject, September 2025 edition, PDF signature, byte size and SHA-256.
+3. Extract and review the actual theme, topic and learning-outcome structure.
+4. Add fingerprints and reviewed curriculum records only after those checks pass.
+
+## Safety / provenance rule
+
+Until the official source files are recovered and verified, Primary 3 and Primary 6 revised curriculum coverage remains SOURCE NOT VERIFIED. This is not a claim that NERDC has not published the documents; it records that the official landing routes and direct candidate paths could not be retrieved in this investigation.
+
+No production database writes, curriculum imports, student activation, deployment or PR merge were performed.
