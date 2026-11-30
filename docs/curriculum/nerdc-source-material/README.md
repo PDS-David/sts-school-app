@@ -14,7 +14,7 @@ The builder only creates a bundle when:
 2. each approved topic is matched to its printed PDF page; all `Learning Outcome` blocks on that page are retained, including multiple blocks for one topic; the number of unique registered pages must exist in the PDF; multiple topics on one page are split only by an explicit reviewed rule; unmatched blocks are preserved separately and never attached by guesswork;
 3. every topic title or documented detailed-page heading is present in its corresponding page block; an ambiguous alignment fails closed.
 
-It fails closed when the topic register cannot be mapped to one unique contiguous run of source blocks. It does not guess term allocation, generate lesson text, modify canonical curriculum rows or write to the production database.
+It fails closed when a required printed page cannot be identified, a topic cannot be matched to its page content, or a multi-topic page has no reviewed splitter. It does not guess term allocation, generate lesson text, modify canonical curriculum rows or write to the production database.
 
 ## Current generated coverage
 
@@ -33,6 +33,6 @@ The first extraction batch targets eleven source documents and 217 topic-level s
 
 The SS1 English page 14 contains two topic rows under one shared Learning Outcome; the importer splits the page into separate per-topic source extracts while retaining the shared source-block provenance.\n\nThe JSS2 English PDF has two TOC/body-heading differences: page 18 is registered as “Reading and Appreciation of short plays” while the body heading reads “Reading and Appreciating class-appropriate plays”; page 19 is registered as “Creating good skits” while the body heading reads “Skit-making”. The canonical TOC wording is retained for learners, and the detailed-page heading is preserved separately in each source bundle.
 
-Other verified PDFs are intentionally not forced into a one-block-per-topic mapping where their extracted page structure and topic-register counts differ. Those require a page-level mapping audit before source material is attached to topics.
+Other official PDFs remain outside this extraction batch until their topic registers, learning outcomes and page mappings have been independently verified.
 
 These are source-grounding records for the existing AI lesson generator, not student-facing lessons or a declaration that a subject is ready for release.
