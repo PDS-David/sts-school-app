@@ -1,0 +1,48 @@
+# HANDOVER: JSS 1 curriculum import preparation
+
+**This is an import-preparation contribution only.** Nothing has been imported. There was no database access, and nothing was migrated, seeded, deployed or merged.
+
+## What arrived
+- Archive: `JSS_1-20260507T071057Z-3-001.zip` (sha256 `2d89d37b…858a1`), auto-identified as **JSS 1 only**, with 3 terms.
+- The loose `JSS1 1ST TERM_/` folder is a byte-identical duplicate of `JSS1 1ST TERM -….zip`. The 2nd and 3rd Term material exists only inside their nested ZIPs.
+
+## What is in this folder
+| File | Purpose |
+|---|---|
+| `topic_inventory.csv` / `.json` | 407 traceable records. Each one gives class, subject, term, order, source week label, parsed week numbers, title, subtopics/objectives excerpts where present, delivery mode, exam-prep flag (always false for JSS 1), status, review flags and notes, archive path, file sha256, extracted-text line, and the sha256 of the topic body. |
+| `subject_coverage_report.csv` | Counts by subject × term, coverage status and gap notes |
+| `source_reconciliation.csv` | All 59 archive entries (top level and nested) with sha256, status, rows contributed and duplicates |
+| `validation_report.md` | The checks, results, test runs and decisions D1–D14 |
+| `import_ready/` | The importer's exact 369-row plan (`PlannedDbRow` format) plus the dry-run log |
+| `tools/` | The read-only harness and package builder used to produce all of the above (reproducible; no network or DB) |
+| `manifest.sha256` | Checksums of every file in this folder |
+
+How to read `record_status`:
+- `importer_plan`: clean
+- `importer_plan_title_cleanup`: content fine, title cosmetic
+- `importer_plan_needs_review`: carries a substantive flag
+- `pending_unsupported_format`: Music RTF, not in the plan
+- `not_imported_reviewed_exclusion` / `not_imported_parser_artifact`: kept visible for traceability only
+
+## Decisions the owner or subject experts must make before import
+1. **D1/D2 Music and provenance.** The Music T1 handout is RTF and carries a third-party school header (Elias International Schools). The Yoruba T1 W10 essay names the same school. Approve or replace.
+2. **D3/D4/D5 scheme rows leaking into the plan.** English T1 (11 rows), Yoruba T3 (9), Agric T3 #1, CCA T3 #1. Each needs an exact-source `lessonBodyStart`-style rule in `jss1CurriculumResolutions.ts`.
+3. **D6** Re-map Sigma English weeks 1–2 from Literature-in-English to English Language.
+4. **D7** Fix the Business Studies T2 week-9 rule: it compares `'9'`, but the label canonicalises to `'nine'`.
+5. **D8/D9** Basic Tech T2 (re-review the whole-file exclusion) and Business Studies T1 (a replacement source is needed). Both terms currently have **0** topics.
+6. **D10** Missing term files: CRS T1/T3, Computer Studies T1/T2, Music T2/T3, any IRS, and Yoruba T2 weeks 6+.
+7. **D11–D14** Revision/exam weeks, title cleanup, source week gaps, and one possibly off-subject CCA topic.
+
+Items 2–4 change the JSS1 importer's behaviour. They were deliberately **not** changed in this PR. After approval, implement them in `jss1CurriculumResolutions.ts` with tests, re-run the dry run, and regenerate `import_ready/` with `tools/`.
+
+## Reproduce
+```bash
+# from backend/ with dependencies installed
+node --import tsx ../docs/curriculum/incoming/jss1/tools/jss1_harness.mts "$PWD" "<archive-root>" /tmp/harness.json
+npx tsx src/db/ingestTopics.ts --root "<canonical-root>" --school-code secondary > /tmp/dryrun.txt   # dry run only
+pandoc -f rtf -t plain --wrap=none "<…>/JSS1 ALPHA TERM MUSIC HANDOUT.rtf" -o /tmp/music.txt         # then parseTopics → music_parsed.json
+python3 -I ../docs/curriculum/incoming/jss1/tools/build_jss1_package.py /tmp/harness.json /tmp/music_parsed.json <archive.zip> <out_dir> /tmp/dryrun.txt
+```
+
+## Not covered here
+This archive contains JSS 1 only. Primary 1–6, JSS 2–3 and SS 1–3 (SS 3 exam-prep only) must come from other class packages and other agents' `incoming/<class>/` directories. No other directory was touched.
