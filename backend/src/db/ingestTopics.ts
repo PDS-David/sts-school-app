@@ -253,6 +253,8 @@ const SUBJECT_PATTERNS: Array<[RegExp, string]> = [
   [/practical\s+life/i, 'Practical Life Activity'],
   [/civic/i, 'Civic Education'],
   [/\bp\.?\s*h\.?\s*e\.?\b|physical/i, 'Physical & Health Education'],
+  // Agricultural contains the substring "cultural"; classify it first so it cannot be swallowed by CCA.
+  [/agric/i, 'Agricultural Science'],
   [/\bcca\b|cultural/i, 'Cultural & Creative Arts'],
   // Keep the approved secondary subjects distinct: Data Processing is not
   // an alias for Computer Studies.
@@ -267,7 +269,6 @@ const SUBJECT_PATTERNS: Array<[RegExp, string]> = [
   [/economics/i, 'Economics'],
   [/commerce/i, 'Commerce'],
   [/govern|govt/i, 'Government'],
-  [/agric/i, 'Agricultural Science'],
   [/geography/i, 'Geography'],
   [/technical\s*drawing/i, 'Technical Drawing'],
   [/business\s*stud/i, 'Business Studies'],
