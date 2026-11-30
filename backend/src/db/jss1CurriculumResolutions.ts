@@ -96,6 +96,7 @@ export function applyJss1SourceTextResolution(
   // scheme-of-work rows cannot become student topics. Exact-source/JSS1-only.
   const lessonBodyStart: Record<string, { marker: RegExp; occurrence: number }> = {
     '1st Term/JSS 1 GENERAL MATHEMATICS.docx': { marker: /^\s*WEEK\s*1\s+TOPIC\s*:/gim, occurrence: 1 },
+    '1st Term/ENGLISH STUDIES.docx': { marker: /^\s*WEEK\s*1\b/gim, occurrence: 2 },
     '1st Term/SOCIAL STUDIES..docx': { marker: /^\s*WEEK\s+(?:1|ONE)\b/gim, occurrence: 2 },
     '2nd Term/JS 1 MATHS.docx': { marker: /^\s*WEEK\s*2\s*:/gim, occurrence: 1 },
     '2nd Term/new 2nd term SOCIAL STUDIES e note  2017 ..docx': { marker: /^\s*WEEK\s+(?:1|ONE)\b/gim, occurrence: 2 },
@@ -147,7 +148,7 @@ export function applyJss1SourceTextResolution(
     // Both the scheme and lesson body use Yoruba OSE headings. Normalize them,
     // then begin at the second Week-1 occurrence: the actual lesson sequence.
     text = normalizeYorubaWeeks(text);
-    text = fromNthMarker(text, /^\s*WEEK\s*1\s*$/gim, 2);
+    text = fromNthMarker(text, /^\s*WEEK\s*1\b/gim, 2);
   }
 
   text = normalizeInlineJss1WeekHeadings(text);
@@ -159,6 +160,9 @@ export function resolveJss1SubjectName<T extends { name: string; fallback: boole
   termLabel: string,
   subjectName: T,
 ): T {
+  if (termLabel === '2nd Term' && basename === 'Sigma Term 2018 Eng JSS1.docx') {
+    return { ...subjectName, name: 'English Language', fallback: false };
+  }
   if (termLabel === '3rd Term' && basename === 'S0CIAL STUDIES.docx') {
     return { ...subjectName, name: 'Social Studies', fallback: false };
   }
@@ -186,13 +190,30 @@ export function resolveJss1ParsedTopic<T extends ParsedTopicLike>(
   if (
     termLabel === '2nd Term'
     && basename === 'business_studies JSS1.docx'
-    && week === '9'
+    && (week === '9' || week === 'nine')
   ) {
     // The supplied Business Studies source itself contains a Week 9 chemicals
     // lesson. Review found it anomalous for this subject; do not invent a
     // replacement and do not import the anomalous row.
     return null;
   }
+
+  if (termLabel === '3rd Term' && basename === 'YORUBA.docx') {
+    // Audited JSS1 T3 Yoruba source: nine short scheme rows precede the nine
+    // substantive lesson notes. The inventory records scheme rows under 120
+    // characters and lesson bodies well above that threshold. The LITIRESO
+    // lesson repeats WEEK 2 although the source scheme places it in Week 3.
+    if (topic.body.trim().length < 120) return null;
+    if (week === '2' && /LITIRESO/i.test(topic.title)) return { ...topic, weekLabel: 'WEEK 3' };
+  }
+
+  if (termLabel === '3rd Term' && basename === 'AGRIC SCIENCE.docx'
+      && /^factor of\s+production\s*;\s*land$/i.test(topic.title.trim())
+      && topic.body.trim().length < 500) return null;
+
+  if (termLabel === '3rd Term' && basename === 'FINE ART.docx'
+      && /COSTUME IN DRAMA/i.test(topic.title)
+      && topic.body.trim().length < 1000) return null;
 
   if (termLabel === '3rd Term' && basename === 'MATHS.docx') {
     const normalizedTitle = topic.title.toLowerCase().replace(/\s+/g, ' ').trim();
