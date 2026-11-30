@@ -186,10 +186,13 @@ test('admin school selection survives lookup failures and remains reachable in a
 
 test('admin Users and logout routes fail visibly and use cross-platform confirmation', () => {
   const users = read('mobile/src/screens/AdminUsersScreen.tsx');
+  const boundary = read('mobile/src/components/ErrorBoundary.tsx');
   const auth = read('mobile/src/api/AuthContext.tsx');
   const adminMore = read('mobile/src/screens/admin/AdminMoreScreen.tsx');
   const financeMore = read('mobile/src/screens/admin/FinanceAdminMoreScreen.tsx');
   assert.ok(users.includes('<ErrorBoundary fallbackLabel="Couldn’t load the Users screen">'));
+  assert.ok(boundary.includes('Try again'));
+  assert.ok(boundary.includes("this.setState({ error: null })"), 'render errors can be retried without a full app restart');
   assert.ok(auth.includes("pending > 0 && Platform.OS !== 'web'"), 'web logout must not wait for a native-only Alert');
   assert.ok(auth.includes("try { await deleteSecureItems(['access_token', 'refresh_token']); } catch"));
   assert.ok(auth.includes("try { await AsyncStorage.removeItem('user'); } catch"));
