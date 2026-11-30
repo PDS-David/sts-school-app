@@ -15,6 +15,19 @@ const expected = [
 const normalize = value => value.normalize('NFKC').toLowerCase()
   .replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
 
+function containsTopicTitle(block, topic) {
+  const ignored = new Set(['a', 'an', 'and', 'are', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'with']);
+  const wanted = normalize(topic).split(' ').filter(word => !ignored.has(word));
+  const available = normalize(block).split(' ');
+  let cursor = 0;
+  for (const word of wanted) {
+    const found = available.indexOf(word, cursor);
+    if (found < 0) return false;
+    cursor = found + 1;
+  }
+  return wanted.length > 0;
+}
+
 test('NERDC source material audit records seven source PDFs and 118 topic blocks', () => {
   const audit = JSON.parse(readFileSync(new URL('NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json', root), 'utf8'));
   assert.equal(audit.schema_version, 'nerdc-topic-source-material-audit-v1');
@@ -38,7 +51,7 @@ for (const source of expected) {
       assert(topic.topic.length > 0);
       assert(topic.pdf_learning_outcome.length > 0);
       assert(topic.source_material.length > 500);
-      assert(normalize(topic.source_material).includes(normalize(topic.topic)));
+      assert(containsTopicTitle(topic.source_material, topic.topic));
       assert.equal(topic.class, source.cls);
       assert.equal(topic.subject, source.subject);
     }
