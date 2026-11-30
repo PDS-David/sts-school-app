@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/jss12-revised-extraction.yml'
       - 'scripts/extract-jss12-raw-text.py'
+      - 'scripts/dump-jss12-page-tables.py'
       - 'scripts/crawl-lmis-for-missing-sources.sh'
   workflow_dispatch:
 
@@ -23,9 +24,13 @@ jobs:
           ref: ${{ github.ref_name }}
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr
       - name: Source hunt (crawl + wider URL range; discovery only)
+        if: ${{ !hashFiles('docs/curriculum/jss1-jss2-revised/discovery/LMIS_CRAWL.csv') }}
         run: bash scripts/crawl-lmis-for-missing-sources.sh docs/curriculum/jss1-jss2-revised/discovery "$RUNNER_TEMP/crawl"
       - name: Raw page text (SHA-256 re-verified; OCR only for pages without text)
+        if: ${{ !hashFiles('docs/curriculum/jss1-jss2-revised/extraction/RAW_TEXT_EXTRACTION_LOG.csv') }}
         run: python3 scripts/extract-jss12-raw-text.py docs/curriculum/jss1-jss2-revised
+      - name: Structured page-table dump (evidence for local parser)
+        run: pip install pdfplumber && python3 scripts/dump-jss12-page-tables.py docs/curriculum/jss1-jss2-revised
       - name: Commit outputs
         run: |
           git config user.name "github-actions[bot]"
