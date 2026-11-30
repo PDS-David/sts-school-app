@@ -234,9 +234,11 @@ jobs:
             fi
           done <<'EOF'
           P1_CCA|https://lmis.nerdcportals.com.ng/pry_1/web/12.pdf
+          P1_CCA_ALT|https://lmis.nerdcportals.com.ng/pry_1/necurrdc/12.pdf
           P4_ENGLISH|https://lmis.nerdcportals.com.ng/pry_4/necurrdc/1.pdf
           P4_BDL|https://lmis.nerdcportals.com.ng/pry_4/necurrdc/14.pdf
           P4_CRS|https://lmis.nerdcportals.com.ng/pry_4/web/8.pdf
+          P4_CRS_ALT|https://lmis.nerdcportals.com.ng/pry_4/necurrdc/8.pdf
           JSS1_ENGLISH|https://lmis.nerdcportals.com.ng/jss_1/necurrdc/1.pdf
           JSS1_PHE|https://lmis.nerdcportals.com.ng/jss_1/necurrdc/6.pdf
           JSS1_CRS|https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf
@@ -253,7 +255,7 @@ jobs:
           {
             echo "### Official NERDC PDF binary retrieval"
             echo
-            echo "Retrieved valid PDF binaries: $successes / 14"
+            echo "Retrieved valid PDF binaries: $successes / 16"
             echo
             cat "$report"
           } >> "$GITHUB_STEP_SUMMARY"
