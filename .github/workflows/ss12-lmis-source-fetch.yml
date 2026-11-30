@@ -1,0 +1,32 @@
+name: SS1-SS2 LMIS Source Fetch (discovery only)
+# Downloads candidate SS1/SS2 revised NERDC PDFs from the official LMIS host,
+# fingerprints them and uploads PDFs + extracted text as a workflow artifact.
+# Discovery only: it never commits, imports, activates or promotes anything.
+on:
+  push:
+    branches: [curriculum/ss1-ss2-revised-completion]
+    paths: ['.github/workflows/ss12-lmis-source-fetch.yml', 'scripts/curriculum/lmis_ss12_fetch.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/curriculum
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - run: python3 scripts/curriculum/lmis_ss12_fetch.py "$RUNNER_TEMP/ss12" 40
+      - run: |
+          {
+            echo "### SS1/SS2 LMIS fetch"; echo
+            echo '```'; cut -d, -f1,2,5,7,10,13 "$RUNNER_TEMP/ss12/LMIS_SS12_FETCH.csv"; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ss12-lmis-fetch
+          path: ${{ runner.temp }}/ss12
+          if-no-files-found: error
+          retention-days: 30
