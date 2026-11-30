@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import {
   canonicalClassName,
@@ -8,6 +9,7 @@ import {
   classifyExistingStagedTopics,
   normalizeCurriculumLabel,
   parseArgs,
+  readDocuments,
   schoolCodeForClass,
   sourceMaterialFor,
 } from '../backend/src/db/importNerdcSourceMaterial.ts';
@@ -138,4 +140,19 @@ test('package activation is rejected until a separate reviewed approval workflow
   );
   assert.equal(parseArgs([]).apply, false, 'default remains read-only');
   assert.equal(parseArgs(['--apply']).apply, true, 'staging writes still require explicit --apply');
+});
+
+
+test('the staging importer loads only the six committed Primary/JSS bundles and all 98 topic records', async () => {
+  const sourceDir = fileURLToPath(new URL('../docs/curriculum/nerdc-source-material/', import.meta.url));
+  const documents = await readDocuments(sourceDir);
+  assert.deepEqual(documents.map(item => item.source_id), [
+    'P1_CCA',
+    'P4_CRS',
+    'JSS1_PHE',
+    'JSS1_ENGLISH',
+    'JSS1_SOCIAL_CITIZENSHIP',
+    'JSS2_NIGERIAN_HISTORY',
+  ]);
+  assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 98);
 });
