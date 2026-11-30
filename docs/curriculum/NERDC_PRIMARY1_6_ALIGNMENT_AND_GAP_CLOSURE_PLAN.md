@@ -244,3 +244,10 @@ The PDF was read through the indexed document service, but the original binary c
 ### Primary 4 Islamic Studies extraction limitation
 
 The official September 2025 Primary 4 Islamic Studies PDF was opened at https://lmis.nerdcportals.com.ng/pry_4/web/9.pdf. The indexed text exposes the cover and introductory material but not the curriculum tables on its eleven content pages; the document's text layer appears unavailable for those pages. A page-image retrieval attempt returned HTTP 404 from the PDF host. Therefore no Islamic Studies topics or learning outcomes have been transcribed into the register, and none have been inferred from CRS or another class. This remains a specific OCR/original-page-retrieval blocker for Primary 4 Islamic Studies.
+
+
+### Subject-offering denominator artifact
+
+The NERDC-approved subject offerings have been transcribed by class band into `docs/curriculum/primary1-6/NERDC_PRIMARY1_6_SUBJECT_OFFERINGS.csv`. It has 87 rows because it records each pupil-selectable alternative separately: 13 offering rows for each of Primary 1–3 and 16 for each of Primary 4–6. These are not counts of compulsory subjects. The denominator is 9 required subject slots plus one optional Arabic slot in Primary 1–3, and 11 required slots plus optional French and Arabic in Primary 4–6. The two CRS/IS rows represent one mutually exclusive religious-studies slot; the three Nigerian-language choices represent one slot. The user's confirmed choices (Yoruba, Igbo or Hausa; CRS or Islamic Studies by pupil faith) are encoded as choice groups.
+
+The CSV is based on NERDC's signed 8 September 2025 approved-subject notice. It establishes the approved offerings and optional/choice logic, **not** proof that the revised grade-level topic PDF for each class has been published or retrieved. Keep the separate per-grade PDF and topic/outcome verification statuses unchanged.
