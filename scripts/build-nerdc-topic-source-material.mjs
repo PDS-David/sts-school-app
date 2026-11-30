@@ -156,7 +156,6 @@ function extractPdfPages(source) {
 const sources = [
   { id: 'P1_CCA', csv: 'docs/curriculum/primary1-6/NERDC_PRIMARY1_CCA_TOC.csv', count: 16 },
   { id: 'P4_CRS', csv: 'docs/curriculum/primary1-6/NERDC_PRIMARY4_CRS_TOPICS_OUTCOMES.csv', count: 11 },
-  { id: 'P4_BDL', csv: 'docs/curriculum/primary1-6/NERDC_PRIMARY4_BASIC_DIGITAL_LITERACY_TOC.csv', count: 23 },
   { id: 'JSS1_PHE', csv: 'docs/curriculum/secondary/jss1/NERDC_JSS1_PHE_TOC.csv', count: 18 },
   { id: 'JSS1_CRS', csv: 'docs/curriculum/secondary/jss1/NERDC_JSS1_CRS_TOC.csv', count: 16 },
   { id: 'JSS1_ENGLISH', csv: 'docs/curriculum/secondary/jss1/NERDC_JSS1_ENGLISH_STUDIES_TOC.csv', count: 17 },
