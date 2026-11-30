@@ -3,6 +3,7 @@ name: Primary 1-6 Source Audit Tests
 # Validates the official Primary 1 CCA and Primary 4 English NERDC registers.
 # Tracks all grade/subject slots in the Primary 1-6 source-status register.
 # Verifies reconstructed Primary and stored JSS/SS1 source ZIPs against original SHA-256.
+# Also tests the revised JSS1 NERDC source-topic register.
 
 on:
   push:
@@ -13,11 +14,16 @@ on:
       - curriculum/nerdc-primary1-cca-register-20261130
       - curriculum/nerdc-primary1-6-source-status-20261130
       - curriculum/primary-archive-integrity-20261130
+      - test/secondary-nerdc-register-ci-20261130
     paths:
       - 'backend/src/db/ingestTopics.ts'
       - 'backend/src/db/primaryCurriculumResolutions.ts'
       - 'backend/src/db/primarySourceTextOverrides.ts'
       - 'docs/curriculum/primary1-6/**'
+      - 'docs/curriculum/secondary/**'
+      - 'docs/curriculum/NERDC_SECONDARY_SOURCE_DISCOVERY.md'
+      - 'docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv'
+      - 'tests/secondary-nerdc-register.test.mts'
       - 'docs/curriculum/source-archives/primary/**'
       - 'docs/curriculum/sources/**'
       - 'docs/jss3/sources/**'
@@ -33,6 +39,10 @@ on:
       - 'backend/src/db/primaryCurriculumResolutions.ts'
       - 'backend/src/db/primarySourceTextOverrides.ts'
       - 'docs/curriculum/primary1-6/**'
+      - 'docs/curriculum/secondary/**'
+      - 'docs/curriculum/NERDC_SECONDARY_SOURCE_DISCOVERY.md'
+      - 'docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv'
+      - 'tests/secondary-nerdc-register.test.mts'
       - 'docs/curriculum/source-archives/primary/**'
       - 'docs/curriculum/sources/**'
       - 'docs/jss3/sources/**'
@@ -67,7 +77,7 @@ jobs:
         run: npm install --prefix backend
       - name: Run Primary 1-6 source-resolution and inventory tests
         working-directory: backend
-        run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts
+        run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts ../tests/secondary-nerdc-register.test.mts
       - name: Build backend
         run: npm run build --prefix backend
 
@@ -191,4 +201,84 @@ jobs:
         with:
           name: junior-and-ss1-source-archive-integrity
           path: ${{ runner.temp }}/junior-and-ss1-source-archive-integrity.txt
+          if-no-files-found: error
+
+
+  fingerprint-official-nerdc-pdfs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the pinned official PDF fingerprint manifest
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            docs/curriculum
+          sparse-checkout-cone-mode: true
+      - name: Fetch official NERDC PDFs and enforce recorded binary fingerprints
+        shell: bash
+        run: |
+          set -euo pipefail
+          manifest="docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv"
+          tmp="$RUNNER_TEMP/nerdc-pdfs"
+          text_dir="$RUNNER_TEMP/nerdc-pdf-text"
+          report="$RUNNER_TEMP/nerdc-pdf-fingerprints.csv"
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          mkdir -p "$tmp" "$text_dir"
+          printf 'source_id,class,subject,source_url,expected_bytes,actual_bytes,expected_sha256,actual_sha256,result\n' > "$report"
+          successes=0
+          total=0
+
+          while IFS=, read -r source_id class subject url expected_bytes expected_sha verified_run verified_date; do
+            [[ "$source_id" == "source_id" ]] && continue
+            total=$((total + 1))
+            out="$tmp/$source_id.pdf"
+            meta="$(curl -L -sS --retry 2 --retry-delay 1 --connect-timeout 20 --max-time 120 \
+              -A 'Mozilla/5.0' -w '%{http_code}|%{content_type}|%{size_download}' \
+              -o "$out" "$url" || true)"
+            status="${meta%%|*}"
+            rest="${meta#*|}"
+            content_type="${rest%%|*}"
+            downloaded_bytes="${rest##*|}"
+
+            if [[ "$status" != "200" ]] || [[ ! -f "$out" ]] || ! head -c 5 "$out" | grep -q '^%PDF-'; then
+              printf '%s,%s,%s,%s,%s,%s,%s,,NOT_RETRIEVED_HTTP_%s\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "${downloaded_bytes:-0}" "$expected_sha" "${status:-NETWORK_ERROR}" >> "$report"
+              echo "Official NERDC PDF unavailable or not a PDF: $source_id (HTTP ${status:-network error})" >&2
+              exit 1
+            fi
+
+            actual_sha="$(sha256sum "$out" | awk '{print $1}')"
+            actual_bytes="$(stat -c '%s' "$out")"
+            pdftotext -layout "$out" "$text_dir/$source_id.txt"
+            [[ -s "$text_dir/$source_id.txt" ]] || { echo "PDF text extraction returned empty output: $source_id" >&2; exit 1; }
+            if [[ "$actual_sha" != "$expected_sha" ]] || [[ "$actual_bytes" != "$expected_bytes" ]]; then
+              printf '%s,%s,%s,%s,%s,%s,%s,%s,HASH_OR_SIZE_MISMATCH\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "$actual_bytes" "$expected_sha" "$actual_sha" >> "$report"
+              echo "Official NERDC PDF fingerprint changed: $source_id" >&2
+              exit 1
+            fi
+
+            printf '%s,%s,%s,%s,%s,%s,%s,%s,PDF_AND_FINGERPRINT_OK\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "$actual_bytes" "$expected_sha" "$actual_sha" >> "$report"
+            successes=$((successes + 1))
+          done < "$manifest"
+
+          [[ "$successes" -eq 14 ]] || { echo "Expected 14 official PDFs; verified $successes of $total." >&2; exit 1; }
+          cat "$report"
+          {
+            echo "### Official NERDC PDF binary integrity"
+            echo
+            echo "Verified $successes / $total official PDFs against the committed SHA-256 and byte-size manifest."
+            echo
+            cat "$report"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload official NERDC PDF fingerprint report
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-nerdc-pdf-fingerprints
+          path: ${{ runner.temp }}/nerdc-pdf-fingerprints.csv
+          if-no-files-found: error
+      - name: Upload extracted official NERDC PDF text
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-nerdc-pdf-text
+          path: ${{ runner.temp }}/nerdc-pdf-text/
           if-no-files-found: error

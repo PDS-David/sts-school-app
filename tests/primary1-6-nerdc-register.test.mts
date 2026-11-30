@@ -39,7 +39,7 @@ test('Primary 4 NERDC Basic Digital Literacy TOC register is structurally valid 
   assert.equal(new Set(data.map(row => row[4])).size, 23, 'TOC page references must be unique');
   assert(data.every(row => row[8] === 'TOC_VERIFIED'));
   assert(data.every(row => row[9] === 'NOT_YET_EXTRACTED'));
-  assert(data.every(row => row[10] === 'NOT_RETRIEVED'));
+  assert(data.every(row => row[10] === 'beb64ca447ee992ad20cdbc052536e0201372d38346814543d1d9fd58558f82d'));
   assert(data.every(row => row[11] === 'NOT_SPECIFIED'));
 });
 
@@ -53,7 +53,7 @@ test('Primary 4 NERDC CRS register contains all 11 official topics and grouped o
   assert.equal(new Set(data.map(row => row[4])).size, 11, 'topic page references must be unique');
   assert(data.every(row => row[5].length > 0 && row[6].length > 0));
   assert(data.every(row => row[10] === 'TOPIC_AND_OUTCOME_VERIFIED'));
-  assert(data.every(row => row[11] === 'NOT_RETRIEVED'));
+  assert(data.every(row => row[11] === 'e446b1a7c6adae310d520cc4696de4a060a4b9260391ed05e4c3771866e3f3bc'));
   assert(data.every(row => row[12] === 'NOT_SPECIFIED'));
 });
 
@@ -94,7 +94,7 @@ test('Primary 4 NERDC English Studies register contains all 19 official TOC topi
   assert(data.every(row => row[0] === 'Primary 4' && row[1] === 'English Studies'));
   assert(data.every(row => row[9] === 'TOC_AND_OVERVIEW_VERIFIED'));
   assert(data.every(row => row[10] === 'OVERVIEW_ONLY'));
-  assert(data.every(row => row[11] === 'NOT_RETRIEVED'));
+  assert(data.every(row => row[11] === '5178716024e91a9f1b81b474d32724bbc60dbf4ec045940e621a5c3509f6e8a0'));
   assert(data.every(row => row[12] === 'NOT_SPECIFIED'));
 });
 
@@ -125,7 +125,7 @@ test('Primary 1 NERDC CCA register contains all 16 official TOC topics', () => {
   assert(data.every(row => row[0] === 'Primary 1' && row[1] === 'Cultural & Creative Arts'));
   assert(data.every(row => row[9] === 'TOC_AND_OVERVIEW_VERIFIED'));
   assert(data.every(row => row[10] === 'OVERVIEW_ONLY'));
-  assert(data.every(row => row[11] === 'NOT_RETRIEVED'));
+  assert(data.every(row => row[11] === '14401149d1dd2249f1e443d40d771be2bf99dd83ce7536163311cfc2cc0bbe3b'));
   assert(data.every(row => row[12] === 'NOT_SPECIFIED'));
 });
 
@@ -144,5 +144,26 @@ test('Primary 1-6 source status register covers all 87 NERDC subject-option rows
   assert(statusRows.some(row => row[0] === 'Primary 4' && row[2] === 'English Studies' && row[7] === 'TOC_AND_OVERVIEW_VERIFIED' && row[8] === '19'));
   assert(statusRows.some(row => row[0] === 'Primary 4' && row[2] === 'Basic Digital Literacy' && row[7] === 'TOC_VERIFIED' && row[8] === '23'));
   assert(statusRows.some(row => row[0] === 'Primary 4' && row[2] === 'CRS (For Christian Pupils Only)' && row[7] === 'TOPIC_AND_OUTCOME_VERIFIED' && row[8] === '11'));
-  assert(statusRows.every(row => row[10] === 'NOT_RETRIEVED'));
+  assert(statusRows.every(row => row[7] === 'SOURCE_NOT_RETRIEVED' ? row[10] === 'NOT_RETRIEVED' : /^[a-f0-9]{64}$/.test(row[10])));
+});
+
+
+test('Primary NERDC source-status SHA-256 values match the official PDF fingerprint manifest', () => {
+  const status = parseCsv(readFileSync(new URL('NERDC_PRIMARY1_6_SOURCE_STATUS.csv', root), 'utf8'));
+  const manifest = parseCsv(readFileSync(new URL('../NERDC_OFFICIAL_PDF_FINGERPRINTS.csv', root), 'utf8'));
+  const [statusHeader, ...statusRows] = status;
+  const [manifestHeader, ...manifestRows] = manifest;
+  const statusIndex = Object.fromEntries(statusHeader.map((name, index) => [name, index]));
+  const manifestIndex = Object.fromEntries(manifestHeader.map((name, index) => [name, index]));
+  const primaryManifest = manifestRows.filter(row => row[manifestIndex.class].startsWith('Primary '));
+  assert.equal(primaryManifest.length, 4);
+  for (const source of primaryManifest) {
+    const match = statusRows.find(row =>
+      row[statusIndex.class] === source[manifestIndex.class] &&
+      row[statusIndex.source_url] === source[manifestIndex.source_url]
+    );
+    assert(match, `missing source-status row for ${source[manifestIndex.source_id]}`);
+    assert.equal(match[statusIndex.binary_sha256], source[manifestIndex.sha256]);
+    assert.notEqual(match[statusIndex.source_status], 'SOURCE_NOT_RETRIEVED');
+  }
 });

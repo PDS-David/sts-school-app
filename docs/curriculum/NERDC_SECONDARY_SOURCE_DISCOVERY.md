@@ -83,15 +83,15 @@ Preserve the distinction between:
 
 | Class | Subject | Edition | Official source | Evidence status |
 |---|---|---|---|---|
-| JSS1 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/1.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
-| JSS1 | Social and Citizenship Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/viewer.html?file=10.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
-| JSS1 | Christian Religious Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf | Search-indexed document lead; original PDF bytes/hash and full topic/outcome extraction pending |
-| JSS2 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/viewer.html?file=1.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
-| JSS2 | Nigerian History | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/viewer.html?file=9.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
-| SS1 | English Language | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=1.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
-| SS1 | Biology | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=6.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
-| SS1 | Digital Technologies | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=4.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
-| SS2 | Visual Arts | October 2025 | https://lmis.nerdcportals.com.ng/sss_2/necurrdc/viewer.html?file=24.pdf | Search-indexed document; original PDF bytes/hash and full topic/outcome extraction pending |
+| JSS1 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/1.pdf | 17 TOC topics transcribed; PDF binary SHA-256 verified; per-topic outcomes/content extraction pending |
+| JSS1 | Social and Citizenship Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/10.pdf | 29 TOC topics transcribed; PDF binary SHA-256 verified; per-topic outcomes/content extraction pending |
+| JSS1 | CRS (PDF title: Christian Religious Studies) | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf | Directly opened 30-page PDF; 16 TOC topics registered; SHA-256 verified; full per-topic performance objectives pending |
+| JSS2 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/1.pdf | 19 TOC topics transcribed; PDF binary SHA-256 verified; per-topic outcomes/content extraction pending |
+| JSS2 | Nigerian History | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/9.pdf | 7 TOC topics transcribed; PDF binary SHA-256 verified; per-topic outcomes/content extraction pending |
+| SS1 | English Language | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/1.pdf | 40 TOC topics transcribed; PDF binary SHA-256 verified; per-topic outcomes/content extraction pending |
+| SS1 | Biology | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/6.pdf | 20 TOC topics transcribed; PDF binary SHA-256 verified; per-topic outcomes/content extraction pending |
+| SS1 | Digital Technologies | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/4.pdf | 17 TOC topics transcribed; PDF binary SHA-256 verified; per-topic outcomes/content extraction pending |
+| SS2 | Visual Arts | October 2025 | https://lmis.nerdcportals.com.ng/sss_2/necurrdc/24.pdf | 22 TOC topics transcribed; PDF binary SHA-256 verified; per-topic outcomes/content extraction pending |
 
 **Critical reconciliation warning:** the school ZIP import-preparation packages for JSS1–JSS3 contain legacy subject labels (for example Basic Science, Basic Technology, Civic Education, Computer Studies, Literature-in-English, Music and Social Studies). Those are not automatically equivalent to the revised JSS offering list above. In particular:
 - Basic Science must not simply be renamed Intermediate Science without topic/outcome matching.
@@ -122,24 +122,28 @@ The currently committed JSS1/JSS2/JSS3 import-preparation counts remain historic
 
 | Class | Subject | Edition shown on cover | Official source | Status |
 |---|---|---|---|---|
-| JSS1 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/1.pdf | Search-indexed full document lead; original binary/hash and full topic/outcome register pending |
-| JSS1 | Social and Citizenship Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/viewer.html?file=10.pdf | Search-indexed full document lead; original binary/hash and full topic/outcome register pending |
-| JSS1 | Christian Religious Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf | Search-indexed cover/document lead; original binary/hash and full topic/outcome register pending |
-| JSS1 | Physical & Health Education | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/6.pdf | Directly opened 32-page PDF; 18 TOC topics and overview outcomes registered; original binary/hash and full per-topic performance-objective extraction pending |
-| JSS2 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/viewer.html?file=1.pdf | Search-indexed full document lead; original binary/hash and full topic/outcome register pending |
-| JSS2 | Nigerian History | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/viewer.html?file=9.pdf | Search-indexed document lead; original binary/hash and full topic/outcome register pending |
-| SS1 | English Language | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=1.pdf | Search-indexed full document lead; original binary/hash and full topic/outcome register pending |
-| SS1 | Biology | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=6.pdf | Search-indexed contents/topic lead; original binary/hash and full topic/outcome register pending |
-| SS1 | Digital Technologies | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/viewer.html?file=4.pdf | Search-indexed document lead; original binary/hash and full topic/outcome register pending |
-| SS2 | Visual Arts | October 2025 | https://lmis.nerdcportals.com.ng/sss_2/necurrdc/viewer.html?file=24.pdf | Search-indexed contents/topics/outcomes lead; original binary/hash and full topic/outcome register pending |
+| JSS1 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/1.pdf | PDF binary SHA-256 verified; full topic/outcome register pending |
+| JSS1 | Social and Citizenship Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/10.pdf | PDF binary SHA-256 verified; full topic/outcome register pending |
+| JSS1 | CRS (PDF title: Christian Religious Studies) | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf | Directly opened 30-page PDF; 16 TOC topics registered; SHA-256 verified; full per-topic performance objectives pending |
+| JSS1 | Physical & Health Education | September 2025 | https://lmis.nerdcportals.com.ng/jss_1/necurrdc/6.pdf | Directly opened 32-page PDF; 18 TOC topics registered; SHA-256 verified; full per-topic performance-objective extraction pending |
+| JSS2 | English Studies | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/1.pdf | PDF binary SHA-256 verified; full topic/outcome register pending |
+| JSS2 | Nigerian History | September 2025 | https://lmis.nerdcportals.com.ng/jss_2/necurrdc/9.pdf | PDF binary SHA-256 verified; full topic/outcome register pending |
+| SS1 | English Language | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/1.pdf | PDF binary SHA-256 verified; full topic/outcome register pending |
+| SS1 | Biology | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/6.pdf | PDF binary SHA-256 verified; full topic/outcome register pending |
+| SS1 | Digital Technologies | October 2025 | https://lmis.nerdcportals.com.ng/sss_1/necurrdc/4.pdf | PDF binary SHA-256 verified; full topic/outcome register pending |
+| SS2 | Visual Arts | October 2025 | https://lmis.nerdcportals.com.ng/sss_2/necurrdc/24.pdf | PDF binary SHA-256 verified; full topic/outcome register pending |
+
+## Verified official PDF binary fingerprints — 2026-11-30
+
+Fourteen official NERDC PDFs were downloaded from the LMIS host by the GitHub Actions runner and verified as valid PDF files. Their actual byte counts and SHA-256 hashes matched the committed manifest `NERDC_OFFICIAL_PDF_FINGERPRINTS.csv`; the CI run also emitted a machine-readable fingerprint report. The verified set covers P1 CCA; P4 English Studies, Basic Digital Literacy and CRS; JSS1 English Studies, Social and Citizenship Studies, CRS and PHE; JSS2 English Studies and Nigerian History; SS1 English Language, Biology and Digital Technologies; and SS2 Visual Arts. Binary verification does not imply complete topic/outcome extraction or class readiness. The CI pipeline now also extracts searchable text from all 14 verified PDFs and publishes it as a workflow artifact. Eight additional complete TOC transcriptions have been added for JSS1 English Studies (17 topics), JSS1 Social and Citizenship Studies (29), JSS2 English Studies (19), JSS2 Nigerian History (7), SS1 English Language (40), SS1 Biology (20), SS1 Digital Technologies (17), and SS2 Visual Arts (22). Together with the JSS1 PHE (18) and CRS (16) registers, this is 205 indexed topics across ten secondary documents. The eight new registers are explicitly marked TOC_VERIFIED / NOT_EXTRACTED for learning outcomes: topic-index transcription is not the same as extracting all performance objectives or lesson content.
 
 ## Known gaps after this discovery pass
 
-- JSS1: selected official subject PDFs identified for English Studies, Physical & Health Education, CRS and Social & Citizenship Studies; no complete subject corpus. The JSS1 PHE PDF contains 18 TOC topics; its original binary/hash and full per-topic performance objectives remain pending.
-- JSS2: only selected subject PDFs identified; no complete subject corpus.
+- JSS1: four official PDFs have verified SHA-256 fingerprints (English Studies, Social and Citizenship Studies, CRS, PHE); complete subject corpus and full per-topic performance objectives remain pending. PHE has 18 TOC topics and CRS has 16.
+- JSS2: English Studies and Nigerian History PDF binaries are SHA-256 verified; remaining required/optional subjects and full topic/outcome extraction remain pending.
 - JSS3: no complete revised grade-specific document inventory established in this pass.
-- SS1: official subject-offering pages and three individual documents identified; no complete subject corpus or learner field-selection mapping.
-- SS2: official subject-offering pages and one individual document identified; no complete subject corpus or learner field-selection mapping.
+- SS1: English Language, Biology and Digital Technologies PDF binaries are SHA-256 verified; remaining required/optional field subjects, learner field-selection mapping and full topic/outcome extraction remain pending.
+- SS2: Visual Arts PDF binary is SHA-256 verified; remaining required/optional field subjects, learner field-selection mapping and full topic/outcome extraction remain pending.
 - SS3: no complete official grade-specific document inventory established in this pass. App delivery remains exam-preparation only; any source used for revision must be verified for the relevant exam scope and must not be represented as a new instructional curriculum.
 
 ## Next actions
