@@ -76,7 +76,7 @@ type DbTopic = {
 
 export function normalizeCurriculumLabel(value: string): string {
   return value.normalize('NFKC').toLocaleLowerCase('en')
-    .replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
+    .replace(/[^\p{L}\p{N}]+/gu, '').trim();
 }
 
 export function expectedSchoolCode(className: string): 'primary' | 'secondary' {
