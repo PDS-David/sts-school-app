@@ -19,7 +19,9 @@ The live `classes` table contains the expected Primary 1–6, JSS 1–3 and SS 1
 | Primary 6 | 239 | 10 | 3 |
 | **Primary total** | **1,408** | — | — |
 
-**JSS 1, JSS 2, JSS 3, SS 1, SS 2 and SS 3 each have zero live topic rows.** This is a production fact, not a source-inventory estimate. Their original archives, extracted topic candidates and package PRs are not yet production topic records.
+**JSS 1, JSS 2, JSS 3, SS 1, SS 2 and SS 3 each have zero live topic rows.** This is a production fact, not a source-inventory estimate. Their original archives, extracted topic candidates and package/validation PRs have since been committed to `master`, but none of those GitHub merges created production topic records.
+
+The Primary subject counts above are historical database labels, not proof of compliance with the revised NERDC offering. NERDC's approved Primary 1–3 offering is 9 required subjects plus optional Arabic; Primary 4–6 is 11 required subjects plus optional French and Arabic. The current database counts (10 or 11 labels per class) cannot be compared directly until legacy subjects, language choice and religion choice are reconciled. The full revised P1–P6 grade-specific topic/outcome corpus is not yet retrieved and hash-verified.
 
 ## 2. Primary source fields and lesson readiness
 
@@ -77,10 +79,10 @@ Thus term PIN and sequential-topic restrictions are not currently enforced in pr
 
 ## 5. Release consequences
 
-1. **Primary 1–6:** a substantial source-backed topic baseline exists, but 28 subject/term cells in the source audit have no retained source or baseline rows, four cells remain held for cross-class duplicate decisions, and content quality / live lesson generation remains unverified. Primary is not yet certified ready.
-2. **JSS 1–3:** no production topic rows exist. Import-preparation PRs and source archives remain unmerged. Their extracted candidates must be reconciled and validated before any approved import.
-3. **SS 1–3:** no production topic rows exist. SS1 read-only audit candidates and SS2/SS3 source packages remain separate from production. SS2/SS3 package registry and delivery coverage remain incomplete. SS3 must remain exam-preparation only.
-4. The student release must continue to target all 12 classes and all subjects. This snapshot does not authorize a partial release or any production import.
+1. **Primary 1–6:** a substantial source-backed topic baseline exists, but 28 historical subject/term cells in the archive crosswalk have no retained source or baseline rows, four cells remain held for cross-class duplicate decisions, and content quality / live lesson generation remains unverified. The 198-cell crosswalk is historical evidence, not the revised NERDC denominator. The partial P1/P4 NERDC registers do not certify all six classes. Primary is not yet certified ready.
+2. **JSS 1–3:** no production topic rows exist. Original source archives and JSS1/JSS2/JSS3 import-preparation evidence are now committed to `master`; they remain unimported. JSS1's revised NERDC offering and entry-cycle transition constraints are documented separately. Legacy topic candidates must be reconciled against the curriculum applicable to each cohort before import.
+3. **SS 1–3:** no production topic rows exist. SS1 read-only audit candidates and SS2/SS3 source packages are committed to `master` but remain separate from production. SS2/SS3 package registry and delivery coverage remain incomplete. SS3 must remain exam-preparation only.
+4. The student release must continue to target all 12 classes and all applicable subjects. This snapshot does not authorize a partial release or any production import.
 
 ## 6. Database operational note
 
