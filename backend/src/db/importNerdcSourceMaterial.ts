@@ -7,14 +7,11 @@
  * Stage the packages after reviewing the plan:
  *   CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN npm run db:nerdc-source-material --workspace backend -- --apply
  *
- * Activate one complete package only after curriculum review:
- *   CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN npm run db:nerdc-source-material --workspace backend -- --apply --activate-package P1_CCA
- *
- * The default command performs SELECTs only. Staging writes only to
- * nerdc_curriculum_packages / nerdc_curriculum_topics. Activation is a
- * separate, explicit operation that creates canonical subjects/topics and
- * links them to the staged source records. Existing topics.source_reference
- * and all legacy topic rows remain untouched.
+ * This increment is staging-only. Package activation is deliberately not
+ * implemented here: it requires a separate reviewed approval workflow that
+ * validates curriculum review, lesson routes, terms and student-delivery
+ * acceptance. Existing topics.source_reference and legacy topic rows remain
+ * untouched by this tool.
  */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -215,16 +212,13 @@ export function classifyExistingStagedTopics(
 
 function parseArgs(argv: string[]) {
   const apply = argv.includes('--apply');
-  const activateIndex = argv.indexOf('--activate-package');
-  const activatePackage = activateIndex >= 0 ? argv[activateIndex + 1] : undefined;
-  if (activateIndex >= 0 && (!activatePackage || activatePackage.startsWith('--'))) {
-    throw new Error('--activate-package requires a source ID.');
+  if (argv.includes('--activate-package')) {
+    throw new Error('Package activation is disabled in this staging-only increment; it requires a separate reviewed approval workflow.');
   }
-  if (activatePackage && !apply) throw new Error('--activate-package also requires --apply.');
   const dirIndex = argv.indexOf('--source-dir');
   const sourceDir = dirIndex >= 0 ? argv[dirIndex + 1] : '../docs/curriculum/nerdc-source-material';
   if (!sourceDir || sourceDir.startsWith('--')) throw new Error('--source-dir requires a directory path.');
-  return { apply, activatePackage, sourceDir: path.resolve(process.cwd(), sourceDir) };
+  return { apply, sourceDir: path.resolve(process.cwd(), sourceDir) };
 }
 
 async function readDocuments(sourceDir: string): Promise<SourceDocument[]> {
@@ -312,80 +306,18 @@ async function stageDocuments(client: any, documents: SourceDocument[], apply: b
   return report;
 }
 
-async function activatePackage(client: any, sourceId: string) {
-  const result = await client.query(
-    "SELECT * FROM nerdc_curriculum_packages WHERE source_id=$1 AND status IN ('STAGED', 'ACTIVE') ORDER BY created_at DESC",
-    [sourceId],
-  );
-  if (result.rows.length !== 1) throw new Error('Expected exactly one staged/active package for ' + sourceId + '; found ' + result.rows.length + '.');
-  const pkg = result.rows[0] as ExistingPackage;
-  if (pkg.status === 'ACTIVE') return { source_id: sourceId, package_id: pkg.id, status: 'already_active' };
-  const stagedResult = await client.query(
-    'SELECT * FROM nerdc_curriculum_topics WHERE package_id=$1 ORDER BY topic_index FOR UPDATE',
-    [pkg.id],
-  );
-  const stagedTopics = stagedResult.rows;
-  if (stagedTopics.length !== pkg.topic_count || stagedTopics.some((topic: any) => !topic.source_material?.trim() || !topic.learning_outcome?.trim())) {
-    throw new Error('Package ' + sourceId + ' is incomplete; refusing activation.');
-  }
-  const activeResult = await client.query(
-    "SELECT id FROM nerdc_curriculum_packages WHERE school_code=$1 AND class_name=$2 AND subject_name=$3 AND status='ACTIVE'",
-    [pkg.school_code, pkg.class_name, pkg.subject_name],
-  );
-  if (activeResult.rows.length) throw new Error('An active NERDC package already exists for ' + pkg.class_name + ' / ' + pkg.subject_name + '. Retire it explicitly before replacement.');
-  await client.query(
-    'INSERT INTO subjects (school_code, name) VALUES ($1,$2) ON CONFLICT (school_code, name) DO NOTHING',
-    [pkg.school_code, pkg.subject_name],
-  );
-  const subjectResult = await client.query(
-    'SELECT id FROM subjects WHERE school_code=$1 AND name=$2',
-    [pkg.school_code, pkg.subject_name],
-  );
-  if (!subjectResult.rows[0]) throw new Error('Could not resolve subject row for ' + pkg.subject_name);
-  const subjectId = Number(subjectResult.rows[0].id);
-  for (const topic of stagedTopics) {
-    if (topic.topic_id) {
-      await client.query(
-        'UPDATE topics SET curriculum_source=$7, nerdc_package_id=$2, sequence_rank=$3 WHERE id=$1 AND school_code=$4 AND class_name=$5 AND subject_id=$6',
-        [topic.topic_id, pkg.id, topic.topic_index, pkg.school_code, pkg.class_name, subjectId, 'NERDC'],
-      );
-      continue;
-    }
-    const insertResult = await client.query(
-      'INSERT INTO topics (school_code, subject_id, class_name, term_id, term_label, title, description, summary, source_reference, source_file, order_index, sequence_rank, curriculum_source, nerdc_package_id) VALUES ($1,$2,$3,NULL,NULL,$4,NULL,NULL,NULL,$5,NULL,$6,$7,$8) RETURNING id',
-      [pkg.school_code, subjectId, pkg.class_name, topic.title, sourceId + '.pdf', topic.topic_index, 'NERDC', pkg.id],
-    );
-    await client.query(
-      'UPDATE nerdc_curriculum_topics SET topic_id=$2 WHERE id=$1',
-      [topic.id, Number(insertResult.rows[0].id)],
-    );
-  }
-  await client.query(
-    "UPDATE nerdc_curriculum_packages SET status='ACTIVE', updated_at=now() WHERE id=$1 AND status='STAGED'",
-    [pkg.id],
-  );
-  return { source_id: sourceId, package_id: pkg.id, status: 'activated', topic_count: stagedTopics.length };
-}
-
 async function main() {
-  const { apply, activatePackage: activateSourceId, sourceDir } = parseArgs(process.argv.slice(2));
+  const { apply, sourceDir } = parseArgs(process.argv.slice(2));
   if (apply && process.env.NODE_ENV === 'production' &&
       process.env.CONFIRM_NERDC_SOURCE_IMPORT !== 'I_HAVE_REVIEWED_THE_DRY_RUN') {
     throw new Error('Production staging/activation blocked. Review the dry-run report, then set CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN explicitly.');
   }
-  let output: unknown;
-  if (activateSourceId) {
-    output = apply
-      ? await withTransaction((client: any) => activatePackage(client, activateSourceId))
-      : await activatePackage({ query: (sql: string, params: unknown[]) => pool.query(sql, params) }, activateSourceId);
-  } else {
-    const documents = await readDocuments(sourceDir);
-    output = apply
-      ? await withTransaction((client: any) => stageDocuments(client, documents, true))
-      : await stageDocuments({ query: (sql: string, params: unknown[]) => pool.query(sql, params) }, documents, false);
-  }
+  const documents = await readDocuments(sourceDir);
+  const output = apply
+    ? await withTransaction((client: any) => stageDocuments(client, documents, true))
+    : await stageDocuments({ query: (sql: string, params: unknown[]) => pool.query(sql, params) }, documents, false);
   console.log(JSON.stringify({
-    mode: apply ? (activateSourceId ? 'ACTIVATE_PACKAGE' : 'STAGE_PACKAGES') : 'DRY_RUN_READ_ONLY',
+    mode: apply ? 'STAGE_PACKAGES' : 'DRY_RUN_READ_ONLY',
     result: output,
   }, null, 2));
   await pool.end();
