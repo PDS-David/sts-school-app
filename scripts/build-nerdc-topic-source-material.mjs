@@ -63,6 +63,10 @@ const sources = [
   { id: 'JSS1_SOCIAL_CITIZENSHIP', csv: 'docs/curriculum/secondary/jss1/NERDC_JSS1_SOCIAL_AND_CITIZENSHIP_STUDIES_TOC.csv', count: 29 },
   { id: 'JSS2_NIGERIAN_HISTORY', csv: 'docs/curriculum/secondary/jss2/NERDC_JSS2_NIGERIAN_HISTORY_TOC.csv', count: 7 },
   { id: 'SS1_BIOLOGY', csv: 'docs/curriculum/secondary/ss1/NERDC_SS1_BIOLOGY_TOC.csv', count: 20 },
+  { id: 'JSS2_ENGLISH', csv: 'docs/curriculum/secondary/jss2/NERDC_JSS2_ENGLISH_STUDIES_TOC.csv', count: 19 },
+  { id: 'SS1_ENGLISH', csv: 'docs/curriculum/secondary/ss1/NERDC_SS1_ENGLISH_LANGUAGE_TOC.csv', count: 40 },
+  { id: 'SS1_DIGITAL_TECHNOLOGIES', csv: 'docs/curriculum/secondary/ss1/NERDC_SS1_DIGITAL_TECHNOLOGIES_TOC.csv', count: 17 },
+  { id: 'SS2_VISUAL_ARTS', csv: 'docs/curriculum/secondary/ss2/NERDC_SS2_VISUAL_ARTS_TOC.csv', count: 22 },
 ];
 
 mkdirSync(outputDir, { recursive: true });
