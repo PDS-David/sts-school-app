@@ -113,3 +113,15 @@ The English Studies PDF forewords state that the legacy 9-Year BEC implementatio
 
 **Retrieval limitation:** the official PDFs are readable through NERDC's web PDF viewer/text extraction, but direct local binary downloads from this execution environment failed. Accordingly, this pass confirms the official URL and readable document content, but does not establish local byte size or SHA-256. The files must not be added to the byte-fingerprint manifest until original bytes are successfully downloaded and hashed.
 
+
+
+### Additional P6 legacy source verified: Pre-Vocational Studies
+
+- Official source: https://www.nerdc.gov.ng/content_manager/primary/pri4-6_prevoc.pdf
+- The PDF contains explicit Primary Six sections in both Agriculture and Home Economics.
+- Agriculture themes include produce preservation, packaging methods, marketing and farm records. Learning outcomes include explaining preservation, giving reasons/methods, identifying packaging materials, explaining agricultural marketing, and maintaining farm records.
+- Home Economics includes healthy home environment, stitches and their uses, clothing construction, meal planning for healthy living, and kitchen hygiene / first-aid box contents.
+- The PDF's resource-person section confirms NERDC curriculum-development provenance.
+- This is another verified legacy source for current transition-year P6 coverage, not a September 2025 revised BEC document.
+- No corresponding Primary 1–3 Pre-Vocational Studies PDF was verified in this pass. The P1–3 NERDC legacy landing page lists Pre-Vocational Studies, but its PDF/image links are not exposed as distinct downloadable targets in the current page extraction. Keep P3 Pre-Vocational source unresolved.
+
