@@ -37,7 +37,7 @@ test('JSS1 NERDC Christian Religious Studies register contains all 16 official T
   assert.deepEqual(header, ['class','subject','theme','topic','official_page','learning_outcome','source_title','edition','source_url','extraction_status','outcome_status','binary_sha256','term_allocation']);
   assert.equal(data.length, 16);
   assert(data.every(row => row.length === header.length));
-  assert(data.every(row => row[0] === 'JSS1' && row[1] === 'Christian Religious Studies'));
+  assert(data.every(row => row[0] === 'JSS1' && row[1] === 'CRS'));
   assert(data.every(row => row[9] === 'TOC_AND_OVERVIEW_VERIFIED'));
   assert(data.every(row => row[10] === 'CONCISE_OVERVIEW_PARAPHRASE'));
   assert(data.every(row => row[11] === 'NOT_RETRIEVED'));
