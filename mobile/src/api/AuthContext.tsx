@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { Alert, AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import api, { flushOutbox } from './client';
-import { onForcedLogout, onPinSetupRequired } from './authEvents';
+import { onForcedLogout, onPinSetupRequired, onPendingApproval } from './authEvents';
 import { isRestorableUser } from './authSession';
 import { setSecureItem, deleteSecureItems } from './secureTokenStorage';
 import { setCacheNamespace, outboxCount, isOnline } from '../offline';
@@ -217,6 +217,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return onPinSetupRequired(() => {
       const u = userRef.current;
       if (u && isPinRole(u.role)) applyPinRequirement(u.id, true);
+    });
+  }, []);
+
+  // The server refused a request with 403 PENDING_APPROVAL: the stored flag was stale
+  // (e.g. restored session). Switch to the pending screen and persist the flag.
+  useEffect(() => {
+    return onPendingApproval(() => {
+      const u = userRef.current;
+      if (!u || u.pending_admin_review) return;
+      const updated = { ...u, pending_admin_review: true };
+      setUser(updated);
+      AsyncStorage.setItem('user', JSON.stringify(updated)).catch(() => {});
     });
   }, []);
 
