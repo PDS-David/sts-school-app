@@ -9,3 +9,4 @@ RUN chmod 0755 /usr/local/bin/sts-private-backup
 
 USER postgres
 ENTRYPOINT ["/usr/local/bin/sts-private-backup"]
+CMD []
