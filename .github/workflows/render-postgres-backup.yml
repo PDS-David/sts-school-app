@@ -38,6 +38,11 @@ jobs:
     env:
       RENDER_POSTGRES_EXTERNAL_URL: ${{ secrets.RENDER_POSTGRES_EXTERNAL_URL }}
       BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: sts-school-postgres-backups
+      R2_ENDPOINT: https://82d65b797005eaecf399906613fa60d2.r2.cloudflarestorage.com
+      R2_REGION: auto
     steps:
       - name: Validate required secrets and TLS
         shell: bash
@@ -53,11 +58,13 @@ jobs:
             age1*) ;;
             *) echo "::error::BACKUP_AGE_RECIPIENT must be an age public recipient"; exit 1 ;;
           esac
+          test -n "$R2_ACCESS_KEY_ID" || { echo "::error::Missing R2_ACCESS_KEY_ID environment secret (database-backup environment)"; exit 1; }
+          test -n "$R2_SECRET_ACCESS_KEY" || { echo "::error::Missing R2_SECRET_ACCESS_KEY environment secret (database-backup environment)"; exit 1; }
 
       - name: Install age
         run: |
           sudo apt-get update
-          sudo apt-get install --yes age
+          sudo apt-get install --yes age awscli
 
       - name: Dump PostgreSQL 18 and encrypt immediately
         id: backup
@@ -162,3 +169,40 @@ jobs:
             ${{ steps.backup.outputs.artifact_dir }}/restore-verification.txt
           if-no-files-found: error
           retention-days: 90
+
+      - name: Upload encrypted backup to Cloudflare R2 and verify retrieval
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v aws >/dev/null
+          export AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID"
+          export AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
+          export AWS_DEFAULT_REGION="$R2_REGION"
+
+          artifact_dir="${{ steps.backup.outputs.artifact_dir }}"
+          encrypted_file="$(find "$artifact_dir" -maxdepth 1 -type f -name '*.dump.age' -print -quit)"
+          test -n "$encrypted_file"
+          object_prefix="sts-school-db/$(date -u +'%Y/%m/%d')/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+          for file in "$artifact_dir"/*.dump.age "$artifact_dir"/*.dump.age.sha256 "$artifact_dir"/manifest.txt "$artifact_dir"/restore-verification.txt; do
+            test -s "$file"
+            aws s3 cp "$file" "s3://${R2_BUCKET}/${object_prefix}/$(basename "$file")" \
+              --endpoint-url "$R2_ENDPOINT" --region "$R2_REGION" --only-show-errors
+          done
+
+          verify_dir="$RUNNER_TEMP/r2-retrieval-check"
+          mkdir -p "$verify_dir"
+          encrypted_name="$(basename "$encrypted_file")"
+          aws s3 cp "s3://${R2_BUCKET}/${object_prefix}/${encrypted_name}" "$verify_dir/$encrypted_name" \
+            --endpoint-url "$R2_ENDPOINT" --region "$R2_REGION" --only-show-errors
+
+          expected_sha="$(cut -d' ' -f1 "$encrypted_file.sha256")"
+          actual_sha="$(sha256sum "$verify_dir/$encrypted_name" | cut -d' ' -f1)"
+          test "$expected_sha" = "$actual_sha" || { echo "::error::R2 retrieval checksum does not match the encrypted source"; exit 1; }
+
+          {
+            echo "- Cloudflare R2 upload: passed."
+            echo "- Bucket: ${R2_BUCKET} (Western Europe / WEUR)."
+            echo "- Object prefix: ${object_prefix}/"
+            echo "- Downloaded encrypted archive SHA-256: ${actual_sha} (matches source)."
+          } >> "$GITHUB_STEP_SUMMARY"
