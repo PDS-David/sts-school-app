@@ -276,14 +276,17 @@ test('pending teacher gets the same restricted session as a parent', async () =>
   } finally { await stop(server); }
 });
 
-test('UNCHANGED (Prompt 4 scope): while free-launch mode is on, a pending STUDENT is still treated as approved', async () => {
+test('DEF-004: a pending STUDENT is blocked even while free-launch mode is on', async () => {
   const { server, base } = await startServer();
   try {
     const name = uname('pending-student');
     await makeUser(name, { role: 'student', pending: true, mustSetPin: false, pinVersion: 1, secret: GOOD_PIN });
     const l = await login(base, name, GOOD_PIN);
     assert.equal(l.status, 200);
-    assert.equal(l.json.pending_admin_review, false);
+    assert.equal(l.json.pending_admin_review, true);
+    assert.equal(l.json.message, PENDING_APPROVAL_MESSAGE);
+    assert.equal((await get(base, '/protected', l.json.access_token)).status, 403);
+    assert.equal((await get(base, '/auth/me', l.json.access_token)).status, 200);
   } finally { await stop(server); }
 });
 

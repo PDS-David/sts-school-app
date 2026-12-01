@@ -5,7 +5,7 @@ import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { query, withTransaction } from '../db/pool.js';
 import { signAccess, verifyRefresh } from '../utils/jwt.js';
-import { pinSetupOutstanding, readLearningAccessPolicy, requireAuth } from '../middleware/auth.js';
+import { pinSetupOutstanding, requireAuth } from '../middleware/auth.js';
 import { audit, auditInTransaction } from '../utils/audit.js';
 import { accountKeyFor, normalizeUsername } from '../utils/usernames.js';
 import { validateTeacherSelfRegistrationUsername } from '../utils/usernamePolicy.js';
@@ -265,8 +265,7 @@ router.post('/login', loginIpFailureLimiter, async (req, res) => {
     return res.status(401).json({ error: GENERIC_LOGIN_ERROR });
   }
 
-  const accessPolicy = await readLearningAccessPolicy();
-  const pending = !!user.pending_admin_review && !(user.role === 'student' && accessPolicy.freeLaunchMode);
+  const pending = !!user.pending_admin_review;
 
   const { rows: subjectRows } = await query('SELECT subject_id FROM teacher_subjects WHERE user_id=$1', [user.id]);
   const assignedSubjectIds = subjectRows.map((r: any) => r.subject_id);
@@ -403,8 +402,7 @@ router.post('/refresh', async (req, res) => {
 router.get('/me', requireAuth, async (req, res) => {
   const { rows } = await query('SELECT role, pending_admin_review, must_set_pin, must_change_pw FROM users WHERE id=$1', [req.user!.id]);
   if (!rows[0]) return res.status(404).json({ error: 'User not found' });
-  const accessPolicy = req.learningAccessPolicy!;
-  const pending = !!rows[0].pending_admin_review && !(req.user!.role === 'student' && accessPolicy.freeLaunchMode);
+  const pending = !!rows[0].pending_admin_review;
   return res.json({
     pending_admin_review: pending,
     must_set_pin: PIN_ROLES.has(rows[0].role) && rows[0].must_set_pin === true,
@@ -845,11 +843,8 @@ router.post('/self-register', async (req, res) => {
     return res.status(409).json({ error: 'An account already exists for this phone number. Use Forgot Password to recover it, or contact your school admin.' });
   }
 
-  const accessPolicy = await readLearningAccessPolicy();
-  return res.status(201).json({
-    username: result.username,
-    approval_required: !!(role !== 'student' || !accessPolicy.freeLaunchMode),
-  });
+  // Every self-registered account (student, parent, teacher) stays pending until approved.
+  return res.status(201).json({ username: result.username, approval_required: true });
 });
 
 router.post('/activate', async (req, res) => {

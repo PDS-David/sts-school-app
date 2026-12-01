@@ -4,7 +4,7 @@ The initial STS School App launch is free and open for student learning. The bac
 
 ## Default behaviour
 
-- `FREE_LAUNCH_MODE` defaults to enabled. Student account expiry dates and pending-admin-review gates do not block learning access during this period.
+- `FREE_LAUNCH_MODE` defaults to enabled. Student account expiry dates do not block learning access during this period. The pending-admin-review gate is NOT waived: every self-registered account (student, parent, teacher) must be approved by an administrator before it can use the app.
 - `TERM_PIN_ENFORCED` and `CURRICULUM_SEQUENCE_ENFORCED` are dormant while free-launch mode is enabled. Students can access all terms and topics without PIN redemption or passing a preceding topic.
 - SS1 and SS2 lesson package term access follows the same open-term policy.
 - No subscription or payment gate is introduced by curriculum lesson generation.
@@ -23,7 +23,7 @@ Migration `0008_learning_access_settings.sql` adds one global policy row with th
 
 School-bound administrators cannot change this deployment-wide policy. Changes are persisted and written to the tamper-evident audit log. The API reads the persisted policy during authentication, so changes take effect without an API restart.
 
-When free launch is enabled, the two curriculum restrictions remain inactive even if their switches are prepared for later. Turning free launch off resumes student account-expiry and pending-admin-review gates and activates whichever of the two curriculum restrictions are enabled.
+When free launch is enabled, the two curriculum restrictions remain inactive even if their switches are prepared for later. Turning free launch off resumes the student account-expiry gate and activates whichever of the two curriculum restrictions are enabled.
 
 ## Environment overrides and migration
 

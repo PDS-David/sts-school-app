@@ -28,11 +28,11 @@ test('free launch defers student expiry/review gates but retains identity safegu
   assert.match(auth, /readLearningAccessPolicy\(\)/);
   assert.match(auth, /accessPolicy\.freeLaunchMode && dbUser\.role === 'student'\) && dbUser\.access_expires_at/);
   // Pending-approval gate. Prompt 2A moved this into `effectivelyPending`; assert the
-  // behaviour (free-launch students exempt, everyone else still blocked, and only the
+  // behaviour (no role, students included, is exempt in free-launch mode, and only the
   // explicit allowlist reachable) rather than one spelling of the expression.
   assert.match(
     auth,
-    /const effectivelyPending = !\(accessPolicy\.freeLaunchMode && dbUser\.role === 'student'\) && !!dbUser\.pending_admin_review;/,
+    /const effectivelyPending = !!dbUser\.pending_admin_review;/,
   );
   assert.match(auth, /if \(effectivelyPending && !PENDING_ALLOWED\.has\(key\)\) \{\s*return res\.status\(403\)\.json\(\{ error: PENDING_APPROVAL_MESSAGE, code: 'PENDING_APPROVAL' \}\);/);
   assert.match(auth, /const PENDING_ALLOWED = new Set\(\['GET \/auth\/me', 'POST \/auth\/logout'\]\);/);
@@ -114,4 +114,26 @@ test('French listening screen plays the two committed offline dialogue recording
   ]) {
     assert.ok(fs.statSync(path.join(root, asset)).size > 10000, asset + ' must be a real audio asset');
   }
+});
+
+test('DEF-004: free-launch mode never waives pending approval for any role', () => {
+  const fs = require('node:fs');
+  const read = (p) => fs.readFileSync(p, 'utf8');
+  const auth = read('backend/src/routes/auth.ts');
+  const mw = read('backend/src/middleware/auth.ts');
+  for (const [name, src] of [['routes/auth.ts', auth], ['middleware/auth.ts', mw]]) {
+    assert.doesNotMatch(src, /pending[\s\S]{0,80}freeLaunchMode/i, name);
+    assert.doesNotMatch(src, /freeLaunchMode[\s\S]{0,60}pending_admin_review/, name);
+  }
+  assert.match(auth, /approval_required: true/);
+});
+
+test('DEF-004: free-launch mode never waives pending approval for any role', () => {
+  const auth = fs.readFileSync('backend/src/routes/auth.ts', 'utf8');
+  const mw = fs.readFileSync('backend/src/middleware/auth.ts', 'utf8');
+  for (const [name, src] of [['routes/auth.ts', auth], ['middleware/auth.ts', mw]]) {
+    assert.doesNotMatch(src, /pending[^\n]{0,80}freeLaunchMode/i, name);
+    assert.doesNotMatch(src, /freeLaunchMode[^\n]{0,80}pending_admin_review/, name);
+  }
+  assert.match(auth, /approval_required: true/);
 });
