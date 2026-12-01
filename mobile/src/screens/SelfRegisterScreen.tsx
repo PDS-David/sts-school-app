@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
+import { PENDING_APPROVAL_MESSAGE } from '../constants/authMessages';
 import api from '../api/client';
 import { Btn, Input, Card, Loader, Empty } from '../components/UI';
 import { Colors, Spacing, Fonts } from '../theme';
@@ -125,7 +126,7 @@ export default function SelfRegisterScreen({ navigation }: any) {
           <Text style={styles.username}>{done.username}</Text>
           <Text style={styles.helper}>
             Write this down — you'll need it to sign in. {done.approvalRequired
-              ? 'A school admin must approve this account before class-related access is enabled.'
+              ? PENDING_APPROVAL_MESSAGE
               : 'Your online-learning account is ready. Sign in to start learning; no admission number, physical report record or teacher assignment is needed.'}
           </Text>
           <Btn label="Back to Sign In" onPress={() => navigation.replace('Login')} style={{ marginTop: Spacing.md }} />
