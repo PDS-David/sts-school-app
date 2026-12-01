@@ -42,3 +42,19 @@ export function onPinSetupRequired(listener: PinListener): () => void {
 export function emitPinSetupRequired(): void {
   for (const l of pinListeners) l();
 }
+
+// ── Pending approval ─────────────────────────────────────────────────────────
+// The server refuses protected routes with 403 { code: 'PENDING_APPROVAL' } while an
+// account awaits administrator approval. client.ts emits this so AuthContext shows the
+// pending screen even when the locally stored flag is stale (DEF-005).
+
+const pendingListeners = new Set<() => void>();
+
+export function onPendingApproval(listener: () => void): () => void {
+  pendingListeners.add(listener);
+  return () => pendingListeners.delete(listener);
+}
+
+export function emitPendingApproval(): void {
+  for (const l of pendingListeners) l();
+}

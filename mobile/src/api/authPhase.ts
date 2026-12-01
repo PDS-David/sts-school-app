@@ -94,6 +94,13 @@ export function isPinSetupRequiredResponse(status: number | undefined, data: unk
   return status === 403 && (data as any)?.code === PIN_SETUP_REQUIRED_CODE;
 }
 
+export const PENDING_APPROVAL_CODE = 'PENDING_APPROVAL';
+
+/** True for the server's "your account is awaiting approval" refusal (DEF-005). */
+export function isPendingApprovalResponse(status: number | undefined, data: unknown): boolean {
+  return status === 403 && (data as any)?.code === PENDING_APPROVAL_CODE;
+}
+
 /** Roles that sign in with a six-digit PIN (mirrors PIN_ROLES in the backend). */
 export function isPinRole(role: unknown): boolean {
   return role === 'student' || role === 'parent' || role === 'teacher';

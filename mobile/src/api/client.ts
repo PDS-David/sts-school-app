@@ -23,8 +23,8 @@ function resourcePrefix(url: string): string {
   return `/${parts[0]}`;
 }
 import { buildOfflineCacheUrl } from './offlineCacheScope';
-import { emitForcedLogout, emitPinSetupRequired } from './authEvents';
-import { isPinSetupRequiredResponse } from './authPhase';
+import { emitForcedLogout, emitPinSetupRequired, emitPendingApproval } from './authEvents';
+import { isPendingApprovalResponse, isPinSetupRequiredResponse } from './authPhase';
 import { isPinCredentialRejection } from './pinSetup';
 import { getSecureItem, setSecureItem, deleteSecureItems, migrateLegacyTokens } from './secureTokenStorage';
 import { resolveApiBaseUrl } from '../../config/apiTarget';
@@ -174,6 +174,10 @@ api.interceptors.response.use(
     // propagates to the caller unchanged.
     if (isPinSetupRequiredResponse(error.response?.status, error.response?.data)) {
       emitPinSetupRequired();
+    }
+    // Same idea for an account that is (again) awaiting approval: re-engage the pending screen.
+    if (isPendingApprovalResponse(error.response?.status, error.response?.data)) {
+      emitPendingApproval();
     }
 
     // ── Existing auth-refresh flow (server reachable, just expired token) ──────
