@@ -4,7 +4,8 @@
 
 - Render database: `sts_school_db_2`
 - Source PostgreSQL major version: 18
-- Render Free Postgres expires on 2026-12-12 01:30:29 UTC and has no Render-managed backups or PITR.
+- Current compute plan: paid `0.1c-256mb` (Basic 256MB), Frankfurt; the database has a 1 GB disk. The previously recorded Free-plan expiry warning no longer applies.
+- Paid Render Postgres includes point-in-time recovery (PITR). The recovery window depends on the Render workspace plan (Hobby: 3 days; Pro or higher: 7 days). On-demand logical exports are retained by Render for 7 days. Confirm the currently available window and latest export on the database's Recovery page; see [Render Postgres Recovery and Backups](https://render.com/docs/postgresql-backups).
 - The GitHub Actions workflow `.github/workflows/render-postgres-backup.yml` creates an encrypted custom-format dump daily at 02:20 UTC, on a workflow-file update to `master`, and on manual dispatch.
 - Encrypted GitHub artifacts are retained for 90 days. This is an immediate recovery bridge, not a substitute for long-term off-site object storage.
 
@@ -52,7 +53,7 @@ The workflow performs these steps against the production database:
 6. Checks the restored database version, public-table count, migration count, student count, physical report-roster membership count and audit-event count.
 7. Encrypts the dump with age, removes the plaintext dump from the runner workspace, computes SHA-256 and uploads the encrypted archive, checksum, manifest and restore-verification summary.
 
-The disposable restore is isolated from production. A successful workflow run proves that the archive can be restored into a clean PostgreSQL 18 database; it does not prove that the recipient mailbox or an external vault has retained the artifact indefinitely.
+The disposable restore is isolated from production. A successful workflow run proves that the archive can be restored into a clean PostgreSQL 18 database. The R2 upload/retrieval step separately verifies that the encrypted object can be downloaded from R2 and that its SHA-256 matches the source; neither check replaces a periodic independent local restore rehearsal or a tested long-term retention policy.
 
 ## Run and verify
 
@@ -115,6 +116,8 @@ Only after reviewing a successful dry-run and deciding to create the initial phy
 
 ## Cloudflare R2 off-site copy
 
+The first live production run using R2 succeeded on 2026-12-01: [workflow run 46555293381](https://github.com/PDS-David/sts-school-app/actions/runs/46555293381). It completed the PostgreSQL 18 disposable restore, uploaded the GitHub artifact, uploaded the encrypted archive and metadata to R2, then downloaded the encrypted archive from R2 and verified the SHA-256 match. The GitHub artifact is `render-postgres-backup-20261201T014129Z` (artifact ID `15443231407`, 1,147,228 bytes; GitHub retention expires 2027-03-01). The R2 object prefix for this run is `sts-school-db/2026/12/01/46555293381-1/`.
+
 After the GitHub artifact upload, the workflow uploads the encrypted archive, checksum, manifest and restore-verification summary to the private Cloudflare R2 bucket. It then downloads the encrypted archive from R2 and compares its SHA-256 with the source file. A successful workflow run therefore confirms both upload and retrieval integrity for that archive.
 
 R2 object keys use the prefix `sts-school-db/YYYY/MM/DD/GITHUB_RUN_ID-GITHUB_RUN_ATTEMPT/`. The GitHub artifact remains as a 90-day fallback. R2 lifecycle/retention rules are not configured by this workflow; configure and verify a bucket lifecycle policy separately before treating R2 retention as a guaranteed long-term policy. Keep at least eight weekly backups and twelve month-end backups, plus a pre-release backup before schema migrations or high-risk deployments. Keep the age private identity separate from the backup files and the R2 access credentials.
@@ -124,5 +127,5 @@ R2 object keys use the prefix `sts-school-db/YYYY/MM/DD/GITHUB_RUN_ID-GITHUB_RUN
 - GitHub artifact retention is 90 days; it is not permanent storage. The R2 copy provides a separate off-site destination, but retention depends on the bucket's lifecycle settings.
 - The R2 upload is still performed by GitHub-hosted Actions and therefore still uses the PostgreSQL external connection. It does **not** yet permit removal of the database's `0.0.0.0/0` public allowlist rule.
 - Next, test a successful workflow run, verify R2 retrieval and a local decrypt/restore rehearsal, then migrate backup and manual migration execution to Render's private network before restricting public database access.
-- Upgrade the Render Postgres plan or migrate to a durable replacement before 2026-12-12 01:30:29 UTC.
+- The database has already been upgraded from Free to the paid `0.1c-256mb` plan. The old Free-instance expiry deadline of 2026-12-12 01:30:29 UTC is obsolete; retain this note only as historical context, not as an upcoming deadline.
 - Do not remove the current database or run production schema migrations until a fresh backup has been downloaded and a restore rehearsal has passed.
