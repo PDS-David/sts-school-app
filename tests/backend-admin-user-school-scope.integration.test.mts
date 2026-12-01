@@ -189,7 +189,14 @@ test('school-bound administrators cannot manage accounts outside their school', 
     assert.equal((await post(primaryAdmin.token, `/users/${primaryStudent.id}/reset-password`, {})).status, 200);
 
     assert.equal((await post(primaryAdmin.token, `/users/${secondaryStudent.id}/approve`, {})).status, 404);
+    // DEF-006: only a genuinely pending account can be approved. The fixture is created approved, so
+    // approving it now is a conflict; after marking it pending it succeeds (and a second approval conflicts).
+    assert.equal((await post(primaryAdmin.token, `/users/${primaryStudent.id}/approve`, {})).status, 409);
+    await query('UPDATE users SET pending_admin_review=TRUE WHERE id=$1', [primaryStudent.id]);
+    assert.equal((await post(primaryAdmin.token, `/users/${secondaryStudent.id}/reject`, {})).status, 404);
     assert.equal((await post(primaryAdmin.token, `/users/${primaryStudent.id}/approve`, {})).status, 200);
+    assert.equal((await post(primaryAdmin.token, `/users/${primaryStudent.id}/approve`, {})).status, 409);
+    assert.equal((await post(primaryAdmin.token, `/users/${primaryStudent.id}/reject`, {})).status, 409);
 
     assert.equal((await del(primaryAdmin.token, `/users/${secondaryDeleteTarget.id}`)).status, 404);
     assert.equal((await del(primaryAdmin.token, `/users/${primaryDeleteTarget.id}`)).status, 200);
