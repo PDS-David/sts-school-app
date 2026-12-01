@@ -283,8 +283,11 @@ test('PostgreSQL 18 migrations and live API: rights approval, eligibility, owner
       assert.equal((await request('/online-exams/exams/'+examId+'/start','POST',deletedToken)).status,401,'authentication rejects soft-deleted student records before they can start examinations');
 
       const pendingToken=token(pendingUser,'pending-student');
-      assert.equal((await request('/online-exams/exams','GET',pendingToken)).data.exams.length,0,'pending-review student accounts must not be eligible candidates');
-      assert.equal((await request('/online-exams/exams/'+examId+'/start','POST',pendingToken)).status,404);
+      // DEF-004: free-launch mode no longer waives approval, so a pending student is refused before the route runs.
+      const pendingList=await request('/online-exams/exams','GET',pendingToken);
+      assert.equal(pendingList.status,403,'pending-review student accounts must not be eligible candidates');
+      assert.equal(pendingList.data.code,'PENDING_APPROVAL');
+      assert.equal((await request('/online-exams/exams/'+examId+'/start','POST',pendingToken)).status,403);
       const otherList=await request('/online-exams/exams','GET',otherToken);
       assert.equal(otherList.status,200);assert.equal(otherList.data.exams.length,0);
       assert.equal((await request('/online-exams/exams/'+examId+'/start','POST',otherToken)).status,404);
