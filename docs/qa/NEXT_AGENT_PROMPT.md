@@ -12,7 +12,7 @@ Rules
 7. Sandbox note: `npm install` in the repo fails when cdn.sheetjs.com is blocked. Install `tsx` in a scratch folder and run `node --import <scratch>/node_modules/tsx/dist/loader.mjs --test <file>`.
 
 Order of work (owner instruction, Dec 2026)
-1. Security and account access first: get PRs #1123, #1124, #1125, #1126 reviewed and their CI green (run the backend integration tests and BOTH typechecks, which were not run in session 2). Do not merge unless the owner says so. Before #1124 is deployed, tell the owner how many pending students will be locked out.
+1. Security and account access first. #1123 is MERGED (session 3). Next: retarget #1125 to `master` (its base is the old DEF-001 branch), verify its CI, merge. Then #1124 (needs read-only production count of pending students by school and owner sign-off first), then #1126 (needs DB-backed test). Original note: get PRs #1124, #1125, #1126 reviewed and their CI green (run the backend integration tests and BOTH typechecks, which were not run in session 2). Do not merge unless the owner says so. Before #1124 is deployed, tell the owner how many pending students will be locked out.
 2. DEF-009 (Finance Admin verification) and DEF-004b (self-claim; owner decision).
 3. DEF-002: the design is in PR #1127. Wait for the owner's answers to its five questions, then implement migration 0026 and the feature, one PR.
 4. Then teacher reporting: marks entry/editing, class teachers reporting every subject in every class they run, multi-class teachers, no duplicate marks, honest success/error feedback.
