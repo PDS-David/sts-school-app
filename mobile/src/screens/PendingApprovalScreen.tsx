@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../api/AuthContext';
 import { Btn, Card } from '../components/UI';
 import { Colors, Spacing, Fonts } from '../theme';
+import { PENDING_APPROVAL_MESSAGE } from '../constants/authMessages';
 
 // Shown instead of the normal role-based app for any account created via
 // POST /auth/self-register — see AuthContext.tsx's User.pending_admin_review
@@ -39,17 +40,11 @@ export default function PendingApprovalScreen() {
     <View style={styles.container}>
       <Card style={styles.card}>
         <Ionicons name="hourglass-outline" size={48} color={Colors.warning} style={{ alignSelf: 'center', marginBottom: Spacing.md }} />
-        <Text style={styles.title}>Waiting for Admin Approval</Text>
-        <Text style={styles.body}>
-          Your account (@{user?.username}) was created successfully, but a school admin
-          still needs to review and approve it before you can use the app.
-        </Text>
-        <Text style={styles.body}>
-          This is usually quick — check back in a bit, or contact your school admin
-          directly if it's been a while.
-        </Text>
+        <Text style={styles.title}>Waiting for Approval</Text>
+        <Text style={styles.body}>Your account (@{user?.username}) was created successfully.</Text>
+        <Text style={[styles.body, { fontWeight: '700' }]}>{PENDING_APPROVAL_MESSAGE}</Text>
         {justChecked && (
-          <Text style={styles.stillPending}>Still waiting on admin approval — try again shortly.</Text>
+          <Text style={styles.stillPending}>{PENDING_APPROVAL_MESSAGE}</Text>
         )}
         <Btn label="Check Again" onPress={checkAgain} loading={checking} style={{ marginTop: Spacing.lg }} />
         <Btn label="Log Out" onPress={logout} variant="outline" style={{ marginTop: Spacing.sm }} />
