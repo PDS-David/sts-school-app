@@ -15,7 +15,8 @@ esac
 readonly R2_BUCKET="sts-school-postgres-backups"
 readonly R2_ENDPOINT="https://82d65b797005eaecf399906613fa60d2.r2.cloudflarestorage.com"
 readonly R2_REGION="auto"
-readonly WORK_DIR="$(mktemp -d)"
+WORK_DIR="$(mktemp -d)"
+readonly WORK_DIR
 readonly RESTORE_PORT="55432"
 
 cleanup() {
@@ -24,7 +25,7 @@ cleanup() {
   fi
   rm -rf "$WORK_DIR"
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
 
 echo "Checking private PostgreSQL connection..."
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -A -t -c "SELECT 1" >/dev/null
