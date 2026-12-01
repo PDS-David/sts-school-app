@@ -23,6 +23,15 @@ Add the secret to each environment under **Environment secrets** (not Variables)
 
 Set under **Settings → Secrets and variables → Actions → Repository secrets**: an age public recipient (starts with `age1`). Keep the corresponding private identity offline and outside GitHub.
 
+### Cloudflare R2 credentials (database-backup environment secrets)
+
+Set these under **Settings → Environments → database-backup → Environment secrets**:
+
+- `R2_ACCESS_KEY_ID`
+- `R2_SECRET_ACCESS_KEY`
+
+The workflow uploads only age-encrypted backup files and their checksum/manifest/restore summary to the private R2 bucket `sts-school-postgres-backups`. Its S3 endpoint is `https://82d65b797005eaecf399906613fa60d2.r2.cloudflarestorage.com`, with S3 region `auto`. The bucket was created in Western Europe (WEUR). The access token should be scoped to Object Read & Write on this bucket only. Never put either credential in source control, logs, a workflow input or chat.
+
 Generate an age identity on a trusted workstation:
 
 ```sh
@@ -104,10 +113,16 @@ Only after reviewing a successful dry-run and deciding to create the initial phy
 
 **Important:** The script is pinned to the SHA-256 of this exact approved workbook and checks the restore evidence from this exact 2026-11-18 backup snapshot. For a later backup or a revised workbook, update and review the corresponding expected evidence before reusing it. Never use a stale backup as the only recovery point before a production write.
 
+## Cloudflare R2 off-site copy
+
+After the GitHub artifact upload, the workflow uploads the encrypted archive, checksum, manifest and restore-verification summary to the private Cloudflare R2 bucket. It then downloads the encrypted archive from R2 and compares its SHA-256 with the source file. A successful workflow run therefore confirms both upload and retrieval integrity for that archive.
+
+R2 object keys use the prefix `sts-school-db/YYYY/MM/DD/GITHUB_RUN_ID-GITHUB_RUN_ATTEMPT/`. The GitHub artifact remains as a 90-day fallback. R2 lifecycle/retention rules are not configured by this workflow; configure and verify a bucket lifecycle policy separately before treating R2 retention as a guaranteed long-term policy. Keep at least eight weekly backups and twelve month-end backups, plus a pre-release backup before schema migrations or high-risk deployments. Keep the age private identity separate from the backup files and the R2 access credentials.
+
 ## Retention and next step
 
-- GitHub artifact retention is 90 days; it is not permanent storage. Download each required recovery point and copy it to the designated encrypted off-site vault. Keep the age private identity separate from the backup files.
-- The project can use Cloudflare R2 for durable encrypted storage after the bucket name and credentials are confirmed. Do not invent or assume a bucket or credentials.
-- Retain at least eight weekly backups and twelve month-end backups in the durable vault, plus a pre-release backup before schema migrations or high-risk deployments.
+- GitHub artifact retention is 90 days; it is not permanent storage. The R2 copy provides a separate off-site destination, but retention depends on the bucket's lifecycle settings.
+- The R2 upload is still performed by GitHub-hosted Actions and therefore still uses the PostgreSQL external connection. It does **not** yet permit removal of the database's `0.0.0.0/0` public allowlist rule.
+- Next, test a successful workflow run, verify R2 retrieval and a local decrypt/restore rehearsal, then migrate backup and manual migration execution to Render's private network before restricting public database access.
 - Upgrade the Render Postgres plan or migrate to a durable replacement before 2026-12-12 01:30:29 UTC.
 - Do not remove the current database or run production schema migrations until a fresh backup has been downloaded and a restore rehearsal has passed.
