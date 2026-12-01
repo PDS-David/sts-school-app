@@ -1,0 +1,21 @@
+name: Validate Render private backup image
+
+on:
+  pull_request:
+    paths:
+      - "ops/render-private-backup/**"
+      - ".github/workflows/render-private-backup-image.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check backup script with ShellCheck
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/mnt" -w /mnt koalaman/shellcheck:v0.10.0 ops/render-private-backup/backup.sh
+      - name: Build PostgreSQL 18 backup image
+        run: docker build --file ops/render-private-backup/Dockerfile --tag sts-school-private-backup:test .
