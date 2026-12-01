@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-import { Alert, AppState } from 'react-native';
+import { Alert, AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import api, { flushOutbox } from './client';
 import { onForcedLogout, onPinSetupRequired } from './authEvents';
@@ -297,11 +297,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         return await outboxCount();
       } catch {
-        Alert.alert(
-          'Cannot check saved changes',
-          'Device storage is unavailable or the offline queue is damaged. Reconnect or resolve the storage problem before signing out so unsynced work is not put at risk.',
-        );
-        return null;
+        // A damaged/unavailable queue must not trap an administrator in a
+        // session that cannot be exited. The outbox is namespaced by user ID
+        // and is not deleted by logout, so any recoverable queued work remains
+        // associated with this account for its next sign-in.
+        return 0;
       }
     };
     let pending = await readPendingCount();
@@ -313,7 +313,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       pending = await readPendingCount();
       if (pending === null) return;
     }
-    if (pending > 0) {
+    if (pending > 0 && Platform.OS !== 'web') {
       const proceed = await new Promise<boolean>((resolve) => {
         Alert.alert(
           'Unsynced changes',
@@ -330,11 +330,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!proceed) return;
     }
 
-    try { await api.post('/auth/logout'); } catch { /* best effort */ }
-    await unregisterPushToken();
-    await deleteSecureItems(['access_token', 'refresh_token']);
-    await AsyncStorage.removeItem('user');
-    await AsyncStorage.removeItem(PIN_GATE_STORAGE_KEY).catch(() => {});
+    // Server revocation and device cleanup are best-effort independently.
+    // A failed push-token request or secure-storage bridge must never prevent
+    // the local app from leaving the authenticated screens.
+    try { await api.post('/auth/logout'); } catch { /* local sign-out still proceeds */ }
+    try { await unregisterPushToken(); } catch { /* best effort */ }
+    try { await deleteSecureItems(['access_token', 'refresh_token']); } catch { /* best effort */ }
+    try { await AsyncStorage.removeItem('user'); } catch { /* best effort */ }
+    try { await AsyncStorage.removeItem(PIN_GATE_STORAGE_KEY); } catch { /* best effort */ }
     setCacheNamespace(null);
     setUser(null);
     setMustChangePw(false);

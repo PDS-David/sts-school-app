@@ -75,7 +75,7 @@ function isTeacherClass(className: string): boolean {
   return /^(primary|pry) [1-6]$|^primary[1-6]$|^pry[1-6]$|^jss ?[1-3]$|^ss ?[1-3]$/i.test(className.trim());
 }
 
-export default function AdminUsersScreen() {
+function AdminUsersScreenContent() {
   const isWide = useIsWide();
   const [users,   setUsers]   = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
@@ -904,3 +904,15 @@ const styles = StyleSheet.create({
   chipEmptyHint: { fontSize: Fonts.sizes.xs, color: Colors.textSub, fontStyle: 'italic' },
   dateButtonText: { padding: Spacing.md, fontSize: Fonts.sizes.md, color: Colors.text },
 });
+
+
+// Isolate the entire Users route as well as individual rows. A render-time
+// failure in the screen shell, modal or list should be visible and recoverable
+// rather than presenting a completely blank navigation page.
+export default function AdminUsersScreen() {
+  return (
+    <ErrorBoundary fallbackLabel="Couldn’t load the Users screen">
+      <AdminUsersScreenContent />
+    </ErrorBoundary>
+  );
+}

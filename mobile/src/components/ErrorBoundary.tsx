@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
 
 // This app had zero error boundaries anywhere before this file — a single
@@ -36,6 +36,14 @@ export class ErrorBoundary extends React.Component<Props, State> {
         <View style={styles.box}>
           <Text style={styles.title}>{this.props.fallbackLabel ?? "Couldn't display this"}</Text>
           <Text style={styles.message}>{this.state.error.message}</Text>
+          <TouchableOpacity
+            style={styles.retry}
+            onPress={() => this.setState({ error: null })}
+            accessibilityRole="button"
+            accessibilityLabel="Retry displaying this screen"
+          >
+            <Text style={styles.retryLabel}>Try again</Text>
+          </TouchableOpacity>
         </View>
       );
     }
@@ -47,4 +55,6 @@ const styles = StyleSheet.create({
   box: { backgroundColor: Colors.error + '15', borderRadius: Radius.sm, padding: Spacing.md, marginBottom: Spacing.sm },
   title: { color: Colors.error, fontWeight: '700', fontSize: Fonts.sizes.sm, marginBottom: 4 },
   message: { color: Colors.error, fontSize: Fonts.sizes.xs },
+  retry: { alignSelf: 'flex-start', marginTop: Spacing.sm, paddingVertical: 6, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, backgroundColor: Colors.card },
+  retryLabel: { color: Colors.primary, fontWeight: '700', fontSize: Fonts.sizes.xs },
 });

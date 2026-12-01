@@ -6,6 +6,8 @@ import { Colors, Spacing, Fonts } from '../../theme';
 import { useAuth } from '../../api/AuthContext';
 import { AppHeader } from '../../components/AppHeader';
 import { openNotifications } from '../../navigation/navigationRef';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { SchoolSwitcherBar } from '../../components/SchoolSwitcherBar';
 
 // AdminTabs.tsx's MoreStack previously had AdminUsersScreen as its FIRST
 // (initial) screen — meaning tapping the "More" tab took admin straight to
@@ -18,6 +20,7 @@ import { openNotifications } from '../../navigation/navigationRef';
 // change race. Mirrors TeacherMoreScreen.tsx's shape exactly.
 export default function AdminMoreScreen({ navigation }: any) {
   const { user, logout } = useAuth();
+  const [confirmingLogout, setConfirmingLogout] = React.useState(false);
 
   const ITEMS: { icon: keyof typeof Ionicons.glyphMap; label: string; sub: string; onPress?: () => void }[] = [
     { icon: 'megaphone-outline', label: 'Announcements', sub: 'Publish school and class notices', onPress: () => navigation.navigate('AdminAnnouncements') },
@@ -34,7 +37,7 @@ export default function AdminMoreScreen({ navigation }: any) {
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
-      <AppHeader title="More" onPressBell={() => openNotifications()} />
+      <AppHeader title="More" onPressBell={() => openNotifications()} rightExtra={<SchoolSwitcherBar compact />} />
       <ScrollView contentContainerStyle={{ padding: Spacing.md }}>
         <Card style={styles.identity}>
           <View style={styles.bigAvatar}><Text style={styles.bigAvatarText}>{(user?.username?.[0] ?? '?').toUpperCase()}</Text></View>
@@ -55,13 +58,22 @@ export default function AdminMoreScreen({ navigation }: any) {
           </TouchableOpacity>
         ))}
 
-        <TouchableOpacity onPress={logout} activeOpacity={0.8}>
+        <TouchableOpacity onPress={() => setConfirmingLogout(true)} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel="Log out">
           <Card style={[styles.row, { justifyContent: 'center' }]}>
             <Ionicons name="log-out-outline" size={20} color={Colors.error} />
             <Text style={[styles.title, { color: Colors.error }]}>Log Out</Text>
           </Card>
         </TouchableOpacity>
       </ScrollView>
+      <ConfirmDialog
+        visible={confirmingLogout}
+        title="Log Out"
+        message="Are you sure you want to log out of STS School?"
+        confirmLabel="Log Out"
+        destructive
+        onConfirm={() => { setConfirmingLogout(false); void logout(); }}
+        onCancel={() => setConfirmingLogout(false)}
+      />
     </View>
   );
 }
