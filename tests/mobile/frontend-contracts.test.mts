@@ -176,6 +176,9 @@ test('admin school selection survives lookup failures and remains reachable in a
   const sidebar = read('mobile/src/components/Sidebar.tsx');
   assert.ok(context.includes('error:string|null'));
   assert.ok(context.includes('setError(e?.response?.data?.error'));
+  assert.ok(context.includes('const requestVersion=useRef(0)'));
+  assert.ok(context.includes('setSchools([]);setSelectedCode(null);setError(null);'), 'switching accounts clears the previous account school list');
+  assert.ok(context.includes('request!==requestVersion.current'), 'late school-list responses cannot cross account sessions');
   assert.ok(context.includes('Keep previously loaded schools'));
   assert.ok(context.includes("user?.role==='finance_admin'"), 'Finance Admin school header follows the selected campus too');
   assert.ok(switcher.includes('refreshSchools()'));
