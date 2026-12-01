@@ -389,6 +389,25 @@ function AdminUsersScreenContent() {
     });
   };
 
+  // Rejects a pending registration without deleting anything (account is deactivated, can be reactivated).
+  const handleReject = (u: User) => {
+    setConfirmDialog({
+      title: 'Reject Registration',
+      message: `Reject ${u.username}'s registration? They will not be able to sign in. No records are deleted.`,
+      confirmLabel: 'Reject',
+      destructive: true,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          await api.post(`/admin/users/${u.id}/reject`, {});
+          fetchUsers();
+        } catch (e: any) {
+          setInfoDialog({ title: 'Error', message: e?.response?.data?.error ?? 'Could not reject this registration' });
+        }
+      },
+    });
+  };
+
   const handleDelete = (u: User) => {
     setConfirmDialog({
       title: 'Delete User',
@@ -517,6 +536,16 @@ function AdminUsersScreenContent() {
               >
                 <Ionicons name="checkmark-circle" size={20} color={Colors.success} />
                 <Text style={[styles.sheetRowText, { color: Colors.success }]}>Approve Access</Text>
+              </TouchableOpacity>
+            )}
+
+            {actionsUser?.pending_admin_review && actionsUser?.is_active && (
+              <TouchableOpacity
+                style={styles.sheetRow}
+                onPress={() => { const u = actionsUser!; setActionsUser(null); handleReject(u); }}
+              >
+                <Ionicons name="close-circle" size={20} color={Colors.error} />
+                <Text style={[styles.sheetRowText, { color: Colors.error }]}>Reject Registration</Text>
               </TouchableOpacity>
             )}
 
