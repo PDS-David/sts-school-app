@@ -390,22 +390,24 @@ function AdminUsersScreenContent() {
   };
 
   // Rejects a pending registration without deleting anything (account is deactivated, can be reactivated).
-  const handleReject = (u: User) => {
-    setConfirmDialog({
-      title: 'Reject Registration',
-      message: `Reject ${u.username}'s registration? They will not be able to sign in. No records are deleted.`,
-      confirmLabel: 'Reject',
-      destructive: true,
-      onConfirm: async () => {
-        setConfirmDialog(null);
-        try {
-          await api.post(`/admin/users/${u.id}/reject`, {});
-          fetchUsers();
-        } catch (e: any) {
-          setInfoDialog({ title: 'Error', message: e?.response?.data?.error ?? 'Could not reject this registration' });
-        }
-      },
-    });
+  // The administrator must type a reason; the server enforces this too.
+  const [rejectTarget, setRejectTarget] = useState<User | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const [rejecting, setRejecting] = useState(false);
+  const handleReject = (u: User) => { setRejectReason(''); setRejectTarget(u); };
+  const submitReject = async () => {
+    if (!rejectTarget || rejectReason.trim().length < 3) return;
+    setRejecting(true);
+    try {
+      await api.post(`/admin/users/${rejectTarget.id}/reject`, { reason: rejectReason.trim() });
+      setRejectTarget(null);
+      fetchUsers();
+    } catch (e: any) {
+      setRejectTarget(null);
+      setInfoDialog({ title: 'Error', message: e?.response?.data?.error ?? 'Could not reject this registration' });
+    } finally {
+      setRejecting(false);
+    }
   };
 
   const handleDelete = (u: User) => {
@@ -592,6 +594,23 @@ function AdminUsersScreenContent() {
             <Btn label="Close" onPress={() => setActionsUser(null)} variant="outline" style={{ marginTop: Spacing.md }} />
           </TouchableOpacity>
         </TouchableOpacity>
+      </Modal>
+
+      {/* Reject registration: reason required */}
+      <Modal visible={!!rejectTarget} animationType="fade" transparent onRequestClose={() => setRejectTarget(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: Spacing.lg }}>
+          <Card>
+            <Text style={{ fontSize: Fonts.sizes.lg, fontWeight: '700', marginBottom: Spacing.sm }}>Reject Registration</Text>
+            <Text style={{ color: Colors.textSub, marginBottom: Spacing.sm }}>
+              {rejectTarget?.username} will not be able to sign in. Nothing is deleted. Give a reason:
+            </Text>
+            <Input value={rejectReason} onChangeText={setRejectReason} placeholder="Reason (required)" maxLength={300} multiline numberOfLines={3} />
+            <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
+              <Btn label="Cancel" onPress={() => setRejectTarget(null)} variant="outline" style={{ flex: 1 }} />
+              <Btn label="Reject" onPress={submitReject} loading={rejecting} disabled={rejectReason.trim().length < 3} style={{ flex: 1 }} />
+            </View>
+          </Card>
+        </View>
       </Modal>
 
       {/* Add/Edit Modal */}

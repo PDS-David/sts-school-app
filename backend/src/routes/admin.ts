@@ -749,8 +749,13 @@ router.post('/users/:id/approve', async (req, res) => {
 // Reject a pending self-registration. Nothing is deleted: the account is deactivated with a reason and
 // stays flagged pending, so it can never gain access without an explicit reactivation AND approval.
 // School scope is enforced in SQL exactly as for approve.
-const REGISTRATION_REJECTED_REASON = 'Registration was not approved. Please see or call the E.O.';
+// The administrator must give a reason (3-300 chars). It is shown to the user as the deactivation
+// reason and recorded in the audit trail.
 router.post('/users/:id/reject', async (req, res) => {
+  const rejectionReason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+  if (rejectionReason.length < 3 || rejectionReason.length > 300) {
+    return res.status(400).json({ error: 'A reason (3 to 300 characters) is required to reject a registration.' });
+  }
   const result = await withTransaction(async (client) => {
     const { rows: targetRows } = await client.query(
       `SELECT role,school_code,pending_admin_review,is_active
@@ -763,13 +768,13 @@ router.post('/users/:id/reject', async (req, res) => {
     if (!target.is_active) return { conflict: 'This registration has already been rejected.' };
     await client.query(
       'UPDATE users SET is_active=FALSE, revocation_reason=$2 WHERE id=$1',
-      [req.params.id, REGISTRATION_REJECTED_REASON],
+      [req.params.id, rejectionReason],
     );
     await revokeUserSessions(req.params.id, 'registration_rejected', { client });
     await auditInTransaction(
       client, req.user!, 'reject_self_registered_user', 'user', req.params.id,
       'administrator rejected self-registered account',
-      auditContextFromRequest(req, { schoolCode: target.school_code, metadata: { target_user_id: req.params.id } }),
+      auditContextFromRequest(req, { schoolCode: target.school_code, metadata: { target_user_id: req.params.id, reason: rejectionReason } }),
     );
     return { ok: true };
   });

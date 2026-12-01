@@ -23,8 +23,16 @@ test('DEF-006: reject is school-scoped, pending-only, non-destructive, audited a
   assert.match(reject, /reject_self_registered_user/);
 });
 
-test('DEF-006: admin Users screen offers a confirmed Reject action for pending accounts only', () => {
-  assert.match(screen, /\/admin\/users\/\$\{u\.id\}\/reject/);
+test('DEF-006: admin Users screen offers a Reject action for pending accounts only and requires a reason', () => {
+  assert.match(screen, /\/admin\/users\/\$\{rejectTarget\.id\}\/reject/);
+  assert.match(screen, /\{ reason: rejectReason\.trim\(\) \}/);
   assert.match(screen, /actionsUser\?\.pending_admin_review && actionsUser\?\.is_active && \(\s*<TouchableOpacity[\s\S]{0,300}handleReject/);
-  assert.match(screen, /title: 'Reject Registration'/);
+  assert.match(screen, /Reject Registration/);
+  assert.match(screen, /disabled=\{rejectReason\.trim\(\)\.length < 3\}/);
+});
+
+test('DEF-006: reject route refuses a missing or out-of-range reason before touching the database', () => {
+  const reject = section("router.post('/users/:id/reject'", "router.delete('/users/:id'");
+  assert.ok(reject.indexOf('rejectionReason.length < 3') < reject.indexOf('withTransaction'));
+  assert.match(reject, /status\(400\)/);
 });
