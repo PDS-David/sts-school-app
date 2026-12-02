@@ -1,6 +1,7 @@
 import { query } from '../db/pool.js';
 import type { AuthUser } from '../types/index.js';
 import { assignedTeacherClasses, assignedTeacherSubjectsForClass } from './studentRosterScope.js';
+import { hasApprovedAssignments, loadTeacherGrants, type TeacherGrants } from './teacherAuthorization.js';
 import { isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from './teacherAuthorization.js';
 
 /**
@@ -525,20 +526,22 @@ const ACTIVE_ROSTER_CLASS = (studentAlias: string) =>
 const adminOfSchool = (a: string, schoolExpr: string) =>
   `(${a}.role = 'admin' AND (${a}.school_code = ${schoolExpr} OR ${a}.school_code IS NULL))`;
 
-/** SQL predicate: teacher account `t` teaches roster class `classExpr` at school `schoolExpr` (class teacher or subject grant). */
+/** SQL predicate: teacher `t` has any approved assignment for the exact active roster class. */
 const teacherOfClass = (t: string, classExpr: string, schoolExpr: string) =>
-  `(${t}.role = 'teacher' AND ${t}.school_code = ${schoolExpr} AND (
-      ${classExpr} = ${t}.assigned_class
-      OR ${classExpr} = ANY(COALESCE(${t}.assigned_class_names, ARRAY[]::text[]))
-      OR EXISTS (SELECT 1 FROM teacher_class_subjects tcs JOIN classes c ON c.id = tcs.class_id
-                  WHERE tcs.user_id = ${t}.id AND c.name = ${classExpr} AND c.school_code = ${schoolExpr})
+  `(${t}.role = 'teacher' AND ${t}.school_code = ${schoolExpr} AND EXISTS (
+      SELECT 1 FROM teacher_assignments ta
+      JOIN classes c ON c.id=ta.class_id AND c.school_code=ta.school_code
+      WHERE ta.user_id=${t}.id AND ta.school_code=${schoolExpr}
+        AND ta.status='approved' AND c.name=${classExpr}
     ))`;
 
-/** SQL predicate: class teacher `t` (assigned_class set) owns roster class `classExpr`. Subject-only teachers never match. */
+/** SQL predicate: teacher `t` is an approved class teacher for the exact active roster class. */
 const classTeacherOfClass = (t: string, classExpr: string, schoolExpr: string) =>
-  `(${t}.role = 'teacher' AND ${t}.school_code = ${schoolExpr} AND ${t}.assigned_class IS NOT NULL AND (
-      ${classExpr} = ${t}.assigned_class
-      OR ${classExpr} = ANY(COALESCE(${t}.assigned_class_names, ARRAY[]::text[]))
+  `(${t}.role = 'teacher' AND ${t}.school_code = ${schoolExpr} AND EXISTS (
+      SELECT 1 FROM teacher_assignments ta
+      JOIN classes c ON c.id=ta.class_id AND c.school_code=ta.school_code
+      WHERE ta.user_id=${t}.id AND ta.school_code=${schoolExpr}
+        AND ta.role='class_teacher' AND ta.status='approved' AND c.name=${classExpr}
     ))`;
 
 /** Admin login names are not needed to message an admin, so they are only returned to admins themselves. */
@@ -548,19 +551,36 @@ const CONTACT_COLUMNS = (viewerRole: string) =>
 export async function getMessageableUsers(user: AuthUser): Promise<MessageableUser[]> {
   if (user.role === 'teacher') {
     if (!user.school_code) return [];
-    const classes = assignedTeacherClasses(user);
-    const grantClasses = (user.assigned_class_subjects ?? [])
-      .filter(g => g.school_code === user.school_code).map(g => g.class_name);
-    const studentClasses = [...new Set([...classes, ...grantClasses])];
-    // Parents are reachable only by class teachers, and only for rosters they own.
-    const parentClasses = user.assigned_class ? classes : [];
+    // The central assignment table is the only source of teacher scope. A teacher
+    // with no currently approved grant gets no contacts (including no class peers).
+    const grants = await loadTeacherGrants({ query }, user.id, user.school_code);
+    if (!hasApprovedAssignments(grants)) return [];
+
+    const studentClasses = [...new Set([...grants.classTeacherClasses, ...Object.keys(grants.subjectGrants)])];
+    const parentClasses = grants.classTeacherClasses;
+    const subjectPairs = Object.entries(grants.subjectGrants).flatMap(([class_name, subjectIds]) =>
+      subjectIds.map(subject_id => ({ class_name, subject_id })),
+    );
     const { rows } = await query(
       `SELECT DISTINCT ${CONTACT_COLUMNS('teacher')}
        FROM users u
        WHERE u.is_active = TRUE AND u.id <> $2
          AND (
            ${adminOfSchool('u', '$1')}
-           OR (u.role = 'teacher' AND u.school_code = $1)
+           OR (u.role = 'teacher' AND u.school_code = $1 AND EXISTS (
+             SELECT 1 FROM teacher_assignments ta
+             JOIN classes tc ON tc.id=ta.class_id AND tc.school_code=ta.school_code
+             WHERE ta.user_id=u.id AND ta.school_code=$1 AND ta.status='approved'
+               AND (
+                 (tc.name = ANY($4::text[]))
+                 OR EXISTS (
+                   SELECT 1
+                   FROM jsonb_to_recordset($5::jsonb) AS sg(class_name text, subject_id integer)
+                   WHERE sg.class_name=tc.name
+                     AND (ta.role='class_teacher' OR (ta.role='subject_teacher' AND ta.subject_id=sg.subject_id))
+                 )
+               )
+           ))
            OR (u.role = 'student' AND EXISTS (
              SELECT 1 FROM students st
              WHERE st.user_id = u.id AND st.deleted_at IS NULL AND st.school_code = $1
@@ -573,7 +593,7 @@ export async function getMessageableUsers(user: AuthUser): Promise<MessageableUs
            ))
          )
        ORDER BY u.full_name`,
-      [user.school_code, user.id, studentClasses, parentClasses],
+      [user.school_code, user.id, studentClasses, parentClasses, JSON.stringify(subjectPairs)],
     );
     return rows;
   }
@@ -601,9 +621,8 @@ export async function getMessageableUsers(user: AuthUser): Promise<MessageableUs
   }
 
   if (user.role === 'parent') {
-    // Parents reach admins of their wards' schools and the CLASS teacher(s) of
-    // the roster their ward is currently on. Not subject-only teachers, not
-    // every teacher in the school, and not teachers of a former class.
+    // Parents can reach only the approved class teacher(s) for their ward's
+    // current active roster, never a subject-only or legacy-field teacher.
     const { rows } = await query(
       `SELECT DISTINCT ${CONTACT_COLUMNS('parent')}
        FROM parent_wards pw
@@ -621,12 +640,7 @@ export async function getMessageableUsers(user: AuthUser): Promise<MessageableUs
   }
 
   if (user.role === 'admin') {
-    // An admin acts within one school: their own, or for a global admin
-    // (can_manage_all_schools) the school they selected via x-school-code,
-    // which the auth middleware exposes as user.school_code. Scoping the list
-    // to it mirrors the checks above, so an admin cannot start a thread the
-    // recipient could not answer. Only an admin with no effective school
-    // (not reachable through /messages, which requires a selection) is global.
+    // Preserve administrator discovery and school selection behavior.
     const global = !user.school_code;
     const { rows } = await query(
       `SELECT DISTINCT ${CONTACT_COLUMNS('admin')}
@@ -648,6 +662,5 @@ export async function getMessageableUsers(user: AuthUser): Promise<MessageableUs
     return rows;
   }
 
-  // Fail closed (SEC-02): finance_admin or any future role gets no contacts.
   return [];
 }
