@@ -69,6 +69,30 @@ async function makeActor(opts: {
   );
   const id = String(rows[0].id);
   userIds.push(id);
+  if (opts.role === 'teacher') {
+    // T-003A-03: authority comes ONLY from approved teacher_assignments. The legacy columns above stay
+    // populated on purpose (they must grant nothing); the approved rows mirror what each fixture means:
+    // an assigned_class anchor + extra class names = class teacher of those classes; no anchor but class
+    // names = a subject teacher (one approved subject in each) with no class-teacher authority.
+    const classTeacherOf = opts.assignedClass ? [...new Set([opts.assignedClass, ...(opts.classNames ?? [])])] : [];
+    for (const className of classTeacherOf) {
+      await query(
+        `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+         SELECT $1,$2,c.id,'class_teacher',NULL,'approved','admin' FROM classes c WHERE c.school_code=$2 AND c.name=$3`,
+        [id, opts.school, className]);
+    }
+    if (!opts.assignedClass && opts.classNames?.length) {
+      const { rows: subj } = await query(
+        `INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id`,
+        [opts.school, `Subj ${opts.label} ${opts.suffix}`.slice(0, 80), `S-${opts.label}-${opts.suffix}`.slice(0, 20)]);
+      for (const className of opts.classNames) {
+        await query(
+          `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+           SELECT $1,$2,c.id,'subject_teacher',$4,'approved','admin' FROM classes c WHERE c.school_code=$2 AND c.name=$3`,
+          [id, opts.school, className, subj[0].id]);
+      }
+    }
+  }
   const token = signAccess({
     id, username, role: opts.role, school_code: opts.school,
     assigned_class: opts.assignedClass, assigned_subject_ids: [],
@@ -238,9 +262,17 @@ test('class locks never block authorized class teachers or administrators from p
   const target = await mk('subject');
   assert.equal((await decide(subjectOnly, target, { action: 'remove' })).status, 403);
   assert.deepEqual(await membership(target), { class_name: 'Primary 3', status: 'active' });
-  // Teachers still cannot demote or reinstate, with or without a lock.
-  assert.equal((await decide(f.multi, adminOwn, { action: 'demote' })).status, 403);
-  assert.equal((await decide(f.multi, remove, { action: 'reinstate' })).status, 403);
+  // T-003A-03: a class teacher of the class may also demote and reinstate within it, lock or no lock.
+  // adminOwn was promoted into Primary 4, which this teacher also holds, so it can be demoted back.
+  assert.equal((await decide(f.multi, adminOwn, { action: 'demote' })).status, 200, 'class-teacher demote under a lock');
+  assert.equal((await membership(adminOwn)).class_name, 'Primary 3');
+  const toReinstate = await mk('teacher-reinstate');
+  assert.equal((await decide(f.multi, toReinstate, { action: 'remove' })).status, 200);
+  assert.equal((await decide(f.multi, toReinstate, { action: 'reinstate' })).status, 200, 'class-teacher reinstate under a lock');
+  assert.deepEqual(await membership(toReinstate), { class_name: 'Primary 3', status: 'active' });
+  // ...while the subject-only teacher still cannot demote or reinstate anything.
+  assert.equal((await decide(subjectOnly, adminOwn, { action: 'demote' })).status, 403);
+  assert.equal((await decide(subjectOnly, remove, { action: 'reinstate' })).status, 403);
 });
 
 test('retention is a durable decision that later class lists show', async () => {
@@ -334,8 +366,8 @@ test('a teacher can undo their own removal, and nothing wider', async () => {
   assert.equal((await decide(f.p4Teacher, s, { action: 'undo_remove' })).status, 404, 'a teacher outside the class cannot see it');
   assert.equal((await decide(f.subjectOnly, s, { action: 'undo_remove' })).status, 403);
   assert.equal((await decide(f.admin, s, { action: 'undo_remove' })).status, 400);
-  assert.equal((await decide(f.multi, s, { action: 'reinstate' })).status, 403, 'reinstatement stays administrator-only');
-  assert.equal((await decide(f.multi, s, { action: 'demote' })).status, 403, 'demotion stays administrator-only');
+  // (Class-teacher reinstate/demote are separate roster powers under T-003A-03; undo_remove stays the
+  // ownership-limited correction asserted here. Their matrix lives in the authorization suite.)
   assert.deepEqual(await membership(s), { class_name: 'Primary 3', status: 'removed' });
 
   // The remover can; it restores to the same class, records a correction and frees the year.

@@ -132,9 +132,14 @@ export async function isMarkAuthorProtected(
 //  - admin_only:    never granted to a teacher (administrators are handled by
 //                   authorizeTeacherOperation and keep their existing authority).
 //
-// Policy sources: docs/audits/T-003-teacher-role-permissions-audit.md §2 and §9, and the current
-// POST /students/:id/promotion policy (routes/students.ts): teachers may promote, retain, remove
-// and undo their own removal in their assigned class; demotion and reinstatement are administrator-only.
+// Policy sources: docs/audits/T-003-teacher-role-permissions-audit.md §2 and §9, and the settled
+// T-003A-03 student/roster policy (routes/students.ts): a class teacher may create and edit students,
+// and promote, demote, retain, reinstate, remove and undo removal, ONLY in a class where they hold an
+// approved class_teacher assignment. Subject teachers may read the class roster only. Cross-school
+// progression, permanent deletion, restoration of permanent deletions, erasure and parent/user linking
+// are administrator-only and are never teacher operations. 'students.delete' is therefore admin_only:
+// the permanent DELETE /students/:id route is requireRole('admin'); class-teacher roster removal is
+// 'students.remove' / 'students.undo_remove', never 'students.delete'.
 
 export type TeacherOperation =
   // class visibility (a subject teacher needs the roster to enter marks)
@@ -153,13 +158,13 @@ export type TeacherOperation =
   | 'students.retain'
   | 'students.remove'
   | 'students.undo_remove'
+  | 'students.demote'
+  | 'students.reinstate'
   // student record changes, each separately scoped to the exact class
   | 'students.create'
   | 'students.edit'
-  | 'students.delete'
-  // administrator-only corrections
-  | 'students.demote'
-  | 'students.reinstate';
+  // administrator-only: permanent deletion (never a class-teacher roster removal)
+  | 'students.delete';
 
 type OperationRule = 'class_access' | 'class_teacher' | 'subject_scope' | 'admin_only';
 
@@ -176,11 +181,11 @@ const OPERATION_RULES: Readonly<Record<TeacherOperation, OperationRule>> = {
   'students.retain': 'class_teacher',
   'students.remove': 'class_teacher',
   'students.undo_remove': 'class_teacher',
+  'students.demote': 'class_teacher',
+  'students.reinstate': 'class_teacher',
   'students.create': 'class_teacher',
   'students.edit': 'class_teacher',
-  'students.delete': 'class_teacher',
-  'students.demote': 'admin_only',
-  'students.reinstate': 'admin_only',
+  'students.delete': 'admin_only',
 };
 
 export function isKnownTeacherOperation(operation: unknown): operation is TeacherOperation {
@@ -194,7 +199,7 @@ export function isAdminOnlyOperation(operation: TeacherOperation): boolean {
 
 /**
  * Pure decision over already-loaded grants. Unknown operations are denied. `className` must be the
- * exact class the action targets (for progression and student edit/delete: the student's active
+ * exact class the action targets (for progression and student edit: the student's active
  * roster class; for student creation: the target class). Per-record conditions that are not
  * assignment questions (for example "undo only a removal this teacher made") stay in the route.
  */

@@ -1,8 +1,12 @@
 import type { AuthUser } from '../types/index.js';
+import { accessibleClasses, NO_TEACHER_GRANTS, type TeacherGrants } from './teacherAuthorization.js';
 
-/** Class-teacher accounts keep assigned_class as their username anchor and may
- * carry additional class grants in assigned_class_names. Subject teachers
- * continue to use assigned_class_names only, with assigned_class null. */
+/**
+ * LEGACY (users.assigned_class / assigned_class_names). Not an authorization source for student or
+ * roster routes: T-003A-03 authorizes those only through approved teacher_assignments rows
+ * (see resolveStudentRosterScope and utils/teacherAuthorization.ts). Still consumed, unchanged, by
+ * route groups outside this task's scope (attendance, academic, announcements, learning).
+ */
 export function assignedTeacherClasses(user: Pick<AuthUser, 'assigned_class' | 'assigned_class_names'>): string[] {
   return [...new Set([user.assigned_class, ...(user.assigned_class_names ?? [])]
     .filter((name): name is string => typeof name === 'string' && !!name.trim())
@@ -45,10 +49,18 @@ function nonBlank(value: string | null | undefined): string | null {
   return normalized ? normalized : null;
 }
 
-/** Resolve the school/class filters for GET /students. */
+/**
+ * Resolve the school/class filters for GET /students.
+ *
+ * A teacher's roster is exactly the classes where they hold an approved teacher_assignments row:
+ * a class_teacher assignment, or a subject_teacher assignment for a (class, subject) pair in it.
+ * `grants` must come from loadTeacherGrants(); legacy user fields never widen it, and omitting it
+ * (the default) denies the teacher.
+ */
 export function resolveStudentRosterScope(
   user: AuthUser,
   requested: { school_code?: string; class_name?: string },
+  grants: TeacherGrants = NO_TEACHER_GRANTS,
 ): StudentRosterScope {
   const requestedSchool = nonBlank(requested.school_code);
   const requestedClass = nonBlank(requested.class_name);
@@ -72,9 +84,9 @@ export function resolveStudentRosterScope(
 
   if (user.role === 'teacher') {
     const schoolCode = nonBlank(user.school_code);
-    const assignedClasses = assignedTeacherClasses(user);
+    const assignedClasses = grants.schoolCode === schoolCode ? accessibleClasses(grants) : [];
     if (!schoolCode || !assignedClasses.length) {
-      return { status: 403, error: 'Report access requires a teacher account assigned to a physical class. Contact the school administrator.' };
+      return { status: 403, error: 'Report access requires a teacher account with an approved class assignment. Contact the school administrator.' };
     }
     if (requestedClass && !assignedClasses.includes(requestedClass)) {
       return { status: 403, error: 'You can only browse students in your assigned physical classes.' };

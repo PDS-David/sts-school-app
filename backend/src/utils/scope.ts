@@ -1,6 +1,7 @@
 import { query } from '../db/pool.js';
 import type { AuthUser } from '../types/index.js';
 import { assignedTeacherClasses, assignedTeacherSubjectsForClass } from './studentRosterScope.js';
+import { isTeacherAuthorized, loadTeacherGrants, type TeacherOperation } from './teacherAuthorization.js';
 
 /**
  * Every teacher-write endpoint (scores, attendance, class-records,
@@ -135,17 +136,11 @@ export async function checkTeacherStudentScope(
 }
 
 /**
- * Added alongside the DELETE /students/:id scope fix: a teacher may delete a
- * student's record on their own (no admin approval step required) exactly
- * when they'd already be allowed to write scores/attendance for that student
- * — i.e. the student is under their class or subject care. This deliberately
- * reuses checkTeacherStudentScope() rather than duplicating the rule, so the
- * two can never drift apart. `termId` is simply left unused for this call
- * site (a delete isn't scoped to a term), so the class_locks check inside
- * checkTeacherStudentScope() is skipped for it, same as every other call
- * site that doesn't have a term_id in hand.
+ * Student-record operations for teachers (T-003A-03) are authorised ONLY by approved
+ * teacher_assignments, through checkTeacherStudentOperationScope() and checkTeacherRosterScope()
+ * below. There is deliberately no teacher delete scope: permanent deletion (DELETE /students/:id) is
+ * administrator-only, and class-teacher roster removal is the 'students.remove' roster operation.
  */
-export const checkTeacherDeleteScope = checkTeacherStudentScope;
 
 /**
  * Gates POST /students — creating a brand-new roster entry. Distinct from
@@ -169,15 +164,13 @@ export const checkTeacherDeleteScope = checkTeacherStudentScope;
  *
  * A school-bound administrator is pinned to their own school; only a global
  * administrator (school_code NULL) may create a student in either school.
- * Mirrors checkTeacherStudentScope()'s existing class-check shape (a
- * subject-only teacher, with no assigned_class, is not restricted by class
- * here either, consistent with how that function already treats subject
- * teachers for writes) rather than inventing a stricter rule from scratch.
+ * T-003A-03: a teacher may create a student only in a class where they hold an approved
+ * class_teacher assignment (teacher_assignments), in their own school. See the body.
  */
-export function checkTeacherRosterScope(
+export async function checkTeacherRosterScope(
   user: AuthUser,
   target: { school_code: string; class_name: string },
-): { status: number; error: string } | null {
+): Promise<{ status: number; error: string } | null> {
   if (user.role === 'admin') {
     if (user.school_code && target.school_code !== user.school_code) {
       return { status: 403, error: "You can't create a student outside your own school" };
@@ -190,11 +183,56 @@ export function checkTeacherRosterScope(
   if (!user.school_code || target.school_code !== user.school_code) {
     return { status: 403, error: "You can't create a student outside your own school" };
   }
-  if (!user.assigned_class) {
-    return { status: 403, error: 'Creating physical report-roster students requires an assigned class.' };
+  // T-003A-03: only an approved class_teacher assignment for exactly this class in the teacher's
+  // own school permits creating a student there. Subject assignments and the legacy
+  // assigned_class / assigned_class_names fields grant nothing.
+  const grants = await loadTeacherGrants({ query }, user.id, user.school_code);
+  if (!grants.classTeacherClasses.length) {
+    return { status: 403, error: 'Creating physical report-roster students requires an approved class-teacher assignment.' };
   }
-  if (!assignedTeacherClasses(user).includes(target.class_name)) {
-    return { status: 403, error: "You can't create a student outside your assigned physical classes" };
+  if (!isTeacherAuthorized(grants, 'students.create', target.class_name)) {
+    return { status: 403, error: "You can't create a student outside the classes you are approved to teach as a class teacher" };
+  }
+  return null;
+}
+
+/**
+ * Authorise one teacher operation on an EXISTING student (currently 'students.edit'). The student's
+ * school and ACTIVE report-roster class are read from the database - never from the request - and a
+ * teacher needs an approved class_teacher assignment for exactly that class in their own school.
+ * A subject-only assignment, a class-teacher assignment for a different class, a pending/inactive/
+ * rejected assignment, and the legacy teacher fields all fail. Administrators keep their authority
+ * (a school-bound admin is pinned to their school); a soft-deleted student or one with no active
+ * roster membership is not found for anyone. Independent of checkTeacherStudentScope(), which other
+ * route groups (scores, attendance) rely on and which is intentionally left unchanged.
+ */
+export async function checkTeacherStudentOperationScope(
+  user: AuthUser,
+  studentId: string,
+  operation: Extract<TeacherOperation, 'students.edit'>,
+): Promise<{ status: number; error: string } | null> {
+  const { rows } = await query(
+    'SELECT school_code, deleted_at FROM students WHERE id=$1', [studentId],
+  );
+  const student = rows[0];
+  if (!student || student.deleted_at) return { status: 404, error: 'Student not found' };
+  if (user.role === 'admin' && user.school_code && student.school_code !== user.school_code) {
+    return { status: 404, error: 'Student not found' };
+  }
+  const { rows: rosterRows } = await query(
+    `SELECT class_name FROM report_roster_memberships WHERE student_id=$1 AND status='active'`, [studentId],
+  );
+  const reportClassName = rosterRows[0]?.class_name as string | undefined;
+  if (!reportClassName) return { status: 404, error: 'Student is not in an active physical report roster' };
+
+  if (user.role === 'admin') return null;
+  if (user.role !== 'teacher') return { status: 403, error: 'Not authorized to change this student record' };
+  if (!user.school_code || student.school_code !== user.school_code) {
+    return { status: 403, error: "You can't change a student outside your school" };
+  }
+  const grants = await loadTeacherGrants({ query }, user.id, user.school_code);
+  if (!isTeacherAuthorized(grants, operation, reportClassName)) {
+    return { status: 403, error: 'Only a class teacher approved for this physical class can change this student record.' };
   }
   return null;
 }

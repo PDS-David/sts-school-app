@@ -4,8 +4,9 @@ import { createHash } from 'node:crypto';
 import { query, withTransaction } from '../db/pool.js';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { auditContextFromRequest, auditInTransaction, auditStrict } from '../utils/audit.js';
-import { checkTeacherDeleteScope, checkTeacherRosterScope } from '../utils/scope.js';
-import { assignedTeacherClasses, crossSchoolPromotionFrom, resolveStudentRosterScope } from '../utils/studentRosterScope.js';
+import { checkTeacherRosterScope, checkTeacherStudentOperationScope, checkTeacherStudentScope } from '../utils/scope.js';
+import { crossSchoolPromotionFrom, resolveStudentRosterScope } from '../utils/studentRosterScope.js';
+import { accessibleClasses, isClassTeacherFor, isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from '../utils/teacherAuthorization.js';
 import { activeDecision, currentRosterCycle, DECISION_LABEL, NO_CURRENT_YEAR, type RosterDecision } from '../utils/rosterDecisions.js';
 import { createStudentWithParent } from '../utils/parentProvisioning.js';
 import { PinConfigError } from '../utils/pin.js';
@@ -13,9 +14,19 @@ import type { PoolClient } from 'pg';
 import type { AuthUser } from '../types/index.js';
 
 const router = Router();
-// Teachers work in the physical reporting system. Route-level permissions and
-// checkTeacherRosterScope/checkTeacherStudentScope enforce their own class roster.
+// Teachers work in the physical reporting system. T-003A-03: a teacher's authority over students
+// and the roster comes ONLY from approved teacher_assignments rows (utils/teacherAuthorization.ts):
+// class teachers read/create/edit and make roster decisions in their approved classes; subject
+// teachers read the roster of their approved (class, subject) scope only. The legacy
+// assigned_class / assigned_class_names / teacher_subjects fields never grant access here.
+// Permanent delete, restore, erasure and parent/user linking are administrator-only.
 router.use(requireAuth);
+
+/** Approved assignments for a teacher in their own school; empty for every other role. */
+async function teacherGrantsFor(user: AuthUser): Promise<TeacherGrants> {
+  if (user.role !== 'teacher') return { schoolCode: null, classTeacherClasses: [], subjectGrants: {} };
+  return loadTeacherGrants({ query }, user.id, user.school_code);
+}
 
 type WardMutationScope =
   | { ok: true; schoolCode: string }
@@ -46,21 +57,10 @@ async function lockWardMutationStudent(
     }
     return { ok: true, schoolCode: student.school_code };
   }
-  if (user.role !== 'teacher') {
-    return { ok: false, status: 403, error: 'Not authorized to manage parent links' };
-  }
-  if (!user.school_code || student.school_code !== user.school_code) {
-    return { ok: false, status: 403, error: "You can't manage parent links outside your school" };
-  }
-  if (user.role === 'teacher') {
-    if (!user.assigned_class) {
-      return { ok: false, status: 403, error: 'Subject teachers cannot manage parent links.' };
-    }
-    if (!assignedTeacherClasses(user).includes(student.class_name)) {
-      return { ok: false, status: 403, error: "You can't manage parent links outside your assigned physical classes" };
-    }
-  }
-  return { ok: true, schoolCode: student.school_code };
+  // Parent/student linking is administrator-only (both parent-link routes are requireRole('admin')).
+  // No teacher assignment - class or subject - ever authorizes it, so a teacher reaching this
+  // helper by any other path is refused here as well (defence in depth).
+  return { ok: false, status: 403, error: 'Parent links are managed by administrators only.' };
 }
 
 // ── GET /students  ────────────────────────────────────────────────────────────
@@ -71,7 +71,8 @@ router.get('/', requirePerm('students.read'), async (req, res) => {
   // Resolve role-specific roster scope before constructing SQL. Finance
   // administrators must explicitly select a campus; teachers can never widen
   // their school/class scope with query parameters.
-  const scope = resolveStudentRosterScope(user, { school_code, class_name });
+  const grants = await teacherGrantsFor(user);
+  const scope = resolveStudentRosterScope(user, { school_code, class_name }, grants);
   if ('error' in scope) return res.status(scope.status).json({ error: scope.error });
   const effectiveSchool = scope.schoolCode;
   const effectiveClass = scope.className;
@@ -102,7 +103,7 @@ router.get('/', requirePerm('students.read'), async (req, res) => {
     params.push(effectiveClass);
     sql += ` AND rrm.class_name=$${params.length}`;
   } else if (user.role === 'teacher') {
-    const assignedClasses = assignedTeacherClasses(user);
+    const assignedClasses = accessibleClasses(grants);
     if (!assignedClasses.length) return res.status(403).json({ error: 'No physical classes are assigned to this teacher.' });
     params.push(assignedClasses);
     sql += ` AND rrm.class_name=ANY($${params.length}::text[])`;
@@ -212,9 +213,9 @@ router.get('/report-roster/my-removals', requireRole('teacher'), async (req, res
   // A teacher sees only removals they themselves can still undo: removed by this
   // teacher this academic year, still the standing decision, in an assigned class
   // of their own school. Anything else is the administrator's to reinstate.
-  const classes = assignedTeacherClasses(user);
-  if (!user.school_code || !user.assigned_class?.trim() || !classes.length) {
-    return res.status(403).json({ error: 'Only a class teacher assigned to a physical class can view removals.' });
+  const classes = (await teacherGrantsFor(user)).classTeacherClasses;
+  if (!user.school_code || !classes.length) {
+    return res.status(403).json({ error: 'Only a class teacher with an approved class assignment can view removals.' });
   }
   const requestedClass = typeof req.query.class_name === 'string' ? req.query.class_name.trim() : '';
   if (requestedClass && !classes.includes(requestedClass)) {
@@ -250,6 +251,7 @@ router.get('/report-roster/my-removals', requireRole('teacher'), async (req, res
 router.get('/:id', requirePerm('students.read'), async (req, res) => {
   const user = req.user!;
   let teacherReportClassName: string | null = null;
+  let teacherIsClassTeacher = false;
   // The physical report endpoint is limited to report-roster members.
   // Teachers additionally need an active membership in one of their own classes.
   if (user.role !== 'teacher') {
@@ -260,9 +262,10 @@ router.get('/:id', requirePerm('students.read'), async (req, res) => {
     if (!reportMemberships[0]) return res.status(404).json({ error: 'Student not found' });
   }
   if (user.role === 'teacher') {
-    const allowedClasses = assignedTeacherClasses(user);
+    const teacherGrants = await teacherGrantsFor(user);
+    const allowedClasses = accessibleClasses(teacherGrants);
     if (!user.school_code || !allowedClasses.length) {
-      return res.status(403).json({ error: 'Report access requires assigned classes.' });
+      return res.status(403).json({ error: 'Report access requires an approved class assignment.' });
     }
     const { rows: memberships } = await query(
       `SELECT m.class_name
@@ -274,6 +277,8 @@ router.get('/:id', requirePerm('students.read'), async (req, res) => {
     );
     if (!memberships[0]) return res.status(404).json({ error: 'Student not found' });
     teacherReportClassName = memberships[0].class_name;
+    // Personal fields are for the class teacher of THIS class; a subject-only grant sees the minimal row.
+    teacherIsClassTeacher = isClassTeacherFor(teacherGrants, memberships[0].class_name);
   }
   const params: unknown[] = [req.params.id];
   let schoolClause = '';
@@ -288,7 +293,7 @@ router.get('/:id', requirePerm('students.read'), async (req, res) => {
   if (teacherReportClassName) params.push(teacherReportClassName);
   const teacherClassSelect = teacherReportClassName ? '$' + params.length : 's.class_name';
   const teacherQuery = teacherReportClassName
-    ? (user.role === 'teacher' && !user.assigned_class
+    ? (user.role === 'teacher' && !teacherIsClassTeacher
         ? 'SELECT s.id,s.admission_number,s.full_name,' + teacherClassSelect + ' AS class_name FROM students s WHERE s.id=$1' + schoolClause + deletedClause
         : 'SELECT s.id,s.admission_number,s.full_name,s.gender,s.date_of_birth,' + teacherClassSelect + ' AS class_name,s.school_code,s.created_at FROM students s WHERE s.id=$1' + schoolClause + deletedClause)
     : `SELECT s.*,
@@ -315,8 +320,8 @@ router.get('/:id', requirePerm('students.read'), async (req, res) => {
 // assigned class. A school-bound admin is pinned to their school; only a
 // global admin (school_code NULL) is unrestricted.
 router.post('/', requirePerm('grades.write'), async (req, res) => {
-  if (req.user!.role === 'teacher' && !req.user!.assigned_class) {
-    return res.status(403).json({ error: 'Subject teachers cannot create or administer student records.' });
+  if (req.user!.role === 'teacher' && !(await teacherGrantsFor(req.user!)).classTeacherClasses.length) {
+    return res.status(403).json({ error: 'Only a class teacher with an approved class assignment can create student records.' });
   }
   const schema = z.object({
     full_name:        z.string().min(2),
@@ -340,7 +345,7 @@ router.post('/', requirePerm('grades.write'), async (req, res) => {
   if (req.user!.role === 'teacher' && (d.parent_phone?.trim() || d.parent_email?.trim())) {
     return res.status(403).json({ error: 'Teachers can create physical student records, but parent account creation and linking must be handled by an administrator.' });
   }
-  const scopeError = checkTeacherRosterScope(req.user!, { school_code: d.school_code, class_name: d.class_name });
+  const scopeError = await checkTeacherRosterScope(req.user!, { school_code: d.school_code, class_name: d.class_name });
   if (scopeError) return res.status(scopeError.status).json({ error: scopeError.error });
 
   // Authorize the requested physical class before checking for duplicates;
@@ -427,9 +432,9 @@ router.post('/', requirePerm('grades.write'), async (req, res) => {
 
 // ── PUT /students/:id ─────────────────────────────────────────────────────────
 // Same bug, same fix as POST above: no scope check meant any teacher could
-// edit any student anywhere. Reuses checkTeacherDeleteScope() (an alias of
-// checkTeacherStudentScope) since editing an existing student's own-school/
-// own-class rule is identical to the one already enforced for deleting one.
+// edit any student anywhere. T-003A-03: a teacher may edit only a student in the ACTIVE roster
+// class of an approved class_teacher assignment (checkTeacherStudentOperationScope); subject
+// teachers and legacy fields cannot.
 router.put('/:id', requirePerm('grades.write'), async (req, res) => {
   const editSchema = z.object({
     full_name: z.string().min(2).max(200).optional(),
@@ -440,20 +445,13 @@ router.put('/:id', requirePerm('grades.write'), async (req, res) => {
   }).refine(d => Object.keys(d).length > 0, 'At least one student field must be supplied');
   const parsed = editSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
-  const scopeError = await checkTeacherDeleteScope(req.user!, req.params.id);
+  const scopeError = await checkTeacherStudentOperationScope(req.user!, req.params.id, 'students.edit');
   if (scopeError) return res.status(scopeError.status).json({ error: scopeError.error });
 
   const { full_name, gender, date_of_birth, admission_number } = parsed.data;
   const class_name = req.user!.role === 'teacher' ? undefined : parsed.data.class_name;
-  // A teacher may edit a physical student record but cannot move it outside
-  // the teacher's assigned physical class or school.
-  if (req.user!.role === 'teacher') {
-    const destinationScope = checkTeacherRosterScope(req.user!, {
-      school_code: req.user!.school_code ?? '',
-      class_name: class_name ?? req.user!.assigned_class ?? '',
-    });
-    if (destinationScope) return res.status(destinationScope.status).json({ error: destinationScope.error });
-  }
+  // A teacher may edit a physical student record but can never move it: class_name is ignored for
+  // teachers above, so the record stays in the class they were just authorized for.
   const updated = await withTransaction(async (client) => {
     const { rows } = await client.query(
       `UPDATE students SET full_name=COALESCE($1,full_name), class_name=COALESCE($2,class_name),
@@ -476,13 +474,14 @@ router.put('/:id', requirePerm('grades.write'), async (req, res) => {
 
 // ── POST /students/:id/promotion ──────────────────────────────────────────────
 // Physical report-roster promotion, retention, removal, demotion and
-// reinstatement. Administrators may do all five, including cross-school
-// Primary 6 -> JSS 1 transitions. Class teachers (an assigned_class anchor;
-// subject-only teachers are refused) may promote, retain or remove only within
-// their assigned physical classes in their own school. Cross-school transitions
-// and demotion/reinstatement are administrator-only. Only report_roster_memberships
-// and its append-only event history change - never online student/account records
-// or scores.
+// reinstatement. Administrators may do all of them, including cross-school
+// Primary 6 -> JSS 1 transitions. T-003A-03: a class teacher (an approved
+// class_teacher row in teacher_assignments - never a subject assignment or a
+// legacy field) may promote, demote, retain, reinstate, remove and undo their own
+// removal ONLY for a student whose active roster class is one of their approved
+// classes, in their own school. Cross-school transitions are administrator-only.
+// Only report_roster_memberships and its append-only event history change - never
+// online student/account records or scores.
 //
 // "Next"/"previous" class is derived from the classes table's own row order
 // within the student's school (see backend/schema.sql's classes table and
@@ -513,16 +512,14 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
     return res.status(400).json({ error: 'expected_class_name must be a non-empty string when provided' });
   }
 
-  // Teacher authority is deliberately narrower than administrator authority and
-  // is decided before any student lookup, so the response cannot be used to probe
-  // which students exist elsewhere: only class teachers (an assigned_class anchor,
-  // not subject-only grants), and only promote / retain / remove.
+  // Teacher authority is decided before any student lookup, so the response cannot be used to probe
+  // which students exist elsewhere: only a teacher holding at least one approved class_teacher
+  // assignment gets past here (subject-only, pending, inactive and unassigned teachers do not).
+  const rosterOperation: TeacherOperation = `students.${action}`;
+  const teacherGrants = await teacherGrantsFor(user);
   if (user.role === 'teacher') {
-    if (!user.school_code || !user.assigned_class?.trim()) {
-      return res.status(403).json({ error: 'Only a class teacher assigned to a physical class can make roster decisions.' });
-    }
-    if (!['promote', 'retain', 'remove', 'undo_remove'].includes(action)) {
-      return res.status(403).json({ error: 'Teachers may promote, retain, or remove students in their assigned physical classes, and undo their own removal. Demotion and reinstatement are administrator-only.' });
+    if (!user.school_code || !teacherGrants.classTeacherClasses.length) {
+      return res.status(403).json({ error: 'Only a class teacher with an approved class assignment can make roster decisions.' });
     }
   }
 
@@ -537,11 +534,11 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
   const membership = membershipRows[0];
   if (!membership) return res.status(404).json({ error: 'Active report-roster membership not found' });
 
-  // Teacher decisions are limited to the active physical class assigned to
-  // that teacher. Do not let query/body values widen school or class scope.
+  // Teacher decisions are limited to the student's active physical class where this teacher holds an
+  // approved class_teacher assignment. Do not let query/body values widen school or class scope.
   if (user.role === 'teacher') {
-    if (!user.school_code || !assignedTeacherClasses(user).includes(membership.report_class_name) ||
-        membership.school_code !== user.school_code) {
+    if (!user.school_code || membership.school_code !== user.school_code ||
+        !isTeacherAuthorized(teacherGrants, rosterOperation, membership.report_class_name)) {
       return res.status(404).json({ error: 'Student not found in your assigned physical class' });
     }
   }
@@ -596,6 +593,14 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
     );
     if (!rows[0] || rows[0].class_name !== membership.report_class_name || rows[0].status !== membership.status) {
       return { ok: false as const, status: 409, error: 'Student roster membership changed; refresh and try again' };
+    }
+    // Re-check the teacher's approved assignment on the same connection, now that the membership row
+    // is locked: an assignment revoked since the check above must not authorize this write.
+    if (user.role === 'teacher') {
+      const live = await loadTeacherGrants(client, user.id, user.school_code);
+      if (!isTeacherAuthorized(live, rosterOperation, membership.report_class_name)) {
+        return { ok: false as const, status: 403, error: 'Your class assignment for this student no longer allows this roster decision.' };
+      }
     }
     const cycle = await currentRosterCycle(client, membership.school_code);
     const existing = await activeDecision(client, membership.id, cycle.academicYear);
@@ -686,7 +691,7 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
     }
     const changed = await withTransaction(async (client) => {
       const gated = await gate(client, 'correct');
-      if (!gated.ok) return false;
+      if (!gated.ok) return gated;
       const updated = await client.query(
         `UPDATE report_roster_memberships
          SET status='active', removed_at=NULL, changed_by=$1, updated_at=now()
@@ -694,19 +699,19 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
          RETURNING student_id`,
         [user.id, membership.id, membership.report_class_name],
       );
-      if (!updated.rowCount) return false;
+      if (!updated.rowCount) return { ok: false as const, status: 409, error: 'Student roster membership changed; refresh and try again' };
       await client.query(
         `INSERT INTO report_roster_membership_events
            (student_id,event_type,to_class_name,actor_id,details)
          VALUES($1,'reinstated',$2,$3,$4::jsonb)`,
-        [membership.id, membership.report_class_name, user.id, JSON.stringify(decisionDetails(gated.cycle.academicYear, null, { reason: 'administrator_decision' }))],
+        [membership.id, membership.report_class_name, user.id, JSON.stringify(decisionDetails(gated.cycle.academicYear, null, { reason: user.role === 'teacher' ? 'teacher_correction' : 'administrator_decision' }))],
       );
       await auditInTransaction(client, user, 'reinstate_report_roster_membership', 'student', membership.id,
         'student reinstated in physical report roster',
         auditContextFromRequest(req, { schoolCode: membership.school_code, metadata: { class_name: membership.report_class_name } }));
-      return true;
+      return { ok: true as const };
     });
-    if (!changed) return res.status(409).json({ error: 'Student roster membership changed; refresh and try again' });
+    if (!changed.ok) return res.status(changed.status).json({ error: changed.error });
     return res.json({ ok: true, action, class_name: membership.report_class_name, online_account_unchanged: true });
   }
 
@@ -907,29 +912,18 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
   return res.json({ ok: true, action, from_class: fromClass, to_class: toClass, online_account_unchanged: true });
 });
 
-// ── DELETE /students/:id ──────────────────────────────────────────────────────
-// Found in a hardening pass: this only ever required `grades.write` — the
-// same permission every teacher has for routine score entry — so any teacher
-// in the school (not just the student's own class/subject teacher) could
-// permanently delete any student's record, and a hard DELETE meant every
-// score/attendance/class-record/weekly-effort/submission/invoice tied to
-// that student vanished with it, with no way back.
-//
-// Two changes:
-//   1. checkTeacherDeleteScope() (an alias of the same scope check used for
-//      score/attendance writes) now gates this — a teacher may delete a
-//      student's record on their own, without admin approval, exactly when
-//      that student is under their class or subject care; global admins are
-//      unrestricted and school-bound admins are pinned to their school. A
-//      teacher outside that relationship gets a 403, and (for a cross-school
-//      id) a 404, matching the existing pattern elsewhere.
-//   2. The delete itself is now a soft delete — the row stays, tagged
-//      deleted_at/deleted_by, so historical scores/attendance still resolve
-//      correctly and an admin can bring it back via POST /:id/restore. Every
-//      audit entry records exactly who did it and what was deleted.
+// ── DELETE /students/:id  (admin only) ────────────────────────────────────────
+// Permanent-style student deletion is administrator-only (T-003A-03). Historically this only needed
+// `grades.write`, which every teacher has, so any teacher could delete any student. It is now
+// requireRole('admin'): no teacher assignment - class or subject - authorizes it, and class teachers
+// use roster removal ('remove' / 'undo_remove' on POST /:id/promotion) instead. The delete is a soft
+// delete - the row stays tagged deleted_at/deleted_by so historical scores/attendance still resolve and
+// an admin can bring it back via POST /:id/restore. Every audit entry records who did it.
 router.delete('/:id', requireRole('admin'), async (req, res) => {
   const user = req.user!;
-  const scopeError = await checkTeacherDeleteScope(user, req.params.id);
+  // Administrator-only (requireRole above); the shared student scope check only applies the admin's
+  // school boundary and soft-delete/active-roster 404s here. No teacher can reach this route.
+  const scopeError = await checkTeacherStudentScope(user, req.params.id);
   if (scopeError) return res.status(scopeError.status).json({ error: scopeError.error });
 
   const { rows } = await query(

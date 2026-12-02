@@ -122,6 +122,12 @@ test('administrators execute all physical report-roster decisions and teachers a
     );
     const teacherAccountId = String(teacherUsers[0].id);
     teacherId = teacherAccountId;
+    // T-003A-03: the teacher's authority is an approved class_teacher assignment, not assigned_class.
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+       SELECT $1,$2,c.id,'class_teacher',NULL,'approved','admin' FROM classes c WHERE c.school_code=$2 AND c.name='Primary 4'`,
+      [teacherAccountId, schoolCode],
+    );
     const teacherToken = signAccess({
       id: teacherAccountId,
       username: teacherUsername,
@@ -139,11 +145,14 @@ test('administrators execute all physical report-roster decisions and teachers a
     assert.equal((await teacherDecide(studentIds[1], 'retain')).status, 409, 'a student the administrator already retained this academic year cannot be decided again');
     assert.equal((await teacherDecide(studentIds[6], 'promote')).status, 200, 'teacher can promote in the assigned class');
     assert.equal((await teacherDecide(studentIds[7], 'remove')).status, 200, 'teacher can remove in the assigned class');
-    // ...but demotion and reinstatement stay administrator-only, and a student
-    // already moved out of the teacher's class (studentIds[0] is now Primary 5) is out of scope.
+    // T-003A-03: demotion and reinstatement are class-teacher decisions too, so authority is no longer
+    // what refuses them here - the student's state is (Primary 4 is the lowest class: 400; the
+    // REINSTATE student is already active: 409). Their permission matrix is covered in
+    // backend-student-roster-authorization.integration.test.mts. A student already moved out of the
+    // teacher's class (studentIds[0] is now Primary 5) is still out of scope: 404.
     for (const [studentId, action, expected] of [
-      [studentIds[1], 'demote', 403],
-      [studentIds[3], 'reinstate', 403],
+      [studentIds[1], 'demote', 400],
+      [studentIds[3], 'reinstate', 409],
       [studentIds[0], 'remove', 404],
     ] as const) {
       const teacherDecision = await teacherDecide(studentId, action);
@@ -293,6 +302,11 @@ test('administrators execute all physical report-roster decisions and teachers a
       [crossTeacherUsername],
     );
     crossSectionTeacherId = String(crossTeacherRows[0].id);
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+       SELECT $1,'primary',c.id,'class_teacher',NULL,'approved','admin' FROM classes c WHERE c.school_code='primary' AND c.name='Primary 6'`,
+      [crossSectionTeacherId],
+    );
     const crossTeacherToken = signAccess({
       id: crossSectionTeacherId,
       username: crossTeacherUsername,
