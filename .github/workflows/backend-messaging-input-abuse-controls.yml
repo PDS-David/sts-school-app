@@ -4,6 +4,12 @@ on:
   pull_request:
     branches: [master]
     paths:
+      - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
+      - "tests/helpers/approvedTeacherAssignments.mts"
+      - "backend/src/utils/teacherAuthorization.ts"
+      - "backend/src/utils/scope.ts"
+      - "backend/src/routes/attendance.ts"
+      - "backend/src/routes/academic.ts"
       - "backend/src/routes/messages.ts"
       - "backend/src/utils/redisRateLimitStore.ts"
       - "backend/src/utils/postgresRateLimitStore.ts"
@@ -68,5 +74,7 @@ jobs:
         run: npm run db:migrate --workspace=backend -- --all
       - name: Run messaging input and abuse-control regressions
         run: node --import tsx --test tests/backend-messaging-input-abuse-controls.integration.test.mts
+      - name: Run T-003A-04 attendance and report-remark authorization regressions
+        run: node --import tsx --test tests/backend-attendance-remarks-teacher-authorization.integration.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
