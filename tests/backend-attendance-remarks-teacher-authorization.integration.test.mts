@@ -104,7 +104,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     subjectId = Number(subjectRows[0].id);
     const { rows: otherSubjectRows } = await query(
       'INSERT INTO subjects(name,code,school_code) VALUES($1,$2,$3) RETURNING id',
-      [\`T003A04 Unassigned Subject \${suffix.slice(0, 8)}\`, \`T003A04-U-\${suffix.slice(0, 8)}\`, 'primary'],
+      [`T003A04 Unassigned Subject ${suffix.slice(0, 8)}`, `T003A04-U-${suffix.slice(0, 8)}`, 'primary'],
     );
     otherSubjectId = Number(otherSubjectRows[0].id);
     const { rows: classRows } = await query('SELECT id FROM classes WHERE school_code=$1 AND name=$2', ['primary', className]);
