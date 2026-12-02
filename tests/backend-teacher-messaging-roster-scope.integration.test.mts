@@ -250,11 +250,15 @@ test('subject-only teacher reaches only the approved class roster and overlappin
   assert.deepEqual(await contactIds(tNoClass), [], 'a teacher with no approved grant receives no contacts');
 });
 
-test('legacy-only, pending, review-required, rejected and inactive teachers receive no messaging contacts or delivery authority', async () => {
+test('legacy-only, pending, review-required, rejected and inactive teachers can contact admins only', async () => {
   for (const teacher of noApprovedTeachers) {
-    assert.deepEqual(await contactIds(teacher), [], `${teacher.username} must fail closed`);
-    assert.equal((await send(teacher, tA)).status, 403, `${teacher.username} cannot send to a teacher`);
-    assert.equal((await send(teacher, current.login)).status, 403, `${teacher.username} cannot send to a student`);
+    const contacts = await contactIds(teacher);
+    assert.ok(contacts.length > 0 && contacts.every(contact => contact.role === 'admin'),
+      `${teacher.username} may see administrators only, never class recipients or teacher peers`);
+    assert.ok(contacts.some(contact => contact.id === adminP.id), 'school administrator remains the approval/help contact');
+    assert.equal((await send(teacher, adminP)).status, 201, 'unassigned teachers retain the admin help channel');
+    assert.equal((await send(teacher, tA)).status, 403, `${teacher.username} cannot message another teacher without overlapping approved scope`);
+    assert.equal((await send(teacher, current.login)).status, 403, `${teacher.username} cannot message a student without an approved class/subject assignment`);
   }
 });
 
