@@ -117,6 +117,9 @@ before(async () => {
   tNoClass = await mkUser('tNoClass', 'teacher'); // no class, no subject grant
   tSecondary = await mkUser('tSecondary', 'teacher', { school: 'secondary', assignedClass: A }); // same class NAME, other school
 
+  // Ensure the class fixture exists before seeding pending/review/rejected/inactive rows.
+  await approveClassTeacher(tA.id, 'primary', [A]);
+
   // Legacy-only and non-approved assignment states must never become messaging authority.
   noApprovedTeachers.push(await mkUser('tLegacyOnly', 'teacher', { assignedClass: A }));
   for (const [label, status] of [
@@ -135,7 +138,6 @@ before(async () => {
 
   // Seed only approved assignments for operational teachers. Legacy fields remain
   // populated on several fixtures deliberately, proving they grant no authority.
-  await approveClassTeacher(tA.id, 'primary', [A]);
   await approveClassTeacher(tB.id, 'primary', [B]);
   await approveClassTeacher(tMulti.id, 'primary', [A, B]);
   await approveClassTeacher(tUnrelated.id, 'primary', [C]);
