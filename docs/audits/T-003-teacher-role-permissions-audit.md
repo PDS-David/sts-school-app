@@ -7,6 +7,7 @@
 - Revision 2 (documentation only): the proposed status model now explicitly includes `review_required` everywhere it is described, and legacy `teacher_class_subjects` rows with `created_by IS NULL` are backfilled as `review_required`, not `approved`.
 - Revision 3 (documentation only): the `created_by IS NULL` rule for `teacher_class_subjects` now applies to every such row regardless of whether the teacher has `assigned_class` set, and uses the neutral reason code `LEGACY_UNVERIFIED_GRANT`.
 - Revision 4 (documentation only): resolves former unresolved ambiguity 5. Explicit grants (`teacher_class_subjects.created_by IS NOT NULL`) are backfilled as approved subject-teacher assignments for any teacher, whether or not `assigned_class` is set, subject to account state; a grant in the teacher's own anchor class is subsumed by the class-teacher role and creates no duplicate row; every `created_by IS NULL` grant stays `review_required`. Test requirements are added in section 9.1.
+- Revision 5 (documentation only): wording cleanup. The anchor-class interpretation is recorded as settled; the two backfill rules for explicit and NULL-`created_by` grants are recorded as settled owner policy; the four design decisions in section 8 remain explicitly **awaiting owner approval**.
 
 ## How to read this document
 
@@ -228,7 +229,7 @@ Unresolved ambiguities (ASSUMED):
 2. Which `teacher_class_subjects` rows with `created_by IS NULL` are migration-0021 inferences and which are explicit grants whose creator account was deleted (`ON DELETE SET NULL`). They cannot be distinguished, so **every** such row, for any teacher including class teachers, is classified `review_required` with `LEGACY_UNVERIFIED_GRANT`. Whether other writers of `teacher_class_subjects` omit `created_by` (for example seed or bootstrap scripts) is **ASSUMED / TO VERIFY**.
 3. Whether existing approved accounts were approved with assignments validated (`assertTeacherReadyForApproval` exists only since audit D3; earlier approvals may predate it).
 4. Whether any teachers hold assignments referencing renamed or stale classes (`fixStaleAssignedClasses.ts`, `renameClassNaming.ts` exist; not read).
-5. **RESOLVED by owner policy (recorded for traceability):** a `teacher_class_subjects` row with non-NULL `created_by` is an explicit administrator-created grant and is backfilled as an approved subject-teacher assignment, subject to account state, whether `assigned_class` is NULL or set; a grant in the teacher's own anchor class is subsumed by the class-teacher role; a grant in a different class gets its own exact class-and-subject assignment. Interpretation recorded here (**to confirm**): "the teacher's approved class-teacher assignment" is read as the class-teacher row derived from `assigned_class`. A class-teacher row for an additional class in `assigned_class_names` is `review_required`, so it does not subsume a grant.
+5. **RESOLVED by owner policy (recorded for traceability):** a `teacher_class_subjects` row with non-NULL `created_by` is an explicit administrator-created grant and is backfilled as an approved subject-teacher assignment, subject to account state, whether `assigned_class` is NULL or set; a grant in the teacher's own anchor class is subsumed by the class-teacher role; a grant in a different class gets its own exact class-and-subject assignment. Settled interpretation: "the teacher's approved class-teacher assignment" means the class-teacher row derived from `assigned_class` (the anchor class). A class-teacher row for an additional class in `assigned_class_names` is `review_required`, so it is not an approved class-teacher assignment and does not subsume a grant.
 6. **ASSUMED / TO VERIFY:** how many explicit grants exist for teachers with `assigned_class` set, and whether messaging or announcements relied on them. Old score authorisation ignored such grants for class teachers, so honouring them is a deliberate behaviour change (see the accepted trade-offs).
 
 **Accepted trade-offs (decision 1, the `LEGACY_UNVERIFIED_GRANT` rule and the explicit-grant policy):**
@@ -254,14 +255,16 @@ Unresolved ambiguities (ASSUMED):
 
 ---
 
-## 8. The four outstanding design decisions (PROPOSED for review; not implemented)
+## 8. The four outstanding design decisions (PROPOSED; awaiting owner approval; not implemented)
 
-1. **Ambiguous `assigned_class` plus `assigned_class_names`.** Do not automatically grant approved class-teacher access to additional classes. Place ambiguous additional-class assignments in the `review_required` status, preserve the original data, and let an administrator decide.
-2. **Dual-write.** Do not write new assignments into the legacy authorisation fields. Legacy fields must not continue to grant permissions. Compatibility and rollback implications are recorded in sections 3 and 7.
-3. **One class teacher per class.** Introduce no database uniqueness constraint until school policy is explicitly confirmed. Enforce validation in the application without silently rejecting existing records.
-4. **Migration number.** Use `0026` for T-003, subject to re-checking availability on the then-current `master`. T-002 uses the next available number.
+**Approval status: none of the four decisions below has been approved yet.** Each is recorded as a proposal for the owner's approval. Implementation (Phase 2) does not start until they are approved or amended.
 
-Related rules recorded with the backfill (PROPOSED, applying the principle of decision 1; to be confirmed with the decisions above):
+1. **Ambiguous `assigned_class` plus `assigned_class_names`.** Do not automatically grant approved class-teacher access to additional classes. Place ambiguous additional-class assignments in the `review_required` status, preserve the original data, and let an administrator decide. *Approval: pending.*
+2. **Dual-write.** Do not write new assignments into the legacy authorisation fields. Legacy fields must not continue to grant permissions. Compatibility and rollback implications are recorded in sections 3 and 7. *Approval: pending.*
+3. **One class teacher per class.** Introduce no database uniqueness constraint until school policy is explicitly confirmed. Enforce validation in the application without silently rejecting existing records. *Approval: pending.*
+4. **Migration number.** Use `0026` for T-003, subject to re-checking availability on the then-current `master`. T-002 uses the next available number. *Approval: pending.*
+
+Settled backfill rules (owner policy, recorded here for completeness; these are not among the four decisions awaiting approval):
 
 - Every `teacher_class_subjects` row with `created_by IS NULL`, for any teacher whether or not `assigned_class` is set, is backfilled as `review_required` with `review_note='LEGACY_UNVERIFIED_GRANT'`, not `approved`, because its origin cannot be verified.
 - Every row with `created_by IS NOT NULL` is an explicit administrator grant: it is backfilled as an approved subject-teacher assignment limited to that class and subject, subject to account state, for any teacher; if its class is the teacher's anchor class it creates no duplicate row, because the class-teacher role takes precedence, and its reference is preserved in the class-teacher row's `legacy_ref`.
