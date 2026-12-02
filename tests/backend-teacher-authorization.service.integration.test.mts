@@ -22,13 +22,15 @@ const cleanupUsers: string[] = [];
 const cleanupSubjects: number[] = [];
 
 // Class-teacher-only operations: each is an explicit entry, none is implied by another.
-const PROGRESSION_OPS = ['students.promote', 'students.retain', 'students.remove', 'students.undo_remove'] as const;
-const STUDENT_RECORD_OPS = ['students.create', 'students.edit', 'students.delete'] as const;
+// T-003A-03 policy: demote and reinstate are class-teacher operations in the teacher's approved class
+// (reinstate is distinct from undo_remove); permanent deletion is the only administrator-only student operation.
+const PROGRESSION_OPS = ['students.promote', 'students.demote', 'students.retain', 'students.remove', 'students.undo_remove', 'students.reinstate'] as const;
+const STUDENT_RECORD_OPS = ['students.create', 'students.edit'] as const;
 const CLASS_TEACHER_OPS: readonly TeacherOperation[] = [
   'attendance.read', 'attendance.write', 'report_remarks.write', 'parents.contact', ...PROGRESSION_OPS, ...STUDENT_RECORD_OPS,
 ];
 const SUBJECT_OPS: readonly TeacherOperation[] = ['scores.read', 'scores.write', 'subject_remarks.write'];
-const ADMIN_ONLY_OPS: readonly TeacherOperation[] = ['students.demote', 'students.reinstate'];
+const ADMIN_ONLY_OPS: readonly TeacherOperation[] = ['students.delete'];
 const ALL_OPS: readonly TeacherOperation[] = ['class.view', ...SUBJECT_OPS, ...CLASS_TEACHER_OPS, ...ADMIN_ONLY_OPS];
 
 async function user(label: string, role = 'teacher', school: string | null = 'primary', legacyClass: string | null = null) {
@@ -255,7 +257,7 @@ test('teacher authorisation service', async (t) => {
       }
     });
 
-    await t.test('B2. subject-only teacher cannot manage progression (nor demote/reinstate)', async () => {
+    await t.test('B2. subject-only teacher cannot manage progression (incl. demote/reinstate) nor permanently delete', async () => {
       const u = await user('b2'); await assign(u, p4, 'subject_teacher', sA);
       for (const op of [...PROGRESSION_OPS, ...ADMIN_ONLY_OPS]) {
         assert.deepEqual(await decide(u, op, p4), { allowed: false, reason: ADMIN_ONLY_OPS.includes(op) ? 'admin_only' : 'not_assigned' }, op);
@@ -285,7 +287,7 @@ test('teacher authorisation service', async (t) => {
         assert.equal((await decide(u, op, p5)).allowed, false, `${op} in another class`);
         assert.equal((await decide(u, op, jss1, undefined, 'primary')).allowed, false, `${op} in another school's class`);
       }
-      // administrator-only corrections are never reachable through class-teacher authority
+      // permanent deletion is administrator-only and never reachable through class-teacher authority
       for (const op of ADMIN_ONLY_OPS) assert.deepEqual(await decide(u, op, p4), { allowed: false, reason: 'admin_only' }, op);
       // admin keeps full authority within the school
       const adm = await user('b4adm', 'admin', null);
