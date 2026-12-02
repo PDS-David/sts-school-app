@@ -16,6 +16,7 @@ import FinanceScreen from '../screens/FinanceScreen';
 import FinanceAdminMoreScreen from '../screens/admin/FinanceAdminMoreScreen';
 import ChangePasswordScreen from '../screens/ChangePasswordScreen';
 import SecurityQuestionSetupScreen from '../screens/SecurityQuestionSetupScreen';
+import RegistrationReviewScreen from '../screens/admin/RegistrationReviewScreen';
 
 const Tab = createBottomTabNavigator();
 const FinanceStack = createNativeStackNavigator();
@@ -35,6 +36,7 @@ function MoreStackNavigator() {
   return (
     <MoreStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
       <MoreStack.Screen name="FinanceAdminMore" component={FinanceAdminMoreScreen} />
+      <MoreStack.Screen name="RegistrationReview" component={RegistrationReviewScreen} options={{ headerShown: true, title: 'Registrations', ...opts }} />
       <MoreStack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ headerShown: true, title: 'Change Password', ...opts }} />
       <MoreStack.Screen name="SecurityQuestionSetup" component={SecurityQuestionSetupScreen} options={{ headerShown: true, title: 'Security Question', ...opts }} />
     </MoreStack.Navigator>

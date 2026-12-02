@@ -18,6 +18,7 @@ export default function FinanceAdminMoreScreen({ navigation }: any) {
   const [confirmingLogout, setConfirmingLogout] = React.useState(false);
 
   const ITEMS: { icon: keyof typeof Ionicons.glyphMap; label: string; sub: string; onPress?: () => void }[] = [
+    { icon: 'person-add-outline', label: 'Registrations', sub: 'Approve or reject new student, parent and teacher sign-ups', onPress: () => navigation.navigate('RegistrationReview') },
     { icon: 'settings-outline', label: 'Change Password', sub: 'Update your own login password', onPress: () => navigation.navigate('ChangePassword') },
     { icon: 'help-circle-outline', label: 'Security Question', sub: 'Used to reset your password if you forget it', onPress: () => navigation.navigate('SecurityQuestionSetup') },
   ];

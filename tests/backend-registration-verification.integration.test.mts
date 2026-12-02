@@ -168,3 +168,60 @@ test('DEF-009 Finance Admin can verify registrations but nothing else in /admin'
     await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [all.map(u => u.id)]);
   }
 });
+
+test('DEF-009 Finance Admin rejection: audited with reason, sessions revoked, record kept, no re-decisions, reactivation grants nothing', async () => {
+  const finance = await createUser('finance-reject', 'finance_admin', null);
+  const ops = await createUser('ops-reactivate', 'admin', 'primary');
+  const target = await createUser('reject-target', 'parent', 'primary', true);
+  const inactivePending = await createUser('inactive-pending', 'student', 'primary', true);
+  const approved = await createUser('already-approved', 'parent', 'primary', false);
+  const all = [finance, ops, target, inactivePending, approved];
+  let server: Server | undefined;
+  try {
+    await query('UPDATE users SET is_active=FALSE WHERE id=$1', [inactivePending.id]);
+    await query(`INSERT INTO auth_sessions(user_id, refresh_hash, expires_at) VALUES($1,$2, now() + interval '1 day')`, [target.id, randomUUID()]);
+    const started = await startServer();
+    server = started.server;
+    const call = (method: string, token: string, path: string, body?: Record<string, unknown>) =>
+      fetch(`${started.baseUrl}${path}`, {
+        method,
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+
+    // Reason is mandatory and bounded; nothing changes without a valid one.
+    for (const body of [{}, { reason: '' }, { reason: '  ' }, { reason: 'ab' }, { reason: 'x'.repeat(301) }, { reason: 7 }]) {
+      assert.equal((await call('POST', finance.token, `/registrations/${target.id}/reject`, body as Record<string, unknown>)).status, 400);
+    }
+    assert.equal((await state(target.id)).is_active, true);
+
+    assert.equal((await call('POST', finance.token, `/registrations/${target.id}/reject`, { reason: 'Not a parent here' })).status, 200);
+    const s = await state(target.id);
+    assert.deepEqual({ active: s.is_active, pending: s.pending_admin_review }, { active: false, pending: true });
+    assert.equal((await query('SELECT count(*)::int AS n FROM users WHERE id=$1', [target.id])).rows[0].n, 1, 'record preserved');
+
+    const { rows: audit } = await query(
+      `SELECT actor_role, detail FROM audit_log WHERE entity_id=$1 AND action='reject_self_registered_user'`, [target.id]);
+    assert.equal(audit.length, 1);
+    assert.equal(audit[0].actor_role, 'finance_admin');
+    const { rows: sessions } = await query('SELECT revoked_at FROM auth_sessions WHERE user_id=$1', [target.id]);
+    assert.ok(sessions.length === 1 && sessions[0].revoked_at, 'sessions revoked');
+
+    // No repeat or cross-state decisions.
+    assert.equal((await call('POST', finance.token, `/registrations/${target.id}/reject`, { reason: 'Again please' })).status, 409);
+    assert.equal((await call('POST', finance.token, `/registrations/${target.id}/approve`, {})).status, 409, 'rejected (inactive) account is not approvable');
+    assert.equal((await call('POST', finance.token, `/registrations/${inactivePending.id}/approve`, {})).status, 409, 'inactive pending account');
+    assert.equal((await call('POST', finance.token, `/registrations/${approved.id}/approve`, {})).status, 409, 'already approved');
+    assert.equal((await call('POST', finance.token, `/registrations/${approved.id}/reject`, { reason: 'Should not work' })).status, 409, 'cannot reject an approved account');
+    assert.equal((await state(inactivePending.id)).pending_admin_review, true);
+
+    // Finance Admin cannot reactivate; Operations can, and that alone does not clear the approval gate.
+    assert.equal((await call('PUT', finance.token, `/admin/users/${target.id}`, { is_active: true })).status, 403);
+    assert.equal((await call('PUT', ops.token, `/admin/users/${target.id}`, { is_active: true })).status, 200);
+    const after = await state(target.id);
+    assert.deepEqual({ active: after.is_active, pending: after.pending_admin_review }, { active: true, pending: true });
+  } finally {
+    if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
+    await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [all.map(u => u.id)]);
+  }
+});

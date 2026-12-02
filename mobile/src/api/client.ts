@@ -318,6 +318,7 @@ api.interceptors.response.use(
           /^\/students(?:\?|$)/.test(url) ||
           /^\/students\/[^/]+\/(?:promotion|restore)(?:\?|$)/.test(url) ||
           /^\/admin\/users(?:\/.*)?(?:\?|$)/.test(url) ||
+          /^\/registrations(?:\/.*)?(?:\?|$)/.test(url) ||
           /^\/academic\/(?:terms|subjects)(?:\/[^/]+)?(?:\?|$)/.test(url) ||
           /^\/academic\/class-locks(?:\?|$)/.test(url) ||
           /^\/finance\/fee-items(?:\?|$)/.test(url) ||
