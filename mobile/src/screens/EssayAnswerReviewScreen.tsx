@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import api from '../api/client';
+import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
 import { Card, Loader, Empty, Btn, Input, Badge } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
 
@@ -55,7 +56,12 @@ export default function EssayAnswerReviewScreen({ route }: any) {
     setSaving(answer.id);
     setSaveErrors((errors) => ({ ...errors, [answer.id]: '' }));
     try {
-      await api.put(`/learning/submissions/${submissionId}/answers/${answer.id}/review`, { awarded_points: points });
+      const response = await api.put(`/learning/submissions/${submissionId}/answers/${answer.id}/review`, { awarded_points: points });
+      if (!isServerConfirmedWrite(response)) {
+        // Queued/202: keep the draft and do not reload over it.
+        setSaveErrors((errors) => ({ ...errors, [answer.id]: `${UNCONFIRMED_WRITE_TITLE}. ${unconfirmedWriteMessage('score for this answer')}` }));
+        return;
+      }
       await load();
     } catch (e: any) {
       setSaveErrors((errors) => ({ ...errors, [answer.id]: e?.response?.data?.error ?? 'Could not save this score. Your draft is preserved; retry when connected.' }));

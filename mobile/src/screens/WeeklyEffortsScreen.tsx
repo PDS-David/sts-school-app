@@ -5,6 +5,7 @@ import {
 import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../api/client';
+import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
 import { useAuth } from '../api/AuthContext';
 import { useWards } from '../api/WardContext';
 import { Card, Btn, Input, Loader, Empty, SectionHeader, Badge } from '../components/UI';
@@ -118,7 +119,7 @@ export default function WeeklyEffortsScreen() {
 
   const handleSave = async () => {
     try {
-      await api.post('/weekly-efforts', {
+      const response = await api.post('/weekly-efforts', {
         student_id: form.student_id,
         subject_id: form.subject_id || null,
         term_id: currentTerm?.id,
@@ -130,6 +131,11 @@ export default function WeeklyEffortsScreen() {
         teacher_comment: form.teacher_comment,
         flags: form.flags,
       });
+      if (!isServerConfirmedWrite(response)) {
+        // Queued/202: keep the form open with the entered values.
+        Alert.alert(UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage('weekly effort record'));
+        return;
+      }
       setModal(false);
       fetch();
     } catch (e: any) {

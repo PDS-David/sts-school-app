@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, ScrollView, StyleSheet } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import api from '../../api/client';
+import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../../offline/writeStatus';
 import { Card, Btn, Loader, Empty } from '../../components/UI';
 import { PageContainer } from '../../components/layout';
 import { Colors, Spacing, Fonts, Radius } from '../../theme';
@@ -19,6 +20,7 @@ export default function ReportRemarksScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [pendingNotice, setPendingNotice] = useState('');
   const [setupRetry, setSetupRetry] = useState(0);
 
   useEffect(() => {
@@ -69,14 +71,17 @@ export default function ReportRemarksScreen() {
     if (!studentId || !termId || saving || recordLoading || !!error) return;
     setSaving(true);
     setNotice('');
+    setPendingNotice('');
     setError('');
     try {
-      await api.put('/attendance/class-records', {
+      const response = await api.put('/attendance/class-records', {
         student_id: studentId,
         term_id: Number(termId),
         class_teacher_remark: classTeacherRemark,
       });
-      setNotice('Report remarks saved successfully.');
+      // Queued/202 is not a confirmed save; the typed remark stays in the field.
+      if (isServerConfirmedWrite(response)) setNotice('Report remarks saved successfully.');
+      else setPendingNotice(`${UNCONFIRMED_WRITE_TITLE}. ${unconfirmedWriteMessage('report remarks')}`);
     } catch (e: any) {
       setError(e?.response?.data?.error ?? 'Could not save report remarks.');
     } finally {
@@ -141,6 +146,7 @@ export default function ReportRemarksScreen() {
               placeholder="No principal's or head teacher's remark recorded yet" />
             <Btn label={saving ? 'Saving…' : 'Save Report Remarks'} onPress={save} loading={saving} disabled={saving || recordLoading || !!error || !studentId || !termId || !classStudents.some(student => student.id === studentId)} />
             {!!notice && <Text style={styles.success}>{notice}</Text>}
+            {!!pendingNotice && <Text style={styles.pending}>{pendingNotice}</Text>}
             {!!error && <Text style={styles.error}>{error}</Text>}
           </Card>
         )}
@@ -157,4 +163,5 @@ const styles = StyleSheet.create({
   readOnly: { backgroundColor: Colors.background, color: Colors.textSub },
   success: { color: '#2E7D32', marginTop: Spacing.sm },
   error: { color: '#C62828', marginTop: Spacing.sm },
+  pending: { color: '#E65100', marginTop: Spacing.sm },
 });

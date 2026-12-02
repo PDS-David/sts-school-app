@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../api/client';
+import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
 import { useAuth } from '../api/AuthContext';
 import { Card, Btn, Input, Loader, Empty, SectionHeader, RowItem, Badge } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
@@ -168,12 +169,17 @@ export default function StudentDetailScreen({ route, navigation }: any) {
     if (!report?.term) { Alert.alert('No active term'); return; }
     setSaving(true);
     try {
-      await api.put('/attendance/class-records', {
+      const response = await api.put('/attendance/class-records', {
         student_id: studentId,
         term_id: report.term.id,
         class_teacher_remark: ctRemark,
         admin_remark: isAdmin ? admRemark : undefined,
       });
+      if (!isServerConfirmedWrite(response)) {
+        // Queued/202: keep the typed remarks on screen (no refetch that could overwrite them).
+        Alert.alert(UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage('remarks'));
+        return;
+      }
       Alert.alert('Saved', 'Remarks saved successfully.');
       fetch();
     } catch (e: any) {
