@@ -116,9 +116,11 @@ WITH teachers AS (
          CASE WHEN NULLIF(btrim(u.assigned_class), '') IS NULL THEN NULL ELSE u.assigned_class END AS anchor_name,
          COALESCE(u.assigned_class_names, ARRAY[]::text[]) AS extra_names,
          CASE
-           -- OPEN DECISION (T-003A): an account that is BOTH inactive and still flagged
-           -- pending (a rejected self-registration, see registrationDecisions.ts). The
-           -- audit does not say which state wins. Provisional: 'pending'. Both grant nothing.
+           -- Owner decision (2026-12-02): an account that is BOTH inactive and still flagged
+           -- pending (a rejected self-registration, see registrationDecisions.ts) is
+           -- backfilled as 'pending', NOT 'inactive'. 'pending' rows grant nothing; the
+           -- account stays inactive until an administrator explicitly approves it, and
+           -- only then are its pending rows promoted to 'approved'.
            WHEN COALESCE(u.pending_admin_review, FALSE) AND u.is_active IS NOT TRUE THEN 'pending'
            WHEN u.is_active IS NOT TRUE THEN 'inactive'
            WHEN COALESCE(u.pending_admin_review, FALSE) THEN 'pending'

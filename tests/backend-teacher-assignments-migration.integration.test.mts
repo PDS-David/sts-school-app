@@ -115,7 +115,7 @@ async function seedMatrix(c: pg.Client) {
   await mkUser(x, 'fx-g-inactive', { anchor: cn('G1'), active: false });
   await grant(x, 'fx-g-inactive', 'G1', X, adminId);
   await grant(x, 'fx-g-inactive', 'G2', X, adminId);
-  // H. inactive AND pending (a rejected self-registration): OPEN DECISION, see test below
+  // H. inactive AND pending (a rejected self-registration): owner decision 2026-12-02, see test below
   await mkClass(x, 'H1');
   await mkUser(x, 'fx-h-inactive-pending', { anchor: cn('H1'), active: false, pending: true });
   // I. NULL created_by grants: subject teacher in every account state, and a class teacher
@@ -302,10 +302,11 @@ test('NULL is_active is treated as inactive, matching requireAuth (!dbUser.is_ac
   assert.deepEqual(shape(await rowsFor('fx-p-null-active')), ['class_teacher|FX P1|-|inactive|-']);
 });
 
-test('OPEN DECISION (awaiting owner): an account that is both inactive and pending currently backfills as pending; both statuses grant nothing', async () => {
+test('owner decision 2026-12-02: an account that is both inactive and pending (rejected self-registration) backfills as pending, not inactive; pending grants nothing', async () => {
   // A rejected self-registration is is_active=false AND pending_admin_review=true
-  // (backend/src/utils/registrationDecisions.ts). The audit does not say which state wins.
-  // This test pins the provisional behaviour so a change to it is deliberate.
+  // (backend/src/utils/registrationDecisions.ts). Approved rule: such rows are 'pending'
+  // (never 'inactive'); they grant nothing and are promoted to 'approved' only by the
+  // administrator's account-approval action (Stage 4).
   assert.deepEqual(shape(await rowsFor('fx-h-inactive-pending')), ['class_teacher|FX H1|-|pending|-']);
 });
 
