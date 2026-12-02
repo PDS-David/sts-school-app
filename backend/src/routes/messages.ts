@@ -5,6 +5,7 @@ import { query } from '../db/pool.js';
 import { requireAuth, requirePerm } from '../middleware/auth.js';
 import { hasPerm } from '../utils/rbac.js';
 import { getMessageableUsers } from '../utils/scope.js';
+import { loadTeacherGrants, subjectScopeForClass } from '../utils/teacherAuthorization.js';
 import { sendPushToUser } from '../utils/push.js';
 import { createPostgresRateLimitStore } from '../utils/postgresRateLimitStore.js';
 
@@ -64,6 +65,40 @@ router.post('/', messageSendLimiter, async (req, res) => {
   const recipientInfo = allowed.find(r => r.id === recipient_id);
   if (!recipientInfo) {
     return res.status(403).json({ error: RECIPIENT_ERROR[user.role] ?? 'Not allowed to message this recipient' });
+  }
+
+  // A subject-context message is narrower than ordinary class communication:
+  // it must target a student on an active roster and the sender must hold the
+  // exact approved (class, subject) grant, or be that class's approved class
+  // teacher. Never trust a client-supplied subject ID on its own.
+  if (user.role === 'teacher' && context_type === 'subject') {
+    const subjectId = typeof context_id === 'number'
+      ? context_id
+      : typeof context_id === 'string' && /^\\d+$/.test(context_id) ? Number(context_id) : NaN;
+    if (!Number.isSafeInteger(subjectId) || subjectId <= 0 || recipientInfo.role !== 'student' || !user.school_code) {
+      return res.status(400).json({ error: 'Subject messages require a valid subject ID and a student recipient.' });
+    }
+    const { rows: rosterRows } = await query(
+      `SELECT rm.class_name
+       FROM students st
+       JOIN report_roster_memberships rm ON rm.student_id=st.id AND rm.status='active'
+       WHERE st.user_id=$1 AND st.school_code=$2 AND st.deleted_at IS NULL
+       LIMIT 1`,
+      [recipient_id, user.school_code],
+    );
+    const className = rosterRows[0]?.class_name as string | undefined;
+    if (!className) return res.status(403).json({ error: 'The student is not on an active roster in your school.' });
+
+    const grants = await loadTeacherGrants({ query }, user.id, user.school_code);
+    const subjectScope = subjectScopeForClass(grants, className);
+    if (subjectScope === undefined || (subjectScope !== null && !subjectScope.includes(subjectId))) {
+      return res.status(403).json({ error: 'You are not assigned to this subject in the student’s current class.' });
+    }
+    const { rows: subjectRows } = await query(
+      'SELECT 1 FROM subjects WHERE id=$1 AND school_code=$2',
+      [subjectId, user.school_code],
+    );
+    if (!subjectRows[0]) return res.status(403).json({ error: 'Subject is not available in your school.' });
   }
 
   const { rows } = await query(
