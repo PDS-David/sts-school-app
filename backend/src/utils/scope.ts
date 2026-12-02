@@ -1,8 +1,7 @@
 import { query } from '../db/pool.js';
 import type { AuthUser } from '../types/index.js';
 import { assignedTeacherClasses, assignedTeacherSubjectsForClass } from './studentRosterScope.js';
-import { hasApprovedAssignments, loadTeacherGrants, type TeacherGrants } from './teacherAuthorization.js';
-import { isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from './teacherAuthorization.js';
+import { hasApprovedAssignments, isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from './teacherAuthorization.js';
 
 /**
  * Every teacher-write endpoint (scores, attendance, class-records,
