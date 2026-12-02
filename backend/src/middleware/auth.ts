@@ -144,7 +144,9 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     return res.status(401).json({ error: 'Your student record is no longer active. Contact the school admin.' });
   }
   const key = requestKey(req);
-  const effectivelyPending = !(accessPolicy.freeLaunchMode && dbUser.role === 'student') && !!dbUser.pending_admin_review;
+  // DEF-004: approval is never waived by free-launch mode. A pending account of any role stays
+  // restricted to PENDING_ALLOWED until an administrator approves it.
+  const effectivelyPending = !!dbUser.pending_admin_review;
   if (effectivelyPending && !PENDING_ALLOWED.has(key)) {
     return res.status(403).json({ error: PENDING_APPROVAL_MESSAGE, code: 'PENDING_APPROVAL' });
   }

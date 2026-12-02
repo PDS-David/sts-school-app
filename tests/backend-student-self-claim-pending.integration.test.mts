@@ -112,7 +112,7 @@ type Fixture = {
 };
 
 test('DEF-004b: a self-claimed student is pending and must be approved by Operations or Finance Admin', async () => {
-  // Free-launch OFF isolates the claim fix from DEF-004 (see the skipped test below).
+  // Free-launch OFF; the free-launch ON case is covered by the DEF-004 test below.
   await withFixture('false', async ({ base, className, code, nameBase, ops, opsOther, finance, studentA, studentB }) => {
     const ok = { school: 'primary', className, code };
 
@@ -192,19 +192,30 @@ test('DEF-004b: a self-claimed student is pending and must be approved by Operat
   });
 });
 
-// Free-launch mode currently waives the pending gate for students in requireAuth and /auth/login
-// (backend/src/middleware/auth.ts `effectivelyPending`, routes/auth.ts `pending`). Removing that
-// waiver is DEF-004 (PR #1124), which is held for an owner production-impact decision. Until it
-// lands, a self-claimed student is pending in the database but not blocked while free launch is on.
-// Un-skip this test when #1124 merges.
-test('DEF-004b: free-launch mode does not grant a pending claimed student access', {
-  skip: 'Blocked on DEF-004 (#1124): the free-launch waiver in requireAuth still exempts students.',
-}, async () => {
-  await withFixture('true', async ({ base, className, code, studentA }) => {
+// DEF-004: free-launch mode must never waive student approval. With free launch ON a self-claimed
+// student is still pending: login reports pending, protected routes return PENDING_APPROVAL,
+// /auth/me still identifies the pending state, and approval restores normal access.
+test('DEF-004: free-launch mode does not grant a pending claimed student access', async () => {
+  await withFixture('true', async ({ base, className, code, ops, studentA }) => {
     const claimed = await claim(base, { school: 'primary', className, code, studentId: studentA.id, admission: studentA.admission });
     assert.equal(claimed.status, 201);
+    assert.equal(claimed.json.approval_required, true, 'free-launch mode must not hide the approval requirement');
     const l = await login(base, claimed.json.username);
+    assert.equal(l.status, 200);
     assert.equal(l.json.pending_admin_review, true);
-    assert.equal((await call(base, 'GET', '/protected', l.json.access_token)).status, 403);
+    assert.equal(l.json.message, PENDING_APPROVAL_MESSAGE);
+    const refused = await call(base, 'GET', '/protected', l.json.access_token);
+    assert.equal(refused.status, 403);
+    assert.equal(refused.json.code, 'PENDING_APPROVAL');
+    assert.equal(refused.json.error, PENDING_APPROVAL_MESSAGE);
+    const me = await call(base, 'GET', '/auth/me', l.json.access_token);
+    assert.equal(me.status, 200);
+    assert.equal(me.json.pending_admin_review, true);
+    assert.equal(me.json.message, PENDING_APPROVAL_MESSAGE);
+    const row = (await userState(claimed.json.username))!;
+    assert.equal((await call(base, 'POST', `/admin/users/${row.id}/approve`, ops.token, {})).status, 200);
+    const l2 = await login(base, claimed.json.username);
+    assert.equal(l2.json.pending_admin_review, false);
+    assert.equal((await call(base, 'GET', '/protected', l2.json.access_token)).status, 200, 'an approved student is not blocked in free-launch mode');
   });
 });

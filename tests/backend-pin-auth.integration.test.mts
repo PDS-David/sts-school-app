@@ -276,16 +276,44 @@ test('pending teacher gets the same restricted session as a parent', async () =>
   } finally { await stop(server); }
 });
 
-test('UNCHANGED (Prompt 4 scope): while free-launch mode is on, a pending STUDENT is still treated as approved', async () => {
-  const { server, base } = await startServer();
-  try {
-    const name = uname('pending-student');
-    await makeUser(name, { role: 'student', pending: true, mustSetPin: false, pinVersion: 1, secret: GOOD_PIN });
-    const l = await login(base, name, GOOD_PIN);
-    assert.equal(l.status, 200);
-    assert.equal(l.json.pending_admin_review, false);
-  } finally { await stop(server); }
-});
+// DEF-004: approval is enforced for students whether free-launch mode is on or off.
+for (const freeLaunch of ['true', 'false']) {
+  test(`DEF-004: a pending STUDENT is restricted and an approved student is not, with free-launch mode ${freeLaunch === 'true' ? 'ON' : 'OFF'}`, async () => {
+    const prior = process.env.FREE_LAUNCH_MODE;
+    process.env.FREE_LAUNCH_MODE = freeLaunch;
+    const { server, base } = await startServer();
+    try {
+      const pendingName = uname('pending-student');
+      await makeUser(pendingName, { role: 'student', pending: true, mustSetPin: false, pinVersion: 1, secret: GOOD_PIN });
+      const l = await login(base, pendingName, GOOD_PIN);
+      assert.equal(l.status, 200);
+      assert.equal(l.json.pending_admin_review, true);
+      assert.equal(l.json.user.pending_admin_review, true);
+      assert.equal(l.json.message, PENDING_APPROVAL_MESSAGE);
+      const blocked = await get(base, '/protected', l.json.access_token);
+      assert.equal(blocked.status, 403);
+      assert.equal(blocked.json.code, 'PENDING_APPROVAL');
+      assert.equal(blocked.json.error, PENDING_APPROVAL_MESSAGE);
+      const me = await get(base, '/auth/me', l.json.access_token);
+      assert.equal(me.status, 200, '/auth/me still identifies the pending state');
+      assert.equal(me.json.pending_admin_review, true);
+      assert.equal(me.json.message, PENDING_APPROVAL_MESSAGE);
+      assert.equal((await post(base, '/auth/logout', {}, { authorization: `Bearer ${l.json.access_token}` })).status, 200);
+
+      const approvedName = uname('approved-student');
+      await makeUser(approvedName, { role: 'student', pending: false, mustSetPin: false, pinVersion: 1, secret: GOOD_PIN });
+      const a = await login(base, approvedName, GOOD_PIN);
+      assert.equal(a.status, 200);
+      assert.equal(a.json.pending_admin_review, false);
+      assert.equal('message' in a.json, false);
+      assert.equal((await get(base, '/protected', a.json.access_token)).status, 200);
+      assert.equal((await get(base, '/auth/me', a.json.access_token)).json.pending_admin_review, false);
+    } finally {
+      await stop(server);
+      if (prior === undefined) delete process.env.FREE_LAUNCH_MODE; else process.env.FREE_LAUNCH_MODE = prior;
+    }
+  });
+}
 
 // ── Existing users: no first-login PIN gate ─────────────────────────────────
 

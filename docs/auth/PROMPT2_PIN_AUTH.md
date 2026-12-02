@@ -59,7 +59,7 @@ Scope: backend only. Mobile is Prompt 2B. Operations Admin, Finance Admin permis
 - Device ids are client-generated risk signals only; invalid ids are ignored.
 - Attackers cannot block the owner’s known phone, but can slow a new phone to one try per 2 min while under attack.
 - Admin / Finance Admin recovery (security question) is unchanged and weaker than the PIN path. It still reveals the question for an admin username that has one.
-- Pending students stay exempt while free-launch mode is on. Removal is Prompt 4.
+- Pending students are blocked regardless of free-launch mode (DEF-004, implemented in PR #1137, which replaces #1124; not yet merged or deployed). Free-launch still waives student access expiry, which is separate and intended.
 - `POST /admin/users/:id/reset-password` lets a school-less admin reset any account (existing behaviour, unchanged).
 
 ## Recovery (students, parents, teachers)
