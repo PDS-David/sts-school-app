@@ -1,7 +1,7 @@
 import { query } from '../db/pool.js';
 import type { AuthUser } from '../types/index.js';
 import { assignedTeacherClasses, assignedTeacherSubjectsForClass } from './studentRosterScope.js';
-import { isTeacherAuthorized, loadTeacherGrants, type TeacherOperation } from './teacherAuthorization.js';
+import { isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from './teacherAuthorization.js';
 
 /**
  * Every teacher-write endpoint (scores, attendance, class-records,
@@ -116,23 +116,81 @@ export async function checkTeacherStudentScope(
   }
 
   if (termId !== undefined) {
-    const { rows: lockRows } = await query(
-      `SELECT cl.locked_at, u.full_name AS locked_by_name
-       FROM class_locks cl LEFT JOIN users u ON u.id = cl.locked_by
-       WHERE cl.school_code=$1 AND cl.class_name=$2 AND cl.term_id=$3`,
-      [student.school_code, reportClassName, termId],
-    );
-    const lock = lockRows[0];
-    if (lock) {
-      const who = lock.locked_by_name ?? 'a class teacher';
-      const when = new Date(lock.locked_at).toLocaleDateString();
-      return {
-        status: 403,
-        error: `${reportClassName}'s records for this term were locked by ${who} on ${when}. Ask an admin to unlock before making changes.`,
-      };
-    }
+    const lockError = await classLockViolation(student.school_code, reportClassName, termId);
+    if (lockError) return lockError;
   }
   return null;
+}
+
+/** Class-lock safeguard shared by every teacher write guard: a locked class is frozen for the term. */
+async function classLockViolation(
+  schoolCode: string,
+  className: string,
+  termId: number,
+): Promise<{ status: number; error: string } | null> {
+  const { rows: lockRows } = await query(
+    `SELECT cl.locked_at, u.full_name AS locked_by_name
+     FROM class_locks cl LEFT JOIN users u ON u.id = cl.locked_by
+     WHERE cl.school_code=$1 AND cl.class_name=$2 AND cl.term_id=$3`,
+    [schoolCode, className, termId],
+  );
+  const lock = lockRows[0];
+  if (!lock) return null;
+  const who = lock.locked_by_name ?? 'a class teacher';
+  const when = new Date(lock.locked_at).toLocaleDateString();
+  return {
+    status: 403,
+    error: `${className}'s records for this term were locked by ${who} on ${when}. Ask an admin to unlock before making changes.`,
+  };
+}
+
+/**
+ * T-003A-04: authorise a class-teacher write (attendance or class-level report remark) for one
+ * student in one term. Everything is read from the database, never from the request: the student's
+ * school, soft-delete state, ACTIVE report-roster class, the term's school, and the class lock.
+ * A teacher needs an APPROVED class_teacher assignment (teacher_assignments) for exactly that class
+ * in their own school. Subject-only assignments, other-class assignments, pending/review_required/
+ * rejected/inactive assignments and the legacy assigned_class fields all fail. Administrators keep
+ * their authority (a school-bound admin is pinned to their school) and may still write past a class
+ * lock, exactly as before. Pass `grants` to reuse one load across a batch.
+ */
+export async function checkTeacherClassTermOperationScope(
+  user: AuthUser,
+  studentId: string,
+  termId: number,
+  operation: Extract<TeacherOperation, 'attendance.write' | 'report_remarks.write'>,
+  grants?: TeacherGrants,
+): Promise<{ status: number; error: string } | null> {
+  const { rows } = await query('SELECT school_code, deleted_at FROM students WHERE id=$1', [studentId]);
+  const student = rows[0];
+  if (!student || student.deleted_at) return { status: 404, error: 'Student not found' };
+  if (user.role === 'admin' && user.school_code && student.school_code !== user.school_code) {
+    return { status: 404, error: 'Student not found' };
+  }
+  const termScopeError = await checkTermSchoolScope(student.school_code, termId);
+  if (termScopeError) return termScopeError;
+
+  const { rows: rosterRows } = await query(
+    `SELECT class_name FROM report_roster_memberships WHERE student_id=$1 AND status='active'`, [studentId],
+  );
+  const reportClassName = rosterRows[0]?.class_name as string | undefined;
+  if (!reportClassName) return { status: 404, error: 'Student is not in an active physical report roster' };
+
+  if (user.role === 'admin') return null;
+  if (user.role !== 'teacher') return { status: 403, error: 'Not authorized to write records for this student' };
+  if (!user.school_code || student.school_code !== user.school_code) {
+    return { status: 403, error: "You can't write records for a student outside your school" };
+  }
+  const effective = grants ?? await loadTeacherGrants({ query }, user.id, user.school_code);
+  if (!isTeacherAuthorized(effective, operation, reportClassName)) {
+    return {
+      status: 403,
+      error: operation === 'attendance.write'
+        ? 'Only a class teacher approved for this physical class can record its attendance.'
+        : 'Only a class teacher approved for this physical class can write its report remarks.',
+    };
+  }
+  return classLockViolation(student.school_code, reportClassName, termId);
 }
 
 /**

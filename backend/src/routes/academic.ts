@@ -6,6 +6,7 @@ import { SESSION_TERM_NAMES, isValidSessionTermName } from '../utils/terms.js';
 import { audit, auditContextFromRequest, auditInTransaction } from '../utils/audit.js';
 import { checkTermSchoolScope } from '../utils/scope.js';
 import { assignedTeacherClasses } from '../utils/studentRosterScope.js';
+import { hasApprovedAssignments, loadTeacherGrants } from '../utils/teacherAuthorization.js';
 import { normalizeNextTermBegins, validateDaysOpenedValue } from '../utils/termSettings.js';
 
 const router = Router();
@@ -37,8 +38,14 @@ router.get('/terms', async (req, res) => {
   const requested = typeof req.query.school_code === 'string' ? req.query.school_code.trim() : undefined;
   const user = req.user!;
   let sc = user.school_code;
-  if (user.role === 'teacher' && (!user.school_code || !(user.assigned_class || user.assigned_class_names?.length))) {
-    return res.status(403).json({ error: 'Adding a report subject requires an assigned physical class.' });
+  // T-003A-04: reading the term list is reference data a teacher needs to record scores or attendance. It
+  // requires at least one APPROVED teacher_assignments row in the teacher's own school; legacy
+  // assigned_class / assigned_class_names never grant it.
+  if (user.role === 'teacher') {
+    const grants = user.school_code ? await loadTeacherGrants({ query }, user.id, user.school_code) : null;
+    if (!grants || !hasApprovedAssignments(grants)) {
+      return res.status(403).json({ error: 'Viewing terms requires an approved teacher assignment. Contact the school administrator.' });
+    }
   }
   if (user.role === 'admin') {
     if (user.school_code) {
@@ -149,7 +156,10 @@ router.post('/terms', requireRole('admin'), async (req, res) => {
   return res.status(201).json({ term: result.term });
 });
 
-router.put('/terms/:id', requireRole('admin', 'teacher'), async (req, res) => {
+// T-003A-04: academic-term settings are ADMIN-ONLY. The central teacher-authorization policy defines no
+// term-settings operation for teachers, so no teacher (class teacher, subject teacher, mixed-role,
+// or legacy-field holder) may change any term field, including next_term_begins.
+router.put('/terms/:id', requireRole('admin'), async (req, res) => {
   const termId = Number(req.params.id);
   if (!Number.isSafeInteger(termId) || termId <= 0 || termId > 2_147_483_647) {
     return res.status(404).json({ error: 'Term not found' });
@@ -158,15 +168,6 @@ router.put('/terms/:id', requireRole('admin', 'teacher'), async (req, res) => {
   const { name, academic_year, is_current, start_date, end_date, days_opened, next_term_begins } = body;
   const user = req.user!;
 
-  // days_opened is a school-wide setting shared by every class's attendance
-  // percentage and report, so only administrators may change it. Teachers keep
-  // full access to recording attendance (PUT /attendance, /attendance/bulk);
-  // they just cannot move the school-wide denominator through this endpoint.
-  // This is checked first so a teacher gets the same 403 whatever value they
-  // send (including null or an invalid number) and nothing is applied.
-  if (user.role === 'teacher' && Object.prototype.hasOwnProperty.call(body, 'days_opened')) {
-    return res.status(403).json({ error: 'Only an administrator can change days_opened. Teachers can still record attendance for their classes.' });
-  }
 
   // Only fields that are PRESENT in the body are touched. A client that sends
   // just { days_opened } cannot overwrite next_term_begins with a stale value
@@ -176,19 +177,6 @@ router.put('/terms/:id', requireRole('admin', 'teacher'), async (req, res) => {
   if (nextTerm && !nextTerm.ok) return res.status(400).json({ error: nextTerm.error });
   if (days_opened === null) {
     return res.status(400).json({ error: 'days_opened cannot be cleared; omit it to leave it unchanged.' });
-  }
-  const teacherClasses = user.role === 'teacher' ? assignedTeacherClasses(user) : [];
-  if (user.role === 'teacher') {
-    const unsupportedFields = Object.keys(body).filter(field => field !== 'next_term_begins');
-    if (!user.assigned_class || !user.school_code || !teacherClasses.length) {
-      return res.status(403).json({ error: 'Only an assigned class teacher can update attendance term details.' });
-    }
-    if (unsupportedFields.length) {
-      return res.status(403).json({ error: 'Teachers may update only next_term_begins.' });
-    }
-    if (!nextTermProvided) {
-      return res.status(400).json({ error: 'Provide next_term_begins.' });
-    }
   }
   if (name !== undefined && !isValidSessionTermName(name)) {
     return res.status(400).json({
@@ -228,32 +216,8 @@ router.put('/terms/:id', requireRole('admin', 'teacher'), async (req, res) => {
     const term = lockedRows[0];
     if (!term) return { ok: false as const, status: 404, error: 'Term not found' };
 
-    if ((user.role === 'teacher' || (user.role === 'admin' && user.school_code)) &&
-        term.school_code !== user.school_code) {
+    if (user.role === 'admin' && user.school_code && term.school_code !== user.school_code) {
       return { ok: false as const, status: 404, error: 'Term not found' };
-    }
-
-    // Class locks: a locked class's records are frozen for the term, and
-    // next_term_begins feeds that class's report. A teacher is refused while
-    // ANY of their assigned physical classes is locked for this term (the
-    // value is shared school-wide, so a partial-lock edit would still change a
-    // locked class's report). Admins keep the existing ability to write past a
-    // lock. (Teachers can no longer send days_opened at all; see above.)
-    if (user.role === 'teacher') {
-      const { rows: lockRows } = await client.query(
-        `SELECT cl.class_name, cl.locked_at
-         FROM class_locks cl
-         WHERE cl.school_code=$1 AND cl.term_id=$2 AND cl.class_name = ANY($3::text[])
-         ORDER BY cl.class_name`,
-        [term.school_code, termId, teacherClasses],
-      );
-      if (lockRows.length) {
-        const names = lockRows.map((row: any) => row.class_name).join(', ');
-        return {
-          ok: false as const, status: 403,
-          error: `${names}'s records for this term are locked. Ask an admin to unlock before changing term details.`,
-        };
-      }
     }
 
     // days_opened is ONE value per (school, term), shared by every class in
