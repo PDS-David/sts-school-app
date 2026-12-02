@@ -163,9 +163,9 @@ after(async () => {
     await query('DELETE FROM parent_wards WHERE parent_id = ANY($1::uuid[])', [created.users]);
     await query('DELETE FROM students WHERE id = ANY($1::uuid[])', [created.students]);
     await query('DELETE FROM teacher_class_subjects WHERE user_id = ANY($1::uuid[])', [created.users]);
-    await removeFixtureClasses();
     if (created.subjects.length) await query('DELETE FROM subjects WHERE id = ANY($1::int[])', [created.subjects]);
     await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [created.users]);
+    await removeFixtureClasses();
   } catch (error) {
     console.error('cleanup skipped (disposable database):', error instanceof Error ? error.message : error);
   }
