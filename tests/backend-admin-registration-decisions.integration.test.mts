@@ -1,0 +1,199 @@
+import 'express-async-errors';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import type { AddressInfo } from 'node:net';
+import type { Server } from 'node:http';
+import express from 'express';
+import test, { after } from 'node:test';
+import { pool, query } from '../backend/src/db/pool.js';
+import adminRouter from '../backend/src/routes/admin.js';
+import { requireAuth } from '../backend/src/middleware/auth.js';
+import { signAccess } from '../backend/src/utils/jwt.js';
+
+// DEF-006: database-backed tests for approving and rejecting self-registered accounts.
+// Parents are used as targets because, unlike students, they are never waived by the
+// free-launch setting, so requireAuth's pending check can be observed end to end.
+
+after(async () => {
+  await pool.end();
+});
+
+type Role = 'admin' | 'student' | 'parent' | 'teacher';
+
+async function createUser(label: string, role: Role, schoolCode: string | null, opts: { pending?: boolean; active?: boolean } = {}) {
+  const username = `def006-${label}-${randomUUID()}`;
+  const { rows } = await query(
+    `INSERT INTO users(username,password_hash,role,full_name,school_code,is_active,pending_admin_review)
+     VALUES($1,'test-hash',$2,$3,$4,$5,$6) RETURNING id`,
+    [username, role, `DEF006 ${label}`, schoolCode, opts.active ?? true, opts.pending ?? false],
+  );
+  const id = String(rows[0].id);
+  return {
+    id,
+    username,
+    token: signAccess({ id, username, role, school_code: schoolCode, assigned_class: null, assigned_subject_ids: [] }),
+  };
+}
+
+async function startServer(): Promise<{ server: Server; baseUrl: string }> {
+  const app = express();
+  app.use(express.json());
+  app.use('/admin', adminRouter);
+  // Minimal protected route: lets the test observe requireAuth's real decision for an account.
+  app.get('/probe', requireAuth, (_req, res) => res.json({ ok: true }));
+  app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Internal server error' });
+  });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise<void>((resolve, reject) => {
+    server.once('listening', resolve);
+    server.once('error', reject);
+  });
+  const port = (server.address() as AddressInfo).port;
+  return { server, baseUrl: `http://127.0.0.1:${port}` };
+}
+
+async function userRow(id: string) {
+  const { rows } = await query(
+    'SELECT is_active,pending_admin_review,revocation_reason,refresh_token FROM users WHERE id=$1', [id],
+  );
+  return rows[0] as { is_active: boolean; pending_admin_review: boolean; revocation_reason: string | null; refresh_token: string | null } | undefined;
+}
+
+test('DEF-006 approval and rejection of registrations', async () => {
+  const primaryAdmin = await createUser('primary-admin', 'admin', 'primary');
+  const secondaryAdmin = await createUser('secondary-admin', 'admin', 'secondary');
+  const teacherActor = await createUser('teacher-actor', 'teacher', 'primary');
+  const studentActor = await createUser('student-actor', 'student', 'primary');
+  const pendingA = await createUser('pending-a', 'parent', 'primary', { pending: true });
+  const pendingOtherSchool = await createUser('pending-other-school', 'parent', 'secondary', { pending: true });
+  const alreadyApproved = await createUser('already-approved', 'parent', 'primary');
+  const pendingInactive = await createUser('pending-inactive', 'parent', 'primary', { pending: true, active: false });
+  const allIds = [
+    primaryAdmin.id, secondaryAdmin.id, teacherActor.id, studentActor.id,
+    pendingA.id, pendingOtherSchool.id, alreadyApproved.id, pendingInactive.id,
+  ];
+  let server: Server | undefined;
+
+  try {
+    const started = await startServer();
+    server = started.server;
+    const call = (method: string, token: string, path: string, body?: Record<string, unknown>) => fetch(`${started.baseUrl}${path}`, {
+      method,
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const post = (token: string, path: string, body: Record<string, unknown> = {}) => call('POST', token, `/admin${path}`, body);
+    const probe = async (token: string) => {
+      const res = await call('GET', token, '/probe');
+      return { status: res.status, body: await res.json().catch(() => ({})) as { code?: string } };
+    };
+
+    // 8. Unauthorized users (teacher, student) cannot approve or reject. Nothing changes.
+    for (const actor of [teacherActor, studentActor]) {
+      assert.equal((await post(actor.token, `/users/${pendingA.id}/approve`)).status, 403);
+      assert.equal((await post(actor.token, `/users/${pendingA.id}/reject`, { reason: 'Not eligible' })).status, 403);
+    }
+    let row = await userRow(pendingA.id);
+    assert.equal(row?.is_active, true);
+    assert.equal(row?.pending_admin_review, true);
+
+    // 9. School boundary: a school-bound admin cannot decide another school's registration.
+    assert.equal((await post(primaryAdmin.token, `/users/${pendingOtherSchool.id}/approve`)).status, 404);
+    assert.equal((await post(primaryAdmin.token, `/users/${pendingOtherSchool.id}/reject`, { reason: 'Not eligible' })).status, 404);
+    row = await userRow(pendingOtherSchool.id);
+    assert.equal(row?.is_active, true);
+    assert.equal(row?.pending_admin_review, true);
+    assert.equal(row?.revocation_reason, null);
+
+    // 2 + 3. An approved account, and a pending-but-inactive account, cannot be approved.
+    assert.equal((await post(primaryAdmin.token, `/users/${alreadyApproved.id}/approve`)).status, 409);
+    assert.equal((await post(primaryAdmin.token, `/users/${pendingInactive.id}/approve`)).status, 409);
+    row = await userRow(pendingInactive.id);
+    assert.equal(row?.is_active, false);
+    assert.equal(row?.pending_admin_review, true);
+    // A non-pending account cannot be "rejected" either (would deactivate a real user).
+    assert.equal((await post(primaryAdmin.token, `/users/${alreadyApproved.id}/reject`, { reason: 'Not eligible' })).status, 409);
+    assert.equal((await userRow(alreadyApproved.id))?.is_active, true);
+
+    // 4. Rejection requires a real reason.
+    for (const reason of [undefined, '', '   ', 'ab', 'x'.repeat(301), 42]) {
+      const res = await post(primaryAdmin.token, `/users/${pendingA.id}/reject`, reason === undefined ? {} : { reason });
+      assert.equal(res.status, 400, `reason ${JSON.stringify(reason)} must be refused`);
+    }
+    row = await userRow(pendingA.id);
+    assert.equal(row?.is_active, true);
+    assert.equal(row?.pending_admin_review, true);
+
+    // Before any decision the pending parent is refused by requireAuth.
+    const before = await probe(pendingA.token);
+    assert.equal(before.status, 403);
+    assert.equal(before.body.code, 'PENDING_APPROVAL');
+
+    // 6. Rejection revokes active sessions. Seed two live sessions and a legacy refresh token.
+    for (let i = 0; i < 2; i += 1) {
+      await query(
+        `INSERT INTO auth_sessions(user_id,refresh_hash,expires_at) VALUES($1,$2,now() + interval '1 day')`,
+        [pendingA.id, `def006-${randomUUID()}`],
+      );
+    }
+    await query(`UPDATE users SET refresh_token='legacy-token' WHERE id=$1`, [pendingA.id]);
+
+    const reason = 'Name not found on the admission list';
+    const rejected = await post(primaryAdmin.token, `/users/${pendingA.id}/reject`, { reason: `  ${reason}  ` });
+    assert.equal(rejected.status, 200);
+
+    // 5. The record is preserved (deactivated, not deleted), with the reason and audit history.
+    row = await userRow(pendingA.id);
+    assert.ok(row, 'rejected user must not be deleted');
+    assert.equal(row.is_active, false);
+    assert.equal(row.pending_admin_review, true, 'a rejected account stays flagged pending');
+    assert.equal(row.revocation_reason, reason);
+    assert.equal(row.refresh_token, null);
+    const { rows: sessions } = await query(
+      'SELECT revoked_at,revoked_reason FROM auth_sessions WHERE user_id=$1', [pendingA.id],
+    );
+    assert.equal(sessions.length, 2, 'sessions are revoked, not deleted');
+    assert.ok(sessions.every(s => s.revoked_at && s.revoked_reason === 'registration_rejected'));
+    const { rows: audit } = await query(
+      `SELECT actor_id,school_code,metadata FROM audit_log
+        WHERE action='reject_self_registered_user' AND entity_id=$1`, [pendingA.id],
+    );
+    assert.equal(audit.length, 1);
+    assert.equal(String(audit[0].actor_id), primaryAdmin.id);
+    assert.equal(audit[0].school_code, 'primary');
+    assert.equal(audit[0].metadata?.reason, reason);
+
+    // A rejected account has no access, and cannot be rejected or approved again.
+    assert.equal((await probe(pendingA.token)).status, 401);
+    assert.equal((await post(primaryAdmin.token, `/users/${pendingA.id}/reject`, { reason: 'Again please' })).status, 409);
+    assert.equal((await post(primaryAdmin.token, `/users/${pendingA.id}/approve`)).status, 409);
+
+    // 7. Reactivation alone does not restore protected access: the account is still pending.
+    const reactivated = await call('PUT', primaryAdmin.token, `/admin/users/${pendingA.id}`, { is_active: true });
+    assert.equal(reactivated.status, 200);
+    row = await userRow(pendingA.id);
+    assert.equal(row?.is_active, true);
+    assert.equal(row?.pending_admin_review, true);
+    assert.equal(row?.revocation_reason, null);
+    const afterReactivation = await probe(pendingA.token);
+    assert.equal(afterReactivation.status, 403);
+    assert.equal(afterReactivation.body.code, 'PENDING_APPROVAL');
+
+    // 1 + 10. Explicit approval of a genuinely pending, active account works and grants access.
+    assert.equal((await post(primaryAdmin.token, `/users/${pendingA.id}/approve`)).status, 200);
+    row = await userRow(pendingA.id);
+    assert.equal(row?.pending_admin_review, false);
+    assert.equal(row?.is_active, true);
+    assert.equal((await probe(pendingA.token)).status, 200);
+    assert.equal((await post(primaryAdmin.token, `/users/${pendingA.id}/approve`)).status, 409, 'approval is not repeatable');
+
+    // 9 (positive). The other school's own admin can decide that school's registration.
+    assert.equal((await post(secondaryAdmin.token, `/users/${pendingOtherSchool.id}/reject`, { reason: 'Duplicate registration' })).status, 200);
+    assert.equal((await userRow(pendingOtherSchool.id))?.is_active, false);
+  } finally {
+    if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
+    // audit_log is append-only: tagged rows are intentionally left behind, as in the other suites.
+    await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [allIds]);
+  }
+});

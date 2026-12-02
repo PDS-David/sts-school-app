@@ -706,12 +706,16 @@ router.post('/users/:id/approve', async (req, res) => {
     result = await withTransaction(async (client) => {
       // Lock the row first so the allocation checked below is the allocation approved.
       const { rows: targetRows } = await client.query(
-        `SELECT role,school_code,assigned_class,assigned_class_names,pending_admin_review
+        `SELECT role,school_code,assigned_class,assigned_class_names,pending_admin_review,is_active
          FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE`,
         [req.params.id, req.user!.school_code ?? null],
       );
       const target = targetRows[0];
       if (!target) return null;
+      // Only a genuinely pending, still-active registration can be approved. Approving anything else
+      // would silently succeed without meaning anything (or re-enable a rejected account).
+      if (!target.pending_admin_review) return { conflict: 'This account is not awaiting approval.' };
+      if (!target.is_active) return { conflict: 'This registration was rejected or the account is deactivated. Reactivate it before approving.' };
       // A pending teacher is only approved with a valid role-appropriate
       // allocation. Other roles, and an already-approved account, are unchanged.
       if (target.role === 'teacher' && target.pending_admin_review) {
@@ -738,6 +742,44 @@ router.post('/users/:id/approve', async (req, res) => {
     throw error;
   }
   if (!result) return res.status(404).json({ error: 'User not found' });
+  if ('conflict' in result) return res.status(409).json({ error: result.conflict });
+  return res.json({ ok: true });
+});
+
+// Reject a pending self-registration. Nothing is deleted: the account is deactivated with a reason and
+// stays flagged pending, so it can never gain access without an explicit reactivation AND approval.
+// School scope is enforced in SQL exactly as for approve.
+// The administrator must give a reason (3-300 chars). It is shown to the user as the deactivation
+// reason and recorded in the audit trail.
+router.post('/users/:id/reject', async (req, res) => {
+  const rejectionReason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+  if (rejectionReason.length < 3 || rejectionReason.length > 300) {
+    return res.status(400).json({ error: 'A reason (3 to 300 characters) is required to reject a registration.' });
+  }
+  const result = await withTransaction(async (client) => {
+    const { rows: targetRows } = await client.query(
+      `SELECT role,school_code,pending_admin_review,is_active
+       FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE`,
+      [req.params.id, req.user!.school_code ?? null],
+    );
+    const target = targetRows[0];
+    if (!target) return null;
+    if (!target.pending_admin_review) return { conflict: 'Only a registration that is awaiting approval can be rejected.' };
+    if (!target.is_active) return { conflict: 'This registration has already been rejected.' };
+    await client.query(
+      'UPDATE users SET is_active=FALSE, revocation_reason=$2 WHERE id=$1',
+      [req.params.id, rejectionReason],
+    );
+    await revokeUserSessions(req.params.id, 'registration_rejected', { client });
+    await auditInTransaction(
+      client, req.user!, 'reject_self_registered_user', 'user', req.params.id,
+      'administrator rejected self-registered account',
+      auditContextFromRequest(req, { schoolCode: target.school_code, metadata: { target_user_id: req.params.id, reason: rejectionReason } }),
+    );
+    return { ok: true };
+  });
+  if (!result) return res.status(404).json({ error: 'User not found' });
+  if ('conflict' in result) return res.status(409).json({ error: result.conflict });
   return res.json({ ok: true });
 });
 
