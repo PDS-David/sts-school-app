@@ -12,7 +12,7 @@ Rules
 7. Sandbox note: `npm install` in the repo fails when cdn.sheetjs.com is blocked. Install `tsx` in a scratch folder and run `node --import <scratch>/node_modules/tsx/dist/loader.mjs --test <file>`.
 
 Order of work (owner instruction, Dec 2026)
-1. Security and account access first. #1123 is MERGED (session 3). #1125 is MERGED (session 4). Next: #1126 (DB-backed tests), DEF-009, DEF-004b, then #1124 (needs read-only production count of pending students by school and owner sign-off first), then #1126 (needs DB-backed test). Original note: get PRs #1124, #1125, #1126 reviewed and their CI green (run the backend integration tests and BOTH typechecks, which were not run in session 2). Do not merge unless the owner says so. Before #1124 is deployed, tell the owner how many pending students will be locked out.
+1. Security and account access first. #1123 is MERGED (session 3). #1125 is MERGED (session 4). #1126 (DEF-006) is MERGED (session 5). Next: DEF-009, DEF-004b, then #1124 (needs read-only production count of pending students by school and owner sign-off first), then #1126 (needs DB-backed test). Original note: get PRs #1124, #1125, #1126 reviewed and their CI green (run the backend integration tests and BOTH typechecks, which were not run in session 2). Do not merge unless the owner says so. Before #1124 is deployed, tell the owner how many pending students will be locked out.
 2. DEF-009 (Finance Admin verification) and DEF-004b (self-claim; owner decision).
 3. DEF-002: the design is in PR #1127. Wait for the owner's answers to its five questions, then implement migration 0026 and the feature, one PR.
 4. Then teacher reporting: marks entry/editing, class teachers reporting every subject in every class they run, multi-class teachers, no duplicate marks, honest success/error feedback.
@@ -20,3 +20,6 @@ Order of work (owner instruction, Dec 2026)
 Do not drift into advanced learning content while these are unreliable. Never claim device verification until it has happened on a real device.
 
 Report format: issue ID, role, screen, expected, actual, root cause, fix, tests run, PR link, merge status, deploy status, owner action needed.
+
+Coordination note: another agent may be working on the same branches. Fetch before every push; never force-push; if the remote branch moved, review and adopt it instead of duplicating.
+Local test recipe (worked in session 5): `apt-get update && apt-get install -y postgresql`, start it, then in a scratch copy remove the `xlsx` line from backend/package.json, `npm install --no-package-lock --ignore-scripts`, stub `node_modules/xlsx`, run `db:bootstrap`, `db:migrate`, and `node --import tsx --test <file>` with DATABASE_URL, NODE_ENV=test and PIN_PEPPER as in the workflow.
