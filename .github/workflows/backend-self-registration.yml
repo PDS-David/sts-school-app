@@ -74,6 +74,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Bootstrap disposable PostgreSQL schema
         run: npm run db:bootstrap --workspace=backend
+      - name: Apply numbered migrations to disposable PostgreSQL schema
+        run: npm run db:migrate --workspace=backend
       - name: Run public self-registration concurrency and rollback regressions
         run: node --import tsx --test tests/backend-self-registration.integration.test.mts
       - name: Run T-003A-04 attendance and report-remark authorization regressions
