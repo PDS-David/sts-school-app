@@ -58,7 +58,12 @@ async function makeSchool(suffix: string, label: string) {
 
 async function makeActor(opts: {
   role: Role; school: string; label: string; suffix: string;
+  /** LEGACY fields, populated on purpose: they must never grant access (T-003A-03). */
   assignedClass: string | null; classNames?: string[];
+  /** Approved class_teacher assignments - the only thing that authorizes a teacher. */
+  approvedClasses?: string[];
+  /** Approved subject_teacher assignments: class name -> subject name. */
+  approvedSubjects?: Array<[string, string]>;
 }): Promise<Actor> {
   const username = `tp-${opts.label}-${opts.suffix}`;
   const { rows } = await query(
@@ -68,6 +73,24 @@ async function makeActor(opts: {
   );
   const id = String(rows[0].id);
   userIds.push(id);
+  for (const className of opts.approvedClasses ?? []) {
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin)
+       SELECT $1,$2,c.id,'class_teacher','approved','admin' FROM classes c WHERE c.school_code=$2 AND c.name=$3`,
+      [id, opts.school, className],
+    );
+  }
+  for (const [className, subjectName] of opts.approvedSubjects ?? []) {
+    const { rows: subject } = await query(
+      `INSERT INTO subjects(school_code,name) VALUES($1,$2) ON CONFLICT(school_code,name) DO UPDATE SET name=EXCLUDED.name RETURNING id`,
+      [opts.school, subjectName],
+    );
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+       SELECT $1,$2,c.id,'subject_teacher',$4,'approved','admin' FROM classes c WHERE c.school_code=$2 AND c.name=$3`,
+      [id, opts.school, className, subject[0].id],
+    );
+  }
   const token = signAccess({
     id, username, role: opts.role, school_code: opts.school,
     assigned_class: opts.assignedClass, assigned_subject_ids: [],
@@ -138,7 +161,7 @@ async function withHistory(school: string, studentId: string, suffix: string, li
 test('single-class teacher: sees only that class and can promote, retain and remove', async () => {
   const suffix = randomUUID();
   const school = await makeSchool(suffix, 'single');
-  const teacher = await makeActor({ role: 'teacher', school, label: 'single', suffix, assignedClass: 'Primary 2' });
+  const teacher = await makeActor({ role: 'teacher', school, label: 'single', suffix, assignedClass: 'Primary 2', approvedClasses: ['Primary 2'] });
   const [promoteId, retainId, removeId] = [
     await makeStudent(school, 'Primary 2', `Single Promote ${suffix}`),
     await makeStudent(school, 'Primary 2', `Single Retain ${suffix}`),
@@ -191,7 +214,7 @@ test('multi-class teacher: each class can be selected independently and only its
   const school = await makeSchool(suffix, 'multi');
   const teacher = await makeActor({
     role: 'teacher', school, label: 'multi', suffix,
-    assignedClass: 'Primary 2', classNames: ['Primary 2', 'Primary 4'],
+    assignedClass: 'Primary 2', classNames: ['Primary 2', 'Primary 4'], approvedClasses: ['Primary 2', 'Primary 4'],
   });
   const p2 = [await makeStudent(school, 'Primary 2', `Multi P2 A ${suffix}`), await makeStudent(school, 'Primary 2', `Multi P2 B ${suffix}`)];
   const p4 = [await makeStudent(school, 'Primary 4', `Multi P4 A ${suffix}`), await makeStudent(school, 'Primary 4', `Multi P4 B ${suffix}`)];
@@ -237,7 +260,8 @@ test('teacher cannot browse or act on an unassigned class, even in their own sch
   const school = await makeSchool(suffix, 'unassigned');
   const teacher = await makeActor({
     role: 'teacher', school, label: 'unassigned', suffix,
-    assignedClass: 'Primary 2', classNames: ['Primary 2', 'Primary 4'],
+    // Legacy fields name Primary 3 as well; only the approved assignments (Primary 2, Primary 4) count.
+    assignedClass: 'Primary 2', classNames: ['Primary 2', 'Primary 3', 'Primary 4'], approvedClasses: ['Primary 2', 'Primary 4'],
   });
   const outsider = await makeStudent(school, 'Primary 3', `Unassigned Class Student ${suffix}`);
   await withHistory(school, outsider, suffix, false);
@@ -260,8 +284,8 @@ test('teacher cannot act across schools even when the class name matches', async
   const suffix = randomUUID();
   const schoolA = await makeSchool(suffix, 'xa');
   const schoolB = await makeSchool(suffix, 'xb');
-  const teacherA = await makeActor({ role: 'teacher', school: schoolA, label: 'xa', suffix, assignedClass: 'Primary 4' });
-  const teacherB = await makeActor({ role: 'teacher', school: schoolB, label: 'xb', suffix, assignedClass: 'Primary 4' });
+  const teacherA = await makeActor({ role: 'teacher', school: schoolA, label: 'xa', suffix, assignedClass: 'Primary 4', approvedClasses: ['Primary 4'] });
+  const teacherB = await makeActor({ role: 'teacher', school: schoolB, label: 'xb', suffix, assignedClass: 'Primary 4', approvedClasses: ['Primary 4'] });
   const studentA = await makeStudent(schoolA, 'Primary 4', `School A Student ${suffix}`);
   const studentB = await makeStudent(schoolB, 'Primary 4', `School B Student ${suffix}`);
 
@@ -276,16 +300,19 @@ test('teacher cannot act across schools even when the class name matches', async
   assert.ok(!(await roster(teacherA)).students.some(s => s.id === studentB), 'rosters never cross schools');
 });
 
-test('subject-only and unassigned teachers cannot make roster decisions', async () => {
+test('subject-only, unassigned and legacy-only teachers cannot make roster decisions', async () => {
   const suffix = randomUUID();
   const school = await makeSchool(suffix, 'subject');
   const subjectOnly = await makeActor({
     role: 'teacher', school, label: 'subjectonly', suffix, assignedClass: null, classNames: ['Primary 2'],
+    approvedSubjects: [['Primary 2', `TP Maths ${suffix.slice(0, 6)}`]],
   });
   const nothing = await makeActor({ role: 'teacher', school, label: 'nothing', suffix, assignedClass: null, classNames: [] });
+  // Legacy-only: every legacy field populated, no approved assignment.
+  const legacyOnly = await makeActor({ role: 'teacher', school, label: 'legacyonly', suffix, assignedClass: 'Primary 2', classNames: ['Primary 2'] });
   const studentId = await makeStudent(school, 'Primary 2', `Subject Teacher Target ${suffix}`);
 
-  for (const [name, actor] of [['subject-only', subjectOnly], ['no assignment', nothing]] as const) {
+  for (const [name, actor] of [['subject-only', subjectOnly], ['no assignment', nothing], ['legacy-only', legacyOnly]] as const) {
     for (const action of ['promote', 'retain', 'remove', 'demote', 'reinstate']) {
       const response = await decide(actor, studentId, { action });
       assert.equal(response.status, 403, `${name} teacher must not ${action}`);
@@ -295,33 +322,52 @@ test('subject-only and unassigned teachers cannot make roster decisions', async 
   assert.deepEqual(await eventTypes(studentId), []);
 });
 
-test('demotion and reinstatement stay administrator-only and history is preserved', async () => {
+test('class teacher demotes and reinstates only inside an approved class; undo-removal is distinct; history is preserved', async () => {
   const suffix = randomUUID();
-  const school = await makeSchool(suffix, 'adminonly');
-  const teacher = await makeActor({ role: 'teacher', school, label: 'adminonly', suffix, assignedClass: 'Primary 4' });
-  const admin = await makeActor({ role: 'admin', school, label: 'adminonly-admin', suffix, assignedClass: null });
-  const demoteTarget = await makeStudent(school, 'Primary 4', `Admin Demote ${suffix}`);
-  const removeThenRestore = await makeStudent(school, 'Primary 4', `Admin Restore ${suffix}`);
+  const school = await makeSchool(suffix, 'corrections');
+  const teacher = await makeActor({ role: 'teacher', school, label: 'corrections', suffix, assignedClass: 'Primary 4', approvedClasses: ['Primary 4'] });
+  const admin = await makeActor({ role: 'admin', school, label: 'corrections-admin', suffix, assignedClass: null });
+  const demoteTarget = await makeStudent(school, 'Primary 4', `Teacher Demote ${suffix}`);
+  const removeThenReinstate = await makeStudent(school, 'Primary 4', `Teacher Reinstate ${suffix}`);
+  const removeThenUndo = await makeStudent(school, 'Primary 4', `Teacher Undo ${suffix}`);
+  const outsideScope = await makeStudent(school, 'Primary 5', `Outside Scope ${suffix}`);
 
-  assert.equal((await decide(teacher, demoteTarget, { action: 'demote' })).status, 403, 'teacher cannot demote in their own class');
+  // Scope first: the teacher has no authority over a student in another class, for any decision.
+  for (const action of ['promote', 'demote', 'retain', 'remove', 'reinstate', 'undo_remove']) {
+    assert.equal((await decide(teacher, outsideScope, { action })).status, 404, `${action} outside the approved class is refused`);
+  }
+  assert.deepEqual(await membership(outsideScope), { class_name: 'Primary 5', status: 'active' });
+  assert.deepEqual(await eventTypes(outsideScope), []);
+
+  // Demotion inside the approved class.
+  assert.equal((await decide(teacher, demoteTarget, { action: 'demote', expected_class_name: 'Primary 4' })).status, 200);
+  assert.deepEqual(await membership(demoteTarget), { class_name: 'Primary 3', status: 'active' });
+  // The student left the teacher's class, so the teacher can no longer act on them.
+  assert.equal((await decide(teacher, demoteTarget, { action: 'demote' })).status, 404, 'a demoted student is outside the teacher scope');
+
+  // Reinstate is a separate action from undo_remove.
+  assert.equal((await decide(teacher, removeThenReinstate, { action: 'remove' })).status, 200);
+  assert.equal((await decide(teacher, removeThenReinstate, { action: 'promote' })).status, 409, 'a removed student cannot be promoted');
+  assert.equal((await fetch(`${baseUrl}/report-roster/removed`, { headers: teacher.headers })).status, 403, 'teachers cannot list removed students');
+  assert.equal((await decide(teacher, removeThenReinstate, { action: 'reinstate' })).status, 200);
+  assert.deepEqual(await membership(removeThenReinstate), { class_name: 'Primary 4', status: 'active' });
+
+  assert.equal((await decide(teacher, removeThenUndo, { action: 'remove' })).status, 200);
+  assert.equal((await decide(teacher, removeThenUndo, { action: 'undo_remove' })).status, 200);
+  assert.deepEqual(await membership(removeThenUndo), { class_name: 'Primary 4', status: 'active' });
+
+  // Administrators keep their authority.
+  assert.equal((await decide(admin, demoteTarget, { action: 'promote' })).status, 200, 'administrator can promote across classes');
   assert.deepEqual(await membership(demoteTarget), { class_name: 'Primary 4', status: 'active' });
 
-  assert.equal((await decide(teacher, removeThenRestore, { action: 'remove' })).status, 200);
-  assert.equal((await decide(teacher, removeThenRestore, { action: 'reinstate' })).status, 403, 'teacher cannot reinstate');
-  assert.equal((await decide(teacher, removeThenRestore, { action: 'promote' })).status, 409, 'a removed student cannot be promoted');
-  const removedList = await fetch(`${baseUrl}/report-roster/removed`, { headers: teacher.headers });
-  assert.equal(removedList.status, 403, 'teachers cannot list removed students');
-  assert.deepEqual(await membership(removeThenRestore), { class_name: 'Primary 4', status: 'removed' });
-
-  assert.equal((await decide(admin, demoteTarget, { action: 'demote' })).status, 200, 'administrator can still demote');
-  assert.deepEqual(await membership(demoteTarget), { class_name: 'Primary 3', status: 'active' });
-  assert.equal((await decide(admin, removeThenRestore, { action: 'reinstate' })).status, 200, 'administrator can still reinstate');
-  assert.deepEqual(await membership(removeThenRestore), { class_name: 'Primary 4', status: 'active' });
-
-  assert.deepEqual((await eventTypes(removeThenRestore)).map(e => [e.event_type, e.details.actor_role]), [
+  assert.deepEqual((await eventTypes(removeThenReinstate)).map(e => [e.event_type, e.details.actor_role]), [
     ['removed', 'teacher'],
-    ['reinstated', 'admin'],
-  ], 'the teacher removal stays in history alongside the later administrator reinstatement');
+    ['reinstated', 'teacher'],
+  ], 'removal and reinstatement both stay in append-only history');
+  assert.deepEqual((await eventTypes(removeThenUndo)).map(e => [e.event_type, e.details.actor_role]), [
+    ['removed', 'teacher'],
+    ['reinstated', 'teacher'],
+  ], 'undo-removal is recorded in history');
 });
 
 /** Completed report data and the online account link: none of it may change. */
@@ -401,10 +447,10 @@ for (const transition of CROSS_SCHOOL_PROMOTIONS) {
     const anchorClass = String(otherClasses[0].name);
     const unrelatedSchool = await makeSchool(suffix, 'xs3');
 
-    const classTeacher = await makeActor({ role: 'teacher', school: fromSchool, label: 'xs-class', suffix, assignedClass: fromClass });
+    const classTeacher = await makeActor({ role: 'teacher', school: fromSchool, label: 'xs-class', suffix, assignedClass: fromClass, approvedClasses: [fromClass] });
     const multiClassTeacher = await makeActor({
       role: 'teacher', school: fromSchool, label: 'xs-multi', suffix,
-      assignedClass: anchorClass, classNames: [anchorClass, fromClass],
+      assignedClass: anchorClass, classNames: [anchorClass, fromClass], approvedClasses: [anchorClass, fromClass],
     });
     const destinationAdmin = await makeActor({ role: 'admin', school: toSchool, label: 'xs-dest-admin', suffix, assignedClass: null });
     const unrelatedAdmin = await makeActor({ role: 'admin', school: unrelatedSchool, label: 'xs-unrelated-admin', suffix, assignedClass: null });
@@ -439,7 +485,7 @@ for (const transition of CROSS_SCHOOL_PROMOTIONS) {
       ['class teacher supplying destination fields in the body', classTeacher, {
         action: 'promote', school_code: toSchool, to_school_code: toSchool, class_name: toClass, destination_class: toClass,
       }],
-      [`multi-class teacher holding ${fromClass} only by class grant`, multiClassTeacher, { action: 'promote', expected_class_name: fromClass }],
+      [`multi-class teacher also approved for ${fromClass}`, multiClassTeacher, { action: 'promote', expected_class_name: fromClass }],
       [`administrator bound to the destination school (${toSchool})`, destinationAdmin, { action: 'promote' }],
       ['administrator bound to an unrelated school', unrelatedAdmin, { action: 'promote' }],
     ];
