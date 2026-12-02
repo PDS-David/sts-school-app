@@ -270,6 +270,9 @@ test('subject-context delivery validates the exact approved class/subject grant 
     recipient_id: current.login.id, body: 'valid subject context', context_type: 'subject', context_id: approvedSubjectId,
   } })).status, 201);
   assert.equal((await api(tSubj, '/messages', { method: 'POST', body: {
+    recipient_id: current.login.id, body: 'unvalidated context', context_type: 'topic', context_id: approvedSubjectId,
+  } })).status, 400, 'teachers cannot bypass subject checks with an unsupported context type');
+  assert.equal((await api(tSubj, '/messages', { method: 'POST', body: {
     recipient_id: current.login.id, body: 'wrong subject', context_type: 'subject', context_id: unassignedSubjectId,
   } })).status, 403);
   assert.equal((await api(tSubj, '/messages', { method: 'POST', body: {
