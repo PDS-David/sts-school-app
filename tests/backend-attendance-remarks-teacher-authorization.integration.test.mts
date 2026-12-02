@@ -220,6 +220,11 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     const teacherClassNames = ((await teacherClasses.json()) as { classes: Array<{ name: string }> }).classes.map(row => row.name);
     assert.ok(teacherClassNames.includes(className), 'the approved class-teacher class is listed');
 
+    const subjectAttendanceClasses = await getAcademic('/classes?scope=attendance', subjectTeacher.token);
+    assert.equal(subjectAttendanceClasses.status, 200);
+    assert.deepEqual(((await subjectAttendanceClasses.json()) as { classes: unknown[] }).classes, [],
+      'subject-only teachers do not receive class-wide attendance class options');
+
     const subjectClasses = await getAcademic('/classes', subjectTeacher.token);
     assert.equal(subjectClasses.status, 200, 'approved subject teachers can load classes for their exact subject assignments');
     const subjectClassNames = ((await subjectClasses.json()) as { classes: Array<{ name: string }> }).classes.map(row => row.name);
@@ -251,9 +256,9 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       await query('DELETE FROM class_records WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
       await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
     }
+    if (termId || secondaryTermId) await query('DELETE FROM class_locks WHERE term_id=ANY($1::int[])', [[termId, secondaryTermId].filter(Boolean)]).catch(() => undefined);
     if (termId) await query('DELETE FROM terms WHERE id=$1', [termId]).catch(() => undefined);
     if (secondaryTermId) await query('DELETE FROM terms WHERE id=$1', [secondaryTermId]).catch(() => undefined);
-    if (termId || secondaryTermId) await query('DELETE FROM class_locks WHERE term_id=ANY($1::int[])', [[termId, secondaryTermId].filter(Boolean)]).catch(() => undefined);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[classTeacher.id, subjectTeacher.id, legacyOnly.id, pending.id, revoked.id, mixed.id, admin.id]]).catch(() => undefined);
     if (subjectId || otherSubjectId) await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [[subjectId, otherSubjectId].filter(Boolean)]).catch(() => undefined);
     await query('DELETE FROM classes WHERE id=ANY($1::int[])', [createdClassIds]).catch(() => undefined);
