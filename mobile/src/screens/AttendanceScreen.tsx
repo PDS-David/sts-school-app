@@ -55,9 +55,7 @@ export default function AttendanceScreen({ navigation }: any) {
   const [attendanceLoading, setAttendanceLoading] = useState(false);
   const [attendanceRetry, setAttendanceRetry] = useState(0);
   const [daysOpened, setDaysOpened] = useState('');
-  // Also teacher-filled, per the same PUT /academic/terms/:id save as
-  // daysOpened — school's own decision that the class teacher, not admin,
-  // records when the next term starts.
+  // Next-term settings are administrator-managed; teachers only record attendance.
   const [nextTermBegins, setNextTermBegins] = useState('');
 
   useEffect(() => {
@@ -68,7 +66,7 @@ export default function AttendanceScreen({ navigation }: any) {
     const sc = effectiveSchoolCode ?? undefined;
     // Fetch only class and term metadata; student records remain class-scoped below.
     Promise.all([
-      api.get('/academic/classes', { params: { school_code: sc } }),
+      api.get('/academic/classes', { params: { school_code: sc, scope: 'attendance' } }),
       api.get('/academic/terms', { params: { school_code: sc } }),
     ])
       .then(([c, t]) => {
@@ -151,7 +149,7 @@ export default function AttendanceScreen({ navigation }: any) {
   // teacher the field is read-only and is never sent, so the server's 403 can
   // never block their attendance save.
   const daysChanged = isAdmin && daysOpened.trim() !== savedDaysText;
-  const nextTermChanged = nextTermBegins.trim() !== savedNextTerm;
+  const nextTermChanged = isAdmin && nextTermBegins.trim() !== savedNextTerm;
 
   const handleSave = async () => {
     if (saving) return;
@@ -300,14 +298,16 @@ export default function AttendanceScreen({ navigation }: any) {
                 editable={isAdmin}
               />
             </View>
-            <View style={isWide ? styles.filterCol : undefined}>
-              <Input
-                label="Next Term Begins"
-                value={nextTermBegins}
-                onChangeText={setNextTermBegins}
-                placeholder="e.g. Monday, 12th January"
-              />
-            </View>
+            {isAdmin && (
+              <View style={isWide ? styles.filterCol : undefined}>
+                <Input
+                  label="Next Term Begins"
+                  value={nextTermBegins}
+                  onChangeText={setNextTermBegins}
+                  placeholder="e.g. Monday, 12th January"
+                />
+              </View>
+            )}
           </View>
         </Card>
       </PageContainer>

@@ -5,13 +5,37 @@ import { AttendanceTermLimitError, saveAttendanceBulk, saveAttendanceOne } from 
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { hasPerm } from '../utils/rbac.js';
 import { audit } from '../utils/audit.js';
-import { checkTeacherStudentScope, checkTermSchoolScope } from '../utils/scope.js';
-import { assignedTeacherClasses } from '../utils/studentRosterScope.js';
+import { checkTeacherClassTermOperationScope, checkTermSchoolScope } from '../utils/scope.js';
+import { isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from '../utils/teacherAuthorization.js';
 
 const router = Router();
-// Teachers may maintain attendance and class records for their physical roster;
-// checkTeacherStudentScope validates school, active roster membership and term.
+// T-003A-04: teacher authority here comes ONLY from approved teacher_assignments (central service).
+// Attendance and class-level report remarks are class-teacher operations, evaluated per class:
+// a subject assignment, a pending/inactive/rejected assignment and the legacy assigned_class fields
+// grant nothing. checkTeacherClassTermOperationScope validates school, active roster membership,
+// term and class lock for every write.
 router.use(requireAuth);
+
+// The central service defines no separate read operation for class records (report remarks), so
+// reading them uses the same class-teacher scope as writing them.
+const CLASS_RECORD_READ_OPERATION: TeacherOperation = 'report_remarks.write';
+
+type TeacherReadScope = { grants: TeacherGrants; effectiveClass: string | undefined } | { status: number; error: string };
+
+/** Resolve a teacher's class for a class-wide read from approved class-teacher assignments only. */
+async function resolveTeacherClassRead(
+  user: NonNullable<Express.Request['user']>,
+  requestedClass: string | undefined,
+  operation: TeacherOperation,
+  denied: { noAssignment: string; wrongClass: string },
+): Promise<TeacherReadScope> {
+  if (!user.school_code) return { status: 403, error: 'Your teacher account is not assigned to a school.' };
+  const grants = await loadTeacherGrants({ query }, user.id, user.school_code);
+  if (!grants.classTeacherClasses.length) return { status: 403, error: denied.noAssignment };
+  if (requestedClass && !isTeacherAuthorized(grants, operation, requestedClass)) return { status: 403, error: denied.wrongClass };
+  const only = grants.classTeacherClasses.length === 1 ? grants.classTeacherClasses[0] : undefined;
+  return { grants, effectiveClass: requestedClass || only };
+}
 
 // Found live in Pass 10: neither PUT /attendance nor PUT /attendance/bulk
 // validated `days_present` at all — not even that it's a non-negative
@@ -45,7 +69,7 @@ router.put('/', requireRole('admin', 'teacher'), async (req, res) => {
   if (!student_id || !term_id || days_present === undefined) {
     return res.status(400).json({ error: 'student_id, term_id, days_present required' });
   }
-  const scopeViolation = await checkTeacherStudentScope(req.user!, student_id, term_id);
+  const scopeViolation = await checkTeacherClassTermOperationScope(req.user!, student_id, term_id, 'attendance.write');
   if (scopeViolation) return res.status(scopeViolation.status).json({ error: scopeViolation.error });
 
   const daysOpened = await getDaysOpened(term_id);
@@ -74,16 +98,15 @@ router.get('/', requirePerm('attendance.read'), async (req, res) => {
   const { class_name, term_id, school_code: requestedSchoolCode } = req.query as Record<string, string>;
   const user = req.user!;
   const parsedTermId = Number(term_id);
-  const allowedClasses = user.role === 'teacher' ? assignedTeacherClasses(user) : [];
-  if (user.role === 'teacher' && (!user.assigned_class || !allowedClasses.length)) {
-    return res.status(403).json({ error: 'Attendance access requires an assigned physical class.' });
+  let effectiveClass = class_name?.trim() || undefined;
+  if (user.role === 'teacher') {
+    const resolved = await resolveTeacherClassRead(user, effectiveClass, 'attendance.read', {
+      noAssignment: 'Attendance access requires an approved class-teacher assignment.',
+      wrongClass: 'You can only load attendance for classes where you are an approved class teacher.',
+    });
+    if ('error' in resolved) return res.status(resolved.status).json({ error: resolved.error });
+    effectiveClass = resolved.effectiveClass;
   }
-  if (user.role === 'teacher' && class_name?.trim() && !allowedClasses.includes(class_name.trim())) {
-    return res.status(403).json({ error: 'You can only load attendance for your assigned physical classes.' });
-  }
-  const effectiveClass = user.role === 'teacher'
-    ? (class_name?.trim() && allowedClasses.includes(class_name.trim()) ? class_name.trim() : user.assigned_class)
-    : class_name?.trim();
   // requireAuth hydrates school_code from the administrator's assigned
   // school, or from the explicitly selected school for a global administrator.
   // Never let a query parameter override that trusted authorization scope.
@@ -96,9 +119,6 @@ router.get('/', requirePerm('attendance.read'), async (req, res) => {
     return res.status(400).json({ error: 'A valid class_name and positive integer term_id are required' });
   }
 
-  if (user.role === 'teacher' && !user.school_code) {
-    return res.status(403).json({ error: 'Your teacher account is not assigned to a school.' });
-  }
   if (!effectiveSchoolCode) {
     return res.status(400).json({ error: 'school_code is required to load attendance for this account' });
   }
@@ -130,8 +150,11 @@ router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
     return res.status(400).json({ error: 'term_id and a non-empty entries array are required' });
   }
   const uniqueStudentIds = [...new Set(entries.map(e => e.student_id))];
+  const bulkGrants = req.user!.role === 'teacher' && req.user!.school_code
+    ? await loadTeacherGrants({ query }, req.user!.id, req.user!.school_code)
+    : undefined;
   for (const sid of uniqueStudentIds) {
-    const scopeViolation = await checkTeacherStudentScope(req.user!, sid, term_id);
+    const scopeViolation = await checkTeacherClassTermOperationScope(req.user!, sid, term_id, 'attendance.write', bulkGrants);
     if (scopeViolation) return res.status(scopeViolation.status).json({ error: scopeViolation.error });
   }
 
@@ -185,16 +208,20 @@ router.get('/class-records/:student_id/:term_id', async (req, res) => {
     if (!pw.length) return res.status(403).json({ error: 'Not your ward' });
   } else if (user.role === 'teacher') {
     if (!hasPerm(user.role, 'classRecord.read')) return res.status(403).json({ error: 'Permission denied: classRecord.read' });
-    const allowedClasses = assignedTeacherClasses(user);
-    if (!user.school_code || !allowedClasses.length || student.school_code !== user.school_code) {
+    if (!user.school_code || student.school_code !== user.school_code) {
       return res.status(404).json({ error: 'Class record not found' });
     }
+    const grants = await loadTeacherGrants({ query }, user.id, user.school_code);
+    if (!grants.classTeacherClasses.length) return res.status(404).json({ error: 'Class record not found' });
     const { rows: membershipRows } = await query(
-      `SELECT 1 FROM report_roster_memberships
-       WHERE student_id=$1 AND class_name=ANY($2::text[]) AND status='active'`,
-      [student_id, allowedClasses],
+      `SELECT class_name FROM report_roster_memberships
+       WHERE student_id=$1 AND status='active'`,
+      [student_id],
     );
-    if (!membershipRows[0]) return res.status(404).json({ error: 'Class record not found' });
+    const rosterClass = membershipRows[0]?.class_name as string | undefined;
+    if (!rosterClass || !isTeacherAuthorized(grants, CLASS_RECORD_READ_OPERATION, rosterClass)) {
+      return res.status(404).json({ error: 'Class record not found' });
+    }
   } else if (user.role !== 'admin') {
     return res.status(403).json({ error: 'Access denied' });
   }
@@ -215,24 +242,20 @@ router.get('/class-records', requirePerm('classRecord.read'), async (req, res) =
   const { class_name, term_id } = req.query as Record<string, string>;
   const user = req.user!;
   const parsedTermId = Number(term_id);
-  const allowedClasses = user.role === 'teacher' ? assignedTeacherClasses(user) : [];
-  if (user.role === 'teacher' && (!user.assigned_class || !allowedClasses.length)) {
-    return res.status(403).json({ error: 'Class-record access requires an assigned physical class.' });
+  let effectiveClass = class_name?.trim() || undefined;
+  if (user.role === 'teacher') {
+    const resolved = await resolveTeacherClassRead(user, effectiveClass, CLASS_RECORD_READ_OPERATION, {
+      noAssignment: 'Class-record access requires an approved class-teacher assignment.',
+      wrongClass: 'You can only load class records for classes where you are an approved class teacher.',
+    });
+    if ('error' in resolved) return res.status(resolved.status).json({ error: resolved.error });
+    effectiveClass = resolved.effectiveClass;
   }
-  if (user.role === 'teacher' && class_name?.trim() && !allowedClasses.includes(class_name.trim())) {
-    return res.status(403).json({ error: 'You can only load class records for your assigned physical classes.' });
-  }
-  const effectiveClass = user.role === 'teacher'
-    ? (class_name?.trim() && allowedClasses.includes(class_name.trim()) ? class_name.trim() : user.assigned_class)
-    : class_name?.trim();
 
   if (!effectiveClass || !Number.isSafeInteger(parsedTermId) || parsedTermId <= 0 || parsedTermId > 2_147_483_647) {
     return res.status(400).json({ error: 'A valid class_name and positive integer term_id are required' });
   }
 
-  if (user.role === 'teacher' && !user.school_code) {
-    return res.status(403).json({ error: 'Your teacher account is not assigned to a school.' });
-  }
   if (user.school_code) {
     const termScopeError = await checkTermSchoolScope(user.school_code, parsedTermId);
     if (termScopeError) return res.status(termScopeError.status).json({ error: termScopeError.error });
@@ -272,8 +295,9 @@ router.put('/class-records', requirePerm('classRecord.write'), async (req, res) 
   if (req.user!.role === 'teacher' && admin_remark !== undefined) {
     return res.status(403).json({ error: 'Only administrators can edit the principal / head teacher remark.' });
   }
-  // Teachers may edit only the class-teacher remark for their assigned class.
-  const scopeViolation = await checkTeacherStudentScope(req.user!, student_id, term_id);
+  // Teachers may edit only the class-teacher remark, and only for a class where they hold an
+  // approved class_teacher assignment (a subject-only teacher cannot write class-level remarks).
+  const scopeViolation = await checkTeacherClassTermOperationScope(req.user!, student_id, term_id, 'report_remarks.write');
   if (scopeViolation) return res.status(scopeViolation.status).json({ error: scopeViolation.error });
 
   const { rows } = await query(

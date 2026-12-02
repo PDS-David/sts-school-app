@@ -8,6 +8,7 @@ import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import academicRouter from '../backend/src/routes/academic.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
+import { approveClassTeacher, removeFixtureClasses } from './helpers/approvedTeacherAssignments.mjs';
 
 after(async () => {
   await pool.end();
@@ -21,6 +22,7 @@ async function createUser(label: string, role: 'admin' | 'teacher', schoolCode: 
     [username, role, `BSEC17 ${label}`, schoolCode, role === 'teacher' ? 'Primary 4' : null],
   );
   const id = String(rows[0].id);
+  if (role === 'teacher' && schoolCode) await approveClassTeacher(id, schoolCode, ['Primary 4']);
   return {
     id,
     token: signAccess({
@@ -131,17 +133,18 @@ test('term creation conflicts are deterministic and concurrent current-term swit
     assert.ok([termIds[1], termIds[2]].includes(currentId));
 
     const foreignUpdate = await putTerm(termIds[1], { next_term_begins: '2027-01-02' }, foreignTeacher.token);
-    assert.equal(foreignUpdate.status, 404, 'a teacher cannot discover or update another school term');
+    assert.equal(foreignUpdate.status, 403, 'term settings are admin-only, so a foreign-school teacher is refused outright');
     const { rows: daysBefore } = await query('SELECT days_opened FROM terms WHERE id=$1', [termIds[1]]);
     const teacherDaysOpened = await putTerm(termIds[1], { days_opened: 22 }, primaryTeacher.token);
     assert.equal(teacherDaysOpened.status, 403, 'only administrators may change days opened');
+    const { rows: nextBefore } = await query('SELECT next_term_begins FROM terms WHERE id=$1', [termIds[1]]);
     const teacherNextTermDate = await putTerm(termIds[1], { next_term_begins: '2027-01-05' }, primaryTeacher.token);
-    assert.equal(teacherNextTermDate.status, 200, 'an assigned class teacher may update the next-term date');
+    assert.equal(teacherNextTermDate.status, 403, 'term settings are admin-only (T-003A-04): even an approved class teacher cannot set the next-term date');
     const { rows: teacherUpdatedTerm } = await query(
       'SELECT days_opened,next_term_begins FROM terms WHERE id=$1', [termIds[1]],
     );
-    assert.equal(Number(teacherUpdatedTerm[0].days_opened), Number(daysBefore[0].days_opened), 'the refused teacher request changed nothing');
-    assert.equal(String(teacherUpdatedTerm[0].next_term_begins), '2027-01-05');
+    assert.equal(Number(teacherUpdatedTerm[0].days_opened), Number(daysBefore[0].days_opened), 'the refused teacher requests changed nothing');
+    assert.equal(String(teacherUpdatedTerm[0].next_term_begins), String(nextBefore[0].next_term_begins));
     const adminTermUpdate = await putTerm(termIds[1], {
       days_opened: 23, next_term_begins: '2027-01-12',
     });
@@ -198,5 +201,6 @@ test('term creation conflicts are deterministic and concurrent current-term swit
     }
     if (termIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[admin.id, foreignTeacher.id, primaryTeacher.id]]);
+    await removeFixtureClasses();
   }
 });

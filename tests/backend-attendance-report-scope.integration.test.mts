@@ -7,6 +7,7 @@ import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import attendanceRouter from '../backend/src/routes/attendance.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
+import { approveClassTeacher, removeFixtureClasses } from './helpers/approvedTeacherAssignments.mjs';
 
 after(async () => {
   await pool.end();
@@ -20,6 +21,8 @@ async function createUser(label: string, schoolCode: string | null, assignedClas
     [username, `BSEC18 ${label}`, schoolCode, assignedClass, assignedClassNames],
   );
   const id = String(rows[0].id);
+  // T-003A-04: class authority comes only from approved class_teacher assignments.
+  if (schoolCode && assignedClass) await approveClassTeacher(id, schoolCode, [assignedClass, ...assignedClassNames]);
   return {
     id,
     token: signAccess({
@@ -324,5 +327,6 @@ test('whole-class attendance and class-record reads enforce school and term owne
     if (primaryTermId) await query('DELETE FROM terms WHERE id=$1', [primaryTermId]);
     if (secondaryTermId) await query('DELETE FROM terms WHERE id=$1', [secondaryTermId]);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[classTeacher.id, subjectTeacher.id, unassignedTeacher.id, admin.id, schoolAdmin.id]]);
+    await removeFixtureClasses();
   }
 });

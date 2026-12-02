@@ -9,6 +9,7 @@ import academicRouter from '../backend/src/routes/academic.js';
 import attendanceRouter from '../backend/src/routes/attendance.js';
 import { AttendanceTermLimitError, saveAttendanceBulk } from '../backend/src/utils/attendanceWrites.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
+import { approveClassTeacher, removeFixtureClasses } from './helpers/approvedTeacherAssignments.mjs';
 
 after(async () => { await pool.end(); });
 
@@ -25,6 +26,9 @@ async function makeUser(
     [username, role, `TS Safety ${role}`, schoolCode, assignedClass, classNames],
   );
   const id = String(rows[0].id);
+  // T-003A-04: only an approved class_teacher assignment grants class authority. A fixture with
+  // assigned_class set models a class teacher; names-only fixtures stay subject-only (no approved row).
+  if (role === 'teacher' && schoolCode && assignedClass) await approveClassTeacher(id, schoolCode, [assignedClass, ...classNames]);
   return {
     id,
     token: signAccess({
@@ -155,6 +159,7 @@ async function withFixture(
       await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [students]);
     }
     if (actors.length) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [actors.map(a => a.id)]);
+    await removeFixtureClasses();
   }
 }
 
@@ -192,31 +197,29 @@ test('a term update changes only the fields it sends (no stale sibling overwrite
     assert.deepEqual(
       { d: (await c.term()).days_opened, n: (await c.term()).next_term_begins }, { d: 62, n: 'Keep me' });
 
-    const nextOnly = await c.put(c.termId, c.teacherA, { next_term_begins: 'Tuesday, 13th January' });
+    const nextOnly = await c.put(c.termId, c.schoolAdmin, { next_term_begins: 'Tuesday, 13th January' });
     assert.equal(nextOnly.status, 200);
     assert.deepEqual(
       { d: (await c.term()).days_opened, n: (await c.term()).next_term_begins }, { d: 62, n: 'Tuesday, 13th January' });
 
     const empty = await c.put(c.termId, c.teacherA, {});
-    assert.equal(empty.status, 400, 'a teacher request with no settings is rejected, not treated as a no-op save');
+    assert.equal(empty.status, 403, 'a teacher can never reach term settings, even with an empty body');
   });
 });
 
 // ── 2. Class locks ────────────────────────────────────────────────────────────
-test('class locks block teacher term-setting updates but not admins or unrelated classes', async () => {
+// T-003A-04: term settings are admin-only, so a class lock is irrelevant to teachers (they are refused
+// whether or not their class is locked) while admins keep the ability to write past a lock.
+test('class locks never open term settings to teachers, and admins still write past them', async () => {
   await withFixture({}, async c => {
+    const unlocked = await c.put(c.termId, c.teacherB, { next_term_begins: 'No lock, still admin-only' });
+    assert.equal(unlocked.status, 403, 'a class teacher is refused even when no class is locked');
+
     await c.lock(CLASS_A);
-    const lockedOwn = await c.put(c.termId, c.teacherA, { next_term_begins: 'Blocked by own lock' });
-    assert.equal(lockedOwn.status, 403);
-    assert.match(((await lockedOwn.json()) as { error: string }).error, /locked/i);
-
-    // Multi-class teacher: ANY assigned class locked blocks (the value is shared school-wide).
-    const partialLock = await c.put(c.termId, c.teacherAB, { next_term_begins: 'Blocked by A lock' });
-    assert.equal(partialLock.status, 403);
-
-    // A lock on a class this teacher does not teach is irrelevant to them.
-    const unrelated = await c.put(c.termId, c.teacherB, { next_term_begins: 'Unrelated class, allowed' });
-    assert.equal(unrelated.status, 200);
+    for (const actor of [c.teacherA, c.teacherAB, c.teacherB]) {
+      const res = await c.put(c.termId, actor, { next_term_begins: 'Blocked' });
+      assert.equal(res.status, 403, 'teachers are refused whether or not a class is locked');
+    }
 
     // Admins keep the ability to write past a class lock.
     const admin = await c.put(c.termId, c.schoolAdmin, { days_opened: 63 });
@@ -231,10 +234,12 @@ test('class locks block teacher term-setting updates but not admins or unrelated
     const otherTermId = Number(other[0].id);
     try {
       const otherTerm = await c.put(otherTermId, c.teacherA, { next_term_begins: 'Other term date' });
-      assert.equal(otherTerm.status, 200, 'lock is per (class, term)');
+      assert.equal(otherTerm.status, 403, 'teachers are refused on every term');
+      assert.equal((await c.put(otherTermId, c.schoolAdmin, { next_term_begins: 'Other term date' })).status, 200, 'lock is per (class, term)');
     } finally { await query('DELETE FROM terms WHERE id=$1', [otherTermId]); }
 
     assert.equal((await c.term()).days_opened, 64);
+    assert.equal((await c.term()).next_term_begins, 'Monday, 12th January', 'refused teacher requests changed nothing');
   });
 });
 
@@ -243,11 +248,11 @@ test('term settings cannot be updated across schools', async () => {
   await withFixture({}, async c => {
     const before = await c.term(c.otherSchoolTermId);
     const teacherAgainstOther = await c.put(c.otherSchoolTermId, c.teacherA, { next_term_begins: 'Cross-school' });
-    assert.equal(teacherAgainstOther.status, 404, 'other-school terms look not-found, not forbidden');
+    assert.equal(teacherAgainstOther.status, 403, 'teachers are refused term settings outright (admin-only)');
     const adminAgainstOther = await c.put(c.otherSchoolTermId, c.schoolAdmin, { days_opened: 10 });
     assert.equal(adminAgainstOther.status, 404, 'other-school terms look not-found, not forbidden');
     const secondaryAgainstPrimary = await c.put(c.termId, c.secondaryTeacher, { next_term_begins: 'Cross-school' });
-    assert.equal(secondaryAgainstPrimary.status, 404);
+    assert.equal(secondaryAgainstPrimary.status, 403);
     const otherAdminAgainstPrimary = await c.put(c.termId, c.otherSchoolAdmin, { days_opened: 10 });
     assert.equal(otherAdminAgainstPrimary.status, 404);
     assert.deepEqual(await c.term(c.otherSchoolTermId), before);
@@ -272,15 +277,15 @@ test('subject-only teachers cannot update term settings', async () => {
   });
 });
 
-test('teachers cannot change anything beyond next_term_begins', async () => {
+test('teachers cannot change any term field, including next_term_begins', async () => {
   await withFixture({}, async c => {
-    for (const body of [{ is_current: true }, { name: '2nd Term' }, { academic_year: '2099/2100' }, { start_date: '2030-01-01' }, { days_opened: 61, end_date: '2030-02-02' }, { next_term_begins: 'Mixed request', end_date: '2030-02-02' }]) {
+    for (const body of [{ is_current: true }, { name: '2nd Term' }, { academic_year: '2099/2100' }, { start_date: '2030-01-01' }, { days_opened: 61, end_date: '2030-02-02' }, { next_term_begins: 'Mixed request', end_date: '2030-02-02' }, { next_term_begins: 'Only this' }]) {
       const res = await c.put(c.termId, c.teacherA, body);
       assert.equal(res.status, 403, JSON.stringify(body));
     }
     const after = await c.term();
     assert.equal(after.days_opened, 60, 'a rejected mixed request must not apply any part of itself');
-    assert.equal(after.next_term_begins, 'Monday, 12th January', 'a rejected mixed request must not apply its permitted half');
+    assert.equal(after.next_term_begins, 'Monday, 12th January', 'a rejected request must not apply any part of itself');
   });
 });
 
@@ -363,14 +368,14 @@ test('next_term_begins accepts existing free-text labels and rejects unsafe valu
   await withFixture({ nextTerm: null }, async c => {
     const valid = ['Monday, 12th January', '14th January 2025', '2026-01-12', '12/01/2026', 'January 2026 (date TBC)', 'Lundi 12 janvier', 'a'.repeat(120)];
     for (const value of valid) {
-      const res = await c.put(c.termId, c.teacherA, { next_term_begins: `  ${value}  ` });
+      const res = await c.put(c.termId, c.schoolAdmin, { next_term_begins: `  ${value}  ` });
       assert.equal(res.status, 200, `should accept: ${value.slice(0, 30)}`);
       assert.equal((await c.term()).next_term_begins, value, 'value is stored trimmed, otherwise as typed (no reformatting)');
     }
     const invalid: unknown[] = [123, true, {}, ['x'], 'a'.repeat(121), 'Line one\nLine two', 'tab\there', '---', '   !!! ', '\u0000'];
     for (const value of invalid) {
       const before = (await c.term()).next_term_begins;
-      const res = await c.put(c.termId, c.teacherA, { next_term_begins: value });
+      const res = await c.put(c.termId, c.schoolAdmin, { next_term_begins: value });
       assert.equal(res.status, 400, `should reject: ${JSON.stringify(value)?.slice(0, 30)}`);
       assert.equal((await c.term()).next_term_begins, before, 'a rejected value changes nothing');
     }
@@ -381,7 +386,7 @@ test('next_term_begins can be deliberately cleared with null or blank text', asy
   await withFixture({ daysOpened: 60, nextTerm: 'Monday, 12th January' }, async c => {
     for (const clear of [null, '', '   ']) {
       await query(`UPDATE terms SET next_term_begins='Some date' WHERE id=$1`, [c.termId]);
-      const res = await c.put(c.termId, c.teacherA, { next_term_begins: clear });
+      const res = await c.put(c.termId, c.schoolAdmin, { next_term_begins: clear });
       assert.equal(res.status, 200, `clear with ${JSON.stringify(clear)}`);
       const term = await c.term();
       assert.equal(term.next_term_begins, null);
@@ -457,11 +462,11 @@ test('meaningful term-setting changes are audited atomically; no-ops and denials
     assert.equal((await c.put(c.termId, c.schoolAdmin, { days_opened: 65, next_term_begins: 'New date' })).status, 200);
     assert.equal((await auditRows(c.termId)).length, 1);
 
-    // Clearing the date is a meaningful change (a class teacher may still do this one).
-    assert.equal((await c.put(c.termId, c.teacherA, { next_term_begins: null })).status, 200);
+    // Clearing the date is a meaningful change. Term settings are admin-only (T-003A-04), so an admin does it.
+    assert.equal((await c.put(c.termId, c.globalAdmin, { next_term_begins: null })).status, 200);
     rows = await auditRows(c.termId);
     assert.equal(rows.length, 2);
-    assert.equal(rows[1].actor_role, 'teacher');
+    assert.equal(rows[1].actor_role, 'admin');
     assert.deepEqual((rows[1].metadata as any).changes.next_term_begins, { from: 'New date', to: null });
 
     // Refused requests change nothing and add no change record.

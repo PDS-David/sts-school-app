@@ -4,6 +4,10 @@ on:
   pull_request:
     branches: [master]
     paths:
+      - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
+      - "tests/helpers/approvedTeacherAssignments.mts"
+      - "backend/src/utils/teacherAuthorization.ts"
+      - "backend/src/routes/academic.ts"
       - "backend/src/routes/scores.ts"
       - "backend/src/routes/attendance.ts"
       - "backend/src/utils/scope.ts"
@@ -13,6 +17,10 @@ on:
   push:
     branches: [master]
     paths:
+      - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
+      - "tests/helpers/approvedTeacherAssignments.mts"
+      - "backend/src/utils/teacherAuthorization.ts"
+      - "backend/src/routes/academic.ts"
       - "backend/src/routes/scores.ts"
       - "backend/src/routes/attendance.ts"
       - "backend/src/utils/scope.ts"
@@ -61,9 +69,13 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Bootstrap disposable PostgreSQL schema
         run: npm run db:bootstrap --workspace=backend
+      - name: Apply numbered migrations to disposable PostgreSQL schema
+        run: npm run db:migrate --workspace=backend
       - name: Run student report term-scope regressions
         run: node --import tsx --test tests/backend-student-report-term-scope.integration.test.mts
       - name: Verify teacher reporting remains independent and uses physical roster ranking
         run: node --import tsx --test tests/backend-teacher-report-only-policy.test.mts
+      - name: Run T-003A-04 attendance and report-remark authorization regressions
+        run: node --import tsx --test tests/backend-attendance-remarks-teacher-authorization.integration.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json

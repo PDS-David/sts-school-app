@@ -124,7 +124,8 @@ test('attendance saves send term metadata only when the teacher deliberately edi
   const attendance = read('mobile/src/screens/AttendanceScreen.tsx');
   // Dirty tracking against the term as loaded/saved, not against whatever is typed.
   assert.ok(attendance.includes('const daysChanged = isAdmin && daysOpened.trim() !== savedDaysText'));
-  assert.ok(attendance.includes('const nextTermChanged = nextTermBegins.trim() !== savedNextTerm'));
+  assert.ok(attendance.includes('const nextTermChanged = isAdmin && nextTermBegins.trim() !== savedNextTerm'));
+  assert.ok(attendance.includes('{isAdmin && (') && attendance.includes('label="Next Term Begins"'), 'only administrators see the next-term editor');
   assert.ok(attendance.includes('if (daysChanged) {'));
   assert.ok(attendance.includes('if (nextTermChanged) {'));
   // days_opened is administrator-only: read-only for teachers and never sent by them.
