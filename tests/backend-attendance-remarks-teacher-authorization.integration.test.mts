@@ -1,3 +1,4 @@
+import 'express-async-errors';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
@@ -43,7 +44,7 @@ async function createAdmin() {
   return { id, token: signAccess({ id, username, role: 'admin', school_code: null, assigned_class: null, assigned_subject_ids: [] }) };
 }
 
-async function startServer(): Promise<{ server: Server; baseUrl: string }> {
+async function startServer(): Promise<{ server: Server; baseUrl: string; academicBaseUrl: string }> {
   const app = express();
   app.use(express.json());
   app.use('/attendance', attendanceRouter);
