@@ -508,12 +508,12 @@ export interface MessageableUser {
  * active roster row (online-only learner, removed student) has no teacher or
  * classmate contacts: the policy fails closed.
  *
- *   class teacher (users.assigned_class set; classes = assigned_class plus
- *     assigned_class_names)  <-> students AND parents on those rosters
- *   subject-only teacher (no assigned_class; classes via assigned_class_names
- *     or a teacher_class_subjects grant) <-> students on those rosters,
- *     NEVER parents
- *   teacher <-> any teacher of the same school
+ *   class teacher (approved teacher_assignments rows) <-> students AND parents
+ *     on those active roster classes
+ *   subject-only teacher (approved subject_teacher rows) <-> students on the
+ *     assigned class rosters, NEVER parents
+ *   teacher <-> other active teachers whose approved class/subject assignment
+ *     overlaps the viewer's approved scope
  *   teacher/student/parent <-> admins of the same school, plus unscoped admins
  *     (school_code NULL: global / legacy accounts that administer every school).
  *     Admins bound to ANOTHER school are never contacts.
