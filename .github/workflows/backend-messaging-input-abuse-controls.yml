@@ -17,6 +17,7 @@ on:
       - "backend/schema.sql"
       - "backend/migrations/0003_rate_limit_counters.sql"
       - "tests/backend-messaging-input-abuse-controls.integration.test.mts"
+      - "tests/backend-teacher-messaging-roster-scope.integration.test.mts"
       - ".github/workflows/backend-messaging-input-abuse-controls.yml"
 
 permissions:
@@ -74,6 +75,8 @@ jobs:
         run: npm run db:migrate --workspace=backend -- --all
       - name: Run messaging input and abuse-control regressions
         run: node --import tsx --test tests/backend-messaging-input-abuse-controls.integration.test.mts
+      - name: Run approved-assignment messaging recipient and delivery regressions
+        run: node --import tsx --test tests/backend-teacher-messaging-roster-scope.integration.test.mts
       - name: Run T-003A-04 attendance and report-remark authorization regressions
         run: node --import tsx --test tests/backend-attendance-remarks-teacher-authorization.integration.test.mts
       - name: Typecheck backend
