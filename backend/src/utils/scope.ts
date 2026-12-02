@@ -1,7 +1,7 @@
 import { query } from '../db/pool.js';
 import type { AuthUser } from '../types/index.js';
 import { assignedTeacherClasses, assignedTeacherSubjectsForClass } from './studentRosterScope.js';
-import { hasApprovedAssignments, isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from './teacherAuthorization.js';
+import { isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from './teacherAuthorization.js';
 
 /**
  * Every teacher-write endpoint (scores, attendance, class-records,
@@ -550,11 +550,11 @@ const CONTACT_COLUMNS = (viewerRole: string) =>
 export async function getMessageableUsers(user: AuthUser): Promise<MessageableUser[]> {
   if (user.role === 'teacher') {
     if (!user.school_code) return [];
-    // The central assignment table is the only source of teacher scope. A teacher
-    // with no currently approved grant gets no contacts (including no class peers).
+    // The central assignment table is the only source of teacher class scope.
+    // A teacher without an approved grant may still contact school administrators
+    // (the existing approval/help channel), but receives no class, parent, student
+    // or teacher-peer contacts.
     const grants = await loadTeacherGrants({ query }, user.id, user.school_code);
-    if (!hasApprovedAssignments(grants)) return [];
-
     const studentClasses = [...new Set([...grants.classTeacherClasses, ...Object.keys(grants.subjectGrants)])];
     const parentClasses = grants.classTeacherClasses;
     const subjectPairs = Object.entries(grants.subjectGrants).flatMap(([class_name, subjectIds]) =>
