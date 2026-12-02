@@ -91,7 +91,7 @@ router.post('/', messageSendLimiter, async (req, res) => {
 
     const grants = await loadTeacherGrants({ query }, user.id, user.school_code);
     const subjectScope = subjectScopeForClass(grants, className);
-    if (subjectScope === undefined || (subjectScope !== null && !subjectScope.includes(subjectId))) {
+    if (subjectScope !== null && !subjectScope.includes(subjectId)) {
       return res.status(403).json({ error: 'You are not assigned to this subject in the student’s current class.' });
     }
     const { rows: subjectRows } = await query(
