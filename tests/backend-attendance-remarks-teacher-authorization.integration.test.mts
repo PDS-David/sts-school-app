@@ -1,0 +1,224 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import type { AddressInfo } from 'node:net';
+import type { Server } from 'node:http';
+import express from 'express';
+import test, { after } from 'node:test';
+import { pool, query } from '../backend/src/db/pool.js';
+import attendanceRouter from '../backend/src/routes/attendance.js';
+import { signAccess } from '../backend/src/utils/jwt.js';
+import { approveClassTeacher, removeFixtureClasses } from './helpers/approvedTeacherAssignments.mjs';
+
+after(async () => {
+  await pool.end();
+});
+
+async function createTeacher(label: string, schoolCode: string | null, assignedClass: string | null) {
+  const username = `t003a04-${label}-${randomUUID()}`;
+  const { rows } = await query(
+    `INSERT INTO users(username,password_hash,role,full_name,school_code,assigned_class,is_active,pending_admin_review)
+     VALUES($1,'test-hash','teacher',$2,$3,$4,TRUE,FALSE) RETURNING id`,
+    [username, `T003A04 ${label}`, schoolCode, assignedClass],
+  );
+  const id = String(rows[0].id);
+  return {
+    id,
+    token: signAccess({
+      id, username, role: 'teacher', school_code: schoolCode,
+      assigned_class: assignedClass, assigned_class_names: assignedClass ? [assignedClass] : [],
+      assigned_subject_ids: [],
+    }),
+  };
+}
+
+async function createAdmin() {
+  const username = `t003a04-admin-${randomUUID()}`;
+  const { rows } = await query(
+    `INSERT INTO users(username,password_hash,role,full_name,school_code,is_active,pending_admin_review)
+     VALUES($1,'test-hash','admin','T003A04 Admin',NULL,TRUE,FALSE) RETURNING id`,
+    [username],
+  );
+  const id = String(rows[0].id);
+  return { id, token: signAccess({ id, username, role: 'admin', school_code: null, assigned_class: null, assigned_subject_ids: [] }) };
+}
+
+async function startServer(): Promise<{ server: Server; baseUrl: string }> {
+  const app = express();
+  app.use(express.json());
+  app.use('/attendance', attendanceRouter);
+  app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Internal server error' });
+  });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise<void>((resolve, reject) => {
+    server.once('listening', resolve);
+    server.once('error', reject);
+  });
+  return { server, baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}/attendance` };
+}
+
+test('T-003A-04: attendance and report remarks require approved exact-class class-teacher assignments', async () => {
+  const suffix = randomUUID();
+  const className = `T003A04 Class ${suffix.slice(0, 8)}`;
+  const otherClass = `T003A04 Other ${suffix.slice(0, 8)}`;
+  const academicYear = `T003A04/${suffix.slice(0, 8)}`;
+  const classTeacher = await createTeacher('class-teacher', 'primary', className);
+  const subjectTeacher = await createTeacher('subject-teacher', 'primary', className);
+  const legacyOnly = await createTeacher('legacy-only', 'primary', className);
+  const pending = await createTeacher('pending', 'primary', className);
+  const revoked = await createTeacher('revoked', 'primary', className);
+  const mixed = await createTeacher('mixed', 'primary', null);
+  const admin = await createAdmin();
+  const studentIds: string[] = [];
+  const createdClassIds: number[] = [];
+  let termId = 0;
+  let secondaryTermId = 0;
+  let server: Server | undefined;
+
+  try {
+    await approveClassTeacher(classTeacher.id, 'primary', [className]);
+    await approveClassTeacher(revoked.id, 'primary', [className]);
+    await query(
+      `UPDATE teacher_assignments SET status='revoked'
+       WHERE user_id=$1 AND school_code='primary' AND role='class_teacher'`,
+      [revoked.id],
+    );
+    await approveClassTeacher(mixed.id, 'primary', [className]);
+
+    const { rows: otherClassRows } = await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2) RETURNING id',
+      ['primary', otherClass],
+    );
+    createdClassIds.push(Number(otherClassRows[0].id));
+
+    const { rows: subjectRows } = await query(
+      'INSERT INTO subjects(name,code,school_code) VALUES($1,$2,$3) RETURNING id',
+      [`T003A04 Subject ${suffix.slice(0, 8)}`, `T003A04-${suffix.slice(0, 8)}`, 'primary'],
+    );
+    const subjectId = Number(subjectRows[0].id);
+    const { rows: classRows } = await query('SELECT id FROM classes WHERE school_code=$1 AND name=$2', ['primary', className]);
+    const classId = Number(classRows[0].id);
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,subject_id,role,status,origin)
+       VALUES($1,'primary',$2,$3,'subject_teacher','approved','admin')`,
+      [subjectTeacher.id, classId, subjectId],
+    );
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,subject_id,role,status,origin)
+       VALUES($1,'primary',$2,$3,'subject_teacher','approved','admin')`,
+      [mixed.id, Number(otherClassRows[0].id), subjectId],
+    );
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin)
+       VALUES($1,'primary',$2,'class_teacher','pending','admin')`,
+      [pending.id, classId],
+    );
+
+    const { rows: terms } = await query(
+      `INSERT INTO terms(name,academic_year,school_code,days_opened)
+       VALUES('1st Term',$1,'primary',30) RETURNING id`,
+      [academicYear],
+    );
+    termId = Number(terms[0].id);
+    const { rows: secondaryTerms } = await query(
+      `INSERT INTO terms(name,academic_year,school_code,days_opened)
+       VALUES('1st Term',$1,'secondary',30) RETURNING id`,
+      [academicYear],
+    );
+    secondaryTermId = Number(secondaryTerms[0].id);
+
+    const admissions = [
+      `T003A04-P-${suffix}`, `T003A04-O-${suffix}`, `T003A04-S-${suffix}`,
+    ];
+    const { rows: primaryStudent } = await query(
+      'INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES($1,$2,$3,$4) RETURNING id',
+      ['T003A04 Primary', className, 'primary', admissions[0]],
+    );
+    const { rows: otherStudent } = await query(
+      'INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES($1,$2,$3,$4) RETURNING id',
+      ['T003A04 Other Class', otherClass, 'primary', admissions[1]],
+    );
+    const { rows: secondaryStudent } = await query(
+      'INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES($1,$2,$3,$4) RETURNING id',
+      ['T003A04 Secondary', className, 'secondary', admissions[2]],
+    );
+    studentIds.push(String(primaryStudent[0].id), String(otherStudent[0].id), String(secondaryStudent[0].id));
+    await query(
+      `INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status)
+       VALUES($1,$2,$2,'active'),($3,$4,$4,'active'),($5,$6,$6,'active')`,
+      [studentIds[0], className, studentIds[1], otherClass, studentIds[2], className],
+    );
+
+    const started = await startServer();
+    server = started.server;
+    const headers = (token: string) => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' });
+    const get = (path: string, token: string) => fetch(`${started.baseUrl}${path}`, { headers: headers(token) });
+    const put = (path: string, token: string, body: unknown) => fetch(`${started.baseUrl}${path}`, {
+      method: 'PUT', headers: headers(token), body: JSON.stringify(body),
+    });
+
+    assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, classTeacher.token)).status, 200,
+      'approved class teachers can read attendance for their exact class');
+    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 12 })).status, 200,
+      'approved class teachers can write one attendance record');
+    assert.equal((await put('/bulk', classTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[0], days_present: 13 }] })).status, 200,
+      'approved class teachers can write bulk attendance');
+    assert.equal((await put('/class-records', classTeacher.token, {
+      student_id: studentIds[0], term_id: termId, class_teacher_remark: 'T003A04 approved remark',
+    })).status, 200, 'report remarks use report_remarks.write and exact class-teacher scope');
+
+    assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, subjectTeacher.token)).status, 403,
+      'subject-only teachers cannot read class-wide attendance');
+    assert.equal((await put('/', subjectTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 14 })).status, 403,
+      'subject-only teachers cannot write single attendance');
+    assert.equal((await put('/bulk', subjectTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[0], days_present: 14 }] })).status, 403,
+      'subject-only teachers cannot write bulk attendance');
+    assert.equal((await put('/class-records', subjectTeacher.token, {
+      student_id: studentIds[0], term_id: termId, class_teacher_remark: 'Not permitted',
+    })).status, 403, 'subject-only teachers cannot write class-level report remarks');
+
+    assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, legacyOnly.token)).status, 403,
+      'legacy user fields and token claims alone grant no attendance access');
+    assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, pending.token)).status, 403,
+      'pending assignments grant no attendance access');
+    assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, revoked.token)).status, 403,
+      'revoked assignments grant no attendance access');
+
+    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[1], term_id: termId, days_present: 9 })).status, 403,
+      'a class teacher cannot write attendance for a different class');
+    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[2], term_id: secondaryTermId, days_present: 9 })).status, 403,
+      'a teacher cannot write attendance across school boundaries');
+
+    await query(
+      `INSERT INTO class_locks(school_code,class_name,term_id,locked_by,locked_at)
+       VALUES('primary',$1,$2,$3,now())`,
+      [className, termId, classTeacher.id],
+    );
+    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 15 })).status, 403,
+      'class locks prevent an assigned teacher from changing attendance');
+    assert.equal((await put('/', admin.token, { student_id: studentIds[0], term_id: termId, days_present: 16 })).status, 200,
+      'administrators retain their existing ability to correct attendance past a class lock');
+
+    assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, mixed.token)).status, 200,
+      'a mixed-role teacher retains class-teacher attendance access in the approved class');
+    assert.equal((await put('/', mixed.token, { student_id: studentIds[1], term_id: termId, days_present: 17 })).status, 403,
+      'a subject grant in another class does not confer class-wide attendance access');
+  } finally {
+    if (server) {
+      server.closeAllConnections();
+      await new Promise<void>(resolve => server!.close(() => resolve()));
+    }
+    if (studentIds.length) {
+      await query('DELETE FROM report_roster_membership_events WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+      await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+      await query('DELETE FROM attendance WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+      await query('DELETE FROM class_records WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+      await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+    }
+    if (termId) await query('DELETE FROM terms WHERE id=$1', [termId]).catch(() => undefined);
+    if (secondaryTermId) await query('DELETE FROM terms WHERE id=$1', [secondaryTermId]).catch(() => undefined);
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[classTeacher.id, subjectTeacher.id, legacyOnly.id, pending.id, revoked.id, mixed.id, admin.id]]).catch(() => undefined);
+    await query('DELETE FROM classes WHERE id=ANY($1::int[])', [createdClassIds]).catch(() => undefined);
+    await removeFixtureClasses();
+  }
+});
