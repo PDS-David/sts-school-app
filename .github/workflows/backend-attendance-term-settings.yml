@@ -8,6 +8,9 @@ name: Backend attendance and term settings safety
 on:
   pull_request:
     paths:
+      - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
+      - "tests/helpers/approvedTeacherAssignments.mts"
+      - "backend/src/utils/teacherAuthorization.ts"
       - "backend/src/routes/academic.ts"
       - "backend/src/routes/attendance.ts"
       - "backend/src/utils/attendanceWrites.ts"
@@ -79,5 +82,7 @@ jobs:
           tests/backend-term-school-isolation.integration.test.mts
           tests/backend-attendance-bulk.integration.test.mts
           tests/backend-attendance-report-scope.integration.test.mts
+      - name: Run T-003A-04 attendance and report-remark authorization regressions
+        run: node --import tsx --test tests/backend-attendance-remarks-teacher-authorization.integration.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
