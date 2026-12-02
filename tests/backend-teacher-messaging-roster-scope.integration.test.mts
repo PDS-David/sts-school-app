@@ -158,6 +158,12 @@ before(async () => {
      FROM classes c WHERE c.school_code='primary' AND c.name=$3`,
     [tSubj.id, subj[0].id, A],
   );
+  // Class-teacher subject-context messages must reference a subject in this
+  // class's actual curriculum, not any arbitrary school subject.
+  await query(
+    'INSERT INTO topics(school_code,subject_id,class_name,title) VALUES($1,$2,$3,$4)',
+    ['primary', approvedSubjectId, A, `RS Topic ${tag}`],
+  );
 
   // Promoted A -> B: students.class_name is STALE ('Primary 4'), the active roster says B.
   promoted = await mkStudent('promoted', { staleClass: A, rosterClass: B });
