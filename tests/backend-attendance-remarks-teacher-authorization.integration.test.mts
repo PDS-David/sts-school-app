@@ -68,6 +68,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
   const classTeacher = await createTeacher('class-teacher', 'primary', className);
   const subjectTeacher = await createTeacher('subject-teacher', 'primary', className);
   const legacyOnly = await createTeacher('legacy-only', 'primary', className);
+  const unassigned = await createTeacher('unassigned', 'primary', null);
   const pending = await createTeacher('pending', 'primary', className);
   const revoked = await createTeacher('revoked', 'primary', className);
   const mixed = await createTeacher('mixed', 'primary', null);
@@ -190,6 +191,8 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
 
     assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, legacyOnly.token)).status, 403,
       'legacy user fields and token claims alone grant no attendance access');
+    assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, unassigned.token)).status, 403,
+      'unassigned teachers receive no attendance access');
     assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, pending.token)).status, 403,
       'pending assignments grant no attendance access');
     assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, revoked.token)).status, 403,
@@ -259,7 +262,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     if (termId || secondaryTermId) await query('DELETE FROM class_locks WHERE term_id=ANY($1::int[])', [[termId, secondaryTermId].filter(Boolean)]).catch(() => undefined);
     if (termId) await query('DELETE FROM terms WHERE id=$1', [termId]).catch(() => undefined);
     if (secondaryTermId) await query('DELETE FROM terms WHERE id=$1', [secondaryTermId]).catch(() => undefined);
-    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[classTeacher.id, subjectTeacher.id, legacyOnly.id, pending.id, revoked.id, mixed.id, admin.id]]).catch(() => undefined);
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[classTeacher.id, subjectTeacher.id, legacyOnly.id, unassigned.id, pending.id, revoked.id, mixed.id, admin.id]]).catch(() => undefined);
     if (subjectId || otherSubjectId) await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [[subjectId, otherSubjectId].filter(Boolean)]).catch(() => undefined);
     await query('DELETE FROM classes WHERE id=ANY($1::int[])', [createdClassIds]).catch(() => undefined);
     await removeFixtureClasses();
