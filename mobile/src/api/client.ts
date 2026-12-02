@@ -387,6 +387,10 @@ api.interceptors.response.use(
 // identical rows in `messages`. Fixed with an in-flight-promise guard so any
 // number of concurrent callers (now, or any future caller added later)
 // collapse into a single actual flush and all await the same result.
+// Writes the server accepted this session whose local removal failed (per account).
+// Never re-sent; only their removal is retried. In-memory only — see replayOutbox.
+const acknowledgedSends = new Map<string, Set<string>>();
+
 const inFlightFlushes = new Map<string, Promise<{ synced: number; failed: number; remaining: number }>>();
 
 export async function flushOutbox(): Promise<{ synced: number; failed: number; remaining: number }> {
@@ -410,6 +414,7 @@ export async function flushOutbox(): Promise<{ synced: number; failed: number; r
       } as any);
     },
     remove: (id) => removeFromOutbox(id, userNamespace),
+    acknowledged: (acknowledgedSends.get(userNamespace) ?? acknowledgedSends.set(userNamespace, new Set()).get(userNamespace)!),
     // Do not continue replaying account A's queue after the app has
     // switched to account B (or signed out) while this flush was running.
     isStillCurrent: () => getCacheNamespace() === userNamespace,

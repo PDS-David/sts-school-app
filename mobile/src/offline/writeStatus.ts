@@ -46,6 +46,7 @@ export function describeQueuedWrite(url: string): string {
   if (path.startsWith('/attendance/class-records')) return 'Report remarks';
   if (/^\/learning\/submissions\/[^/]+\/answers\/[^/]+\/review$/.test(path)) return 'Essay answer score';
   if (/^\/question-bank\/questions\/[^/]+\/review$/.test(path)) return 'Question review';
+  if (/^\/weekly-efforts\/[^/]+\/feedback$/.test(path)) return 'Weekly effort feedback comment';
   if (path.startsWith('/weekly-efforts')) return 'Weekly effort record';
   if (path.startsWith('/messages')) return 'Message';
   return 'Change';

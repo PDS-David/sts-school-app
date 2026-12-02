@@ -190,11 +190,15 @@ export function failedWriteCount(userNamespace?: string): Promise<number> {
   return failedOutbox.count(userNamespace);
 }
 
-export function addFailedWrite(
+export async function addFailedWrite(
   item: QueuedRequest,
   failure: { status?: number; message: string },
   userNamespace?: string,
 ): Promise<FailedRequest> {
+  // Idempotent by id: if a previous quarantine succeeded but removing the
+  // original from the outbox failed, quarantining again must not list it twice.
+  const existing = (await failedOutbox.getAll(userNamespace)).find((f) => f.id === item.id);
+  if (existing) return existing;
   return failedOutbox.enqueue(
     { ...item, failedAt: Date.now(), status: failure.status, error: failure.message },
     userNamespace,

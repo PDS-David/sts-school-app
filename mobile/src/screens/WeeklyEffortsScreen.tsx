@@ -112,9 +112,18 @@ export default function WeeklyEffortsScreen() {
 
   const sendFeedback = async (efId: number) => {
     if (!fbText.trim()) return;
-    await api.post(`/weekly-efforts/${efId}/feedback`, { body: fbText.trim() });
-    setFbText('');
-    openFeedback(efId);
+    try {
+      const response = await api.post(`/weekly-efforts/${efId}/feedback`, { body: fbText.trim() });
+      if (!isServerConfirmedWrite(response)) {
+        // Queued/202: keep the typed comment and do not present it as posted.
+        Alert.alert(UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage('feedback comment'));
+        return;
+      }
+      setFbText('');
+      openFeedback(efId);
+    } catch (e: any) {
+      Alert.alert('Error', e?.response?.data?.error ?? 'Could not post feedback');
+    }
   };
 
   const handleSave = async () => {

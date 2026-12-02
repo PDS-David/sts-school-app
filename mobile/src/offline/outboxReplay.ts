@@ -14,6 +14,13 @@ export interface ReplayDeps<T extends ReplayItem> {
   quarantine(item: T, failure: ReplayFailure): Promise<void>;
   /** False once the account that owns this queue is no longer signed in. */
   isStillCurrent(): boolean;
+  /**
+   * Ids the server has already accepted during this app session but that could
+   * not yet be removed from local storage. They are never re-sent; only the
+   * local removal is retried. This is a best-effort in-memory guard, NOT an
+   * exactly-once guarantee: it is lost if the app restarts before removal succeeds.
+   */
+  acknowledged?: Set<string>;
 }
 
 export interface ReplayResult {
@@ -46,24 +53,37 @@ export async function replayOutbox<T extends ReplayItem>(deps: ReplayDeps<T>): P
   let failed = 0;
   for (const item of queue) {
     if (!deps.isStillCurrent()) break;
-    try {
-      await deps.send(item);
-      await deps.remove(item.id);
-      synced++;
-    } catch (e: any) {
-      const status: number | undefined = e?.response?.status;
-      if (shouldQuarantineOutboxFailure(status)) {
-        try {
-          // Persist the failed copy BEFORE removing the original so a storage
-          // error can never lose the teacher's entry.
-          await deps.quarantine(item, { status, message: failureMessage(e, status) });
-          await deps.remove(item.id);
-          failed++;
-        } catch {
-          // Could not record the failure durably: leave the item queued.
+    if (!deps.acknowledged?.has(item.id)) {
+      try {
+        await deps.send(item);
+      } catch (e: any) {
+        const status: number | undefined = e?.response?.status;
+        if (shouldQuarantineOutboxFailure(status)) {
+          try {
+            // Persist the failed copy BEFORE removing the original so a storage
+            // error can never lose the teacher's entry.
+            await deps.quarantine(item, { status, message: failureMessage(e, status) });
+            await deps.remove(item.id);
+            failed++;
+          } catch {
+            // Could not record the failure durably: leave the item queued.
+          }
         }
+        if (shouldStopOutboxFlush(status)) break;
+        continue;
       }
-      if (shouldStopOutboxFlush(status)) break;
+      // The server has accepted this write. Remember that BEFORE touching local
+      // storage so a failed removal can never cause the same write to be sent again.
+      deps.acknowledged?.add(item.id);
+    }
+    try {
+      await deps.remove(item.id);
+      deps.acknowledged?.delete(item.id);
+      synced++;
+    } catch {
+      // Accepted by the server but still in local storage (storage fault). Do not
+      // re-send it; stop so the next flush only retries the removal.
+      break;
     }
   }
   const remaining = (await deps.getQueue()).length;

@@ -20,11 +20,16 @@ import { shouldQuarantineOutboxFailure } from '../../mobile/src/offline/outboxFa
 // ── Fake native modules + fake network ──────────────────────────────────────
 (globalThis as any).__DEV__ = false;
 const kv = new Map<string, string>();
+// Storage-fault injection: when set, setItem throws for keys the predicate matches.
+const fault = { setItem: null as null | ((key: string) => boolean) };
 const secure = new Map<string, string>();
 mock.module('@react-native-async-storage/async-storage', {
   defaultExport: {
     getItem: async (k: string) => kv.get(k) ?? null,
-    setItem: async (k: string, v: string) => { kv.set(k, v); },
+    setItem: async (k: string, v: string) => {
+      if (fault.setItem?.(k)) throw new Error('simulated storage failure');
+      kv.set(k, v);
+    },
     removeItem: async (k: string) => { kv.delete(k); },
   },
 });
@@ -45,14 +50,14 @@ mock.module('expo-constants', { defaultExport: { expoConfig: { extra: { apiUrl: 
 mock.module('react-native', { namedExports: { Platform: { OS: 'android' } } });
 
 type Mode = 'network' | 'ok' | number;
-const net = { mode: 'ok' as Mode, writes: [] as { method: string; url: string }[] };
+const net = { mode: 'ok' as Mode, writes: [] as { method: string; url: string; school: string; body: unknown }[] };
 function networkError(config: any) {
   return new axios.AxiosError('Network Error', 'ERR_NETWORK', config);
 }
 const fakeAdapter = async (config: any) => {
   const method = String(config.method ?? 'get').toLowerCase();
   if (method === 'get') return { data: {}, status: 200, statusText: 'OK', headers: {}, config };
-  net.writes.push({ method, url: config.url });
+  net.writes.push({ method, url: config.url, school: String(config.headers?.get?.('x-school-code') ?? ''), body: typeof config.data === 'string' ? JSON.parse(config.data) : config.data });
   if (net.mode === 'network') throw networkError(config);
   if (net.mode === 'ok') return { data: { ok: true }, status: 200, statusText: 'OK', headers: {}, config };
   const response = { data: { error: `rejected ${net.mode}` }, status: net.mode, statusText: 'ERR', headers: {}, config };
@@ -79,7 +84,8 @@ const WRITES = {
 };
 
 async function reset(namespace = 'teacher-1') {
-  kv.clear(); net.writes.length = 0; net.mode = 'ok';
+  kv.clear(); net.writes.length = 0; net.mode = 'ok'; fault.setItem = null;
+  delete (api.defaults.headers.common as any)['x-school-code'];
   setCacheNamespace(namespace);
 }
 
@@ -281,6 +287,7 @@ const SCREENS: Array<[string, string, string]> = [
   ['mobile/src/screens/EssayAnswerReviewScreen.tsx', 'answers/${answer.id}/review', 'await load();'],
   ['mobile/src/screens/teacher/TeacherQuestionReviewScreen.tsx', "'/review',{decision,notes:note}", 'Question approved for use'],
   ['mobile/src/screens/WeeklyEffortsScreen.tsx', "api.post('/weekly-efforts', {", 'setModal(false);\n      fetch();'],
+  ['mobile/src/screens/WeeklyEffortsScreen.tsx', 'api.post(`/weekly-efforts/${efId}/feedback`', "setFbText('');"],
 ];
 for (const [file, call, successMarker] of SCREENS) {
   test(`${file.split('/').pop()} checks server confirmation before any success outcome`, () => {
@@ -294,3 +301,225 @@ for (const [file, call, successMarker] of SCREENS) {
     assert.ok(src.includes('UNCONFIRMED_WRITE_TITLE'), 'shows the not-yet-confirmed state');
   });
 }
+
+// ═══ Review follow-up: duplicate replay, coverage, account isolation, recovery ═══
+
+const FEEDBACK = { body: 'Keep up the effort this week' };
+const outboxKey = (ns: string) => `offline_outbox:${ns}`;
+const failedKey = (ns: string) => `offline_outbox_failed:${ns}`;
+
+// ── Duplicate replay: server commits, device fails to remove the queue entry ──
+// POST /weekly-efforts/:id/feedback is a plain INSERT on the backend (no unique
+// constraint, no idempotency key), so a second send would create a second row.
+test('REGRESSION: a write the server accepted is not re-sent when local removal failed (no duplicate POST)', async () => {
+  await reset();
+  net.mode = 'network';
+  await api.post('/weekly-efforts/7/feedback', FEEDBACK);            // queued offline (write #1, failed on the wire)
+  assert.equal((await getOutbox()).length, 1);
+
+  net.mode = 'ok';
+  fault.setItem = (k) => k === outboxKey('teacher-1');               // server commits, then removal from storage fails
+  const first = await flushOutbox();
+  assert.equal(first.synced, 0);
+  assert.equal(first.remaining, 1);
+  assert.equal(net.writes.filter((w) => w.url.endsWith('/feedback')).length, 2, 'one wire attempt + exactly one replay');
+
+  fault.setItem = null;                                              // storage recovers; app reconnects and flushes again
+  const second = await flushOutbox();
+  assert.deepEqual(second, { synced: 1, failed: 0, remaining: 0 });
+  assert.equal(net.writes.filter((w) => w.url.endsWith('/feedback')).length, 2, 'the accepted write must NOT be submitted a second time');
+  assert.equal((await getOutbox()).length, 0);
+  assert.equal((await getFailedWrites()).length, 0, 'an accepted write must never be reported as rejected');
+});
+
+test('replayOutbox: accepted-but-not-removed items are never re-sent; later items are not sent past a storage fault', async () => {
+  const queue = [{ id: 'a' }, { id: 'b' }];
+  const sent: string[] = [];
+  let failRemove = true;
+  const acknowledged = new Set<string>();
+  const deps = {
+    getQueue: async () => queue.slice(),
+    send: async (i: { id: string }) => { sent.push(i.id); },
+    remove: async (id: string) => {
+      if (failRemove) throw new Error('disk full');
+      queue.splice(queue.findIndex((q) => q.id === id), 1);
+    },
+    quarantine: async () => {},
+    isStillCurrent: () => true,
+    acknowledged,
+  };
+  const r1 = await replayOutbox(deps);
+  assert.deepEqual(sent, ['a']);
+  assert.equal(r1.remaining, 2);
+  failRemove = false;
+  const r2 = await replayOutbox(deps);
+  assert.deepEqual(sent, ['a', 'b'], 'a is not re-sent; b is sent once');
+  assert.deepEqual(r2, { synced: 2, failed: 0, remaining: 0 });
+  assert.equal(acknowledged.size, 0);
+});
+
+test('quarantining twice (original could not be removed) never lists the same failed write twice', async () => {
+  await reset();
+  net.mode = 'network';
+  await WRITES.scores();
+  net.mode = 400;
+  fault.setItem = (k) => k === outboxKey('teacher-1');               // failed copy saved, original cannot be removed
+  await flushOutbox();
+  fault.setItem = null;
+  await flushOutbox();                                               // rejected again; must not add a second failed copy
+  assert.equal((await getFailedWrites()).length, 1);
+  assert.equal((await getOutbox()).length, 0);
+});
+
+// ── Weekly-effort feedback comments are covered ──────────────────────────────
+test('a queued weekly-effort feedback comment is not a confirmed save and is labelled for the banner', async () => {
+  await reset();
+  net.mode = 'network';
+  const response = await api.post('/weekly-efforts/7/feedback', FEEDBACK);
+  assert.equal(isServerConfirmedWrite(response as any), false);
+  const [queued] = await getOutbox();
+  assert.equal(describeQueuedWrite(queued.url), 'Weekly effort feedback comment');
+  assert.equal(describeQueuedWrite('/weekly-efforts'), 'Weekly effort record');
+});
+
+// ── Account isolation ────────────────────────────────────────────────────────
+test('queued and failed writes live under the owning user namespace only', async () => {
+  await reset('teacher-1');
+  net.mode = 'network';
+  await WRITES.scores();
+  assert.ok(kv.has(outboxKey('teacher-1')));
+  net.mode = 403;
+  await flushOutbox();
+  assert.ok(kv.has(failedKey('teacher-1')));
+  assert.equal((await getFailedWrites('teacher-1')).length, 1);
+  assert.equal((await getFailedWrites('teacher-2')).length, 0);
+  assert.equal((await getOutbox('teacher-2')).length, 0);
+});
+
+test('switching accounts neither exposes nor replays another user\'s queued or failed writes', async () => {
+  await reset('teacher-1');
+  net.mode = 'network';
+  await WRITES.scores();                                             // pending for teacher-1
+  await WRITES.remarks();
+  net.mode = 400;
+  await flushOutbox();                                               // both rejected -> failed list for teacher-1
+  net.mode = 'network';
+  await WRITES.attendance();                                         // one still pending for teacher-1
+
+  setCacheNamespace('teacher-2');
+  net.mode = 'ok';
+  net.writes.length = 0;
+  assert.deepEqual(await getOutbox(), []);
+  assert.deepEqual(await getFailedWrites(), []);
+  assert.deepEqual(await flushOutbox(), { synced: 0, failed: 0, remaining: 0 });
+  assert.equal(net.writes.length, 0, 'teacher-2 session must not send teacher-1 writes');
+
+  setCacheNamespace('teacher-1');
+  assert.equal((await getOutbox()).length, 1);
+  assert.equal((await getFailedWrites()).length, 2);
+});
+
+test('logout then login does not lose pending or failed academic work', async () => {
+  await reset('teacher-1');
+  net.mode = 'network';
+  await WRITES.scores();
+  net.mode = 400;
+  await flushOutbox();
+  net.mode = 'network';
+  await WRITES.attendance();
+  setCacheNamespace(null);                                           // logout
+  assert.deepEqual(await getOutbox(), []);                           // anonymous session sees nothing
+  assert.deepEqual(await getFailedWrites(), []);
+  setCacheNamespace('teacher-1');                                    // same teacher signs in again
+  assert.equal((await getOutbox()).length, 1);
+  assert.equal((await getFailedWrites()).length, 1);
+  net.mode = 'ok';
+  assert.deepEqual(await flushOutbox(), { synced: 1, failed: 0, remaining: 0 });
+});
+
+// ── Failed-write recovery ────────────────────────────────────────────────────
+test('retry preserves the original body and the originally captured school context', async () => {
+  await reset();
+  (api.defaults.headers.common as any)['x-school-code'] = 'SCHOOL-A';
+  net.mode = 'network';
+  await WRITES.scores();
+  const [queued] = await getOutbox();
+  assert.equal(queued.headers?.['x-school-code'], 'SCHOOL-A');
+  net.mode = 409;
+  await flushOutbox();
+  const [failed] = await getFailedWrites();
+  assert.equal(failed.headers?.['x-school-code'], 'SCHOOL-A');
+
+  (api.defaults.headers.common as any)['x-school-code'] = 'SCHOOL-B'; // teacher switched school before retrying
+  net.mode = 'ok';
+  net.writes.length = 0;
+  await requeueFailedWrite(failed.id);
+  const [requeued] = await getOutbox();
+  assert.notEqual(requeued.id, failed.id, 'retry creates a NEW queue entry');
+  assert.deepEqual(requeued.data, PAYLOADS.scores);
+  assert.equal(requeued.headers?.['x-school-code'], 'SCHOOL-A', 'tenant context is carried over, not re-captured');
+  await flushOutbox();
+  assert.equal(net.writes.length, 1);
+  assert.equal(net.writes[0].school, 'SCHOOL-A');
+  assert.deepEqual(net.writes[0].body, PAYLOADS.scores);
+});
+
+test('a failed write is removed only after it was successfully re-queued', async () => {
+  await reset();
+  net.mode = 'network';
+  await WRITES.remarks();
+  net.mode = 403;
+  await flushOutbox();
+  const [failed] = await getFailedWrites();
+  fault.setItem = (k) => k === outboxKey('teacher-1');               // cannot write the outbox
+  await assert.rejects(requeueFailedWrite(failed.id));
+  fault.setItem = null;
+  assert.equal((await getFailedWrites()).length, 1, 'failed copy kept when re-queue fails');
+  assert.equal((await getOutbox()).length, 0);
+});
+
+test('a storage failure while quarantining cannot destroy the queued entry (end to end)', async () => {
+  await reset();
+  net.mode = 'network';
+  await WRITES.scores();
+  net.mode = 400;
+  fault.setItem = (k) => k === failedKey('teacher-1');
+  const result = await flushOutbox();
+  fault.setItem = null;
+  assert.equal(result.failed, 0);
+  assert.equal((await getOutbox()).length, 1, 'original entry still queued');
+  assert.equal((await getFailedWrites()).length, 0);
+});
+
+test('permanent rejections are not retried automatically; transient failures stay recoverable', async () => {
+  await reset();
+  net.mode = 'network';
+  await WRITES.scores();
+  net.mode = 422;
+  await flushOutbox();
+  net.writes.length = 0;
+  await flushOutbox();
+  await flushOutbox();
+  assert.equal(net.writes.length, 0, 'no automatic retry of a permanent failure');
+
+  await reset();
+  net.mode = 'network';
+  await WRITES.attendance();
+  net.mode = 503;
+  assert.equal((await flushOutbox()).remaining, 1);
+  net.mode = 'network';
+  assert.equal((await flushOutbox()).remaining, 1);
+  net.mode = 'ok';
+  assert.deepEqual(await flushOutbox(), { synced: 1, failed: 0, remaining: 0 });
+});
+
+test('discarding a failed write requires the explicit confirmation dialog (single call site)', () => {
+  const src = read('mobile/src/components/OfflineBanner.tsx');
+  const calls = src.split('removeFailedWrite(').length - 1;
+  assert.equal(calls, 1, 'removeFailedWrite is called from exactly one place');
+  const alertAt = src.indexOf("'Discard this change?'");
+  const confirmAt = src.indexOf("text: 'Discard'");
+  const callAt = src.indexOf('removeFailedWrite(item.id)');
+  assert.ok(alertAt >= 0 && confirmAt > alertAt && callAt > confirmAt, 'discard happens only inside the confirmed destructive action');
+  assert.ok(src.includes("text: 'Keep', style: 'cancel'"), 'user can back out (Keep)');
+});
