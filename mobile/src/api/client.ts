@@ -3,8 +3,9 @@ import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   cacheGet, cacheSet, cacheInvalidatePrefix,
-  enqueueRequest, getOutbox, removeFromOutbox,
+  enqueueRequest, getOutbox, removeFromOutbox, addFailedWrite,
   isOnline, subscribeConnectivity, setCacheNamespace, getCacheNamespace,
+  type QueuedRequest,
 } from '../offline';
 
 // A write to e.g. `/scores/bulk` should invalidate cached GETs under
@@ -29,8 +30,7 @@ import { isPinCredentialRejection } from './pinSetup';
 import { getSecureItem, setSecureItem, deleteSecureItems, migrateLegacyTokens } from './secureTokenStorage';
 import { resolveApiBaseUrl } from '../../config/apiTarget';
 import { shouldEnqueueOfflineWrite, isAccountSwitchCancellation } from '../offline/replayPolicy';
-import { shouldDiscardOutboxFailure } from '../offline/outboxFailurePolicy';
-import { shouldStopOutboxFlush } from '../offline/outboxFlushPolicy';
+import { replayOutbox } from '../offline/outboxReplay';
 import { createBackendReadinessGate } from './backendReadiness';
 
 // Kicked off once at module load (not awaited here) and awaited lazily by
@@ -387,6 +387,10 @@ api.interceptors.response.use(
 // identical rows in `messages`. Fixed with an in-flight-promise guard so any
 // number of concurrent callers (now, or any future caller added later)
 // collapse into a single actual flush and all await the same result.
+// Writes the server accepted this session whose local removal failed (per account).
+// Never re-sent; only their removal is retried. In-memory only — see replayOutbox.
+const acknowledgedSends = new Map<string, Set<string>>();
+
 const inFlightFlushes = new Map<string, Promise<{ synced: number; failed: number; remaining: number }>>();
 
 export async function flushOutbox(): Promise<{ synced: number; failed: number; remaining: number }> {
@@ -397,45 +401,28 @@ export async function flushOutbox(): Promise<{ synced: number; failed: number; r
   // Keep cleanup outside the promise initializer. Referencing the promise
   // from its own initializer's finally block triggers TS2454 under the
   // mobile TypeScript project settings.
-  const flushPromise = (async () => {
-    const queue = await getOutbox(userNamespace);
-    let synced = 0;
-    let failed = 0;
-    for (const item of queue) {
-      // Do not continue replaying account A's queue after the app has
-      // switched to account B (or signed out) while this flush was running.
-      if (getCacheNamespace() !== userNamespace) break;
-      try {
-        await api.request({
-          method: item.method,
-          url: item.url,
-          data: item.data,
-          headers: item.headers,
-          _skipOfflineQueue: true,
-          _cacheNamespace: userNamespace,
-        } as any);
-        await removeFromOutbox(item.id, userNamespace);
-        synced++;
-      } catch (e: any) {
-        const status = e?.response?.status;
-        if (shouldDiscardOutboxFailure(status)) {
-          // Invalid payload/resource errors cannot succeed unchanged. Keep
-          // 401/403/409 items: they may need re-authentication, restored
-          // permissions or conflict resolution, and must not be silently lost.
-          await removeFromOutbox(item.id, userNamespace);
-          failed++;
-        }
-        if (shouldStopOutboxFlush(status)) {
-          // The refresh token has expired/revoked. Do not send the rest of
-          // this user's queue without a valid session; keep all remaining
-          // entries for the next successful sign-in.
-          break;
-        }
-      }
-    }
-    const remaining = (await getOutbox(userNamespace)).length;
-    return { synced, failed, remaining };
-  })();
+  const flushPromise = replayOutbox<QueuedRequest>({
+    getQueue: () => getOutbox(userNamespace),
+    send: async (item) => {
+      await api.request({
+        method: item.method,
+        url: item.url,
+        data: item.data,
+        headers: item.headers,
+        _skipOfflineQueue: true,
+        _cacheNamespace: userNamespace,
+      } as any);
+    },
+    remove: (id) => removeFromOutbox(id, userNamespace),
+    acknowledged: (acknowledgedSends.get(userNamespace) ?? acknowledgedSends.set(userNamespace, new Set()).get(userNamespace)!),
+    // Do not continue replaying account A's queue after the app has
+    // switched to account B (or signed out) while this flush was running.
+    isStillCurrent: () => getCacheNamespace() === userNamespace,
+    // Permanent rejections (400/403/404/409/422…) are kept, with the server's
+    // reason, in a failed-writes list the teacher can see — never dropped and
+    // never retried automatically.
+    quarantine: async (item, failure) => { await addFailedWrite(item, failure, userNamespace); },
+  });
 
   inFlightFlushes.set(userNamespace, flushPromise);
   try {

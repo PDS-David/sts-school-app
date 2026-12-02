@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import api from '../api/client';
+import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
 import { Card, Btn, Input, Loader, Empty, SectionHeader } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
 import { useAuth } from '../api/AuthContext';
@@ -189,6 +190,7 @@ export default function AttendanceScreen({ navigation }: any) {
     setSaving(true);
     const errorText = (e: any, fallback: string) => e?.response?.data?.error ?? fallback;
     let termSaved = false;
+    let attendanceResponse: any;
     try {
       // Step 1 (only if deliberately edited): term details. These are a
       // separate request from the attendance batch, so the outcome of each is
@@ -218,13 +220,21 @@ export default function AttendanceScreen({ navigation }: any) {
       }
       // Step 2: the attendance batch (atomic on the server).
       try {
-        await api.put('/attendance/bulk', { term_id: Number(selTerm), entries: payload });
+        attendanceResponse = await api.put('/attendance/bulk', { term_id: Number(selTerm), entries: payload });
       } catch (e: any) {
         setInfoDialog({
           title: termSaved ? 'Term details saved, attendance NOT saved' : 'Could not save attendance',
           message: termSaved
             ? `Your term details were saved, but attendance for ${payload.length} student(s) was NOT saved. ${errorText(e, 'Check your connection')} Fix the problem and press Save again; the term details will not be resent.`
             : errorText(e, 'Save failed. Check your connection and try again.'),
+        });
+        return;
+      }
+      // A queued/202 response is not a confirmed save; the entries stay on screen.
+      if (!isServerConfirmedWrite(attendanceResponse)) {
+        setInfoDialog({
+          title: UNCONFIRMED_WRITE_TITLE,
+          message: (termSaved ? 'Term details were saved. ' : '') + unconfirmedWriteMessage(`attendance for ${payload.length} student(s)`),
         });
         return;
       }

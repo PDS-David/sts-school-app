@@ -4,7 +4,7 @@ import { shouldEnqueueOfflineWrite, isAccountSwitchCancellation } from '../../mo
 import { createSerialQueue } from '../../mobile/src/offline/serialQueue.ts';
 import { createOutboxStore } from '../../mobile/src/offline/outboxStore.ts';
 import { isRestorableUser } from '../../mobile/src/api/authSession.ts';
-import { shouldDiscardOutboxFailure } from '../../mobile/src/offline/outboxFailurePolicy.ts';
+import { shouldQuarantineOutboxFailure } from '../../mobile/src/offline/outboxFailurePolicy.ts';
 import { shouldStopOutboxFlush } from '../../mobile/src/offline/outboxFlushPolicy.ts';
 import { buildOfflineCacheUrl } from '../../mobile/src/api/offlineCacheScope.ts';
 import { getMaterialDownloadTarget, isSafeMaterialUrl } from '../../mobile/src/utils/materialDownload.ts';
@@ -132,18 +132,16 @@ test('persisted session accepts only known roles and a non-empty user ID', () =>
   assert.equal(isRestorableUser('not-json-object'), false);
 });
 
-test('outbox retains writes rejected by authentication, permissions or conflicts', () => {
-  assert.equal(shouldDiscardOutboxFailure(401), false);
-  assert.equal(shouldDiscardOutboxFailure(403), false);
-  assert.equal(shouldDiscardOutboxFailure(409), false);
+test('outbox keeps 401 (re-authentication) and transient failures queued', () => {
+  assert.equal(shouldQuarantineOutboxFailure(401), false);
+  assert.equal(shouldQuarantineOutboxFailure(408), false);
+  assert.equal(shouldQuarantineOutboxFailure(429), false);
+  assert.equal(shouldQuarantineOutboxFailure(undefined), false);
+  assert.equal(shouldQuarantineOutboxFailure(500), false);
 });
 
-test('outbox discards permanent invalid-request failures only', () => {
-  assert.equal(shouldDiscardOutboxFailure(400), true);
-  assert.equal(shouldDiscardOutboxFailure(404), true);
-  assert.equal(shouldDiscardOutboxFailure(422), true);
-  assert.equal(shouldDiscardOutboxFailure(undefined), false);
-  assert.equal(shouldDiscardOutboxFailure(500), false);
+test('permanent client errors are moved to the visible failed list (never silently discarded or retried forever)', () => {
+  for (const status of [400, 403, 404, 409, 422]) assert.equal(shouldQuarantineOutboxFailure(status), true);
 });
 
 test('material downloads accept HTTPS and generate safe local filenames', () => {

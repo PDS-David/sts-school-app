@@ -156,3 +156,77 @@ export function outboxCount(userNamespace?: string): Promise<number> {
   return outbox.count(userNamespace);
 }
 
+// ── Failed writes: queued writes the server permanently rejected on replay ────
+// A replayed write that gets a permanent 4xx (400/403/404/409/422…) can never
+// succeed unchanged. Rather than retrying forever or silently dropping the
+// teacher's entry, it is moved here with the server's reason so the UI can show
+// it and the user can retry or explicitly discard it.
+
+export interface FailedRequest extends QueuedRequest {
+  failedAt: number;
+  status?: number;
+  error: string;
+}
+
+function isFailedRequest(value: unknown): value is FailedRequest {
+  if (!isQueuedRequest(value)) return false;
+  const item = value as unknown as Record<string, unknown>;
+  return typeof item.failedAt === 'number' && typeof item.error === 'string'
+    && (item.status === undefined || typeof item.status === 'number');
+}
+
+const failedOutbox = createOutboxStore<FailedRequest>(
+  AsyncStorage,
+  () => namespace,
+  'offline_outbox_failed:',
+  isFailedRequest,
+);
+
+export function getFailedWrites(userNamespace?: string): Promise<FailedRequest[]> {
+  return failedOutbox.getAll(userNamespace);
+}
+
+export function failedWriteCount(userNamespace?: string): Promise<number> {
+  return failedOutbox.count(userNamespace);
+}
+
+export async function addFailedWrite(
+  item: QueuedRequest,
+  failure: { status?: number; message: string },
+  userNamespace?: string,
+): Promise<FailedRequest> {
+  // Idempotent by id: if a previous quarantine succeeded but removing the
+  // original from the outbox failed, quarantining again must not list it twice.
+  const existing = (await failedOutbox.getAll(userNamespace)).find((f) => f.id === item.id);
+  if (existing) return existing;
+  return failedOutbox.enqueue(
+    { ...item, failedAt: Date.now(), status: failure.status, error: failure.message },
+    userNamespace,
+  );
+}
+
+export function removeFailedWrite(id: string, userNamespace?: string): Promise<void> {
+  return failedOutbox.remove(id, userNamespace);
+}
+
+// Concurrent retries of the same failed write (e.g. a double tap on "Retry") share one
+// operation. Without this both callers read the failed copy before either removed it and
+// each queued a copy, so the write would be sent twice.
+const requeueInFlight = new Map<string, Promise<void>>();
+
+/** Puts a failed write back in the outbox for another attempt (re-queue first, then drop the failed copy). */
+export function requeueFailedWrite(id: string, userNamespace?: string): Promise<void> {
+  const key = `${userNamespace ?? namespace}:${id}`;
+  const existing = requeueInFlight.get(key);
+  if (existing) return existing;
+  const run = (async () => {
+    const item = (await failedOutbox.getAll(userNamespace)).find((f) => f.id === id);
+    if (!item) return;
+    await enqueueRequest({ method: item.method, url: item.url, data: item.data, headers: item.headers }, userNamespace);
+    await failedOutbox.remove(id, userNamespace);
+  })();
+  requeueInFlight.set(key, run);
+  const done = () => { if (requeueInFlight.get(key) === run) requeueInFlight.delete(key); };
+  run.then(done, done);
+  return run;
+}

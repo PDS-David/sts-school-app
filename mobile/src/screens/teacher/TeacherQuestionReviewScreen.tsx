@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, TextInput, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../api/client';
+import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../../offline/writeStatus';
 import { Card, Btn, Loader, Empty, Badge } from '../../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../../theme';
 import { AppHeader } from '../../components/AppHeader';
@@ -37,7 +38,12 @@ export default function TeacherQuestionReviewScreen() {
     if(note.length<10){setError('Enter at least 10 characters explaining your subject review before submitting.');return;}
     setBusy(question.id);setError('');setMessage('');
     try{
-      const {data}=await api.post('/question-bank/questions/'+question.id+'/review',{decision,notes:note});
+      const response=await api.post('/question-bank/questions/'+question.id+'/review',{decision,notes:note});
+      if(!isServerConfirmedWrite(response)){
+        // Queued/202: not confirmed. Keep the note and do not report the decision as recorded.
+        setError(UNCONFIRMED_WRITE_TITLE+'. '+unconfirmedWriteMessage('review decision'));
+        return;
+      }
       if(decision==='approved'||(decision==='rejected'&&!includeRejected)){
         setMessage(decision==='approved'?'Question approved for use in online examinations.':'Question returned for revision; the rejection is recorded.');
         await load(0);

@@ -5,6 +5,7 @@ import {
 import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../api/client';
+import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
 import { Card, Btn, Input, Loader, Empty, SectionHeader, GradePill } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
 import { PageContainer, useIsWide } from '../components/layout';
@@ -210,8 +211,14 @@ export default function ScoreEntryScreen({ navigation }: any) {
     if (!payload.length) { setInfoDialog({ title: 'No scores entered', message: 'Enter at least one score before saving.' }); return; }
     setSaving(true);
     try {
-      await api.post('/scores/bulk', { scores: payload });
-      setInfoDialog({ title: 'Scores saved', message: `${payload.length} student score record(s) saved successfully.` });
+      const response = await api.post('/scores/bulk', { scores: payload });
+      // A queued/202 response means the server has NOT confirmed the save. The
+      // entered scores stay on screen (they are also held in the offline queue).
+      if (!isServerConfirmedWrite(response)) {
+        setInfoDialog({ title: UNCONFIRMED_WRITE_TITLE, message: unconfirmedWriteMessage(`${payload.length} student score record(s)`) });
+      } else {
+        setInfoDialog({ title: 'Scores saved', message: `${payload.length} student score record(s) saved successfully.` });
+      }
     } catch (e: any) {
       setInfoDialog({ title: 'Could not save scores', message: e?.response?.data?.error ?? 'Save failed. Check your connection and try again.' });
     } finally { setSaving(false); }
