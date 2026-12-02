@@ -74,7 +74,7 @@ router.post('/', messageSendLimiter, async (req, res) => {
   if (user.role === 'teacher' && context_type === 'subject') {
     const subjectId = typeof context_id === 'number'
       ? context_id
-      : typeof context_id === 'string' && /^\\d+$/.test(context_id) ? Number(context_id) : NaN;
+      : typeof context_id === 'string' && /^\d+$/.test(context_id) ? Number(context_id) : NaN;
     if (!Number.isSafeInteger(subjectId) || subjectId <= 0 || recipientInfo.role !== 'student' || !user.school_code) {
       return res.status(400).json({ error: 'Subject messages require a valid subject ID and a student recipient.' });
     }
