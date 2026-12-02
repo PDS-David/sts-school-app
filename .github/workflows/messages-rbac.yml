@@ -17,6 +17,10 @@ on:
     branches: [master]
     paths:
       - 'backend/src/routes/messages.ts'
+      - 'tests/helpers/approvedTeacherAssignments.mts'
+      - 'tests/backend-teacher-messaging-roster-scope.integration.test.mts'
+      - 'backend/src/utils/teacherAuthorization.ts'
+      - 'backend/src/utils/scope.ts'
       - 'backend/src/middleware/auth.ts'
       - 'backend/src/utils/rbac.ts'
       - 'backend/package.json'
