@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hasPerm } from '../backend/src/utils/rbac.js';
 import { resolveStudentRosterScope } from '../backend/src/utils/studentRosterScope.js';
+import type { TeacherGrants } from '../backend/src/utils/teacherAuthorization.js';
+
+// T-003A-03: roster scope derives only from approved teacher_assignments (TeacherGrants); the legacy
+// assigned_class / assigned_class_names fields on the user never widen or grant it.
+const grantsFor = (classTeacher: string[], subjectGrants: Record<string, number[]> = {}): TeacherGrants =>
+  ({ schoolCode: 'primary', classTeacherClasses: classTeacher, subjectGrants });
 
 test('teacher role can maintain assigned physical-class reports and execute approved student outcomes, but not online learning or administration', () => {
   for (const permission of [
@@ -26,7 +32,7 @@ test('teacher role can maintain assigned physical-class reports and execute appr
   }
 });
 
-test('teacher roster is fixed to the assigned physical class', () => {
+test('teacher roster is fixed to the approved physical class', () => {
   const teacher = {
     id: 'teacher-1',
     username: 'class-teacher',
@@ -35,21 +41,22 @@ test('teacher roster is fixed to the assigned physical class', () => {
     assigned_class: 'Primary4',
     assigned_subject_ids: [],
   };
-  assert.deepEqual(resolveStudentRosterScope(teacher, {}), {
+  const grants = grantsFor(['Primary4']);
+  assert.deepEqual(resolveStudentRosterScope(teacher, {}, grants), {
     schoolCode: 'primary',
     className: 'Primary4',
   });
-  assert.deepEqual(resolveStudentRosterScope(teacher, { class_name: 'Primary4' }), {
+  assert.deepEqual(resolveStudentRosterScope(teacher, { class_name: 'Primary4' }, grants), {
     schoolCode: 'primary',
     className: 'Primary4',
   });
-  assert.deepEqual(resolveStudentRosterScope(teacher, { class_name: 'Primary5' }), {
+  assert.deepEqual(resolveStudentRosterScope(teacher, { class_name: 'Primary5' }, grants), {
     status: 403,
     error: 'You can only browse students in your assigned physical classes.',
   });
 });
 
-test('teacher without assigned physical class cannot browse a school-wide roster', () => {
+test('teacher without an approved assignment cannot browse a school-wide roster', () => {
   const teacher = {
     id: 'teacher-2',
     username: 'subject-teacher',
@@ -60,10 +67,11 @@ test('teacher without assigned physical class cannot browse a school-wide roster
   };
   const expected = {
     status: 403,
-    error: 'Report access requires a teacher account assigned to a physical class. Contact the school administrator.',
+    error: 'Report access requires a teacher account with an approved class assignment. Contact the school administrator.',
   };
   assert.deepEqual(resolveStudentRosterScope(teacher, {}), expected);
   assert.deepEqual(resolveStudentRosterScope(teacher, { class_name: 'Primary4' }), expected);
+  assert.deepEqual(resolveStudentRosterScope(teacher, { class_name: 'Primary4' }, grantsFor([])), expected);
 });
 
 
@@ -81,7 +89,7 @@ test('report ranking uses physical roster placement for legacy score rows and co
   assert.match(source, /ORDER BY COALESCE\(rrm\.class_name,s\.class_name\), s\.full_name, sub\.name/);
 });
 
-test('class teacher can browse the combined roster for two assigned classes and select either one', () => {
+test('class teacher can browse the combined roster for two approved classes and select either one', () => {
   const teacher = {
     id: 'teacher-multi',
     username: 'class-teacher-multi',
@@ -91,6 +99,7 @@ test('class teacher can browse the combined roster for two assigned classes and 
     assigned_class_names: ['Primary5'],
     assigned_subject_ids: [],
   };
-  assert.deepEqual(resolveStudentRosterScope(teacher, {}), { schoolCode: 'primary', className: null });
-  assert.deepEqual(resolveStudentRosterScope(teacher, { class_name: 'Primary5' }), { schoolCode: 'primary', className: 'Primary5' });
+  const grants = grantsFor(['Primary4', 'Primary5']);
+  assert.deepEqual(resolveStudentRosterScope(teacher, {}, grants), { schoolCode: 'primary', className: null });
+  assert.deepEqual(resolveStudentRosterScope(teacher, { class_name: 'Primary5' }, grants), { schoolCode: 'primary', className: 'Primary5' });
 });
