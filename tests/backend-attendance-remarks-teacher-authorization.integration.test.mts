@@ -6,6 +6,7 @@ import express from 'express';
 import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import attendanceRouter from '../backend/src/routes/attendance.js';
+import academicRouter from '../backend/src/routes/academic.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
 import { approveClassTeacher, removeFixtureClasses } from './helpers/approvedTeacherAssignments.mjs';
 
@@ -46,6 +47,7 @@ async function startServer(): Promise<{ server: Server; baseUrl: string }> {
   const app = express();
   app.use(express.json());
   app.use('/attendance', attendanceRouter);
+  app.use('/academic', academicRouter);
   app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     res.status(500).json({ error: error instanceof Error ? error.message : 'Internal server error' });
   });
@@ -54,7 +56,8 @@ async function startServer(): Promise<{ server: Server; baseUrl: string }> {
     server.once('listening', resolve);
     server.once('error', reject);
   });
-  return { server, baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}/attendance` };
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  return { server, baseUrl: `${origin}/attendance`, academicBaseUrl: `${origin}/academic` };
 }
 
 test('T-003A-04: attendance and report remarks require approved exact-class class-teacher assignments', async () => {
@@ -73,6 +76,8 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
   const createdClassIds: number[] = [];
   let termId = 0;
   let secondaryTermId = 0;
+  let subjectId = 0;
+  let otherSubjectId = 0;
   let server: Server | undefined;
 
   try {
@@ -95,7 +100,12 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       'INSERT INTO subjects(name,code,school_code) VALUES($1,$2,$3) RETURNING id',
       [`T003A04 Subject ${suffix.slice(0, 8)}`, `T003A04-${suffix.slice(0, 8)}`, 'primary'],
     );
-    const subjectId = Number(subjectRows[0].id);
+    subjectId = Number(subjectRows[0].id);
+    const { rows: otherSubjectRows } = await query(
+      'INSERT INTO subjects(name,code,school_code) VALUES($1,$2,$3) RETURNING id',
+      [\`T003A04 Unassigned Subject \${suffix.slice(0, 8)}\`, \`T003A04-U-\${suffix.slice(0, 8)}\`, 'primary'],
+    );
+    otherSubjectId = Number(otherSubjectRows[0].id);
     const { rows: classRows } = await query('SELECT id FROM classes WHERE school_code=$1 AND name=$2', ['primary', className]);
     const classId = Number(classRows[0].id);
     await query(
@@ -153,6 +163,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     server = started.server;
     const headers = (token: string) => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' });
     const get = (path: string, token: string) => fetch(`${started.baseUrl}${path}`, { headers: headers(token) });
+    const getAcademic = (path: string, token: string) => fetch(`${started.academicBaseUrl}${path}`, { headers: headers(token) });
     const put = (path: string, token: string, body: unknown) => fetch(`${started.baseUrl}${path}`, {
       method: 'PUT', headers: headers(token), body: JSON.stringify(body),
     });
@@ -203,6 +214,31 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       'a mixed-role teacher retains class-teacher attendance access in the approved class');
     assert.equal((await put('/', mixed.token, { student_id: studentIds[1], term_id: termId, days_present: 17 })).status, 403,
       'a subject grant in another class does not confer class-wide attendance access');
+
+    const teacherClasses = await getAcademic('/classes', classTeacher.token);
+    assert.equal(teacherClasses.status, 200, 'approved class teachers can load their assigned classes');
+    const teacherClassNames = ((await teacherClasses.json()) as { classes: Array<{ name: string }> }).classes.map(row => row.name);
+    assert.ok(teacherClassNames.includes(className), 'the approved class-teacher class is listed');
+
+    const subjectClasses = await getAcademic('/classes', subjectTeacher.token);
+    assert.equal(subjectClasses.status, 200, 'approved subject teachers can load classes for their exact subject assignments');
+    const subjectClassNames = ((await subjectClasses.json()) as { classes: Array<{ name: string }> }).classes.map(row => row.name);
+    assert.ok(subjectClassNames.includes(className), 'the subject-assigned class is listed');
+
+    const scopedSubjects = await getAcademic(`/subjects?class_name=${encodeURIComponent(className)}`, subjectTeacher.token);
+    assert.equal(scopedSubjects.status, 200, 'subject teachers can load subjects for an approved class');
+    const scopedSubjectIds = ((await scopedSubjects.json()) as { subjects: Array<{ id: number }> }).subjects.map(row => Number(row.id));
+    assert.ok(scopedSubjectIds.includes(subjectId), 'the approved subject is listed');
+    assert.ok(!scopedSubjectIds.includes(otherSubjectId), 'unassigned subjects are not listed for a subject-only teacher');
+
+    const legacyClasses = await getAcademic('/classes', legacyOnly.token);
+    assert.equal(legacyClasses.status, 200);
+    assert.deepEqual(((await legacyClasses.json()) as { classes: unknown[] }).classes, [],
+      'legacy-only teacher fields do not populate the approved class list');
+    const legacySubjects = await getAcademic('/subjects', legacyOnly.token);
+    assert.equal(legacySubjects.status, 200);
+    assert.deepEqual(((await legacySubjects.json()) as { subjects: unknown[] }).subjects, [],
+      'legacy-only teacher fields do not populate the approved subject list');
   } finally {
     if (server) {
       server.closeAllConnections();
@@ -217,7 +253,9 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     }
     if (termId) await query('DELETE FROM terms WHERE id=$1', [termId]).catch(() => undefined);
     if (secondaryTermId) await query('DELETE FROM terms WHERE id=$1', [secondaryTermId]).catch(() => undefined);
+    if (termId || secondaryTermId) await query('DELETE FROM class_locks WHERE term_id=ANY($1::int[])', [[termId, secondaryTermId].filter(Boolean)]).catch(() => undefined);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[classTeacher.id, subjectTeacher.id, legacyOnly.id, pending.id, revoked.id, mixed.id, admin.id]]).catch(() => undefined);
+    if (subjectId || otherSubjectId) await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [[subjectId, otherSubjectId].filter(Boolean)]).catch(() => undefined);
     await query('DELETE FROM classes WHERE id=ANY($1::int[])', [createdClassIds]).catch(() => undefined);
     await removeFixtureClasses();
   }
