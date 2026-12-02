@@ -1523,3 +1523,81 @@ CREATE INDEX IF NOT EXISTS auth_login_attempts_window_idx ON auth_login_attempts
 
 -- ── PIN recovery requests are NOT created here (administrator-verified reset
 -- uses the existing admin reset route; see docs/auth/PROMPT2_PIN_AUTH.md).
+
+-- ── T-003A: per-class, per-role teacher assignments (migration 0026) ─────────
+-- One row per class-teacher class, or per (class, subject) pair for a subject
+-- teacher. Only status = 'approved' grants access. Legacy columns and tables
+-- (users.assigned_class, users.assigned_class_names, teacher_subjects,
+-- teacher_class_subjects) are retained and are never modified by this change.
+
+-- Additive composite keys so that class, subject and user can be tied to the
+-- same school at the database level. Names are reusable by T-002 (IF NOT EXISTS
+-- semantics: do not create a second constraint with a different name).
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint
+                  WHERE conname = 'classes_id_school_code_uq' AND conrelid = 'public.classes'::regclass) THEN
+    ALTER TABLE public.classes ADD CONSTRAINT classes_id_school_code_uq UNIQUE (id, school_code);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint
+                  WHERE conname = 'subjects_id_school_code_uq' AND conrelid = 'public.subjects'::regclass) THEN
+    ALTER TABLE public.subjects ADD CONSTRAINT subjects_id_school_code_uq UNIQUE (id, school_code);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint
+                  WHERE conname = 'users_id_school_code_uq' AND conrelid = 'public.users'::regclass) THEN
+    ALTER TABLE public.users ADD CONSTRAINT users_id_school_code_uq UNIQUE (id, school_code);
+  END IF;
+END $$;
+
+CREATE TABLE IF NOT EXISTS teacher_assignments (
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id      UUID    NOT NULL,
+  school_code  TEXT    NOT NULL REFERENCES schools(code) ON DELETE CASCADE,
+  class_id     INTEGER NOT NULL,
+  role         TEXT    NOT NULL,
+  subject_id   INTEGER,
+  status       TEXT    NOT NULL,
+  origin       TEXT    NOT NULL,
+  decided_by   UUID REFERENCES users(id) ON DELETE SET NULL,
+  decided_at   TIMESTAMPTZ,
+  review_note  TEXT,
+  legacy_ref   JSONB,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT teacher_assignments_user_school_fk
+    FOREIGN KEY (user_id, school_code) REFERENCES users (id, school_code) ON DELETE CASCADE,
+  CONSTRAINT teacher_assignments_class_school_fk
+    FOREIGN KEY (class_id, school_code) REFERENCES classes (id, school_code) ON DELETE CASCADE,
+  CONSTRAINT teacher_assignments_subject_school_fk
+    FOREIGN KEY (subject_id, school_code) REFERENCES subjects (id, school_code) ON DELETE CASCADE,
+  CONSTRAINT teacher_assignments_role_check
+    CHECK (role IN ('class_teacher', 'subject_teacher')),
+  CONSTRAINT teacher_assignments_subject_shape
+    CHECK ((role = 'class_teacher' AND subject_id IS NULL) OR (role = 'subject_teacher' AND subject_id IS NOT NULL)),
+  CONSTRAINT teacher_assignments_status_check
+    CHECK (status IN ('pending', 'approved', 'review_required', 'rejected', 'inactive')),
+  CONSTRAINT teacher_assignments_origin_check
+    CHECK (origin IN ('admin', 'legacy_backfill')),
+  CONSTRAINT teacher_assignments_review_note_required
+    CHECK (status <> 'review_required' OR review_note IS NOT NULL)
+);
+
+-- Live rows are pending, approved or review_required. Rejected and inactive rows
+-- are history and do not block a later re-assignment. There is deliberately NO
+-- uniqueness on "one class teacher per class" (approved design decision 3).
+CREATE UNIQUE INDEX IF NOT EXISTS teacher_assignments_live_class_teacher_uq
+  ON teacher_assignments (user_id, class_id)
+  WHERE role = 'class_teacher' AND status IN ('pending', 'approved', 'review_required');
+CREATE UNIQUE INDEX IF NOT EXISTS teacher_assignments_live_subject_teacher_uq
+  ON teacher_assignments (user_id, class_id, subject_id)
+  WHERE role = 'subject_teacher' AND status IN ('pending', 'approved', 'review_required');
+CREATE INDEX IF NOT EXISTS teacher_assignments_user_status_idx
+  ON teacher_assignments (user_id, status);
+CREATE INDEX IF NOT EXISTS teacher_assignments_class_role_status_idx
+  ON teacher_assignments (class_id, role, status);
+CREATE INDEX IF NOT EXISTS teacher_assignments_school_idx
+  ON teacher_assignments (school_code);
+CREATE INDEX IF NOT EXISTS teacher_assignments_approved_user_idx
+  ON teacher_assignments (user_id) WHERE status = 'approved';
+CREATE INDEX IF NOT EXISTS teacher_assignments_review_queue_idx
+  ON teacher_assignments (school_code, user_id) WHERE status = 'review_required';
