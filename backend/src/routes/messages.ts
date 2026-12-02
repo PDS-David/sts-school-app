@@ -94,6 +94,15 @@ router.post('/', messageSendLimiter, async (req, res) => {
     if (subjectScope !== null && !subjectScope.includes(subjectId)) {
       return res.status(403).json({ error: 'You are not assigned to this subject in the student’s current class.' });
     }
+    if (subjectScope === null) {
+      // A class-teacher grant covers every subject actually represented in
+      // that class's curriculum, not arbitrary subjects elsewhere in school.
+      const { rows: classSubjectRows } = await query(
+        'SELECT 1 FROM topics WHERE school_code=$1 AND class_name=$2 AND subject_id=$3 LIMIT 1',
+        [user.school_code, className, subjectId],
+      );
+      if (!classSubjectRows[0]) return res.status(403).json({ error: 'Subject is not part of the student’s current class.' });
+    }
     const { rows: subjectRows } = await query(
       'SELECT 1 FROM subjects WHERE id=$1 AND school_code=$2',
       [subjectId, user.school_code],
