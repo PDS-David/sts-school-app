@@ -4,6 +4,11 @@ on:
   push:
     branches: [master]
     paths:
+      - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
+      - "tests/helpers/approvedTeacherAssignments.mts"
+      - "backend/src/utils/teacherAuthorization.ts"
+      - "backend/src/routes/attendance.ts"
+      - "backend/src/routes/academic.ts"
       - "backend/src/routes/auth.ts"
       - "backend/src/utils/selfRegistration.ts"
       - "backend/src/middleware/auth.ts"
@@ -17,6 +22,12 @@ on:
   pull_request:
     branches: [master]
     paths:
+      - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
+      - "tests/helpers/approvedTeacherAssignments.mts"
+      - "backend/src/utils/teacherAuthorization.ts"
+      - "backend/src/utils/scope.ts"
+      - "backend/src/routes/attendance.ts"
+      - "backend/src/routes/academic.ts"
       - "backend/src/routes/auth.ts"
       - "backend/src/utils/selfRegistration.ts"
       - "tests/backend-self-registration.integration.test.mts"
@@ -65,5 +76,7 @@ jobs:
         run: npm run db:bootstrap --workspace=backend
       - name: Run public self-registration concurrency and rollback regressions
         run: node --import tsx --test tests/backend-self-registration.integration.test.mts
+      - name: Run T-003A-04 attendance and report-remark authorization regressions
+        run: node --import tsx --test tests/backend-attendance-remarks-teacher-authorization.integration.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
