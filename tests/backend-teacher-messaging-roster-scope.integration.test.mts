@@ -158,6 +158,14 @@ before(async () => {
      FROM classes c WHERE c.school_code='primary' AND c.name=$3`,
     [tSubj.id, subj[0].id, A],
   );
+  // Retain the legacy row only because the separate announcements route still
+  // reads it; the messaging contact helper must ignore it and use the approved
+  // teacher_assignments row above.
+  await query(
+    `INSERT INTO teacher_class_subjects(user_id,class_id,subject_id)
+     SELECT $1,c.id,$2 FROM classes c WHERE c.school_code='primary' AND c.name=$3`,
+    [tSubj.id, subj[0].id, A],
+  );
   // Class-teacher subject-context messages must reference a subject in this
   // class's actual curriculum, not any arbitrary school subject.
   await query(
