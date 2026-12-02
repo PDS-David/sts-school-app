@@ -66,7 +66,7 @@ export default function AttendanceScreen({ navigation }: any) {
     const sc = effectiveSchoolCode ?? undefined;
     // Fetch only class and term metadata; student records remain class-scoped below.
     Promise.all([
-      api.get('/academic/classes', { params: { school_code: sc } }),
+      api.get('/academic/classes', { params: { school_code: sc, scope: 'attendance' } }),
       api.get('/academic/terms', { params: { school_code: sc } }),
     ])
       .then(([c, t]) => {
