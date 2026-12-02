@@ -143,6 +143,12 @@ test('soft-deleted students are excluded from report averages and rankings', asy
       [username],
     );
     teacherId = String(teachers[0].id);
+    // T-003A-02: score-route authority comes only from an approved teacher_assignments row.
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin)
+       SELECT $1,'primary',c.id,'class_teacher','approved','admin' FROM classes c WHERE c.school_code='primary' AND c.name='Primary 4'`,
+      [teacherId],
+    );
     const { rows: subjects } = await query(
       'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
       ['primary', `Report Ranking Subject ${suffix}`, `RANK-${suffix.slice(0, 8)}`],

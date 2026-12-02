@@ -9,12 +9,40 @@ import { termRank } from '../utils/terms.js';
 import { checkTeacherStudentScope, checkTermSchoolScope } from '../utils/scope.js';
 import type { AuthUser } from '../types/index.js';
 import { sendPushToUser } from '../utils/push.js';
-import { assignedTeacherClasses, assignedTeacherSubjectsForClass } from '../utils/studentRosterScope.js';
+import {
+  accessibleClasses, authorizeTeacherOperation, isClassTeacherFor, isMarkAuthorProtected, loadTeacherGrants,
+  subjectScopeForClass,
+  type AuthorizationDecision, type Queryable, type TeacherGrants,
+} from '../utils/teacherAuthorization.js';
 
 const router = Router();
 // Teachers may enter and correct physical-class report scores. Every write
 // is scoped by validateScoreWriteScope before it reaches the database.
+// T-003A-02: teacher authority comes ONLY from approved teacher_assignments via the
+// central service (utils/teacherAuthorization.ts). The legacy users.assigned_class /
+// assigned_class_names / assigned_subject_ids fields and the teacher_subjects /
+// teacher_class_subjects tables are never read for authorisation in this file.
 router.use(requireAuth);
+
+/** Pool-backed Queryable for reads that are not part of a transaction. */
+const poolDb: Queryable = { query: (sql, params) => query(sql, params as unknown[] | undefined) };
+
+/**
+ * SQL predicate + params restricting score rows to a teacher's approved (class, subject) scope.
+ * Class-teacher classes allow every subject; subject-teacher grants allow the exact pair only.
+ * `classExpr` is the SQL expression for the row's class. Params are appended to `params`.
+ */
+function teacherScoreScopeSql(grants: TeacherGrants, classExpr: string, subjectExpr: string, params: unknown[]): string {
+  const pairClasses: string[] = [];
+  const pairSubjects: number[] = [];
+  for (const [cn, ids] of Object.entries(grants.subjectGrants)) for (const id of ids) { pairClasses.push(cn); pairSubjects.push(id); }
+  params.push(grants.classTeacherClasses); const ct = params.length;
+  params.push(pairClasses); const pc = params.length;
+  params.push(pairSubjects); const ps = params.length;
+  return `(${classExpr} = ANY($${ct}::text[]) OR EXISTS (
+            SELECT 1 FROM unnest($${pc}::text[], $${ps}::int[]) AS g(class_name, subject_id)
+             WHERE g.class_name = ${classExpr} AND g.subject_id = ${subjectExpr}))`;
+}
 
 // Shared by POST /scores and POST /scores/bulk — see Pass 10 fix note below
 // on why /bulk needs this too, not just type/shape validation.
@@ -30,13 +58,16 @@ const scoreEntrySchema = z.object({
 
 /**
  * Validate and lock all three school-owned references for a score write.
- * Teachers must have an assigned physical class and active report-roster
- * membership; they may enter any report subject for that class.
+ * Teachers are authorised through the central service (approved teacher_assignments) against the
+ * student's active report-roster class, resolved inside the teacher's own school. All reads here use
+ * the transaction client. `authCache` memoises the (class, subject) decision across a bulk batch;
+ * the Option A overwrite check is never cached because it depends on each existing mark.
  */
 async function validateScoreWriteScope(
   client: PoolClient,
   user: AuthUser,
   score: { student_id: string; subject_id: number; term_id: number },
+  authCache?: Map<string, AuthorizationDecision>,
 ): Promise<{ schoolCode: string } | { status: number; error: string }> {
   const { rows: studentRows } = await client.query(
     'SELECT school_code, class_name, deleted_at FROM students WHERE id=$1 FOR SHARE',
@@ -78,39 +109,45 @@ async function validateScoreWriteScope(
     if (!user.school_code || user.school_code !== student.school_code) {
       return { status: 403, error: "You can't write scores outside your school" };
     }
-    // Class teachers control every subject in their one assigned class.
-    // Subject teachers are limited to the explicit class + subject grants
-    // stored on their account. These checks run against freshly hydrated DB
-    // claims, never client-supplied class or subject values.
-    const isClassTeacher = !!user.assigned_class;
-    const allowedClasses = assignedTeacherClasses(user);
-    if (isClassTeacher) {
-      if (!allowedClasses.includes(physicalClassName)) {
-        return { status: 403, error: "You can only write scores for students in your assigned physical classes." };
-      }
-    } else {
-      const allowedClasses = user.assigned_class_names ?? [];
-      if (!allowedClasses.includes(physicalClassName) || !assignedTeacherSubjectsForClass(user, physicalClassName).includes(score.subject_id)) {
-        return { status: 403, error: "You can only write scores for your assigned subject and assigned classes." };
-      }
-    }
 
-    // A subject teacher may correct their own entry, but cannot replace a
-    // class-teacher or administrator decision. Class teachers deliberately
-    // retain override authority over every subject in their assigned class.
-    if (!user.assigned_class) {
+    // The class is the student's active report-roster class, looked up by name inside the
+    // teacher's school; the central service then re-verifies class, subject and the approved
+    // assignment, so no client-supplied value is trusted.
+    const { rows: classRows } = await client.query(
+      'SELECT id FROM classes WHERE school_code=$1 AND name=$2 LIMIT 1',
+      [student.school_code, physicalClassName],
+    );
+    const notAssigned = { status: 403, error: 'You can only write scores for your assigned classes and subjects.' };
+    if (!classRows[0]) return notAssigned;
+    const classId = Number(classRows[0].id);
+
+    const cacheKey = `${classId}:${score.subject_id}`;
+    let decision = authCache?.get(cacheKey);
+    if (!decision) {
+      decision = await authorizeTeacherOperation(
+        client,
+        { id: user.id, role: user.role, school_code: user.school_code },
+        { operation: 'scores.write', classId, subjectId: score.subject_id },
+      );
+      authCache?.set(cacheKey, decision);
+    }
+    if (!decision.allowed) return notAssigned;
+
+    // Option A overwrite policy. Class teachers of this exact class (and admins) may overwrite any
+    // mark in scope. A subject-only teacher may correct another subject teacher's mark, but not an
+    // administrator's, nor one authored by a user who CURRENTLY holds an approved class_teacher
+    // assignment for this exact class. If that assignment is later revoked the mark becomes
+    // overwritable (accepted Stage 1 limit; no author-role column).
+    if (decision.via === 'subject_teacher') {
       const { rows: existingScores } = await client.query(
-        `SELECT sc.entered_by, author.role AS author_role, author.assigned_class AS author_class,
-                COALESCE(author.assigned_class_names, ARRAY[]::text[]) AS author_class_names
-         FROM scores sc
-         LEFT JOIN users author ON author.id=sc.entered_by
-         WHERE sc.student_id=$1 AND sc.subject_id=$2 AND sc.term_id=$3
-         FOR UPDATE OF sc`,
+        `SELECT entered_by FROM scores
+         WHERE student_id=$1 AND subject_id=$2 AND term_id=$3
+         FOR UPDATE`,
         [score.student_id, score.subject_id, score.term_id],
       );
       const existing = existingScores[0];
-      if (existing && existing.entered_by !== user.id &&
-          (existing.author_role === 'admin' || existing.author_class === physicalClassName || (existing.author_class_names ?? []).includes(physicalClassName))) {
+      if (existing && existing.entered_by && existing.entered_by !== user.id &&
+          await isMarkAuthorProtected(client, existing.entered_by, student.school_code, physicalClassName)) {
         return { status: 403, error: "A class teacher's or administrator's mark cannot be overwritten by a subject teacher." };
       }
     }
@@ -145,19 +182,26 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   if (!schoolCode) return res.status(400).json({ error: 'Select a school before viewing reporting data.' });
 
   const requestedClassName = typeof req.query.class_name === 'string' ? req.query.class_name : null;
-  const allowedClasses = assignedTeacherClasses(user);
-  const className = user.role === 'teacher'
-    ? (requestedClassName && allowedClasses.includes(requestedClassName) ? requestedClassName : (user.assigned_class ?? null))
-    : requestedClassName;
-  const subjectIds = user.role === 'teacher' && !user.assigned_class && className
-    ? assignedTeacherSubjectsForClass(user, className)
-    : null;
-
-  if (user.role === 'teacher' && (!className || !allowedClasses.includes(className))) {
-    return res.status(403).json({ error: 'Choose one of your assigned classes to view its marking overview.' });
-  }
-  if (user.role === 'teacher' && !user.assigned_class && !subjectIds?.length) {
-    return res.status(403).json({ error: 'No subject assignments are configured for this account.' });
+  let className: string | null = requestedClassName;
+  let subjectIds: number[] | null = null;
+  // Admins see class-level data; a teacher only for a class they are the approved class teacher of.
+  let classLevelAllowed = user.role === 'admin';
+  if (user.role === 'teacher') {
+    const grants = await loadTeacherGrants(poolDb, user.id, schoolCode);
+    const accessible = accessibleClasses(grants);
+    const chooseMsg = 'Choose one of your assigned classes to view its marking overview.';
+    if (requestedClassName) {
+      className = accessible.includes(requestedClassName) ? requestedClassName : null;
+    } else {
+      const ownClass = [...grants.classTeacherClasses].sort()[0] ?? (accessible.length === 1 ? accessible[0] : null);
+      className = ownClass ?? null;
+    }
+    if (!className) return res.status(403).json({ error: chooseMsg });
+    subjectIds = subjectScopeForClass(grants, className);
+    if (subjectIds !== null && !subjectIds.length) {
+      return res.status(403).json({ error: 'No subject assignments are configured for this account.' });
+    }
+    classLevelAllowed = isClassTeacherFor(grants, className);
   }
 
   const { rows: terms } = await query(
@@ -216,7 +260,7 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   let attendanceRate: number | null = null;
   let attendanceRecords = 0;
   let weeklyEffortEntries = 0;
-  if (user.role === 'admin' || className) {
+  if (classLevelAllowed) {
     const classParams = [schoolCode, className, term.id, term.days_opened];
     const { rows: attendanceRows } = await query(
       `SELECT COUNT(a.id)::int AS attendance_records,
@@ -248,6 +292,8 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
     term,
     summary: {
       ...summary,
+      // Class size is class-level information: only admins and the class teacher see it.
+      student_count: classLevelAllowed ? summary.student_count : null,
       average_score: summary.average_score == null ? null : Number(summary.average_score),
       pass_rate: summary.pass_rate == null ? null : Number(summary.pass_rate),
       attendance_rate: attendanceRate,
@@ -279,23 +325,13 @@ router.get('/', requirePerm('grades.read'), async (req, res) => {
   if (class_name) { params.push(class_name); sql += ` AND COALESCE(rrm.class_name,s.class_name)=$${params.length}`; }
   if (subject_id) { params.push(subject_id); sql += ` AND sc.subject_id=$${params.length}`; }
   if (student_id) { params.push(student_id); sql += ` AND sc.student_id=$${params.length}`; }
-  // Teachers see only their school
+  // Teachers see only their school, and only the (class, subject) pairs of their approved assignments.
   if (user.role === 'teacher') {
     if (!user.school_code) return res.status(403).json({ error: 'Your teacher account is not assigned to a school.' });
     params.push(user.school_code); sql += ` AND s.school_code=$${params.length}`;
-    const allowedClasses = assignedTeacherClasses(user);
-    if (!allowedClasses.length) return res.json({ scores: [] });
-    params.push(allowedClasses);
-    sql += ` AND rrm.class_name=ANY($${params.length}::text[]) AND rrm.status='active'`;
-    if (!user.assigned_class) {
-      params.push(user.id);
-      sql += ` AND EXISTS (
-        SELECT 1 FROM teacher_class_subjects tcs
-        JOIN classes tc ON tc.id=tcs.class_id
-        WHERE tcs.user_id=$${params.length} AND tc.name=rrm.class_name AND tc.school_code=s.school_code
-          AND tcs.subject_id=sc.subject_id
-      )`;
-    }
+    const grants = await loadTeacherGrants(poolDb, user.id, user.school_code);
+    if (!accessibleClasses(grants).length) return res.json({ scores: [] });
+    sql += ` AND rrm.status='active' AND ${teacherScoreScopeSql(grants, 'rrm.class_name', 'sc.subject_id', params)}`;
   } else if (user.role === 'admin') {
     // Admin reporting is school-scoped by requireAuth. A caller-supplied
     // school_code may only repeat that trusted selected/assigned school.
@@ -371,8 +407,9 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
   // row (scope, school maxima, FK, numeric precision, or a database trigger)
   // rolls back every upsert rather than leaving a partially marked class.
   const result = await withTransaction(async (client) => {
+    const authCache = new Map<string, AuthorizationDecision>();
     for (const score of scores) {
-      const scope = await validateScoreWriteScope(client, req.user!, score);
+      const scope = await validateScoreWriteScope(client, req.user!, score, authCache);
       if ('error' in scope) {
         return { ok: false as const, status: scope.status, error: scope.error };
       }
@@ -433,27 +470,38 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
 });
 
 // ── Report read authorisation (shared by /report and /session-report) ────────
-// Explicit allow-list: student (own record), parent (linked ward), teacher (own
-// school and, when an assigned class is set, that class), admin (all). Every
-// other role, including finance_admin, is refused. Soft-deleted students are
+// Explicit allow-list: student (own record), parent (linked ward), teacher (own school and
+// an approved teacher_assignments row covering the student's active report-roster class), admin
+// (their school). Every other role, including finance_admin, is refused. Soft-deleted students are
 // admin-only (see the end of this function).
-// Teacher scope reuses checkTeacherStudentScope. No termId is passed because
-// this is a read, so the helper's class-lock branch (which only applies when a
-// termId is given) is not triggered. Its error wording refers to writes; it is
-// returned unchanged on purpose.
+// A teacher's access is the central service's view of approved assignments only. The result carries
+// the per-class scope so callers return only permitted subjects and expose class-level data (overall
+// position, class size, attendance, class record) solely to that class's approved class teacher.
+// Reads here are not transactional, so they use the pool.
+interface TeacherReportScope {
+  grants: TeacherGrants;
+  /** The student's active report-roster class, which the teacher has been shown to have access to. */
+  className: string;
+  classTeacher: boolean;
+  /** null = every subject in the class (class teacher); otherwise the exact approved subject ids. */
+  subjectIds: number[] | null;
+}
+type ReportAccess = { denied: { status: number; error: string } | null; teacher: TeacherReportScope | null };
+
 async function authoriseReportAccess(
   user: AuthUser,
   student: { id: string; user_id: string | null; class_name: string; school_code: string; deleted_at?: string | Date | null },
-): Promise<{ status: number; error: string } | null> {
+): Promise<ReportAccess> {
   const { rows: reportMemberships } = await query(
     'SELECT class_name FROM report_roster_memberships WHERE student_id=$1 LIMIT 1',
     [student.id],
   );
-  if (!reportMemberships[0]) return { status: 404, error: 'Student is not in the physical report roster.' };
+  if (!reportMemberships[0]) return { denied: { status: 404, error: 'Student is not in the physical report roster.' }, teacher: null };
   // Use the report roster class, not the independently selected online-learning class.
   student.class_name = reportMemberships[0].class_name;
 
   let denied: { status: number; error: string } | null;
+  let teacher: TeacherReportScope | null = null;
   switch (user.role) {
     case 'student':
       denied = student.user_id === user.id ? null : { status: 403, error: 'Access denied' };
@@ -466,9 +514,9 @@ async function authoriseReportAccess(
       break;
     }
     case 'teacher': {
-      const allowedClasses = assignedTeacherClasses(user);
-      const isSubjectTeacher = !user.assigned_class;
-      if (!user.school_code || !allowedClasses.length || (isSubjectTeacher && !user.assigned_subject_ids?.length)) {
+      const grants = user.school_code ? await loadTeacherGrants(poolDb, user.id, user.school_code) : null;
+      const allowedClasses = grants ? accessibleClasses(grants) : [];
+      if (!user.school_code || !grants || !allowedClasses.length) {
         denied = { status: 403, error: 'Report access requires assigned physical classes and subjects.' };
         break;
       }
@@ -484,9 +532,13 @@ async function authoriseReportAccess(
         denied = { status: 404, error: 'Student is not in your active physical report roster.' };
       } else {
         student.class_name = memberships[0].class_name;
-        denied = isSubjectTeacher && !assignedTeacherSubjectsForClass(user, student.class_name).length
-          ? { status: 403, error: 'You have no subject assignment for this student\'s class.' }
-          : null;
+        teacher = {
+          grants,
+          className: student.class_name,
+          classTeacher: isClassTeacherFor(grants, student.class_name),
+          subjectIds: subjectScopeForClass(grants, student.class_name),
+        };
+        denied = null;
       }
       break;
     }
@@ -500,12 +552,12 @@ async function authoriseReportAccess(
     default:
       denied = { status: 403, error: 'Access denied' };
   }
-  if (denied) return denied;
+  if (denied) return { denied, teacher: null };
   // A soft-deleted student's report is visible to admin only (history is kept
   // for restore/records); every other role gets 404. Checked after the role
   // allow-list so unauthorised callers still see 403.
-  if (student.deleted_at && user.role !== 'admin') return { status: 404, error: 'Student not found' };
-  return null;
+  if (student.deleted_at && user.role !== 'admin') return { denied: { status: 404, error: 'Student not found' }, teacher: null };
+  return { denied: null, teacher };
 }
 
 // ── GET /scores/report/:student_id  (full term report) ───────────────────────
@@ -519,8 +571,9 @@ router.get('/report/:student_id', async (req, res) => {
   if (!student) return res.status(404).json({ error: 'Student not found' });
 
   // Authorisation: student sees own, parent sees ward, teacher sees own class, admin sees all
-  const denied = await authoriseReportAccess(user, student);
-  if (denied) return res.status(denied.status).json({ error: denied.error });
+  const access = await authoriseReportAccess(user, student);
+  if (access.denied) return res.status(access.denied.status).json({ error: access.denied.error });
+  const teacherScope = access.teacher;
 
   // Resolve term
   let resolvedTermId = term_id;
@@ -541,6 +594,13 @@ router.get('/report/:student_id', async (req, res) => {
     [parsedTermId, student.school_code],
   );
   const term = termRows[0];
+
+  // Teachers only receive score rows inside their approved (class, subject) scope. The class of a
+  // row is its snapshot (scores.class_name) or, for pre-snapshot rows, the student's report class.
+  const scoreParams: unknown[] = [student.class_name, student.id, resolvedTermId, student.school_code];
+  const teacherScopeSql = teacherScope
+    ? ` AND ${teacherScoreScopeSql(teacherScope.grants, 'COALESCE(sc.class_name, $1)', 'sc.subject_id', scoreParams)}`
+    : '';
 
   // DATA-03: class comparison uses the class recorded on each score row
   // (scores.class_name, stamped when the score was written) so promoting a
@@ -577,14 +637,14 @@ router.get('/report/:student_id', async (req, res) => {
                AND s2.total > sc.total) AS subject_position
      FROM scores sc
      JOIN subjects sub ON sub.id=sc.subject_id AND sub.school_code=$4
-     WHERE sc.student_id=$2 AND sc.term_id=$3
-       AND ($5::int[] IS NULL OR sc.subject_id=ANY($5::int[]))
+     WHERE sc.student_id=$2 AND sc.term_id=$3${teacherScopeSql}
      ORDER BY sub.name`,
-    [student.class_name, student.id, resolvedTermId, student.school_code,
-     user.role === 'teacher' && !user.assigned_class ? assignedTeacherSubjectsForClass(user, student.class_name) : null],
+    scoreParams,
   );
 
-  const isSubjectTeacher = user.role === 'teacher' && !user.assigned_class;
+  // Class-level data (attendance, class record, overall position, class size) belongs to the
+  // approved class teacher of the class only; a subject-only teacher gets none of it.
+  const isSubjectTeacher = !!teacherScope && !teacherScope.classTeacher;
   const { rows: attRows } = isSubjectTeacher ? { rows: [] as Array<{ days_present: number | null }> } : await query(
     'SELECT days_present FROM attendance WHERE student_id=$1 AND term_id=$2',
     [student.id, resolvedTermId],
@@ -616,7 +676,10 @@ router.get('/report/:student_id', async (req, res) => {
   for (const [cn, count] of snapshotCounts) {
     if (count > bestCount) { termClass = cn; bestCount = count; }
   }
-  const { rows: classTotals } = isSubjectTeacher ? { rows: [] as Array<{ student_id: string; grand_total: number }> } : await query(
+  // Overall position and class size are class-level: only for the approved class teacher of the class
+  // the term's scores were recorded in.
+  const noClassRank = isSubjectTeacher || (!!teacherScope && !teacherScope.grants.classTeacherClasses.includes(termClass));
+  const { rows: classTotals } = noClassRank ? { rows: [] as Array<{ student_id: string; grand_total: number }> } : await query(
     `SELECT s3.student_id, SUM(s3.total) AS grand_total
      FROM scores s3
      JOIN students st3 ON st3.id = s3.student_id
@@ -632,7 +695,7 @@ router.get('/report/:student_id', async (req, res) => {
   // This includes roster members who have not yet received a score, excludes
   // unrostered online-only students, and keeps promoted students attached to
   // the class in which their historical scores were recorded.
-  const { rows: classSizeRows } = isSubjectTeacher ? { rows: [] as Array<{ class_size: number }> } : await query(
+  const { rows: classSizeRows } = noClassRank ? { rows: [] as Array<{ class_size: number }> } : await query(
     `SELECT COUNT(*)::int AS class_size
        FROM students st
       WHERE st.school_code=$2 AND st.deleted_at IS NULL
@@ -648,7 +711,7 @@ router.get('/report/:student_id', async (req, res) => {
         )`,
     [termClass, student.school_code, resolvedTermId],
   );
-  const classSize = isSubjectTeacher ? null : Number(classSizeRows[0]?.class_size ?? 0);
+  const classSize = noClassRank ? null : Number(classSizeRows[0]?.class_size ?? 0);
   const myTotal = classTotals.find((r) => r.student_id === student.id)?.grand_total;
   const overallPosition = myTotal !== undefined
     ? classTotals.filter((r) => Number(r.grand_total) > Number(myTotal)).length + 1
@@ -668,7 +731,7 @@ router.get('/report/:student_id', async (req, res) => {
       total_score: n ? totalScore : null,
       average: n ? +(totalScore / n).toFixed(2) : null,
       subject_count: n,
-      overall_position: isSubjectTeacher ? null : overallPosition,
+      overall_position: noClassRank ? null : overallPosition,
       class_size: classSize,
     },
   });
@@ -688,8 +751,9 @@ router.get('/session-report/:student_id', async (req, res) => {
   if (!student) return res.status(404).json({ error: 'Student not found' });
 
   // Same authorisation as /scores/report/:student_id
-  const denied = await authoriseReportAccess(user, student);
-  if (denied) return res.status(denied.status).json({ error: denied.error });
+  const access = await authoriseReportAccess(user, student);
+  if (access.denied) return res.status(access.denied.status).json({ error: access.denied.error });
+  const teacherScope = access.teacher;
 
   // Resolve the session (academic_year): default to the year of the school's current term
   let year = academic_year;
@@ -718,9 +782,12 @@ router.get('/session-report/:student_id', async (req, res) => {
   const terms = [...termRows].sort((a, b) => termRank(a.name) - termRank(b.name));
   const termIds = terms.map(t => t.id);
 
-  const assignedSubjectIds = user.role === 'teacher' && !user.assigned_class
-    ? assignedTeacherSubjectsForClass(user, student.class_name)
-    : null;
+  // A teacher only gets the subjects (and score rows recorded in the classes) of their approved scope.
+  const assignedSubjectIds = teacherScope ? teacherScope.subjectIds : null;
+  const sessionParams: unknown[] = [student.id, termIds, student.school_code, assignedSubjectIds, student.class_name];
+  const sessionScopeSql = teacherScope
+    ? ` AND ${teacherScoreScopeSql(teacherScope.grants, 'COALESCE(sc.class_name, $5)', 'sc.subject_id', sessionParams)}`
+    : '';
   const { rows: expectedSubjectRows } = await query(
     `SELECT id, name FROM subjects
      WHERE school_code=$1 AND ($2::int[] IS NULL OR id=ANY($2::int[]))
@@ -731,9 +798,9 @@ router.get('/session-report/:student_id', async (req, res) => {
     `SELECT sc.*, sub.name AS subject_name
      FROM scores sc JOIN subjects sub ON sub.id = sc.subject_id AND sub.school_code=$3
      WHERE sc.student_id=$1 AND sc.term_id = ANY($2::int[])
-       AND ($4::int[] IS NULL OR sc.subject_id=ANY($4::int[]))
+       AND ($4::int[] IS NULL OR sc.subject_id=ANY($4::int[]))${sessionScopeSql}
      ORDER BY sub.name`,
-    [student.id, termIds, student.school_code, assignedSubjectIds],
+    sessionParams,
   );
 
   // Build the report from the school's expected subject list, not only from
@@ -765,7 +832,8 @@ router.get('/session-report/:student_id', async (req, res) => {
   const scoredSubjects = subjects.filter(subject => subject.terms_recorded > 0);
   const termsPresent = new Set(scoreRows.map(row => Number(row.term_id))).size;
 
-  const { rows: attRows } = user.role === 'teacher' && !user.assigned_class ? { rows: [] as Array<{ days_present: number | null }> } : await query(
+  const sessionSubjectOnly = !!teacherScope && !teacherScope.classTeacher;
+  const { rows: attRows } = sessionSubjectOnly ? { rows: [] as Array<{ days_present: number | null }> } : await query(
     'SELECT days_present FROM attendance WHERE student_id=$1 AND term_id = ANY($2::int[])',
     [student.id, termIds],
   );
@@ -791,7 +859,7 @@ router.get('/session-report/:student_id', async (req, res) => {
     terms_present: termsPresent,
     is_complete_session: terms.length === 3 && subjects.length > 0 && subjects.every(s => s.terms_recorded === 3),
     subjects,
-    attendance: user.role === 'teacher' && !user.assigned_class
+    attendance: sessionSubjectOnly
       ? { days_present: null, days_opened: null, terms_recorded: null, terms_expected: null }
       : { days_present, days_opened, terms_recorded: attRows.length, terms_expected: terms.length },
     summary: {
