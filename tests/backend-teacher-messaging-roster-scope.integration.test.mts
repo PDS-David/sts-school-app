@@ -268,6 +268,9 @@ test('subject-context delivery validates the exact approved class/subject grant 
     recipient_id: promoted.login.id, body: 'wrong class', context_type: 'subject', context_id: approvedSubjectId,
   } })).status, 403);
   assert.equal((await api(tA, '/messages', { method: 'POST', body: {
+    recipient_id: current.login.id, body: 'outside class curriculum', context_type: 'subject', context_id: unassignedSubjectId,
+  } })).status, 403, 'class teacher cannot use a subject that is not in the recipient class curriculum');
+  assert.equal((await api(tA, '/messages', { method: 'POST', body: {
     recipient_id: current.login.id, body: 'class teacher subject context', context_type: 'subject', context_id: approvedSubjectId,
   } })).status, 201, 'class teachers may message in a subject context within their class');
 });
