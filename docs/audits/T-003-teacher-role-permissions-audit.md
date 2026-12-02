@@ -7,7 +7,8 @@
 - Revision 2 (documentation only): the proposed status model now explicitly includes `review_required` everywhere it is described, and legacy `teacher_class_subjects` rows with `created_by IS NULL` are backfilled as `review_required`, not `approved`.
 - Revision 3 (documentation only): the `created_by IS NULL` rule for `teacher_class_subjects` now applies to every such row regardless of whether the teacher has `assigned_class` set, and uses the neutral reason code `LEGACY_UNVERIFIED_GRANT`.
 - Revision 4 (documentation only): resolves former unresolved ambiguity 5. Explicit grants (`teacher_class_subjects.created_by IS NOT NULL`) are backfilled as approved subject-teacher assignments for any teacher, whether or not `assigned_class` is set, subject to account state; a grant in the teacher's own anchor class is subsumed by the class-teacher role and creates no duplicate row; every `created_by IS NULL` grant stays `review_required`. Test requirements are added in section 9.1.
-- Revision 5 (documentation only): wording cleanup. The anchor-class interpretation is recorded as settled; the two backfill rules for explicit and NULL-`created_by` grants are recorded as settled owner policy; the four design decisions in section 8 remain explicitly **awaiting owner approval**.
+- Revision 5 (documentation only): wording cleanup. The anchor-class interpretation is recorded as settled; the two backfill rules for explicit and NULL-`created_by` grants are recorded as settled owner policy; the four design decisions in section 8 were awaiting owner approval.
+- Revision 6 (documentation only): owner approval of all four design decisions recorded; production read-only impact assessment added in section 11. Assessment used Render's read-only Postgres query tool; no production records or settings were changed.
 
 ## How to read this document
 
@@ -255,14 +256,14 @@ Unresolved ambiguities (ASSUMED):
 
 ---
 
-## 8. The four outstanding design decisions (PROPOSED; awaiting owner approval; not implemented)
+## 8. The four approved design decisions (APPROVED; not implemented)
 
-**Approval status: none of the four decisions below has been approved yet.** Each is recorded as a proposal for the owner's approval. Implementation (Phase 2) does not start until they are approved or amended.
+**Approval status: the owner approved all four decisions on 2026-12-02.** They are now settled implementation constraints. Approval does not authorise production migration execution, deployment, or merge.
 
-1. **Ambiguous `assigned_class` plus `assigned_class_names`.** Do not automatically grant approved class-teacher access to additional classes. Place ambiguous additional-class assignments in the `review_required` status, preserve the original data, and let an administrator decide. *Approval: pending.*
-2. **Dual-write.** Do not write new assignments into the legacy authorisation fields. Legacy fields must not continue to grant permissions. Compatibility and rollback implications are recorded in sections 3 and 7. *Approval: pending.*
-3. **One class teacher per class.** Introduce no database uniqueness constraint until school policy is explicitly confirmed. Enforce validation in the application without silently rejecting existing records. *Approval: pending.*
-4. **Migration number.** Use `0026` for T-003, subject to re-checking availability on the then-current `master`. T-002 uses the next available number. *Approval: pending.*
+1. **Ambiguous `assigned_class` plus `assigned_class_names`.** Do not automatically grant approved class-teacher access to additional classes. Place ambiguous additional-class assignments in the `review_required` status, preserve the original data, and let an administrator decide. *Approval: approved by owner on 2026-12-02.*
+2. **Dual-write.** Do not write new assignments into the legacy authorisation fields. Legacy fields must not continue to grant permissions. Compatibility and rollback implications are recorded in sections 3 and 7. *Approval: approved by owner on 2026-12-02.*
+3. **One class teacher per class.** Introduce no database uniqueness constraint until school policy is explicitly confirmed. Enforce validation in the application without silently rejecting existing records. *Approval: approved by owner on 2026-12-02.*
+4. **Migration number.** Use `0026` for T-003, subject to re-checking availability on the then-current `master`. T-002 uses the next available number. *Approval: approved by owner on 2026-12-02.*
 
 Settled backfill rules (owner policy, recorded here for completeness; these are not among the four decisions awaiting approval):
 
@@ -302,4 +303,97 @@ Each runs against the migration and backfill as well as the resulting authorisat
 
 ## 10. Out of scope for this checkpoint
 
-No application code, migration, workflow, mobile or production configuration was changed. No migration was run. No production data or Render settings were accessed. No merge, deployment or APK build was performed. T-002 request workflows are not included.
+No application code, migration, workflow, mobile or production configuration was changed. No migration was run. Production was inspected only through Render's read-only Postgres query tool, which wraps each query in a read-only transaction. No production data or Render settings were changed. No merge, deployment or APK build was performed. T-002 request workflows are not included.
+
+
+---
+
+## 11. Production Read-Only Impact Assessment
+
+### 11.1 Assessment metadata
+
+- **Assessment timestamp (UTC):** 2026-12-02T06:37:43.525Z
+- **Environment:** Render production PostgreSQL, database `sts_school_db_2`, resource `sts-school-db-2`, Frankfurt region, PostgreSQL major version 18.
+- **Database status at assessment:** available; not suspended.
+- **Access method:** Render's `query_render_postgres` tool. Its documented contract runs each SQL statement in a read-only transaction and opens/closes a connection per query. No owner-level `RENDER_POSTGRES_EXTERNAL_URL` credential was used. No GitHub workflow, database role, secret, or Render setting was created or changed.
+- **Query discipline:** one SELECT statement per call; no DDL, DML, function with side effects, or transaction state changes were issued.
+- **Scope:** teacher accounts, legacy teacher assignment sources, class/subject school consistency, and migration state. No personal identifiers, credentials, PIN hashes, or contact details were retrieved.
+
+### 11.2 Production counts
+
+| Measure | Result |
+|---|---:|
+| Total user accounts | 2 |
+| Teacher accounts | 1 |
+| Admin accounts | 1 |
+| Teacher accounts in school code `primary` | 1 |
+| Teachers with `assigned_class` set to a non-empty value | 0 |
+| Teachers with any `assigned_class_names` entries | 0 |
+| Teachers pending admin review | 0 |
+| Active teachers | 1 |
+| Inactive teachers | 0 |
+| Teachers with no derivable legacy assignment | 1 |
+| `teacher_subjects` rows | 0 |
+| `teacher_class_subjects` rows | 0 |
+| `teacher_class_subjects` rows with `created_by IS NULL` | 0 |
+| `teacher_class_subjects` rows with `created_by IS NOT NULL` | 0 |
+| `teacher_assignments` table currently present | No |
+| Legacy-derived rows that would become `approved` | 0 |
+| Legacy-derived rows that would become `pending` | 0 |
+| Legacy-derived rows that would become `inactive` | 0 |
+| Legacy-derived rows that would become `review_required` | 0 |
+| Total `teacher_assignments` rows the current backfill would create | 0 |
+
+The one teacher account is active, is not pending admin review, belongs to school code `primary`, has no anchor class, has an empty additional-class array, and has no rows in either legacy subject-assignment table. No teacher identity or personal details are reproduced here.
+
+### 11.3 Referential and consistency checks
+
+| Check | Result |
+|---|---:|
+| Teacher account with missing/unknown school code | 0 |
+| Non-empty anchor class not found in the teacher's school | 0 |
+| Additional-class entries examined | 0 |
+| Additional-class entries not found in the teacher's school | 0 |
+| Duplicate anchor class-teacher claims | 0 |
+| Duplicate `teacher_class_subjects` keys | 0 |
+| `teacher_class_subjects` rows without a teacher account | 0 |
+| `teacher_class_subjects` class-school mismatches | 0 |
+| `teacher_class_subjects` subject-school mismatches | 0 |
+| `teacher_subjects` rows without a teacher account | 0 |
+| `teacher_subjects` subject-school mismatches | 0 |
+| Combined teacher/class/subject school mismatches in class-subject grants | 0 |
+
+The zero-row assignment tables mean there are no current legacy grant rows to classify as explicit or unverified. The duplicate-key check also returned zero; the existing primary key on `teacher_class_subjects` constrains duplicate (user, class, subject) keys.
+
+### 11.4 Query and classification rules
+
+The assessment used read-only SELECTs against PostgreSQL catalog and application tables. The principal query shapes and rules were:
+
+1. **Account totals:** `users` grouped by `role`; teacher status grouped by `pending_admin_review` and `is_active`; school breakdown grouped by `school_code`.
+2. **Anchor-class detection:** count teachers where `assigned_class IS NOT NULL AND btrim(assigned_class) <> ''`; validate each non-empty value against `classes.name` with the same `school_code`.
+3. **Additional classes:** unnest `COALESCE(assigned_class_names, ARRAY[]::text[])`; count entries and validate each against a class in the same school.
+4. **Explicit/unverified grants:** group `teacher_class_subjects` by `created_by IS NULL`; apply the approved policy: NULL creator becomes `review_required/LEGACY_UNVERIFIED_GRANT`; non-NULL creator becomes an exact class/subject subject-teacher assignment, subject to account state, except an anchor-class grant is subsumed by the anchor class-teacher row.
+5. **Legacy subject catalogue:** count `teacher_subjects` independently; these rows alone do not create an approved assignment under the settled rules.
+6. **Orphan and tenant checks:** LEFT JOIN grant rows to teacher accounts; join grants to `classes` and `subjects`; compare each related `school_code` with the teacher's school using `IS DISTINCT FROM`.
+7. **Duplicate checks:** group by the natural legacy assignment keys and count groups with `COUNT(*) > 1`; separately group anchor-class claims by school and class.
+8. **Migration state:** inspect `schema_migrations`, check `to_regclass('public.teacher_assignments')`, and compare the applied migration versions with the repository migration directory.
+
+The production migration ledger reports `0025` as the highest applied migration, with `0025` present once and `0026` absent. The current `master` migration directory contains migrations through `0025_nerdc_staged_curriculum_packages.sql` and no `0026_*` file. Thus `0026` remains available at this checkpoint, but must be rechecked immediately before implementation and before merge.
+
+### 11.5 Unresolved or unsafe mappings
+
+- **One active teacher has no legacy assignment data.** The approved backfill rules therefore create no assignment for this account. The migration must not invent a class or subject. Before implementation is considered complete, the team should decide how the application and administrator review UI represent an active teacher account with zero assignments; this is not a backfill ambiguity and should not be solved by fabricating a row.
+- No additional-class entries, anchor-class values, or legacy subject-grant rows were present to test the ambiguous mapping cases against production data.
+- No orphaned or cross-school grant records were found.
+- The assessment is a point-in-time snapshot. New teacher registrations or administrator assignment changes after this timestamp can change the counts; rerun the read-only checks immediately before migration implementation and again before any production rollout.
+
+### 11.6 Recommendation
+
+**The observed production data shape is clean and the migration backfill is currently low-volume (zero rows).** There are no existing teacher assignments to translate, no ambiguous legacy grants, and no cross-school or orphaned grant records in the inspected tables.
+
+The migration design can proceed to implementation planning, with two safeguards:
+
+1. Do not fabricate an assignment for the one active teacher with no legacy assignment; ensure the application safely represents an account with no approved assignments.
+2. Re-run the read-only assessment immediately before implementation/rollout, because this snapshot may become stale.
+
+This assessment does **not** authorise migration execution, production writes, merge, deployment, or APK build. Those require separate approval.
