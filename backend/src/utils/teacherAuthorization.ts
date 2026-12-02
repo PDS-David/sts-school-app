@@ -119,41 +119,98 @@ export async function isMarkAuthorProtected(
 
 // ── Operation-level authorisation ────────────────────────────────────────────────────────
 //
-// Operations map to the policy in docs/audits/T-003-teacher-role-permissions-audit.md §2/§9:
-//  - class.view / scores.read / scores.write: class teacher (every subject in the class) or a
-//    subject teacher for the exact (class, subject) pair. class.view needs ANY approved access to
-//    the class (a subject teacher needs the class roster to enter marks); scores.* need a subject.
-//  - class-teacher functions (attendance, remarks, student/roster management, parent contact):
-//    approved class_teacher assignment for that exact class ONLY. A subject assignment never
-//    grants them.
+// Every operation is its own explicit entry in OPERATION_RULES. Nothing is implied by another
+// operation or by "being a class teacher" in general: a new route consumer needing a different
+// student operation gets a new narrow entry here, never a broader existing one.
+//
+// Rule kinds (all evaluated against approved teacher_assignments for the EXACT class passed in):
+//  - class_access:  any approved assignment for the class (class teacher, or a subject grant in it).
+//  - class_teacher: an approved class_teacher assignment for that exact class. A subject
+//                   assignment, or a class-teacher assignment in another class, never satisfies it.
+//  - subject_scope: needs a subject id. Class teacher of the class: any subject in it.
+//                   Subject teacher: the exact approved (class, subject) pair only.
+//  - admin_only:    never granted to a teacher (administrators are handled by
+//                   authorizeTeacherOperation and keep their existing authority).
+//
+// Policy sources: docs/audits/T-003-teacher-role-permissions-audit.md §2 and §9, and the current
+// POST /students/:id/promotion policy (routes/students.ts): teachers may promote, retain, remove
+// and undo their own removal in their assigned class; demotion and reinstatement are administrator-only.
 
 export type TeacherOperation =
+  // class visibility (a subject teacher needs the roster to enter marks)
   | 'class.view'
+  // subject-scoped records
   | 'scores.read'
   | 'scores.write'
+  | 'subject_remarks.write'
+  // class-teacher functions
   | 'attendance.read'
   | 'attendance.write'
-  | 'students.manage'
-  | 'remarks.write'
-  | 'parents.contact';
+  | 'report_remarks.write'
+  | 'parents.contact'
+  // student progression (roster decisions) for the exact class
+  | 'students.promote'
+  | 'students.retain'
+  | 'students.remove'
+  | 'students.undo_remove'
+  // student record changes, each separately scoped to the exact class
+  | 'students.create'
+  | 'students.edit'
+  | 'students.delete'
+  // administrator-only corrections
+  | 'students.demote'
+  | 'students.reinstate';
 
-const CLASS_TEACHER_ONLY: ReadonlySet<TeacherOperation> = new Set<TeacherOperation>([
-  'attendance.read', 'attendance.write', 'students.manage', 'remarks.write', 'parents.contact',
-]);
+type OperationRule = 'class_access' | 'class_teacher' | 'subject_scope' | 'admin_only';
 
-/** Pure decision over already-loaded grants. Unknown operations are denied. */
+const OPERATION_RULES: Readonly<Record<TeacherOperation, OperationRule>> = {
+  'class.view': 'class_access',
+  'scores.read': 'subject_scope',
+  'scores.write': 'subject_scope',
+  'subject_remarks.write': 'subject_scope',
+  'attendance.read': 'class_teacher',
+  'attendance.write': 'class_teacher',
+  'report_remarks.write': 'class_teacher',
+  'parents.contact': 'class_teacher',
+  'students.promote': 'class_teacher',
+  'students.retain': 'class_teacher',
+  'students.remove': 'class_teacher',
+  'students.undo_remove': 'class_teacher',
+  'students.create': 'class_teacher',
+  'students.edit': 'class_teacher',
+  'students.delete': 'class_teacher',
+  'students.demote': 'admin_only',
+  'students.reinstate': 'admin_only',
+};
+
+export function isKnownTeacherOperation(operation: unknown): operation is TeacherOperation {
+  return typeof operation === 'string' && Object.prototype.hasOwnProperty.call(OPERATION_RULES, operation);
+}
+
+/** True when no teacher may ever perform the operation (administrators only). */
+export function isAdminOnlyOperation(operation: TeacherOperation): boolean {
+  return OPERATION_RULES[operation] === 'admin_only';
+}
+
+/**
+ * Pure decision over already-loaded grants. Unknown operations are denied. `className` must be the
+ * exact class the action targets (for progression and student edit/delete: the student's active
+ * roster class; for student creation: the target class). Per-record conditions that are not
+ * assignment questions (for example "undo only a removal this teacher made") stay in the route.
+ */
 export function isTeacherAuthorized(
   g: TeacherGrants,
   operation: TeacherOperation,
   className: string,
   subjectId?: number | null,
 ): boolean {
-  if (CLASS_TEACHER_ONLY.has(operation)) return isClassTeacherFor(g, className);
-  switch (operation) {
-    case 'class.view':
+  if (!isKnownTeacherOperation(operation)) return false;
+  switch (OPERATION_RULES[operation]) {
+    case 'class_access':
       return canAccessClass(g, className);
-    case 'scores.read':
-    case 'scores.write':
+    case 'class_teacher':
+      return isClassTeacherFor(g, className);
+    case 'subject_scope':
       return typeof subjectId === 'number' && Number.isSafeInteger(subjectId) && canWriteScore(g, className, subjectId);
     default:
       return false;
@@ -169,7 +226,7 @@ export interface AuthorizationActor {
 
 export type AuthorizationDecision =
   | { allowed: true; className: string; subjectId: number | null; via: 'admin' | 'class_teacher' | 'subject_teacher' }
-  | { allowed: false; reason: 'no_school' | 'invalid_ids' | 'class_not_in_school' | 'subject_not_in_school' | 'role_not_permitted' | 'not_assigned' };
+  | { allowed: false; reason: 'no_school' | 'invalid_ids' | 'class_not_in_school' | 'subject_not_in_school' | 'role_not_permitted' | 'admin_only' | 'not_assigned' };
 
 function positiveInt(v: unknown): number | null {
   const n = typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : v;
@@ -191,6 +248,7 @@ export async function authorizeTeacherOperation(
   req: { operation: TeacherOperation; classId: unknown; subjectId?: unknown },
 ): Promise<AuthorizationDecision> {
   const school = typeof actor.school_code === 'string' && actor.school_code ? actor.school_code : null;
+  if (!isKnownTeacherOperation(req.operation)) return { allowed: false, reason: 'not_assigned' };
   if (!school) return { allowed: false, reason: 'no_school' };
   if (actor.role !== 'teacher' && actor.role !== 'admin') return { allowed: false, reason: 'role_not_permitted' };
 
@@ -209,6 +267,7 @@ export async function authorizeTeacherOperation(
   }
 
   if (actor.role === 'admin') return { allowed: true, className, subjectId, via: 'admin' };
+  if (isAdminOnlyOperation(req.operation)) return { allowed: false, reason: 'admin_only' };
 
   const grants = await loadTeacherGrants(db, actor.id, school);
   if (!isTeacherAuthorized(grants, req.operation, className, subjectId)) return { allowed: false, reason: 'not_assigned' };

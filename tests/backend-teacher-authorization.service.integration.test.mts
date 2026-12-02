@@ -8,9 +8,10 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
+import type { TeacherOperation } from '../backend/src/utils/teacherAuthorization.js';
 import {
   accessibleClasses, authorizeTeacherOperation, canAccessClass, canWriteScore, hasApprovedAssignments,
-  isClassTeacherFor, isMarkAuthorProtected, isSubjectOnlyFor, isTeacherAuthorized, listTeacherAccess,
+  isClassTeacherFor, isKnownTeacherOperation, isMarkAuthorProtected, isSubjectOnlyFor, isTeacherAuthorized, listTeacherAccess,
   loadTeacherGrants, subjectScopeForClass,
 } from '../backend/src/utils/teacherAuthorization.js';
 
@@ -19,6 +20,16 @@ after(async () => { await pool.end(); });
 const sfx = randomUUID().slice(0, 8);
 const cleanupUsers: string[] = [];
 const cleanupSubjects: number[] = [];
+
+// Class-teacher-only operations: each is an explicit entry, none is implied by another.
+const PROGRESSION_OPS = ['students.promote', 'students.retain', 'students.remove', 'students.undo_remove'] as const;
+const STUDENT_RECORD_OPS = ['students.create', 'students.edit', 'students.delete'] as const;
+const CLASS_TEACHER_OPS: readonly TeacherOperation[] = [
+  'attendance.read', 'attendance.write', 'report_remarks.write', 'parents.contact', ...PROGRESSION_OPS, ...STUDENT_RECORD_OPS,
+];
+const SUBJECT_OPS: readonly TeacherOperation[] = ['scores.read', 'scores.write', 'subject_remarks.write'];
+const ADMIN_ONLY_OPS: readonly TeacherOperation[] = ['students.demote', 'students.reinstate'];
+const ALL_OPS: readonly TeacherOperation[] = ['class.view', ...SUBJECT_OPS, ...CLASS_TEACHER_OPS, ...ADMIN_ONLY_OPS];
 
 async function user(label: string, role = 'teacher', school: string | null = 'primary', legacyClass: string | null = null) {
   const { rows } = await query(
@@ -65,9 +76,8 @@ test('teacher authorisation service', async (t) => {
       assert.ok(isClassTeacherFor(g, 'Primary 4') && canAccessClass(g, 'Primary 4'));
       assert.ok(canWriteScore(g, 'Primary 4', sA) && canWriteScore(g, 'Primary 4', sB), 'every subject in the class');
       assert.equal(subjectScopeForClass(g, 'Primary 4'), null);
-      for (const op of ['class.view', 'attendance.read', 'attendance.write', 'students.manage', 'remarks.write', 'parents.contact'] as const) {
-        assert.ok(isTeacherAuthorized(g, op, 'Primary 4'), op);
-      }
+      for (const op of CLASS_TEACHER_OPS) assert.ok(isTeacherAuthorized(g, op, 'Primary 4'), op);
+      assert.ok(isTeacherAuthorized(g, 'class.view', 'Primary 4'));
       assert.ok(isTeacherAuthorized(g, 'scores.write', 'Primary 4', sA));
       assert.ok(!canAccessClass(g, 'Primary 5') && !canWriteScore(g, 'Primary 5', sA), 'no other class');
       assert.deepEqual(await listTeacherAccess(pool, u, 'primary'), [{ classId: p4, className: 'Primary 4', classTeacher: true, subjectIds: null }]);
@@ -86,9 +96,9 @@ test('teacher authorisation service', async (t) => {
       assert.ok(isTeacherAuthorized(g, 'scores.read', 'Primary 4', sA) && isTeacherAuthorized(g, 'scores.write', 'Primary 4', sA));
       assert.ok(!isTeacherAuthorized(g, 'scores.write', 'Primary 4', sB));
       assert.ok(!isTeacherAuthorized(g, 'scores.write', 'Primary 4'), 'a score operation without a subject is refused');
-      for (const op of ['attendance.read', 'attendance.write', 'students.manage', 'remarks.write', 'parents.contact'] as const) {
-        assert.ok(!isTeacherAuthorized(g, op, 'Primary 4'), `${op} is class-teacher only`);
-      }
+      for (const op of CLASS_TEACHER_OPS) assert.ok(!isTeacherAuthorized(g, op, 'Primary 4'), `${op} is class-teacher only`);
+      assert.ok(isTeacherAuthorized(g, 'subject_remarks.write', 'Primary 4', sA), 'subject remark inside the approved subject');
+      assert.ok(!isTeacherAuthorized(g, 'subject_remarks.write', 'Primary 4', sB));
       assert.deepEqual(await listTeacherAccess(pool, u, 'primary'), [{ classId: p4, className: 'Primary 4', classTeacher: false, subjectIds: [sA] }]);
     });
 
@@ -128,9 +138,7 @@ test('teacher authorisation service', async (t) => {
       const g = await loadTeacherGrants(pool, u, 'primary');
       assert.ok(!hasApprovedAssignments(g));
       assert.deepEqual(accessibleClasses(g), []);
-      for (const op of ['class.view', 'scores.read', 'scores.write', 'attendance.read', 'attendance.write', 'students.manage'] as const) {
-        assert.ok(!isTeacherAuthorized(g, op, 'Primary 4', sA), op);
-      }
+      for (const op of ALL_OPS) assert.ok(!isTeacherAuthorized(g, op, 'Primary 4', sA), op);
       const d = await authorizeTeacherOperation(pool, { id: u, role: 'teacher', school_code: 'primary' }, { operation: 'class.view', classId: p4 });
       assert.deepEqual(d, { allowed: false, reason: 'not_assigned' });
     });
@@ -233,6 +241,136 @@ test('teacher authorisation service', async (t) => {
       assert.equal(await isMarkAuthorProtected(pool, plain, 'primary', 'Primary 4'), false, 'legacy assigned_class is ignored');
       assert.equal(await isMarkAuthorProtected(pool, null, 'primary', 'Primary 4'), false);
     });
+    // ── T-003A-01B: refined operation boundaries ─────────────────────────────────────────
+    const asTeacher = (id: string, school = 'primary') => ({ id, role: 'teacher', school_code: school });
+    const decide = (id: string, operation: TeacherOperation, classId: number, subjectId?: number, school = 'primary') =>
+      authorizeTeacherOperation(pool, asTeacher(id, school), { operation, classId, subjectId });
+
+    await t.test('B1. class teacher manages progression in their approved class', async () => {
+      const u = await user('b1'); await assign(u, p4, 'class_teacher');
+      const g = await loadTeacherGrants(pool, u, 'primary');
+      for (const op of PROGRESSION_OPS) {
+        assert.ok(isTeacherAuthorized(g, op, 'Primary 4'), op);
+        assert.deepEqual(await decide(u, op, p4), { allowed: true, className: 'Primary 4', subjectId: null, via: 'class_teacher' }, op);
+      }
+    });
+
+    await t.test('B2. subject-only teacher cannot manage progression (nor demote/reinstate)', async () => {
+      const u = await user('b2'); await assign(u, p4, 'subject_teacher', sA);
+      for (const op of [...PROGRESSION_OPS, ...ADMIN_ONLY_OPS]) {
+        assert.deepEqual(await decide(u, op, p4), { allowed: false, reason: ADMIN_ONLY_OPS.includes(op) ? 'admin_only' : 'not_assigned' }, op);
+      }
+    });
+
+    await t.test('B3. class teacher cannot manage progression in another class', async () => {
+      const u = await user('b3'); await assign(u, p4, 'class_teacher'); await assign(u, p5, 'subject_teacher', sA);
+      for (const op of PROGRESSION_OPS) {
+        assert.deepEqual(await decide(u, op, p5), { allowed: false, reason: 'not_assigned' }, `${op} in P5 (subject grant only)`);
+      }
+      const other = await user('b3-other'); await assign(other, p4, 'class_teacher');
+      for (const op of PROGRESSION_OPS) assert.equal((await decide(other, op, p5)).allowed, false, `${op} in unassigned P5`);
+    });
+
+    await t.test('B4. class teacher has no unrestricted student CRUD: no umbrella permission, each operation exact-class only', async () => {
+      const u = await user('b4'); await assign(u, p4, 'class_teacher');
+      const g = await loadTeacherGrants(pool, u, 'primary');
+      // the retired umbrella token and wildcard-style tokens are not operations at all
+      for (const bogus of ['students.manage', 'students.*', 'students', '*', 'students.write', '', null, undefined, {}]) {
+        assert.equal(isKnownTeacherOperation(bogus), false, String(bogus));
+        assert.equal(isTeacherAuthorized(g, bogus as never, 'Primary 4'), false, `unknown op ${String(bogus)} must be denied`);
+        assert.deepEqual(await authorizeTeacherOperation(pool, asTeacher(u), { operation: bogus as never, classId: p4 }), { allowed: false, reason: 'not_assigned' });
+      }
+      for (const op of STUDENT_RECORD_OPS) {
+        assert.equal((await decide(u, op, p4)).allowed, true, `${op} in own class`);
+        assert.equal((await decide(u, op, p5)).allowed, false, `${op} in another class`);
+        assert.equal((await decide(u, op, jss1, undefined, 'primary')).allowed, false, `${op} in another school's class`);
+      }
+      // administrator-only corrections are never reachable through class-teacher authority
+      for (const op of ADMIN_ONLY_OPS) assert.deepEqual(await decide(u, op, p4), { allowed: false, reason: 'admin_only' }, op);
+      // admin keeps full authority within the school
+      const adm = await user('b4adm', 'admin', null);
+      for (const op of [...STUDENT_RECORD_OPS, ...ADMIN_ONLY_OPS]) {
+        const d = await authorizeTeacherOperation(pool, { id: adm, role: 'admin', school_code: 'primary' }, { operation: op, classId: p5 });
+        assert.equal(d.allowed, true, `admin ${op}`);
+      }
+    });
+
+    await t.test('B5. subject teacher may write subject records and remarks inside the approved class/subject', async () => {
+      const u = await user('b5'); await assign(u, p4, 'subject_teacher', sA);
+      for (const op of SUBJECT_OPS) {
+        assert.deepEqual(await decide(u, op, p4, sA), { allowed: true, className: 'Primary 4', subjectId: sA, via: 'subject_teacher' }, op);
+      }
+      assert.equal((await decide(u, 'class.view', p4)).allowed, true);
+    });
+
+    await t.test('B6. subject teacher is refused those operations in an unassigned subject or class', async () => {
+      const u = await user('b6'); await assign(u, p4, 'subject_teacher', sA);
+      for (const op of SUBJECT_OPS) {
+        assert.deepEqual(await decide(u, op, p4, sB), { allowed: false, reason: 'not_assigned' }, `${op} other subject`);
+        assert.deepEqual(await decide(u, op, p5, sA), { allowed: false, reason: 'not_assigned' }, `${op} other class`);
+        assert.deepEqual(await decide(u, op, p4), { allowed: false, reason: 'not_assigned' }, `${op} without a subject`);
+      }
+      assert.equal((await decide(u, 'class.view', p5)).allowed, false);
+    });
+
+    await t.test('B7. mixed-role teacher: union of the two scopes with no cross-class leakage (parents.contact stays class-teacher only)', async () => {
+      const u = await user('b7'); await assign(u, p4, 'class_teacher'); await assign(u, p5, 'subject_teacher', sA);
+      for (const op of CLASS_TEACHER_OPS) {
+        assert.equal((await decide(u, op, p4)).allowed, true, `${op} in P4 (class teacher)`);
+        assert.equal((await decide(u, op, p5)).allowed, false, `${op} in P5 (subject grant must not leak class-teacher authority)`);
+      }
+      for (const op of SUBJECT_OPS) {
+        assert.equal((await decide(u, op, p4, sB)).allowed, true, `${op} P4 any subject`);
+        assert.equal((await decide(u, op, p5, sA)).allowed, true, `${op} P5 granted subject`);
+        assert.equal((await decide(u, op, p5, sB)).allowed, false, `${op} P5 other subject`);
+      }
+      // a subject teacher in P4 plus class teacher in P5 is the mirror image
+      const m = await user('b7m'); await assign(m, p5, 'class_teacher'); await assign(m, p4, 'subject_teacher', sB);
+      assert.equal((await decide(m, 'students.promote', p4)).allowed, false);
+      assert.equal((await decide(m, 'students.promote', p5)).allowed, true);
+      assert.equal((await decide(m, 'subject_remarks.write', p4, sA)).allowed, false);
+    });
+
+    await t.test('B8. pending, inactive, review_required, rejected and unassigned grants give no access to any operation', async () => {
+      const none = await user('b8none');
+      const bad = await user('b8bad');
+      let i = 0;
+      for (const status of ['pending', 'inactive', 'rejected', 'review_required']) {
+        const c = [p4, p5][i++ % 2];
+        await assign(bad, c, 'class_teacher', null, status);
+      }
+      await assign(bad, p4, 'subject_teacher', sA, 'pending'); await assign(bad, p5, 'subject_teacher', sB, 'inactive');
+      for (const id of [none, bad]) for (const cid of [p4, p5]) for (const op of ALL_OPS) {
+        assert.equal((await decide(id, op, cid, sA)).allowed, false, `${op} class ${cid}`);
+        assert.equal((await decide(id, op, cid, sB)).allowed, false, `${op} class ${cid} subject B`);
+      }
+    });
+
+    await t.test('B9. legacy fields cannot authorise any operation', async () => {
+      const adm = await user('b9adm', 'admin', null);
+      const u = await user('b9', 'teacher', 'primary', 'Primary 4');
+      await query('UPDATE users SET assigned_class_names=$2::text[] WHERE id=$1', [u, ['Primary 4', 'Primary 5']]);
+      await legacyGrant(u, p4, sA, adm); await legacyGrant(u, p5, sB, adm);
+      for (const cid of [p4, p5]) for (const op of ALL_OPS) {
+        assert.equal((await decide(u, op, cid, sA)).allowed, false, `${op} class ${cid} subject A`);
+        assert.equal((await decide(u, op, cid, sB)).allowed, false, `${op} class ${cid} subject B`);
+      }
+    });
+
+    await t.test('B10. cross-school access is denied for every operation', async () => {
+      const u = await user('b10'); await assign(u, p4, 'class_teacher');
+      for (const op of ALL_OPS) {
+        assert.equal((await decide(u, op, jss1, sSec)).allowed, false, `${op} secondary class from a primary teacher`);
+      }
+      assert.deepEqual(await decide(u, 'scores.write', p4, sSec), { allowed: false, reason: 'subject_not_in_school' });
+      const sec = await user('b10sec', 'teacher', 'secondary'); await assign(sec, jss1, 'class_teacher', null, 'approved', 'secondary');
+      assert.equal((await decide(sec, 'students.promote', jss1, undefined, 'secondary')).allowed, true);
+      for (const op of ALL_OPS) {
+        assert.equal((await decide(sec, op, p4, sA, 'primary')).allowed, false, `${op} secondary teacher evaluated in primary`);
+        assert.equal((await decide(sec, op, jss1, sSec, 'primary')).allowed, false, `${op} secondary class evaluated in primary`);
+      }
+    });
+
   } finally {
     await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [cleanupUsers]);
     await query('DELETE FROM subjects WHERE id = ANY($1::int[])', [cleanupSubjects]);
