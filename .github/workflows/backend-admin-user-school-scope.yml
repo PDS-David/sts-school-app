@@ -11,6 +11,9 @@ on:
       - "backend/migrations/**"
       - "tests/backend-admin-user-school-scope.integration.test.mts"
       - "tests/backend-admin-registration-decisions.integration.test.mts"
+      - "tests/backend-registration-verification.integration.test.mts"
+      - "backend/src/routes/registrations.ts"
+      - "backend/src/utils/registrationDecisions.ts"
       - "backend/src/middleware/auth.ts"
       - ".github/workflows/backend-admin-user-school-scope.yml"
 
@@ -60,6 +63,6 @@ jobs:
       - name: Apply numbered migrations against the fresh baseline
         run: npm run db:migrate --workspace=backend
       - name: Run admin user school-scope and registration-decision regressions
-        run: node --import tsx --test tests/backend-admin-user-school-scope.integration.test.mts tests/backend-admin-registration-decisions.integration.test.mts
+        run: node --import tsx --test tests/backend-admin-user-school-scope.integration.test.mts tests/backend-admin-registration-decisions.integration.test.mts tests/backend-registration-verification.integration.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
