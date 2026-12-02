@@ -421,7 +421,11 @@ router.get('/classes', async (req, res) => {
   if (user.role === 'teacher') {
     if (!sc) return res.json({ classes: [] });
     const grants = await loadTeacherGrants({ query }, user.id, sc);
-    const names = accessibleClasses(grants);
+    // Attendance requires class-teacher authority; other class pickers (for example
+    // score entry) may list subject-assigned classes as well.
+    const names = req.query.scope === 'attendance'
+      ? grants.classTeacherClasses
+      : accessibleClasses(grants);
     if (!names.length) return res.json({ classes: [] });
     const { rows } = await query(
       'SELECT * FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY id',
