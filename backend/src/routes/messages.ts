@@ -67,6 +67,13 @@ router.post('/', messageSendLimiter, async (req, res) => {
     return res.status(403).json({ error: RECIPIENT_ERROR[user.role] ?? 'Not allowed to message this recipient' });
   }
 
+  // Teacher messages currently support only general or explicit subject
+  // context. Reject arbitrary context types so callers cannot smuggle a
+  // subject/topic reference through an unvalidated context namespace.
+  if (user.role === 'teacher' && context_type !== undefined && !['general', 'subject'].includes(context_type)) {
+    return res.status(400).json({ error: 'Teacher message context_type must be general or subject.' });
+  }
+
   // A subject-context message is narrower than ordinary class communication:
   // it must target a student on an active roster and the sender must hold the
   // exact approved (class, subject) grant, or be that class's approved class
