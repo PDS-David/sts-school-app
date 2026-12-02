@@ -90,6 +90,8 @@ const ids = (...actors: Actor[]) => actors.map(a => a.id).sort();
 
 // Actors, assigned in before().
 let tA: Actor, tB: Actor, tMulti: Actor, tSubj: Actor, tUnrelated: Actor, tSecondary: Actor, tNoClass: Actor;
+const noApprovedTeachers: Actor[] = [];
+let approvedSubjectId: number;
 let adminP: Actor, adminS: Actor, adminGlobal: Actor, adminLegacy: Actor;
 let promoted: Awaited<ReturnType<typeof mkStudent>>, current: Awaited<ReturnType<typeof mkStudent>>, removed: Awaited<ReturnType<typeof mkStudent>>;
 let secondaryStu: Awaited<ReturnType<typeof mkStudent>>, unrelatedStu: Awaited<ReturnType<typeof mkStudent>>, noRoster: Awaited<ReturnType<typeof mkStudent>>;
@@ -115,6 +117,22 @@ before(async () => {
   tNoClass = await mkUser('tNoClass', 'teacher'); // no class, no subject grant
   tSecondary = await mkUser('tSecondary', 'teacher', { school: 'secondary', assignedClass: A }); // same class NAME, other school
 
+  // Legacy-only and non-approved assignment states must never become messaging authority.
+  noApprovedTeachers.push(await mkUser('tLegacyOnly', 'teacher', { assignedClass: A }));
+  for (const [label, status] of [
+    ['tPending', 'pending'], ['tReview', 'review_required'], ['tRejected', 'rejected'], ['tInactive', 'inactive'],
+  ] as const) {
+    const actor = await mkUser(label, 'teacher', { assignedClass: A });
+    noApprovedTeachers.push(actor);
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin,review_note)
+       SELECT $1,'primary',c.id,'class_teacher',$2,'admin',
+              CASE WHEN $2='review_required' THEN 'awaiting review' ELSE NULL END
+       FROM classes c WHERE c.school_code='primary' AND c.name=$3`,
+      [actor.id, status, A],
+    );
+  }
+
   // Seed only approved assignments for operational teachers. Legacy fields remain
   // populated on several fixtures deliberately, proving they grant no authority.
   await approveClassTeacher(tA.id, 'primary', [A]);
@@ -130,7 +148,8 @@ before(async () => {
 
   // tSubj teaches one subject in class A only.
   const { rows: subj } = await query(`INSERT INTO subjects(school_code,name) VALUES('primary',$1) RETURNING id`, [`RS Subject ${tag}`]);
-  created.subjects.push(Number(subj[0].id));
+  approvedSubjectId = Number(subj[0].id);
+  created.subjects.push(approvedSubjectId);
   await query(
     `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
      SELECT $1,'primary',c.id,'subject_teacher',$2,'approved','admin'
@@ -203,7 +222,7 @@ test('multi-class teacher reaches both rosters without mixing in other classes o
   for (const a of [pUnrelated, pRemoved, pSecondary, pNoRoster, unrelatedStu.login]) assert.ok(!mineIds.includes(a.id));
 });
 
-test('subject-only teacher reaches students of the subject class but NEVER parents', async () => {
+test('subject-only teacher reaches only the approved class roster and overlapping teacher scope, never parents', async () => {
   const contacts = await contactIds(tSubj);
   const got = contacts.map(c => c.id);
   assert.ok(got.includes(current.login.id), 'students on the granted class roster are reachable');
@@ -212,8 +231,45 @@ test('subject-only teacher reaches students of the subject class but NEVER paren
   assert.ok(got.includes(tA.id), 'the class teacher of the granted class is reachable');
   assert.ok(!got.includes(tB.id) && !got.includes(tUnrelated.id), 'teachers without an overlapping approved class/subject grant are hidden');
   assert.ok(!got.includes(tSecondary.id), 'teachers of another school are not');
-  const noClass = await contactIds(tNoClass);
-  assert.equal(noClass.filter(c => c.role === 'parent' || c.role === 'student').length, 0, 'a teacher with no class or grant reaches no family');
+  assert.deepEqual(await contactIds(tNoClass), [], 'a teacher with no approved grant receives no contacts');
+});
+
+test('legacy-only, pending, review-required, rejected and inactive teachers receive no messaging contacts or delivery authority', async () => {
+  for (const teacher of noApprovedTeachers) {
+    assert.deepEqual(await contactIds(teacher), [], `${teacher.username} must fail closed`);
+    assert.equal((await send(teacher, tA)).status, 403, `${teacher.username} cannot send to a teacher`);
+    assert.equal((await send(teacher, current.login)).status, 403, `${teacher.username} cannot send to a student`);
+  }
+});
+
+test('subject-context delivery validates the exact approved class/subject grant and recipient roster', async () => {
+  const { rows } = await query(
+    `INSERT INTO subjects(school_code,name) VALUES('primary',$1) RETURNING id`,
+    [`RS Unassigned Subject ${tag}`],
+  );
+  const unassignedSubjectId = Number(rows[0].id);
+  created.subjects.push(unassignedSubjectId);
+
+  assert.equal((await api(tSubj, '/messages', { method: 'POST', body: {
+    recipient_id: current.login.id, body: 'valid subject context', context_type: 'subject', context_id: approvedSubjectId,
+  } })).status, 201);
+  assert.equal((await api(tSubj, '/messages', { method: 'POST', body: {
+    recipient_id: current.login.id, body: 'wrong subject', context_type: 'subject', context_id: unassignedSubjectId,
+  } })).status, 403);
+  assert.equal((await api(tSubj, '/messages', { method: 'POST', body: {
+    recipient_id: promoted.login.id, body: 'wrong class', context_type: 'subject', context_id: approvedSubjectId,
+  } })).status, 403);
+  assert.equal((await api(tA, '/messages', { method: 'POST', body: {
+    recipient_id: current.login.id, body: 'class teacher subject context', context_type: 'subject', context_id: approvedSubjectId,
+  } })).status, 201, 'class teachers may message in a subject context within their class');
+});
+
+test('forged and unknown recipient IDs are rejected before message insertion or push delivery', async () => {
+  const before = await query('SELECT count(*)::int AS n FROM messages WHERE sender_id=$1', [tA.id]);
+  const response = await api(tA, '/messages', { method: 'POST', body: { recipient_id: randomUUID(), body: 'forged recipient' } });
+  assert.equal(response.status, 403);
+  const after = await query('SELECT count(*)::int AS n FROM messages WHERE sender_id=$1', [tA.id]);
+  assert.equal(Number(after.rows[0].n), Number(before.rows[0].n), 'unauthorized recipient must not create a message');
 });
 
 test('admin contacts are same-school or unscoped (never another school’s), and never expose login usernames', async () => {
