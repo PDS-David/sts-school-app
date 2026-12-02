@@ -604,7 +604,7 @@ function AdminUsersScreenContent() {
             <Text style={{ color: Colors.textSub, marginBottom: Spacing.sm }}>
               {rejectTarget?.username} will not be able to sign in. Nothing is deleted. Give a reason:
             </Text>
-            <Input value={rejectReason} onChangeText={setRejectReason} placeholder="Reason (required)" maxLength={300} multiline numberOfLines={3} />
+            <Input value={rejectReason} onChangeText={(v) => setRejectReason(v.slice(0, 300))} placeholder="Reason (required)" multiline numberOfLines={3} />
             <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
               <Btn label="Cancel" onPress={() => setRejectTarget(null)} variant="outline" style={{ flex: 1 }} />
               <Btn label="Reject" onPress={submitReject} loading={rejecting} disabled={rejectReason.trim().length < 3} style={{ flex: 1 }} />
