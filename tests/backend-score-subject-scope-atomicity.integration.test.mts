@@ -101,6 +101,19 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       [subjectTeacher.id, subjectIds[0], subjectIds[1]],
     );
 
+    // T-003A-02: teacher authority for score routes comes only from approved teacher_assignments.
+    // The legacy rows above are kept (other routes still read them) and mirrored here.
+    const approve = (userId: string, className: string, role: 'class_teacher' | 'subject_teacher', subjectId: number | null = null) => query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+       SELECT $1,'primary',c.id,$3,$4,'approved','admin' FROM classes c WHERE c.school_code='primary' AND c.name=$2`,
+      [userId, className, role, subjectId],
+    );
+    await approve(subjectTeacher.id, 'Primary 4', 'subject_teacher', subjectIds[0]);
+    await approve(subjectTeacher.id, 'Primary 5', 'subject_teacher', subjectIds[1]);
+    await approve(classTeacher.id, 'Primary 4', 'class_teacher');
+    await approve(multiClassTeacher.id, 'Primary 5', 'class_teacher');
+    await approve(multiClassTeacher.id, 'Primary 6', 'class_teacher');
+
     const studentRows = await Promise.all([
       query(
         `INSERT INTO students(full_name,class_name,school_code,admission_number,user_id)

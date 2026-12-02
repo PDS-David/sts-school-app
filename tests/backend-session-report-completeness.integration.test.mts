@@ -41,6 +41,12 @@ test('session report completeness includes subjects with no marks in any term', 
       [username, schoolCode],
     );
     userId = String(users[0].id);
+    // T-003A-02: score-route authority comes only from an approved teacher_assignments row.
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin)
+       SELECT $1,$2,c.id,'class_teacher','approved','admin' FROM classes c WHERE c.school_code=$2 AND c.name='Primary 1'`,
+      [userId, schoolCode],
+    );
     const token = signAccess({
       id: userId,
       username,

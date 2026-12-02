@@ -86,6 +86,30 @@ async function makeTeacher(label: string, o: TeacherOpts = {}) {
       }
     }
   }
+  // T-003A-02: score-route authority comes only from approved teacher_assignments. Mirror the legacy
+  // fixture (class teacher for assigned_class + class_names, else subject teacher per class x subject).
+  const school = o.school ?? 'primary';
+  if (o.assignedClass) {
+    for (const className of new Set([o.assignedClass, ...(o.classNames ?? [])])) {
+      await query(
+        `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin)
+         SELECT $1,$2,c.id,'class_teacher','approved','admin' FROM classes c WHERE c.school_code=$2 AND c.name=$3`,
+        [id, school, className],
+      );
+    }
+  } else {
+    for (const className of o.classNames ?? []) {
+      for (const sid of o.subjectIds ?? []) {
+        await query(
+          `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+           SELECT $1,$2,c.id,'subject_teacher',s.id,'approved','admin'
+             FROM classes c JOIN subjects s ON s.id=$4 AND s.school_code=c.school_code
+            WHERE c.school_code=$2 AND c.name=$3`,
+          [id, school, className, sid],
+        );
+      }
+    }
+  }
   return { id, username };
 }
 
@@ -241,6 +265,12 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
 
     // Assignment change takes effect on the very next request (no re-login).
     await query(`UPDATE users SET assigned_class='Primary 5', assigned_class_names=ARRAY['Primary 5']::text[] WHERE id=$1`, [classTeacher.id]);
+    await query(`UPDATE teacher_assignments SET status='inactive' WHERE user_id=$1 AND role='class_teacher'`, [classTeacher.id]);
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin)
+       SELECT $1,'primary',c.id,'class_teacher','approved','admin' FROM classes c WHERE c.school_code='primary' AND c.name='Primary 5'`,
+      [classTeacher.id],
+    );
     assert.equal((await call(base, 'POST', '/scores', newToken, score(p4, subjectIds[0], termIds[0]))).status, 403, 'reassigned teacher loses the old class immediately');
     assert.equal((await call(base, 'POST', '/scores', newToken, score(p5, subjectIds[0], termIds[0]))).status, 200, 'and gains the new class immediately');
 
