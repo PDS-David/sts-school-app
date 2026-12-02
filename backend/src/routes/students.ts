@@ -692,6 +692,16 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
     const changed = await withTransaction(async (client) => {
       const gated = await gate(client, 'correct');
       if (!gated.ok) return gated;
+      // 'reinstate' reverses a roster removal, so it carries the same removal-ownership safeguard as
+      // 'undo_remove': a teacher may reinstate only a removal they made themselves in the current
+      // academic year (the standing decision). An administrator's or a peer teacher's removal, an
+      // earlier year's removal, or any non-removal state is the administrator's to reinstate.
+      // (Class scope was already enforced above and re-checked on this connection by gate().)
+      const standing = gated.existing;
+      if (user.role === 'teacher' &&
+          (!standing || standing.decision !== 'remove' || standing.actorRole !== 'teacher' || standing.actorId !== user.id)) {
+        return { ok: false as const, status: 403, error: 'You can only reinstate a removal you made yourself this academic year. Ask an administrator to reinstate the student.' };
+      }
       const updated = await client.query(
         `UPDATE report_roster_memberships
          SET status='active', removed_at=NULL, changed_by=$1, updated_at=now()

@@ -602,3 +602,67 @@ test('administrators keep full student and roster access, pinned to their school
   assert.equal((await fetch(`${baseUrl}/${b4}`, { method: 'DELETE', headers: globalAdmin.headers })).status, 200);
   assert.equal((await fetch(`${baseUrl}/${b4}/restore`, { method: 'POST', headers: globalAdmin.headers })).status, 200);
 });
+
+// ── 10. reinstate must not bypass removal ownership ─────────────────────────────────────────────
+test('reinstate reverses a removal, so a teacher may reinstate only their own current-year removal in an approved class', async () => {
+  const sfx = randomUUID();
+  const school = await makeSchool(sfx, 'rein');
+  await setCurrentYear(school, `RA-${sfx.slice(0, 6)}-1`);
+  const owner = await makeUser({ role: 'teacher', school, label: 'rein-owner', suffix: sfx });
+  const peer = await makeUser({ role: 'teacher', school, label: 'rein-peer', suffix: sfx });
+  const admin = await makeUser({ role: 'admin', school, label: 'rein-admin', suffix: sfx });
+  for (const t of [owner, peer]) await assign(t, school, 'Primary 4', 'class_teacher');
+
+  // teacher-owned removal: the owner may reinstate; history and audit are written
+  const own = await makeStudent(school, 'Primary 4', `REIN Own ${sfx}`);
+  assert.equal((await decide(owner, own, { action: 'remove' })).status, 200);
+  assert.equal((await decide(owner, own, { action: 'reinstate' })).status, 200);
+  assert.deepEqual(await membership(own), { class_name: 'Primary 4', status: 'active' });
+  assert.deepEqual((await eventTypes(own)).map(e => [e.event_type, e.details.actor_role]), [['removed', 'teacher'], ['reinstated', 'teacher']]);
+  const audit = (await query(`SELECT action FROM audit_log WHERE entity='student' AND entity_id=$1 ORDER BY id`, [own])).rows.map(r => r.action);
+  assert.deepEqual(audit, ['remove_report_roster_membership', 'reinstate_report_roster_membership']);
+
+  // peer-teacher removal: another class teacher of the same class is denied, state unchanged
+  const peerRemoved = await makeStudent(school, 'Primary 4', `REIN Peer ${sfx}`);
+  assert.equal((await decide(owner, peerRemoved, { action: 'remove' })).status, 200);
+  assert.equal((await decide(peer, peerRemoved, { action: 'reinstate' })).status, 403);
+  assert.deepEqual(await membership(peerRemoved), { class_name: 'Primary 4', status: 'removed' });
+  assert.deepEqual((await eventTypes(peerRemoved)).map(e => e.event_type), ['removed'], 'a denied reinstate appends no history');
+
+  // administrator-owned removal: the teacher is denied; the administrator may reinstate
+  const adminRemoved = await makeStudent(school, 'Primary 4', `REIN Admin ${sfx}`);
+  assert.equal((await decide(admin, adminRemoved, { action: 'remove' })).status, 200);
+  assert.equal((await decide(owner, adminRemoved, { action: 'reinstate' })).status, 403);
+  assert.deepEqual(await membership(adminRemoved), { class_name: 'Primary 4', status: 'removed' });
+  assert.equal((await decide(admin, adminRemoved, { action: 'reinstate' })).status, 200);
+  assert.deepEqual(await membership(adminRemoved), { class_name: 'Primary 4', status: 'active' });
+  assert.equal((await decide(admin, peerRemoved, { action: 'reinstate' })).status, 200, 'administrators may handle any removal in their school');
+
+  // wrong academic year: the teacher's own earlier-year removal is no longer theirs to reinstate
+  const stale = await makeStudent(school, 'Primary 4', `REIN Stale ${sfx}`);
+  assert.equal((await decide(owner, stale, { action: 'remove' })).status, 200);
+  await setCurrentYear(school, `RA-${sfx.slice(0, 6)}-2`);
+  assert.equal((await decide(owner, stale, { action: 'reinstate' })).status, 403);
+  assert.deepEqual(await membership(stale), { class_name: 'Primary 4', status: 'removed' });
+  assert.equal((await decide(admin, stale, { action: 'reinstate' })).status, 200);
+
+  // out-of-scope class: own removal, but the student is now outside the approved class
+  const moved = await makeStudent(school, 'Primary 4', `REIN Moved ${sfx}`);
+  assert.equal((await decide(owner, moved, { action: 'remove' })).status, 200);
+  await query(`UPDATE report_roster_memberships SET class_name='Primary 5' WHERE student_id=$1`, [moved]);
+  assert.equal((await decide(owner, moved, { action: 'reinstate' })).status, 404);
+  assert.deepEqual(await membership(moved), { class_name: 'Primary 5', status: 'removed' });
+
+  // revoked approval: own removal, assignment withdrawn
+  const revokedTarget = await makeStudent(school, 'Primary 4', `REIN Revoked ${sfx}`);
+  assert.equal((await decide(peer, revokedTarget, { action: 'remove' })).status, 200);
+  await query(`UPDATE teacher_assignments SET status='inactive' WHERE user_id=$1`, [peer.id]);
+  assert.equal((await decide(peer, revokedTarget, { action: 'reinstate' })).status, 403);
+
+  // undo_remove is unchanged and still distinct: same ownership rule, its own audit action
+  const undoTarget = await makeStudent(school, 'Primary 4', `REIN Undo ${sfx}`);
+  assert.equal((await decide(owner, undoTarget, { action: 'remove' })).status, 200);
+  assert.equal((await decide(owner, undoTarget, { action: 'undo_remove' })).status, 200);
+  const undoAudit = (await query(`SELECT action FROM audit_log WHERE entity='student' AND entity_id=$1 ORDER BY id`, [undoTarget])).rows.map(r => r.action);
+  assert.deepEqual(undoAudit, ['remove_report_roster_membership', 'undo_remove_report_roster_membership']);
+});
