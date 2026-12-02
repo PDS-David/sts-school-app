@@ -86,7 +86,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     await approveClassTeacher(classTeacher.id, 'primary', [className]);
     await approveClassTeacher(revoked.id, 'primary', [className]);
     await query(
-      `UPDATE teacher_assignments SET status='revoked'
+      `UPDATE teacher_assignments SET status='inactive'
        WHERE user_id=$1 AND school_code='primary' AND role='class_teacher'`,
       [revoked.id],
     );
@@ -197,7 +197,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, pending.token)).status, 403,
       'pending assignments grant no attendance access');
     assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, revoked.token)).status, 403,
-      'revoked assignments grant no attendance access');
+      'revoked assignments (stored as inactive) grant no attendance access');
 
     assert.equal((await put('/', classTeacher.token, { student_id: studentIds[1], term_id: termId, days_present: 9 })).status, 403,
       'a class teacher cannot write attendance for a different class');
