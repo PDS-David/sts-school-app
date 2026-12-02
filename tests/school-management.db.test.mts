@@ -106,6 +106,24 @@ if (!SERVER_URL) {
   const mathId = Number(subjectInsert.rows.find((r: any) => r.name === 'SMM Mathematics').id);
   const englishId = Number(subjectInsert.rows.find((r: any) => r.name === 'SMM English').id);
   await query('INSERT INTO teacher_subjects(user_id,subject_id) VALUES($1,$2)', [subjectTeacher.id, mathId]);
+  // T-003A-02: score routes authorise teachers only through approved teacher_assignments. The legacy
+  // fields above (assigned_class, teacher_subjects) are kept as-is; they must never grant access.
+  await query(
+    `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at)
+     SELECT $1,'primary',c.id,'class_teacher',NULL,'approved','admin',$2,now()
+       FROM classes c WHERE c.school_code='primary' AND c.name='Primary 4'`,
+    [classTeacher.id, schoolAdmin.id],
+  );
+  // `subjectTeacher` deliberately keeps legacy teacher_subjects data only (no approved assignment), so the
+  // 403 assertion below also proves legacy subject data never grants a marking overview.
+  // `assignedSubjectTeacher` holds an approved subject_teacher assignment and is the positive case.
+  const assignedSubjectTeacher = await createUser('teacher', 'primary');
+  await query(
+    `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at)
+     SELECT $1,'primary',c.id,'subject_teacher',$3,'approved','admin',$2,now()
+       FROM classes c WHERE c.school_code='primary' AND c.name='Primary 4'`,
+    [assignedSubjectTeacher.id, schoolAdmin.id, mathId],
+  );
   const termResult = await query("SELECT id FROM terms WHERE school_code='primary' AND is_current=TRUE LIMIT 1");
   const termId = Number(termResult.rows[0].id);
 
@@ -250,5 +268,9 @@ if (!SERVER_URL) {
       'teacher marking overview must not expose online-learning weekly-effort data');
     assert.equal((await request('/scores/teacher/overview', subjectTeacher)).status, 403,
       'subject-only teacher without an assigned physical class cannot access a marking overview');
+    // Approved subject teachers get only their assigned subject for the class, never other subjects.
+    const subjectOverview = await request('/scores/teacher/overview', assignedSubjectTeacher);
+    assert.equal(subjectOverview.status, 200, JSON.stringify(subjectOverview.payload));
+    assert.deepEqual(subjectOverview.payload.subjects.map((s: any) => s.subject_name), ['SMM Mathematics']);
   });
 }
