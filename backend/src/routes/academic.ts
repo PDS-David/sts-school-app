@@ -1,12 +1,10 @@
 import { Router } from 'express';
-import { assignedTeacherSubjectsForClass } from '../utils/studentRosterScope.js';
 import { query, withTransaction } from '../db/pool.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { SESSION_TERM_NAMES, isValidSessionTermName } from '../utils/terms.js';
 import { audit, auditContextFromRequest, auditInTransaction } from '../utils/audit.js';
 import { checkTermSchoolScope } from '../utils/scope.js';
-import { assignedTeacherClasses } from '../utils/studentRosterScope.js';
-import { hasApprovedAssignments, loadTeacherGrants } from '../utils/teacherAuthorization.js';
+import { accessibleClasses, hasApprovedAssignments, loadTeacherGrants, subjectScopeForClass } from '../utils/teacherAuthorization.js';
 import { normalizeNextTermBegins, validateDaysOpenedValue } from '../utils/termSettings.js';
 
 const router = Router();
@@ -68,6 +66,12 @@ router.get('/terms', async (req, res) => {
 router.get('/terms/current', async (req, res) => {
   const requested = typeof req.query.school_code === 'string' ? req.query.school_code.trim() : undefined;
   const user = req.user!;
+  if (user.role === 'teacher') {
+    const grants = user.school_code ? await loadTeacherGrants({ query }, user.id, user.school_code) : null;
+    if (!grants || !hasApprovedAssignments(grants)) {
+      return res.status(403).json({ error: 'Viewing terms requires an approved teacher assignment. Contact the school administrator.' });
+    }
+  }
   let sc = user.school_code;
   if (user.role === 'admin') {
     if (user.school_code) {
@@ -316,17 +320,41 @@ router.get('/subjects', async (req, res) => {
       sc = requested ?? null;
     }
   }
-  if (user.role === 'teacher' && !user.assigned_class) {
+  if (user.role === 'teacher') {
+    if (!sc) return res.json({ subjects: [] });
+    const grants = await loadTeacherGrants({ query }, user.id, sc);
     const requestedClass = typeof req.query.class_name === 'string' ? req.query.class_name.trim() : '';
-    const allowedClasses = user.assigned_class_names ?? [];
-    if (requestedClass && !allowedClasses.includes(requestedClass)) {
-      return res.status(403).json({ error: 'You can only load subjects assigned to your classes.' });
+    const classes = accessibleClasses(grants);
+    if (requestedClass) {
+      if (!classes.includes(requestedClass)) {
+        return res.status(403).json({ error: 'You can only load subjects for classes covered by your approved assignments.' });
+      }
+      const scope = subjectScopeForClass(grants, requestedClass);
+      if (scope === null) {
+        const { rows } = await query('SELECT * FROM subjects WHERE school_code=$1 ORDER BY name', [sc]);
+        return res.json({ subjects: rows });
+      }
+      if (!scope.length) return res.json({ subjects: [] });
+      const { rows } = await query(
+        'SELECT * FROM subjects WHERE school_code=$1 AND id=ANY($2::int[]) ORDER BY name',
+        [sc, scope],
+      );
+      return res.json({ subjects: rows });
     }
-    const ids = requestedClass
-      ? assignedTeacherSubjectsForClass(user, requestedClass)
-      : [...new Set((user.assigned_class_subjects ?? []).map(grant => Number(grant.subject_id)))];
+
+    // Without a selected class, expose only the union of subjects the teacher can
+    // actually use: all school subjects if at least one approved class-teacher
+    // grant exists, otherwise only explicitly approved subject grants.
+    if (grants.classTeacherClasses.length) {
+      const { rows } = await query('SELECT * FROM subjects WHERE school_code=$1 ORDER BY name', [sc]);
+      return res.json({ subjects: rows });
+    }
+    const ids = [...new Set(Object.values(grants.subjectGrants).flat())];
     if (!ids.length) return res.json({ subjects: [] });
-    const { rows } = await query('SELECT * FROM subjects WHERE school_code=$1 AND id=ANY($2::int[]) ORDER BY name', [sc, ids]);
+    const { rows } = await query(
+      'SELECT * FROM subjects WHERE school_code=$1 AND id=ANY($2::int[]) ORDER BY name',
+      [sc, ids],
+    );
     return res.json({ subjects: rows });
   }
   const { rows } = await query(
@@ -391,9 +419,14 @@ router.get('/classes', async (req, res) => {
     }
   }
   if (user.role === 'teacher') {
-    const names = assignedTeacherClasses(user);
+    if (!sc) return res.json({ classes: [] });
+    const grants = await loadTeacherGrants({ query }, user.id, sc);
+    const names = accessibleClasses(grants);
     if (!names.length) return res.json({ classes: [] });
-    const { rows } = await query('SELECT * FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY id', [sc, names]);
+    const { rows } = await query(
+      'SELECT * FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY id',
+      [sc, names],
+    );
     return res.json({ classes: rows });
   }
   const { rows } = await query(
