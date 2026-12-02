@@ -288,6 +288,9 @@ const SCREENS: Array<[string, string, string]> = [
   ['mobile/src/screens/teacher/TeacherQuestionReviewScreen.tsx', "'/review',{decision,notes:note}", 'Question approved for use'],
   ['mobile/src/screens/WeeklyEffortsScreen.tsx', "api.post('/weekly-efforts', {", 'setModal(false);\n      fetch();'],
   ['mobile/src/screens/WeeklyEffortsScreen.tsx', 'api.post(`/weekly-efforts/${efId}/feedback`', "setFbText('');"],
+  // Independent-review additions: other teacher-reachable writes that enter the offline queue.
+  ['mobile/src/screens/MaterialsScreen.tsx', "api.post('/learning/materials'", "'Material uploaded'"],
+  ['mobile/src/screens/StudentDetailScreen.tsx', 'api.put(`/students/${studentId}`', "'Student particulars updated successfully.'"],
 ];
 for (const [file, call, successMarker] of SCREENS) {
   test(`${file.split('/').pop()} checks server confirmation before any success outcome`, () => {
@@ -522,4 +525,26 @@ test('discarding a failed write requires the explicit confirmation dialog (singl
   const callAt = src.indexOf('removeFailedWrite(item.id)');
   assert.ok(alertAt >= 0 && confirmAt > alertAt && callAt > confirmAt, 'discard happens only inside the confirmed destructive action');
   assert.ok(src.includes("text: 'Keep', style: 'cancel'"), 'user can back out (Keep)');
+});
+
+// ── Independent review: retry race + labels for the additional teacher writes ──
+test('double-tapping Retry on one failed write queues it exactly once', async () => {
+  await reset();
+  net.mode = 'network';
+  await api.post('/weekly-efforts/7/feedback', FEEDBACK);
+  net.mode = 400;
+  await flushOutbox();
+  const [failed] = await getFailedWrites();
+  await Promise.all([requeueFailedWrite(failed.id), requeueFailedWrite(failed.id)]);
+  assert.equal((await getOutbox()).length, 1, 'one failed write must produce exactly one queued retry');
+  assert.equal((await getFailedWrites()).length, 0);
+  net.mode = 'ok';
+  net.writes.length = 0;
+  await flushOutbox();
+  assert.equal(net.writes.filter((w) => w.url.endsWith('/feedback')).length, 1, 'exactly one request is sent');
+});
+
+test('learning-material and student-particulars writes are labelled for the banner', () => {
+  assert.equal(describeQueuedWrite('/learning/materials'), 'Learning material');
+  assert.equal(describeQueuedWrite('/students/abc-123'), 'Student particulars');
 });

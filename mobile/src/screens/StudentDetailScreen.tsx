@@ -126,12 +126,17 @@ export default function StudentDetailScreen({ route, navigation }: any) {
     }
     setSavingProfile(true);
     try {
-      await api.put(`/students/${studentId}`, {
+      const response = await api.put(`/students/${studentId}`, {
         full_name: editFullName.trim(),
         gender: editGender.trim() || undefined,
         date_of_birth: editDob.trim() || undefined,
         admission_number: editAdmissionNumber.trim(),
       });
+      if (!isServerConfirmedWrite(response)) {
+        // Queued/202: keep the typed values; do not report the particulars as updated.
+        Alert.alert(UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage('student particulars'));
+        return;
+      }
       Alert.alert('Saved', 'Student particulars updated successfully.');
       fetch();
     } catch (e: any) {

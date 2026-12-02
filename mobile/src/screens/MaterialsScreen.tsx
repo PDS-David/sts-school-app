@@ -12,6 +12,7 @@ import { Card, Btn, Input, Loader, Empty, SectionHeader, Badge } from '../compon
 import { Colors, Spacing, Fonts, Radius } from '../theme';
 import { getMaterialDownloadTarget, isSafeMaterialUrl } from '../utils/materialDownload';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
 
 const TYPE_ICON: Record<string, string> = {
   pdf: 'document-text', video: 'videocam', doc: 'document', link: 'link',
@@ -141,7 +142,12 @@ export default function MaterialsScreen({ route }: any) {
     if (!isSafeMaterialUrl(form.url.trim())) { setDialog({ title: 'Invalid URL', message: 'Material links must use a valid HTTPS address.', hideCancel: true }); return; }
     setSaving(true);
     try {
-      await api.post('/learning/materials', { ...form, title: form.title.trim(), url: form.url.trim(), subject_id: Number(form.subject_id) || null });
+      const response = await api.post('/learning/materials', { ...form, title: form.title.trim(), url: form.url.trim(), subject_id: Number(form.subject_id) || null });
+      if (!isServerConfirmedWrite(response)) {
+        // Queued/202: not confirmed. Keep the form open with the entered values.
+        setDialog({ title: UNCONFIRMED_WRITE_TITLE, message: unconfirmedWriteMessage('learning material'), hideCancel: true });
+        return;
+      }
       setModal(false);
       await fetch();
       setDialog({ title: 'Material uploaded', message: 'The learning material has been added.', hideCancel: true });

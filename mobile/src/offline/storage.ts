@@ -209,10 +209,24 @@ export function removeFailedWrite(id: string, userNamespace?: string): Promise<v
   return failedOutbox.remove(id, userNamespace);
 }
 
+// Concurrent retries of the same failed write (e.g. a double tap on "Retry") share one
+// operation. Without this both callers read the failed copy before either removed it and
+// each queued a copy, so the write would be sent twice.
+const requeueInFlight = new Map<string, Promise<void>>();
+
 /** Puts a failed write back in the outbox for another attempt (re-queue first, then drop the failed copy). */
-export async function requeueFailedWrite(id: string, userNamespace?: string): Promise<void> {
-  const item = (await failedOutbox.getAll(userNamespace)).find((f) => f.id === id);
-  if (!item) return;
-  await enqueueRequest({ method: item.method, url: item.url, data: item.data, headers: item.headers }, userNamespace);
-  await failedOutbox.remove(id, userNamespace);
+export function requeueFailedWrite(id: string, userNamespace?: string): Promise<void> {
+  const key = `${userNamespace ?? namespace}:${id}`;
+  const existing = requeueInFlight.get(key);
+  if (existing) return existing;
+  const run = (async () => {
+    const item = (await failedOutbox.getAll(userNamespace)).find((f) => f.id === id);
+    if (!item) return;
+    await enqueueRequest({ method: item.method, url: item.url, data: item.data, headers: item.headers }, userNamespace);
+    await failedOutbox.remove(id, userNamespace);
+  })();
+  requeueInFlight.set(key, run);
+  const done = () => { if (requeueInFlight.get(key) === run) requeueInFlight.delete(key); };
+  run.then(done, done);
+  return run;
 }
