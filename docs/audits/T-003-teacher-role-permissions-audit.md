@@ -4,6 +4,7 @@
 - Branch: `fix/T-003-teacher-role-permissions`
 - Base: `master` at `acc89719e` (T-001 merge commit `acc89719ed9382df01d52d2b8f42542312e0fba9`)
 - Scope boundary: T-002 (assignment-request workflow) is **not** part of T-003 and must not be combined with it.
+- Revision 2 (documentation only): the proposed status model now explicitly includes `review_required` everywhere it is described, and legacy `teacher_class_subjects` rows with `created_by IS NULL` are backfilled as `review_required`, not `approved`.
 
 ## How to read this document
 
@@ -37,7 +38,7 @@ Approval is only a user-level flag (`users.pending_admin_review`); no per-assign
 Other verified facts about the current model:
 
 - `requireAuth` reloads role, school and assignments from the database on every request (`middleware/auth.ts`); `hydrateAuthUser` (`utils/authClaims.ts`) copies the legacy fields into `req.user`.
-- `teacher_class_subjects` rows have no status column. Migration 0021 backfilled rows as a cross product of `teacher_subjects` × `assigned_class_names` for teachers with `assigned_class IS NULL`, leaving `created_by` NULL. Admin-created rows set `created_by` (`routes/admin.ts` ~L370, ~L593).
+- `teacher_class_subjects` rows have no status column. Migration 0021 backfilled rows as a cross product of `teacher_subjects` × `assigned_class_names` for teachers with `assigned_class IS NULL`, leaving `created_by` NULL. Admin-created rows set `created_by` (`routes/admin.ts` ~L370, ~L593). The same migration declares `created_by` as `REFERENCES users(id) ON DELETE SET NULL` (VERIFIED from the DDL), so a NULL `created_by` can also appear on an explicit admin-created grant whose creating admin account was later deleted. `created_by IS NULL` therefore does not prove inferred origin; see section 6.
 - `assertTeacherReadyForApproval` (`utils/teacherAssignments.ts`) branches on `assigned_class` first (class teacher: class must exist; otherwise subject teacher: at least one class, subject and valid grant).
 - Classes in `assigned_class_names` are stored as **name text**, not class IDs.
 - Admin create/edit enforces one class-teacher account per class by application check (`routes/admin.ts` ~L248-259, ~L348-350, ~L559-561).
@@ -153,25 +154,39 @@ One table; one row per class-teacher class, or per (class, subject) pair for a s
 | `id` | uuid primary key |
 | `user_id`, `school_code`, `class_id` | composite foreign keys `(user_id, school_code)`, `(class_id, school_code)` |
 | `role` | `'class_teacher'` or `'subject_teacher'` |
-| `subject_id` | NULL for `class_teacher`; required for `subject_teacher`; composite FK `(subject_id, school_code)`; enforced by a CHECK |
-| `status` | `'pending'`, `'approved'`, `'rejected'`, `'inactive'` plus the review-required state described in section 6 |
+| `subject_id` | NULL for `class_teacher`; required for `subject_teacher`; composite FK `(subject_id, school_code)`; enforced by `CHECK ((role='class_teacher' AND subject_id IS NULL) OR (role='subject_teacher' AND subject_id IS NOT NULL))` |
+| `status` | Exactly five allowed values: `'pending'`, `'approved'`, `'review_required'`, `'rejected'`, `'inactive'`; enforced by `CHECK (status IN ('pending','approved','review_required','rejected','inactive'))`. Only `approved` grants access. See 5.1. |
 | `origin` | `'admin'` or `'legacy_backfill'` |
-| `decided_by`, `decided_at` | NULL for legacy rows; never invented |
-| `review_note` | free text explaining why a legacy row needs review |
+| `decided_by`, `decided_at` | NULL for legacy rows that no administrator has decided; never invented or backdated. Set to the real reviewer and time when an administrator resolves the row (6.1). |
+| `review_note` | Reason code and free text for a legacy row (for example `LEGACY_ADDITIONAL_CLASS`, `LEGACY_INFERRED_0021_GRANT`). Must be non-null when `status='review_required'`, enforced by `CHECK (status <> 'review_required' OR review_note IS NOT NULL)`. |
+| `legacy_ref` | JSON pointer to the original legacy record this row was derived from (table and key columns, or the `users.assigned_class_names` entry), including the legacy `created_by` and `created_at` where they exist. The legacy record itself is never modified or deleted. |
 | `created_at`, `updated_at` | |
 
 Constraints and indexes:
 
 - Additive `UNIQUE (id, school_code)` on `classes`, `subjects` and `users` to support the composite FKs, created with `IF NOT EXISTS` and constraint names aligned with DEF-002 so T-002 can reuse them without collision.
-- Partial unique indexes on active rows only: `(user_id, class_id)` for `class_teacher`; `(user_id, class_id, subject_id)` for `subject_teacher`.
-- Indexes on `(user_id, status)`, `(class_id, role, status)` and `(school_code)`.
+- Partial unique indexes over **live** rows, where live means `status IN ('pending','approved','review_required')`: `(user_id, class_id)` for `class_teacher`; `(user_id, class_id, subject_id)` for `subject_teacher`. `rejected` and `inactive` rows are excluded so that history is kept and a later re-assignment is possible. Because `review_required` is live, a legacy review row and a new administrator-created row for the same key cannot coexist: the administrator resolves the existing row (section 6.1) and the admin write path updates the live row instead of inserting a duplicate.
+- Indexes on `(user_id, status)`, `(class_id, role, status)` and `(school_code)`; a partial index `(user_id) WHERE status='approved'` for the per-request authorisation load; and a partial index `(school_code, user_id) WHERE status='review_required'` for the administrator review queue.
 - **No** database uniqueness on "one class teacher per class" (decision 3).
+
+### 5.1 Status values (PROPOSED)
+
+| Status | Meaning | Grants access |
+|---|---|---|
+| `pending` | Awaiting a decision, or the owning account is not yet approved | No |
+| `approved` | Explicit administrator decision, or unambiguous legacy effective access on an active, approved account | **Yes** |
+| `review_required` | Legacy row preserved because approval cannot be established reliably; awaiting administrator review. Created only by the backfill (`origin='legacy_backfill'`) | No |
+| `rejected` | Administrator refused | No |
+| `inactive` | Ended or withdrawn, or the owning account is inactive | No |
+
+A row leaves `review_required` only through a real administrator action (6.1); it is never promoted automatically, including when the owning account is approved or reactivated.
 
 Authorisation design:
 
-- `requireAuth` loads **only approved rows** into the claims; pending, rejected, inactive and review-required rows grant nothing.
+- `requireAuth` loads **only rows with `status='approved'`** into the claims. Rows in `pending`, `review_required`, `rejected` or `inactive` grant nothing. Every helper must test for `approved` positively; no code path may be written as "anything except `rejected`". The account-level checks in `requireAuth` (inactive, pending approval) still apply independently of row status.
 - One helper set (for example `isClassTeacherOf`, `canWriteScore`, `teacherClassNames`) replaces every `!assigned_class` and merged-list check listed in section 2.
 - A multi-role teacher receives the union of explicitly approved rows; class-teacher authority never carries to another class; subject authority is never inferred from a class-teacher row.
+- Regression tests must assert, for each of `pending`, `review_required`, `rejected` and `inactive`, that the row grants no read or write access on any endpoint in section 2.
 - Legacy columns and tables are retained in the schema but are **not read for authorisation** after the change (decision 2).
 
 ---
@@ -183,22 +198,33 @@ Production data has **not** been inspected (no production access was used or is 
 | Legacy shape | Proposed backfill |
 |---|---|
 | `assigned_class` only; account active and not pending | `class_teacher`, `approved`, `origin='legacy_backfill'`, `decided_by`/`decided_at` NULL |
-| `assigned_class` plus classes in `assigned_class_names` | The anchor class is backfilled as above. **Each additional class is backfilled in a review-required state and grants nothing** until an administrator decides (decision 1). The original columns are preserved untouched. |
-| `assigned_class` NULL; rows in `teacher_class_subjects`; account active and not pending | `subject_teacher` per row. Rows with `created_by` NULL (migration 0021 cross-product) are flagged in `review_note` as inferred, not explicitly chosen. |
+| `assigned_class` plus classes in `assigned_class_names` | The anchor class is backfilled as in the previous row. **Each additional class** becomes a `class_teacher` row with `status='review_required'`, `review_note='LEGACY_ADDITIONAL_CLASS'`, and grants nothing until an administrator decides (decision 1). The original columns are preserved untouched. |
+| `assigned_class` NULL; `teacher_class_subjects` row with `created_by IS NOT NULL`; account active and not pending | `subject_teacher`, `approved`, `origin='legacy_backfill'`; an administrator created the row explicitly. `decided_by`/`decided_at` stay NULL (no approval record is fabricated); the legacy `created_by` and `created_at` are kept in `legacy_ref`. |
+| `assigned_class` NULL; `teacher_class_subjects` row with `created_by IS NULL` (any account state) | `subject_teacher`, **`review_required`**, `review_note='LEGACY_INFERRED_0021_GRANT'`; grants no subject access until an administrator reviews it. Origin is the migration-0021 cross product of `teacher_subjects` × `assigned_class_names`, or an explicit grant whose creator account was later deleted (the two cannot be told apart). The legacy row is preserved untouched and referenced in `legacy_ref`. |
 | Classes in `assigned_class_names` with no grant row | No access row (they granted no score access today). Listed in a review report. |
 | Class name not found in the teacher's school, or cross-school mismatch | No row created; preserved and listed for review |
-| Account pending (`pending_admin_review`) | Rows created as `pending` |
-| Account inactive (`is_active = false`) | Rows created as `inactive` |
-| Duplicate class-teacher claims on one class | Not rejected (decision 3); both preserved and flagged for review |
+| Account pending (`pending_admin_review`), for a row that would otherwise be `approved` | `pending` |
+| Account inactive (`is_active = false`), for a row that would otherwise be `approved` | `inactive` |
+| Duplicate class-teacher claims on one class | Not rejected (decision 3). Each claim is backfilled by its own shape rule above (status unchanged) and both are flagged in `review_note` for administrator attention. |
+
+Precedence: a row that qualifies for `review_required` is `review_required` whatever the account state, so the review reason is never lost; account state is enforced separately by `requireAuth`. Only rows that would otherwise be `approved` take `pending` or `inactive` from the account state. Promotion of such `pending` rows to `approved` happens only inside the administrator's account-approval action, as today.
+
+### 6.1 Identifying and resolving `review_required` rows (PROPOSED)
+
+- **Preservation.** Neither the migration nor the new code modifies or deletes `users.assigned_class`, `users.assigned_class_names`, `teacher_subjects` or `teacher_class_subjects`. A review row only references its original through `legacy_ref`.
+- **Identification.** Administrators find rows by `status='review_required'`, filtered by school and teacher, and distinguish them by `review_note` code: `LEGACY_ADDITIONAL_CLASS` (extra class of a teacher with `assigned_class`) and `LEGACY_INFERRED_0021_GRANT` (subject grant with NULL `created_by`). A read-only pre-release report lists each row by school, teacher, class and subject, with counts per code. Those counts are unknown today because no production data has been inspected; they must come from a read-only query in a later, owner-approved step.
+- **Resolution.** An administrator acts per row, or by an explicit multi-selection, and never automatically: **approve** (status becomes `approved`, with the real `decided_by` and `decided_at` of that review, not backdated), **reject** (`rejected`), or **deactivate** (`inactive`). The original review reason stays in `review_note`.
+- **Mechanism (open implementation question).** Either a minimal administrator review list or an action on the existing administrator user-edit screens. It is an administrator action on existing data and must not introduce teacher-initiated requests, which belong to T-002.
+- **Interim effect.** Until resolved, the affected teacher has no access through that row. See the trade-off below.
 
 Unresolved ambiguities (ASSUMED):
 
 1. Whether classes in `assigned_class_names` for a teacher with `assigned_class` mean "also class teacher" or "subject classes". The code treats them as class-teacher authority; DEF-002 and an admin-screen comment say additional classes are intended; the data cannot distinguish the two.
-2. Whether `teacher_class_subjects` rows created by migration 0021 reflect real admin intent.
+2. Which `teacher_class_subjects` rows with `created_by IS NULL` are migration-0021 inferences and which are explicit grants whose creator account was deleted (`ON DELETE SET NULL`). They cannot be distinguished, so all are classified `review_required` conservatively. Whether other writers of `teacher_class_subjects` omit `created_by` (for example seed or bootstrap scripts) is **ASSUMED / TO VERIFY**.
 3. Whether existing approved accounts were approved with assignments validated (`assertTeacherReadyForApproval` exists only since audit D3; earlier approvals may predate it).
 4. Whether any teachers hold assignments referencing renamed or stale classes (`fixStaleAssignedClasses.ts`, `renameClassNaming.ts` exist; not read).
 
-**Accepted trade-off of decision 1:** a teacher currently acting in additional classes through `assigned_class_names` would lose that access after the migration until an administrator confirms it. This must be communicated to administrators before release, with the review report prepared in advance.
+**Accepted trade-off (decision 1 and the `LEGACY_INFERRED_0021_GRANT` rule):** after the new code ships, a teacher who acts in additional classes through `assigned_class_names`, or whose subject grants all came from the migration-0021 cross product (or have a NULL `created_by`), loses that access until an administrator resolves the corresponding `review_required` rows. For subject teachers whose grants are all inferred this can mean losing all subject score access, which may be a larger impact than the additional-class case. The migration should ship before the code (old code keeps using the legacy fields in the meantime); the review list must ship in the same release as the code; administrators must be told in advance and given the pre-release report.
 
 ---
 
@@ -219,10 +245,12 @@ Unresolved ambiguities (ASSUMED):
 
 ## 8. The four outstanding design decisions (PROPOSED for review; not implemented)
 
-1. **Ambiguous `assigned_class` plus `assigned_class_names`.** Do not automatically grant approved class-teacher access to additional classes. Place ambiguous additional-class assignments in a review-required state, preserve the original data, and let an administrator decide.
+1. **Ambiguous `assigned_class` plus `assigned_class_names`.** Do not automatically grant approved class-teacher access to additional classes. Place ambiguous additional-class assignments in the `review_required` status, preserve the original data, and let an administrator decide.
 2. **Dual-write.** Do not write new assignments into the legacy authorisation fields. Legacy fields must not continue to grant permissions. Compatibility and rollback implications are recorded in sections 3 and 7.
 3. **One class teacher per class.** Introduce no database uniqueness constraint until school policy is explicitly confirmed. Enforce validation in the application without silently rejecting existing records.
 4. **Migration number.** Use `0026` for T-003, subject to re-checking availability on the then-current `master`. T-002 uses the next available number.
+
+Related rule recorded with the backfill (PROPOSED, applying the principle of decision 1; to be confirmed with the decisions above): legacy `teacher_class_subjects` rows with `created_by IS NULL` are backfilled as `review_required`, not `approved`, because they may originate from the inferred migration-0021 cross product. See sections 6 and 6.1.
 
 ---
 
@@ -239,7 +267,7 @@ Each is a defect or gap to be reproduced by a failing test before it is fixed:
 7. Messaging: parent contacts across `assigned_class_names` classes.
 8. Weekly-effort and school-event under-privilege for multi-class class teachers.
 9. Dead teacher branches in learning and question bank must remain unreachable.
-10. Legacy `assigned_class` values alone must grant nothing after migration; pending, rejected, inactive and review-required rows grant nothing; cross-school access refused; admin and parent permissions unchanged.
+10. Legacy `assigned_class` values alone must grant nothing after migration; rows in `pending`, `review_required`, `rejected` and `inactive` status grant nothing; `LEGACY_ADDITIONAL_CLASS` and `LEGACY_INFERRED_0021_GRANT` rows grant nothing until approved by an administrator; cross-school access refused; admin and parent permissions unchanged.
 
 ---
 
