@@ -69,6 +69,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Bootstrap disposable PostgreSQL schema
         run: npm run db:bootstrap --workspace=backend
+      - name: Apply numbered migrations to disposable PostgreSQL schema
+        run: npm run db:migrate --workspace=backend
       - name: Run student report term-scope regressions
         run: node --import tsx --test tests/backend-student-report-term-scope.integration.test.mts
       - name: Verify teacher reporting remains independent and uses physical roster ranking
