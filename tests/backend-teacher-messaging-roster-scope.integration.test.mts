@@ -9,6 +9,7 @@ import { pool, query } from '../backend/src/db/pool.js';
 import messagesRouter from '../backend/src/routes/messages.js';
 import announcementsRouter from '../backend/src/routes/announcements.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
+import { approveClassTeacher, removeFixtureClasses } from './helpers/approvedTeacherAssignments.mjs';
 
 // Database-backed regression suite for PR #1063's teacher messaging and
 // announcements. It exercises the real routes against a disposable PostgreSQL
@@ -113,6 +114,15 @@ before(async () => {
   tUnrelated = await mkUser('tUnrelated', 'teacher', { assignedClass: C });
   tNoClass = await mkUser('tNoClass', 'teacher'); // no class, no subject grant
   tSecondary = await mkUser('tSecondary', 'teacher', { school: 'secondary', assignedClass: A }); // same class NAME, other school
+
+  // Seed only approved assignments for operational teachers. Legacy fields remain
+  // populated on several fixtures deliberately, proving they grant no authority.
+  await approveClassTeacher(tA.id, 'primary', [A]);
+  await approveClassTeacher(tB.id, 'primary', [B]);
+  await approveClassTeacher(tMulti.id, 'primary', [A, B]);
+  await approveClassTeacher(tUnrelated.id, 'primary', [C]);
+  await approveClassTeacher(tSecondary.id, 'secondary', [SEC]);
+
   adminP = await mkUser('adminP', 'admin', { school: 'primary' });
   adminS = await mkUser('adminS', 'admin', { school: 'secondary' });
   adminGlobal = await mkUser('adminGlobal', 'admin', { school: null, global: true });
@@ -122,8 +132,9 @@ before(async () => {
   const { rows: subj } = await query(`INSERT INTO subjects(school_code,name) VALUES('primary',$1) RETURNING id`, [`RS Subject ${tag}`]);
   created.subjects.push(Number(subj[0].id));
   await query(
-    `INSERT INTO teacher_class_subjects(user_id,class_id,subject_id)
-     SELECT $1, c.id, $2 FROM classes c WHERE c.school_code='primary' AND c.name=$3`,
+    `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+     SELECT $1,'primary',c.id,'subject_teacher',$2,'approved','admin'
+     FROM classes c WHERE c.school_code='primary' AND c.name=$3`,
     [tSubj.id, subj[0].id, A],
   );
 
@@ -152,6 +163,7 @@ after(async () => {
     await query('DELETE FROM parent_wards WHERE parent_id = ANY($1::uuid[])', [created.users]);
     await query('DELETE FROM students WHERE id = ANY($1::uuid[])', [created.students]);
     await query('DELETE FROM teacher_class_subjects WHERE user_id = ANY($1::uuid[])', [created.users]);
+    await removeFixtureClasses();
     if (created.subjects.length) await query('DELETE FROM subjects WHERE id = ANY($1::int[])', [created.subjects]);
     await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [created.users]);
   } catch (error) {
@@ -197,7 +209,8 @@ test('subject-only teacher reaches students of the subject class but NEVER paren
   assert.ok(got.includes(current.login.id), 'students on the granted class roster are reachable');
   assert.ok(!got.includes(promoted.login.id), 'students of classes without a grant are not');
   assert.equal(contacts.filter(c => c.role === 'parent').length, 0, 'subject teachers never see parents');
-  for (const t of [tA, tB, tUnrelated]) assert.ok(got.includes(t.id), 'teachers of the same school are reachable');
+  assert.ok(got.includes(tA.id), 'the class teacher of the granted class is reachable');
+  assert.ok(!got.includes(tB.id) && !got.includes(tUnrelated.id), 'teachers without an overlapping approved class/subject grant are hidden');
   assert.ok(!got.includes(tSecondary.id), 'teachers of another school are not');
   const noClass = await contactIds(tNoClass);
   assert.equal(noClass.filter(c => c.role === 'parent' || c.role === 'student').length, 0, 'a teacher with no class or grant reaches no family');
