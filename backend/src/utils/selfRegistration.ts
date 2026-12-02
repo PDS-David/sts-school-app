@@ -171,8 +171,11 @@ export async function claimStudentAccount(input: SelfClaimInput): Promise<SelfCl
     if (!student || usernameBaseFromName(student.full_name) !== baseUsername) return { kind: 'student_not_found' };
 
     const { rows: users } = await client.query(
-      `INSERT INTO users(username,password_hash,role,full_name,school_code,must_change_pw,must_set_pin,pin_hash_version,pin_set_at)
-       VALUES($1,$2,'student',$3,$4,FALSE,$5::int IS NULL,$5::int,CASE WHEN $5::int IS NULL THEN NULL ELSE clock_timestamp() END)
+      // pending_admin_review is TRUE (DEF-004b): a valid class code and admission number prove the
+      // student is on the roster, but every public student registration still needs an
+      // administrator's approval before any protected access is granted.
+      `INSERT INTO users(username,password_hash,role,full_name,school_code,pending_admin_review,must_change_pw,must_set_pin,pin_hash_version,pin_set_at)
+       VALUES($1,$2,'student',$3,$4,TRUE,FALSE,$5::int IS NULL,$5::int,CASE WHEN $5::int IS NULL THEN NULL ELSE clock_timestamp() END)
        RETURNING id,username`,
       [username, input.passwordHash, student.full_name, input.schoolCode, input.pinHashVersion ?? null],
     );
@@ -190,7 +193,7 @@ export async function claimStudentAccount(input: SelfClaimInput): Promise<SelfCl
       'user',
       String(user.id),
       input.schoolCode,
-      `student ${student.id} in ${input.schoolCode}/${input.className}`,
+      `student ${student.id} in ${input.schoolCode}/${input.className}; pending administrator approval`,
     );
 
     return { kind: 'claimed', username: user.username };

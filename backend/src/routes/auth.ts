@@ -741,7 +741,8 @@ router.post('/self-claim', async (req, res) => {
     return res.status(404).json({ error: 'That student was not found, or already has an account. If you already have an account, use Forgot Password instead.' });
   }
 
-  return res.status(201).json({ username: result.username });
+  // A claimed student is pending until an Operations Admin or Finance Admin approves the account.
+  return res.status(201).json({ username: result.username, approval_required: true });
 });
 
 // UPDATE (this session): the note that used to be here said self-signup for

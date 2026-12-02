@@ -5,6 +5,7 @@ import api from '../api/client';
 import { Btn, Input, Card, Loader, Empty } from '../components/UI';
 import { Colors, Spacing, Fonts } from '../theme';
 import { sanitizePin, validateNewPinPair } from '../api/pinForms';
+import { PENDING_APPROVAL_MESSAGE } from '../constants/authMessages';
 
 // Public (no login) — Task B. The per-class code is verified before the
 // roster endpoint returns any names; the student's private admission number
@@ -33,7 +34,7 @@ export default function StudentSelfClaimScreen({ navigation }: any) {
   const [error, setError] = useState('');
   const [loadError, setLoadError] = useState<{ step: Step; message: string } | null>(null);
   const [loading, setLoading] = useState(false);
-  const [done, setDone] = useState<{ username: string } | null>(null);
+  const [done, setDone] = useState<{ username: string; approvalRequired: boolean } | null>(null);
 
   const loadSchools = useCallback(async () => {
     setLoadingSchools(true);
@@ -114,7 +115,7 @@ export default function StudentSelfClaimScreen({ navigation }: any) {
         school_code: schoolCode, class_name: className, student_id: studentId,
         code: code.trim(), admission_number: admissionNumber.trim(), new_pin: newPw,
       });
-      setDone({ username: data.username });
+      setDone({ username: data.username, approvalRequired: data.approval_required === true });
     } catch (e: any) {
       setError(e?.response?.data?.error ?? (!e?.response ? 'No internet connection.' : 'Something went wrong. Try again.'));
     } finally {
@@ -130,6 +131,7 @@ export default function StudentSelfClaimScreen({ navigation }: any) {
           <Text style={styles.helper}>Your username is:</Text>
           <Text style={styles.username}>{done.username}</Text>
           <Text style={styles.helper}>Write this down — you'll need it to sign in from now on, along with the six-digit PIN you just set.</Text>
+          {done.approvalRequired ? <Text style={[styles.helper, { fontWeight: '700' }]}>{PENDING_APPROVAL_MESSAGE}</Text> : null}
           <Btn label="Back to Sign In" onPress={() => navigation.replace('Login')} style={{ marginTop: Spacing.md }} />
         </Card>
       </View>
