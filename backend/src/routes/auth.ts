@@ -16,6 +16,9 @@ import {
   REFRESH_PREFIX, createSession, findLegacySession, isKnownDevice, revokeSession, revokeUserSessions, rotateSession, sha256Hex,
 } from '../utils/authSessions.js';
 import { GENERIC_LOGIN_ERROR, PENDING_APPROVAL_MESSAGE } from '../utils/authMessages.js';
+import {
+  SCHOOL_REQUIRED_CODE, SCHOOL_REQUIRED_MESSAGE, normalizeLoginSchool, resolveLoginCandidates,
+} from '../utils/loginAccountResolution.js';
 import { claimStudentAccount, listUnclaimedStudentRoster, registerSelfServiceAccount } from '../utils/selfRegistration.js';
 import { normalizeAnswer, usernameBaseFromName } from '../utils/password.js';
 import { activateAccount, resetPasswordWithSecurityAnswer } from '../utils/credentialAttempts.js';
@@ -151,6 +154,15 @@ async function adoptCurrentCredential(user: any, typed: string): Promise<boolean
   }
 }
 
+// ── GET /auth/login-schools ───────────────────────────────────────────────────
+// Public (no session exists yet). Feeds the sign-in school picker, which
+// teachers use to say which school's account they mean when a username is
+// shared across schools. Code and display name only.
+router.get('/login-schools', async (_req, res) => {
+  const { rows } = await query('SELECT code, name FROM schools ORDER BY id');
+  return res.json({ schools: rows });
+});
+
 // ── POST /auth/login ──────────────────────────────────────────────────────────
 // One username field and one secret field for every account. The client never
 // says what kind of account it is and the server never trusts it if it did:
@@ -184,12 +196,20 @@ router.post('/login', loginIpFailureLimiter, async (req, res) => {
        FROM users WHERE lower(btrim(username)) = $1`,
     [normalizeUsername(username)],
   );
-  // Older builds sent a school; honour it only to disambiguate teachers who
-  // share a username. Newer clients never send it.
-  const legacySchool = typeof body.school_code === 'string' ? body.school_code.trim() : '';
-  const candidates = found.length > 1 && legacySchool
-    ? found.filter((u: any) => u.role !== 'teacher' || u.school_code === legacySchool)
-    : found;
+  // School context (see utils/loginAccountResolution.ts). A selected school
+  // restricts which TEACHER accounts can be checked; a username that still
+  // matches several accounts is refused before any PIN is verified, so the
+  // server never walks through several schools' PINs looking for a match.
+  const resolution = resolveLoginCandidates(found, normalizeLoginSchool(body.school_code));
+  if (resolution.kind === 'school_required') {
+    return res.status(409).json({ code: SCHOOL_REQUIRED_CODE, error: SCHOOL_REQUIRED_MESSAGE });
+  }
+  if (resolution.kind === 'ambiguous') {
+    console.warn('[auth] ambiguous username: more than one account remains after school filtering; no credential was checked', { accounts: found.length });
+    await burnDummyVerification(secret);
+    return res.status(401).json({ error: GENERIC_LOGIN_ERROR });
+  }
+  const candidates = resolution.candidates;
 
   const throttleInput = {
     accountKey, deviceId, ip,
