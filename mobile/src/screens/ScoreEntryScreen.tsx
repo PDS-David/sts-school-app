@@ -414,7 +414,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
                             value={r[f]}
                             onChangeText={v => updateRow(i, f, v)}
                             keyboardType="numeric"
-                            placeholder="0"
+                            placeholder="—"
                             accessibilityLabel={`${r.name} ${f.toUpperCase()} score`}
                             style={{ marginBottom: 0 }}
                           />
