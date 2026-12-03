@@ -5,6 +5,8 @@ import {
   getTeacherDashboardClassNames, startTeacherDashboardClassesLoad,
 } from '../../mobile/src/utils/teacherDashboardClasses.ts';
 
+const flush = () => new Promise<void>(resolve => setImmediate(resolve));
+
 const deferred = <T,>() => {
   let resolve!: (value: T) => void;
   let reject!: (reason?: unknown) => void;
@@ -39,13 +41,11 @@ test('dashboard class failure followed by retry returns approved classes', async
   const start = () => startTeacherDashboardClassesLoad(api, value => { names = value; error = ''; }, message => { error = message; });
   start();
   first.reject(new Error('offline'));
-  await Promise.resolve();
-  await Promise.resolve();
+  await flush();
   assert.match(error, /Could not load your approved classes/);
   start();
   second.resolve({ data: { classes: [{ name: 'Primary 4' }, { name: 'Primary 5' }] } });
-  await Promise.resolve();
-  await Promise.resolve();
+  await flush();
   assert.deepEqual(names, ['Primary 4', 'Primary 5']);
   assert.equal(error, '');
   assert.equal(attempts, 2);
@@ -64,11 +64,9 @@ test('a delayed user-A class response is ignored after switching to user B', asy
   activeUser = 'B';
   const cancelB = startTeacherDashboardClassesLoad(api, names => { currentNames = names; currentError = ''; }, message => { currentError = message; });
   userB.resolve({ data: { classes: [{ name: 'Secondary 1' }] } });
-  await Promise.resolve();
-  await Promise.resolve();
+  await flush();
   userA.resolve({ data: { classes: [{ name: 'Primary 6' }] } });
-  await Promise.resolve();
-  await Promise.resolve();
+  await flush();
   assert.deepEqual(currentNames, ['Secondary 1']);
   assert.equal(currentError, '');
   cancelB();
