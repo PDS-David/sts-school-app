@@ -18,7 +18,6 @@ export function ClassSummaryScreen({ navigation }: any) {
   const [terms,     setTerms]     = useState<any[]>([]);
   const [selClass,  setSelClass]  = useState('');
   const [selTerm,   setSelTerm]   = useState<number | ''>('');
-  const [scores,    setScores]    = useState<any[]>([]);
   const [completeness, setCompleteness] = useState<any[]>([]);
   const [loading,   setLoading]   = useState(true);
   const [setupError, setSetupError] = useState('');
@@ -40,7 +39,7 @@ export function ClassSummaryScreen({ navigation }: any) {
     let cancelled = false;
     setLoading(true);
     setSetupError('');
-    setClasses([]); setTerms([]); setSubjects([]); setScores([]); setCompleteness([]);
+    setClasses([]); setTerms([]); setSubjects([]); setCompleteness([]);
     setSelClass(''); setSelTerm('');
     const sc = selectedSchoolCode ?? undefined;
     Promise.all([
@@ -67,7 +66,6 @@ export function ClassSummaryScreen({ navigation }: any) {
     if (!selClass || !selTerm) { setScores([]); setScoresError(''); setScoresLoading(false); setRefreshing(false); return; }
     setScoresLoading(true);
     setScoresError('');
-    setScores([]);
     setCompleteness([]);
     try {
       // school_code is required here, not optional — class names aren't
@@ -79,7 +77,6 @@ export function ClassSummaryScreen({ navigation }: any) {
         params: { class_name: selClass, term_id: selTerm, school_code: sc },
       });
       if (requestId === scoresRequestRef.current) {
-        setScores(data.scores ?? []);
         setCompleteness(data.completeness ?? []);
       }
     } catch (e: any) {
@@ -89,7 +86,7 @@ export function ClassSummaryScreen({ navigation }: any) {
   useEffect(() => { fetchScores(); }, [fetchScores, scoresRetry]);
 
   // Rank only students whose every expected class-curriculum subject is complete.
-  const ranked = completeness
+  const rankedBase = completeness
     .filter(item => item.status === 'complete' && item.expected_subject_count > 0)
     .map(item => {
       const completed = item.subjects.filter((subject: any) => subject.is_complete);
@@ -103,10 +100,11 @@ export function ClassSummaryScreen({ navigation }: any) {
     .sort((a, b) => b.total - a.total);
   let previousTotal: number | null = null;
   let previousPosition = 0;
-  ranked.forEach((item, index) => {
-    item.position = previousTotal === item.total ? previousPosition : index + 1;
+  const ranked = rankedBase.map((item, index) => {
+    const position = previousTotal === item.total ? previousPosition : index + 1;
     previousTotal = item.total;
-    previousPosition = item.position;
+    previousPosition = position;
+    return { ...item, position };
   });
   const incompleteStudents = completeness.filter(item => item.status !== 'complete');
 
@@ -169,7 +167,7 @@ export function ClassSummaryScreen({ navigation }: any) {
             <View style={{ marginTop: Spacing.md }}>
               <Text style={{ fontWeight: '700', color: Colors.text, marginBottom: Spacing.xs }}>Not ranked — incomplete assessments</Text>
               {incompleteStudents.map(item => (
-                <Text key={item.student_id} style={{ color: Colors.muted, paddingVertical: 3 }}>
+                <Text key={item.student_id} style={{ color: Colors.textSub, paddingVertical: 3 }}>
                   {item.student_name}: {item.complete_subject_count}/{item.expected_subject_count} subjects complete
                   {item.status === 'curriculum_unavailable' ? ' (class curriculum not configured)' : ''}
                 </Text>
