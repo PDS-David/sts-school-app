@@ -16,6 +16,8 @@ on:
       - "mobile/src/screens/teacher/TeacherReportScreen.tsx"
       - "mobile/src/screens/teacher/TeacherSessionReportScreen.tsx"
       - "mobile/src/screens/teacher/ReportRemarksScreen.tsx"
+      - "mobile/src/screens/PromoteStudentsScreen.tsx"
+      - "mobile/src/utils/promotionClasses.ts"
       - "mobile/src/screens/teacher/SubjectRemarksScreen.tsx"
       - "mobile/src/utils/teacherReporting.ts"
       - "mobile/src/utils/subjectRemarks.ts"
@@ -29,6 +31,7 @@ on:
       - "tests/mobile/teacher-reporting-workflow.test.mts"
       - "tests/mobile/report-print-export-policy.test.mts"
       - "tests/mobile/report-remarks-screen.test.mts"
+      - "tests/mobile/promotion-classes.test.mts"
       - "tests/mobile/subject-remarks.test.mts"
       - ".github/workflows/teacher-reporting-readiness.yml"
       - ".github/workflows/mobile-android-readiness.yml"
@@ -47,6 +50,8 @@ on:
       - "mobile/src/screens/teacher/TeacherReportScreen.tsx"
       - "mobile/src/screens/teacher/TeacherSessionReportScreen.tsx"
       - "mobile/src/screens/teacher/ReportRemarksScreen.tsx"
+      - "mobile/src/screens/PromoteStudentsScreen.tsx"
+      - "mobile/src/utils/promotionClasses.ts"
       - "mobile/src/utils/teacherReporting.ts"
       - "mobile/src/utils/reportAccess.ts"
       - "tests/backend-teacher-report-collation.integration.test.mts"
@@ -118,6 +123,7 @@ jobs:
           tests/mobile/report-print-export-policy.test.mts
           tests/mobile/frontend-contracts.test.mts
           tests/mobile/report-remarks-screen.test.mts
+          tests/mobile/promotion-classes.test.mts
           tests/mobile/subject-remarks.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
