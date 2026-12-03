@@ -111,9 +111,11 @@ export function applyAttendanceConflictServerValues(
 ): Record<string, string> {
   const next = { ...currentEntries };
   for (const entry of conflictEntries) {
-    if (Object.prototype.hasOwnProperty.call(serverValues, entry.student_id)) {
-      next[entry.student_id] = serverValues[entry.student_id];
-    }
+    // A missing server row is the canonical blank value, not permission to
+    // leave the rejected teacher value in place after an explicit discard.
+    next[entry.student_id] = Object.prototype.hasOwnProperty.call(serverValues, entry.student_id)
+      ? serverValues[entry.student_id]
+      : '';
   }
   return next;
 }
