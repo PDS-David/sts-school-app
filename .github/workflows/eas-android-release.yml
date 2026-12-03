@@ -20,7 +20,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  native-authorization:
+    name: Authorize trusted Android packaging
+    runs-on: ubuntu-latest
+    outputs:
+      authorized: ${{ steps.authorize.outputs.authorized }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          sparse-checkout: scripts/mobile/native-build-authorization.cjs
+      - name: Reject PRs, tags, forks and unapproved refs
+        id: authorize
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF_TYPE: ${{ github.ref_type }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/mobile/native-build-authorization.cjs
+
   eas-build:
+    needs: native-authorization
+    if: needs.native-authorization.outputs.authorized == 'true'
     name: Build signed Android release artifact
     runs-on: ubuntu-latest
     timeout-minutes: 30
