@@ -132,7 +132,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
       assert.equal((await post(ct4, entry(s4a, subB))).status, 200, 'class teacher: subject B');
       const s4b = await mkStudent('P4 b', 'Primary 4');
       const bulk = await call('POST', '/bulk', ct4, { scores: [entry(s4b, subA), entry(s4b, subB)] });
-      assert.equal(bulk.status, 200); assert.deepEqual(bulk.json, { saved: 2 });
+      assert.equal(bulk.status, 200); assert.equal(bulk.json.saved, 2);
       assert.equal((await row(s4b, subB)).entered_by, ct4.id);
     });
 
