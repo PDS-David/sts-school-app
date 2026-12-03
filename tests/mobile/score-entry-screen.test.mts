@@ -62,3 +62,54 @@ test('saved-state tracking advances only after a server-confirmed save', () => {
   assert.match(branch, /setSavedMarks\(prev => \{/);
   assert.match(branch, /ca1: score\.ca1 === null \? '' : String\(score\.ca1\)/);
 });
+
+
+test('subject retry repeats only the selected class subject lookup', () => {
+  assert.match(source, /const \[subjectRetry, setSubjectRetry\] = useState\(0\)/);
+  assert.match(source, /const \[subjectLookupFailed, setSubjectLookupFailed\] = useState\(false\)/);
+  assert.match(source, /\}, \[isTeacher, selClass, effectiveSchoolCode, subjectRetry\]\)/);
+  assert.match(source, /label=\{isTeacher && subjectLookupFailed \? 'Retry subjects' : 'Retry loading'\}/);
+  const retry = source.slice(source.indexOf("if (isTeacher && subjectLookupFailed)"), source.indexOf("} else {", source.indexOf("if (isTeacher && subjectLookupFailed)")));
+  assert.match(retry, /setSubjectRetry\(v => v \+ 1\)/);
+  assert.doesNotMatch(retry, /setSetupRetry|setSelClass|setLoading/);
+});
+
+test('subject retry preserves the selected class and clears only failed lookup state on class change', () => {
+  const retry = source.slice(source.indexOf("if (isTeacher && subjectLookupFailed)"), source.indexOf("} else {", source.indexOf("if (isTeacher && subjectLookupFailed)")));
+  assert.doesNotMatch(retry, /setSelClass|setClasses|setSetupRetry/);
+  const change = source.slice(source.indexOf('onValueChange={value => {'), source.indexOf('accessibilityLabel="Select score-entry-class"'));
+  assert.match(change, /setSelClass\(value\)/);
+  assert.match(change, /setSetupError\(''\)/);
+  assert.match(change, /setSubjectLookupFailed\(false\)/);
+});
+
+test('late subject responses are ignored after the selected class changes or the screen unmounts', () => {
+  const effect = source.slice(source.indexOf('// Every teacher loads subjects'), source.indexOf('// Fetch just the selected class'));
+  assert.match(effect, /let cancelled = false/);
+  assert.match(effect, /if \(cancelled\) return;[\s\S]*setSubjects\(classSubjects\)/);
+  assert.match(effect, /if \(!cancelled\) \{[\s\S]*setSubjectLookupFailed\(true\)/);
+  assert.match(effect, /return \(\) => \{ cancelled = true; \}/);
+});
+
+test('late saved-score responses cannot overwrite a newer class, subject or term selection', () => {
+  const effect = source.slice(source.indexOf('api.get(`/scores?class_name='), source.indexOf('const updateRow'));
+  assert.match(effect, /let cancelled = false/);
+  assert.match(effect, /if \(cancelled\) return;[\s\S]*const scoreMap/);
+  assert.match(effect, /return \(\) => \{ cancelled = true; \}/);
+});
+
+test('saved-score mapping preserves student identity and maps nullable components to editable blanks', () => {
+  assert.match(source, /scoreMap\[sc.student_id\] = sc/);
+  assert.match(source, /loadedSavedMarks\[sc.student_id\] = \{/);
+  assert.match(source, /ca1: String\(sc.ca1 \?\? ''\), ca2: String\(sc.ca2 \?\? ''\), exam: String\(sc.exam \?\? ''\)/);
+  assert.match(source, /student_id: s.id,[\s\S]*ca1: String\(scoreMap\[s.id\]\?\.ca1 \?\? ''\)/);
+});
+
+test('failed saves do not advance the saved baseline', () => {
+  const save = source.slice(source.indexOf('const response = await api.post'), source.indexOf('const handleAddSubject'));
+  const failed = save.slice(save.indexOf('} catch (e: any)'), save.indexOf('} finally'));
+  assert.match(failed, /Could not save scores/);
+  assert.doesNotMatch(failed, /setSavedMarks/);
+  assert.match(save, /if \(!isServerConfirmedWrite\(response\)\)/);
+  assert.match(save, /setSavedMarks\(prev => \{/);
+});
