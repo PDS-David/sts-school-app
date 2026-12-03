@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import api from '../api/client';
 import { useAuth } from '../api/AuthContext';
 import {
@@ -21,17 +22,24 @@ export function AttendanceAccessProvider({ children }: { children: React.ReactNo
   const schoolCode = user?.school_code ?? undefined;
   const isTeacher = user?.role === 'teacher';
 
-  const lastUser = useRef(userId);
   useEffect(() => {
     const run = ++latest.current;
-    // A different account must never inherit the previous account's answer.
-    if (lastUser.current !== userId) { lastUser.current = userId; setState(ATTENDANCE_ACCESS_LOADING); }
+    // Every refresh fails closed while current server authority is revalidated. This prevents a
+    // revoked assignment (or a transient lookup failure) from leaving an old Attendance route enabled.
+    setState(ATTENDANCE_ACCESS_LOADING);
     if (!isTeacher) { setState({ status: 'ready', classes: [] }); return; }
-    // Keep what is shown while re-checking; only a first lookup starts from "loading".
     api.get('/academic/classes', { params: { school_code: schoolCode, scope: 'attendance' } })
       .then(res => { if (run === latest.current) setState({ status: 'ready', classes: attendanceClassesFrom(res.data) }); })
-      .catch(() => { if (run === latest.current) setState(prev => (prev.status === 'ready' ? prev : { status: 'error', classes: [] })); });
+      .catch(() => { if (run === latest.current) setState({ status: 'error', classes: [] }); });
   }, [userId, schoolCode, isTeacher, tick]);
+
+  // Revalidate on foreground: assignment approvals/revocations may happen while the app is backgrounded.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', next => {
+      if (next === 'active' && isTeacher) refresh();
+    });
+    return () => subscription.remove();
+  }, [isTeacher, refresh]);
 
   const value = useMemo(() => ({ state, canTakeAttendance: canTakeAttendance(state), refresh }), [state, refresh]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
