@@ -42,6 +42,7 @@ export default function SelfRegisterScreen({ navigation }: any) {
   const [selectedTeacherSubjects, setSelectedTeacherSubjects] = useState<number[]>([]);
   const [loadingTeacherOptions, setLoadingTeacherOptions] = useState(false);
   const [teacherOptionsError, setTeacherOptionsError] = useState('');
+  const [teacherOptionsRetry, setTeacherOptionsRetry] = useState(0);
   const [wardAdmissionNumber, setWardAdmissionNumber] = useState(''); // parent
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -117,7 +118,7 @@ export default function SelfRegisterScreen({ navigation }: any) {
       if (active) setTeacherOptionsError("Could not load this school's classes and subjects. Please reselect the school and retry.");
     }).finally(() => { if (active) setLoadingTeacherOptions(false); });
     return () => { active = false; };
-  }, [role, schoolCode]);
+  }, [role, schoolCode, teacherOptionsRetry]);
 
   const toggleTeacherClass = (name: string) => {
     setSelectedTeacherClasses(current => current.includes(name) ? current.filter(item => item !== name) : multipleClasses ? [...current, name] : [name]);
@@ -252,10 +253,22 @@ export default function SelfRegisterScreen({ navigation }: any) {
                 <Picker.Item label="Yes — multiple classes" value="yes" />
               </Picker>
               <Text style={styles.label}>{multipleClasses ? 'Select your teaching classes' : 'Select your class'}</Text>
-              {loadingTeacherOptions ? <Loader /> : teacherOptionsError ? <Text style={styles.error}>{teacherOptionsError}</Text> : teacherClasses.length ? (
+              {loadingTeacherOptions ? <Loader /> : teacherOptionsError ? (
+                <>
+                  <Text style={styles.error}>{teacherOptionsError}</Text>
+                  <Btn label="Retry loading teaching classes and subjects" variant="outline" onPress={() => setTeacherOptionsRetry(value => value + 1)} />
+                </>
+              ) : teacherClasses.length ? (
                 <View style={styles.choiceList}>
                   {teacherClasses.map(name => (
-                    <Pressable key={name} onPress={() => toggleTeacherClass(name)} style={[styles.choice, selectedTeacherClasses.includes(name) && styles.choiceSelected]}>
+                    <Pressable
+                      key={name}
+                      onPress={() => toggleTeacherClass(name)}
+                      accessibilityRole="checkbox"
+                      accessibilityLabel={`Teaching class ${name}`}
+                      accessibilityState={{ checked: selectedTeacherClasses.includes(name) }}
+                      style={[styles.choice, selectedTeacherClasses.includes(name) && styles.choiceSelected]}
+                    >
                       <Text style={[styles.choiceText, selectedTeacherClasses.includes(name) && styles.choiceTextSelected]}>
                         {selectedTeacherClasses.includes(name) ? '✓  ' : '○  '}{name}
                       </Text>
@@ -269,7 +282,14 @@ export default function SelfRegisterScreen({ navigation }: any) {
                   {teacherSubjects.length ? (
                     <View style={styles.choiceList}>
                       {teacherSubjects.map(subject => (
-                        <Pressable key={subject.id} onPress={() => toggleTeacherSubject(subject.id)} style={[styles.choice, selectedTeacherSubjects.includes(subject.id) && styles.choiceSelected]}>
+                        <Pressable
+                          key={subject.id}
+                          onPress={() => toggleTeacherSubject(subject.id)}
+                          accessibilityRole="checkbox"
+                          accessibilityLabel={`Teaching subject ${subject.name}`}
+                          accessibilityState={{ checked: selectedTeacherSubjects.includes(subject.id) }}
+                          style={[styles.choice, selectedTeacherSubjects.includes(subject.id) && styles.choiceSelected]}
+                        >
                           <Text style={[styles.choiceText, selectedTeacherSubjects.includes(subject.id) && styles.choiceTextSelected]}>
                             {selectedTeacherSubjects.includes(subject.id) ? '✓  ' : '○  '}{subject.name}
                           </Text>
