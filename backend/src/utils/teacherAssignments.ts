@@ -85,25 +85,32 @@ export async function synchronizeAdminTeacherAssignments(
   const schoolCode = user.school_code;
   if (!schoolCode) throw new TeacherAssignmentValidationError('A teacher must be assigned to a school.');
 
-  if (user.assigned_class) {
-    const classNames = [...new Set([user.assigned_class, ...(user.assigned_class_names ?? [])])];
-    await client.query(
-      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at)
-       SELECT $1,$2,c.id,'class_teacher',NULL,$3,'admin',$4,
-              CASE WHEN $3='approved' THEN now() ELSE NULL END
-         FROM classes c WHERE c.school_code=$2 AND c.name=ANY($5::text[])`,
-      [userId, schoolCode, status, decidedBy, classNames],
-    );
-  }
-
   const { rows: grants } = await client.query(
-    `SELECT c.id AS class_id,tcs.subject_id
+    `SELECT c.id AS class_id,c.name AS class_name,tcs.subject_id
        FROM teacher_class_subjects tcs
        JOIN classes c ON c.id=tcs.class_id
       WHERE tcs.user_id=$1 AND c.school_code=$2
       ORDER BY c.id,tcs.subject_id`,
     [userId, schoolCode],
   );
+
+  if (user.assigned_class) {
+    // An additional class with an explicit subject matrix is a subject-teacher
+    // allocation; an additional class without a matrix remains class-teacher
+    // authority (the established multi-class class-teacher workflow).
+    const subjectOnlyClasses = new Set(grants.map((grant: any) => grant.class_name));
+    const classTeacherNames = [...new Set([
+      user.assigned_class,
+      ...(user.assigned_class_names ?? []).filter((name: string) => !subjectOnlyClasses.has(name)),
+    ])];
+    await client.query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at)
+       SELECT $1,$2,c.id,'class_teacher',NULL,$3,'admin',$4,
+              CASE WHEN $3='approved' THEN now() ELSE NULL END
+         FROM classes c WHERE c.school_code=$2 AND c.name=ANY($5::text[])`,
+      [userId, schoolCode, status, decidedBy, classTeacherNames],
+    );
+  }
   for (const grant of grants) {
     await client.query(
       `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at)
