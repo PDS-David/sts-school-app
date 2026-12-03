@@ -1,0 +1,64 @@
+name: T-007 NULL versus zero readiness
+
+on:
+  push:
+    branches:
+      - fix/T-007-completeness-reporting-20261203
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: t007-null-score-readiness-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  score-completeness:
+    name: PostgreSQL, offline, report and type checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sts_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sts_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/sts_test
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked workspace dependencies
+        run: npm ci --ignore-scripts
+      - name: Bootstrap disposable PostgreSQL schema
+        run: npm run db:bootstrap --workspace=backend
+      - name: Apply numbered migrations to disposable PostgreSQL schema
+        run: npm run db:migrate --workspace=backend
+      - name: Run NULL versus zero and session completeness integration tests
+        run: >-
+          node --import tsx --test
+          tests/backend-scores-null-not-zero.integration.test.mts
+          tests/backend-session-report-completeness.integration.test.mts
+      - name: Run offline queue and retry regressions
+        run: npm run test:mobile:offline
+      - name: Run class-ranking and frontend contracts
+        run: npm run test:mobile:frontend-contracts
+      - name: Run term and session PDF template regressions
+        run: node --import tsx --test tests/mobile/report-template.test.mts
+      - name: Typecheck backend
+        run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
+      - name: Typecheck mobile
+        run: ./node_modules/.bin/tsc --noEmit -p mobile/tsconfig.json
