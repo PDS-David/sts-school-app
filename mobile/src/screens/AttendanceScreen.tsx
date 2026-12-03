@@ -197,7 +197,7 @@ export default function AttendanceScreen({ navigation }: any) {
         setEntries(form);
         // For a conflicted offline save, compare preserved local values with the fresh server baseline
         // so the teacher can deliberately re-submit them against the newly loaded versions.
-        setLoadedEntries(conflicts.length ? serverForm : form);
+        setLoadedEntries(conflicts.length || durableConflict ? serverForm : form);
         setLoadedKey(selectionKey);
         setLoadNotice([
           r.fromCache ? 'Offline: showing the attendance last loaded on this device. It may be out of date.' : '',
@@ -438,7 +438,7 @@ export default function AttendanceScreen({ navigation }: any) {
         <Card>
           <SectionHeader title={`${selClass} Attendance`} />
           {loadNotice ? <Text style={styles.loadError}>{loadNotice}</Text> : null}
-          {conflictPending ? (
+          {conflictPending || conflictRecord ? (
             <View style={styles.loadErrorWrap}>
               <Text style={styles.loadError}>Conflict recovery is required. Your local entries are retained and automatic replay is stopped for this rejected save.</Text>
               <Btn label="Reload latest versions (keep my entries)" onPress={async () => {
