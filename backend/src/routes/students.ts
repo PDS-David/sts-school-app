@@ -451,7 +451,7 @@ router.put('/:id', requirePerm('grades.write'), async (req, res) => {
   // assignment locks until the update and its audit event commit.
   const updated = await withTransaction(async (client) => {
     const violation = await checkTransactionalStudentWriteScope(client, req.user!, req.params.id, 'students.edit');
-    if (violation) return { denied: violation } as const;
+    if (violation) return { ok: false as const, denied: violation };
     const { rows } = await client.query(
       `UPDATE students SET full_name=COALESCE($1,full_name), class_name=COALESCE($2,class_name),
               gender=COALESCE($3,gender), date_of_birth=COALESCE($4,date_of_birth),
@@ -459,14 +459,14 @@ router.put('/:id', requirePerm('grades.write'), async (req, res) => {
        WHERE id=$6 AND deleted_at IS NULL AND ($7::text IS NULL OR school_code=$7) RETURNING *`,
       [full_name, class_name, gender, date_of_birth, admission_number, req.params.id, req.user!.school_code ?? null],
     );
-    if (!rows[0]) return { student: null } as const;
+    if (!rows[0]) return { ok: true as const, student: null };
     await auditInTransaction(
       client, req.user!, 'edit_student', 'student', rows[0].id, 'student record updated',
       auditContextFromRequest(req, { schoolCode: rows[0].school_code, metadata: { changed_fields: Object.keys(req.body ?? {}).filter(key => !/password|token|secret|pin/i.test(key)) } }),
     );
-    return { student: rows[0] } as const;
+    return { ok: true as const, student: rows[0] };
   });
-  if ('denied' in updated) return res.status(updated.denied.status).json({ error: updated.denied.error });
+  if (!updated.ok) return res.status(updated.denied.status).json({ error: updated.denied.error });
   // A soft-deleted record can't be edited until it's restored.
   if (!updated.student) return res.status(404).json({ error: 'Student not found' });
   return res.json({ student: updated.student });
