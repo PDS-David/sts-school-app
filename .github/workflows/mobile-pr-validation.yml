@@ -55,11 +55,3 @@ jobs:
         env:
           CI: "1"
         run: npx expo export --platform android --output-dir ../artifacts/mobile-android
-      - name: Upload validation bundle
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mobile-pr-validation-bundle
-          path: artifacts/mobile-android/
-          if-no-files-found: warn
-          retention-days: 7
