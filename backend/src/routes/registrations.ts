@@ -44,7 +44,12 @@ router.get('/pending', async (req, res) => {
             u.created_at,
             COALESCE((SELECT array_agg(ts.subject_id ORDER BY ts.subject_id) FROM teacher_subjects ts WHERE ts.user_id=u.id), '{}') AS assigned_subject_ids,
             COALESCE((SELECT json_agg(json_build_object('class_name', c.name, 'subject_id', tcs.subject_id) ORDER BY c.name, tcs.subject_id)
-                        FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id WHERE tcs.user_id=u.id), '[]'::json) AS assigned_class_subjects
+                        FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id WHERE tcs.user_id=u.id), '[]'::json) AS assigned_class_subjects,
+            COALESCE((SELECT json_agg(json_build_object('class_name', c.name, 'role', ta.role, 'subject_id', ta.subject_id, 'subject_name', s.name, 'status', ta.status) ORDER BY c.name, s.name)
+                        FROM teacher_assignments ta
+                        JOIN classes c ON c.id=ta.class_id AND c.school_code=ta.school_code
+                        LEFT JOIN subjects s ON s.id=ta.subject_id AND s.school_code=ta.school_code
+                       WHERE ta.user_id=u.id AND ta.origin='self_registration'), '[]'::json) AS requested_teacher_assignments
        FROM users u
       WHERE u.pending_admin_review = TRUE AND u.is_active = TRUE
         AND u.role = ANY($1::text[]) AND ($2::text IS NULL OR u.school_code=$2)
