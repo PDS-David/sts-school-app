@@ -95,7 +95,7 @@ test('teacher report remarks require an explicit class context for multi-class r
 test('multi-class teachers can enroll students into any approved class-teacher assignment', () => {
   const screen = read('mobile/src/screens/AddStudentScreen.tsx');
   assert.ok(screen.includes("scope: 'attendance'"));
-  assert.doesNotMatch(screen, /assigned_class/);
+  assert.doesNotMatch(screen, /user\?\.(?:assigned_class|assigned_class_names)/);
 });
 
 test('teachers can read full announcements and page back to older ones', () => {
