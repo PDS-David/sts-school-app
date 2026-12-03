@@ -19,6 +19,7 @@ export function ClassSummaryScreen({ navigation }: any) {
   const [selClass,  setSelClass]  = useState('');
   const [selTerm,   setSelTerm]   = useState<number | ''>('');
   const [scores,    setScores]    = useState<any[]>([]);
+  const [completeness, setCompleteness] = useState<any[]>([]);
   const [loading,   setLoading]   = useState(true);
   const [setupError, setSetupError] = useState('');
   const [scoresLoading, setScoresLoading] = useState(false);
@@ -39,7 +40,7 @@ export function ClassSummaryScreen({ navigation }: any) {
     let cancelled = false;
     setLoading(true);
     setSetupError('');
-    setClasses([]); setTerms([]); setSubjects([]); setScores([]);
+    setClasses([]); setTerms([]); setSubjects([]); setScores([]); setCompleteness([]);
     setSelClass(''); setSelTerm('');
     const sc = selectedSchoolCode ?? undefined;
     Promise.all([
@@ -67,6 +68,7 @@ export function ClassSummaryScreen({ navigation }: any) {
     setScoresLoading(true);
     setScoresError('');
     setScores([]);
+    setCompleteness([]);
     try {
       // school_code is required here, not optional — class names aren't
       // unique across schools ("JSS 1" can exist in more than one), so
@@ -76,25 +78,37 @@ export function ClassSummaryScreen({ navigation }: any) {
       const { data } = await api.get('/scores', {
         params: { class_name: selClass, term_id: selTerm, school_code: sc },
       });
-      if (requestId === scoresRequestRef.current) setScores(data.scores ?? []);
+      if (requestId === scoresRequestRef.current) {
+        setScores(data.scores ?? []);
+        setCompleteness(data.completeness ?? []);
+      }
     } catch (e: any) {
       if (requestId === scoresRequestRef.current) setScoresError(e?.response?.data?.error ?? 'Could not load scores for this class and term.');
     } finally { if (requestId === scoresRequestRef.current) { setScoresLoading(false); setRefreshing(false); } }
   }, [selClass, selTerm, selectedSchoolCode]);
   useEffect(() => { fetchScores(); }, [fetchScores, scoresRetry]);
 
-  // Aggregate by student
-  const byStudent: Record<string, { name: string; total: number; subjects: number }> = {};
-  scores.forEach(sc => {
-    // T-007: a row with no total (a mark not entered yet) is not a zero; leave it out of the ranking.
-    if (sc.total === null || sc.total === undefined) return;
-    if (!byStudent[sc.student_id]) byStudent[sc.student_id] = { name: sc.full_name, total: 0, subjects: 0 };
-    byStudent[sc.student_id].total += Number(sc.total);
-    byStudent[sc.student_id].subjects++;
-  });
-  const ranked = Object.entries(byStudent)
-    .map(([id, d]) => ({ id, ...d, avg: d.subjects ? +(d.total / d.subjects).toFixed(1) : 0 }))
+  // Rank only students whose every expected class-curriculum subject is complete.
+  const ranked = completeness
+    .filter(item => item.status === 'complete' && item.expected_subject_count > 0)
+    .map(item => {
+      const completed = item.subjects.filter((subject: any) => subject.is_complete);
+      const total = completed.reduce((sum: number, subject: any) => sum + Number(subject.total), 0);
+      return {
+        id: item.student_id, name: item.student_name, total,
+        subjects: item.complete_subject_count, expectedSubjects: item.expected_subject_count,
+        avg: item.expected_subject_count ? +(total / item.expected_subject_count).toFixed(1) : 0,
+      };
+    })
     .sort((a, b) => b.total - a.total);
+  let previousTotal: number | null = null;
+  let previousPosition = 0;
+  ranked.forEach((item, index) => {
+    item.position = previousTotal === item.total ? previousPosition : index + 1;
+    previousTotal = item.total;
+    previousPosition = item.position;
+  });
+  const incompleteStudents = completeness.filter(item => item.status !== 'complete');
 
   if (loading) return <Loader />;
   if (setupError) return (
@@ -142,14 +156,25 @@ export function ClassSummaryScreen({ navigation }: any) {
               </View>
               {ranked.map((r, i) => (
                 <View key={r.id} style={[styles.row, i % 2 === 0 && { backgroundColor: '#F5F7FA' }, i < 3 && { borderLeftWidth: 3, borderLeftColor: ['#FFD700','#C0C0C0','#CD7F32'][i] }]}>
-                  <Text style={styles.td}>{i + 1}</Text>
+                  <Text style={styles.td}>{r.position}</Text>
                   <Text style={[styles.td, { flex: 2, textAlign: 'left' }]} numberOfLines={1}>{r.name}</Text>
-                  <Text style={styles.td}>{r.subjects}</Text>
+                  <Text style={styles.td}>{r.subjects}/{r.expectedSubjects}</Text>
                   <Text style={[styles.td, { fontWeight: '700' }]}>{r.total}</Text>
                   <Text style={[styles.td, { color: Colors.primary }]}>{r.avg}%</Text>
                 </View>
               ))}
             </>
+          )}
+          {incompleteStudents.length > 0 && (
+            <View style={{ marginTop: Spacing.md }}>
+              <Text style={{ fontWeight: '700', color: Colors.text, marginBottom: Spacing.xs }}>Not ranked — incomplete assessments</Text>
+              {incompleteStudents.map(item => (
+                <Text key={item.student_id} style={{ color: Colors.muted, paddingVertical: 3 }}>
+                  {item.student_name}: {item.complete_subject_count}/{item.expected_subject_count} subjects complete
+                  {item.status === 'curriculum_unavailable' ? ' (class curriculum not configured)' : ''}
+                </Text>
+              ))}
+            </View>
           )}
         </Card>
       </PageContainer>
