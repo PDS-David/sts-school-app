@@ -17,7 +17,7 @@ Authentication/login implementation and missing-mark-versus-zero semantics are e
 1. Backend report endpoints already authorize each student against active physical report-roster membership and approved `teacher_assignments`. Class teachers receive class-level attendance/remarks; subject-only teachers receive only their approved subject scores and no class-level fields.
 2. Mobile navigation still classifies subject teachers using the legacy `user.assigned_class` token field. A teacher with valid approved assignments but a missing/stale legacy claim can therefore be shown the wrong reporting screens.
 3. Subject-only teachers can see their assigned students in the roster, but the roster disables row selection and the teacher navigator hides the read-only term/session report screens. This blocks report collation despite backend authorization.
-4. The class-teacher student-detail screen also decides whether to show term/report controls from the legacy claim rather than the selected student's approved class-teacher scope.
+4. The shared student-detail screen also decides teacher controls from a legacy claim. The teacher navigator should therefore use a dedicated report-only view rather than exposing student-detail editing controls.
 5. The read-only term report defaults to the current term without a teacher-selectable reporting-period control. The session report accepts an academic-year parameter but does not provide a year selector.
 6. Subject remarks are included in the report API and PDF template but were omitted from both mobile report score tables.
 7. Score entry still uses the legacy `user.assigned_class` claim to decide whether to load class-scoped subject options. This was deliberately left untouched because `ScoreEntryScreen.tsx` is an expected Short-task-2 editing surface for missing-mark-versus-zero behavior; the two tasks must coordinate before changing that file.
@@ -26,9 +26,10 @@ Authentication/login implementation and missing-mark-versus-zero semantics are e
 ## Implementation plan
 
 - Drive teacher reporting navigation from server-returned approved class-teacher classes, never the legacy assignment claim.
-- Route each teacher's roster row to class-teacher detail only when the student's physical class is in that approved class-teacher list; otherwise route to the read-only term report.
+- Route every teacher roster row to a dedicated read-only teacher report. Use the server-returned approved class-teacher class list only to select the correct report presentation context; the backend remains the authority for score, attendance and remark fields.
 - Make term and academic-year selection available in teacher report views while retaining backend authorization on every request.
 - Display subject-teacher remarks alongside each subject score and keep class-level remarks/attendance restricted to class-teacher report contexts.
+- Keep the shared student-detail editing screen out of the teacher navigator; teacher report views remain read-only.
 - Limit the class-remark picker to approved class-teacher classes.
 - Leave `ScoreEntryScreen.tsx` unchanged for Short-task 2; verify its per-class subject selection after that task lands.
 - Preserve report print/export denial for teachers and the existing subject/class-level data separation.
