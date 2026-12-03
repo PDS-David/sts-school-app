@@ -15,6 +15,7 @@ function authorizeNativeBuild({
   repository,
   actor,
   actorId,
+  triggeringActor,
   confirmation,
 }) {
   if (repository !== TRUSTED_REPOSITORY) {
@@ -35,6 +36,12 @@ function authorizeNativeBuild({
 
   if (!actor || TRUSTED_ACTORS.get(actor) !== String(actorId || '')) {
     return { authorized: false, reason: 'actor-not-authorized' };
+  }
+
+  // github.actor remains the original actor on reruns. Require the person
+  // initiating this attempt to be the same trusted actor as well.
+  if (triggeringActor !== actor) {
+    return { authorized: false, reason: 'rerun-actor-not-authorized' };
   }
 
   if (confirmation !== REQUIRED_CONFIRMATION) {
@@ -60,6 +67,7 @@ if (require.main === module) {
     repository: process.env.NATIVE_AUTH_REPOSITORY,
     actor: process.env.NATIVE_AUTH_ACTOR,
     actorId: process.env.NATIVE_AUTH_ACTOR_ID,
+    triggeringActor: process.env.NATIVE_AUTH_TRIGGERING_ACTOR,
     confirmation: process.env.NATIVE_AUTH_CONFIRMATION,
   });
 
