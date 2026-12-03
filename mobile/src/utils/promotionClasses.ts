@@ -1,22 +1,9 @@
 // Pure helpers for the teacher Promote / Retain / Remove screen. Kept free of
 // React Native imports so they can be unit-tested directly.
 
-export interface PromotionClassUser {
-  assigned_class?: string | null;
-  assigned_class_names?: string[] | null;
-}
-
-export interface RosterStudent {
-  id: string;
-  class_name: string;
-}
-
-/** Physical classes a class teacher may process: the assigned_class anchor plus
- * any additional grants. Subject-only teachers (no assigned_class) get none. */
-export function promotionClassOptions(user: PromotionClassUser | null | undefined): string[] {
-  const anchor = user?.assigned_class?.trim();
-  if (!anchor) return [];
-  return [...new Set([anchor, ...(user?.assigned_class_names ?? [])]
+/** Physical classes the backend has approved for class-teacher operations. */
+export function promotionClassOptions(classNames: string[] | null | undefined): string[] {
+  return [...new Set((classNames ?? [])
     .filter((name): name is string => typeof name === 'string' && !!name.trim())
     .map(name => name.trim()))];
 }
