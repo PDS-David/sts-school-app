@@ -54,6 +54,7 @@ export default function TeacherReportScreen({ route, navigation }: any) {
 
   const { student, term, scores = [], attendance, class_record = {}, summary = {} } = report;
   const hasClassContext = !!attendance && (attendance.days_opened != null || attendance.days_present != null);
+  const subjectOnlyScope = !!attendance && attendance.days_opened == null && attendance.days_present == null;
 
   return (
     <ScrollView
@@ -99,6 +100,12 @@ export default function TeacherReportScreen({ route, navigation }: any) {
           ? <RowItem label="Class Position" value={`${summary.overall_position} of ${summary.class_size}`} />
           : null}
       </Card>
+
+      {subjectOnlyScope && (
+        <Card>
+          <Text style={styles.scopeNote}>This report shows only subjects covered by your approved class/subject assignments. Attendance and class-level remarks are available to the approved class teacher.</Text>
+        </Card>
+      )}
 
       {hasClassContext && (
         <Card>
@@ -170,4 +177,5 @@ const styles = StyleSheet.create({
   th: { flex: 1, fontSize: Fonts.sizes.xs, fontWeight: '700', color: Colors.primary, textAlign: 'center' },
   td: { flex: 1, fontSize: Fonts.sizes.xs, color: Colors.text, textAlign: 'center' },
   subjectRemark: { color: Colors.textSub, fontSize: Fonts.sizes.xs, paddingHorizontal: 8, paddingVertical: 5 },
+  scopeNote: { color: Colors.textSub, fontSize: Fonts.sizes.xs, lineHeight: 18 },
 });
