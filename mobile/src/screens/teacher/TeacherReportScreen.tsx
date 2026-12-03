@@ -6,7 +6,7 @@ import { Colors, Spacing, Fonts, Radius } from '../../theme';
 import { useAuth } from '../../api/AuthContext';
 
 export default function TeacherReportScreen({ route, navigation }: any) {
-  const { studentId, classTeacherScope: classTeacherScopeParam } = route.params as { studentId: string; classTeacherScope?: boolean };
+  const { studentId } = route.params as { studentId: string };
   const { user } = useAuth();
   const [report, setReport] = useState<any>(null);
   const [terms, setTerms] = useState<any[]>([]);
@@ -53,13 +53,11 @@ export default function TeacherReportScreen({ route, navigation }: any) {
   if (!report?.student) return <Empty message="No report available for this student." />;
 
   const { student, term, scores = [], attendance, class_record = {}, summary = {} } = report;
-  const reportHasClassContext = !!attendance && (attendance.days_opened != null || attendance.days_present != null)
-    || Object.keys(class_record ?? {}).length > 0;
-  const isClassTeacherScope = typeof classTeacherScopeParam === 'boolean'
-    ? classTeacherScopeParam
-    : reportHasClassContext;
+  // The API derives this from approved teacher_assignments. Never infer
+  // class-level visibility from attendance metadata (days_opened is shared).
+  const isClassTeacherScope = user?.role !== 'teacher' || report.report_scope === 'class_teacher';
   const hasClassContext = isClassTeacherScope;
-  const subjectOnlyScope = classTeacherScopeParam === false;
+  const subjectOnlyScope = user?.role === 'teacher' && report.report_scope === 'subject_only';
 
   return (
     <ScrollView
