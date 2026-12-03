@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createOutboxStore } from './outboxStore';
+import { withoutSupersededAttendance } from './attendanceQueue';
 
 // ── Per-user namespace ──────────────────────────────────────────────────────
 // The cache and outbox below are prefixed with whichever user is currently
@@ -150,6 +151,10 @@ export function enqueueRequest(
 
 export function removeFromOutbox(id: string, userNamespace?: string): Promise<void> {
   return outbox.remove(id, userNamespace);
+}
+
+export function supersedeQueuedAttendance(termId: number, studentIds: string[], userNamespace?: string): Promise<void> {
+  return outbox.update(items => withoutSupersededAttendance(items, termId, studentIds), userNamespace);
 }
 
 export function outboxCount(userNamespace?: string): Promise<number> {

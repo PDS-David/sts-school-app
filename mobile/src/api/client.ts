@@ -122,8 +122,11 @@ api.interceptors.request.use(async (config) => {
   } catch (error) {
     // Preserve the original API request context so the existing offline/cache
     // policy handles a failed wake-up exactly as it handles other network loss.
-    if (error && typeof error === 'object') (error as any).config = config;
-    throw error;
+    // Parallel requests share one probe and therefore one error object, so each
+    // needs its own copy: writing `config` onto the shared one served (or queued)
+    // one request using another request's URL and body.
+    const failure = error as any;
+    throw new axios.AxiosError(failure?.message, failure?.code, config, failure?.request, failure?.response);
   }
   if (requestNamespace !== getCacheNamespace()) {
     throw new axios.CanceledError('Session changed before request could be sent');
