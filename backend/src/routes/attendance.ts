@@ -83,19 +83,22 @@ router.put('/', requireRole('admin', 'teacher'), async (req, res) => {
         "WHERE attendance.version=$4 RETURNING id,student_id,term_id,days_present,version",
         [student_id, term_id, days_present, expected_version],
       );
-      if (!rows[0]) throw Object.assign(new Error('Attendance was changed by another request. Reload the latest version and try again.'), { statusCode: 409 });
+      if (!rows[0]) throw Object.assign(new Error('Attendance was changed by another request. Reload the latest version and try again.'), { statusCode: 409, code: 'ATTENDANCE_VERSION_CONFLICT' });
       await auditInTransaction(client, req.user!, 'save_attendance', 'attendance', String(rows[0].id), undefined,
         auditContextFromRequest(req, { schoolCode: req.user!.school_code }));
       const body = { attendance: rows[0] };
       await completeAttendanceIdempotency(client, req.user!.id, key, requestHash, body);
       return { kind: 'response' as const, body };
     });
-    if (outcome.kind === 'mismatch') return res.status(409).json({ error: 'Idempotency-Key was already used with a different attendance request.' });
+    if (outcome.kind === 'mismatch') return res.status(409).json({ error: 'Idempotency-Key was already used with a different attendance request.', code: 'IDEMPOTENCY_KEY_REUSE' });
     return res.json(outcome.body);
   } catch (error) {
     if (error instanceof AttendanceTermLimitError) return res.status(error.statusCode).json({ error: error.message });
     const statusCode = (error as { statusCode?: number }).statusCode;
-    if (statusCode) return res.status(statusCode).json({ error: (error as Error).message });
+    if (statusCode) {
+      const code = (error as { code?: string }).code;
+      return res.status(statusCode).json({ error: (error as Error).message, ...(code ? { code } : {}) });
+    }
     throw error;
   }
 });
@@ -191,7 +194,7 @@ router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
           "WHERE attendance.version=$4 RETURNING id,student_id,term_id,days_present,version",
           [entry.student_id, term_id, entry.days_present, entry.expected_version],
         );
-        if (!rows[0]) throw Object.assign(new Error('Attendance for student ' + entry.student_id + ' was changed by another request. Reload the latest versions and try again.'), { statusCode: 409 });
+        if (!rows[0]) throw Object.assign(new Error('Attendance for student ' + entry.student_id + ' was changed by another request. Reload the latest versions and try again.'), { statusCode: 409, code: 'ATTENDANCE_VERSION_CONFLICT' });
         savedRows.push(rows[0] as Record<string, unknown>);
       }
       await auditInTransaction(client, req.user!, 'save_attendance_bulk', 'attendance', undefined,
@@ -200,12 +203,15 @@ router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
       await completeAttendanceIdempotency(client, req.user!.id, key, requestHash, body);
       return { kind: 'response' as const, body };
     });
-    if (outcome.kind === 'mismatch') return res.status(409).json({ error: 'Idempotency-Key was already used with a different attendance request.' });
+    if (outcome.kind === 'mismatch') return res.status(409).json({ error: 'Idempotency-Key was already used with a different attendance request.', code: 'IDEMPOTENCY_KEY_REUSE' });
     return res.json(outcome.body);
   } catch (error) {
     if (error instanceof AttendanceTermLimitError) return res.status(error.statusCode).json({ error: error.message });
     const statusCode = (error as { statusCode?: number }).statusCode;
-    if (statusCode) return res.status(statusCode).json({ error: (error as Error).message });
+    if (statusCode) {
+      const code = (error as { code?: string }).code;
+      return res.status(statusCode).json({ error: (error as Error).message, ...(code ? { code } : {}) });
+    }
     throw error;
   }
 });
