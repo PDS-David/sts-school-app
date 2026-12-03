@@ -28,7 +28,7 @@ export interface CompletenessSubject {
 export interface StudentTermCompleteness {
   student_id: string;
   student_name: string;
-  admission_number: string;
+  admission_number: string | null;
   class_name: string;
   term_id: number;
   term_name: string;
@@ -61,7 +61,7 @@ export interface StudentTermCompletenessInput {
 interface CompletenessDbRow {
   student_id: string;
   full_name: string;
-  admission_number: string;
+  admission_number: string | null;
   class_name: string;
   term_id: number | string;
   term_name: string;
