@@ -7,6 +7,7 @@ import express from 'express';
 import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import adminRouter from '../backend/src/routes/admin.js';
+import registrationsRouter from '../backend/src/routes/registrations.js';
 import { requireAuth } from '../backend/src/middleware/auth.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
 import { loadTeacherGrants } from '../backend/src/utils/teacherAuthorization.js';
@@ -40,6 +41,7 @@ async function startServer(): Promise<{ server: Server; baseUrl: string }> {
   const app = express();
   app.use(express.json());
   app.use('/admin', adminRouter);
+  app.use('/registrations', registrationsRouter);
   // Minimal protected route: lets the test observe requireAuth's real decision for an account.
   app.get('/probe', requireAuth, (_req, res) => res.json({ ok: true }));
   app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
@@ -360,5 +362,64 @@ test('incomplete subject-teacher class/subject matrix cannot be partially approv
     if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[admin.id, teacher.id]]);
     await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['secondary', classNames]);
+  }
+});
+
+test('administrator registration review returns requested teacher allocations only within school scope', async () => {
+  const primaryAdmin = await createUser('review-primary-admin', 'admin', 'primary');
+  const secondaryAdmin = await createUser('review-secondary-admin', 'admin', 'secondary');
+  const teacher = await createUser('review-pending-teacher', 'teacher', 'primary', { pending: true });
+  const classNames = [`DEF006 Review A ${randomUUID()}`, `DEF006 Review B ${randomUUID()}`];
+  let server: Server | undefined;
+  try {
+    await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3)',
+      ['primary', classNames[0], classNames[1]],
+    );
+    const { rows: classes } = await query(
+      'SELECT id,name FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY name',
+      ['primary', classNames],
+    );
+    const { rows: subjects } = await query(
+      "SELECT id,name FROM subjects WHERE school_code='primary' ORDER BY id LIMIT 1",
+    );
+    assert.equal(classes.length, 2);
+    assert.equal(subjects.length, 1);
+    for (const cls of classes) {
+      await query(
+        `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+         VALUES($1,'primary',$2,'subject_teacher',$3,'pending','self_registration')`,
+        [teacher.id, cls.id, subjects[0].id],
+      );
+    }
+    const started = await startServer();
+    server = started.server;
+    const primaryResponse = await fetch(`${started.baseUrl}/registrations/pending`, {
+      headers: { Authorization: `Bearer ${primaryAdmin.token}` },
+    });
+    assert.equal(primaryResponse.status, 200);
+    const primaryBody = await primaryResponse.json() as { registrations: Array<{ id: string; requested_teacher_assignments: Array<{ class_name: string; role: string; subject_id: number; subject_name: string; status: string }> }> };
+    const registration = primaryBody.registrations.find(row => row.id === teacher.id);
+    assert.ok(registration, 'the pending teacher must appear in the owning school review queue');
+    assert.equal(registration.requested_teacher_assignments.length, 2);
+    assert.ok(registration.requested_teacher_assignments.every(row =>
+      row.role === 'subject_teacher' && row.subject_id === Number(subjects[0].id)
+      && row.subject_name === subjects[0].name && row.status === 'pending',
+    ));
+    assert.deepEqual(
+      registration.requested_teacher_assignments.map(row => row.class_name).sort(),
+      classNames.sort(),
+    );
+
+    const secondaryResponse = await fetch(`${started.baseUrl}/registrations/pending`, {
+      headers: { Authorization: `Bearer ${secondaryAdmin.token}` },
+    });
+    assert.equal(secondaryResponse.status, 200);
+    const secondaryBody = await secondaryResponse.json() as { registrations: Array<{ id: string }> };
+    assert.ok(!secondaryBody.registrations.some(row => row.id === teacher.id), 'another school must not see the requested allocation');
+  } finally {
+    if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[primaryAdmin.id, secondaryAdmin.id, teacher.id]]);
+    await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['primary', classNames]);
   }
 });
