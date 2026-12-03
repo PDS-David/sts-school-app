@@ -72,6 +72,7 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
   const studentIds: string[] = [];
   let subjectId: number | undefined;
   let termId: number | undefined;
+  let historicalTermId: number | undefined;
 
   try {
     await query('INSERT INTO schools(code,name) VALUES($1,$2),($3,$4)', [schoolCode, `Export test ${suffix}`, otherSchoolCode, `Other export test ${suffix}`]);
@@ -88,6 +89,11 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
       [`XL/${suffix}`, schoolCode],
     );
     termId = Number(termRows[0].id);
+    const { rows: historicalTerms } = await query(
+      `INSERT INTO terms(name,academic_year,school_code,is_current) VALUES('3rd Term',$1,$2,FALSE) RETURNING id`,
+      [`XL/${suffix}`, schoolCode],
+    );
+    historicalTermId = Number(historicalTerms[0].id);
 
     const mkStudent = async (name: string, admission: string) => {
       const { rows } = await query(
@@ -126,6 +132,7 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     await post({ student_id: complete, ca1: 18, ca2: 17, exam: 50, teacher_remark: 'Excellent' });
     await post({ student_id: allZero, ca1: 0, ca2: 0, exam: 0 });
     await post({ student_id: partial, ca1: 15 });
+    await post({ student_id: complete, term_id: historicalTermId, ca1: 10, ca2: 10, exam: 10 });
 
     // Download the workbook from the real export route.
     const res = await fetch(`${started.baseUrl}/admin/export/excel?school_code=${schoolCode}`, { headers });
@@ -135,6 +142,8 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     const wb = XLSX.read(Buffer.from(await res.arrayBuffer()), { type: 'buffer' });
 
     assert.deepEqual(wb.SheetNames, ['Students', 'Subjects', 'Terms', 'Scores - 1st Term']);
+    const termSheetRows = sheetRows(wb, 'Terms');
+    assert.equal(termSheetRows.length, 2, 'both school terms belong in the Terms sheet');
     const studentRows = sheetRows(wb, 'Students');
     assert.equal(studentRows.some(x => x.full_name === 'Foreign School Student'), false,
       'the workbook must not include students from another school');
@@ -143,6 +152,8 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
 
     const rows = sheetRows(wb, 'Scores - 1st Term');
     assert.equal(rows.length, 3, 'only students with at least one saved score row appear in the current-term Scores sheet');
+    assert.equal(rows.some(x => x.total === 30), false,
+      'scores from a non-current term must not leak into the current-term Scores sheet');
     const byName = (n: string) => {
       const r = rows.find(x => x.full_name === n);
       assert.ok(r, `row for ${n} missing`);
@@ -187,7 +198,8 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
       await query('DELETE FROM students WHERE id = ANY($1::uuid[])', [studentIds]);
     }
     if (subjectId !== undefined) await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
-    if (termId !== undefined) await query('DELETE FROM terms WHERE id=$1', [termId]);
+    const termIds = [termId, historicalTermId].filter((id): id is number => id !== undefined);
+    if (termIds.length) await query('DELETE FROM terms WHERE id = ANY($1::int[])', [termIds]);
     if (userIds.length) await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [userIds]);
     await query('DELETE FROM schools WHERE code = ANY($1::text[])', [[schoolCode, otherSchoolCode]]);
   }
