@@ -288,3 +288,14 @@ test('offline attendance intent persists across account switches and remains iso
   assert.equal(server.get('3:persisted-student'), 17);
   assert.equal((await storage.getOutbox(NS)).length, 0);
 });
+
+test('accepted attendance tombstone cleanup removes only matching queued idempotency keys', async () => {
+  reset();
+  await storage.enqueueRequest({ method: 'put', url: '/attendance/bulk', data: { term_id: 3, entries: [] }, headers: { 'Idempotency-Key': 'accepted-attendance-key' } }, NS);
+  await storage.enqueueRequest({ method: 'put', url: '/attendance/bulk', data: { term_id: 3, entries: [] }, headers: { 'Idempotency-Key': 'newer-attendance-key' } }, NS);
+  await storage.enqueueRequest({ method: 'post', url: '/scores/bulk', data: {}, headers: { 'Idempotency-Key': 'accepted-attendance-key' } }, NS);
+  await storage.removeAttendanceOutboxByIdempotencyKeys(['accepted-attendance-key'], NS);
+  const queue = await storage.getOutbox(NS);
+  assert.deepEqual(queue.map(item => item.headers?.['Idempotency-Key']), ['newer-attendance-key', 'accepted-attendance-key']);
+  assert.deepEqual(queue.map(item => item.url), ['/attendance/bulk', '/scores/bulk']);
+});
