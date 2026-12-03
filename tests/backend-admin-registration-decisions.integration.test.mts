@@ -255,3 +255,110 @@ test('approval activates all pending self-registration teacher class/subject gra
     await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['secondary', classNames]);
   }
 });
+
+test('approval activates all pending self-registration class-teacher grants atomically', async () => {
+  const admin = await createUser('class-allocation-admin', 'admin', 'primary');
+  const teacher = await createUser('class-allocation-teacher', 'teacher', 'primary', { pending: true });
+  const classNames = [`DEF006 Class Teacher A ${randomUUID()}`, `DEF006 Class Teacher B ${randomUUID()}`];
+  let server: Server | undefined;
+  try {
+    await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3)',
+      ['primary', classNames[0], classNames[1]],
+    );
+    const { rows: classes } = await query(
+      'SELECT id,name FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY name',
+      ['primary', classNames],
+    );
+    assert.equal(classes.length, 2);
+    for (const cls of classes) {
+      await query(
+        `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+         VALUES($1,'primary',$2,'class_teacher',NULL,'pending','self_registration')`,
+        [teacher.id, cls.id],
+      );
+    }
+    const started = await startServer();
+    server = started.server;
+    const response = await fetch(`${started.baseUrl}/admin/users/${teacher.id}/approve`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${admin.token}`, 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    assert.equal(response.status, 200, await response.text());
+    const { rows: assignments } = await query(
+      'SELECT role,subject_id,status,origin,decided_by,decided_at FROM teacher_assignments WHERE user_id=$1',
+      [teacher.id],
+    );
+    assert.equal(assignments.length, 2);
+    assert.ok(assignments.every(row => row.role === 'class_teacher' && row.subject_id === null));
+    assert.ok(assignments.every(row => row.status === 'approved' && row.origin === 'self_registration'));
+    assert.ok(assignments.every(row => String(row.decided_by) === admin.id && row.decided_at));
+    const grants = await loadTeacherGrants({ query }, teacher.id, 'primary');
+    assert.deepEqual(grants.classTeacherClasses.sort(), classNames.sort());
+    assert.deepEqual(grants.subjectGrants, {});
+    const { rows: account } = await query('SELECT pending_admin_review FROM users WHERE id=$1', [teacher.id]);
+    assert.equal(account[0].pending_admin_review, false);
+  } finally {
+    if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[admin.id, teacher.id]]);
+    await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['primary', classNames]);
+  }
+});
+
+test('incomplete subject-teacher class/subject matrix cannot be partially approved', async () => {
+  const admin = await createUser('incomplete-allocation-admin', 'admin', 'secondary');
+  const teacher = await createUser('incomplete-allocation-teacher', 'teacher', 'secondary', { pending: true });
+  const classNames = [`DEF006 Incomplete A ${randomUUID()}`, `DEF006 Incomplete B ${randomUUID()}`];
+  let server: Server | undefined;
+  try {
+    await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3)',
+      ['secondary', classNames[0], classNames[1]],
+    );
+    const { rows: classes } = await query(
+      'SELECT id,name FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY name',
+      ['secondary', classNames],
+    );
+    const { rows: subjects } = await query(
+      "SELECT id FROM subjects WHERE school_code='secondary' ORDER BY id LIMIT 2",
+    );
+    assert.equal(classes.length, 2);
+    assert.equal(subjects.length, 2);
+    // Deliberately omit the final class/subject pair from the required 2 x 2 matrix.
+    for (const [index, cls] of classes.entries()) {
+      const selected = index === 0 ? subjects : subjects.slice(0, 1);
+      for (const subject of selected) {
+        await query(
+          `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+           VALUES($1,'secondary',$2,'subject_teacher',$3,'pending','self_registration')`,
+          [teacher.id, cls.id, subject.id],
+        );
+      }
+    }
+    const started = await startServer();
+    server = started.server;
+    const response = await fetch(`${started.baseUrl}/admin/users/${teacher.id}/approve`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${admin.token}`, 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    assert.equal(response.status, 400, await response.text());
+    const { rows: assignments } = await query(
+      'SELECT status,decided_by,decided_at FROM teacher_assignments WHERE user_id=$1',
+      [teacher.id],
+    );
+    assert.equal(assignments.length, 3);
+    assert.ok(assignments.every(row => row.status === 'pending' && row.decided_by === null && row.decided_at === null));
+    const { rows: account } = await query(
+      'SELECT is_active,pending_admin_review FROM users WHERE id=$1',
+      [teacher.id],
+    );
+    assert.equal(account[0].is_active, true);
+    assert.equal(account[0].pending_admin_review, true);
+  } finally {
+    if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[admin.id, teacher.id]]);
+    await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['secondary', classNames]);
+  }
+});
