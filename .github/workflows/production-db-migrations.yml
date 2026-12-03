@@ -173,7 +173,7 @@ jobs:
               old_count = int(before[table])
               new_count = int(after[table])
               # Production already has migrations 0001-0025, including 0024.
-              # This apply is limited to 0026/0027, so every pre-existing
+              # This apply is limited to 0026/0027/0028, so every pre-existing
               # application table must retain its exact row count.
               if new_count != old_count:
                   changed.append((table, old_count, new_count))
@@ -188,7 +188,7 @@ jobs:
               sys.exit(1)
 
           if added not in ([], ["teacher_assignments"]):
-              print("::error::Unexpected new application tables appeared during the 0026/0027 migration window: " + ", ".join(added))
+              print("::error::Unexpected new application tables appeared during the 0026/0027/0028 migration window: " + ", ".join(added))
               sys.exit(1)
           if added:
               print("Expected additive table created by migration 0026: teacher_assignments")
@@ -201,7 +201,7 @@ jobs:
             IF (SELECT count(*) FROM public.schema_migrations WHERE version IN ('0019','0020')) <> 2 THEN RAISE EXCEPTION 'Expected migrations 0019 and 0020 in the ledger'; END IF;
             IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0024') THEN RAISE EXCEPTION 'Migration 0024 is missing from the ledger'; END IF;
             IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0026' AND name = '0026_teacher_assignments.sql') THEN RAISE EXCEPTION 'Migration 0026 is missing or has the wrong name'; END IF;
-            IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0027' AND name = '0027_teacher_self_registration_assignments.sql') THEN RAISE EXCEPTION 'Migration 0027 is missing or has the wrong name'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0028' AND name = '0028_teacher_self_registration_assignments.sql') THEN RAISE EXCEPTION 'Migration 0028 is missing or has the wrong name'; END IF;
             IF to_regclass('public.teacher_assignments') IS NULL THEN RAISE EXCEPTION 'teacher_assignments table missing'; END IF;
             IF (SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND indexname IN ('teacher_assignments_live_class_teacher_uq','teacher_assignments_live_subject_teacher_uq','teacher_assignments_user_status_idx','teacher_assignments_class_role_status_idx','teacher_assignments_school_idx','teacher_assignments_approved_user_idx','teacher_assignments_review_queue_idx')) <> 7 THEN RAISE EXCEPTION 'teacher_assignments indexes incomplete'; END IF;
             IF (SELECT count(*) FROM pg_constraint WHERE conrelid='public.teacher_assignments'::regclass AND conname IN ('teacher_assignments_user_school_fk','teacher_assignments_class_school_fk','teacher_assignments_subject_school_fk','teacher_assignments_role_check','teacher_assignments_subject_shape','teacher_assignments_status_check','teacher_assignments_origin_check','teacher_assignments_review_note_required') AND convalidated) <> 8 THEN RAISE EXCEPTION 'teacher_assignments constraints missing or unvalidated'; END IF;
