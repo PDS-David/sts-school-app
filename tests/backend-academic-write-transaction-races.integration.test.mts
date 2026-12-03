@@ -67,7 +67,7 @@ test('attendance, bulk attendance, class remarks and student edits serialize aut
      VALUES('1st Term',$1,'primary',100) RETURNING id`,
     [`RACE/${suffix}`.slice(0, 20)],
   );
-  const termId = String(termRows[0].id);
+  const termId = Number(termRows[0].id);
   const { rows: studentRows } = await query(
     `INSERT INTO students(full_name,class_name,school_code,admission_number)
      VALUES('Race Student','Primary 1','primary',$1),
