@@ -1,0 +1,60 @@
+name: Attendance workflow validation
+
+on:
+  push:
+    branches:
+      - fix/mobile-attendance-workflow
+    paths:
+      - "backend/src/routes/attendance.ts"
+      - "backend/src/utils/teacherAuthorization.ts"
+      - "mobile/**"
+      - "tests/mobile/**"
+      - "tests/backend-attendance-*.test.mts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/attendance-workflow-validation.yml"
+  pull_request:
+    paths:
+      - "backend/src/routes/attendance.ts"
+      - "backend/src/utils/teacherAuthorization.ts"
+      - "mobile/**"
+      - "tests/mobile/**"
+      - "tests/backend-attendance-*.test.mts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/attendance-workflow-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: attendance-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  attendance:
+    name: Attendance access, offline sync, types and JS bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked workspace dependencies
+        run: npm ci
+      - name: Approved-assignment attendance access tests
+        run: npm run test:mobile:attendance-access
+      - name: Attendance workflow, ordering and offline replay tests
+        run: npm run test:mobile:offline
+      - name: Frontend navigation and recovery contract tests
+        run: npm run test:mobile:frontend-contracts
+      - name: Mobile TypeScript validation
+        run: npm run mobile:typecheck
+      - name: Export Android JavaScript bundle (no native build)
+        working-directory: mobile
+        env:
+          CI: "1"
+        run: npx expo export --platform android --output-dir ../artifacts/attendance-android
+
