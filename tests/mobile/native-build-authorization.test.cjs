@@ -49,3 +49,89 @@ for (const [name, input, expected] of cases) {
     assert.equal(authorizeNativeBuild(input).authorized, expected);
   });
 }
+
+
+// Exercise the actual CLI entry point: GitHub Actions parses GITHUB_OUTPUT
+// as newline-delimited key/value records, so literal backslash-n is invalid.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+function runAuthorizationCli(t, overrides = {}) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'sts-native-auth-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const outputPath = path.join(directory, 'github-output.txt');
+  const helperPath = path.resolve(__dirname, '../../scripts/mobile/native-build-authorization.cjs');
+  const env = {
+    ...process.env,
+    GITHUB_OUTPUT: outputPath,
+    NATIVE_AUTH_EVENT_NAME: approved.eventName,
+    NATIVE_AUTH_REF_TYPE: approved.refType,
+    NATIVE_AUTH_REF_NAME: approved.refName,
+    NATIVE_AUTH_REPOSITORY: approved.repository,
+    NATIVE_AUTH_ACTOR: approved.actor,
+    NATIVE_AUTH_ACTOR_ID: approved.actorId,
+    NATIVE_AUTH_TRIGGERING_ACTOR: approved.triggeringActor,
+    NATIVE_AUTH_CONFIRMATION: approved.confirmation,
+    ...overrides,
+  };
+  const result = spawnSync(process.execPath, [helperPath], { encoding: 'utf8', env });
+  return {
+    ...result,
+    output: fs.existsSync(outputPath) ? fs.readFileSync(outputPath, 'utf8') : null,
+  };
+}
+
+test('CLI writes GitHub outputs as separate newline-delimited records', (t) => {
+  const result = runAuthorizationCli(t);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    result.output,
+    'authorized=true\nreason=trusted-actor-confirmed-master-dispatch\n',
+  );
+});
+
+test('CLI writes a false authorization result as a separate output record', (t) => {
+  const result = runAuthorizationCli(t, { NATIVE_AUTH_EVENT_NAME: 'push' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    result.output,
+    'authorized=false\nreason=manual-dispatch-required\n',
+  );
+});
+
+
+test('CLI fails closed when GitHub does not provide GITHUB_OUTPUT', () => {
+  const helperPath = path.resolve(__dirname, '../../scripts/mobile/native-build-authorization.cjs');
+  const env = {
+    ...process.env,
+    NATIVE_AUTH_EVENT_NAME: approved.eventName,
+    NATIVE_AUTH_REF_TYPE: approved.refType,
+    NATIVE_AUTH_REF_NAME: approved.refName,
+    NATIVE_AUTH_REPOSITORY: approved.repository,
+    NATIVE_AUTH_ACTOR: approved.actor,
+    NATIVE_AUTH_ACTOR_ID: approved.actorId,
+    NATIVE_AUTH_TRIGGERING_ACTOR: approved.triggeringActor,
+    NATIVE_AUTH_CONFIRMATION: approved.confirmation,
+  };
+  delete env.GITHUB_OUTPUT;
+  const result = spawnSync(process.execPath, [helperPath], { encoding: 'utf8', env });
+  assert.equal(result.status, 1);
+  assert.equal(result.stderr, 'GITHUB_OUTPUT is required; refusing to continue.\n');
+});
+
+
+test('Android emulator packaging requires authorization and checks out the authorized dispatch SHA', () => {
+  const workflowPath = path.join(__dirname, '../../.github/workflows/android-emulator-smoke.yml');
+  const workflow = fs.readFileSync(workflowPath, 'utf8');
+
+  assert.match(
+    workflow,
+    /^  native-authorization:\n[\s\S]*?    outputs:\n      authorized: \$\{\{ steps\.authorize\.outputs\.authorized \}\}/m,
+  );
+  assert.match(
+    workflow,
+    /^  android-smoke:\n    needs: native-authorization\n    if: needs\.native-authorization\.outputs\.authorized == 'true'[\s\S]*?    steps:\n      - uses: actions\/checkout@v4\n        with:\n          ref: \$\{\{ github\.sha \}\}/m,
+  );
+});
