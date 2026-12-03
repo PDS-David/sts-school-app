@@ -2,7 +2,6 @@ name: Android mobile readiness
 
 on:
   push:
-    # Native packaging is eligible only on master; administrators must enforce PR-only protection.
     branches:
       - master
     paths:
@@ -15,7 +14,6 @@ on:
       - "package-lock.json"
       - ".github/workflows/mobile-android-readiness.yml"
   pull_request:
-    # PRs validate mobile code and workflow changes, but never package native Android.
     paths:
       - "mobile/**"
       - "config/apiTarget.js"
@@ -25,8 +23,12 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/mobile-android-readiness.yml"
-  # Manual runs are evaluated by the same fail-closed branch/ref authorization helper.
   workflow_dispatch:
+    inputs:
+      native_build_authorization:
+        description: "Type AUTHORIZE_ANDROID_BUILD only when an Android debug APK is explicitly requested"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -64,25 +66,27 @@ jobs:
         run: npx expo export --platform android --output-dir ../artifacts/mobile-android
 
   native-authorization:
-    name: Authorize trusted native packaging
-    if: github.event_name != 'pull_request'
+    name: Authorize explicitly requested native packaging
+    if: github.event_name == 'workflow_dispatch'
     needs: mobile-checks
     runs-on: ubuntu-latest
     outputs:
       authorized: ${{ steps.authorize.outputs.authorized }}
     steps:
-      # Read the authorization helper from master, not the selected dispatch ref.
       - uses: actions/checkout@v4
         with:
           ref: master
           sparse-checkout: scripts/mobile/native-build-authorization.cjs
-      - name: Evaluate repository, event, ref type and exact branch allowlist
+      - name: Verify repository, exact branch, trusted actor and explicit confirmation
         id: authorize
         env:
           NATIVE_AUTH_EVENT_NAME: ${{ github.event_name }}
           NATIVE_AUTH_REF_TYPE: ${{ github.ref_type }}
           NATIVE_AUTH_REF_NAME: ${{ github.ref_name }}
           NATIVE_AUTH_REPOSITORY: ${{ github.repository }}
+          NATIVE_AUTH_ACTOR: ${{ github.actor }}
+          NATIVE_AUTH_ACTOR_ID: ${{ github.actor_id }}
+          NATIVE_AUTH_CONFIRMATION: ${{ inputs.native_build_authorization }}
         run: node scripts/mobile/native-build-authorization.cjs
 
   android-native-build:
