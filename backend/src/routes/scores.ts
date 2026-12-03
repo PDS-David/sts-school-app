@@ -351,7 +351,10 @@ router.get('/', requirePerm('grades.read'), async (req, res) => {
   if (student_id) { params.push(student_id); sql += ` AND sc.student_id=$${params.length}`; }
   if (user.role === 'teacher') {
     if (!user.school_code) return res.status(403).json({ error: 'Your teacher account is not assigned to a school.' });
-    params.push(user.school_code); sql += ` AND s.school_code=$${params.length}`;
+    if (school_code && school_code !== user.school_code) {
+      return res.status(403).json({ error: "You can't view scores outside your school." });
+    }
+    params.push(user.school_code); sql += ` AND s.school_code=${params.length}`;
     teacherGrants = await loadTeacherGrants(poolDb, user.id, user.school_code);
     if (!accessibleClasses(teacherGrants).length) {
       return res.json({ scores: [], completeness: [], completeness_summary: summarizeCompleteness([]), completeness_scope: term_id ? 'term' : 'term_required' });
