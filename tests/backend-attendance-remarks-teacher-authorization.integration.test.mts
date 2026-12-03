@@ -81,6 +81,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
   let subjectId = 0;
   let otherSubjectId = 0;
   let server: Server | undefined;
+  const curriculumSourceIds: string[] = [];
 
   try {
     await approveClassTeacher(classTeacher.id, 'primary', [className]);
@@ -108,6 +109,16 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       [`T003A04 Unassigned Subject ${suffix.slice(0, 8)}`, `T003A04-U-${suffix.slice(0, 8)}`, 'primary'],
     );
     otherSubjectId = Number(otherSubjectRows[0].id);
+    const curriculumSourceId = `t003a04-curriculum-${suffix}`;
+    curriculumSourceIds.push(curriculumSourceId);
+    await query(
+      `INSERT INTO nerdc_curriculum_packages(
+         school_code,class_name,subject_name,source_id,source_title,edition,source_url,
+         source_sha256,topic_count,status
+       ) VALUES('primary',$1,$2,$3,$3,'test','https://example.invalid/t003a04',$4,1,'ACTIVE')`,
+      [className, `T003A04 Subject ${suffix.slice(0, 8)}`, curriculumSourceId,
+       randomUUID().replaceAll('-', '').padEnd(64, '0').slice(0, 64)],
+    );
     const { rows: classRows } = await query('SELECT id FROM classes WHERE school_code=$1 AND name=$2', ['primary', className]);
     const classId = Number(classRows[0].id);
     await query(
@@ -261,6 +272,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
     }
     if (termId || secondaryTermId) await query('DELETE FROM class_locks WHERE term_id=ANY($1::int[])', [[termId, secondaryTermId].filter(Boolean)]).catch(() => undefined);
+    if (curriculumSourceIds.length) await query('DELETE FROM nerdc_curriculum_packages WHERE source_id=ANY($1::text[])', [curriculumSourceIds]).catch(() => undefined);
     if (termId) await query('DELETE FROM terms WHERE id=$1', [termId]).catch(() => undefined);
     if (secondaryTermId) await query('DELETE FROM terms WHERE id=$1', [secondaryTermId]).catch(() => undefined);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[classTeacher.id, subjectTeacher.id, legacyOnly.id, unassigned.id, pending.id, revoked.id, mixed.id, admin.id]]).catch(() => undefined);
