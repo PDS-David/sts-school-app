@@ -14,6 +14,7 @@ const approved = {
   repository: trustedRepo,
   actor: trustedActor,
   actorId: trustedActorId,
+  triggeringActor: trustedActor,
   confirmation: REQUIRED_CONFIRMATION,
 };
 
@@ -29,11 +30,13 @@ const cases = [
   ['feature branch is denied', { ...approved, refName: 'feature/native-gate' }, false],
   ['nested master-like branch is denied', { ...approved, refName: 'master/child' }, false],
   ['case-variant branch is denied', { ...approved, refName: 'Master' }, false],
-  ['untrusted actor is denied', { ...approved, actor: 'untrusted-user', actorId: '12345' }, false],
+  ['untrusted actor is denied', { ...approved, actor: 'untrusted-user', actorId: '12345', triggeringActor: 'untrusted-user' }, false],
+  ['untrusted user rerunning a trusted actor build is denied', { ...approved, triggeringActor: 'untrusted-user' }, false],
   ['trusted login with wrong immutable actor ID is denied', { ...approved, actorId: '12345' }, false],
   ['wrong-case actor login is denied', { ...approved, actor: 'pds-david' }, false],
   ['missing actor is denied', { ...approved, actor: undefined }, false],
   ['missing actor ID is denied', { ...approved, actorId: undefined }, false],
+  ['missing triggering actor is denied', { ...approved, triggeringActor: undefined }, false],
   ['missing confirmation is denied', { ...approved, confirmation: undefined }, false],
   ['incorrect confirmation is denied', { ...approved, confirmation: 'yes' }, false],
   ['missing repository metadata is denied', { ...approved, repository: undefined }, false],
