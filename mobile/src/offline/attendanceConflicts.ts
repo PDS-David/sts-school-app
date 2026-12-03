@@ -89,6 +89,21 @@ export const saveAttendanceConflict = store.save;
 export const getAttendanceConflict = store.get;
 export const removeAttendanceConflict = store.remove;
 
+/** Applies server values only to the explicitly discarded conflict entries. */
+export function applyAttendanceConflictServerValues(
+  currentEntries: Record<string, string>,
+  conflictEntries: AttendanceConflictRecord['entries'],
+  serverValues: Record<string, string>,
+): Record<string, string> {
+  const next = { ...currentEntries };
+  for (const entry of conflictEntries) {
+    if (Object.prototype.hasOwnProperty.call(serverValues, entry.student_id)) {
+      next[entry.student_id] = serverValues[entry.student_id];
+    }
+  }
+  return next;
+}
+
 /** Side-by-side values for review; local values are never overwritten by this projection. */
 export function buildAttendanceConflictComparison(
   entries: AttendanceConflictRecord['entries'],
