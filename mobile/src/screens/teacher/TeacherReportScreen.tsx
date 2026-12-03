@@ -53,8 +53,7 @@ export default function TeacherReportScreen({ route, navigation }: any) {
   if (!report?.student) return <Empty message="No report available for this student." />;
 
   const { student, term, scores = [], attendance, class_record = {}, summary = {} } = report;
-  const hasClassContext = attendance?.days_opened !== null || attendance?.days_present !== null;
-  const hasClassRemarks = !!(class_record?.class_teacher_remark || class_record?.admin_remark);
+  const hasClassContext = !!attendance && (attendance.days_opened != null || attendance.days_present != null);
 
   return (
     <ScrollView
@@ -137,15 +136,11 @@ export default function TeacherReportScreen({ route, navigation }: any) {
         )}
       </Card>
 
-      {hasClassRemarks && (
+      {hasClassContext && (
         <Card>
           <SectionHeader title="Class Report Remarks" />
-          {class_record.class_teacher_remark
-            ? <RowItem label="Class Teacher" value={class_record.class_teacher_remark} />
-            : <RowItem label="Class Teacher" value="No remark entered" />}
-          {class_record.admin_remark
-            ? <RowItem label="Head / Principal" value={class_record.admin_remark} />
-            : <RowItem label="Head / Principal" value="No remark entered" />}
+          <RowItem label="Class Teacher" value={class_record.class_teacher_remark || 'No remark entered'} />
+          <RowItem label="Head / Principal" value={class_record.admin_remark || 'No remark entered'} />
         </Card>
       )}
 
