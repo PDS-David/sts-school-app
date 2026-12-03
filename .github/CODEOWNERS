@@ -19,3 +19,13 @@
 /mobile/app.json @PDS-David
 /package.json @PDS-David
 /package-lock.json @PDS-David
+
+# Authentication, teacher authorization and assignment provisioning.
+/backend/src/middleware/auth.ts @PDS-David
+/backend/src/routes/auth.ts @PDS-David
+/backend/src/routes/admin.ts @PDS-David
+/backend/src/routes/scores.ts @PDS-David
+/backend/src/routes/attendance.ts @PDS-David
+/backend/src/utils/teacherAuthorization.ts @PDS-David
+/backend/src/utils/teacherAssignments.ts @PDS-David
+/mobile/src/api/AuthContext.tsx @PDS-David
