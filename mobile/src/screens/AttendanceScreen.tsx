@@ -178,7 +178,7 @@ export default function AttendanceScreen({ navigation }: any) {
         const conflicts = failed.filter(item =>
           item.status === 409 &&
           Number(item.data?.term_id) === termId &&
-          (item.headers?.['x-school-code'] ?? effectiveSchoolCode ?? '') === (effectiveSchoolCode ?? '') &&
+          (item.headers?.['x-school-code'] ?? (isAdmin ? '' : effectiveSchoolCode ?? '')) === (effectiveSchoolCode ?? '') &&
           Array.isArray(item.data?.entries) &&
           item.data.entries.some((entry: any) => rosterIds.includes(entry.student_id))
         );
@@ -313,7 +313,10 @@ export default function AttendanceScreen({ navigation }: any) {
           termId,
           entries: payload,
           put: (intentAt) => api.put('/attendance/bulk', { term_id: termId, entries: payload }, {
-            headers: { 'Idempotency-Key': idempotencyKey },
+            headers: {
+              'Idempotency-Key': idempotencyKey,
+              ...(effectiveSchoolCode ? { 'x-school-code': effectiveSchoolCode } : {}),
+            },
             _attendanceIntentAt: intentAt,
           } as any),
           isConfirmed: isServerConfirmedWrite,
