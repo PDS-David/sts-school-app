@@ -118,5 +118,5 @@ test('CLI fails closed when GitHub does not provide GITHUB_OUTPUT', () => {
   delete env.GITHUB_OUTPUT;
   const result = spawnSync(process.execPath, [helperPath], { encoding: 'utf8', env });
   assert.equal(result.status, 1);
-  assert.equal(result.stderr, 'GITHUB_OUTPUT is required; refusing to continue.\\n');
+  assert.equal(result.stderr, 'GITHUB_OUTPUT is required; refusing to continue.\n');
 });
