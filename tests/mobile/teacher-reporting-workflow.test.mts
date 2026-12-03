@@ -32,6 +32,7 @@ test('teacher report navigation does not rely on legacy assignment claims', () =
   assert.doesNotMatch(tabs, /assigned_class|subjectTeacher/);
   assert.match(roster, /Authorized Class/);
   assert.match(roster, /selectedClass === 'all'/);
+  assert.match(roster, /selectedClass !== 'all' && !students\.some\(student => student\.class_name === selectedClass\)/);
   assert.match(roster, /navigation\.navigate\('TeacherReport'/);
   assert.match(roster, /classTeacherScope: classTeacherClasses === null \? undefined : classTeacherClasses\.includes\(s\.class_name\)/);
   assert.match(tabs, /name="TeacherReport" component=\{TeacherReportScreen\}/);
