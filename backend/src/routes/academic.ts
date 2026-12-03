@@ -339,21 +339,26 @@ router.get('/subjects', async (req, res) => {
     const scopedClasses = requestedClass ? [requestedClass] : classes;
     if (!scopedClasses.length) return res.json({ subjects: [] });
     const { rows: curriculumRows } = await query(
-      `SELECT DISTINCT s.*
+      `SELECT DISTINCT p.class_name AS curriculum_class_name, s.*
          FROM nerdc_curriculum_packages p
          JOIN subjects s ON s.school_code=p.school_code
                        AND lower(s.name)=lower(p.subject_name)
         WHERE p.school_code=$1 AND p.class_name=ANY($2::text[])
           AND p.status='ACTIVE'
-        ORDER BY s.name`,
+        ORDER BY s.name, p.class_name`,
       [sc, scopedClasses],
     );
-    const subjects = curriculumRows.filter((subject: { id: number }) =>
-      scopedClasses.some(className => {
-        if (grants.classTeacherClasses.includes(className)) return true;
-        return (grants.subjectGrants[className] ?? []).includes(Number(subject.id));
-      }),
-    );
+    const seenSubjectIds = new Set<number>();
+    const subjects = curriculumRows.filter((subject: { id: number; curriculum_class_name: string }) => {
+      const allowedForClass = grants.classTeacherClasses.includes(subject.curriculum_class_name) ||
+        (grants.subjectGrants[subject.curriculum_class_name] ?? []).includes(Number(subject.id));
+      if (!allowedForClass || seenSubjectIds.has(Number(subject.id))) return false;
+      seenSubjectIds.add(Number(subject.id));
+      const { curriculum_class_name: _className, ...publicSubject } = subject;
+      Object.assign(subject, publicSubject);
+      delete (subject as { curriculum_class_name?: string }).curriculum_class_name;
+      return true;
+    });
     return res.json({ subjects });
   }
   const { rows } = await query(
