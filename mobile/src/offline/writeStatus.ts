@@ -41,6 +41,7 @@ export function unconfirmedWriteMessage(what: string): string {
 /** Human label for a queued request, used in the sync banner / failed-write review. */
 export function describeQueuedWrite(url: string): string {
   const path = url.split('?')[0];
+  if (path === '/scores/remarks') return 'Subject remark';
   if (path.startsWith('/scores')) return 'Scores';
   if (path === '/attendance/bulk') return 'Attendance';
   if (path.startsWith('/attendance/class-records')) return 'Report remarks';
