@@ -572,3 +572,45 @@ test('T-007: NULL components survive offline persistence, replay and explicit re
   assert.deepEqual(net.writes.at(-1)?.body, missingMarkPayload, 'successful retry must not coerce NULL to zero');
   assert.equal((await getOutbox()).length, 0);
 });
+
+
+test('T-007: explicit all-null clearing of a saved score survives queue, transient failure and retry unchanged', async () => {
+  await reset();
+  const clearSavedScore = {
+    scores: [{
+      student_id: 'previously-saved-student',
+      subject_id: 17,
+      term_id: 4,
+      ca1: null,
+      ca2: null,
+      exam: null,
+    }],
+  };
+  net.mode = 'network';
+  const queuedResponse: any = await api.post('/scores/bulk', clearSavedScore);
+  assert.equal(queuedResponse.queuedOffline, true);
+  const [queued] = await getOutbox();
+  assert.deepEqual(queued.data, clearSavedScore);
+  const queuedRow = queued.data.scores[0];
+  assert.equal(Object.hasOwn(queuedRow, 'ca1'), true);
+  assert.equal(Object.hasOwn(queuedRow, 'ca2'), true);
+  assert.equal(Object.hasOwn(queuedRow, 'exam'), true);
+  assert.equal(queuedRow.ca1, null);
+  assert.equal(queuedRow.ca2, null);
+  assert.equal(queuedRow.exam, null);
+
+  net.mode = 503;
+  assert.deepEqual(await flushOutbox(), { synced: 0, failed: 0, remaining: 1 });
+  assert.deepEqual(net.writes.at(-1)?.body, clearSavedScore,
+    'transient failure must not mutate an explicit all-null clearing payload');
+  assert.deepEqual((await getOutbox())[0].data, clearSavedScore);
+
+  net.mode = 'ok';
+  assert.deepEqual(await flushOutbox(), { synced: 1, failed: 0, remaining: 0 });
+  assert.deepEqual(net.writes.at(-1)?.body, clearSavedScore,
+    'successful retry must send all three nulls, never substitute zero');
+  assert.equal((await getOutbox()).length, 0);
+  assert.deepEqual(PAYLOADS.scores, {
+    scores: [{ student_id: 's1', subject_id: 1, term_id: 1, ca1: 18, ca2: 17, exam: 50 }],
+  }, 'the existing normal score payload fixture remains unchanged');
+});
