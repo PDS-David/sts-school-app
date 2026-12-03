@@ -214,11 +214,20 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
     assert.equal(partialRow.grade, null);
     const listBody = await (await get(`/?term_id=${termId}&class_name=${encodeURIComponent('Primary 4')}`)).json() as any;
     const completenessByStudent = new Map(listBody.completeness.map((item: any) => [item.student_id, item]));
-    assert.equal(completenessByStudent.get(full).expected_subject_count, 2);
-    assert.equal(completenessByStudent.get(full).complete_subject_count, 2, 'an all-zero subject is complete');
-    assert.equal(completenessByStudent.get(partial).complete_subject_count, 0, 'partial marks do not count as a complete subject');
-    assert.equal(completenessByStudent.get(partial).incomplete_subject_count, 2, 'the missing subject is counted as incomplete too');
-    assert.equal(completenessByStudent.get(blank).status, 'incomplete', 'a student with no score rows is not complete');
+    const fullCompleteness: any = completenessByStudent.get(full);
+    const partialCompleteness: any = completenessByStudent.get(partial);
+    const blankCompleteness: any = completenessByStudent.get(blank);
+    assert.equal(fullCompleteness.expected_subject_count, 2);
+    assert.equal(fullCompleteness.complete_subject_count, 2, 'an all-zero subject is complete');
+    assert.equal(fullCompleteness.subjects.find((item: any) => item.subject_id === beta).is_complete, true);
+    assert.equal(fullCompleteness.subjects.find((item: any) => item.subject_id === beta).ca1, 0);
+    assert.equal(partialCompleteness.complete_subject_count, 0, 'partial marks do not count as a complete subject');
+    assert.equal(partialCompleteness.incomplete_subject_count, 2, 'the missing subject is counted as incomplete too');
+    assert.equal(partialCompleteness.subjects.find((item: any) => item.subject_id === alpha).status, 'partial');
+    assert.equal(partialCompleteness.subjects.find((item: any) => item.subject_id === beta).status, 'partial');
+    assert.equal(blankCompleteness.status, 'incomplete', 'a student with no complete subjects is not complete');
+    assert.equal(blankCompleteness.subjects.find((item: any) => item.subject_id === alpha).status, 'unmarked');
+    assert.equal(blankCompleteness.subjects.find((item: any) => item.subject_id === beta).status, 'missing_assessment');
 
     // 7. Term report: only the complete subjects count; NULL totals are not summed as 0, do
     //    not dilute the average, and a row without a total has no subject position.
