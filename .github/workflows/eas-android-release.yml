@@ -11,6 +11,10 @@ on:
           - teacher-apk
           - production-aab
         default: teacher-apk
+      native_build_authorization:
+        description: "Type AUTHORIZE_ANDROID_BUILD only when this EAS build is explicitly requested"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -21,7 +25,7 @@ concurrency:
 
 jobs:
   native-authorization:
-    name: Authorize trusted Android packaging
+    name: Authorize explicitly requested EAS packaging
     runs-on: ubuntu-latest
     outputs:
       authorized: ${{ steps.authorize.outputs.authorized }}
@@ -30,59 +34,108 @@ jobs:
         with:
           ref: master
           sparse-checkout: scripts/mobile/native-build-authorization.cjs
-      - name: Reject PRs, tags, forks and unapproved refs
+      - name: Verify repository, exact branch, trusted actor and explicit confirmation
         id: authorize
         env:
           NATIVE_AUTH_EVENT_NAME: ${{ github.event_name }}
           NATIVE_AUTH_REF_TYPE: ${{ github.ref_type }}
           NATIVE_AUTH_REF_NAME: ${{ github.ref_name }}
           NATIVE_AUTH_REPOSITORY: ${{ github.repository }}
+          NATIVE_AUTH_ACTOR: ${{ github.actor }}
+          NATIVE_AUTH_ACTOR_ID: ${{ github.actor_id }}
+          NATIVE_AUTH_CONFIRMATION: ${{ inputs.native_build_authorization }}
         run: node scripts/mobile/native-build-authorization.cjs
 
-  eas-build:
+  eas-teacher-apk:
     needs: native-authorization
-    if: needs.native-authorization.outputs.authorized == 'true'
-    name: Build signed Android release artifact
+    if: needs.native-authorization.outputs.authorized == 'true' && inputs.build_target == 'teacher-apk'
+    name: Build signed internal teacher APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      BUILD_TARGET: ${{ inputs.build_target || 'teacher-apk' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
-      # Expo config plugins (for example expo-sharing) must be installed before
-      # EAS project:info loads the dynamic app configuration.
       - name: Install locked workspace dependencies
         run: npm ci
       - name: Verify existing Expo credentials
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           if [ -z "$EXPO_TOKEN" ]; then
             echo "EXPO_TOKEN is not available to this workflow. No build was started."
             exit 1
           fi
-          npx eas-cli@latest whoami
+          npx eas-cli@27.10.0 whoami
       - name: Verify access to the linked EAS project
         working-directory: mobile
-        run: npx eas-cli@latest project:info
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@27.10.0 project:info
       - name: Prepare build receipt directory
         run: mkdir -p artifacts
       - name: Build production-connected internal teacher APK
-        if: env.BUILD_TARGET == 'teacher-apk'
         working-directory: mobile
-        run: npx eas-cli@latest build --platform android --profile preview --non-interactive --wait --json > ../artifacts/eas-teacher-apk.json
-      - name: Build production Android App Bundle
-        if: env.BUILD_TARGET == 'production-aab'
-        working-directory: mobile
-        run: npx eas-cli@latest build --platform android --profile production --non-interactive --wait --json > ../artifacts/eas-production-aab.json
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@27.10.0 build --platform android --profile preview --non-interactive --wait --json > ../artifacts/eas-teacher-apk.json
       - name: Upload EAS build receipt
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: eas-${{ env.BUILD_TARGET }}-receipt
-          path: artifacts/eas-*.json
+          name: eas-teacher-apk-receipt
+          path: artifacts/eas-teacher-apk.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  eas-production-aab:
+    needs: native-authorization
+    if: needs.native-authorization.outputs.authorized == 'true' && inputs.build_target == 'production-aab'
+    name: Build signed production Android App Bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: android-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked workspace dependencies
+        run: npm ci
+      - name: Verify existing Expo credentials
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "The protected android-production Environment must provide EXPO_TOKEN. No build was started."
+            exit 1
+          fi
+          npx eas-cli@27.10.0 whoami
+      - name: Verify access to the linked EAS project
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@27.10.0 project:info
+      - name: Prepare build receipt directory
+        run: mkdir -p artifacts
+      - name: Build production Android App Bundle
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@27.10.0 build --platform android --profile production --non-interactive --wait --json > ../artifacts/eas-production-aab.json
+      - name: Upload EAS build receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eas-production-aab-receipt
+          path: artifacts/eas-production-aab.json
           if-no-files-found: warn
           retention-days: 30
