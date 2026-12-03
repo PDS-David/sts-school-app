@@ -9,6 +9,7 @@ import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessag
 import { useAuth } from '../api/AuthContext';
 import { Card, Btn, Input, Loader, Empty, SectionHeader, RowItem, Badge } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
+import { formatCombinedCa, formatMark, formatTotal } from '../utils/scoreDisplay';
 
 export default function StudentDetailScreen({ route, navigation }: any) {
   const { studentId } = route.params as { studentId: string };
@@ -495,10 +496,10 @@ export default function StudentDetailScreen({ route, navigation }: any) {
           {scores.map((s: any) => (
             <View key={s.subject_id} style={styles.tableRow}>
               <Text style={[styles.td, { flex: 2, textAlign: 'left' }]} numberOfLines={1}>{s.subject_name}</Text>
-              <Text style={styles.td}>{Number(s.ca1) + Number(s.ca2)}</Text>
-              <Text style={styles.td}>{s.exam}</Text>
-              <Text style={[styles.td, { fontWeight: '700' }]}>{Number(s.total)}</Text>
-              <Text style={[styles.td, { color: Colors.primary, fontWeight: '700' }]}>{s.grade}</Text>
+              <Text style={styles.td}>{formatCombinedCa(s.ca1, s.ca2)}</Text>
+              <Text style={styles.td}>{formatMark(s.exam)}</Text>
+              <Text style={[styles.td, { fontWeight: '700' }]}>{formatTotal(s.total)}</Text>
+              <Text style={[styles.td, { color: Colors.primary, fontWeight: '700' }]}>{s.grade ?? '—'}</Text>
             </View>
           ))}
         </Card>

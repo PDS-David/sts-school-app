@@ -86,6 +86,8 @@ export function ClassSummaryScreen({ navigation }: any) {
   // Aggregate by student
   const byStudent: Record<string, { name: string; total: number; subjects: number }> = {};
   scores.forEach(sc => {
+    // T-007: a row with no total (a mark not entered yet) is not a zero; leave it out of the ranking.
+    if (sc.total === null || sc.total === undefined) return;
     if (!byStudent[sc.student_id]) byStudent[sc.student_id] = { name: sc.full_name, total: 0, subjects: 0 };
     byStudent[sc.student_id].total += Number(sc.total);
     byStudent[sc.student_id].subjects++;

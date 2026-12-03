@@ -10,6 +10,7 @@ import { getSchoolBrand } from '../schoolBranding';
 import { buildTermReportHtml, printReportHtml, exportReportHtml } from '../utils/reportPdf';
 import { canPrintOrExportReports } from '../utils/reportAccess';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { formatCombinedCa, formatMark, formatTotal } from '../utils/scoreDisplay';
 
 export default function MyResultsScreen({ route, navigation }: any) {
   // A parent can pass a specific parentStudentId via route (e.g. from a student
@@ -202,10 +203,10 @@ export default function MyResultsScreen({ route, navigation }: any) {
             {scores.map((s: any) => (
               <View key={s.subject_id} style={styles.tableRow}>
                 <Text style={[styles.tdCell, { flex: 2 }]} numberOfLines={1}>{s.subject_name}</Text>
-                <Text style={styles.tdCell}>{Number(s.ca1) + Number(s.ca2)}</Text>
-                <Text style={styles.tdCell}>{s.exam}</Text>
-                <Text style={[styles.tdCell, { fontWeight: '700' }]}>{s.total}</Text>
-                <GradePill grade={s.grade} />
+                <Text style={styles.tdCell}>{formatCombinedCa(s.ca1, s.ca2)}</Text>
+                <Text style={styles.tdCell}>{formatMark(s.exam)}</Text>
+                <Text style={[styles.tdCell, { fontWeight: '700' }]}>{formatTotal(s.total)}</Text>
+                {s.grade ? <GradePill grade={s.grade} /> : <Text style={styles.tdCell}>—</Text>}
               </View>
             ))}
           </>
