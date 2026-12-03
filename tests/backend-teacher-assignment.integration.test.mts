@@ -123,6 +123,7 @@ test('teacher creation rejects a subject from another school before creating the
       school_code: 'primary',
       assigned_subject_ids: [foreignSubjectId],
       assigned_class_names: ['Primary 1'],
+      assigned_class_subjects: [{ class_name: 'Primary 1', subject_id: subjectId }],
       initial_password: '482913',
     });
     assert.equal(response.status, 400);
@@ -308,6 +309,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       role: row.role, status: row.status,
     })), [
       { class_name: classA, subject_id: null, role: 'class_teacher', status: 'approved' },
+      { class_name: classB, subject_id: null, role: 'class_teacher', status: 'review_required' },
       { class_name: classB, subject_id: subjectA, role: 'subject_teacher', status: 'approved' },
     ], 'mixed-role provisioning must not widen an explicitly subject-scoped additional class');
 
@@ -494,7 +496,7 @@ test('one class teacher account can own multiple classes and overlapping class o
       full_name: 'Duplicate Class Teacher',
       role: 'teacher',
       school_code: 'primary',
-      assigned_class: classC,
+      assigned_class: classA,
       assigned_class_names: [],
       assigned_subject_ids: [],
       initial_password: '482913',
@@ -1061,16 +1063,11 @@ test('D2: a valid subject-teacher update is still saved and replaces grants', as
       pairs: [{ class_name: f.classB, subject_id: f.subject2 }],
     });
 
-    // Legacy clients that send classes and subjects but no matrix keep the Cartesian behaviour.
-    const legacy = await putUser(teacherId, {
-      assigned_class_names: [f.classA, f.classB],
-      assigned_subject_ids: [f.subject1],
-    });
-    assert.equal(legacy.status, 200);
-    assert.deepEqual((await readAssignment(teacherId)).pairs, [
-      { class_name: f.classA, subject_id: f.subject1 },
-      { class_name: f.classB, subject_id: f.subject1 },
-    ].sort((a, b) => a.class_name.localeCompare(b.class_name)));
+    // Legacy clients without an exact matrix are rejected; no Cartesian grant is inferred.
+    const beforeLegacy = await readAssignment(teacherId);
+    const legacy = await putUser(teacherId, { assigned_class_names: [f.classA, f.classB], assigned_subject_ids: [f.subject1] });
+    assert.equal(legacy.status, 400);
+    assert.deepEqual(await readAssignment(teacherId), beforeLegacy);
   });
 });
 
@@ -1393,5 +1390,57 @@ test('D3: school-scope checks on approval are preserved', async () => {
       await query('DELETE FROM subjects WHERE id=$1', [foreignSubject]);
       await query('DELETE FROM classes WHERE school_code=$1 AND name=$2', ['secondary', foreignClass]);
     }
+  });
+});
+
+
+test('profile edits preserve approved central-only grants and decision metadata', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createSubjectTeacher(f, [{ class_name: f.classA, subject_id: f.subject1 }]);
+    const { rows: inserted } = await query(
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,legacy_ref) SELECT $1,'primary',c.id,'subject_teacher',$2,'approved','admin',$3,'2026-12-01T10:00:00Z','{\"source\":\"central-only\"}'::jsonb FROM classes c WHERE c.school_code='primary' AND c.name=$4 RETURNING id",
+      [teacherId, f.subject2, adminId, f.classB],
+    );
+    const before = await query('SELECT * FROM teacher_assignments WHERE id=$1', [inserted[0].id]);
+    assert.equal((await putUser(teacherId, { full_name: 'Profile-only edit' })).status, 200);
+    const after = await query('SELECT * FROM teacher_assignments WHERE id=$1', [inserted[0].id]);
+    assert.deepEqual(after.rows[0], before.rows[0]);
+  });
+});
+
+test('NULL-created_by grants and additional classes remain review-required', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA, [f.classB]);
+    await query(
+      "INSERT INTO teacher_subjects(user_id,subject_id) VALUES($1,$2)",
+      [teacherId, f.subject2],
+    );
+    await query(
+      "INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) SELECT $1,c.id,$3,NULL FROM classes c WHERE c.school_code='primary' AND c.name=$2",
+      [teacherId, f.classB, f.subject2],
+    );
+    assert.equal((await putUser(teacherId, { assigned_class: f.classA, assigned_class_names: [f.classB] })).status, 200);
+    const { rows } = await query(
+      "SELECT c.name,ta.role,ta.status,ta.review_note FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id WHERE ta.user_id=$1 ORDER BY c.name,ta.role",
+      [teacherId],
+    );
+    assert.ok(rows.some((r: any) => r.name === f.classB && r.role === 'class_teacher' && r.status === 'review_required'));
+    assert.ok(rows.some((r: any) => r.name === f.classB && r.role === 'subject_teacher' && r.status === 'review_required' && r.review_note === 'LEGACY_UNVERIFIED_GRANT'));
+    assert.ok(!rows.some((r: any) => r.name === f.classB && r.role === 'class_teacher' && r.status === 'approved'));
+    assert.ok(!rows.some((r: any) => r.name === f.classB && r.role === 'subject_teacher' && r.status === 'approved'));
+  });
+});
+
+test('verified anchor-class subject rows are subsumed by class-teacher authority', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA);
+    await query("INSERT INTO teacher_subjects(user_id,subject_id) VALUES($1,$2)", [teacherId, f.subject1]);
+    await query(
+      "INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) SELECT $1,c.id,$3,$4 FROM classes c WHERE c.school_code='primary' AND c.name=$2",
+      [teacherId, f.classA, f.subject1, adminId],
+    );
+    assert.equal((await putUser(teacherId, { assigned_class: f.classA, assigned_subject_ids: [f.subject1] })).status, 200);
+    const { rows } = await query("SELECT role,subject_id,status FROM teacher_assignments WHERE user_id=$1", [teacherId]);
+    assert.deepEqual(rows, [{ role: 'class_teacher', subject_id: null, status: 'approved' }]);
   });
 });

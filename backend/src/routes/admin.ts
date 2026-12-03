@@ -647,7 +647,7 @@ router.put('/users/:id', async (req, res) => {
         }
       }
       if (nextRole !== current.role || hasAssignedClass || hasClassNames || hasSubjectIds || hasClassSubjectGrants ||
-          is_active !== undefined || nextSchool !== current.school_code) {
+          nextSchool !== current.school_code) {
         await synchronizeAdminTeacherAssignments(client, req.params.id, req.user!.id);
       }
       await auditInTransaction(

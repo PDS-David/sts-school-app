@@ -250,3 +250,43 @@ test('administrator approval provisions central approved grants for a pending su
     await query('DELETE FROM classes WHERE school_code=$1 AND name=$2', ['primary', className]);
   }
 });
+
+
+test('teacher approval promotes only eligible pending grants and retains review/rejected history', async () => {
+  const admin = await createUser('teacher-state-admin', 'admin', 'primary');
+  const teacher = await createUser('teacher-state-target', 'teacher', 'primary', { pending: true });
+  const classA = `Teacher State A ${randomUUID()}`;
+  const classB = `Teacher State B ${randomUUID()}`;
+  let subjectId = 0;
+  try {
+    const { rows: classes } = await query('INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3) RETURNING id,name', ['primary', classA, classB]);
+    const idA = Number(classes.find((r: any) => r.name === classA).id);
+    const idB = Number(classes.find((r: any) => r.name === classB).id);
+    await query('UPDATE users SET assigned_class=$1 WHERE id=$2', [classA, teacher.id]);
+    const subject = await query('INSERT INTO subjects(school_code,name) VALUES($1,$2) RETURNING id', ['primary', `Teacher State Subject ${randomUUID()}`]);
+    subjectId = Number(subject.rows[0].id);
+    const pending = await query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin) VALUES($1,'primary',$2,'class_teacher','pending','legacy_backfill') RETURNING id", [teacher.id, idA]);
+    const review = await query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin,review_note) VALUES($1,'primary',$2,'class_teacher','review_required','legacy_backfill','manual review') RETURNING id", [teacher.id, idB]);
+    const rejected = await query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note) VALUES($1,'primary',$2,'subject_teacher',$3,'rejected','admin','rejected history') RETURNING id", [teacher.id, idB, subjectId]);
+    const started = await startServer();
+    try {
+      const response = await fetch(`${started.baseUrl}/admin/users/${teacher.id}/approve`, { method: 'POST', headers: { authorization: `Bearer ${admin.token}`, 'content-type': 'application/json' }, body: '{}' });
+      assert.equal(response.status, 200);
+      const { rows } = await query('SELECT id,status,decided_by,decided_at,review_note FROM teacher_assignments WHERE user_id=$1', [teacher.id]);
+      const p = rows.find((r: any) => r.id === pending.rows[0].id);
+      assert.equal(p.status, 'approved');
+      assert.equal(String(p.decided_by), admin.id);
+      assert.ok(p.decided_at);
+      assert.equal(rows.find((r: any) => r.id === review.rows[0].id).status, 'review_required');
+      const rejectedRow = rows.find((r: any) => r.id === rejected.rows[0].id);
+      assert.equal(rejectedRow.status, 'rejected');
+      assert.equal(rejectedRow.review_note, 'rejected history');
+    } finally {
+      await new Promise<void>(resolve => started.server.close(() => resolve()));
+    }
+  } finally {
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[admin.id, teacher.id]]);
+    await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
+    await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['primary', [classA, classB]]);
+  }
+});
