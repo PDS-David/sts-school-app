@@ -1,9 +1,9 @@
-export interface AttendanceVersionScope { schoolCode: string | null | undefined; className: string; termId: number; }
+export interface AttendanceVersionScope { schoolCode: string | null | undefined; className: string; termId: number; accountId?: string; }
 export interface VersionedAttendanceEntry { student_id: string; days_present: number; expected_version: number; }
 export interface AttendanceVersionRow { student_id: string; version?: number | null; }
 
 export function attendanceVersionKey(scope: AttendanceVersionScope, studentId: string): string {
-  return JSON.stringify([scope.schoolCode ?? '', scope.className, scope.termId, studentId]);
+  return JSON.stringify([scope.accountId ?? '', scope.schoolCode ?? '', scope.className, scope.termId, studentId]);
 }
 
 /** Missing rows and legacy GET responses without version data start at version zero. */
@@ -13,9 +13,10 @@ export function captureAttendanceVersions(
   scope: AttendanceVersionScope,
 ): Record<string, number> {
   const versions: Record<string, number> = {};
+  const rosterIds = new Set(rosterStudentIds);
   for (const id of rosterStudentIds) versions[attendanceVersionKey(scope, id)] = 0;
   for (const row of rows) {
-    if (row && typeof row.student_id === 'string' && row.student_id in Object.fromEntries(rosterStudentIds.map(id => [id, true]))) {
+    if (row && typeof row.student_id === 'string' && rosterIds.has(row.student_id)) {
       const version = Number(row.version);
       versions[attendanceVersionKey(scope, row.student_id)] =
         Number.isSafeInteger(version) && version >= 0 ? version : 0;
