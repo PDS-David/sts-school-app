@@ -201,23 +201,29 @@ test('DEF-006 approval and rejection of registrations', async () => {
 
 
 test('approval activates all pending self-registration teacher class/subject grants atomically', async () => {
-  const admin = await createUser('allocation-admin', 'admin', 'primary');
-  const teacher = await createUser('allocation-teacher', 'teacher', 'primary', { pending: true });
+  const admin = await createUser('allocation-admin', 'admin', 'secondary');
+  const teacher = await createUser('allocation-teacher', 'teacher', 'secondary', { pending: true });
+  const classNames = [`DEF006 Allocation A ${randomUUID()}`, `DEF006 Allocation B ${randomUUID()}`];
   let server: Server | undefined;
   try {
+    await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3)',
+      ['secondary', classNames[0], classNames[1]],
+    );
     const { rows: classes } = await query(
-      "SELECT id,name FROM classes WHERE school_code='primary' ORDER BY id LIMIT 2",
+      'SELECT id,name FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY name',
+      ['secondary', classNames],
     );
     const { rows: subjects } = await query(
-      "SELECT id FROM subjects WHERE school_code='primary' ORDER BY id LIMIT 2",
+      "SELECT id FROM subjects WHERE school_code='secondary' ORDER BY id LIMIT 2",
     );
-    assert.equal(classes.length, 2);
-    assert.equal(subjects.length, 2);
+    assert.equal(classes.length, 2, 'two secondary classes are created for the approval fixture');
+    assert.equal(subjects.length, 2, 'migration 0024 supplies two canonical secondary subjects');
     for (const cls of classes) {
       for (const subject of subjects) {
         await query(
           `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
-           VALUES($1,'primary',$2,'subject_teacher',$3,'pending','self_registration')`,
+           VALUES($1,'secondary',$2,'subject_teacher',$3,'pending','self_registration')`,
           [teacher.id, cls.id, subject.id],
         );
       }
@@ -237,7 +243,7 @@ test('approval activates all pending self-registration teacher class/subject gra
     assert.equal(assignments.length, 4);
     assert.ok(assignments.every(row => row.status === 'approved' && row.origin === 'self_registration'));
     assert.ok(assignments.every(row => String(row.decided_by) === admin.id && row.decided_at));
-    const grants = await loadTeacherGrants({ query }, teacher.id, 'primary');
+    const grants = await loadTeacherGrants({ query }, teacher.id, 'secondary');
     assert.equal(grants.classTeacherClasses.length, 0);
     assert.deepEqual(Object.keys(grants.subjectGrants).sort(), classes.map(row => String(row.name)).sort());
     assert.ok(Object.values(grants.subjectGrants).every(ids => ids.length === 2));
@@ -246,5 +252,6 @@ test('approval activates all pending self-registration teacher class/subject gra
   } finally {
     if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[admin.id, teacher.id]]);
+    await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['secondary', classNames]);
   }
 });
