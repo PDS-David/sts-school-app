@@ -304,7 +304,16 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       ],
     }, admin.token);
     assert.equal(validBatch.status, 200, 'administrator may commit a valid batch');
-    assert.deepEqual(await validBatch.json(), { saved: 2 });
+    const validBatchPayload = await validBatch.json() as {
+      saved: number;
+      completeness: unknown[];
+      completeness_summary: Record<string, number>;
+    };
+    assert.equal(validBatchPayload.saved, 2, 'both valid score rows are saved');
+    assert.ok(Array.isArray(validBatchPayload.completeness), 'bulk response includes per-student completeness');
+    assert.ok(validBatchPayload.completeness_summary &&
+      typeof validBatchPayload.completeness_summary === 'object',
+      'bulk response includes the completeness summary');
     const { rows: validBatchRows } = await query(
       'SELECT id FROM scores WHERE student_id=ANY($1::uuid[]) AND subject_id=$2 AND term_id=$3',
       [[studentIds[0], studentIds[1]], subjectIds[0], termIds[0]],

@@ -7,7 +7,7 @@ import { Colors } from '../theme';
 import { SidebarLayout, SidebarItem, SidebarAction } from '../components/Sidebar';
 import { navigationRef } from './navigationRef';
 import { useIsWide } from '../components/layout';
-import { useAuth } from '../api/AuthContext';
+import { AttendanceAccessProvider, useAttendanceAccess } from '../components/AttendanceAccess';
 
 import TeacherDashboardHomeScreen from '../screens/teacher/TeacherDashboardHomeScreen';
 import TeacherClassesScreen from '../screens/teacher/TeacherClassesScreen';
@@ -18,12 +18,14 @@ import ChatsScreen from '../screens/chats/ChatsScreen';
 import ChatThreadScreen from '../screens/chats/ChatThreadScreen';
 import StudentsScreen from '../screens/StudentsScreen';
 import AddStudentScreen from '../screens/AddStudentScreen';
-import StudentDetailScreen from '../screens/StudentDetailScreen';
+import TeacherReportScreen from '../screens/teacher/TeacherReportScreen';
+import TeacherSessionReportScreen from '../screens/teacher/TeacherSessionReportScreen';
 import MyResultsScreen from '../screens/MyResultsScreen';
 import SessionReportScreen from '../screens/SessionReportScreen';
 import ScoreEntryScreen from '../screens/ScoreEntryScreen';
 import AttendanceScreen from '../screens/AttendanceScreen';
 import ReportRemarksScreen from '../screens/teacher/ReportRemarksScreen';
+import SubjectRemarksScreen from '../screens/teacher/SubjectRemarksScreen';
 import PromoteStudentsScreen from '../screens/PromoteStudentsScreen';
 import PinSetupScreen from '../screens/PinSetupScreen';
 
@@ -46,19 +48,22 @@ function DashStackNavigator() {
   );
 }
 
-function ReportsStackNavigator({ subjectTeacher = false }: { subjectTeacher?: boolean }) {
+function ReportsStackNavigator() {
+  const { canTakeAttendance } = useAttendanceAccess();
   return (
     <ReportsStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
       <ReportsStack.Screen name="ReportsHome" component={TeacherClassesScreen} />
       <ReportsStack.Screen name="Students" component={StudentsScreen} options={{ headerShown: true, title: 'Report Roster', ...opts }} />
-      {!subjectTeacher && <ReportsStack.Screen name="StudentDetail" component={StudentDetailScreen} options={{ headerShown: true, title: 'Student Report', ...opts }} />}
-      {!subjectTeacher && <ReportsStack.Screen name="MyResults" component={MyResultsScreen} options={{ headerShown: true, title: 'Term Report', ...opts }} />}
-      {!subjectTeacher && <ReportsStack.Screen name="SessionReport" component={SessionReportScreen} options={{ headerShown: true, title: 'Session Report', ...opts }} />}
-      {!subjectTeacher && <ReportsStack.Screen name="AddStudent" component={AddStudentScreen} options={{ headerShown: true, title: 'Add Physical-Class Student', ...opts }} />}
+      <ReportsStack.Screen name="TeacherReport" component={TeacherReportScreen} options={{ headerShown: true, title: 'Student Term Report', ...opts }} />
+      <ReportsStack.Screen name="TeacherSessionReport" component={TeacherSessionReportScreen} options={{ headerShown: true, title: 'Student Session Report', ...opts }} />
+      <ReportsStack.Screen name="MyResults" component={MyResultsScreen} options={{ headerShown: true, title: 'Term Report', ...opts }} />
+      <ReportsStack.Screen name="SessionReport" component={SessionReportScreen} options={{ headerShown: true, title: 'Session Report', ...opts }} />
+      <ReportsStack.Screen name="AddStudent" component={AddStudentScreen} options={{ headerShown: true, title: 'Add Physical-Class Student', ...opts }} />
       <ReportsStack.Screen name="ScoreEntry" component={ScoreEntryScreen} options={{ headerShown: true, title: 'Enter / Edit Scores', ...opts }} />
-      {!subjectTeacher && <ReportsStack.Screen name="Attendance" component={AttendanceScreen} options={{ headerShown: true, title: 'Attendance', ...opts }} />}
-      {!subjectTeacher && <ReportsStack.Screen name="ReportRemarks" component={ReportRemarksScreen} options={{ headerShown: true, title: 'Report Remarks', ...opts }} />}
-      {!subjectTeacher && <ReportsStack.Screen name="PromoteStudents" component={PromoteStudentsScreen} options={{ headerShown: true, title: 'Promote / Retain / Remove', ...opts }} />}
+      <ReportsStack.Screen name="SubjectRemarks" component={SubjectRemarksScreen} options={{ headerShown: true, title: 'Subject Remarks', ...opts }} />
+      {canTakeAttendance && <ReportsStack.Screen name="Attendance" component={AttendanceScreen} options={{ headerShown: true, title: 'Attendance', ...opts }} />}
+      <ReportsStack.Screen name="ReportRemarks" component={ReportRemarksScreen} options={{ headerShown: true, title: 'Report Remarks', ...opts }} />
+      <ReportsStack.Screen name="PromoteStudents" component={PromoteStudentsScreen} options={{ headerShown: true, title: 'Promote / Retain / Remove', ...opts }} />
     </ReportsStack.Navigator>
   );
 }
@@ -99,13 +104,12 @@ const QUICK_ACTIONS: SidebarAction[] = [
 ];
 
 export default function TeacherTabs() {
-  const { user } = useAuth();
-  const subjectTeacher = !!user && user.role === 'teacher' && !user.assigned_class;
   const [tabState, setTabState] = useState<any>(null);
   const activeRouteName = tabState?.routeNames?.[tabState.index];
   const isWide = useIsWide();
 
   return (
+    <AttendanceAccessProvider>
     <SidebarLayout items={SIDEBAR_ITEMS} activeRouteName={activeRouteName} quickActions={QUICK_ACTIONS}>
       <Tab.Navigator
         id={undefined}
@@ -118,10 +122,11 @@ export default function TeacherTabs() {
         screenListeners={{ state: (e: any) => setTabState(e.data.state) }}
       >
         <Tab.Screen name="DashboardTab" component={DashStackNavigator} options={{ title: 'Dashboard', tabBarIcon: ({ color, size }) => <Ionicons name="grid" size={size} color={color} /> }} />
-        <Tab.Screen name="ReportsTab" children={() => <ReportsStackNavigator subjectTeacher={subjectTeacher} />} options={{ title: 'Reports', tabBarIcon: ({ color, size }) => <Ionicons name="document-text" size={size} color={color} /> }} />
+        <Tab.Screen name="ReportsTab" children={() => <ReportsStackNavigator />} options={{ title: 'Reports', tabBarIcon: ({ color, size }) => <Ionicons name="document-text" size={size} color={color} /> }} />
         <Tab.Screen name="ChatsTab" component={ChatsStackNavigator} options={{ title: 'Chats', tabBarIcon: ({ color, size }) => <Ionicons name="chatbubbles" size={size} color={color} /> }} />
         <Tab.Screen name="MoreTab" component={MoreStackNavigator} options={{ title: 'More', tabBarIcon: ({ color, size }) => <Ionicons name="menu" size={size} color={color} /> }} />
       </Tab.Navigator>
     </SidebarLayout>
+    </AttendanceAccessProvider>
   );
 }

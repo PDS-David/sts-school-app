@@ -13,6 +13,7 @@ import { useAuth } from '../api/AuthContext';
 import { useAdminSchool } from '../api/AdminSchoolContext';
 import { SchoolSwitcherBar } from '../components/SchoolSwitcherBar';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { NOT_ENTERED, entryTotal, toScorePayload } from '../utils/scoreDisplay';
 
 interface Student { id: string; full_name: string; class_name: string; }
 interface Subject { id: number; name: string; }
@@ -22,7 +23,7 @@ interface ScoreRow { student_id: string; name: string; ca1: string; ca2: string;
 export default function ScoreEntryScreen({ navigation }: any) {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
-  const isSubjectTeacher = user?.role === 'teacher' && !user.assigned_class;
+  const isTeacher = user?.role === 'teacher';
   const { selectedSchoolCode } = useAdminSchool();
   // Teachers already have their own school_code; admin has none of their own
   // and relies entirely on whichever one is picked in the switcher.
@@ -51,10 +52,13 @@ export default function ScoreEntryScreen({ navigation }: any) {
   const [selSub,    setSelSub]    = useState<number | ''>('');
   const [selTerm,   setSelTerm]   = useState<number | ''>('');
   const [rows,      setRows]      = useState<ScoreRow[]>([]);
+  const [savedMarks, setSavedMarks] = useState<Record<string, { ca1: string; ca2: string; exam: string; teacher_remark: string }>>({});
   const [loading,   setLoading]   = useState(true);
   const [saving,    setSaving]    = useState(false);
   const [setupError, setSetupError] = useState('');
   const [setupRetry, setSetupRetry] = useState(0);
+  const [subjectRetry, setSubjectRetry] = useState(0);
+  const [subjectLookupFailed, setSubjectLookupFailed] = useState(false);
   const [rosterLoading, setRosterLoading] = useState(false);
   const [rosterError, setRosterError] = useState('');
   const [rosterRetry, setRosterRetry] = useState(0);
@@ -77,9 +81,11 @@ export default function ScoreEntryScreen({ navigation }: any) {
     setSetupError('');
     const sc = effectiveSchoolCode ?? undefined;
     Promise.all([
-      api.get('/academic/subjects', { params: { school_code: sc } }),
+      isTeacher
+        ? Promise.resolve({ data: { subjects: [] } })
+        : api.get('/academic/subjects', { params: { school_code: sc } }),
       api.get('/academic/terms', { params: { school_code: sc } }),
-      api.get('/academic/classes', { params: { school_code: sc } }),
+      api.get('/academic/classes', { params: { school_code: sc, scope: isTeacher ? 'score_entry' : undefined } }),
       api.get('/academic/schools'),
     ]).then(([sub, t, c, schoolsRes]) => {
       if (cancelled) return;
@@ -96,19 +102,25 @@ export default function ScoreEntryScreen({ navigation }: any) {
         setSchoolCfg({ ca1_max: match.ca1_max, ca2_max: match.ca2_max, exam_max: match.exam_max });
       }
     }).catch(() => {
-      if (!cancelled) setSetupError('Could not load classes, subjects and terms. Check your connection and try again.');
+      if (!cancelled) {
+        setSubjectLookupFailed(false);
+        setSetupError('Could not load classes, subjects and terms. Check your connection and try again.');
+      }
     }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [effectiveSchoolCode, setupRetry]);
+  }, [effectiveSchoolCode, setupRetry, isTeacher]);
 
-  // Subject specialists receive only the subjects granted to the selected
-  // class. Class teachers and administrators keep their existing school list.
+  // Every teacher loads subjects for the selected class. The server returns
+  // all school subjects for an approved class-teacher grant, or only exact
+  // approved subject IDs for a subject-teacher grant. Mixed roles are handled
+  // without relying on legacy client-side role claims.
   useEffect(() => {
-    if (!isSubjectTeacher || !selClass) return;
+    if (!isTeacher || !selClass) return;
     let cancelled = false;
     setSubjects([]);
     setSelSub('');
     setSetupError('');
+    setSubjectLookupFailed(false);
     api.get('/academic/subjects', {
       params: { school_code: effectiveSchoolCode ?? undefined, class_name: selClass },
     }).then(({ data }) => {
@@ -120,11 +132,12 @@ export default function ScoreEntryScreen({ navigation }: any) {
       if (!cancelled) {
         setSubjects([]);
         setSelSub('');
+        setSubjectLookupFailed(true);
         setSetupError('Could not load the subjects assigned to this class. Retry before entering scores.');
       }
     });
     return () => { cancelled = true; };
-  }, [isSubjectTeacher, selClass, effectiveSchoolCode]);
+  }, [isTeacher, selClass, effectiveSchoolCode, subjectRetry]);
 
   // Fetch just the selected class's roster — one class at a time, not the
   // whole school. GET /students now requires a non-class-teacher to name a
@@ -151,6 +164,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
     const classStudents = students.filter(s => s.class_name === selClass);
     const blankRows = classStudents.map(s => ({ student_id: s.id, name: s.full_name, ca1: '', ca2: '', exam: '', teacher_remark: '' }));
     setRows(blankRows);
+    setSavedMarks({});
     if (!selSub || !selTerm) {
       setScoresLoading(false);
       setScoresError('');
@@ -164,6 +178,14 @@ export default function ScoreEntryScreen({ navigation }: any) {
         if (cancelled) return;
         const scoreMap: Record<string, any> = {};
         data.scores.forEach((sc: any) => { scoreMap[sc.student_id] = sc; });
+        const loadedSavedMarks: Record<string, { ca1: string; ca2: string; exam: string; teacher_remark: string }> = {};
+        Object.values(scoreMap).forEach((sc: any) => {
+          loadedSavedMarks[sc.student_id] = {
+            ca1: String(sc.ca1 ?? ''), ca2: String(sc.ca2 ?? ''), exam: String(sc.exam ?? ''),
+            teacher_remark: String(sc.teacher_remark ?? ''),
+          };
+        });
+        setSavedMarks(loadedSavedMarks);
         setRows(classStudents.map(s => ({
           student_id: s.id, name: s.full_name,
           ca1: String(scoreMap[s.id]?.ca1 ?? ''),
@@ -197,17 +219,23 @@ export default function ScoreEntryScreen({ navigation }: any) {
       setInfoDialog({ title: 'Score outside allowed range', message: `Each score must be a valid number within the school's limits: CA1 0–${schoolCfg.ca1_max}, CA2 0–${schoolCfg.ca2_max}, Exam 0–${schoolCfg.exam_max}.` });
       return;
     }
-    const payload = rows
-      .filter(r => r.ca1.trim() !== '' || r.ca2.trim() !== '' || r.exam.trim() !== '' || r.teacher_remark.trim() !== '')
-      .map(r => ({
-        student_id: r.student_id,
-        subject_id: Number(selSub),
-        term_id: Number(selTerm),
-        ca1: Number(r.ca1 || 0),
-        ca2: Number(r.ca2 || 0),
-        exam: Number(r.exam || 0),
-        teacher_remark: r.teacher_remark,
-      }));
+    const changedRows = rows.filter(r => {
+      const saved = savedMarks[r.student_id];
+      const hasEnteredValue = r.ca1.trim() !== '' || r.ca2.trim() !== '' || r.exam.trim() !== '' || r.teacher_remark.trim() !== '';
+      if (!saved) return hasEnteredValue; // untouched blank student rows are excluded
+      return (['ca1', 'ca2', 'exam'] as const).some(field => r[field].trim() !== saved[field]) ||
+        r.teacher_remark !== saved.teacher_remark;
+    });
+    const payload = changedRows.map(r => ({
+      student_id: r.student_id,
+      subject_id: Number(selSub),
+      term_id: Number(selTerm),
+      // T-007: every blank component is NULL; a deliberate typed zero remains numeric 0.
+      ca1: toScorePayload(r.ca1),
+      ca2: toScorePayload(r.ca2),
+      exam: toScorePayload(r.exam),
+      teacher_remark: r.teacher_remark,
+    }));
     if (!payload.length) { setInfoDialog({ title: 'No scores entered', message: 'Enter at least one score before saving.' }); return; }
     setSaving(true);
     try {
@@ -217,6 +245,19 @@ export default function ScoreEntryScreen({ navigation }: any) {
       if (!isServerConfirmedWrite(response)) {
         setInfoDialog({ title: UNCONFIRMED_WRITE_TITLE, message: unconfirmedWriteMessage(`${payload.length} student score record(s)`) });
       } else {
+        // Advance the saved baseline only after a server-confirmed response.
+        setSavedMarks(prev => {
+          const updated = { ...prev };
+          payload.forEach(score => {
+            updated[score.student_id] = {
+              ca1: score.ca1 === null ? '' : String(score.ca1),
+              ca2: score.ca2 === null ? '' : String(score.ca2),
+              exam: score.exam === null ? '' : String(score.exam),
+              teacher_remark: score.teacher_remark,
+            };
+          });
+          return updated;
+        });
         setInfoDialog({ title: 'Scores saved', message: `${payload.length} student score record(s) saved successfully.` });
       }
     } catch (e: any) {
@@ -251,7 +292,20 @@ export default function ScoreEntryScreen({ navigation }: any) {
     return (
       <View style={{ flex: 1, backgroundColor: Colors.background, justifyContent: 'center', padding: Spacing.md }}>
         <Empty message={setupError} />
-        <Btn label="Retry loading" onPress={() => { setLoading(true); setSetupRetry(v => v + 1); }} variant="outline" />
+        <Btn
+          label={isTeacher && subjectLookupFailed ? 'Retry subjects' : 'Retry loading'}
+          onPress={() => {
+            if (isTeacher && subjectLookupFailed) {
+              // Retry only the selected class's subject lookup. Do not rerun
+              // initial setup, which would reset the teacher to the first class.
+              setSubjectRetry(v => v + 1);
+            } else {
+              setLoading(true);
+              setSetupRetry(v => v + 1);
+            }
+          }}
+          variant="outline"
+        />
       </View>
     );
   }
@@ -275,7 +329,17 @@ export default function ScoreEntryScreen({ navigation }: any) {
             <View style={isWide ? styles.filterCol : undefined}>
               <Text style={styles.filterLabel}>Class</Text>
               <View style={styles.pickerWrap}>
-                <Picker selectedValue={selClass} onValueChange={value => { setSelClass(value); if (isSubjectTeacher) { setSubjects([]); setSelSub(''); } }} accessibilityLabel="Select score-entry class">
+                <Picker selectedValue={selClass} onValueChange={value => {
+                  if (value === selClass) return;
+                  setSelClass(value);
+                  setSetupError('');
+                  setSubjectLookupFailed(false);
+                  setSelSub('');
+                  setSubjects(isTeacher ? [] : subjects);
+                  setRows([]);
+                  setSavedMarks({});
+                  setScoresError('');
+                }} accessibilityLabel="Select score-entry class">
                   {classes.map(c => <Picker.Item key={c} label={c} value={c} />)}
                 </Picker>
               </View>
@@ -361,7 +425,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
                   <Text style={styles.ghCell}>Total</Text>
                 </View>
                 {rows.map((r, i) => {
-                  const total = (Number(r.ca1) || 0) + (Number(r.ca2) || 0) + (Number(r.exam) || 0);
+                  const total = entryTotal(r.ca1, r.ca2, r.exam);
                   return (
                     <React.Fragment key={r.student_id}>
                     <View style={[styles.gridRow, i % 2 === 0 && styles.gridRowAlt]}>
@@ -372,13 +436,13 @@ export default function ScoreEntryScreen({ navigation }: any) {
                             value={r[f]}
                             onChangeText={v => updateRow(i, f, v)}
                             keyboardType="numeric"
-                            placeholder="0"
+                            placeholder="—"
                             accessibilityLabel={`${r.name} ${f.toUpperCase()} score`}
                             style={{ marginBottom: 0 }}
                           />
                         </View>
                       ))}
-                      <Text style={[styles.gdCell, styles.totalCell]}>{total || '—'}</Text>
+                      <Text style={[styles.gdCell, styles.totalCell]}>{total === null ? NOT_ENTERED : total}</Text>
                     </View>
                     <View style={{ paddingHorizontal: 10, paddingBottom: 8 }}>
                       <Input

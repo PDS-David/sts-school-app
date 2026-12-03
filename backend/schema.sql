@@ -236,9 +236,11 @@ CREATE TABLE IF NOT EXISTS scores (
   student_id     UUID REFERENCES students(id) ON DELETE CASCADE,
   subject_id     INT  REFERENCES subjects(id) ON DELETE CASCADE,
   term_id        INT  REFERENCES terms(id) ON DELETE CASCADE,
-  ca1            NUMERIC(5,2) DEFAULT 0,
-  ca2            NUMERIC(5,2) DEFAULT 0,
-  exam           NUMERIC(5,2) DEFAULT 0,
+  -- T-007 (migration 0027): no DEFAULT 0. NULL means "not entered"; 0 means "scored zero".
+  -- total is NULL until all three components are recorded, so a blank mark is never graded.
+  ca1            NUMERIC(5,2),
+  ca2            NUMERIC(5,2),
+  exam           NUMERIC(5,2),
   total          NUMERIC(5,2) GENERATED ALWAYS AS (ca1 + ca2 + exam) STORED,
   grade          TEXT,
   teacher_remark TEXT,

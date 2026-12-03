@@ -17,6 +17,8 @@ import { assertTeacherReadyForApproval, normalizeTeacherSubjectIds, synchronizeA
 import type { AuthUser } from '../types/index.js';
 import { approveRegistration, rejectRegistration } from '../utils/registrationDecisions.js';
 import { resolveLearningAccessPolicy } from '../utils/learningAccessPolicy.js';
+import { getStudentTermCompleteness, summarizeSessionCompleteness } from '../services/reportCompleteness.js';
+import { termRank } from '../utils/terms.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('admin'));
@@ -996,10 +998,26 @@ router.get('/export/excel', async (req, res) => {
   );
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(terms), 'Terms');
 
-  // Scores for current term
+  // Scores and completeness are both derived from the selected school's records.
   const { rows: currentTerm } = await query(
     'SELECT id,name FROM terms WHERE school_code=$1 AND is_current=TRUE LIMIT 1', [sc],
   );
+  const { rows: allTermRows } = await query(
+    'SELECT id,name,academic_year FROM terms WHERE school_code=$1 ORDER BY id', [sc],
+  );
+  const termIds = allTermRows.map((term: any) => Number(term.id));
+  // This is the accepted LTA3 roster/curriculum calculation. Do not reconstruct expected
+  // subjects from scores or duplicate its SQL here: it retains active roster members with
+  // no score rows and explicitly reports curriculum_unavailable.
+  const completeness = termIds.length
+    ? await getStudentTermCompleteness({
+        schoolCode: sc,
+        termIds,
+        access: { role: 'admin', userId: req.user!.id },
+      })
+    : [];
+  const termById = new Map<number, any>(allTermRows.map((term: any) => [Number(term.id), term]));
+
   if (currentTerm[0]) {
     const { rows: scores } = await query(
       `SELECT st.admission_number,st.full_name,st.class_name,
@@ -1011,8 +1029,93 @@ router.get('/export/excel', async (req, res) => {
        ORDER BY st.class_name,st.full_name,sub.name`,
       [sc, currentTerm[0].id],
     );
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(scores), `Scores - ${currentTerm[0].name}`);
+    // pg returns NUMERIC as strings; written as-is they become TEXT cells ('18.00'), which
+    // Excel's SUM/AVERAGE skip, so teachers' totals silently treated real marks as zero.
+    // Convert entered marks to numbers. NULL (not entered) stays null, which json_to_sheet
+    // leaves as a blank cell - it must never be turned into 0.
+    const asNumber = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+    const scoreRows = scores.map(r => ({
+      ...r, ca1: asNumber(r.ca1), ca2: asNumber(r.ca2), exam: asNumber(r.exam), total: asNumber(r.total),
+    }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(scoreRows), `Scores - ${currentTerm[0].name}`);
+
+    // Roster-driven completeness is a separate sheet: never fabricate score rows or zeroes.
+    const currentCompleteness = completeness.filter(item => item.term_id === Number(currentTerm[0].id));
+    const termCompletenessRows = currentCompleteness.map(item => ({
+      admission_number: item.admission_number ?? '',
+      full_name: item.student_name,
+      class_name: item.class_name,
+      term: item.term_name,
+      expected_subject_count: item.expected_subject_count,
+      complete_subject_count: item.complete_subject_count,
+      incomplete_subject_count: item.incomplete_subject_count,
+      is_complete: item.is_complete,
+      status: item.status,
+      incomplete_subjects: item.subjects
+        .filter(subject => !subject.is_complete)
+        .map(subject => `${subject.subject_name} (${subject.status}: ${subject.missing_components.join(', ')})`)
+        .join('; '),
+    }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(termCompletenessRows), 'Term Completeness');
   }
+
+  // Aggregate only the typed service output. This follows LTA3's session contract and does not
+  // duplicate the curriculum lookup or completeness SQL.
+  const sessionGroups = new Map<string, { student: any; academicYear: string; entries: Array<{ term: any; item: any }> }>();
+  for (const item of completeness) {
+    const term = termById.get(item.term_id);
+    if (!term) continue;
+    const academicYear = String(term.academic_year);
+    const key = `${item.student_id}:${academicYear}`;
+    if (!sessionGroups.has(key)) {
+      sessionGroups.set(key, { student: item, academicYear, entries: [] });
+    }
+    sessionGroups.get(key)!.entries.push({ term, item });
+  }
+
+  const sessionCompletenessRows = [...sessionGroups.values()].map(group => {
+    const entries = [...group.entries].sort((a, b) => termRank(String(a.term.name)) - termRank(String(b.term.name)));
+    if (entries.length > 3) {
+      throw new Error(`Data integrity issue: ${entries.length} terms found for ${group.academicYear} — a session must have exactly 3.`);
+    }
+    const expectedSubjectCount = entries[0]?.item.expected_subject_count ?? 0;
+    const completeSessionSubjectCount = entries.length === 3
+      ? (entries[0]?.item.subjects ?? []).filter((subject: any) =>
+          entries.every(({ item }) => item.subjects.some((candidate: any) =>
+            candidate.subject_id === subject.subject_id && candidate.is_complete,
+          )),
+        ).length
+      : 0;
+    const session = summarizeSessionCompleteness({
+      terms: entries.map(({ term }) => ({ id: Number(term.id), name: String(term.name) })),
+      expectedSubjectCount,
+      completedSubjectCounts: entries.map(({ item }) => item.complete_subject_count),
+      completeSessionSubjectCount,
+    });
+    return {
+      admission_number: group.student.admission_number ?? '',
+      full_name: group.student.student_name,
+      class_name: group.student.class_name,
+      academic_year: group.academicYear,
+      terms_present: session.terms_present,
+      missing_term_count: session.missing_term_count,
+      expected_subject_count: session.expected_subject_count,
+      complete_subject_count: session.complete_subject_count,
+      incomplete_subject_count: session.incomplete_subject_count,
+      expected_assessments: session.expected_assessments,
+      completed_assessments: session.completed_assessments,
+      incomplete_assessments: session.incomplete_assessments,
+      missing_term_assessments: session.missing_term_assessments,
+      is_complete_session: session.is_complete_session,
+      session_status: session.session_status,
+      term_statuses: session.term_completeness.map(term => `${term.term_name}: ${term.status}`).join('; '),
+    };
+  }).sort((a,b) =>
+    a.academic_year.localeCompare(b.academic_year) ||
+    a.class_name.localeCompare(b.class_name) ||
+    a.full_name.localeCompare(b.full_name),
+  );
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sessionCompletenessRows), 'Session Completeness');
 
   const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
   res.setHeader('Content-Disposition', `attachment; filename="school-report-${sc}-${Date.now()}.xlsx"`);

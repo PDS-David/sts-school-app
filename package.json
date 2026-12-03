@@ -9,9 +9,10 @@
     "backend:seed": "cd backend && npm run db:seed",
     "mobile:start": "cd mobile && npm start",
     "mobile:android": "cd mobile && npm run android",
-    "test:mobile:offline": "node --import tsx --experimental-test-module-mocks --test tests/mobile/offline-replay.test.mts tests/mobile/offline-write-confirmation.test.mts",
-    "test:mobile:frontend-contracts": "node --import tsx --test tests/mobile/frontend-contracts.test.mts tests/mobile/promotion-classes.test.mts tests/mobile/report-print-export-policy.test.mts",
-    "test:mobile:auth": "node --import tsx --test tests/mobile/login-form.test.mts tests/mobile/pin-setup.test.mts tests/mobile/pin-setup-wiring.test.mts tests/mobile/pending-approval-message.test.mts tests/mobile/pending-approval-refusal.test.mts",
+    "test:mobile:offline": "node --import tsx --experimental-test-module-mocks --test tests/mobile/offline-replay.test.mts tests/mobile/offline-write-confirmation.test.mts tests/mobile/attendance-workflow.test.mts tests/mobile/attendance-ordering.test.mts",
+    "test:mobile:attendance-access": "node --import tsx --test tests/mobile/attendance-menu-access.test.mts",
+    "test:mobile:frontend-contracts": "node --import tsx --test tests/mobile/frontend-contracts.test.mts tests/mobile/promotion-classes.test.mts tests/mobile/report-print-export-policy.test.mts tests/mobile/report-remarks-screen.test.mts tests/mobile/subject-remarks.test.mts tests/mobile/score-null-not-zero.test.mts tests/mobile/score-entry-screen.test.mts",
+    "test:mobile:auth": "node --import tsx --test tests/mobile/login-form.test.mts tests/mobile/pin-setup.test.mts tests/mobile/pin-setup-wiring.test.mts tests/mobile/pending-approval-message.test.mts tests/mobile/pending-approval-refusal.test.mts tests/mobile/login-schools.test.mts",
     "install:all": "cd backend && npm install && cd ../mobile && npm install",
     "test:ss1:english": "node --import tsx --test tests/ss1/english.package.test.mts",
     "validate:ss1": "node --import tsx backend/src/db/ss1/validateSubjectPackages.ts",
@@ -29,7 +30,8 @@
     "test:ss1": "node --import tsx --test tests/ss1/english.package.test.mts tests/ss1/bookkeeping.package.test.mts tests/ss1/bookkeeping.assessment.test.mts tests/ss1/biology.package.test.mts tests/ss1/yoruba.package.test.mts tests/ss1/chemistry.package.test.mts",
     "test": "npm run test:static && npm run test:ss1",
     "test:ss1:yoruba": "node --import tsx --test tests/ss1/yoruba.package.test.mts",
-    "test:ss1:chemistry": "node --import tsx --test tests/ss1/chemistry.package.test.mts"
+    "test:ss1:chemistry": "node --import tsx --test tests/ss1/chemistry.package.test.mts",
+    "test:backend:export-excel": "node --import tsx --test tests/backend-admin-export-excel.integration.test.mts"
   },
   "workspaces": [
     "backend",

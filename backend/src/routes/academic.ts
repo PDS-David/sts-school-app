@@ -321,6 +321,9 @@ router.get('/subjects', async (req, res) => {
     }
   }
   if (user.role === 'teacher') {
+    if (requested !== undefined && requested !== sc) {
+      return res.status(403).json({ error: "You can't view subjects outside your school" });
+    }
     if (!sc) return res.json({ subjects: [] });
     const grants = await loadTeacherGrants({ query }, user.id, sc);
     const requestedClass = typeof req.query.class_name === 'string' ? req.query.class_name.trim() : '';
@@ -419,6 +422,9 @@ router.get('/classes', async (req, res) => {
     }
   }
   if (user.role === 'teacher') {
+    if (requested !== undefined && requested !== sc) {
+      return res.status(403).json({ error: "You can't view classes outside your school" });
+    }
     if (!sc) return res.json({ classes: [] });
     const grants = await loadTeacherGrants({ query }, user.id, sc);
     // Attendance requires class-teacher authority; other class pickers (for example

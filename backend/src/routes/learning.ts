@@ -1944,9 +1944,11 @@ router.get('/study-plan', requireRole('student'), async (req, res) => {
     query('SELECT subject_id, included FROM student_study_subjects WHERE student_id=$1', [student.id]),
     // Most recent score per subject, regardless of term — "recent" per the
     // project owner's own phrasing, not scoped to the current term only.
+    // T-007: only rows with a real total. A NULL total means a component was never entered;
+    // Number(null) is 0, which would rank an unmarked subject as the student's weakest.
     query(
       `SELECT DISTINCT ON (subject_id) subject_id, total
-       FROM scores WHERE student_id=$1 ORDER BY subject_id, updated_at DESC`,
+       FROM scores WHERE student_id=$1 AND total IS NOT NULL ORDER BY subject_id, updated_at DESC`,
       [student.id],
     ),
   ]);

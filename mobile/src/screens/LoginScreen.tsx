@@ -1,15 +1,17 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Picker } from '@react-native-picker/picker';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   KeyboardAvoidingView, Platform, Image,
 } from 'react-native';
 import { useAuth } from '../api/AuthContext';
+import api from '../api/client';
 import { Btn, Input } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
 import { SCHOOL_BRANDS } from '../schoolBranding';
 import {
-  CredentialMode, PIN_LENGTH, normalizeLoginSecret, validateLoginInput, loginErrorMessage,
+  CredentialMode, PIN_LENGTH, LoginSchool, SCHOOL_LIST_FAILURE,
+  normalizeLoginSecret, validateLoginInput, loginErrorMessage, parseLoginSchools,
 } from '../api/loginForm';
 
 export default function LoginScreen({ navigation }: any) {
@@ -23,8 +25,27 @@ export default function LoginScreen({ navigation }: any) {
   const [mode, setMode] = useState<CredentialMode>('pin');
   const [showSecret, setShowSecret] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  // Optional. Only used by the server to tell apart teachers who share a username across schools.
+  // Teachers pick their school here; the server uses it to tell apart teachers who share a
+  // username across schools. Other roles can leave it empty. The list comes from the backend.
   const [schoolCode, setSchoolCode] = useState('');
+  const [schools, setSchools] = useState<LoginSchool[]>([]);
+  const [schoolsState, setSchoolsState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const loadSchools = useCallback(async () => {
+    setSchoolsState('loading');
+    try {
+      const { data } = await api.get('/auth/login-schools');
+      const list = parseLoginSchools(data);
+      setSchools(list);
+      // A previously chosen school that is no longer listed must not be sent.
+      setSchoolCode((current) => (list.some((s) => s.code === current) ? current : ''));
+      setSchoolsState('ready');
+    } catch {
+      setSchools([]);
+      setSchoolCode('');
+      setSchoolsState('failed');
+    }
+  }, []);
+  useEffect(() => { void loadSchools(); }, [loadSchools]);
   const [error,    setError]    = useState('');
   const [loading,  setLoading]  = useState(false);
   // A ref (not state) so two taps in the same tick cannot both pass the guard.
@@ -93,14 +114,18 @@ export default function LoginScreen({ navigation }: any) {
               <Text style={[styles.modeButtonSubtext, mode === 'password' && styles.modeButtonTextActive]}>Older teacher code or Admin</Text>
             </TouchableOpacity>
           </View>
-          <Text style={styles.passwordLabel}>School (optional)</Text>
+          <Text style={styles.passwordLabel}>School (teachers: select yours)</Text>
           <View style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.md, marginBottom: Spacing.md }}>
-            <Picker selectedValue={schoolCode} onValueChange={setSchoolCode} enabled={!loading}>
-              <Picker.Item label="Select school..." value="" />
-              <Picker.Item label="Primary School" value="primary" />
-              <Picker.Item label="Secondary School" value="secondary" />
+            <Picker selectedValue={schoolCode} onValueChange={setSchoolCode} enabled={!loading && schoolsState === 'ready'}>
+              <Picker.Item label={schoolsState === 'loading' ? 'Loading schools...' : 'Select school...'} value="" />
+              {schools.map((s) => <Picker.Item key={s.code} label={s.name} value={s.code} />)}
             </Picker>
           </View>
+          {schoolsState === 'failed' && (
+            <TouchableOpacity onPress={() => void loadSchools()} accessibilityRole="button" accessibilityLabel="Retry loading schools">
+              <Text style={{ color: Colors.error, marginBottom: Spacing.md }}>{SCHOOL_LIST_FAILURE}</Text>
+            </TouchableOpacity>
+          )}
           <Input
             label="Username"
             value={username}

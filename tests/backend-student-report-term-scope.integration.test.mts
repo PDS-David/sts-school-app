@@ -131,6 +131,7 @@ test('soft-deleted students are excluded from report averages and rankings', asy
   const studentIds: string[] = [];
   let teacherId: string | undefined;
   let subjectId: number | undefined;
+  let packageId: number | undefined;
   let termId: number | undefined;
   let server: Server | undefined;
 
@@ -149,11 +150,23 @@ test('soft-deleted students are excluded from report averages and rankings', asy
        SELECT $1,'primary',c.id,'class_teacher','approved','admin' FROM classes c WHERE c.school_code='primary' AND c.name='Primary 4'`,
       [teacherId],
     );
+    const subjectName = `Report Ranking Subject ${suffix}`;
     const { rows: subjects } = await query(
       'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
-      ['primary', `Report Ranking Subject ${suffix}`, `RANK-${suffix.slice(0, 8)}`],
+      ['primary', subjectName, `RANK-${suffix.slice(0, 8)}`],
     );
     subjectId = Number(subjects[0].id);
+    // T-007 report ranking now requires an ACTIVE curriculum expectation. Without this
+    // fixture the report correctly reports curriculum_unavailable and has no class rank.
+    const curriculumHash = 'a'.repeat(64);
+    const { rows: packages } = await query(
+      `INSERT INTO nerdc_curriculum_packages
+        (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
+       VALUES('primary','Primary 4',$1,$2,'Report ranking test curriculum','2026','https://example.test/curriculum',$3,1,'ACTIVE')
+       RETURNING id`,
+      [subjectName, `report-rank-${suffix}`, curriculumHash],
+    );
+    packageId = Number(packages[0].id);
     const { rows: terms } = await query(
       `INSERT INTO terms(name,academic_year,school_code) VALUES('1st Term',$1,'primary') RETURNING id`,
       [`REPORT-RANK/${suffix}`],
@@ -237,6 +250,7 @@ test('soft-deleted students are excluded from report averages and rankings', asy
       await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
       await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
     }
+    if (packageId) await query('DELETE FROM nerdc_curriculum_packages WHERE id=$1', [packageId]).catch(() => undefined);
     if (teacherId) await query('DELETE FROM users WHERE id=$1', [teacherId]).catch(() => undefined);
     if (subjectId) await query('DELETE FROM subjects WHERE id=$1', [subjectId]).catch(() => undefined);
     if (termId) await query('DELETE FROM terms WHERE id=$1', [termId]).catch(() => undefined);
