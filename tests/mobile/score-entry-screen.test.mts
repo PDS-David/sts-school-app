@@ -33,22 +33,24 @@ test('unauthorized class/subject combinations are not granted by client state', 
 });
 
 test('untouched blank student rows stay out of the bulk-save payload', () => {
-  assert.match(source, /const hasEnteredValue = r\.ca1\.trim\(\) !== '' \|\| r\.ca2\.trim\(\) !== '' \|\| r\.exam\.trim\(\) !== '' \|\| r\.teacher_remark\.trim\(\) !== ''/);
-  assert.match(source, /if \(!saved\) return hasEnteredValue/);
+  assert.match(source, /buildChangedScorePayload\(rows, savedMarks, Number\(selSub\), Number\(selTerm\)\)/);
   assert.match(source, /if \(!payload\.length\)/);
 });
 
 test('blank components always serialize as NULL, including new partial rows and clearing saved marks', () => {
-  assert.ok(source.includes('ca1: toScorePayload(r.ca1)'));
-  assert.ok(source.includes('ca2: toScorePayload(r.ca2)'));
-  assert.ok(source.includes('exam: toScorePayload(r.exam)'));
-  assert.ok(!source.includes('return previouslySaved ? null : 0'));
+  const workflow = readFileSync('mobile/src/utils/scoreEntryWorkflow.ts', 'utf8');
+  assert.match(source, /buildChangedScorePayload\(/);
+  assert.match(workflow, /ca1: toScorePayload\(row\.ca1\)/);
+  assert.match(workflow, /ca2: toScorePayload\(row\.ca2\)/);
+  assert.match(workflow, /exam: toScorePayload\(row\.exam\)/);
+  assert.ok(!workflow.includes('return previouslySaved ? null : 0'));
 });
 
 test('partial clearing preserves entered values in the other components', () => {
-  assert.ok(source.includes('ca1: toScorePayload(r.ca1),'));
-  assert.ok(source.includes('ca2: toScorePayload(r.ca2),'));
-  assert.ok(source.includes('exam: toScorePayload(r.exam),'));
+  const workflow = readFileSync('mobile/src/utils/scoreEntryWorkflow.ts', 'utf8');
+  assert.match(workflow, /ca1: toScorePayload\(row\.ca1\)/);
+  assert.match(workflow, /ca2: toScorePayload\(row\.ca2\)/);
+  assert.match(workflow, /exam: toScorePayload\(row\.exam\)/);
 });
 
 test('a deliberately entered zero remains numeric zero and is never converted to null', () => {
@@ -59,6 +61,7 @@ test('a deliberately entered zero remains numeric zero and is never converted to
 test('saved-state tracking advances only after a server-confirmed save', () => {
   const branch = source.slice(source.indexOf('const response = await api.post'), source.indexOf('} catch (e: any)', source.indexOf('const response = await api.post')));
   assert.ok(branch.indexOf('if (!isServerConfirmedWrite(response))') < branch.indexOf('setSavedMarks(prev =>'));
-  assert.match(branch, /setSavedMarks\(prev => \{/);
-  assert.match(branch, /ca1: score\.ca1 === null \? '' : String\(score\.ca1\)/);
+  assert.match(branch, /setSavedMarks\(prev => applyConfirmedScorePayload\(prev, payload\)\)/);
+  const workflow = readFileSync('mobile/src/utils/scoreEntryWorkflow.ts', 'utf8');
+  assert.match(workflow, /ca1: score\.ca1 === null \? '' : String\(score\.ca1\)/);
 });
