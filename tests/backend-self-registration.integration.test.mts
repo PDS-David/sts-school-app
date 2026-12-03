@@ -396,6 +396,20 @@ test('teacher self-registration stores subject-by-class choices as pending exact
     );
     assert.equal(subjects.length, 2, 'migration 0024 supplies two canonical secondary-school subjects');
     const subjectIds = subjects.map(row => Number(row.id));
+    await assert.rejects(
+      registerSelfServiceAccount({
+        role: 'teacher',
+        fullName: 'BSEC8 Subject Teacher',
+        phone: phone(),
+        schoolCode: 'secondary',
+        username,
+        passwordHash: 'test-password-hash',
+        teacherType: 'subject_teacher',
+        teacherClassNames: classNames,
+        teacherSubjectIds: [...subjectIds, subjectIds[0]],
+      }),
+      /Teaching subjects must be unique/,
+    );
     const result = await registerSelfServiceAccount({
       role: 'teacher',
       fullName: 'BSEC8 Subject Teacher',
