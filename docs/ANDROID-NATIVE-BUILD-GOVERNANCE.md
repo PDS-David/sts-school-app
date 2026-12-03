@@ -7,6 +7,7 @@ The native-build decision helper authorizes only all of the following:
 - Event: `workflow_dispatch` only. Pushes and all PR events are denied for native packaging.
 - Exact trusted GitHub actor login and immutable actor ID: `PDS-David` / `230282344`.
 - Explicit input: `AUTHORIZE_ANDROID_BUILD`.
+- The original actor and the current attempt actor must match. This rejects a rerun initiated by a different user, because GitHub retains the original `github.actor` on reruns but exposes the rerun initiator as `github.triggering_actor`.
 
 The helper is checked out from `master` before evaluation. The actual build checks out the exact dispatched `github.sha`. Ordinary PR validation and normal pushes can run mobile tests, type checks and Android JavaScript export, but cannot reach Java/Android SDK setup, Expo native prebuild, Gradle APK packaging or EAS build steps.
 
