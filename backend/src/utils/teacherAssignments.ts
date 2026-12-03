@@ -88,6 +88,37 @@ export async function assertTeacherReadyForApproval(
   assignedClass: string | null | undefined,
   assignedClassNames: string[] | null | undefined,
 ): Promise<void> {
+  const { rows: requestedRows } = await client.query(
+    `SELECT ta.role, ta.subject_id, c.name AS class_name
+       FROM teacher_assignments ta
+       JOIN classes c ON c.id=ta.class_id AND c.school_code=ta.school_code
+      WHERE ta.user_id=$1 AND ta.school_code=$2
+        AND ta.origin='self_registration' AND ta.status='pending'`,
+    [userId, schoolCode],
+  );
+  if (requestedRows.length) {
+    const roles = [...new Set(requestedRows.map(row => row.role))];
+    const classNames = [...new Set(requestedRows.map(row => String(row.class_name)))];
+    if (roles.length !== 1 || !['class_teacher', 'subject_teacher'].includes(roles[0])) {
+      throw new TeacherAssignmentValidationError('Teacher registration contains inconsistent teaching roles.');
+    }
+    const subjectIds = [...new Set(requestedRows
+      .filter(row => row.role === 'subject_teacher' && row.subject_id != null)
+      .map(row => Number(row.subject_id)))];
+    if (roles[0] === 'subject_teacher' && !subjectIds.length) {
+      throw new TeacherAssignmentValidationError('A subject teacher must have at least one assigned subject.');
+    }
+    await validateTeacherAssignments(client, schoolCode, null, subjectIds);
+    const { rows: validClasses } = await client.query(
+      'SELECT name FROM classes WHERE school_code=$1 AND name=ANY($2::text[])',
+      [schoolCode, classNames],
+    );
+    if (validClasses.length !== classNames.length) {
+      throw new TeacherAssignmentValidationError("Every requested teaching class must belong to the teacher's school.");
+    }
+    return;
+  }
+
   if (assignedClass?.trim()) {
     await validateTeacherAssignments(client, schoolCode, assignedClass, []);
     return;
