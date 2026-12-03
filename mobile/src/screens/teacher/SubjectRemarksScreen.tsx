@@ -9,6 +9,7 @@ import {
   applySaveOutcome, buildRemarkRows, isRemarkDirty, saveSubjectRemark, MAX_REMARK_LENGTH,
   type RemarkRow, type SaveOutcome,
 } from '../../utils/subjectRemarks';
+import { startTeacherSubjectsLoad } from '../../utils/teacherSubjectLoading';
 
 export default function SubjectRemarksScreen() {
   const [classes, setClasses] = useState<string[]>([]);
@@ -21,8 +22,10 @@ export default function SubjectRemarksScreen() {
   const [loading, setLoading] = useState(true);
   const [rowsLoading, setRowsLoading] = useState(false);
   const [setupError, setSetupError] = useState('');
+  const [subjectError, setSubjectError] = useState('');
   const [rowsError, setRowsError] = useState('');
   const [retry, setRetry] = useState(0);
+  const [subjectRetry, setSubjectRetry] = useState(0);
   const [rowsRetry, setRowsRetry] = useState(0);
   const [savingId, setSavingId] = useState('');
   const [outcomes, setOutcomes] = useState<Record<string, SaveOutcome>>({});
@@ -46,21 +49,27 @@ export default function SubjectRemarksScreen() {
     return () => { cancelled = true; };
   }, [retry]);
 
-  // Subjects the teacher is approved for in the selected class.
+  // Subject loading has its own error and retry path; it never reloads setup data.
   useEffect(() => {
-    if (!selClass) { setSubjects([]); setSelSub(''); return; }
-    let cancelled = false;
-    setSubjects([]);
-    setSelSub('');
-    api.get('/academic/subjects', { params: { class_name: selClass } })
-      .then(({ data }) => {
-        if (cancelled) return;
-        setSubjects(data.subjects ?? []);
-        setSelSub(data.subjects?.[0]?.id ?? '');
-      })
-      .catch(() => { if (!cancelled) setSetupError('Could not load the subjects assigned to this class.'); });
-    return () => { cancelled = true; };
-  }, [selClass]);
+    setSubjectError('');
+    if (!selClass) {
+      setSubjects([]);
+      setSelSub('');
+      return;
+    }
+    return startTeacherSubjectsLoad(
+      api,
+      selClass,
+      nextSubjects => {
+        setSubjects(nextSubjects);
+        setSelSub(current => nextSubjects.some(subject => subject.id === current)
+          ? current
+          : (nextSubjects[0]?.id ?? ''));
+        setSubjectError('');
+      },
+      message => setSubjectError(message),
+    );
+  }, [selClass, subjectRetry]);
 
   // Retrieval: existing marks and remarks for the selected class, subject and term.
   useEffect(() => {
@@ -103,7 +112,15 @@ export default function SubjectRemarksScreen() {
         <Card>
           <Text style={styles.label}>Class</Text>
           <View style={styles.picker}>
-            <Picker selectedValue={selClass} onValueChange={v => setSelClass(String(v))} accessibilityLabel="Select class for subject remarks">
+            <Picker selectedValue={selClass} onValueChange={v => {
+              const nextClass = String(v);
+              if (nextClass !== selClass) {
+                setSubjects([]);
+                setSelSub('');
+                setSubjectError('');
+                setSelClass(nextClass);
+              }
+            }} accessibilityLabel="Select class for subject remarks">
               {classes.map(c => <Picker.Item key={c} label={c} value={c} />)}
             </Picker>
           </View>
@@ -113,6 +130,12 @@ export default function SubjectRemarksScreen() {
               {subjects.map(s => <Picker.Item key={s.id} label={s.name} value={s.id} />)}
             </Picker>
           </View>
+          {!!subjectError && (
+            <View accessibilityRole="alert" style={{ marginBottom: Spacing.sm }}>
+              <Text style={styles.error}>{subjectError}</Text>
+              <Btn label="Retry subjects" variant="outline" onPress={() => setSubjectRetry(v => v + 1)} />
+            </View>
+          )}
           <Text style={styles.label}>Term</Text>
           <View style={styles.picker}>
             <Picker selectedValue={selTerm} onValueChange={v => setSelTerm(Number(v))}>
