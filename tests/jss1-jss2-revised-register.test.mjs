@@ -24,6 +24,12 @@ const register = table('jss1-jss2-revised/JSS1_JSS2_SUBJECT_REGISTER.csv');
 const coverage = table('jss1-jss2-revised/JSS1_JSS2_COVERAGE_REPORT.csv');
 const fingerprints = table('NERDC_OFFICIAL_PDF_FINGERPRINTS.csv');
 const candidates = table('jss1-jss2-revised/JSS1_JSS2_CANDIDATE_SOURCE_MANIFEST.csv');
+const listingCandidates = table('jss1-jss2-revised/discovery/listing-candidates/LMIS_LISTING_CANDIDATES.csv');
+const tradeSlotIds = { '1': 'TRADE_SOLAR_PV', '2': 'TRADE_FASHION', '3': 'TRADE_LIVESTOCK', '4': 'TRADE_BEAUTY', '5': 'TRADE_HARDWARE_GSM', '6': 'TRADE_HORTICULTURE' };
+const tradeCandidates = new Map(listingCandidates
+  .filter(r => ['JSS1_TRADES', 'JSS2_TRADES'].includes(r.listing) && r.pdf_url && r.pdf_http === '200')
+  .map(r => [`${r.listing.slice(0, 4)}|${tradeSlotIds[r.sn]}`, r]));
+
 const CLASSES = ['JSS1', 'JSS2'];
 const TERMS = ['First Term', 'Second Term', 'Third Term'];
 const REQUIRED = ['English Studies', 'Mathematics', 'Intermediate Science', 'Physical & Health Education', 'Digital Technologies', 'Nigerian History', 'Social and Citizenship Studies', 'Cultural & Creative Arts', 'Business Studies'];
@@ -116,6 +122,21 @@ test('topic-to-source alignment: register topic counts equal the committed TOC r
   }
 });
 
+test('trade PDF discoveries are visible as unverified candidates, never as verified curriculum coverage', () => {
+  assert.equal(tradeCandidates.size, 11);
+  for (const [key] of tradeCandidates) {
+    const [cls, subjectId] = key.split('|');
+    const rows = coverage.filter(r => r.class === cls && r.subject_id === subjectId);
+    assert.equal(rows.length, 3, key);
+    assert(rows.every(r => r.source_status === 'CANDIDATE_RETRIEVED_UNVERIFIED'), key);
+    assert(rows.every(r => r.coverage_status === 'BLOCKED_CANDIDATE_REVIEW_AND_EDITION_UNVERIFIED'), key);
+    assert(rows.every(r => r.term_allocation_status === 'UNVERIFIED' && r.student_route_tested === 'NO'), key);
+  }
+  const missingJss2Hardware = coverage.filter(r => r.class === 'JSS2' && r.subject_id === 'TRADE_HARDWARE_GSM');
+  assert.equal(missingJss2Hardware.length, 3);
+  assert(missingJss2Hardware.every(r => r.source_status === 'NOT_RETRIEVED' && r.coverage_status === 'BLOCKED_SOURCE_NOT_RETRIEVED'));
+});
+
 test('no unverified topic approval and no completion claim while blockers remain', () => {
   assert(register.every(r => r.topic_approval === 'NOT_APPROVED'));
   assert(coverage.every(c => c.student_route_tested === 'NO'));
@@ -171,18 +192,30 @@ test('register agrees with candidate manifest and never over-states cover-identi
 });
 
 const missingRegister = table('jss1-jss2-revised/MISSING_SOURCE_REGISTER.csv');
-test('every subject without a source has an OPEN missing-source entry with attempted URL and HTTP result', () => {
+test('missing-source register distinguishes candidate PDFs from unresolved listing gaps', () => {
   const missing = register.filter(r => r.source_status === 'NOT_RETRIEVED');
   assert.equal(missingRegister.length, missing.length);
   for (const r of missing) {
     const m = missingRegister.find(x => x.class === r.class && x.subject_id === r.subject_id);
     assert(m, `${r.class} ${r.subject} has no missing-source entry`);
-    assert.equal(m.status, 'OPEN');
-    assert(m.attempted_urls.includes('lmis.nerdcportals.com.ng') || m.attempted_urls.startsWith('/jss_'), `${r.subject}: no attempted URL`);
-    assert(Number(m.attempt_count) >= 1 && /^\d{3}/.test(m.http_results), `${r.subject}: no HTTP result`);
+    const candidate = tradeCandidates.get(`${r.class}|${r.subject_id}`);
+    if (candidate) {
+      assert.equal(m.status, 'CANDIDATE_FOUND_REVIEW_PENDING');
+      assert.equal(m.attempted_urls, candidate.pdf_url);
+      assert.equal(m.attempt_count, '1');
+      assert.equal(m.http_results, '200');
+      assert(m.next_pursuit_action.includes('reviewer'));
+    } else if (r.class === 'JSS2' && r.subject_id === 'TRADE_HARDWARE_GSM') {
+      assert.equal(m.status, 'OPEN');
+      assert(m.attempted_urls.includes('slot 5'));
+      assert.equal(m.http_results, 'NO_LINK_ON_OFFICIAL_LISTING');
+    } else {
+      assert.equal(m.status, 'OPEN');
+      assert(m.attempted_urls.includes('lmis.nerdcportals.com.ng') || m.attempted_urls.startsWith('/jss_'), `${r.subject}: no attempted URL`);
+      assert(Number(m.attempt_count) >= 1 && /^\d{3}/.test(m.http_results), `${r.subject}: no HTTP result`);
+    }
     assert(m.owner_action_required.startsWith('YES'));
   }
-  // resolved subjects must not linger in the missing register
   for (const m of missingRegister) assert.equal(register.find(r => r.class === m.class && r.subject_id === m.subject_id).source_status, 'NOT_RETRIEVED');
 });
 

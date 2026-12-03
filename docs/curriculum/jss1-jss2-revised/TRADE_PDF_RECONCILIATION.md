@@ -30,7 +30,7 @@ Columns: bytes available / hash recorded / hash reproduces / cover identifies cl
 Notes:
 - Cover class and subject: the saved cover text names the class and subject for all 11 (e.g. JSS1 trade 5 "COMPUTER HARDWARE AND GSM REPAIRS FOR JSS 1"). This is a text match; no human reviewer has recorded confirmation.
 - JSS2 trade 1 cover reads "SOLAR PHOTOVOLTAIC SYSTEM", JSS2 trade 2 reads "FASHION AND GARMENT MAKING" (the word FORMATTED also appears), differing from the listing labels. Reviewer should confirm these are the same subjects.
-- Topics extracted: no trade topic or outcome file exists in `extraction/`. The coverage report still shows all 36 trade rows as `BLOCKED_SOURCE_NOT_RETRIEVED`; that is stale relative to the discovery but is left unedited here.
+- Topics extracted: no trade topic or outcome file exists in `extraction/`. The coverage report now distinguishes the 33 rows for the 11 retrieved candidates (`CANDIDATE_RETRIEVED_UNVERIFIED`, blocked pending cover/edition review) from the three JSS2 Computer Hardware/GSM rows (`NOT_RETRIEVED`). No row is counted as verified, approved or student-ready.
 - Independent review/approval: none found. All candidate rows are `CANDIDATE_ONLY (not reviewer-confirmed)`.
 - Source-URL source paths above are relative to the LMIS host named in the header.
 
