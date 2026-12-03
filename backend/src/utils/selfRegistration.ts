@@ -49,7 +49,7 @@ export type SelfRegistrationResult =
   | { kind: 'username_taken' }
   | { kind: 'username_reserved' }
   | { kind: 'school_not_found' }
-  | { kind: 'class_not_found' }
+  | { kind: 'class_not_found' }\n  | { kind: 'subject_not_found' }
   | { kind: 'student_not_found' }
   | { kind: 'parent_phone_exists' };
 
