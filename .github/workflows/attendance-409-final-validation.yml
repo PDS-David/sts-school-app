@@ -17,6 +17,22 @@ on:
       - "tests/mobile/attendance-conflicts.test.mts"
       - "tests/mobile/attendance-workflow.test.mts"
 
+  pull_request:
+    branches:
+      - agent3/attendance-409-base-20261203
+    paths:
+      - "backend/src/routes/attendance.ts"
+      - "tests/backend-attendance-version-idempotency.integration.test.mts"
+      - "mobile/src/offline/attendanceVersioning.ts"
+      - "mobile/src/offline/attendanceConflicts.ts"
+      - "mobile/src/offline/storage.ts"
+      - "mobile/src/offline/outboxReplay.ts"
+      - "mobile/src/screens/AttendanceScreen.tsx"
+      - "tests/mobile/attendance-versioning.test.mts"
+      - "tests/mobile/attendance-conflicts.test.mts"
+      - "tests/mobile/attendance-workflow.test.mts"
+      - ".github/workflows/attendance-409-final-validation.yml"
+
 permissions:
   contents: read
 
