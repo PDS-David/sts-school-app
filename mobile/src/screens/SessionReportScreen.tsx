@@ -21,13 +21,15 @@ export default function SessionReportScreen({ route }: any) {
   const effectiveWardId = parentStudentId ?? selectedWardId;
 
   const [report,     setReport]     = useState<any>(null);
+  const [academicYears, setAcademicYears] = useState<string[]>([]);
+  const [selectedAcademicYear, setSelectedAcademicYear] = useState<string | null>(academicYearParam ?? null);
   const [loading,    setLoading]    = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error,      setError]      = useState('');
   const [pdfBusy, setPdfBusy] = useState<'print' | 'export' | null>(null);
   const [infoDialog, setInfoDialog] = useState<{ title: string; message: string } | null>(null);
 
-  const fetchReport = async () => {
+  const fetchReport = async (yearOverride?: string) => {
     setError('');
     try {
       let studentId = '';
@@ -51,9 +53,20 @@ export default function SessionReportScreen({ route }: any) {
         setError('No student selected.');
         return;
       }
-      const qs = academicYearParam ? `?academic_year=${encodeURIComponent(academicYearParam)}` : '';
+      const requestedYear = yearOverride ?? selectedAcademicYear ?? academicYearParam;
+      const qs = requestedYear ? `?academic_year=${encodeURIComponent(requestedYear)}` : '';
       const { data } = await api.get(`/scores/session-report/${studentId}${qs}`);
       setReport(data);
+      if (data.academic_year) setSelectedAcademicYear(String(data.academic_year));
+      if (user?.role === 'teacher') {
+        try {
+          const termResponse = await api.get('/academic/terms', { params: { school_code: data.student?.school_code ?? user.school_code } });
+          const years = [...new Set((termResponse.data.terms ?? []).map((term: any) => String(term.academic_year)))].sort().reverse();
+          setAcademicYears(years);
+        } catch {
+          setAcademicYears([]);
+        }
+      }
     } catch (e: any) {
       setError(e?.response?.data?.error ?? 'Could not load session report');
     } finally {
@@ -112,7 +125,7 @@ export default function SessionReportScreen({ route }: any) {
   return (
     <ScrollView
       style={styles.container}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchReport(); }} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchReport(selectedAcademicYear ?? undefined); }} />}
     >
       {brand && (
         <View style={styles.letterhead}>
@@ -132,6 +145,27 @@ export default function SessionReportScreen({ route }: any) {
           <Text style={styles.studentMeta}>{student.class_name}  ·  Adm: {student.admission_number ?? '—'}</Text>
         </View>
       </View>
+
+      {user?.role === 'teacher' && academicYears.length > 0 && (
+        <Card>
+          <SectionHeader title="Reporting Session" />
+          <View style={styles.yearChipRow}>
+            {academicYears.map(year => (
+              <TouchableOpacity
+                key={year}
+                style={[styles.yearChip, selectedAcademicYear === year && styles.yearChipActive]}
+                onPress={() => {
+                  if (selectedAcademicYear === year) return;
+                  setLoading(true);
+                  fetchReport(year);
+                }}
+              >
+                <Text style={[styles.yearChipTxt, selectedAcademicYear === year && styles.yearChipTxtActive]}>{year}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </Card>
+      )}
 
       {!is_complete_session && (
         <Card style={{ backgroundColor: '#FFF7E6', borderColor: '#F0B429', borderWidth: 1 }}>
@@ -198,6 +232,11 @@ function shortTermLabel(name: string) {
 const styles = StyleSheet.create({
   container:   { flex: 1, backgroundColor: Colors.background, padding: Spacing.sm },
   pdfRow:      { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.sm },
+  yearChipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  yearChip: { borderWidth: 1, borderColor: Colors.border, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
+  yearChipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
+  yearChipTxt: { color: Colors.text, fontSize: Fonts.sizes.xs },
+  yearChipTxtActive: { color: Colors.white, fontWeight: '700' },
   letterhead:  { alignItems: 'center', backgroundColor: Colors.card, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.sm, borderWidth: 1, borderColor: Colors.border },
   letterheadLogo: { width: 64, height: 64, borderRadius: 32, marginBottom: 6 },
   letterheadName: { fontSize: Fonts.sizes.md, fontWeight: '800', color: Colors.primary, textAlign: 'center' },
