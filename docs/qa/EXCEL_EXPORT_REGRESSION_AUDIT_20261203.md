@@ -25,13 +25,44 @@ from the real `GET /admin/export/excel` route and parsed with `xlsx`:
   not 0, no grade
 - response headers, sheet list, header row (column layout) of the Scores sheet
 
+## CI evidence
+Workflow `.github/workflows/backend-admin-export-excel.yml` (PostgreSQL 16 service, `npm ci`
+from the lockfile, bootstrap, numbered migrations, `npm run test:backend:export-excel`,
+backend typecheck). The lockfile pins `xlsx` 0.20.3, so CI runs the export test on the pinned
+version, unlike the local 0.18.5 sandbox run.
+- First run (commit b5fbc1ae8): failed at the "Show resolved xlsx version" diagnostic step
+  only (the probe read `xlsx/package.json`, which 0.20.x does not export). Install succeeded;
+  the later steps were skipped, not failed. Probe changed to an ESM import.
+- Run 47018718362 (commit a96143858): all ten steps succeeded, including install with the
+  pinned xlsx, bootstrap, migrations, the export regression test and the typecheck.
+- Printed log text (version line, test counts) could not be fetched from the sandbox because
+  the log download redirects to a host the sandbox network blocks; step conclusions were read
+  from the Actions API. Open the run page to see the printed output.
+The workflow runs on pushes to this branch and on pull requests (to master, fix/** or
+integration/**) that touch the export route, scores route, score helper, migrations, the
+test or the workflow.
+
+## Completeness status column: not added (dependency on LTA3)
+A branch for the completeness reporting work exists (`fix/T-007-completeness-reporting-20261203`)
+but at the time of writing it points at the same commit as the T-007 branch: no completeness API,
+helper or spec had been published. Defining an export status column now would risk a second,
+conflicting definition of "complete". Nothing was guessed.
+Current behaviour (tested): completeness is visible as blanks. A complete or all-zero row has
+ca1, ca2, exam, total and grade all filled; a partial row has the unentered components, total
+and grade blank, never 0.
+When LTA3 publishes the definition, the export should reuse it (for example the existing
+`isScoreComplete` / `scoreTotal` helpers in `backend/src/utils/scoreComponents.ts`, or whatever
+LTA3's API exposes) rather than re-deriving it, add the column at the END of the Scores sheet
+so existing columns keep their positions, and extend the existing test with the three cases.
+Decisions needed from LTA3 first: the definition of complete, the status wording, and whether a
+sheet-level summary (counts of complete vs incomplete rows) belongs in the export.
+
 ## Remaining limitations
-- Completeness is shown only by blank cells; there is no explicit status column. Adding one
-  changes the export format and was left as a product decision.
-- Baseline is the T-007 branch (migration 0027). Without 0027 the columns default to 0 and a
-  partial row cannot exist, so this branch should merge after T-007.
-- Verified locally with xlsx 0.18.5 (sandbox could not reach cdn.sheetjs.com); the repo pins
-  0.20.3. CI should confirm on the pinned version.
-- The test is run by `npm run test:backend:export-excel`; no CI workflow was added.
+- No explicit status column or summary yet (see above); completeness is shown by blanks only.
+- Baseline is the T-007 branch (migration 0027), which LTA3 is still correcting. This branch
+  must not be merged or rebased until that work settles, then re-verified against it.
+- Local runs used xlsx 0.18.5; CI uses the pinned 0.20.3 (see CI evidence).
 - The two frontend-contract failures reported by the previous STA could not be reproduced
-  (see handoff); no assertions were changed.
+  (`npm run test:mobile:frontend-contracts`: 40 of 40 pass on this baseline; 48 of 48 on the
+  #1149 integration branch). No assertions were changed. Investigate only if the actual failing
+  test names or output become available.
