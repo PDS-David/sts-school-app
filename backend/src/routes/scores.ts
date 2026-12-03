@@ -253,6 +253,18 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
     rosterParams,
   );
 
+  // Availability is measured from the scoped active catalogue, not from
+  // whether this class currently has roster members or score rows.
+  const { rows: curriculumRows } = await query(
+    `SELECT COUNT(DISTINCT su.id)::int AS subject_count
+       FROM nerdc_curriculum_packages p
+       JOIN subjects su ON su.school_code=p.school_code AND lower(su.name)=lower(p.subject_name)
+      WHERE p.school_code=$1 AND p.status='ACTIVE'
+        AND ($2::text IS NULL OR p.class_name=$2)
+        AND ($3::int[] IS NULL OR su.id=ANY($3))`,
+    [schoolCode, className, subjectIds],
+  );
+
   const scopeParams = [schoolCode, className, subjectIds, term.id];
   const scopeWhere = `st.school_code=$1 AND su.school_code=$1 AND st.deleted_at IS NULL
     AND ($2::text IS NULL OR rrm.class_name=$2)
@@ -332,12 +344,14 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   }
 
   const summary = aggregateRows[0] ?? {};
-  const curriculumAvailable = Number(summary.expected_score_entries ?? 0) > 0;
+  const curriculumSubjectCount = Number(curriculumRows[0]?.subject_count ?? 0);
+  const curriculumAvailable = curriculumSubjectCount > 0;
   return res.json({
     term,
     students: rosterRows,
     curriculum: {
       status: curriculumAvailable ? 'available' : 'curriculum_unavailable',
+      subject_count: curriculumSubjectCount,
       expected_score_entries: Number(summary.expected_score_entries ?? 0),
     },
     summary: {
