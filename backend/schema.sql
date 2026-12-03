@@ -690,7 +690,7 @@ ALTER TABLE students ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
 ALTER TABLE students ADD COLUMN IF NOT EXISTS deleted_by UUID REFERENCES users(id) ON DELETE SET NULL;
 CREATE INDEX IF NOT EXISTS idx_students_deleted_at ON students(deleted_at);
 
- 
+
 -- ── Physical-class report roster (independent of online student identity) ──
 -- A student can have an online account, a physical report-roster membership,
 -- both, or neither. Moving/removing a student from this roster never changes
@@ -1616,4 +1616,3 @@ CREATE INDEX IF NOT EXISTS teacher_assignments_approved_user_idx
   ON teacher_assignments (user_id) WHERE status = 'approved';
 CREATE INDEX IF NOT EXISTS teacher_assignments_review_queue_idx
   ON teacher_assignments (school_code, user_id) WHERE status = 'review_required';
-
