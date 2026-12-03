@@ -55,7 +55,7 @@ export interface StudentTermCompletenessInput {
   /** Optional narrowing only; cannot widen the caller's school or teacher grants. */
   studentIds?: string[] | null;
   className?: string | null;
-  access?: { role: 'admin' | 'teacher'; userId: string };
+  access: { role: 'admin' | 'teacher'; userId: string };
 }
 
 interface CompletenessDbRow {
@@ -98,7 +98,7 @@ export async function getStudentTermCompleteness(
 
   let grants: TeacherGrants | null = null;
   let allowedClasses: string[] | null = null;
-  if (input.access?.role === 'teacher') {
+  if (input.access.role === 'teacher') {
     grants = await loadTeacherGrants(db, input.access.userId, schoolCode);
     if (grants.schoolCode !== schoolCode) return [];
     allowedClasses = accessibleClasses(grants);
