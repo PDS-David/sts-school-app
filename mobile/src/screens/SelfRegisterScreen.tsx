@@ -38,6 +38,7 @@ export default function SelfRegisterScreen({ navigation }: any) {
   const [teacherClasses, setTeacherClasses] = useState<string[]>([]);
   const [teacherSubjects, setTeacherSubjects] = useState<{ id: number; name: string }[]>([]);
   const [selectedTeacherClasses, setSelectedTeacherClasses] = useState<string[]>([]);
+  const [multipleClasses, setMultipleClasses] = useState(false);
   const [selectedTeacherSubjects, setSelectedTeacherSubjects] = useState<number[]>([]);
   const [loadingTeacherOptions, setLoadingTeacherOptions] = useState(false);
   const [teacherOptionsError, setTeacherOptionsError] = useState('');
@@ -119,7 +120,7 @@ export default function SelfRegisterScreen({ navigation }: any) {
   }, [role, schoolCode]);
 
   const toggleTeacherClass = (name: string) => {
-    setSelectedTeacherClasses(current => current.includes(name) ? current.filter(item => item !== name) : [...current, name]);
+    setSelectedTeacherClasses(current => current.includes(name) ? current.filter(item => item !== name) : multipleClasses ? [...current, name] : [name]);
   };
   const toggleTeacherSubject = (id: number) => {
     setSelectedTeacherSubjects(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
@@ -241,7 +242,16 @@ export default function SelfRegisterScreen({ navigation }: any) {
                   ? 'A class teacher is responsible for the selected class(es) and has class-teacher duties.'
                   : 'A subject teacher is assigned only the selected subject(s) in the selected class(es).'}
               </Text>
-              <Text style={styles.label}>Teaching Class(es) — select one or more</Text>
+              <Text style={styles.label}>Are you responsible for multiple classes?</Text>
+              <Picker selectedValue={multipleClasses ? 'yes' : 'no'} onValueChange={value => {
+                const enabled = value === 'yes';
+                setMultipleClasses(enabled);
+                if (!enabled) setSelectedTeacherClasses(current => current.slice(0, 1));
+              }} style={styles.picker}>
+                <Picker.Item label="No — one class" value="no" />
+                <Picker.Item label="Yes — multiple classes" value="yes" />
+              </Picker>
+              <Text style={styles.label}>{multipleClasses ? 'Select your teaching classes' : 'Select your class'}</Text>
               {loadingTeacherOptions ? <Loader /> : teacherOptionsError ? <Text style={styles.error}>{teacherOptionsError}</Text> : teacherClasses.length ? (
                 <View style={styles.choiceList}>
                   {teacherClasses.map(name => (
