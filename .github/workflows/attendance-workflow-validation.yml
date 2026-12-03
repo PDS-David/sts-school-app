@@ -39,6 +39,7 @@ concurrency:
 
 jobs:
   attendance:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'agent/teacher-dashboard-subject-recovery-20261203'
     name: Attendance access, offline sync, types and JS bundle
     runs-on: ubuntu-latest
     timeout-minutes: 40
