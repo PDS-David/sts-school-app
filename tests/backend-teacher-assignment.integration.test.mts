@@ -1574,3 +1574,31 @@ test('unlisted legacy class/subject pairs are held for review instead of becomin
     assert.ok(rows.some((r: any) => r.name === f.classA && Number(r.subject_id) === f.subject1 && r.status === 'approved'));
   });
 });
+
+
+test('synchronization preserves pending, review-required, rejected and inactive assignment history', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA, [f.classB]);
+    const { rows: anchor } = await query(
+      "UPDATE teacher_assignments SET status='pending',decided_by=$3,decided_at='2026-12-01T09:00:00Z',review_note='pending history' WHERE user_id=$1 AND role='class_teacher' AND class_id=(SELECT id FROM classes WHERE school_code='primary' AND name=$2) RETURNING id",
+      [teacherId, f.classA, adminId],
+    );
+    const { rows: extra } = await query(
+      "UPDATE teacher_assignments SET review_note='manual additional-class review',decided_by=$3,decided_at='2026-12-01T09:01:00Z' WHERE user_id=$1 AND role='class_teacher' AND class_id=(SELECT id FROM classes WHERE school_code='primary' AND name=$2) RETURNING id",
+      [teacherId, f.classB, adminId],
+    );
+    const rejected = await query(
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,review_note,legacy_ref) SELECT $1,'primary',c.id,'subject_teacher',$3,'rejected','admin',$4,'2026-12-01T09:02:00Z','rejected history','{\"history\":\"rejected\"}'::jsonb FROM classes c WHERE c.school_code='primary' AND c.name=$2 RETURNING id",
+      [teacherId, f.classB, f.subject1, adminId],
+    );
+    const inactive = await query(
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,review_note,legacy_ref) SELECT $1,'primary',c.id,'subject_teacher',$3,'inactive','admin',$4,'2026-12-01T09:03:00Z','inactive history','{\"history\":\"inactive\"}'::jsonb FROM classes c WHERE c.school_code='primary' AND c.name=$2 RETURNING id",
+      [teacherId, f.classC, f.subject1, adminId],
+    );
+    const ids = [anchor[0].id, extra[0].id, rejected.rows[0].id, inactive.rows[0].id];
+    const before = await query('SELECT * FROM teacher_assignments WHERE id=ANY($1::uuid[]) ORDER BY id', [ids]);
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    const after = await query('SELECT * FROM teacher_assignments WHERE id=ANY($1::uuid[]) ORDER BY id', [ids]);
+    assert.deepEqual(after.rows, before.rows);
+  });
+});
