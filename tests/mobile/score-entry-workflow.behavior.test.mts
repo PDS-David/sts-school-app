@@ -75,6 +75,32 @@ test('a delayed subject response from the previous class is ignored after class 
   assert.deepEqual(applied, [['Primary 4 approved subject']]);
 });
 
+
+test('a delayed saved-score response for the previous class cannot overwrite the new class rows', async () => {
+  const oldRequest = deferred<{ scores: { student_id: string; ca1: number }[] }>();
+  const newRequest = deferred<{ scores: { student_id: string; ca1: number }[] }>();
+  const classFive = [{ id: 'p5', full_name: 'Primary 5 student', class_name: 'Primary 5' }];
+  const classFour = [{ id: 'p4', full_name: 'Primary 4 student', class_name: 'Primary 4' }];
+  let visibleRows: ReturnType<typeof mapSavedScoreRows>['rows'] = [];
+  const oldCancel = startCancellableRequest(oldRequest.promise, {
+    onSuccess: result => { visibleRows = mapSavedScoreRows(classFive, result.scores).rows; },
+    onError: error => { throw error; },
+  });
+  startCancellableRequest(newRequest.promise, {
+    onSuccess: result => { visibleRows = mapSavedScoreRows(classFour, result.scores).rows; },
+    onError: error => { throw error; },
+  });
+  oldCancel();
+  newRequest.resolve({ scores: [{ student_id: 'p4', ca1: 18 }] });
+  await Promise.resolve();
+  oldRequest.resolve({ scores: [{ student_id: 'p5', ca1: 7 }] });
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.deepEqual(visibleRows, [{
+    student_id: 'p4', name: 'Primary 4 student', ca1: '18', ca2: '', exam: '', teacher_remark: '',
+  }]);
+});
+
 test('saved-score loading maps server values into editable rows and the saved baseline', () => {
   const loaded = mapSavedScoreRows(students, [
     { student_id: 's1', ca1: 12, ca2: null, exam: 44, teacher_remark: 'Good progress' },
