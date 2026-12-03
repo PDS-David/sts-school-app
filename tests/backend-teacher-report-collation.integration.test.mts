@@ -179,7 +179,7 @@ test('teacher report collation is per-student and follows approved class/subject
     assert.equal(classTeacherA1.body.attendance.days_present, 15);
     assert.equal(classTeacherA1.body.class_record.class_teacher_remark, 'Class remark A1');
     assert.ok(classTeacherA1.body.scores.some((row: any) => row.teacher_remark === `Math remark ${studentA1}`),
-      'the report includes the correct student's subject-teacher remark');
+      "the report includes the correct student's subject-teacher remark");
     assert.equal(classTeacherA1.body.summary.total_score, 60);
     assert.equal(classTeacherA1.body.summary.average, 30);
     assert.ok(classTeacherA1.body.scores.every((row: any) => row.student_id === studentA1));
