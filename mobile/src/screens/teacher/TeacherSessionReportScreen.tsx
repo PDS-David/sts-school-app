@@ -55,6 +55,7 @@ export default function TeacherSessionReportScreen({ route }: any) {
 
   const { student, academic_year, terms = [], terms_present, is_complete_session, subjects = [], attendance, summary = {} } = report;
   const hasAttendance = !!attendance && (attendance.days_opened != null || attendance.days_present != null);
+  const subjectOnlyScope = !!attendance && attendance.days_opened == null && attendance.days_present == null;
 
   return (
     <ScrollView
@@ -73,6 +74,12 @@ export default function TeacherSessionReportScreen({ route }: any) {
         <RowItem label="Session Grand Total" value={summary.grand_total ?? '—'} />
         <RowItem label="Session Average" value={summary.grand_average == null ? '—' : `${summary.grand_average}%`} />
       </Card>
+
+      {subjectOnlyScope && (
+        <Card>
+          <Text style={styles.pendingText}>Session completeness and totals here cover only subjects in your approved assignments. Class-level attendance remains with the approved class teacher.</Text>
+        </Card>
+      )}
 
       {user?.role === 'teacher' && academicYears.length > 0 && (
         <Card>
