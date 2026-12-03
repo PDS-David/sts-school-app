@@ -10,6 +10,7 @@ on:
       - "backend/src/routes/attendance.ts"
       - "backend/src/routes/academic.ts"
       - "backend/src/routes/auth.ts"
+      - "backend/src/routes/registrations.ts"
       - "backend/src/utils/selfRegistration.ts"
       - "backend/src/utils/teacherAssignments.ts"
       - "backend/src/utils/registrationDecisions.ts"
@@ -20,7 +21,9 @@ on:
       - "backend/src/utils/scope.ts"
       - "backend/src/db/importPhysicalReportRoster.ts"
       - "mobile/src/screens/SelfRegisterScreen.tsx"
+      - "mobile/src/screens/admin/RegistrationReviewScreen.tsx"
       - "tests/backend-self-registration.integration.test.mts"
+      - "tests/backend-admin-registration-decisions.integration.test.mts"
       - ".github/workflows/backend-self-registration.yml"
   pull_request:
     branches: [master]
@@ -84,6 +87,8 @@ jobs:
         run: npm run db:migrate --workspace=backend
       - name: Run public self-registration concurrency and rollback regressions
         run: node --import tsx --test tests/backend-self-registration.integration.test.mts
+      - name: Run teacher registration approval and assignment regressions
+        run: node --import tsx --test tests/backend-admin-registration-decisions.integration.test.mts
       - name: Run T-003A-04 attendance and report-remark authorization regressions
         run: node --import tsx --test tests/backend-attendance-remarks-teacher-authorization.integration.test.mts
       - name: Typecheck backend
