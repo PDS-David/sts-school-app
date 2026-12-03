@@ -156,7 +156,7 @@ test('empty term reports distinguish unentered marks and attendance from genuine
 
 
 test('term PDF explicitly labels incomplete curriculum assessments and counts', () => {
-  const data = report('primary');
+  const data: any = report('primary');
   data.scores = [{ subject_name: 'Mathematics', ca1: 15, ca2: null, exam: null, total: null, grade: null }];
   data.summary = {
     total_score: null, average: null, subject_count: 0,
