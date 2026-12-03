@@ -1,0 +1,11 @@
+# Security-sensitive release controls require review by the repository owner.
+# This file only creates review requests; branch protection must enforce them.
+
+# CI workflows, including Android native packaging and release workflows.
+/.github/workflows/ @PDS-David
+
+# Native Android build authorization policy and helper.
+/scripts/mobile/native-build-authorization.cjs @PDS-David
+
+# Protect the ownership policy itself.
+/.github/CODEOWNERS @PDS-David
