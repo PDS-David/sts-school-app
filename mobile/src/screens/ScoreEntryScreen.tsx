@@ -23,7 +23,7 @@ interface ScoreRow { student_id: string; name: string; ca1: string; ca2: string;
 export default function ScoreEntryScreen({ navigation }: any) {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
-  const isSubjectTeacher = user?.role === 'teacher' && !user.assigned_class;
+  const isTeacher = user?.role === 'teacher';
   const { selectedSchoolCode } = useAdminSchool();
   // Teachers already have their own school_code; admin has none of their own
   // and relies entirely on whichever one is picked in the switcher.
@@ -52,6 +52,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
   const [selSub,    setSelSub]    = useState<number | ''>('');
   const [selTerm,   setSelTerm]   = useState<number | ''>('');
   const [rows,      setRows]      = useState<ScoreRow[]>([]);
+  const [savedMarks, setSavedMarks] = useState<Record<string, { ca1: string; ca2: string; exam: string; teacher_remark: string }>>({});
   const [loading,   setLoading]   = useState(true);
   const [saving,    setSaving]    = useState(false);
   const [setupError, setSetupError] = useState('');
@@ -78,9 +79,11 @@ export default function ScoreEntryScreen({ navigation }: any) {
     setSetupError('');
     const sc = effectiveSchoolCode ?? undefined;
     Promise.all([
-      api.get('/academic/subjects', { params: { school_code: sc } }),
+      isTeacher
+        ? Promise.resolve({ data: { subjects: [] } })
+        : api.get('/academic/subjects', { params: { school_code: sc } }),
       api.get('/academic/terms', { params: { school_code: sc } }),
-      api.get('/academic/classes', { params: { school_code: sc } }),
+      api.get('/academic/classes', { params: { school_code: sc, scope: isTeacher ? 'score_entry' : undefined } }),
       api.get('/academic/schools'),
     ]).then(([sub, t, c, schoolsRes]) => {
       if (cancelled) return;
@@ -100,12 +103,14 @@ export default function ScoreEntryScreen({ navigation }: any) {
       if (!cancelled) setSetupError('Could not load classes, subjects and terms. Check your connection and try again.');
     }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [effectiveSchoolCode, setupRetry]);
+  }, [effectiveSchoolCode, setupRetry, isTeacher]);
 
-  // Subject specialists receive only the subjects granted to the selected
-  // class. Class teachers and administrators keep their existing school list.
+  // Every teacher loads subjects for the selected class. The server returns
+  // all school subjects for an approved class-teacher grant, or only exact
+  // approved subject IDs for a subject-teacher grant. Mixed roles are handled
+  // without relying on legacy user.assigned_class claims.
   useEffect(() => {
-    if (!isSubjectTeacher || !selClass) return;
+    if (!isTeacher || !selClass) return;
     let cancelled = false;
     setSubjects([]);
     setSelSub('');
@@ -125,7 +130,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
       }
     });
     return () => { cancelled = true; };
-  }, [isSubjectTeacher, selClass, effectiveSchoolCode]);
+  }, [isTeacher, selClass, effectiveSchoolCode, setupRetry]);
 
   // Fetch just the selected class's roster — one class at a time, not the
   // whole school. GET /students now requires a non-class-teacher to name a
@@ -152,6 +157,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
     const classStudents = students.filter(s => s.class_name === selClass);
     const blankRows = classStudents.map(s => ({ student_id: s.id, name: s.full_name, ca1: '', ca2: '', exam: '', teacher_remark: '' }));
     setRows(blankRows);
+    setSavedMarks({});
     if (!selSub || !selTerm) {
       setScoresLoading(false);
       setScoresError('');
@@ -165,6 +171,14 @@ export default function ScoreEntryScreen({ navigation }: any) {
         if (cancelled) return;
         const scoreMap: Record<string, any> = {};
         data.scores.forEach((sc: any) => { scoreMap[sc.student_id] = sc; });
+        const loadedSavedMarks: Record<string, { ca1: string; ca2: string; exam: string; teacher_remark: string }> = {};
+        Object.values(scoreMap).forEach((sc: any) => {
+          loadedSavedMarks[sc.student_id] = {
+            ca1: String(sc.ca1 ?? ''), ca2: String(sc.ca2 ?? ''), exam: String(sc.exam ?? ''),
+            teacher_remark: String(sc.teacher_remark ?? ''),
+          };
+        });
+        setSavedMarks(loadedSavedMarks);
         setRows(classStudents.map(s => ({
           student_id: s.id, name: s.full_name,
           ca1: String(scoreMap[s.id]?.ca1 ?? ''),
@@ -198,18 +212,23 @@ export default function ScoreEntryScreen({ navigation }: any) {
       setInfoDialog({ title: 'Score outside allowed range', message: `Each score must be a valid number within the school's limits: CA1 0–${schoolCfg.ca1_max}, CA2 0–${schoolCfg.ca2_max}, Exam 0–${schoolCfg.exam_max}.` });
       return;
     }
-    const payload = rows
-      .filter(r => r.ca1.trim() !== '' || r.ca2.trim() !== '' || r.exam.trim() !== '' || r.teacher_remark.trim() !== '')
-      .map(r => ({
-        student_id: r.student_id,
-        subject_id: Number(selSub),
-        term_id: Number(selTerm),
-        // T-007: a blank box is "not entered" (null), never 0. A typed 0 stays 0.
-        ca1: toScorePayload(r.ca1),
-        ca2: toScorePayload(r.ca2),
-        exam: toScorePayload(r.exam),
-        teacher_remark: r.teacher_remark,
-      }));
+    const changedRows = rows.filter(r => {
+      const saved = savedMarks[r.student_id];
+      const hasEnteredValue = r.ca1.trim() !== '' || r.ca2.trim() !== '' || r.exam.trim() !== '' || r.teacher_remark.trim() !== '';
+      if (!saved) return hasEnteredValue; // untouched blank student rows are excluded
+      return (['ca1', 'ca2', 'exam'] as const).some(field => r[field].trim() !== saved[field]) ||
+        r.teacher_remark !== saved.teacher_remark;
+    });
+    const payload = changedRows.map(r => ({
+      student_id: r.student_id,
+      subject_id: Number(selSub),
+      term_id: Number(selTerm),
+      // T-007: every blank component is NULL; a deliberate typed zero remains numeric 0.
+      ca1: toScorePayload(r.ca1),
+      ca2: toScorePayload(r.ca2),
+      exam: toScorePayload(r.exam),
+      teacher_remark: r.teacher_remark,
+    }));
     if (!payload.length) { setInfoDialog({ title: 'No scores entered', message: 'Enter at least one score before saving.' }); return; }
     setSaving(true);
     try {
@@ -219,6 +238,19 @@ export default function ScoreEntryScreen({ navigation }: any) {
       if (!isServerConfirmedWrite(response)) {
         setInfoDialog({ title: UNCONFIRMED_WRITE_TITLE, message: unconfirmedWriteMessage(`${payload.length} student score record(s)`) });
       } else {
+        // Advance the saved baseline only after a server-confirmed response.
+        setSavedMarks(prev => {
+          const updated = { ...prev };
+          payload.forEach(score => {
+            updated[score.student_id] = {
+              ca1: score.ca1 === null ? '' : String(score.ca1),
+              ca2: score.ca2 === null ? '' : String(score.ca2),
+              exam: score.exam === null ? '' : String(score.exam),
+              teacher_remark: score.teacher_remark,
+            };
+          });
+          return updated;
+        });
         setInfoDialog({ title: 'Scores saved', message: `${payload.length} student score record(s) saved successfully.` });
       }
     } catch (e: any) {
@@ -277,7 +309,15 @@ export default function ScoreEntryScreen({ navigation }: any) {
             <View style={isWide ? styles.filterCol : undefined}>
               <Text style={styles.filterLabel}>Class</Text>
               <View style={styles.pickerWrap}>
-                <Picker selectedValue={selClass} onValueChange={value => { setSelClass(value); if (isSubjectTeacher) { setSubjects([]); setSelSub(''); } }} accessibilityLabel="Select score-entry class">
+                <Picker selectedValue={selClass} onValueChange={value => {
+                  if (value === selClass) return;
+                  setSelClass(value);
+                  setSelSub('');
+                  setSubjects(isTeacher ? [] : subjects);
+                  setRows([]);
+                  setSavedMarks({});
+                  setScoresError('');
+                }} accessibilityLabel="Select score-entry class">
                   {classes.map(c => <Picker.Item key={c} label={c} value={c} />)}
                 </Picker>
               </View>
@@ -363,7 +403,6 @@ export default function ScoreEntryScreen({ navigation }: any) {
                   <Text style={styles.ghCell}>Total</Text>
                 </View>
                 {rows.map((r, i) => {
-                  // Same rule as the server: a total exists only once all three marks are entered.
                   const total = entryTotal(r.ca1, r.ca2, r.exam);
                   return (
                     <React.Fragment key={r.student_id}>
@@ -375,7 +414,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
                             value={r[f]}
                             onChangeText={v => updateRow(i, f, v)}
                             keyboardType="numeric"
-                            placeholder="—"
+                            placeholder="0"
                             accessibilityLabel={`${r.name} ${f.toUpperCase()} score`}
                             style={{ marginBottom: 0 }}
                           />
