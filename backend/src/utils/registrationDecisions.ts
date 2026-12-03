@@ -2,7 +2,7 @@ import type { Request } from 'express';
 import { withTransaction } from '../db/pool.js';
 import { auditContextFromRequest, auditInTransaction } from './audit.js';
 import { revokeUserSessions } from './authSessions.js';
-import { assertTeacherReadyForApproval, TeacherAssignmentValidationError } from './teacherAssignments.js';
+import { assertTeacherReadyForApproval, synchronizeAdminTeacherAssignments, TeacherAssignmentValidationError } from './teacherAssignments.js';
 
 /**
  * Shared approve / reject logic for self-registered accounts (DEF-006, DEF-009).
@@ -43,6 +43,7 @@ export async function approveRegistration(req: Request, id: string, opts: Opts):
         await assertTeacherReadyForApproval(client, id, target.school_code, target.assigned_class, target.assigned_class_names);
       }
       await client.query('UPDATE users SET pending_admin_review=FALSE WHERE id=$1', [id]);
+      if (target.role === 'teacher') await synchronizeAdminTeacherAssignments(client, id, req.user!.id);
       await auditInTransaction(
         client, req.user!, 'approve_self_registered_user', 'user', id,
         'administrator approved self-registered account',
