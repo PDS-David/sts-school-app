@@ -237,12 +237,29 @@ test('subject-teacher assignments are stored and returned as exact class/subject
   const username = `bsec5-class-subject-${suffix}`;
   const classA = `BSEC5 Subject Class A ${suffix}`;
   const classB = `BSEC5 Subject Class B ${suffix}`;
-  const subjectA = await createSubject(`BSEC5 Subject A ${suffix}`, 'primary');
-  const subjectB = await createSubject(`BSEC5 Subject B ${suffix}`, 'primary');
+  const subjectAName = `BSEC5 Subject A ${suffix}`;
+  const subjectBName = `BSEC5 Subject B ${suffix}`;
+  const subjectA = await createSubject(subjectAName, 'primary');
+  const subjectB = await createSubject(subjectBName, 'primary');
   let teacherId = '';
   let mixedTeacherId = '';
   let studentId = '';
   await query('INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3)', ['primary', classA, classB]);
+  // The teacher subject catalogue is the ACTIVE curriculum union for each
+  // approved class. Seed packages so this test checks grant filtering.
+  for (const [className, subjectId, label] of [
+    [classA, subjectA, 'A'],
+    [classB, subjectB, 'B'],
+  ] as const) {
+    await query(
+      `INSERT INTO nerdc_curriculum_packages
+         (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
+       SELECT 'primary',$1,s.name,$2,'BSEC5 test curriculum fixture','test',
+              'https://example.invalid/bsec5/' || $3,repeat('b',64),1,'ACTIVE'
+         FROM subjects s WHERE s.id=$4`,
+      [className, `BSEC5-TEST-${suffix}-${label}`, label, subjectId],
+    );
+  }
 
   try {
     const created = await postUser({
@@ -432,6 +449,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       await query('DELETE FROM students WHERE id=$1', [studentId]);
     }
     if (teacherId || mixedTeacherId) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[teacherId, mixedTeacherId].filter(Boolean)]);
+    await query('DELETE FROM nerdc_curriculum_packages WHERE source_id=ANY($1::text[])', [[`BSEC5-TEST-${suffix}-A`, `BSEC5-TEST-${suffix}-B`]]);
     await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [[subjectA, subjectB]]);
     await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['primary', [classA, classB]]);
   }
