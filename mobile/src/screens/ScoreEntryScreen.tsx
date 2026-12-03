@@ -105,6 +105,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
       if (!cancelled) {
         setSubjectLookupFailed(false);
         setSetupError('Could not load classes, subjects and terms. Check your connection and try again.');
+      }
     }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [effectiveSchoolCode, setupRetry, isTeacher]);
