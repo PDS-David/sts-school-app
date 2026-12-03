@@ -788,7 +788,13 @@ router.post('/self-register', async (req, res) => {
   if (role === 'student' && !class_name?.trim() && !admission_number?.trim()) {
     return res.status(400).json({ error: 'class_name is required for independent online student registration' });
   }
-  if (role === 'teacher') {\n    if (!['class_teacher', 'subject_teacher'].includes(String(teacher_type))) return res.status(400).json({ error: 'Select class teacher or subject teacher.' });\n    if (!Array.isArray(teacher_class_names) || !teacher_class_names.length || teacher_class_names.some((v: unknown) => typeof v !== 'string' || !v.trim())) return res.status(400).json({ error: 'Select at least one teaching class.' });\n    if (teacher_type === 'subject_teacher' && (!Array.isArray(teacher_subject_ids) || !teacher_subject_ids.length || teacher_subject_ids.some((v: unknown) => !Number.isSafeInteger(v) || Number(v) <= 0))) return res.status(400).json({ error: 'Select at least one teaching subject.' });\n    if (teacher_type === 'class_teacher' && Array.isArray(teacher_subject_ids) && teacher_subject_ids.length) return res.status(400).json({ error: 'Class teachers do not need to select individual subjects.' });\n  }\n  if (role === 'parent') {
+  if (role === 'teacher') {
+    if (!['class_teacher', 'subject_teacher'].includes(String(teacher_type))) return res.status(400).json({ error: 'Select class teacher or subject teacher.' });
+    if (!Array.isArray(teacher_class_names) || !teacher_class_names.length || teacher_class_names.some((v: unknown) => typeof v !== 'string' || !v.trim())) return res.status(400).json({ error: 'Select at least one teaching class.' });
+    if (teacher_type === 'subject_teacher' && (!Array.isArray(teacher_subject_ids) || !teacher_subject_ids.length || teacher_subject_ids.some((v: unknown) => !Number.isSafeInteger(v) || Number(v) <= 0))) return res.status(400).json({ error: 'Select at least one teaching subject.' });
+    if (teacher_type === 'class_teacher' && Array.isArray(teacher_subject_ids) && teacher_subject_ids.length) return res.status(400).json({ error: 'Class teachers do not need to select individual subjects.' });
+  }
+  if (role === 'parent') {
     if (!ward_admission_number?.trim()) {
       return res.status(400).json({ error: 'ward_admission_number is required for parent self-registration' });
     }
@@ -828,7 +834,10 @@ router.post('/self-register', async (req, res) => {
     pinHashVersion: PIN_HASH_VERSION,
     className: role === 'student' ? class_name?.trim() : undefined,
     admissionNumber: role === 'student' ? admission_number?.trim() : undefined,
-    wardAdmissionNumber: role === 'parent' ? ward_admission_number?.trim() : undefined,\n    teacherType: role === 'teacher' ? teacher_type as 'class_teacher' | 'subject_teacher' : undefined,\n    teacherClassNames: role === 'teacher' ? (teacher_class_names as string[]).map(name => name.trim()) : undefined,\n    teacherSubjectIds: role === 'teacher' && teacher_type === 'subject_teacher' ? teacher_subject_ids as number[] : undefined,
+    wardAdmissionNumber: role === 'parent' ? ward_admission_number?.trim() : undefined,
+    teacherType: role === 'teacher' ? teacher_type as 'class_teacher' | 'subject_teacher' : undefined,
+    teacherClassNames: role === 'teacher' ? (teacher_class_names as string[]).map(name => name.trim()) : undefined,
+    teacherSubjectIds: role === 'teacher' && teacher_type === 'subject_teacher' ? teacher_subject_ids as number[] : undefined,
   });
 
   if (result.kind === 'username_reserved') {
@@ -841,7 +850,10 @@ router.post('/self-register', async (req, res) => {
     return res.status(404).json({ error: 'The selected school was not found.' });
   }
   if (result.kind === 'class_not_found') {
-    return res.status(404).json({ error: 'The selected learning class was not found for this school.' });
+    return res.status(404).json({ error: 'One or more selected classes were not found for this school.' });
+  }
+  if (result.kind === 'subject_not_found') {
+    return res.status(404).json({ error: 'One or more selected subjects were not found for this school.' });
   }
   if (result.kind === 'student_not_found') {
     return res.status(404).json({
