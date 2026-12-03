@@ -199,7 +199,7 @@ export default function AttendanceScreen({ navigation }: any) {
         // A replayed 409 must enter the same durable resolution path as a direct 409.
         // Persist before exposing the controls so reopening the screen restores the record.
         if (replayRecord && conflicts.length) {
-          await saveAttendanceConflict(replayRecord).catch(() => {});
+          await saveAttendanceConflict(replayRecord);
         }
         const conflictEntries = [...replayConflictEntries, ...durableEntries];
         const serverForm = buildAttendanceForm(classStudents, r.data.attendance ?? [], []);
