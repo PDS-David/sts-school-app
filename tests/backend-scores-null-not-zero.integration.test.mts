@@ -152,7 +152,7 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
       const { rows: packages } = await query(
         `INSERT INTO nerdc_curriculum_packages
           (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
-         VALUES('primary','Nursery',$1,$2,'Inactive test curriculum','2026','https://example.test/curriculum',$3,1,'INACTIVE')
+         VALUES('primary','Nursery',$1,$2,'Inactive test curriculum','2026','https://example.test/curriculum',$3,1,'RETIRED')
          RETURNING id`,
         [`T007 Alpha ${suffix}`, `t007-inactive-${suffix}`, hash],
       );
