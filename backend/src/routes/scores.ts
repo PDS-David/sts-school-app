@@ -223,19 +223,6 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
     classLevelAllowed = isClassTeacherFor(grants, className);
   }
 
-  const { rows: terms } = await query(
-    'SELECT id, name, academic_year, days_opened FROM terms WHERE school_code=$1 AND is_current=TRUE LIMIT 1',
-    [schoolCode],
-  );
-  const term = terms[0];
-  if (!term) {
-    return res.json({
-      term: null,
-      summary: { student_count: 0, expected_score_entries: 0, marked_score_entries: 0, pending_score_entries: 0, average_score: null, pass_rate: null, attendance_rate: null, attendance_records: 0, weekly_effort_entries: 0 },
-      subjects: [],
-    });
-  }
-
   // Physical report-roster membership is the source of class size and student
   // retrieval. It must not depend on whether curriculum packages are configured.
   const rosterParams = [schoolCode, className];
@@ -264,6 +251,30 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
         AND ($3::int[] IS NULL OR su.id=ANY($3))`,
     [schoolCode, className, subjectIds],
   );
+
+  const { rows: terms } = await query(
+    'SELECT id, name, academic_year, days_opened FROM terms WHERE school_code=$1 AND is_current=TRUE LIMIT 1',
+    [schoolCode],
+  );
+  const term = terms[0];
+  if (!term) {
+    return res.json({
+      term: null,
+      students: rosterRows,
+      curriculum: {
+        status: Number(curriculumRows[0]?.subject_count ?? 0) > 0 ? 'available' : 'curriculum_unavailable',
+        subject_count: Number(curriculumRows[0]?.subject_count ?? 0),
+        expected_score_entries: 0,
+      },
+      summary: {
+        student_count: classLevelAllowed ? rosterRows.length : null,
+        expected_score_entries: 0, marked_score_entries: 0, pending_score_entries: 0,
+        average_score: null, pass_rate: null, attendance_rate: null,
+        attendance_records: 0, weekly_effort_entries: 0,
+      },
+      subjects: [],
+    });
+  }
 
   const scopeParams = [schoolCode, className, subjectIds, term.id];
   const scopeWhere = `st.school_code=$1 AND su.school_code=$1 AND st.deleted_at IS NULL
