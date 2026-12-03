@@ -171,7 +171,7 @@ test('AttendanceScreen exposes the complete conflict recovery path and retains t
   assert.ok(load.includes('getAttendanceConflict(scope)'), 'reopening the screen restores only the current scope conflict');
   assert.ok(load.includes('buildAttendanceConflictRecordFromReplay'), 'replayed 409 failures are reconstructed into a complete conflict record');
   assert.ok(load.includes('await saveAttendanceConflict(replayRecord)'), 'replayed conflict record is persisted before controls are exposed');
-  assert.ok(load.includes('setConflictRecord(replayRecord)'), 'replayed 409 activates the same comparison and discard controls');
+  assert.ok(load.includes('setConflictRecord(resolutionPending ? activeConflict : replayRecord)'), 'replayed 409 activates the same comparison and discard controls');
   assert.ok(reload.includes('api.get(\'/attendance\''), 'recovery fetches live attendance');
   assert.ok(reload.includes('if (response.fromCache) throw'), 'cached data cannot resolve a conflict');
   assert.ok(reload.includes('setAttendanceVersions(captureAttendanceVersions'), 'recovery adopts fresh server versions');
