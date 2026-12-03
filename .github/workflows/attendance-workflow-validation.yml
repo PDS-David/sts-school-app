@@ -20,6 +20,9 @@ on:
     paths:
       - "backend/src/routes/attendance.ts"
       - "backend/src/utils/teacherAuthorization.ts"
+      - "backend/src/utils/scope.ts"
+      - "backend/src/routes/academic.ts"
+      - "tests/helpers/approvedTeacherAssignments.mts"
       - "mobile/**"
       - "tests/mobile/**"
       - "tests/backend-attendance-*.test.mts"
