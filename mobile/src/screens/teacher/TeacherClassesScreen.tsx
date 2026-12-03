@@ -5,6 +5,7 @@ import { Card } from '../../components/UI';
 import { Colors, Spacing, Fonts } from '../../theme';
 import { AppHeader } from '../../components/AppHeader';
 import { useAuth } from '../../api/AuthContext';
+import { useAttendanceAccess } from '../../components/AttendanceAccess';
 import api from '../../api/client';
 import { hasTeacherClassReportingAccess } from '../../utils/teacherReporting';
 
@@ -20,6 +21,8 @@ const ITEMS: { icon: keyof typeof Ionicons.glyphMap; label: string; sub: string;
 
 export default function TeacherClassesScreen({ navigation }: any) {
   const { user } = useAuth();
+  const attendanceAccess = useAttendanceAccess();
+  useEffect(() => navigation.addListener?.('focus', attendanceAccess.refresh), [navigation, attendanceAccess.refresh]);
   const [classTeacherClasses, setClassTeacherClasses] = useState<string[]>([]);
   const [scopeLoaded, setScopeLoaded] = useState(user?.role !== 'teacher');
 
@@ -52,7 +55,7 @@ export default function TeacherClassesScreen({ navigation }: any) {
       <AppHeader title="Student Reports" />
       <ScrollView contentContainerStyle={{ padding: Spacing.md }}>
         {user?.role === 'teacher' && !scopeLoaded ? <Text style={styles.sub}>Loading approved reporting access…</Text> : null}
-        {visibleItems.map((it) => (
+        {visibleItems.filter(item => item.screen !== 'Attendance' || attendanceAccess.canTakeAttendance).map((it) => (
           <TouchableOpacity key={it.label} onPress={() => navigation.navigate(it.screen)} activeOpacity={0.8}>
             <Card style={styles.row}>
               <View style={[styles.iconWrap, { backgroundColor: it.color + '20' }]}>

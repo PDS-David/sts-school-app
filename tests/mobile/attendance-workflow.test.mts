@@ -1,0 +1,167 @@
+/**
+ * Attendance regressions: the screen's form/payload rules, and offline queue
+ * ordering through the REAL API client, outbox and replay against a fake network.
+ * Run with --experimental-test-module-mocks (see package.json test:mobile:offline).
+ */
+import test, { mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import axios from 'axios';
+import { attendanceSelectionKey, buildAttendanceForm, buildAttendancePayload } from '../../mobile/src/utils/attendance.ts';
+import { pendingAttendance, withoutSupersededAttendance } from '../../mobile/src/offline/attendanceQueue.ts';
+
+(globalThis as any).__DEV__ = false;
+const kv = new Map<string, string>();
+mock.module('@react-native-async-storage/async-storage', {
+  defaultExport: {
+    getItem: async (k: string) => kv.get(k) ?? null,
+    setItem: async (k: string, v: string) => { kv.set(k, v); },
+    removeItem: async (k: string) => { kv.delete(k); },
+  },
+});
+mock.module('expo-secure-store', {
+  namedExports: { getItemAsync: async () => null, setItemAsync: async () => {}, deleteItemAsync: async () => {} },
+});
+mock.module('@react-native-community/netinfo', {
+  defaultExport: { fetch: async () => ({ isConnected: online, isInternetReachable: online }), addEventListener: () => () => {} },
+});
+mock.module('expo-constants', { defaultExport: { expoConfig: { extra: { apiUrl: 'https://api.test' } } } });
+mock.module('react-native', { namedExports: { Platform: { OS: 'android' } } });
+
+/** A tiny attendance server: one value per (term, student), like the backend's UNIQUE constraint. */
+const server = new Map<string, number>();
+let online = true;
+const fakeAdapter = async (config: any) => {
+  const ok = (data: unknown) => ({ data, status: 200, statusText: 'OK', headers: {}, config });
+  const url = String(config.url);
+  if (url.endsWith('/health/ready')) return ok({});
+  if (!online) throw new axios.AxiosError('Network Error', 'ERR_NETWORK', config);
+  if (String(config.method).toLowerCase() === 'get') return ok(url.startsWith('/attendance') ? { attendance: [] } : { from: url });
+  const body = JSON.parse(config.data);
+  for (const e of body.entries) server.set(`${body.term_id}:${e.student_id}`, e.days_present);
+  return ok({ saved: body.entries.length });
+};
+axios.defaults.adapter = fakeAdapter;
+(createRequire(import.meta.url)('axios') as typeof axios).defaults.adapter = fakeAdapter;
+
+const { default: api, flushOutbox } = await import('../../mobile/src/api/client.ts');
+const { getOutbox, setCacheNamespace, supersedeQueuedAttendance } = await import('../../mobile/src/offline/storage.ts');
+
+const roster = [{ id: 'a', full_name: 'Ada' }, { id: 'b', full_name: 'Bayo' }];
+const save = (term_id: number, entries: Array<[string, number]>) =>
+  api.put('/attendance/bulk', { term_id, entries: entries.map(([student_id, days_present]) => ({ student_id, days_present })) });
+function reset() { kv.clear(); server.clear(); online = true; setCacheNamespace('teacher-1'); }
+
+test('values are bound to school, class and term', () => {
+  const key = attendanceSelectionKey('primary', 'Primary 1', 1);
+  for (const other of [attendanceSelectionKey('secondary', 'Primary 1', 1), attendanceSelectionKey('primary', 'Primary 2', 1), attendanceSelectionKey('primary', 'Primary 1', 2)]) {
+    assert.notEqual(key, other);
+  }
+});
+
+test('retrieval fills only roster students, keeps zero, treats null as blank and prefers queued values', () => {
+  const form = buildAttendanceForm(roster, [
+    { student_id: 'a', days_present: 0 },
+    { student_id: 'b', days_present: null },
+    { student_id: 'removed-student', days_present: 30 },
+  ]);
+  assert.deepEqual(form, { a: '0', b: '' });
+  assert.deepEqual(buildAttendanceForm(roster, [{ student_id: 'a', days_present: 10 }], [{ student_id: 'a', days_present: 12 }]), { a: '12', b: '' });
+});
+
+test('the payload contains each roster student at most once and nobody else', () => {
+  const result = buildAttendancePayload(roster, { a: ' 40 ', b: '', 'removed-student': '30' }, {}, 60);
+  assert.deepEqual(result, { ok: true, entries: [{ student_id: 'a', days_present: 40 }] });
+});
+
+test('invalid, out-of-range, blanked and empty values are refused before sending', () => {
+  for (const bad of ['61', '-1', '2.5', '1e1', '0x10', 'ten']) {
+    const result = buildAttendancePayload(roster, { a: bad }, {}, 60);
+    assert.equal(result.ok, false, bad);
+  }
+  const blanked = buildAttendancePayload(roster, { a: '', b: '3' }, { a: '40' }, 60);
+  assert.ok(blanked.ok === false && blanked.title === 'Attendance value removed');
+  const empty = buildAttendancePayload(roster, {}, {}, 60);
+  assert.ok(empty.ok === false && empty.title === 'No attendance entered');
+});
+
+test('queued values are matched by term and student, latest last', () => {
+  const queue = [
+    { id: '1', url: '/attendance/bulk', data: { term_id: 1, entries: [{ student_id: 'a', days_present: 5 }] } },
+    { id: '2', url: '/attendance/bulk', data: { term_id: 2, entries: [{ student_id: 'a', days_present: 9 }] } },
+    { id: '3', url: '/attendance/bulk', data: { term_id: 1, entries: [{ student_id: 'a', days_present: 7 }, { student_id: 'z', days_present: 1 }] } },
+    { id: '4', url: '/scores/bulk', data: { term_id: 1 } },
+  ];
+  assert.deepEqual(pendingAttendance(queue, 1, ['a']).map(e => e.days_present), [5, 7]);
+  const left = withoutSupersededAttendance(queue, 1, ['a']);
+  assert.deepEqual(left.map(i => i.id), ['2', '3', '4']);
+  assert.deepEqual(left[1].data.entries, [{ student_id: 'z', days_present: 1 }]);
+  assert.equal(queue.length, 4, 'input is not mutated');
+});
+
+test('REGRESSION: an older queued save cannot overwrite a newer confirmed save', async () => {
+  reset();
+  online = false;
+  await save(1, [['a', 10], ['c', 4]]);                 // queued, e.g. a timeout on a slow network
+  online = true;                                        // no connectivity event, so it stays queued
+  await save(1, [['a', 25]]);                           // newer value, confirmed
+  await supersedeQueuedAttendance(1, ['a'], 'teacher-1');
+  await flushOutbox();
+  assert.equal(server.get('1:a'), 25);
+  assert.equal(server.get('1:c'), 4, 'a student the newer save did not cover is still delivered');
+  assert.equal((await getOutbox()).length, 0);
+});
+
+test('saving twice offline replays in order to one record per student and term', async () => {
+  reset();
+  online = false;
+  await save(1, [['a', 10]]);
+  await save(1, [['a', 11]]);
+  assert.equal(server.size, 0);
+  online = true;
+  await flushOutbox();
+  assert.deepEqual([...server], [['1:a', 11]]);
+});
+
+test('a network failure with nothing cached is an error on retrieval, never an empty success', async () => {
+  reset();
+  online = false;
+  await assert.rejects(api.get('/attendance', { params: { class_name: 'Primary 1', term_id: 1 } }));
+  online = true;
+  const params = { class_name: 'Primary 1', term_id: 1 };
+  await api.get('/attendance', { params });
+  online = false;
+  const cached: any = await api.get('/attendance', { params });
+  assert.equal(cached.fromCache, true, 'the screen relies on this flag to label cached values');
+});
+
+test('REGRESSION: parallel offline requests each get their own cached response', async () => {
+  reset();
+  const load = () => Promise.all([api.get('/academic/classes'), api.get('/academic/terms')]);
+  await load();
+  online = false;
+  await assert.rejects(api.get('/not-cached'));        // marks the backend as needing a new readiness probe
+  const [classes, terms] = await load();               // both share that one failing probe
+  assert.equal(classes.data.from, '/academic/classes');
+  assert.equal(terms.data.from, '/academic/terms');
+});
+
+test('screen wiring: double-tap lock, stale-selection guard, queue ordering and notices', () => {
+  const screen = readFileSync('mobile/src/screens/AttendanceScreen.tsx', 'utf8');
+  const handler = screen.slice(screen.indexOf('const handleSave'), screen.indexOf('if (loading) return'));
+  assert.ok(handler.includes('if (savingRef.current) return;'));
+  assert.ok(handler.indexOf('savingRef.current = true') < handler.indexOf('await '), 'locked before the first await');
+  assert.ok(handler.includes('if (!formReady) return;'));
+  const orderedAt = handler.indexOf('await saveAttendanceInOrder(');
+  const putAt = handler.indexOf("api.put('/attendance/bulk'");
+  const confirmAt = handler.indexOf('isServerConfirmedWrite(');
+  assert.ok(orderedAt > 0 && putAt > orderedAt, 'the save is sent inside the ordered attendance lane');
+  assert.ok(handler.includes('_attendanceIntentAt: intentAt'), 'the queued copy keeps the time the teacher chose the value');
+  assert.ok(handler.includes('recordAttendanceIntent(') && handler.includes('supersedeQueuedAttendance('));
+  assert.ok(!handler.includes('flushOutbox'), 'ordering no longer depends on a racy pre-flush');
+  assert.ok(confirmAt > putAt, 'confirmation is judged after the send');
+  assert.ok(screen.includes('r.fromCache') && screen.includes('waiting to sync'));
+  assert.ok(screen.includes("scope: 'attendance'"), 'only class-teacher classes are offered');
+  assert.ok(screen.includes('You have no approved class-teacher assignment'));
+});

@@ -1,7 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import api from '../api/client';
+import { getCacheNamespace, getOutbox, supersedeQueuedAttendance, recordAttendanceIntent } from '../offline/storage';
+import { saveAttendanceInOrder } from '../offline/attendanceOrdering';
+import { pendingAttendance } from '../offline/attendanceQueue';
+import { attendanceSelectionKey, buildAttendanceForm, buildAttendancePayload } from '../utils/attendance';
 import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
 import { Card, Btn, Input, Loader, Empty, SectionHeader } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
@@ -45,6 +49,13 @@ export default function AttendanceScreen({ navigation }: any) {
   const [entries,  setEntries]  = useState<Record<string, string>>({});
   const [loading,  setLoading]  = useState(true);
   const [saving,   setSaving]   = useState(false);
+  // State updates are not synchronous, so only a ref stops a double tap sending twice.
+  const savingRef = useRef(false);
+  // What the roster and the form values belong to; stale ones are never shown or saved.
+  const [rosterKey, setRosterKey] = useState('');
+  const [loadedKey, setLoadedKey] = useState('');
+  const [loadedEntries, setLoadedEntries] = useState<Record<string, string>>({});
+  const [loadNotice, setLoadNotice] = useState('');
   const [infoDialog, setInfoDialog] = useState<{ title: string; message: string } | null>(null);
   const [setupError, setSetupError] = useState('');
   const [setupRetry, setSetupRetry] = useState(0);
@@ -63,6 +74,11 @@ export default function AttendanceScreen({ navigation }: any) {
     let cancelled = false;
     setLoading(true);
     setSetupError('');
+    // Nothing from the previously selected school may survive into this one.
+    setSelClass('');
+    setSelTerm('');
+    setDaysOpened('');
+    setNextTermBegins('');
     const sc = effectiveSchoolCode ?? undefined;
     // Fetch only class and term metadata; student records remain class-scoped below.
     Promise.all([
@@ -78,7 +94,8 @@ export default function AttendanceScreen({ navigation }: any) {
         const cur = t.data.terms.find((x: any) => x.is_current);
         if (cur) { setSelTerm(cur.id); setDaysOpened(String(cur.days_opened ?? '')); setNextTermBegins(cur.next_term_begins ?? ''); }
       })
-      .catch(() => { if (!cancelled) setSetupError('Could not load classes and terms. Check your connection and try again.'); })
+      // A server refusal (e.g. no approved assignment) is not a connection problem; show its reason.
+      .catch((e: any) => { if (!cancelled) setSetupError(e?.response?.data?.error ?? 'Could not load classes and terms. Check your connection and try again.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [effectiveSchoolCode, setupRetry]);
@@ -97,46 +114,62 @@ export default function AttendanceScreen({ navigation }: any) {
   // One class's roster at a time, fetched fresh whenever the selected class
   // changes — not the whole school in one shot.
   useEffect(() => {
+    setRosterKey('');
+    setLoadedKey('');
     if (!selClass) { setStudents([]); return; }
     let cancelled = false;
     setRosterLoading(true);
     setRosterError('');
     api.get('/students', { params: { school_code: effectiveSchoolCode ?? undefined, class_name: selClass } })
-      .then(({ data }) => { if (!cancelled) setStudents(data.students ?? []); })
+      .then(({ data }) => {
+        if (cancelled) return;
+        setStudents(data.students ?? []);
+        setRosterKey(attendanceSelectionKey(effectiveSchoolCode, selClass, ''));
+      })
       .catch(() => { if (!cancelled) { setStudents([]); setRosterError('Could not load this class roster. Try again before entering attendance.'); } })
       .finally(() => { if (!cancelled) setRosterLoading(false); });
     return () => { cancelled = true; };
   }, [selClass, effectiveSchoolCode, rosterRetry]);
 
+  const classStudents = students.filter(s => s.class_name === selClass);
+  const rosterReady = rosterKey === attendanceSelectionKey(effectiveSchoolCode, selClass, '');
+  const selectionKey = attendanceSelectionKey(effectiveSchoolCode, selClass, selTerm);
+  const formReady = loadedKey === selectionKey;
+
   // Pre-fill existing attendance
   useEffect(() => {
-    if (!selClass || !selTerm || rosterLoading || rosterError) return;
-    const classStudents = students.filter(s => s.class_name === selClass);
-    const init: Record<string, string> = {};
-    classStudents.forEach(s => { init[s.id] = ''; });
+    setLoadedKey('');
+    setLoadNotice('');
+    setAttendanceError('');
+    if (!selClass || !selTerm || !rosterReady || rosterError) return;
 
     let cancelled = false;
     setAttendanceLoading(true);
-    setAttendanceError('');
+    const termId = Number(selTerm);
     api.get('/attendance', { params: { class_name: selClass, term_id: selTerm, school_code: effectiveSchoolCode ?? undefined } })
-      .then(r => {
+      .then(async (r: any) => {
+        // Values saved offline and not yet synced are newer than what the server returned.
+        const queue = await getOutbox(getCacheNamespace()).catch(() => []);
         if (cancelled) return;
-        const existing: Record<string, string> = { ...init };
-        for (const row of (r.data.attendance ?? [])) {
-          existing[row.student_id] = String(row.days_present);
-        }
-        setEntries(existing);
+        const pending = pendingAttendance(queue, termId, classStudents.map(s => s.id));
+        const form = buildAttendanceForm(classStudents, r.data.attendance ?? [], pending);
+        setEntries(form);
+        setLoadedEntries(form);
+        setLoadedKey(selectionKey);
+        setLoadNotice([
+          r.fromCache ? 'Offline: showing the attendance last loaded on this device. It may be out of date.' : '',
+          pending.length ? 'Some values shown are waiting to sync and are NOT yet saved on the server.' : '',
+        ].filter(Boolean).join(' '));
       })
-      .catch(() => {
+      .catch((e: any) => {
         if (!cancelled) {
-          setEntries(init);
-          setAttendanceError('Could not load saved attendance. Retry before editing so existing records are not accidentally overlooked.');
+          setAttendanceError(e?.response?.data?.error ?? 'Could not load saved attendance. Retry before editing so existing records are not accidentally overlooked.');
         }
       })
       .finally(() => { if (!cancelled) setAttendanceLoading(false); });
 
-    return () => { cancelled = true; };
-  }, [selClass, selTerm, students, rosterLoading, rosterError, attendanceRetry]);
+    return () => { cancelled = true; setAttendanceLoading(false); };
+  }, [selectionKey, rosterReady, students, rosterError, attendanceRetry]);
 
   // Term metadata is only ever sent when the teacher deliberately edited the
   // field. The form is prefilled from the term as it was when this screen
@@ -152,8 +185,9 @@ export default function AttendanceScreen({ navigation }: any) {
   const nextTermChanged = isAdmin && nextTermBegins.trim() !== savedNextTerm;
 
   const handleSave = async () => {
-    if (saving) return;
+    if (savingRef.current) return;
     if (!selTerm) { setInfoDialog({ title: 'Select a term', message: 'Choose a term before saving attendance.' }); return; }
+    if (!formReady) return;
 
     const termUpdate: { days_opened?: number; next_term_begins?: string | null } = {};
     if (daysChanged) {
@@ -170,21 +204,14 @@ export default function AttendanceScreen({ navigation }: any) {
     const termUpdateRequested = Object.keys(termUpdate).length > 0;
 
     const targetDays = termUpdate.days_opened ?? Number(selectedTermRecord?.days_opened ?? 0);
-    const invalid = Object.entries(entries).find(([studentId, value]) => {
-      if (value.trim() === '') return false;
-      const n = Number(value);
-      return !Number.isFinite(n) || !Number.isInteger(n) || n < 0 || (targetDays > 0 && n > targetDays);
-    });
-    if (invalid) {
-      const student = students.find(s => s.id === invalid[0]);
-      setInfoDialog({ title: 'Invalid attendance value', message: `Enter a whole number between 0 and ${targetDays || 'the number of days opened'} for ${student?.full_name ?? 'the selected student'}.` });
-      return;
-    }
-    const payload = Object.entries(entries)
-      .filter(([, v]) => v.trim() !== '')
-      .map(([student_id, days_present]) => ({ student_id, days_present: Number(days_present) }));
-    if (!payload.length) { setInfoDialog({ title: 'No attendance entered', message: 'Enter at least one student attendance value before saving.' }); return; }
+    const built = buildAttendancePayload(classStudents, entries, loadedEntries, targetDays);
+    if (built.ok === false) { setInfoDialog({ title: built.title, message: built.message }); return; }
+    const payload = built.entries;
+    const termId = Number(selTerm);
+    const studentIds = payload.map(entry => entry.student_id);
+    const namespace = getCacheNamespace();
 
+    savingRef.current = true;
     setSaving(true);
     const errorText = (e: any, fallback: string) => e?.response?.data?.error ?? fallback;
     let termSaved = false;
@@ -218,7 +245,18 @@ export default function AttendanceScreen({ navigation }: any) {
       }
       // Step 2: the attendance batch (atomic on the server).
       try {
-        attendanceResponse = await api.put('/attendance/bulk', { term_id: Number(selTerm), entries: payload });
+        // One lane per account: a background sync that is already sending finishes first, and anything it has
+        // not sent yet is re-checked against this save, so the latest edit is always the last to arrive.
+        attendanceResponse = await saveAttendanceInOrder({
+          namespace,
+          termId,
+          entries: payload,
+          put: (intentAt) => api.put('/attendance/bulk', { term_id: termId, entries: payload }, { _attendanceIntentAt: intentAt } as any),
+          isConfirmed: isServerConfirmedWrite,
+          // Anything older still queued for these students is now obsolete.
+          supersedeQueued: () => supersedeQueuedAttendance(termId, studentIds, namespace),
+          recordIntent: (intentAt) => recordAttendanceIntent(termId, studentIds, intentAt, namespace),
+        });
       } catch (e: any) {
         setInfoDialog({
           title: termSaved ? 'Term details saved, attendance NOT saved' : 'Could not save attendance',
@@ -236,13 +274,15 @@ export default function AttendanceScreen({ navigation }: any) {
         });
         return;
       }
+      setLoadedEntries(prev => ({ ...prev, ...Object.fromEntries(payload.map(e => [e.student_id, String(e.days_present)])) }));
+      setLoadNotice('');
       setInfoDialog({
         title: termSaved ? 'Term details and attendance saved' : 'Attendance saved',
         message: termSaved
           ? `Term details were updated and attendance for ${payload.length} student(s) was saved successfully.`
           : `Attendance for ${payload.length} student(s) was saved successfully.`,
       });
-    } finally { setSaving(false); }
+    } finally { savingRef.current = false; setSaving(false); }
   };
 
   if (loading) return <Loader />;
@@ -264,8 +304,6 @@ export default function AttendanceScreen({ navigation }: any) {
     );
   }
 
-  const classStudents = students.filter(s => s.class_name === selClass);
-
   return (
     <>
     <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
@@ -275,7 +313,7 @@ export default function AttendanceScreen({ navigation }: any) {
             <View style={isWide ? styles.filterCol : undefined}>
               <Text style={styles.filterLabel}>Class</Text>
               <View style={styles.pickerWrap}>
-                <Picker selectedValue={selClass} onValueChange={setSelClass} accessibilityLabel="Select attendance class">
+                <Picker selectedValue={selClass} onValueChange={setSelClass} enabled={!saving} accessibilityLabel="Select attendance class">
                   {classes.map(c => <Picker.Item key={c} label={c} value={c} />)}
                 </Picker>
               </View>
@@ -283,7 +321,8 @@ export default function AttendanceScreen({ navigation }: any) {
             <View style={isWide ? styles.filterCol : undefined}>
               <Text style={styles.filterLabel}>Term</Text>
               <View style={styles.pickerWrap}>
-                <Picker selectedValue={selTerm} onValueChange={v => setSelTerm(Number(v))} accessibilityLabel="Select attendance term">
+                <Picker selectedValue={selTerm} onValueChange={v => setSelTerm(v ? Number(v) : '')} enabled={!saving} accessibilityLabel="Select attendance term">
+                  {selTerm === '' && <Picker.Item label="Select a term" value="" />}
                   {terms.map(t => <Picker.Item key={t.id} label={`${t.name} – ${t.academic_year}`} value={t.id} />)}
                 </Picker>
               </View>
@@ -315,11 +354,14 @@ export default function AttendanceScreen({ navigation }: any) {
       <PageContainer style={{ padding: Spacing.sm, paddingTop: 0 }}>
         <Card>
           <SectionHeader title={`${selClass} Attendance`} />
+          {loadNotice ? <Text style={styles.loadError}>{loadNotice}</Text> : null}
           <View style={styles.tableHeader}>
             <Text style={[styles.th, { flex: 2, textAlign: 'left' }]}>Student</Text>
             <Text style={styles.th}>Days Present</Text>
           </View>
-          {rosterError ? (
+          {!classes.length ? (
+            <Empty message={isAdmin ? 'No classes were found for this school.' : 'You have no approved class-teacher assignment, so there is no class to take attendance for. Contact the school administrator.'} />
+          ) : rosterError ? (
             <View style={styles.loadErrorWrap}>
               <Text style={styles.loadError}>{rosterError}</Text>
               <Btn label="Retry roster" onPress={() => setRosterRetry(v => v + 1)} variant="outline" />
@@ -329,7 +371,9 @@ export default function AttendanceScreen({ navigation }: any) {
               <Text style={styles.loadError}>{attendanceError}</Text>
               <Btn label="Retry saved attendance" onPress={() => setAttendanceRetry(v => v + 1)} variant="outline" />
             </View>
-          ) : classStudents.length === 0 ? <Empty message="No students are registered in this class yet." /> : classStudents.map((s, i) => (
+          ) : !rosterReady ? <Loader /> : classStudents.length === 0 ? <Empty message="No students are registered in this class yet." />
+            : !selTerm ? <Empty message="Select a term to see and record attendance." />
+            : !formReady ? <Loader /> : classStudents.map((s, i) => (
             <View key={s.id} style={[styles.row, i % 2 === 0 && styles.rowAlt]}>
               <Text style={[styles.td, { flex: 2, textAlign: 'left' }]} numberOfLines={1}>{s.full_name}</Text>
               <Input
@@ -337,12 +381,13 @@ export default function AttendanceScreen({ navigation }: any) {
                 onChangeText={v => setEntries(prev => ({ ...prev, [s.id]: v }))}
                 keyboardType="numeric"
                 placeholder="0"
+                editable={!saving}
                 accessibilityLabel={`${s.full_name} days present`}
                 style={{ flex: 1, marginBottom: 0 }}
               />
             </View>
           ))}
-          <Btn label={saving ? 'Saving…' : 'Save Attendance'} onPress={handleSave} loading={saving} disabled={saving || rosterLoading || !!rosterError || attendanceLoading || !!attendanceError || classStudents.length === 0} style={{ marginTop: Spacing.md }} />
+          <Btn label={saving ? 'Saving…' : 'Save Attendance'} onPress={handleSave} loading={saving} disabled={saving || rosterLoading || !!rosterError || attendanceLoading || !!attendanceError || !formReady || classStudents.length === 0} style={{ marginTop: Spacing.md }} />
         </Card>
       </PageContainer>
     </ScrollView>

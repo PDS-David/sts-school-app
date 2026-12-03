@@ -56,6 +56,13 @@ export function createOutboxStore<T extends { id: string }>(
         await write(key, items.filter((item) => item.id !== id));
       });
     },
+    /** Atomic read-modify-write, serialized with enqueue and remove. */
+    update(change: (items: T[]) => T[], namespace?: string): Promise<void> {
+      const key = keyForCurrentNamespace(namespace);
+      return serializeMutation(async () => {
+        await write(key, change(await read(key)));
+      });
+    },
     async count(namespace?: string): Promise<number> {
       return (await read(keyForCurrentNamespace(namespace))).length;
     },

@@ -7,6 +7,7 @@ import { Colors } from '../theme';
 import { SidebarLayout, SidebarItem, SidebarAction } from '../components/Sidebar';
 import { navigationRef } from './navigationRef';
 import { useIsWide } from '../components/layout';
+import { AttendanceAccessProvider, useAttendanceAccess } from '../components/AttendanceAccess';
 
 import TeacherDashboardHomeScreen from '../screens/teacher/TeacherDashboardHomeScreen';
 import TeacherClassesScreen from '../screens/teacher/TeacherClassesScreen';
@@ -48,6 +49,7 @@ function DashStackNavigator() {
 }
 
 function ReportsStackNavigator() {
+  const { canTakeAttendance } = useAttendanceAccess();
   return (
     <ReportsStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
       <ReportsStack.Screen name="ReportsHome" component={TeacherClassesScreen} />
@@ -59,7 +61,7 @@ function ReportsStackNavigator() {
       <ReportsStack.Screen name="AddStudent" component={AddStudentScreen} options={{ headerShown: true, title: 'Add Physical-Class Student', ...opts }} />
       <ReportsStack.Screen name="ScoreEntry" component={ScoreEntryScreen} options={{ headerShown: true, title: 'Enter / Edit Scores', ...opts }} />
       <ReportsStack.Screen name="SubjectRemarks" component={SubjectRemarksScreen} options={{ headerShown: true, title: 'Subject Remarks', ...opts }} />
-      <ReportsStack.Screen name="Attendance" component={AttendanceScreen} options={{ headerShown: true, title: 'Attendance', ...opts }} />
+      {canTakeAttendance && <ReportsStack.Screen name="Attendance" component={AttendanceScreen} options={{ headerShown: true, title: 'Attendance', ...opts }} />}
       <ReportsStack.Screen name="ReportRemarks" component={ReportRemarksScreen} options={{ headerShown: true, title: 'Report Remarks', ...opts }} />
       <ReportsStack.Screen name="PromoteStudents" component={PromoteStudentsScreen} options={{ headerShown: true, title: 'Promote / Retain / Remove', ...opts }} />
     </ReportsStack.Navigator>
@@ -107,6 +109,7 @@ export default function TeacherTabs() {
   const isWide = useIsWide();
 
   return (
+    <AttendanceAccessProvider>
     <SidebarLayout items={SIDEBAR_ITEMS} activeRouteName={activeRouteName} quickActions={QUICK_ACTIONS}>
       <Tab.Navigator
         id={undefined}
@@ -124,5 +127,6 @@ export default function TeacherTabs() {
         <Tab.Screen name="MoreTab" component={MoreStackNavigator} options={{ title: 'More', tabBarIcon: ({ color, size }) => <Ionicons name="menu" size={size} color={color} /> }} />
       </Tab.Navigator>
     </SidebarLayout>
+    </AttendanceAccessProvider>
   );
 }

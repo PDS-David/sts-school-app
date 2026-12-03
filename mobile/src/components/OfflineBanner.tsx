@@ -76,7 +76,14 @@ export default function OfflineBanner() {
 
   const retryFailed = async (item: FailedRequest) => {
     try {
-      await requeueFailedWrite(item.id);
+      const result = await requeueFailedWrite(item.id);
+      if (result.supersededStudentIds.length) {
+        // Not hidden: the teacher is told why part or all of the retry was not sent.
+        Alert.alert(
+          result.requeued ? 'Part of this change was not retried' : 'Not retried — a newer value exists',
+          `A newer ${describeQueuedWrite(item.url).toLowerCase()} value was saved for ${result.supersededStudentIds.length} student${result.supersededStudentIds.length === 1 ? '' : 's'} after this one was rejected, so the older value was not sent and the newer one stays. ${result.requeued ? 'The rest was put back in the sync queue.' : 'Nothing else was in this change.'}`,
+        );
+      }
     } catch {
       Alert.alert('Could not retry', 'The change could not be put back in the sync queue. It has been kept.');
     }
