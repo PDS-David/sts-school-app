@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  createAttendanceConflictStore, buildAttendanceConflictComparison,
+  createAttendanceConflictStore, buildAttendanceConflictComparison, cleanupAttendanceConflictRecovery,
   buildAttendanceConflictRecordFromReplay, applyAttendanceConflictServerValues,
   type AttendanceConflictRecord,
 } from '../../mobile/src/offline/attendanceConflicts.ts';
@@ -73,6 +73,44 @@ test('explicit discard replaces only rejected entries with the latest server val
   ], { 'student-1': '14' });
   assert.deepEqual(discarded, { 'student-1': '14', 'student-2': '8' });
   assert.deepEqual(current, { 'student-1': '17', 'student-2': '8' });
+});
+
+test('explicit discard maps a missing server row to the canonical blank value', () => {
+  const current = { 'student-1': '17', 'student-2': '8' };
+  const discarded = applyAttendanceConflictServerValues(current, [
+    { student_id: 'student-1', days_present: 17, expected_version: 2 },
+    { student_id: 'student-2', days_present: 8, expected_version: 1 },
+  ], { 'student-1': '14' });
+  assert.deepEqual(discarded, { 'student-1': '14', 'student-2': '' });
+  assert.deepEqual(current, { 'student-1': '17', 'student-2': '8' });
+});
+
+test('failed failed-write cleanup stops discard before removing the durable conflict record', async () => {
+  const storage = memoryStorage();
+  const store = createAttendanceConflictStore(storage);
+  await store.save(record);
+  let conflictRemovalAttempted = false;
+  await assert.rejects(cleanupAttendanceConflictRecovery(
+    ['failed-1'],
+    async () => { throw new Error('storage unavailable'); },
+    async () => { conflictRemovalAttempted = true; await store.remove(scope); },
+  ), /storage unavailable/);
+  assert.equal(conflictRemovalAttempted, false);
+  assert.deepEqual(await store.get(scope), record);
+});
+
+test('failed conflict-record cleanup leaves the durable recovery record available for retry', async () => {
+  const storage = memoryStorage();
+  const store = createAttendanceConflictStore(storage);
+  await store.save(record);
+  let failedWriteRemoved = false;
+  await assert.rejects(cleanupAttendanceConflictRecovery(
+    ['failed-1'],
+    async () => { failedWriteRemoved = true; },
+    async () => { throw new Error('conflict record removal failed'); },
+  ), /conflict record removal failed/);
+  assert.equal(failedWriteRemoved, true);
+  assert.deepEqual(await store.get(scope), record);
 });
 
 test('conflict records are isolated by account, school, class and term', async () => {
