@@ -100,3 +100,23 @@ test('CLI writes a false authorization result as a separate output record', (t) 
     'authorized=false\nreason=manual-dispatch-required\n',
   );
 });
+
+
+test('CLI fails closed when GitHub does not provide GITHUB_OUTPUT', () => {
+  const helperPath = path.resolve(__dirname, '../../scripts/mobile/native-build-authorization.cjs');
+  const env = {
+    ...process.env,
+    NATIVE_AUTH_EVENT_NAME: approved.eventName,
+    NATIVE_AUTH_REF_TYPE: approved.refType,
+    NATIVE_AUTH_REF_NAME: approved.refName,
+    NATIVE_AUTH_REPOSITORY: approved.repository,
+    NATIVE_AUTH_ACTOR: approved.actor,
+    NATIVE_AUTH_ACTOR_ID: approved.actorId,
+    NATIVE_AUTH_TRIGGERING_ACTOR: approved.triggeringActor,
+    NATIVE_AUTH_CONFIRMATION: approved.confirmation,
+  };
+  delete env.GITHUB_OUTPUT;
+  const result = spawnSync(process.execPath, [helperPath], { encoding: 'utf8', env });
+  assert.equal(result.status, 1);
+  assert.equal(result.stderr, 'GITHUB_OUTPUT is required; refusing to continue.\\n');
+});
