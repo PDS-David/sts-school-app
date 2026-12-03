@@ -269,6 +269,12 @@ export function requeueFailedWrite(id: string, userNamespace?: string): Promise<
   const run = (async (): Promise<RequeueResult> => {
     const item = (await failedOutbox.getAll(userNamespace)).find((f) => f.id === id);
     if (!item) return { requeued: false, supersededStudentIds: [] };
+    // A 409 is not a transient failure. Replaying the same expected_version would
+    // only repeat the conflict; AttendanceScreen must fetch fresh versions and
+    // submit the teacher's preserved values as a new logical save instead.
+    if (item.status === 409 && item.url === '/attendance/bulk') {
+      return { requeued: false, supersededStudentIds: [] };
+    }
     const intentAt = intentOf(item);
     const { item: fresh, dropped } = withoutStaleAttendance({ ...item, intentAt }, await getAttendanceIntents(userNamespace));
     if (fresh) {
