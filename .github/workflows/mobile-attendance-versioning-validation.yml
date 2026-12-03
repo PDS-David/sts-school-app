@@ -1,0 +1,37 @@
+name: Mobile attendance versioning validation
+
+on:
+  push:
+    branches:
+      - feat/mobile-attendance-version-conflicts-20261203
+    paths:
+      - "mobile/**"
+      - "tests/mobile/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/mobile-attendance-versioning-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-attendance-versioning-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mobile-validation:
+    name: Attendance versioning tests and TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked workspace dependencies
+        run: npm ci --ignore-scripts
+      - name: Run offline and attendance mobile tests
+        run: npm run test:mobile:offline
+      - name: Validate mobile TypeScript
+        run: npm run mobile:typecheck
