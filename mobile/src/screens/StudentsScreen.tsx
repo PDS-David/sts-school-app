@@ -24,7 +24,6 @@ export default function StudentsScreen({ navigation }: any) {
   const { selectedSchoolCode } = useAdminSchool();
   const { user } = useAuth();
   const [students,  setStudents]  = useState<Student[]>([]);
-  const [classTeacherClasses, setClassTeacherClasses] = useState<string[] | null>(null);
   const [filtered,  setFiltered]  = useState<Student[]>([]);
   const [loading,   setLoading]   = useState(true);
   const [refreshing,setRefreshing]= useState(false);
@@ -48,17 +47,6 @@ export default function StudentsScreen({ navigation }: any) {
       const { data } = await api.get('/students', { params: { school_code: selectedSchoolCode ?? undefined } });
       setStudents(data.students ?? []);
       setFiltered(data.students ?? []);
-      if (user?.role === 'teacher') {
-        try {
-          const access = await api.get('/academic/classes', { params: { scope: 'attendance' } });
-          setClassTeacherClasses((access.data.classes ?? []).map((item: any) => item.name));
-        } catch {
-          // Undefined scope falls back to the backend report response's own context.
-          setClassTeacherClasses(null);
-        }
-      } else {
-        setClassTeacherClasses(null);
-      }
     } catch (e: any) {
       setLoadError(e?.response?.data?.error ?? 'Could not load the student roster. Check your connection and retry.');
     } finally { setLoading(false); setRefreshing(false); }
@@ -128,10 +116,7 @@ export default function StudentsScreen({ navigation }: any) {
               style={styles.row}
               onPress={() => {
                 const destination = teacherStudentReportDestination(user?.role);
-                if (destination === 'TeacherReport') navigation.navigate('TeacherReport', {
-                  studentId: s.id,
-                  classTeacherScope: classTeacherClasses === null ? undefined : classTeacherClasses.includes(s.class_name),
-                });
+                if (destination === 'TeacherReport') navigation.navigate('TeacherReport', { studentId: s.id });
                 else navigation.navigate('StudentDetail', { studentId: s.id });
               }}
               activeOpacity={0.7}
