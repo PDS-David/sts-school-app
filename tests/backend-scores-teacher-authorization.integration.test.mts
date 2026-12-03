@@ -10,6 +10,7 @@ import express from 'express';
 import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import scoresRouter from '../backend/src/routes/scores.js';
+import academicRouter from '../backend/src/routes/academic.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
 
 after(async () => { await pool.end(); });
@@ -105,16 +106,22 @@ test('scores routes authorise teachers only through approved teacher_assignments
     await query('INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) VALUES($1,$2,$3,$4)', [legacyExtra.id, p5ClassId, subB, admin.id]);
 
     // ── server + helpers ─────────────────────────────────────────────────────
-    const app = express(); app.use(express.json()); app.use('/scores', scoresRouter);
+    const app = express(); app.use(express.json()); app.use('/scores', scoresRouter); app.use('/academic', academicRouter);
     app.use((e: unknown, _q: express.Request, res: express.Response, _n: express.NextFunction) => {
       res.status(500).json({ error: e instanceof Error ? e.message : 'error' });
     });
     server = app.listen(0, '127.0.0.1');
     await new Promise<void>(r => server!.once('listening', r));
-    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/scores`;
+    const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const base = `${origin}/scores`;
+    const academicBase = `${origin}/academic`;
     const call = async (method: string, path: string, who: Who, body?: unknown): Promise<Resp> => {
       const r = await fetch(`${base}${path}`, { method, headers: { Authorization: `Bearer ${who.token}`, 'Content-Type': 'application/json' },
         body: body === undefined ? undefined : JSON.stringify(body) });
+      return { status: r.status, json: await r.json().catch(() => null) };
+    };
+    const academicCall = async (path: string, who: Who): Promise<Resp> => {
+      const r = await fetch(`${academicBase}${path}`, { headers: { Authorization: `Bearer ${who.token}` } });
       return { status: r.status, json: await r.json().catch(() => null) };
     };
     const entry = (student: string, subject: number, term = tA, ca1 = 10) => ({ student_id: student, subject_id: subject, term_id: term, ca1, ca2: 10, exam: 30 });
@@ -200,7 +207,20 @@ test('scores routes authorise teachers only through approved teacher_assignments
       assert.equal((await call('GET', `/teacher/overview?class_name=${encodeURIComponent('JSS 1')}`, ct4)).status, 403);
       denied(await call('GET', `/report/${sSec}?term_id=${tB}`, ct4), 'foreign-school report');
       const sec = await call('GET', '/', secCt);
+      assert.equal(sec.status, 200, 'authorized teacher GET /scores succeeds');
       assert.ok(sec.json.scores.length >= 1 && sec.json.scores.every((r: any) => r.class_name === 'JSS 1'), 'secondary teacher sees only own school');
+      const foreignSchoolQuery = await call('GET', `/?school_code=${encodeURIComponent(SA)}`, secCt);
+      assert.equal(foreignSchoolQuery.status, 200, 'teacher school filter remains a valid parameterized query');
+      assert.ok(foreignSchoolQuery.json.scores.every((r: any) => r.class_name === 'JSS 1'), 'foreign school query cannot escape teacher school');
+      const mixedGet = await call('GET', `/?term_id=${tA}`, mixed);
+      assert.equal(mixedGet.status, 200, 'mixed class/subject teacher GET /scores returns HTTP 200');
+      assert.ok(mixedGet.json.scores.length > 0);
+      assert.ok(mixedGet.json.scores.every((r: any) => r.class_name === 'Primary 5' || (r.class_name === 'Primary 4' && Number(r.subject_id) === subB)),
+        'mixed teacher sees only the union of approved class and subject grants');
+      const subjectGet = await call('GET', `/?term_id=${tA}`, st4A);
+      assert.equal(subjectGet.status, 200, 'subject teacher GET /scores returns HTTP 200');
+      assert.ok(subjectGet.json.scores.every((r: any) => r.class_name === 'Primary 4' && Number(r.subject_id) === subA),
+        'subject teacher sees only approved class/subject records');
     });
 
     // 6 Option A ───────────────────────────────────────────────────────────────
@@ -287,6 +307,40 @@ test('scores routes authorise teachers only through approved teacher_assignments
       assert.equal(st.status, 200); assert.deepEqual(st.json.subjects.map((r: any) => Number(r.subject_id)), [subA]);
       assert.equal(st.json.summary.student_count, null); assert.equal(st.json.summary.attendance_records, 0);
       assert.equal((await call('GET', `/teacher/overview?class_name=${encodeURIComponent('Primary 5')}`, st4A)).status, 403);
+
+      // Route-level score-entry picker contracts.
+      const ctClasses = await academicCall('/classes?scope=score_entry', ct4);
+      assert.equal(ctClasses.status, 200);
+      assert.deepEqual(ctClasses.json.classes.map((r: any) => r.name), ['Primary 4']);
+      const mixedClasses = await academicCall('/classes?scope=score_entry', mixed);
+      assert.equal(mixedClasses.status, 200);
+      assert.deepEqual(mixedClasses.json.classes.map((r: any) => r.name).sort(), ['Primary 4', 'Primary 5']);
+      const subjectClasses = await academicCall('/classes?scope=score_entry', st4A);
+      assert.equal(subjectClasses.status, 200);
+      assert.deepEqual(subjectClasses.json.classes.map((r: any) => r.name), ['Primary 4']);
+
+      const ctSubjects = await academicCall(`/subjects?class_name=${encodeURIComponent('Primary 4')}`, ct4);
+      assert.equal(ctSubjects.status, 200);
+      assert.deepEqual(ctSubjects.json.subjects.map((r: any) => Number(r.id)).sort(), [subA, subB].sort(),
+        'class teacher receives all subjects for authorized class');
+      const subjectSubjects = await academicCall(`/subjects?class_name=${encodeURIComponent('Primary 4')}`, st4A);
+      assert.equal(subjectSubjects.status, 200);
+      assert.deepEqual(subjectSubjects.json.subjects.map((r: any) => Number(r.id)), [subA],
+        'subject teacher receives only approved subject');
+      const mixedP5Subjects = await academicCall(`/subjects?class_name=${encodeURIComponent('Primary 5')}`, mixed);
+      assert.equal(mixedP5Subjects.status, 200);
+      assert.deepEqual(mixedP5Subjects.json.subjects.map((r: any) => Number(r.id)).sort(), [subA, subB].sort(),
+        'mixed teacher receives all subjects for class-teacher grant');
+      const mixedP4Subjects = await academicCall(`/subjects?class_name=${encodeURIComponent('Primary 4')}`, mixed);
+      assert.equal(mixedP4Subjects.status, 200);
+      assert.deepEqual(mixedP4Subjects.json.subjects.map((r: any) => Number(r.id)), [subB],
+        'mixed teacher receives only subject grant in subject-only class');
+      assert.equal((await academicCall(`/subjects?class_name=${encodeURIComponent('Primary 5')}`, st4A)).status, 403,
+        'unauthorized class subject request rejected');
+      assert.equal((await academicCall('/classes?scope=score_entry&school_code=' + encodeURIComponent(SB), ct4)).status, 403,
+        'class picker rejects cross-school request');
+      assert.equal((await academicCall('/subjects?class_name=' + encodeURIComponent('JSS 1') + '&school_code=' + encodeURIComponent(SB), ct4)).status, 403,
+        'subject picker rejects cross-school request');
       assert.equal((await call('GET', '/teacher/overview', unassigned)).status, 403);
       assert.equal(typeof (await call('GET', '/teacher/overview', admin)).json.summary.student_count, 'number', 'admin unchanged');
 
