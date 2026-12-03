@@ -26,6 +26,7 @@ on:
       - "tests/mobile/teacher-reporting-workflow.test.mts"
       - "tests/mobile/report-print-export-policy.test.mts"
       - ".github/workflows/teacher-reporting-readiness.yml"
+      - ".github/workflows/mobile-android-readiness.yml"
   push:
     branches: [master]
     paths:
@@ -51,6 +52,7 @@ on:
       - "tests/mobile/teacher-reporting-workflow.test.mts"
       - "tests/mobile/report-print-export-policy.test.mts"
       - ".github/workflows/teacher-reporting-readiness.yml"
+      - ".github/workflows/mobile-android-readiness.yml"
 
 permissions:
   contents: read
