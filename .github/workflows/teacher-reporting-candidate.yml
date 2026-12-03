@@ -34,7 +34,7 @@ jobs:
     if: github.event_name == 'push' || github.head_ref == 'integration/teacher-reporting-candidate-20261203'
     name: Combined teacher sign-in, marks, attendance and remarks
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 90
     services:
       postgres:
         image: postgres:18
@@ -67,6 +67,42 @@ jobs:
         run: npm run db:bootstrap --workspace=backend
       - name: Apply all numbered migrations to disposable PostgreSQL
         run: npm run db:migrate --workspace=backend
+      - name: Run PIN authentication, session, lockout and migration regression suite
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/backend-pin-auth.integration.test.mts
+          tests/backend-credential-attempts.integration.test.mts
+          tests/backend-admin-user-school-scope.integration.test.mts
+          tests/backend-teacher-reporting-session-compat.integration.test.mts
+          tests/backend-pin-startup-and-migrations.integration.test.mts
+          tests/backend-login-account-resolution.test.mts
+          tests/backend-teacher-school-login.integration.test.mts
+      - name: Run physical report-roster schema and teacher policy tests
+        run: node --import tsx --test tests/report-roster-schema.test.mts tests/backend-teacher-report-only-policy.test.mts
+      - name: Run report-roster lifecycle and school-boundary regressions
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/backend-report-roster-lifecycle.integration.test.mts
+          tests/backend-teacher-multi-class-promotion.integration.test.mts
+          tests/backend-roster-decision-safeguards.integration.test.mts
+          tests/backend-class-lock-read-scope.integration.test.mts
+          tests/backend-score-subject-scope-atomicity.integration.test.mts
+          tests/backend-attendance-report-scope.integration.test.mts
+          tests/backend-admin-report-school-scope.integration.test.mts
+          tests/backend-session-report-completeness.integration.test.mts
+          tests/backend-attendance-bulk.integration.test.mts
+          tests/backend-subject-teacher-report-scope.test.mts
+          tests/backend-weekly-feedback-access-scope.integration.test.mts
+          tests/backend-term-session-atomicity.integration.test.mts
+          tests/backend-student-roster-authorization.integration.test.mts
+          tests/backend-teacher-authorization.service.integration.test.mts
+      - name: Run student report term-scope regressions
+        run: node --import tsx --test tests/backend-student-report-term-scope.integration.test.mts
+      - name: Run T-003A-04 attendance and report-remark authorization regressions
+        run: node --import tsx --test tests/backend-attendance-remarks-teacher-authorization.integration.test.mts
+      - name: Run score authorization and atomic rollback regression independently
+        run: node --import tsx --test tests/backend-score-subject-scope-atomicity.integration.test.mts
+
       - name: Run combined backend authorization, login, scores, completeness, attendance and remarks suite
         run: >-
           node --import tsx --test --test-concurrency=1
