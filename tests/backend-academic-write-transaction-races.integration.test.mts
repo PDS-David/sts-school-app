@@ -31,7 +31,12 @@ async function waitForLockWait(blockerQueryFragment: string, earlyResult?: () =>
     if (completed) throw new Error(`Request completed before expected lock wait (${blockerQueryFragment}): ${completed}`);
     await new Promise(resolve => setTimeout(resolve, 25));
   }
-  throw new Error(`Timed out waiting for PostgreSQL lock held by: ${blockerQueryFragment}`);
+  const { rows: activity } = await query(
+    `SELECT pid, state, wait_event_type, wait_event, left(query, 300) AS query
+       FROM pg_stat_activity WHERE datname=current_database() AND pid <> pg_backend_pid()
+       ORDER BY query_start DESC NULLS LAST LIMIT 12`,
+  );
+  throw new Error(`Timed out waiting for PostgreSQL lock held by: ${blockerQueryFragment}; activity=${JSON.stringify(activity)}`);
 }
 
 test('attendance, bulk attendance, class remarks and student edits serialize authorization, mutation and audit', async () => {
