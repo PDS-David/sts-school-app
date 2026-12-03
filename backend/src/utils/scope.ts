@@ -175,6 +175,11 @@ export async function checkTransactionalStudentWriteScope(
   );
   const student = studentRows[0];
   if (!student || student.deleted_at) return { status: 404, error: 'Student not found' };
+  const { rows: schoolRows } = await client.query(
+    'SELECT code FROM schools WHERE code=$1 FOR SHARE',
+    [student.school_code],
+  );
+  if (!schoolRows[0]) return { status: 404, error: 'Student school not found' };
   if (user.role === 'admin' && user.school_code && student.school_code !== user.school_code) {
     return { status: 404, error: 'Student not found' };
   }
