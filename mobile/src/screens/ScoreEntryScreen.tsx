@@ -108,7 +108,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
   // Every teacher loads subjects for the selected class. The server returns
   // all school subjects for an approved class-teacher grant, or only exact
   // approved subject IDs for a subject-teacher grant. Mixed roles are handled
-  // without relying on legacy user.assigned_class claims.
+  // without relying on legacy client-side role claims.
   useEffect(() => {
     if (!isTeacher || !selClass) return;
     let cancelled = false;
