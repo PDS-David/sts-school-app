@@ -15,6 +15,7 @@ import {
   subjectScopeForClass,
   type AuthorizationDecision, type Queryable, type TeacherGrants,
 } from '../utils/teacherAuthorization.js';
+import { getStudentTermCompleteness, summarizeCompleteness, summarizeSessionCompleteness } from '../services/reportCompleteness.js';
 
 const router = Router();
 // Teachers may enter and correct physical-class report scores. Every write
@@ -48,86 +49,6 @@ async function expectedCurriculumSubjects(
   );
   return rows.map((row: any) => ({ id: Number(row.id), name: String(row.name) }));
 }
-
-async function loadStudentTermCompleteness(
-  schoolCode: string,
-  termIds: number[],
-  studentIds: string[] | null,
-  className: string | null,
-  grants: TeacherGrants | null = null,
-): Promise<any[]> {
-  if (!termIds.length || !schoolCode) return [];
-  const { rows } = await query(
-    `SELECT st.id AS student_id, st.full_name, st.admission_number,
-            rrm.class_name, t.id AS term_id, t.name AS term_name,
-            expected.subject_id, expected.subject_name,
-            sc.id AS score_id, sc.ca1, sc.ca2, sc.exam, sc.total, sc.grade
-       FROM students st
-       JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
-       JOIN terms t ON t.school_code=st.school_code AND t.id=ANY($2::int[])
-       LEFT JOIN LATERAL (
-         SELECT DISTINCT s.id AS subject_id, s.name AS subject_name
-           FROM nerdc_curriculum_packages p
-           JOIN subjects s ON s.school_code=p.school_code AND lower(s.name)=lower(p.subject_name)
-          WHERE p.school_code=st.school_code AND p.class_name=rrm.class_name AND p.status='ACTIVE'
-       ) expected ON TRUE
-       LEFT JOIN scores sc
-         ON sc.student_id=st.id AND sc.subject_id=expected.subject_id AND sc.term_id=t.id
-      WHERE st.school_code=$1 AND st.deleted_at IS NULL
-        AND ($3::uuid[] IS NULL OR st.id=ANY($3::uuid[]))
-        AND ($4::text IS NULL OR rrm.class_name=$4)
-        AND ($5::text[] IS NULL OR rrm.class_name=ANY($5::text[]))
-      ORDER BY rrm.class_name, st.full_name, t.id, expected.subject_name`,
-    [schoolCode, termIds, studentIds, className, grants ? accessibleClasses(grants) : null],
-  );
-  const grouped = new Map<string, any>();
-  for (const row of rows) {
-    const key = `${row.student_id}:${row.term_id}`;
-    if (!grouped.has(key)) grouped.set(key, {
-      student_id: row.student_id, student_name: row.full_name,
-      admission_number: row.admission_number, class_name: row.class_name,
-      term_id: Number(row.term_id), term_name: row.term_name,
-      expected_subject_count: 0, complete_subject_count: 0,
-      incomplete_subject_count: 0, subjects: [],
-    });
-    if (row.subject_id == null) continue;
-    const allowed = grants && !isClassTeacherFor(grants, row.class_name)
-      ? (grants.subjectGrants[row.class_name] ?? []) : null;
-    if (allowed && !allowed.includes(Number(row.subject_id))) continue;
-    const missing = (['ca1', 'ca2', 'exam'] as const).filter(k => row[k] === null || row[k] === undefined);
-    const complete = row.score_id != null && missing.length === 0;
-    const item = grouped.get(key);
-    item.expected_subject_count += 1;
-    if (complete) item.complete_subject_count += 1;
-    item.subjects.push({
-      subject_id: Number(row.subject_id), subject_name: row.subject_name,
-      has_score_record: row.score_id != null,
-      ca1: row.ca1 ?? null, ca2: row.ca2 ?? null, exam: row.exam ?? null,
-      total: row.total ?? null, grade: row.grade ?? null,
-      missing_components: missing, is_complete: complete,
-      status: complete ? 'complete' : (row.score_id == null ? 'missing_assessment' : missing.length === 3 ? 'unmarked' : 'partial'),
-    });
-  }
-  return [...grouped.values()].map(item => {
-    item.incomplete_subject_count = item.expected_subject_count - item.complete_subject_count;
-    item.is_complete = item.expected_subject_count > 0
-      && item.complete_subject_count === item.expected_subject_count;
-    item.status = item.expected_subject_count === 0
-      ? 'curriculum_unavailable' : item.is_complete ? 'complete' : 'incomplete';
-    return item;
-  });
-}
-
-function completenessTotals(items: any[]) {
-  const studentIds = new Set(items.map(item => item.student_id));
-  const totals = items.reduce((sum, item) => ({
-    expected_subject_assessments: sum.expected_subject_assessments + item.expected_subject_count,
-    complete_subject_assessments: sum.complete_subject_assessments + item.complete_subject_count,
-    incomplete_subject_assessments: sum.incomplete_subject_assessments + item.incomplete_subject_count,
-  }), { expected_subject_assessments: 0, complete_subject_assessments: 0, incomplete_subject_assessments: 0 });
-  return { student_count: studentIds.size, student_term_count: items.length, ...totals };
-}
-
 
 /**
  * SQL predicate + params restricting score rows to a teacher's approved (class, subject) scope.
@@ -454,7 +375,7 @@ router.get('/', requirePerm('grades.read'), async (req, res) => {
     params.push(user.school_code); sql += ` AND s.school_code=${params.length}`;
     teacherGrants = await loadTeacherGrants(poolDb, user.id, user.school_code);
     if (!accessibleClasses(teacherGrants).length) {
-      return res.json({ scores: [], completeness: [], completeness_summary: completenessTotals([]), completeness_scope: term_id ? 'term' : 'term_required' });
+      return res.json({ scores: [], completeness: [], completeness_summary: summarizeCompleteness([]), completeness_scope: term_id ? 'term' : 'term_required' });
     }
     sql += ` AND rrm.status='active' AND ${teacherScoreScopeSql(teacherGrants, 'rrm.class_name', 'sc.subject_id', params)}`;
   } else if (user.role === 'admin') {
@@ -466,9 +387,15 @@ router.get('/', requirePerm('grades.read'), async (req, res) => {
   sql += ' ORDER BY COALESCE(rrm.class_name,s.class_name), s.full_name, sub.name';
   const { rows } = await query(sql, params);
   const completeness = term_id && user.school_code
-    ? await loadStudentTermCompleteness(user.school_code, [Number(term_id)], student_id ? [student_id] : null, class_name || null, teacherGrants)
+    ? await getStudentTermCompleteness({
+        schoolCode: user.school_code,
+        termIds: [Number(term_id)],
+        studentIds: student_id ? [student_id] : null,
+        className: class_name || null,
+        access: user.role === 'teacher' || user.role === 'admin' ? { role: user.role, userId: user.id } : undefined,
+      })
     : [];
-  return res.json({ scores: rows, completeness, completeness_summary: completenessTotals(completeness), completeness_scope: term_id ? 'term' : 'term_required' });
+  return res.json({ scores: rows, completeness, completeness_summary: summarizeCompleteness(completeness), completeness_scope: term_id ? 'term' : 'term_required' });
 });
 
 // ── POST /scores  (upsert) ────────────────────────────────────────────────────
@@ -587,11 +514,15 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
     title: 'New score entered', body: 'A new score has been recorded for you.', data: { type: 'score' },
   }))).catch(err => console.error('Push send failed (scores bulk):', err));
 
-  const grants = req.user!.role === 'teacher' && req.user!.school_code
-    ? await loadTeacherGrants(poolDb, req.user!.id, req.user!.school_code) : null;
   const completeness = req.user!.school_code
-    ? await loadStudentTermCompleteness(req.user!.school_code, termIds, studentIds, null, grants) : [];
-  return res.json({ saved: saved.length, completeness, completeness_summary: completenessTotals(completeness) });
+    ? await getStudentTermCompleteness({
+        schoolCode: req.user!.school_code,
+        termIds,
+        studentIds,
+        access: req.user!.role === 'teacher' || req.user!.role === 'admin'
+          ? { role: req.user!.role, userId: req.user!.id } : undefined,
+      }) : [];
+  return res.json({ saved: saved.length, completeness, completeness_summary: summarizeCompleteness(completeness) });
 });
 
 // ── Report read authorisation (shared by /report and /session-report) ────────
@@ -1008,32 +939,26 @@ router.get('/session-report/:student_id', async (req, res) => {
     };
   });
   const scoredSubjects = subjects.filter(subject => subject.terms_recorded > 0);
-  const termsPresent = terms.length;
-  const termCompleteness = terms.map(term => {
-    const completed = subjects.filter(subject =>
-      subject.term_scores.find(score => score.term_id === Number(term.id))?.status === 'complete').length;
-    const expected = expectedSubjectRows.length;
-    return {
-      term_id: Number(term.id), term_name: term.name,
-      expected_subject_count: expected,
-      completed_subject_count: completed,
-      incomplete_subject_count: Math.max(0, expected - completed),
-      status: expected === 0 ? 'curriculum_unavailable' : completed === expected ? 'complete' : 'incomplete',
-    };
+  const sessionCompleteness = summarizeSessionCompleteness({
+    terms: terms.map(term => ({ id: Number(term.id), name: String(term.name) })),
+    expectedSubjectCount: expectedSubjectRows.length,
+    completedSubjectCounts: terms.map(term => subjects.filter(subject =>
+      subject.term_scores.find(score => score.term_id === Number(term.id))?.status === 'complete').length),
+    completeSessionSubjectCount: subjects.filter(subject => subject.is_complete_session_subject).length,
   });
-  const missingTermCount = Math.max(0, 3 - terms.length);
-  const expectedAssessments = expectedSubjectRows.length * 3;
-  const completedAssessments = termCompleteness.reduce((sum, term) => sum + term.completed_subject_count, 0);
-  const incompleteAssessments = termCompleteness.reduce((sum, term) => sum + term.incomplete_subject_count, 0);
-  const missingTermAssessments = expectedSubjectRows.length * missingTermCount;
-  const completeSubjectCount = subjects.filter(subject => subject.is_complete_session_subject).length;
-  const incompleteSubjectCount = Math.max(0, expectedSubjectRows.length - completeSubjectCount);
-  const sessionComplete = terms.length === 3 && expectedSubjectRows.length > 0
-    && incompleteAssessments === 0;
-  const sessionStatus = expectedSubjectRows.length === 0
-    ? 'curriculum_unavailable'
-    : terms.length < 3 ? 'missing_terms'
-      : incompleteAssessments > 0 ? 'incomplete_assessments' : 'complete';
+  const {
+    terms_present: termsPresent,
+    missing_term_count: missingTermCount,
+    expected_assessments: expectedAssessments,
+    completed_assessments: completedAssessments,
+    incomplete_assessments: incompleteAssessments,
+    missing_term_assessments: missingTermAssessments,
+    complete_subject_count: completeSubjectCount,
+    incomplete_subject_count: incompleteSubjectCount,
+    is_complete_session: sessionComplete,
+    session_status: sessionStatus,
+    term_completeness: termCompleteness,
+  } = sessionCompleteness;
 
   const sessionSubjectOnly = !!teacherScope && !teacherScope.classTeacher;
   const { rows: attRows } = sessionSubjectOnly ? { rows: [] as Array<{ days_present: number | null }> } : await query(
