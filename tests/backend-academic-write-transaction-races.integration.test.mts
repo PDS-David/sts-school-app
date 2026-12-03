@@ -47,13 +47,13 @@ test('attendance, bulk attendance, class remarks and student edits serialize aut
      VALUES($1,'primary',$2,'class_teacher','approved','admin') RETURNING id`,
     [teacherId, classA.id],
   );
-  const assignmentId = Number(assignmentRows[0].id);
+  const assignmentId = String(assignmentRows[0].id);
   const { rows: termRows } = await query(
     `INSERT INTO terms(name,academic_year,school_code,days_opened)
      VALUES('1st Term',$1,'primary',100) RETURNING id`,
     [`RACE/${suffix}`.slice(0, 20)],
   );
-  const termId = Number(termRows[0].id);
+  const termId = String(termRows[0].id);
   const { rows: studentRows } = await query(
     `INSERT INTO students(full_name,class_name,school_code,admission_number)
      VALUES('Race Student','Primary 1','primary',$1),
@@ -169,6 +169,7 @@ test('attendance, bulk attendance, class remarks and student edits serialize aut
     server.closeAllConnections();
     await new Promise<void>(resolve => server.close(() => resolve()));
     await query('DELETE FROM audit_log WHERE actor_id=$1', [teacherId]).catch(() => undefined);
+    await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [[studentId, studentId2]]).catch(() => undefined);
     await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [[studentId, studentId2]]).catch(() => undefined);
     await query('DELETE FROM teacher_assignments WHERE id=$1', [assignmentId]).catch(() => undefined);
     await query('DELETE FROM users WHERE id=$1', [teacherId]).catch(() => undefined);
