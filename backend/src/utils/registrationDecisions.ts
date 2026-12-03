@@ -44,9 +44,9 @@ export async function approveRegistration(req: Request, id: string, opts: Opts):
         // Self-selected allocations are pending alongside the account. Promote them
         // in the same transaction as account approval so no partial access is possible.
         await client.query(
-          `UPDATE teacher_assignments SET status='approved', decided_by=$2, decided_at=now(), updated_at=now()
-            WHERE user_id=$1 AND origin='self_registration' AND status='pending'`,
-          [id, req.user!.id],
+          `UPDATE teacher_assignments SET status='approved', decided_by=$3, decided_at=now(), updated_at=now()
+            WHERE user_id=$1 AND school_code=$2 AND origin='self_registration' AND status='pending'`,
+          [id, target.school_code, req.user!.id],
         );
       }
       await client.query('UPDATE users SET pending_admin_review=FALSE WHERE id=$1', [id]);
