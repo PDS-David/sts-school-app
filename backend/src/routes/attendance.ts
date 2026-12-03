@@ -186,7 +186,7 @@ router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
       const savedRows: Array<Record<string, unknown>> = [];
       for (const entry of [...entries].sort((x, y) => x.student_id.localeCompare(y.student_id))) {
         const { rows } = await client.query(
-          "INSERT INTO attendance(student_id,term_id,days_present,version) SELECT $1,$2,$3,1 WHERE $4=0 " +
+          "INSERT INTO attendance(student_id,term_id,days_present,version) SELECT $1,$2,$3,1 WHERE $4=0 OR EXISTS (SELECT 1 FROM attendance WHERE student_id=$1 AND term_id=$2) " +
           "ON CONFLICT(student_id,term_id) DO UPDATE SET days_present=EXCLUDED.days_present, version=attendance.version+1 " +
           "WHERE attendance.version=$4 RETURNING id,student_id,term_id,days_present,version",
           [entry.student_id, term_id, entry.days_present, entry.expected_version],
