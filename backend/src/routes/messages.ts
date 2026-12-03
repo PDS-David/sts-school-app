@@ -5,6 +5,7 @@ import { query } from '../db/pool.js';
 import { requireAuth, requirePerm } from '../middleware/auth.js';
 import { hasPerm } from '../utils/rbac.js';
 import { getMessageableUsers } from '../utils/scope.js';
+import { loadTeacherGrants, subjectScopeForClass } from '../utils/teacherAuthorization.js';
 import { sendPushToUser } from '../utils/push.js';
 import { createPostgresRateLimitStore } from '../utils/postgresRateLimitStore.js';
 
@@ -34,7 +35,7 @@ const sendMessageSchema = z.object({
 const RECIPIENT_ERROR: Record<string, string> = {
   student: 'You may only message your class and subject teachers, your school admin, your parent(s), or a classmate',
   parent: "You may only message your child's/children's current class teacher(s) or your school admin",
-  teacher: 'You may message administrators and fellow teachers in your school, students in your classes, and (class teachers only) parents of students on your active class rosters',
+  teacher: 'You may message your school administrators, teachers with overlapping approved class/subject assignments, students in your approved classes, and (class teachers only) parents of students on your active class rosters',
   admin: 'Recipient not found or inactive',
 };
 
@@ -64,6 +65,56 @@ router.post('/', messageSendLimiter, async (req, res) => {
   const recipientInfo = allowed.find(r => r.id === recipient_id);
   if (!recipientInfo) {
     return res.status(403).json({ error: RECIPIENT_ERROR[user.role] ?? 'Not allowed to message this recipient' });
+  }
+
+  // Teacher messages currently support only general or explicit subject
+  // context. Reject arbitrary context types so callers cannot smuggle a
+  // subject/topic reference through an unvalidated context namespace.
+  if (user.role === 'teacher' && context_type !== undefined && !['general', 'subject'].includes(context_type)) {
+    return res.status(400).json({ error: 'Teacher message context_type must be general or subject.' });
+  }
+
+  // A subject-context message is narrower than ordinary class communication:
+  // it must target a student on an active roster and the sender must hold the
+  // exact approved (class, subject) grant, or be that class's approved class
+  // teacher. Never trust a client-supplied subject ID on its own.
+  if (user.role === 'teacher' && context_type === 'subject') {
+    const subjectId = typeof context_id === 'number'
+      ? context_id
+      : typeof context_id === 'string' && /^\d+$/.test(context_id) ? Number(context_id) : NaN;
+    if (!Number.isSafeInteger(subjectId) || subjectId <= 0 || recipientInfo.role !== 'student' || !user.school_code) {
+      return res.status(400).json({ error: 'Subject messages require a valid subject ID and a student recipient.' });
+    }
+    const { rows: rosterRows } = await query(
+      `SELECT rm.class_name
+       FROM students st
+       JOIN report_roster_memberships rm ON rm.student_id=st.id AND rm.status='active'
+       WHERE st.user_id=$1 AND st.school_code=$2 AND st.deleted_at IS NULL
+       LIMIT 1`,
+      [recipient_id, user.school_code],
+    );
+    const className = rosterRows[0]?.class_name as string | undefined;
+    if (!className) return res.status(403).json({ error: 'The student is not on an active roster in your school.' });
+
+    const grants = await loadTeacherGrants({ query }, user.id, user.school_code);
+    const subjectScope = subjectScopeForClass(grants, className);
+    if (subjectScope !== null && !subjectScope.includes(subjectId)) {
+      return res.status(403).json({ error: 'You are not assigned to this subject in the student’s current class.' });
+    }
+    if (subjectScope === null) {
+      // A class-teacher grant covers every subject actually represented in
+      // that class's curriculum, not arbitrary subjects elsewhere in school.
+      const { rows: classSubjectRows } = await query(
+        'SELECT 1 FROM topics WHERE school_code=$1 AND class_name=$2 AND subject_id=$3 LIMIT 1',
+        [user.school_code, className, subjectId],
+      );
+      if (!classSubjectRows[0]) return res.status(403).json({ error: 'Subject is not part of the student’s current class.' });
+    }
+    const { rows: subjectRows } = await query(
+      'SELECT 1 FROM subjects WHERE id=$1 AND school_code=$2',
+      [subjectId, user.school_code],
+    );
+    if (!subjectRows[0]) return res.status(403).json({ error: 'Subject is not available in your school.' });
   }
 
   const { rows } = await query(

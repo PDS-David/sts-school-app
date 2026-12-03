@@ -9,6 +9,7 @@ import { pool, query } from '../backend/src/db/pool.js';
 import messagesRouter from '../backend/src/routes/messages.js';
 import announcementsRouter from '../backend/src/routes/announcements.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
+import { approveClassTeacher, removeFixtureClasses } from './helpers/approvedTeacherAssignments.mjs';
 
 // Database-backed regression suite for PR #1063's teacher messaging and
 // announcements. It exercises the real routes against a disposable PostgreSQL
@@ -88,7 +89,9 @@ const send = (from: Actor, to: Actor, body = 'hello') => api(from, '/messages', 
 const ids = (...actors: Actor[]) => actors.map(a => a.id).sort();
 
 // Actors, assigned in before().
-let tA: Actor, tB: Actor, tMulti: Actor, tSubj: Actor, tUnrelated: Actor, tSecondary: Actor, tNoClass: Actor;
+let tA: Actor, tB: Actor, tMulti: Actor, tSubj: Actor, tSubjSame: Actor, tSubjOther: Actor, tUnrelated: Actor, tSecondary: Actor, tNoClass: Actor;
+const noApprovedTeachers: Actor[] = [];
+let approvedSubjectId: number;
 let adminP: Actor, adminS: Actor, adminGlobal: Actor, adminLegacy: Actor;
 let promoted: Awaited<ReturnType<typeof mkStudent>>, current: Awaited<ReturnType<typeof mkStudent>>, removed: Awaited<ReturnType<typeof mkStudent>>;
 let secondaryStu: Awaited<ReturnType<typeof mkStudent>>, unrelatedStu: Awaited<ReturnType<typeof mkStudent>>, noRoster: Awaited<ReturnType<typeof mkStudent>>;
@@ -110,21 +113,72 @@ before(async () => {
   tB = await mkUser('tB', 'teacher', { assignedClass: B }); // newly assigned class teacher of the promoted-into class
   tMulti = await mkUser('tMulti', 'teacher', { assignedClass: A, classNames: [B] });
   tSubj = await mkUser('tSubj', 'teacher'); // subject-only: no assigned_class
+  tSubjSame = await mkUser('tSubjSame', 'teacher');
+  tSubjOther = await mkUser('tSubjOther', 'teacher');
   tUnrelated = await mkUser('tUnrelated', 'teacher', { assignedClass: C });
   tNoClass = await mkUser('tNoClass', 'teacher'); // no class, no subject grant
   tSecondary = await mkUser('tSecondary', 'teacher', { school: 'secondary', assignedClass: A }); // same class NAME, other school
+
+  // Ensure the class fixture exists before seeding pending/review/rejected/inactive rows.
+  await approveClassTeacher(tA.id, 'primary', [A]);
+
+  // Legacy-only and non-approved assignment states must never become messaging authority.
+  noApprovedTeachers.push(await mkUser('tLegacyOnly', 'teacher', { assignedClass: A }));
+  for (const [label, status] of [
+    ['tPending', 'pending'], ['tReview', 'review_required'], ['tRejected', 'rejected'], ['tInactive', 'inactive'],
+  ] as const) {
+    const actor = await mkUser(label, 'teacher', { assignedClass: A });
+    noApprovedTeachers.push(actor);
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin,review_note)
+       SELECT $1,'primary',c.id,'class_teacher',$2,'admin',
+              CASE WHEN $2='review_required' THEN 'awaiting review' ELSE NULL END
+       FROM classes c WHERE c.school_code='primary' AND c.name=$3`,
+      [actor.id, status, A],
+    );
+  }
+
+  // Seed only approved assignments for operational teachers. Legacy fields remain
+  // populated on several fixtures deliberately, proving they grant no authority.
+  await approveClassTeacher(tB.id, 'primary', [B]);
+  await approveClassTeacher(tMulti.id, 'primary', [A, B]);
+  await approveClassTeacher(tUnrelated.id, 'primary', [C]);
+  await approveClassTeacher(tSecondary.id, 'secondary', [SEC]);
+
   adminP = await mkUser('adminP', 'admin', { school: 'primary' });
   adminS = await mkUser('adminS', 'admin', { school: 'secondary' });
   adminGlobal = await mkUser('adminGlobal', 'admin', { school: null, global: true });
   adminLegacy = await mkUser('adminLegacy', 'admin', { school: null, global: false });
 
-  // tSubj teaches one subject in class A only.
+  // Three subject teachers in class A: two share a subject; one teaches another subject.
   const { rows: subj } = await query(`INSERT INTO subjects(school_code,name) VALUES('primary',$1) RETURNING id`, [`RS Subject ${tag}`]);
-  created.subjects.push(Number(subj[0].id));
+  const { rows: otherSubj } = await query(`INSERT INTO subjects(school_code,name) VALUES('primary',$1) RETURNING id`, [`RS Other Subject ${tag}`]);
+  approvedSubjectId = Number(subj[0].id);
+  const otherSubjectId = Number(otherSubj[0].id);
+  created.subjects.push(approvedSubjectId, otherSubjectId);
+  for (const [teacher, subjectId] of [
+    [tSubj, approvedSubjectId], [tSubjSame, approvedSubjectId], [tSubjOther, otherSubjectId],
+  ] as const) {
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+       SELECT $1,'primary',c.id,'subject_teacher',$2,'approved','admin'
+       FROM classes c WHERE c.school_code='primary' AND c.name=$3`,
+      [teacher.id, subjectId, A],
+    );
+  }
+  // Retain the legacy row only because the separate announcements route still
+  // reads it; the messaging contact helper must ignore it and use the approved
+  // teacher_assignments row above.
   await query(
     `INSERT INTO teacher_class_subjects(user_id,class_id,subject_id)
-     SELECT $1, c.id, $2 FROM classes c WHERE c.school_code='primary' AND c.name=$3`,
+     SELECT $1,c.id,$2 FROM classes c WHERE c.school_code='primary' AND c.name=$3`,
     [tSubj.id, subj[0].id, A],
+  );
+  // Class-teacher subject-context messages must reference a subject in this
+  // class's actual curriculum, not any arbitrary school subject.
+  await query(
+    'INSERT INTO topics(school_code,subject_id,class_name,title) VALUES($1,$2,$3,$4)',
+    ['primary', approvedSubjectId, A, `RS Topic ${tag}`],
   );
 
   // Promoted A -> B: students.class_name is STALE ('Primary 4'), the active roster says B.
@@ -154,6 +208,7 @@ after(async () => {
     await query('DELETE FROM teacher_class_subjects WHERE user_id = ANY($1::uuid[])', [created.users]);
     if (created.subjects.length) await query('DELETE FROM subjects WHERE id = ANY($1::int[])', [created.subjects]);
     await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [created.users]);
+    await removeFixtureClasses();
   } catch (error) {
     console.error('cleanup skipped (disposable database):', error instanceof Error ? error.message : error);
   }
@@ -191,16 +246,75 @@ test('multi-class teacher reaches both rosters without mixing in other classes o
   for (const a of [pUnrelated, pRemoved, pSecondary, pNoRoster, unrelatedStu.login]) assert.ok(!mineIds.includes(a.id));
 });
 
-test('subject-only teacher reaches students of the subject class but NEVER parents', async () => {
+test('subject-only teacher reaches only the approved class roster and overlapping teacher scope, never parents', async () => {
   const contacts = await contactIds(tSubj);
   const got = contacts.map(c => c.id);
   assert.ok(got.includes(current.login.id), 'students on the granted class roster are reachable');
   assert.ok(!got.includes(promoted.login.id), 'students of classes without a grant are not');
   assert.equal(contacts.filter(c => c.role === 'parent').length, 0, 'subject teachers never see parents');
-  for (const t of [tA, tB, tUnrelated]) assert.ok(got.includes(t.id), 'teachers of the same school are reachable');
+  assert.ok(got.includes(tA.id), 'the approved class teacher of the granted class is reachable');
+  assert.ok(got.includes(tSubjSame.id), 'a subject teacher with the exact same approved class/subject is reachable');
+  assert.ok(!got.includes(tSubjOther.id), 'a subject teacher with a different subject in the same class is hidden');
+  assert.ok(!got.includes(tB.id) && !got.includes(tUnrelated.id), 'teachers without an overlapping approved class/subject grant are hidden');
   assert.ok(!got.includes(tSecondary.id), 'teachers of another school are not');
-  const noClass = await contactIds(tNoClass);
-  assert.equal(noClass.filter(c => c.role === 'parent' || c.role === 'student').length, 0, 'a teacher with no class or grant reaches no family');
+  const classTeacherContacts = (await contactIds(tA)).map(contact => contact.id);
+  assert.ok(classTeacherContacts.includes(tSubj.id) && classTeacherContacts.includes(tSubjSame.id)
+    && classTeacherContacts.includes(tSubjOther.id) && classTeacherContacts.includes(tMulti.id),
+  'an approved class teacher sees all approved teachers in the exact class, including subject teachers');
+  const sameSubjectContacts = (await contactIds(tSubjSame)).map(contact => contact.id);
+  assert.ok(sameSubjectContacts.includes(tSubj.id), 'same-subject teachers can discover each other');
+  assert.ok(!sameSubjectContacts.includes(tSubjOther.id), 'different-subject teachers cannot discover each other');
+  assert.ok(!sameSubjectContacts.includes(tSecondary.id), 'another school remains isolated');
+  const noClassContacts = await contactIds(tNoClass);
+  assert.ok(noClassContacts.length > 0 && noClassContacts.every(contact => contact.role === 'admin'), 'a teacher with no approved grant can reach administrators only');
+});
+
+test('legacy-only, pending, review-required, rejected and inactive teachers can contact admins only', async () => {
+  for (const teacher of noApprovedTeachers) {
+    const contacts = await contactIds(teacher);
+    assert.ok(contacts.length > 0 && contacts.every(contact => contact.role === 'admin'),
+      `${teacher.username} may see administrators only, never class recipients or teacher peers`);
+    assert.ok(contacts.some(contact => contact.id === adminP.id), 'school administrator remains the approval/help contact');
+    assert.equal((await send(teacher, adminP)).status, 201, 'unassigned teachers retain the admin help channel');
+    assert.equal((await send(teacher, tA)).status, 403, `${teacher.username} cannot message another teacher without overlapping approved scope`);
+    assert.equal((await send(teacher, current.login)).status, 403, `${teacher.username} cannot message a student without an approved class/subject assignment`);
+  }
+});
+
+test('subject-context delivery validates the exact approved class/subject grant and recipient roster', async () => {
+  const { rows } = await query(
+    `INSERT INTO subjects(school_code,name) VALUES('primary',$1) RETURNING id`,
+    [`RS Unassigned Subject ${tag}`],
+  );
+  const unassignedSubjectId = Number(rows[0].id);
+  created.subjects.push(unassignedSubjectId);
+
+  assert.equal((await api(tSubj, '/messages', { method: 'POST', body: {
+    recipient_id: current.login.id, body: 'valid subject context', context_type: 'subject', context_id: approvedSubjectId,
+  } })).status, 201);
+  assert.equal((await api(tSubj, '/messages', { method: 'POST', body: {
+    recipient_id: current.login.id, body: 'unvalidated context', context_type: 'topic', context_id: approvedSubjectId,
+  } })).status, 400, 'teachers cannot bypass subject checks with an unsupported context type');
+  assert.equal((await api(tSubj, '/messages', { method: 'POST', body: {
+    recipient_id: current.login.id, body: 'wrong subject', context_type: 'subject', context_id: unassignedSubjectId,
+  } })).status, 403);
+  assert.equal((await api(tSubj, '/messages', { method: 'POST', body: {
+    recipient_id: promoted.login.id, body: 'wrong class', context_type: 'subject', context_id: approvedSubjectId,
+  } })).status, 403);
+  assert.equal((await api(tA, '/messages', { method: 'POST', body: {
+    recipient_id: current.login.id, body: 'outside class curriculum', context_type: 'subject', context_id: unassignedSubjectId,
+  } })).status, 403, 'class teacher cannot use a subject that is not in the recipient class curriculum');
+  assert.equal((await api(tA, '/messages', { method: 'POST', body: {
+    recipient_id: current.login.id, body: 'class teacher subject context', context_type: 'subject', context_id: approvedSubjectId,
+  } })).status, 201, 'class teachers may message in a subject context within their class');
+});
+
+test('forged and unknown recipient IDs are rejected before message insertion or push delivery', async () => {
+  const before = await query('SELECT count(*)::int AS n FROM messages WHERE sender_id=$1', [tA.id]);
+  const response = await api(tA, '/messages', { method: 'POST', body: { recipient_id: randomUUID(), body: 'forged recipient' } });
+  assert.equal(response.status, 403);
+  const after = await query('SELECT count(*)::int AS n FROM messages WHERE sender_id=$1', [tA.id]);
+  assert.equal(Number(after.rows[0].n), Number(before.rows[0].n), 'unauthorized recipient must not create a message');
 });
 
 test('admin contacts are same-school or unscoped (never another school’s), and never expose login usernames', async () => {
@@ -246,14 +360,14 @@ test('every permitted pair can message in BOTH directions; unrelated pairs in ne
 });
 
 test('contact lists are symmetric: x lists y exactly when y lists x', async () => {
-  const everyone = [tA, tB, tMulti, tSubj, tUnrelated, tNoClass, tSecondary, adminP, adminS,
+  const everyone = [tA, tB, tMulti, tSubj, tSubjSame, tSubjOther, tUnrelated, tNoClass, tSecondary, adminP, adminS,
     current.login, promoted.login, removed.login, unrelatedStu.login, secondaryStu.login, noRoster.login,
     pCurrent, pPromoted, pRemoved, pUnrelated, pSecondary, pNoRoster];
   const lists = new Map<string, Set<string>>();
   for (const actor of everyone) lists.set(actor.id, new Set((await contactIds(actor)).map(c => c.id)));
   // Teacher-facing relations only. A global admin is left out on purpose: it is visible to every school's
   // teachers but lists only the school it has selected (x-school-code), so it replies once it selects theirs.
-  const teachers = new Set([tA, tB, tMulti, tSubj, tUnrelated, tNoClass, tSecondary].map(t => t.id));
+  const teachers = new Set([tA, tB, tMulti, tSubj, tSubjSame, tSubjOther, tUnrelated, tNoClass, tSecondary].map(t => t.id));
   for (const t of teachers) {
     for (const other of everyone) {
       if (other.id === t) continue;
