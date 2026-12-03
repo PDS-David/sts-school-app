@@ -83,7 +83,7 @@ test('report ranking uses physical roster placement for legacy score rows and co
   assert.equal((source.match(/LEFT JOIN report_roster_memberships rrm2/g) ?? []).length, 3,
     'class average, highest score and subject position must use the physical roster');
   assert.match(source, /COALESCE\(s2\.class_name, rrm2\.class_name, st2\.class_name\)/);
-  assert.match(source, /COALESCE\\(sc\\.class_name,rrm3\\.class_name,st3\\.class_name\\)=\\$1/,
+  assert.match(source, /COALESCE\(sc\.class_name,rrm3\.class_name,st3\.class_name\)=\$1/,
     'historical class totals use the score snapshot, then active physical roster, then current class');
   assert.match(source, /st3\\.school_code=\\$3 AND st3\\.deleted_at IS NULL/,
     'the report cohort stays inside the student school and excludes deleted students');
