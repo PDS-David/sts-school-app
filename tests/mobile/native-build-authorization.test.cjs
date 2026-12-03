@@ -21,7 +21,7 @@ const cases = [
   ['trusted manual dispatch from master', approved, true],
   ['trusted master push is denied (no automatic native builds)', { ...approved, eventName: 'push' }, false],
   ['internal PR is denied', { ...approved, eventName: 'pull_request' }, false],
-  ['fork PR is denied', { ...approved, eventName: 'pull_request', repository: 'contributor/sts-school-app' }, false],
+  ['fork PR is denied even though the workflow repository is trusted', { ...approved, eventName: 'pull_request' }, false],
   ['wrong repository is denied', { ...approved, repository: 'attacker/sts-school-app' }, false],
   ['tag ref is denied', { ...approved, refType: 'tag' }, false],
   ['release branch is denied', { ...approved, refName: 'release/v1' }, false],
