@@ -57,6 +57,8 @@ export default function ScoreEntryScreen({ navigation }: any) {
   const [saving,    setSaving]    = useState(false);
   const [setupError, setSetupError] = useState('');
   const [setupRetry, setSetupRetry] = useState(0);
+  const [subjectRetry, setSubjectRetry] = useState(0);
+  const [subjectLookupFailed, setSubjectLookupFailed] = useState(false);
   const [rosterLoading, setRosterLoading] = useState(false);
   const [rosterError, setRosterError] = useState('');
   const [rosterRetry, setRosterRetry] = useState(0);
@@ -100,7 +102,9 @@ export default function ScoreEntryScreen({ navigation }: any) {
         setSchoolCfg({ ca1_max: match.ca1_max, ca2_max: match.ca2_max, exam_max: match.exam_max });
       }
     }).catch(() => {
-      if (!cancelled) setSetupError('Could not load classes, subjects and terms. Check your connection and try again.');
+      if (!cancelled) {
+        setSubjectLookupFailed(false);
+        setSetupError('Could not load classes, subjects and terms. Check your connection and try again.');
     }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [effectiveSchoolCode, setupRetry, isTeacher]);
@@ -115,6 +119,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
     setSubjects([]);
     setSelSub('');
     setSetupError('');
+    setSubjectLookupFailed(false);
     api.get('/academic/subjects', {
       params: { school_code: effectiveSchoolCode ?? undefined, class_name: selClass },
     }).then(({ data }) => {
@@ -126,11 +131,12 @@ export default function ScoreEntryScreen({ navigation }: any) {
       if (!cancelled) {
         setSubjects([]);
         setSelSub('');
+        setSubjectLookupFailed(true);
         setSetupError('Could not load the subjects assigned to this class. Retry before entering scores.');
       }
     });
     return () => { cancelled = true; };
-  }, [isTeacher, selClass, effectiveSchoolCode, setupRetry]);
+  }, [isTeacher, selClass, effectiveSchoolCode, subjectRetry]);
 
   // Fetch just the selected class's roster — one class at a time, not the
   // whole school. GET /students now requires a non-class-teacher to name a
@@ -285,7 +291,20 @@ export default function ScoreEntryScreen({ navigation }: any) {
     return (
       <View style={{ flex: 1, backgroundColor: Colors.background, justifyContent: 'center', padding: Spacing.md }}>
         <Empty message={setupError} />
-        <Btn label="Retry loading" onPress={() => { setLoading(true); setSetupRetry(v => v + 1); }} variant="outline" />
+        <Btn
+          label={isTeacher && subjectLookupFailed ? 'Retry subjects' : 'Retry loading'}
+          onPress={() => {
+            if (isTeacher && subjectLookupFailed) {
+              // Retry only the selected class's subject lookup. Do not rerun
+              // initial setup, which would reset the teacher to the first class.
+              setSubjectRetry(v => v + 1);
+            } else {
+              setLoading(true);
+              setSetupRetry(v => v + 1);
+            }
+          }}
+          variant="outline"
+        />
       </View>
     );
   }
@@ -312,6 +331,8 @@ export default function ScoreEntryScreen({ navigation }: any) {
                 <Picker selectedValue={selClass} onValueChange={value => {
                   if (value === selClass) return;
                   setSelClass(value);
+                  setSetupError('');
+                  setSubjectLookupFailed(false);
                   setSelSub('');
                   setSubjects(isTeacher ? [] : subjects);
                   setRows([]);
