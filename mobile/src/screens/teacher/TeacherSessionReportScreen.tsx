@@ -54,7 +54,7 @@ export default function TeacherSessionReportScreen({ route }: any) {
   if (!report?.student) return <Empty message="No session report available." />;
 
   const { student, academic_year, terms = [], terms_present, is_complete_session, subjects = [], attendance, summary = {} } = report;
-  const hasAttendance = attendance?.days_opened !== null || attendance?.days_present !== null;
+  const hasAttendance = !!attendance && (attendance.days_opened != null || attendance.days_present != null);
 
   return (
     <ScrollView
