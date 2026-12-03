@@ -198,7 +198,7 @@ test('DEF-006 approval and rejection of registrations', async () => {
   }
 });
 
-test('administrator approval provisions central approved grants for a pending subject teacher', async () => {
+test('administrator approval promotes a pre-existing pending verified subject grant', async () => {
   const suffix = randomUUID();
   const admin = await createUser('teacher-approval-admin', 'admin', 'primary');
   const teacher = await createUser('teacher-approval-target', 'teacher', 'primary', { pending: true });
@@ -217,6 +217,15 @@ test('administrator approval provisions central approved grants for a pending su
     await query(
       `INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by)
        SELECT $1,c.id,$3,$4 FROM classes c WHERE c.school_code='primary' AND c.name=$2`,
+      [teacher.id, className, subjectId, admin.id],
+    );
+    // Migration 0026 has already created the pending central grant. Approval
+    // must promote this exact row, not reconstruct grants from legacy fields.
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,legacy_ref)
+       SELECT $1,'primary',c.id,'subject_teacher',$3,'pending','legacy_backfill',
+              jsonb_build_object('source','teacher_class_subjects','created_by',$4)
+         FROM classes c WHERE c.school_code='primary' AND c.name=$2`,
       [teacher.id, className, subjectId, admin.id],
     );
 
@@ -239,8 +248,8 @@ test('administrator approval provisions central approved grants for a pending su
       status: row.status, origin: row.origin, decided_by: String(row.decided_by),
     })), [{
       class_name: className, subject_id: subjectId, role: 'subject_teacher',
-      status: 'approved', origin: 'admin', decided_by: admin.id,
-    }], 'the real approval route must convert validated legacy allocations into approved central grants');
+      status: 'approved', origin: 'legacy_backfill', decided_by: admin.id,
+    }], 'the real approval route must promote the migration-created pending grant without rebuilding it');
     const { rows: userRows } = await query('SELECT pending_admin_review FROM users WHERE id=$1', [teacher.id]);
     assert.equal(userRows[0].pending_admin_review, false);
   } finally {
