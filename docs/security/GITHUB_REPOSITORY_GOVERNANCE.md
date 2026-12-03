@@ -26,9 +26,10 @@ Android packaging as protected:
 ## CODEOWNERS scope
 
 `.github/CODEOWNERS` assigns `@PDS-David` as the code owner for workflow
-changes and the native-build authorization helper. GitHub only enforces these
-review requests when the target branch has a ruleset or branch protection
-configuration requiring Code Owner review.
+changes, the native-build authorization helper and its tests, the emulator
+smoke script, EAS/app configuration, and root dependency manifests. GitHub
+only enforces these review requests when the target branch has a ruleset or
+branch protection configuration requiring Code Owner review.
 
 Because `@PDS-David` is also the repository owner and may author changes, an
 owner-authored PR cannot satisfy its own approval requirement. Before enabling
