@@ -28,6 +28,28 @@ export function validateLoginInput(mode: CredentialMode, username: string, secre
 }
 
 export const GENERIC_LOGIN_FAILURE = 'Incorrect username or PIN.';
+export const SCHOOL_LIST_FAILURE =
+  'Could not load the school list. Teachers need it to sign in; check your connection and tap Retry.';
+
+export interface LoginSchool { code: string; name: string }
+
+/**
+ * Validate GET /auth/login-schools. Anything that is not a well-formed
+ * { schools: [{ code, name }] } yields an empty list; the picker never invents schools.
+ */
+export function parseLoginSchools(data: unknown): LoginSchool[] {
+  const list = (data as { schools?: unknown } | null | undefined)?.schools;
+  if (!Array.isArray(list)) return [];
+  const seen = new Set<string>();
+  const out: LoginSchool[] = [];
+  for (const item of list) {
+    const code = typeof item?.code === 'string' ? item.code.trim() : '';
+    if (!code || seen.has(code)) continue;
+    seen.add(code);
+    out.push({ code, name: typeof item?.name === 'string' && item.name.trim() ? item.name.trim() : code });
+  }
+  return out;
+}
 export const NETWORK_FAILURE =
   'Could not reach the server — check your connection, or it may just be starting back up after a period of inactivity (can take up to a minute). The first login on a device needs this to succeed; once signed in, you can keep working offline.';
 

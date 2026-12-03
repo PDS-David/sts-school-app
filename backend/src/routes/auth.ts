@@ -151,6 +151,15 @@ async function adoptCurrentCredential(user: any, typed: string): Promise<boolean
   }
 }
 
+// ── GET /auth/login-schools ───────────────────────────────────────────────────
+// Public (no session exists yet). Feeds the sign-in school picker, which
+// teachers use to say which school's account they mean when a username is
+// shared across schools. Code and display name only.
+router.get('/login-schools', async (_req, res) => {
+  const { rows } = await query('SELECT code, name FROM schools ORDER BY id');
+  return res.json({ schools: rows });
+});
+
 // ── POST /auth/login ──────────────────────────────────────────────────────────
 // One username field and one secret field for every account. The client never
 // says what kind of account it is and the server never trusts it if it did:
