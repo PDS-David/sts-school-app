@@ -782,46 +782,79 @@ router.get('/report/:student_id', async (req, res) => {
     [student.id, resolvedTermId],
   );
 
-  // T-007: only subjects whose total exists (all three components entered) count toward the
-  // summary. A NULL total must never be summed as 0 or counted in the average's denominator.
-  const totaledRows = scoreRows.filter((r) => r.total !== null && r.total !== undefined);
-  const totalScore = totaledRows.reduce((s, r) => s + Number(r.total), 0);
-  const n = totaledRows.length;
-
-  // Overall class position (rank by each student's own summed total across
-  // whatever subjects they have scores for this term) and class size — the
-  // "Overall Position X out of Y students" line in the report format.
-  // Deliberately a fresh query rather than reusing scoreRows/totalScore
-  // above: those are just this one student's rows, but ranking needs every
-  // student in the class summed the same way.
-  // DATA-03: rank within the class this student was recorded in for the term —
-  // the most common scores.class_name among their own rows (first seen wins a
-  // tie), or the live class when none of their rows carries a snapshot. Peers
-  // are matched on COALESCE(snapshot, live class) exactly as above.
+  // Determine the historical class first, then measure completeness against its ACTIVE curriculum.
   const snapshotCounts = new Map<string, number>();
-  for (const r of scoreRows) {
-    if (r.class_name) snapshotCounts.set(r.class_name, (snapshotCounts.get(r.class_name) ?? 0) + 1);
-  }
+  for (const r of scoreRows) if (r.class_name) snapshotCounts.set(r.class_name, (snapshotCounts.get(r.class_name) ?? 0) + 1);
   let termClass: string = student.class_name;
   let bestCount = 0;
-  for (const [cn, count] of snapshotCounts) {
-    if (count > bestCount) { termClass = cn; bestCount = count; }
-  }
-  // Overall position and class size are class-level: only for the approved class teacher of the class
-  // the term's scores were recorded in.
-  const noClassRank = isSubjectTeacher || (!!teacherScope && !teacherScope.grants.classTeacherClasses.includes(termClass));
-  const { rows: classTotals } = noClassRank ? { rows: [] as Array<{ student_id: string; grand_total: number }> } : await query(
-    `SELECT s3.student_id, SUM(s3.total) AS grand_total
-     FROM scores s3
-     JOIN students st3 ON st3.id = s3.student_id
-     LEFT JOIN report_roster_memberships rrm3
-       ON rrm3.student_id=st3.id AND rrm3.status='active'
-     WHERE COALESCE(s3.class_name, rrm3.class_name, st3.class_name) = $1 AND s3.term_id = $2
-       AND st3.school_code=$3 AND st3.deleted_at IS NULL
-     GROUP BY s3.student_id
-     HAVING COUNT(s3.total) > 0`,
-    [termClass, resolvedTermId, student.school_code],
+  for (const [cn, count] of snapshotCounts) if (count > bestCount) { termClass = cn; bestCount = count; }
+
+  const expectedSubjects = await expectedCurriculumSubjects(
+    student.school_code, termClass, teacherScope?.subjectIds ?? null,
   );
+  const expectedSubjectIds = new Set(expectedSubjects.map(subject => subject.id));
+  const scoreBySubject = new Map<number, any>(scoreRows.map((row: any) => [Number(row.subject_id), row]));
+  const completedExpectedRows = expectedSubjects
+    .map(subject => scoreBySubject.get(subject.id))
+    .filter((row: any) => row && row.ca1 != null && row.ca2 != null && row.exam != null && row.total != null);
+  const expectedSubjectCount = expectedSubjects.length;
+  const completedSubjectCount = completedExpectedRows.length;
+  const incompleteSubjectCount = Math.max(0, expectedSubjectCount - completedSubjectCount);
+  const assessmentStatus = expectedSubjectCount === 0
+    ? 'curriculum_unavailable'
+    : incompleteSubjectCount === 0 ? 'complete' : 'incomplete';
+  const totalScore = completedExpectedRows.reduce((sum: number, row: any) => sum + Number(row.total), 0);
+  const n = completedSubjectCount;
+  const reportScores = [
+    ...scoreRows,
+    ...expectedSubjects.filter(subject => !scoreBySubject.has(subject.id)).map(subject => ({
+      id: null, student_id: student.id, subject_id: subject.id, subject_name: subject.name,
+      ca1: null, ca2: null, exam: null, total: null, grade: null,
+      teacher_remark: null, class_average: null, class_highest: null, subject_position: null,
+      class_name: termClass,
+    })),
+  ].sort((a: any, b: any) => String(a.subject_name).localeCompare(String(b.subject_name)));
+
+  // Overall class position is calculated only over students with a complete score for every
+  // subject in the class's ACTIVE curriculum. Partial and missing assessments never enter ranking.
+  const noClassRank = isSubjectTeacher || (!!teacherScope && !teacherScope.grants.classTeacherClasses.includes(termClass));
+  const { rows: classTotals } = noClassRank || expectedSubjectCount === 0
+    ? { rows: [] as Array<{ student_id: string; grand_total: number; expected_subject_count: number; completed_subject_count: number }> }
+    : await query(
+      `WITH expected_subjects AS (
+         SELECT DISTINCT s.id AS subject_id
+           FROM nerdc_curriculum_packages p
+           JOIN subjects s ON s.school_code=p.school_code AND lower(s.name)=lower(p.subject_name)
+          WHERE p.school_code=$3 AND p.class_name=$1 AND p.status='ACTIVE'
+       ),
+       cohort AS (
+         SELECT DISTINCT st3.id AS student_id
+           FROM students st3
+           LEFT JOIN report_roster_memberships rrm3
+             ON rrm3.student_id=st3.id AND rrm3.status='active'
+          WHERE st3.school_code=$3 AND st3.deleted_at IS NULL
+            AND (
+              rrm3.class_name=$1
+              OR EXISTS (SELECT 1 FROM scores sx WHERE sx.student_id=st3.id AND sx.term_id=$2 AND sx.class_name=$1)
+            )
+       )
+       SELECT c.student_id,
+              COUNT(DISTINCT es.subject_id)::int AS expected_subject_count,
+              COUNT(DISTINCT sc.subject_id) FILTER (WHERE sc.total IS NOT NULL)::int AS completed_subject_count,
+              COALESCE(SUM(sc.total),0) AS grand_total
+         FROM cohort c
+         CROSS JOIN expected_subjects es
+         JOIN students st3 ON st3.id=c.student_id
+         LEFT JOIN report_roster_memberships rrm3
+           ON rrm3.student_id=st3.id AND rrm3.status='active'
+         LEFT JOIN scores sc
+           ON sc.student_id=c.student_id AND sc.subject_id=es.subject_id AND sc.term_id=$2
+          AND COALESCE(sc.class_name,rrm3.class_name,st3.class_name)=$1
+        GROUP BY c.student_id
+       HAVING COUNT(DISTINCT es.subject_id)>0
+          AND COUNT(DISTINCT sc.subject_id) FILTER (WHERE sc.total IS NOT NULL)=COUNT(DISTINCT es.subject_id)`,
+      [termClass, resolvedTermId, student.school_code],
+    );
   // Class size is the physical report roster plus students whose score
   // snapshots place them in this class for the requested historical term.
   // This includes roster members who have not yet received a score, excludes
@@ -844,9 +877,9 @@ router.get('/report/:student_id', async (req, res) => {
     [termClass, student.school_code, resolvedTermId],
   );
   const classSize = noClassRank ? null : Number(classSizeRows[0]?.class_size ?? 0);
-  const myTotal = classTotals.find((r) => r.student_id === student.id)?.grand_total;
-  const overallPosition = myTotal !== undefined
-    ? classTotals.filter((r) => Number(r.grand_total) > Number(myTotal)).length + 1
+  const myRankRow = classTotals.find((r) => r.student_id === student.id);
+  const overallPosition = assessmentStatus === 'complete' && myRankRow
+    ? classTotals.filter((r) => Number(r.grand_total) > Number(myRankRow.grand_total)).length + 1
     : null;
 
   const reportStudent = user.role === 'teacher'
@@ -856,13 +889,23 @@ router.get('/report/:student_id', async (req, res) => {
   return res.json({
     student: reportStudent,
     term,
-    scores: scoreRows,
+    scores: reportScores,
     attendance: { days_present: attRows[0]?.days_present ?? null, days_opened: term?.days_opened ?? 0 },
     class_record: recRows[0] ?? {},
+    completeness: {
+      expected_subject_count: expectedSubjectCount,
+      completed_subject_count: completedSubjectCount,
+      incomplete_subject_count: incompleteSubjectCount,
+      status: assessmentStatus,
+    },
     summary: {
       total_score: n ? totalScore : null,
       average: n ? +(totalScore / n).toFixed(2) : null,
       subject_count: n,
+      expected_subject_count: expectedSubjectCount,
+      completed_subject_count: completedSubjectCount,
+      incomplete_subject_count: incompleteSubjectCount,
+      assessment_status: assessmentStatus,
       overall_position: noClassRank ? null : overallPosition,
       class_size: classSize,
     },
@@ -924,11 +967,8 @@ router.get('/session-report/:student_id', async (req, res) => {
   const sessionScopeSql = teacherScope
     ? ` AND ${teacherScoreScopeSql(teacherScope.grants, 'COALESCE(sc.class_name, $5)', 'sc.subject_id', sessionParams)}`
     : '';
-  const { rows: expectedSubjectRows } = await query(
-    `SELECT id, name FROM subjects
-     WHERE school_code=$1 AND ($2::int[] IS NULL OR id=ANY($2::int[]))
-     ORDER BY name`,
-    [student.school_code, assignedSubjectIds],
+  const expectedSubjectRows = await expectedCurriculumSubjects(
+    student.school_code, student.class_name, assignedSubjectIds,
   );
   const { rows: scoreRows } = await query(
     `SELECT sc.*, sub.name AS subject_name
@@ -939,36 +979,62 @@ router.get('/session-report/:student_id', async (req, res) => {
     sessionParams,
   );
 
-  // Build the report from the school's expected subject list, not only from
-  // subjects that already have a score row. Otherwise a subject with no marks
-  // in any term disappears and can make an incomplete session look complete.
-  const bySubject = new Map<number, Record<number, number>>();
-  for (const row of scoreRows) {
-    if (!bySubject.has(Number(row.subject_id))) bySubject.set(Number(row.subject_id), {});
-    // T-007: a term whose total is still NULL is "not recorded", not a recorded zero.
-    if (row.total === null || row.total === undefined) continue;
-    bySubject.get(Number(row.subject_id))![Number(row.term_id)] = Number(row.total);
-  }
-
-  const subjects = expectedSubjectRows.map((subject) => {
-    const subjectTerms = bySubject.get(Number(subject.id)) ?? {};
-    const recorded = terms.map(t => subjectTerms[t.id]).filter((v): v is number => v !== undefined);
-    const session_total = recorded.length ? recorded.reduce((a, b) => a + b, 0) : null;
-    const session_average = recorded.length
-      ? +(recorded.reduce((a, b) => a + b, 0) / recorded.length).toFixed(2)
-      : null;
+  // Every subject is taken from the ACTIVE class curriculum, including subjects with no score row.
+  const scoreBySubjectTerm = new Map<string, any>();
+  for (const row of scoreRows) scoreBySubjectTerm.set(`${Number(row.subject_id)}:${Number(row.term_id)}`, row);
+  const subjects = expectedSubjectRows.map(subject => {
+    const term_scores = terms.map(term => {
+      const row = scoreBySubjectTerm.get(`${Number(subject.id)}:${Number(term.id)}`);
+      const missing_components = !row
+        ? ['ca1', 'ca2', 'exam']
+        : (['ca1', 'ca2', 'exam'] as const).filter(key => row[key] == null);
+      const complete = !!row && missing_components.length === 0 && row.total != null;
+      return {
+        term_id: Number(term.id), term_name: term.name,
+        total: complete ? Number(row.total) : null,
+        status: complete ? 'complete' : row ? 'partial' : 'missing_assessment',
+        missing_components,
+      };
+    });
+    const recorded = term_scores.filter(item => item.status === 'complete').map(item => item.total as number);
+    const session_total = recorded.length ? recorded.reduce((a,b) => a+b,0) : null;
+    const session_average = recorded.length ? +(session_total! / recorded.length).toFixed(2) : null;
     return {
-      subject_id: Number(subject.id),
-      subject_name: subject.name,
-      term_scores: terms.map(t => ({ term_id: t.id, term_name: t.name, total: subjectTerms[t.id] ?? null })),
-      terms_recorded: recorded.length,
-      session_total,
-      session_average,
+      subject_id: Number(subject.id), subject_name: subject.name,
+      term_scores, terms_recorded: recorded.length, terms_expected: 3,
+      incomplete_term_count: terms.length - recorded.length,
+      session_total, session_average,
       session_grade: session_average === null ? null : getGrade(session_average),
+      is_complete_session_subject: recorded.length === 3,
     };
   });
   const scoredSubjects = subjects.filter(subject => subject.terms_recorded > 0);
-  const termsPresent = new Set(scoreRows.filter(row => row.total !== null && row.total !== undefined).map(row => Number(row.term_id))).size;
+  const termsPresent = terms.length;
+  const termCompleteness = terms.map(term => {
+    const completed = subjects.filter(subject =>
+      subject.term_scores.find(score => score.term_id === Number(term.id))?.status === 'complete').length;
+    const expected = expectedSubjectRows.length;
+    return {
+      term_id: Number(term.id), term_name: term.name,
+      expected_subject_count: expected,
+      completed_subject_count: completed,
+      incomplete_subject_count: Math.max(0, expected - completed),
+      status: expected === 0 ? 'curriculum_unavailable' : completed === expected ? 'complete' : 'incomplete',
+    };
+  });
+  const missingTermCount = Math.max(0, 3 - terms.length);
+  const expectedAssessments = expectedSubjectRows.length * 3;
+  const completedAssessments = termCompleteness.reduce((sum, term) => sum + term.completed_subject_count, 0);
+  const incompleteAssessments = termCompleteness.reduce((sum, term) => sum + term.incomplete_subject_count, 0);
+  const missingTermAssessments = expectedSubjectRows.length * missingTermCount;
+  const completeSubjectCount = subjects.filter(subject => subject.is_complete_session_subject).length;
+  const incompleteSubjectCount = Math.max(0, expectedSubjectRows.length - completeSubjectCount);
+  const sessionComplete = terms.length === 3 && expectedSubjectRows.length > 0
+    && incompleteAssessments === 0;
+  const sessionStatus = expectedSubjectRows.length === 0
+    ? 'curriculum_unavailable'
+    : terms.length < 3 ? 'missing_terms'
+      : incompleteAssessments > 0 ? 'incomplete_assessments' : 'complete';
 
   const sessionSubjectOnly = !!teacherScope && !teacherScope.classTeacher;
   const { rows: attRows } = sessionSubjectOnly ? { rows: [] as Array<{ days_present: number | null }> } : await query(
@@ -995,7 +1061,20 @@ router.get('/session-report/:student_id', async (req, res) => {
     academic_year: year,
     terms: terms.map(t => ({ id: t.id, name: t.name, is_current: t.is_current })),
     terms_present: termsPresent,
-    is_complete_session: terms.length === 3 && subjects.length > 0 && subjects.every(s => s.terms_recorded === 3),
+    is_complete_session: sessionComplete,
+    session_status: sessionStatus,
+    missing_term_count: missingTermCount,
+    term_completeness: termCompleteness,
+    assessment_completeness: {
+      expected_assessments: expectedAssessments,
+      completed_assessments: completedAssessments,
+      incomplete_assessments: incompleteAssessments,
+      missing_term_assessments: missingTermAssessments,
+      expected_subject_count: expectedSubjectRows.length,
+      complete_subject_count: completeSubjectCount,
+      incomplete_subject_count: incompleteSubjectCount,
+      status: sessionStatus,
+    },
     subjects,
     attendance: sessionSubjectOnly
       ? { days_present: null, days_opened: null, terms_recorded: null, terms_expected: null }
@@ -1004,7 +1083,9 @@ router.get('/session-report/:student_id', async (req, res) => {
       grand_total,
       grand_average,
       subject_count: scoredSubjects.length,
-      expected_subject_count: subjects.length,
+      expected_subject_count: expectedSubjectRows.length,
+      complete_subject_count: completeSubjectCount,
+      incomplete_subject_count: incompleteSubjectCount,
     },
   });
 });
