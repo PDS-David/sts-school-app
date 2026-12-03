@@ -107,3 +107,14 @@ test('failed and queued score writes do not advance the saved baseline', () => {
   assert.match(save, /UNCONFIRMED_WRITE_TITLE/);
   assert.match(save, /Could not save scores/);
 });
+
+
+test('retrying a failed class-subject lookup must preserve the selected class', () => {
+  const setupEffect = source.slice(source.indexOf('useEffect(() => {'), source.indexOf('// Every teacher loads subjects'));
+  const subjectEffect = source.slice(source.indexOf('// Every teacher loads subjects'), source.indexOf('// Fetch just the selected class'));
+  // Initial setup and class-specific subject retries must be independent. A subject retry
+  // must not rerun setup's setSelClass(firstClass) and silently switch the teacher's class.
+  assert.match(subjectEffect, /subjectRetry/);
+  assert.doesNotMatch(subjectEffect, /setupRetry/);
+  assert.doesNotMatch(setupEffect, /\\[effectiveSchoolCode, setupRetry, isTeacher\\]/);
+});
