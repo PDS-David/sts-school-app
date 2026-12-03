@@ -56,6 +56,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Bootstrap disposable PostgreSQL schema
         run: npm run db:bootstrap --workspace=backend
+      - name: Apply numbered migrations required by real authentication and reporting routes
+        run: npm run db:migrate --workspace=backend
       - name: Run administrator teacher provisioning and assignment regressions
         run: node --import tsx --test --test-concurrency=1 tests/backend-teacher-assignment.integration.test.mts tests/backend-admin-registration-decisions.integration.test.mts
       - name: Typecheck backend
