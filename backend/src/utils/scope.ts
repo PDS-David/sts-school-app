@@ -571,12 +571,18 @@ export async function getMessageableUsers(user: AuthUser): Promise<MessageableUs
              JOIN classes tc ON tc.id=ta.class_id AND tc.school_code=ta.school_code
              WHERE ta.user_id=u.id AND ta.school_code=$1 AND ta.status='approved'
                AND (
-                 (tc.name = ANY($4::text[]))
+                 -- A class-teacher grant covers every approved teacher in that exact class.
+                 (ta.role='class_teacher' AND tc.name = ANY($6::text[]))
+                 -- A subject grant covers that class's class teacher and only peers
+                 -- holding the exact same approved class/subject assignment.
                  OR EXISTS (
                    SELECT 1
                    FROM jsonb_to_recordset($5::jsonb) AS sg(class_name text, subject_id integer)
                    WHERE sg.class_name=tc.name
-                     AND (ta.role='class_teacher' OR (ta.role='subject_teacher' AND ta.subject_id=sg.subject_id))
+                     AND (
+                       ta.role='class_teacher'
+                       OR (ta.role='subject_teacher' AND ta.subject_id=sg.subject_id)
+                     )
                  )
                )
            ))
@@ -592,7 +598,7 @@ export async function getMessageableUsers(user: AuthUser): Promise<MessageableUs
            ))
          )
        ORDER BY u.full_name`,
-      [user.school_code, user.id, studentClasses, parentClasses, JSON.stringify(subjectPairs)],
+      [user.school_code, user.id, studentClasses, parentClasses, JSON.stringify(subjectPairs), grants.classTeacherClasses],
     );
     return rows;
   }
