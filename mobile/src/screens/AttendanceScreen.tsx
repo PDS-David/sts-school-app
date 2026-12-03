@@ -190,7 +190,6 @@ export default function AttendanceScreen({ navigation }: any) {
         const conflictEntries = [...replayConflictEntries, ...durableEntries];
         const serverForm = buildAttendanceForm(classStudents, r.data.attendance ?? [], []);
         const form = buildAttendanceForm(classStudents, r.data.attendance ?? [], [...pending, ...conflictEntries]);
-        const scope = { accountId: namespace, schoolCode: effectiveSchoolCode, className: selClass, termId };
         setAttendanceVersions(captureAttendanceVersions(rosterIds, r.data.attendance ?? [], scope));
         setConflictFailedIds(conflicts.map(item => item.id));
         setConflictRecord(durableConflict);
