@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - fix/T-007-completeness-reporting-20261203
+      - ci/t007-teacher-auth-verify-20261203
   workflow_dispatch:
 
 permissions:
@@ -52,6 +53,7 @@ jobs:
           node --import tsx --test
           tests/backend-scores-null-not-zero.integration.test.mts
           tests/backend-session-report-completeness.integration.test.mts
+          tests/backend-scores-teacher-authorization.integration.test.mts
       - name: Run offline queue and retry regressions
         run: npm run test:mobile:offline
       - name: Run class-ranking and frontend contracts
