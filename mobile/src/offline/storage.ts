@@ -158,6 +158,21 @@ export function removeFromOutbox(id: string, userNamespace?: string): Promise<vo
   return outbox.remove(id, userNamespace);
 }
 
+/**
+ * Remove only accepted attendance requests covered by a durable resolution tombstone.
+ * This runs before the tombstone is deleted, so a restart cannot expose an already
+ * accepted request to a later background replay.
+ */
+export function removeAttendanceOutboxByIdempotencyKeys(keys: string[], userNamespace?: string): Promise<void> {
+  const acceptedKeys = new Set(keys.filter(key => typeof key === 'string' && key.length > 0));
+  if (acceptedKeys.size === 0) return Promise.resolve();
+  return outbox.update(items => items.filter(item => {
+    if (item.url !== '/attendance/bulk') return true;
+    const key = item.headers?.['Idempotency-Key'] ?? item.headers?.['idempotency-key'];
+    return !key || !acceptedKeys.has(key);
+  }), userNamespace);
+}
+
 export function supersedeQueuedAttendance(termId: number, studentIds: string[], userNamespace?: string): Promise<void> {
   return outbox.update(items => withoutSupersededAttendance(items, termId, studentIds), userNamespace);
 }
