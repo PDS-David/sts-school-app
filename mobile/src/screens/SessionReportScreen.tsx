@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, RefreshControl, Image } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, RefreshControl, Image, TouchableOpacity } from 'react-native';
 import api from '../api/client';
 import { Card, Btn, Loader, Empty, GradePill, RowItem, SectionHeader, Badge } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
@@ -61,7 +61,7 @@ export default function SessionReportScreen({ route }: any) {
       if (user?.role === 'teacher') {
         try {
           const termResponse = await api.get('/academic/terms', { params: { school_code: data.student?.school_code ?? user.school_code } });
-          const years = [...new Set((termResponse.data.terms ?? []).map((term: any) => String(term.academic_year)))].sort().reverse();
+          const years: string[] = Array.from(new Set<string>((termResponse.data.terms ?? []).map((term: any) => String(term.academic_year)))).sort().reverse();
           setAcademicYears(years);
         } catch {
           setAcademicYears([]);
