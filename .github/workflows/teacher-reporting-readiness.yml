@@ -16,15 +16,20 @@ on:
       - "mobile/src/screens/teacher/TeacherReportScreen.tsx"
       - "mobile/src/screens/teacher/TeacherSessionReportScreen.tsx"
       - "mobile/src/screens/teacher/ReportRemarksScreen.tsx"
+      - "mobile/src/screens/teacher/SubjectRemarksScreen.tsx"
       - "mobile/src/utils/teacherReporting.ts"
+      - "mobile/src/utils/subjectRemarks.ts"
       - "mobile/src/utils/reportAccess.ts"
       - "tests/backend-teacher-report-collation.integration.test.mts"
+      - "tests/backend-teacher-remarks-workflow.integration.test.mts"
       - "tests/backend-scores-teacher-authorization.integration.test.mts"
       - "tests/backend-student-report-term-scope.integration.test.mts"
       - "tests/backend-session-report-completeness.integration.test.mts"
       - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
       - "tests/mobile/teacher-reporting-workflow.test.mts"
       - "tests/mobile/report-print-export-policy.test.mts"
+      - "tests/mobile/report-remarks-screen.test.mts"
+      - "tests/mobile/subject-remarks.test.mts"
       - ".github/workflows/teacher-reporting-readiness.yml"
       - ".github/workflows/mobile-android-readiness.yml"
   push:
@@ -105,12 +110,15 @@ jobs:
           tests/backend-student-report-term-scope.integration.test.mts
           tests/backend-session-report-completeness.integration.test.mts
           tests/backend-attendance-remarks-teacher-authorization.integration.test.mts
+          tests/backend-teacher-remarks-workflow.integration.test.mts
       - name: Run mobile teacher reporting and print/export policy regressions
         run: >-
           node --import tsx --test
           tests/mobile/teacher-reporting-workflow.test.mts
           tests/mobile/report-print-export-policy.test.mts
           tests/mobile/frontend-contracts.test.mts
+          tests/mobile/report-remarks-screen.test.mts
+          tests/mobile/subject-remarks.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
       - name: Typecheck mobile
