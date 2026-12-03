@@ -199,9 +199,9 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, revoked.token)).status, 403,
       'revoked assignments (stored as inactive) grant no attendance access');
 
-    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[1], term_id: termId, days_present: 9 })).status, 403,
+    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[1], term_id: termId, days_present: 9, expected_version: 0 })).status, 403,
       'a class teacher cannot write attendance for a different class');
-    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[2], term_id: secondaryTermId, days_present: 9 })).status, 403,
+    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[2], term_id: secondaryTermId, days_present: 9, expected_version: 0 })).status, 403,
       'a teacher cannot write attendance across school boundaries');
 
     await query(
@@ -209,14 +209,14 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
        VALUES('primary',$1,$2,$3,now())`,
       [className, termId, classTeacher.id],
     );
-    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 15 })).status, 403,
+    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 15, expected_version: 2 })).status, 403,
       'class locks prevent an assigned teacher from changing attendance');
-    assert.equal((await put('/', admin.token, { student_id: studentIds[0], term_id: termId, days_present: 16 })).status, 200,
+    assert.equal((await put('/', admin.token, { student_id: studentIds[0], term_id: termId, days_present: 16, expected_version: 2 })).status, 200,
       'administrators retain their existing ability to correct attendance past a class lock');
 
     assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, mixed.token)).status, 200,
       'a mixed-role teacher retains class-teacher attendance access in the approved class');
-    assert.equal((await put('/', mixed.token, { student_id: studentIds[1], term_id: termId, days_present: 17 })).status, 403,
+    assert.equal((await put('/', mixed.token, { student_id: studentIds[1], term_id: termId, days_present: 17, expected_version: 0 })).status, 403,
       'a subject grant in another class does not confer class-wide attendance access');
 
     const teacherClasses = await getAcademic('/classes', classTeacher.token);
