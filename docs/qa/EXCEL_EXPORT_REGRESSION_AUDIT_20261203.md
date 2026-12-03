@@ -41,7 +41,7 @@ Authorization note: this is an admin-only, school-wide export. It does not accep
 - The workflow runs `npm ci --ignore-scripts`, prints the resolved version through ESM import, bootstraps disposable PostgreSQL 16, applies numbered migrations, runs `npm run test:backend:export-excel`, and typechecks the backend.
 - Existing successful run **47018718362**: the Actions job log explicitly printed `xlsx 0.20.3`; PostgreSQL bootstrap and migrations through 0027 passed; the original real-route regression passed 1/1; backend TypeScript check passed.
 - That run's Postgres service log also exposed two swallowed fixture-cleanup FK errors: deleting the school before its students/roster rows and deleting the admin before score rows. The test now deletes scores, roster memberships, students, subjects, terms, user and schools in dependency order, and no longer suppresses cleanup failures.
-- Expanded regression run **47019502899** on the updated test commit: status pending at the time this audit text was prepared. Do not treat the earlier run as verification of the expanded assertions; update this section with its final job result and parsed workbook evidence before acceptance.
+- Expanded regression run **47019502899** on test commit `39427be03095317ed271f40212a542221de7e11f`: **SUCCESS** (job `143957414586`). Log confirms `xlsx 0.20.3`, PostgreSQL bootstrap, numbered migrations through 0027, the real-route regression **1/1 passed, 0 failed**, backend TypeScript check passed, and cleanup completed. The Postgres log contains no FK cleanup errors on this run. The assertions parse the downloaded workbook and verify numeric marks/zero/blank values, no synthetic score row for the no-marks student, school isolation (foreign student absent and cross-school request 403), and current-term-only scores while both terms remain in the Terms sheet.
 - Workflow: `.github/workflows/backend-admin-export-excel.yml`. Existing push trigger and pull-request path filters include the export route, scores route, score helper, migrations, test and workflow. Existing workflow safeguards were retained; no Android/APK job was added or altered.
 
 ## LTA3 completeness API contract — coordination required
@@ -60,9 +60,9 @@ Until that coordination lands, no completeness status/count column is emitted. A
 
 ## Remaining verification gaps and acceptance
 
-- **Numeric / zero / NULL export semantics:** implementation exists; original pinned-0.20.3 CI run passed the original real-endpoint regression. Expanded regression run 47019502899 must pass before final code acceptance.
-- **School isolation:** added to the expanded regression; awaiting its CI result.
-- **Current-term isolation:** added to the expanded regression; awaiting its CI result.
+- **Numeric / zero / NULL export semantics:** implementation and expanded regression passed on pinned xlsx 0.20.3 in run 47019502899.
+- **School isolation:** passed in run 47019502899.
+- **Current-term isolation:** passed in run 47019502899.
 - **No-entered-marks student:** added as an explicit assertion that no synthetic zero row is exported; a completeness status for that student remains blocked on the LTA3 reusable contract.
 - **Incomplete subjects / missing terms in Excel:** not yet represented. LTA3's API distinguishes these, but export integration is blocked on the shared service contract.
 - **Class/student authorization:** the existing endpoint is admin-only and school-wide. It is not a class-filtered teacher export; do not describe it as such.
