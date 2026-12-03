@@ -81,6 +81,8 @@ jobs:
           tests/backend-attendance-remarks-teacher-authorization.integration.test.mts
           tests/backend-attendance-report-scope.integration.test.mts
           tests/backend-attendance-bulk.integration.test.mts
+      - name: Run Excel export completeness workbook regression
+        run: npm run test:backend:export-excel
       - name: Run mobile school-login contracts
         run: npm run test:mobile:auth
       - name: Run approved attendance access and offline ordering
@@ -99,7 +101,7 @@ jobs:
           tests/mobile/score-entry-screen.test.mts
           tests/mobile/teacher-reporting-workflow.test.mts
       - name: Run report template regressions
-        run: node --import tsx --test tests/mobile/report-template.test.mts
+        run: node --import tsx --test tests/mobile/report-template.test.mts tests/mobile/session-report-template.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
       - name: Typecheck mobile

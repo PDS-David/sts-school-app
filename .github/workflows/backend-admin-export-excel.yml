@@ -1,0 +1,65 @@
+name: Backend admin Excel export
+
+on:
+  push:
+    branches: [test/excel-export-regression-20261203, integration/teacher-reporting-candidate-20261203]
+  pull_request:
+    branches: [master, 'fix/**', 'integration/**']
+    paths:
+      - "backend/src/routes/admin.ts"
+      - "backend/src/routes/scores.ts"
+      - "backend/src/services/reportCompleteness.ts"
+      - "backend/src/utils/scoreComponents.ts"
+      - "backend/migrations/**"
+      - "tests/backend-admin-export-excel.integration.test.mts"
+      - ".github/workflows/backend-admin-export-excel.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  admin-export-excel:
+    name: PostgreSQL Excel export and completeness workbook
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sts_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sts_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/sts_test
+      NODE_ENV: test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked workspace dependencies (pinned xlsx)
+        run: npm ci --ignore-scripts
+      - name: Show resolved xlsx version
+        run: node --input-type=module -e "const m = await import('xlsx'); console.log('xlsx', m.version)"
+      - name: Bootstrap disposable PostgreSQL schema
+        run: npm run db:bootstrap --workspace=backend
+      - name: Apply numbered migrations against the fresh baseline
+        run: npm run db:migrate --workspace=backend
+      - name: Run Excel export regression through the real route
+        run: npm run test:backend:export-excel
+      - name: Typecheck backend
+        run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json

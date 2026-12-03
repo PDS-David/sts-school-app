@@ -30,7 +30,8 @@
     "test:ss1": "node --import tsx --test tests/ss1/english.package.test.mts tests/ss1/bookkeeping.package.test.mts tests/ss1/bookkeeping.assessment.test.mts tests/ss1/biology.package.test.mts tests/ss1/yoruba.package.test.mts tests/ss1/chemistry.package.test.mts",
     "test": "npm run test:static && npm run test:ss1",
     "test:ss1:yoruba": "node --import tsx --test tests/ss1/yoruba.package.test.mts",
-    "test:ss1:chemistry": "node --import tsx --test tests/ss1/chemistry.package.test.mts"
+    "test:ss1:chemistry": "node --import tsx --test tests/ss1/chemistry.package.test.mts",
+    "test:backend:export-excel": "node --import tsx --test tests/backend-admin-export-excel.integration.test.mts"
   },
   "workspaces": [
     "backend",
