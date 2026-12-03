@@ -8,7 +8,7 @@ test('report remarks screen lists only classes where the teacher is an approved 
   // The backend returns class-teacher classes only for scope=attendance; subject-only classes would
   // 404 on load and 403 on save, so the screen must not offer their students.
   assert.ok(screen.includes("api.get('/academic/classes', { params: { scope: 'attendance' } })"));
-  assert.ok(screen.includes('classTeacherClasses.has(String(student.class_name'));
+  assert.ok(screen.includes('classTeacherClasses.has(student.class_name'));
 });
 
 test('report remarks screen saves only the class-teacher remark and keeps the principal remark read-only', () => {
