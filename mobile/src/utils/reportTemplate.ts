@@ -62,6 +62,12 @@ export function renderTermReportHtml(
   const attendance = report?.attendance ?? {};
   const classRecord = report?.class_record ?? {};
   const scores = Array.isArray(report?.scores) ? report.scores : [];
+  const expectedSubjects = Number(summary.expected_subject_count ?? report?.completeness?.expected_subject_count ?? 0);
+  const completedSubjects = Number(summary.completed_subject_count ?? report?.completeness?.completed_subject_count ?? summary.subject_count ?? 0);
+  const incompleteSubjects = Number(summary.incomplete_subject_count ?? report?.completeness?.incomplete_subject_count ?? Math.max(0, expectedSubjects - completedSubjects));
+  const explicitAssessmentStatus = summary.assessment_status ?? report?.completeness?.status;
+  const assessmentStatus = explicitAssessmentStatus
+    ?? (expectedSubjects > 0 && incompleteSubjects > 0 ? 'incomplete' : expectedSubjects > 0 ? 'complete' : 'unknown');
   const isPrimary = student.school_code === 'primary';
   const maxima = isPrimary
     ? { ca1: 20, ca2: 20, exam: 60 }
@@ -132,6 +138,7 @@ export function renderTermReportHtml(
   .student-info > div:last-child { border-right: 0; }
   .label { display: block; font-size: 7px; letter-spacing: .6px; font-weight: 700; color: #555; margin-bottom: 3px; }
   .value { display: block; font-size: 10px; font-weight: 700; overflow-wrap: anywhere; }
+  .assessment-notice { margin: 5px 0; padding: 6px 8px; border: 1px solid #9a6b13; background: #fff7e5; color: #714900; font-size: 8px; font-weight: 700; }
   .attendance { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #111; border-top: 0; background: #f0f0f0; }
   .attendance > div { text-align: center; padding: 5px 3px 6px; border-right: 1px solid #bbb; }
   .attendance > div:last-child { border-right: 0; }
@@ -192,6 +199,10 @@ export function renderTermReportHtml(
     <div><span class="label">TERM / SESSION</span><span class="value">${display(term.name, '')}, ${display(term.academic_year, '')}</span></div>
   </section>
 
+  ${assessmentStatus === 'complete' || assessmentStatus === 'unknown' ? '' : '<section class="assessment-notice">' + (assessmentStatus === 'curriculum_unavailable'
+    ? 'ASSESSMENT COMPLETENESS UNKNOWN — No active class curriculum is configured; this report cannot be certified complete.'
+    : 'INCOMPLETE ASSESSMENT — ' + completedSubjects + ' of ' + expectedSubjects + ' expected subjects complete; ' + incompleteSubjects + ' incomplete or missing.') + '</section>'}
+
   <section class="attendance">
     <div><span class="label">DAYS SCHOOL OPENED</span><span class="value">${daysOpened > 0 ? daysOpened : "—"}</span></div>
     <div><span class="label">DAYS PRESENT</span><span class="value">${display(daysPresent)}</span></div>
@@ -219,7 +230,7 @@ export function renderTermReportHtml(
   <section class="summary">
     <div><span class="label">TOTAL SCORE</span><span class="value">${formatNumber(summary.total_score)}</span></div>
     <div><span class="label">AVERAGE</span><span class="value">${formatNumber(summary.average)}%</span></div>
-    <div><span class="label">SUBJECTS TAKEN</span><span class="value">${display(summary.subject_count, '0')}</span></div>
+    <div><span class="label">${expectedSubjects > 0 ? 'SUBJECTS COMPLETE / EXPECTED' : 'SUBJECTS TAKEN'}</span><span class="value">${expectedSubjects > 0 ? display(completedSubjects, '0') + ' / ' + display(expectedSubjects, '0') : display(summary.subject_count, '0')}</span></div>
   </section>
 
   <section class="key">
@@ -266,6 +277,12 @@ export function renderSessionReportHtml(
   const subjects = Array.isArray(report?.subjects) ? report.subjects : [];
   const termsPresent = Number(report?.terms_present ?? 0);
   const complete = report?.is_complete_session === true;
+  const assessment = report?.assessment_completeness ?? {};
+  const missingTermCount = Number(report?.missing_term_count ?? Math.max(0, 3 - termsPresent));
+  const incompleteAssessments = Number(assessment.incomplete_assessments ?? 0);
+  const completedAssessments = Number(assessment.completed_assessments ?? 0);
+  const expectedAssessments = Number(assessment.expected_assessments ?? 0);
+  const sessionStatus = report?.session_status ?? (complete ? 'complete' : 'incomplete_assessments');
   const termHeaders = terms.map((term: any) => {
     const name = String(term?.name ?? '');
     const match = name.match(/^(\d)/);
@@ -320,13 +337,15 @@ export function renderSessionReportHtml(
     <div class="student-name">${display(student.full_name, '')}</div>
     <div class="student-meta">${display(student.class_name, '')} &middot; Adm: ${display(student.admission_number)}</div>
   </div>
-  ${!complete ? `<div class="notice">Session in progress — ${termsPresent} of 3 terms recorded (${terms.map((term: any) => display(term?.name, '')).join(', ')}). Totals reflect only the terms entered so far.${noScores ? ' No scores have been entered yet.' : ''}</div>` : ''}
+  ${!complete ? '<div class="notice">' + (missingTermCount > 0 ? 'MISSING TERMS — ' + missingTermCount + ' of 3 terms have not been created/recorded. ' : '') + (incompleteAssessments > 0 ? 'INCOMPLETE ASSESSMENTS — ' + completedAssessments + ' of ' + expectedAssessments + ' expected term-subject assessments are complete. ' : '') + (sessionStatus === 'curriculum_unavailable' ? 'ASSESSMENT COMPLETENESS UNKNOWN — No active class curriculum is configured. ' : '') + 'Totals reflect only complete subject-term assessments.' + (noScores ? ' No scores have been entered yet.' : '') + '</div>' : ''}
   <table>
     <tr class="summary-row"><td class="summary-label">Terms Recorded</td><td class="summary-value">${termsPresent} / 3</td></tr>
     <tr class="summary-row"><td class="summary-label">Days Opened (session)</td><td class="summary-value">${display(attendance?.days_opened)}</td></tr>
     <tr class="summary-row"><td class="summary-label">Days Present (session)</td><td class="summary-value">${display(attendance?.days_present)}</td></tr>
     <tr class="summary-row"><td class="summary-label">Subjects with scores</td><td class="summary-value">${display(subjectCount, '0')}</td></tr>
     <tr class="summary-row"><td class="summary-label">Subjects expected</td><td class="summary-value">${display(expectedSubjectCount, '0')}</td></tr>
+    <tr class="summary-row"><td class="summary-label">Subjects complete for all terms</td><td class="summary-value">${display(summary?.complete_subject_count ?? 0, '0')}</td></tr>
+    <tr class="summary-row"><td class="summary-label">Subjects incomplete for session</td><td class="summary-value">${display(summary?.incomplete_subject_count ?? expectedSubjectCount, '0')}</td></tr>
     <tr class="summary-row"><td class="summary-label">Session Grand Total</td><td class="summary-value">${display(summary?.grand_total)}</td></tr>
     <tr class="summary-row"><td class="summary-label">Session Average</td><td class="summary-value">${summary?.grand_average === null || summary?.grand_average === undefined ? '—' : `${escapeHtml(summary.grand_average)}%`}</td></tr>
   </table>

@@ -13,6 +13,7 @@ import { useAuth } from '../api/AuthContext';
 import { useAdminSchool } from '../api/AdminSchoolContext';
 import { SchoolSwitcherBar } from '../components/SchoolSwitcherBar';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { NOT_ENTERED, entryTotal, toScorePayload } from '../utils/scoreDisplay';
 
 interface Student { id: string; full_name: string; class_name: string; }
 interface Subject { id: number; name: string; }
@@ -203,9 +204,10 @@ export default function ScoreEntryScreen({ navigation }: any) {
         student_id: r.student_id,
         subject_id: Number(selSub),
         term_id: Number(selTerm),
-        ca1: Number(r.ca1 || 0),
-        ca2: Number(r.ca2 || 0),
-        exam: Number(r.exam || 0),
+        // T-007: a blank box is "not entered" (null), never 0. A typed 0 stays 0.
+        ca1: toScorePayload(r.ca1),
+        ca2: toScorePayload(r.ca2),
+        exam: toScorePayload(r.exam),
         teacher_remark: r.teacher_remark,
       }));
     if (!payload.length) { setInfoDialog({ title: 'No scores entered', message: 'Enter at least one score before saving.' }); return; }
@@ -361,7 +363,8 @@ export default function ScoreEntryScreen({ navigation }: any) {
                   <Text style={styles.ghCell}>Total</Text>
                 </View>
                 {rows.map((r, i) => {
-                  const total = (Number(r.ca1) || 0) + (Number(r.ca2) || 0) + (Number(r.exam) || 0);
+                  // Same rule as the server: a total exists only once all three marks are entered.
+                  const total = entryTotal(r.ca1, r.ca2, r.exam);
                   return (
                     <React.Fragment key={r.student_id}>
                     <View style={[styles.gridRow, i % 2 === 0 && styles.gridRowAlt]}>
@@ -372,13 +375,13 @@ export default function ScoreEntryScreen({ navigation }: any) {
                             value={r[f]}
                             onChangeText={v => updateRow(i, f, v)}
                             keyboardType="numeric"
-                            placeholder="0"
+                            placeholder="—"
                             accessibilityLabel={`${r.name} ${f.toUpperCase()} score`}
                             style={{ marginBottom: 0 }}
                           />
                         </View>
                       ))}
-                      <Text style={[styles.gdCell, styles.totalCell]}>{total || '—'}</Text>
+                      <Text style={[styles.gdCell, styles.totalCell]}>{total === null ? NOT_ENTERED : total}</Text>
                     </View>
                     <View style={{ paddingHorizontal: 10, paddingBottom: 8 }}>
                       <Input
