@@ -39,6 +39,9 @@ type SelfRegistrationInput = {
   admissionNumber?: string;
   className?: string;
   wardAdmissionNumber?: string;
+  teacherType?: 'class_teacher' | 'subject_teacher';
+  teacherClassNames?: string[];
+  teacherSubjectIds?: number[];
 };
 
 export type SelfRegistrationResult =
@@ -237,6 +240,35 @@ export async function registerSelfServiceAccount(
 
     let studentId: string | null = null;
     let onlineClassName: string | null = null;
+    if (input.role === 'teacher') {
+      const classNames = [...new Set(input.teacherClassNames ?? [])];
+      const subjectIds = [...new Set(input.teacherSubjectIds ?? [])];
+      if (!input.teacherType || !['class_teacher', 'subject_teacher'].includes(input.teacherType)) {
+        throw new Error('Select whether you are registering as a class teacher or subject teacher.');
+      }
+      if (!classNames.length || classNames.some(name => typeof name !== 'string' || !name.trim())) {
+        throw new Error('Select at least one teaching class.');
+      }
+      if (input.teacherClassNames?.length !== classNames.length) throw new Error('Teaching classes must be unique.');
+      const { rows: classes } = await client.query(
+        'SELECT name FROM classes WHERE school_code=$1 AND name=ANY($2::text[])',
+        [input.schoolCode, classNames],
+      );
+      if (classes.length !== classNames.length) return { kind: 'class_not_found' };
+      if (input.teacherType === 'subject_teacher') {
+        if (!subjectIds.length || subjectIds.some(id => !Number.isSafeInteger(id) || id <= 0)) {
+          throw new Error('Select at least one teaching subject.');
+        }
+        const { rows: subjects } = await client.query(
+          'SELECT id FROM subjects WHERE school_code=$1 AND id=ANY($2::int[])',
+          [input.schoolCode, subjectIds],
+        );
+        if (subjects.length !== subjectIds.length) return { kind: 'subject_not_found' };
+      } else if (subjectIds.length) {
+        throw new Error('Class teachers do not need to select individual subjects.');
+      }
+    }
+
     if (input.role === 'student') {
       if (input.className?.trim()) {
         const { rows: classes } = await client.query(
@@ -314,7 +346,26 @@ export async function registerSelfServiceAccount(
     await client.query('RELEASE SAVEPOINT username_insert');
     const user = users[0];
 
-    if (input.role === 'student' && onlineClassName) {
+    if (input.role === 'teacher') {
+      const classNames = [...new Set(input.teacherClassNames ?? [])];
+      if (input.teacherType === 'class_teacher') {
+        await client.query(
+          `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+           SELECT $1,$2,c.id,'class_teacher',NULL,'pending','self_registration'
+             FROM classes c WHERE c.school_code=$2 AND c.name=ANY($3::text[])`,
+          [user.id, input.schoolCode, classNames],
+        );
+      } else {
+        await client.query(
+          `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+           SELECT $1,$2,c.id,'subject_teacher',s.id,'pending','self_registration'
+             FROM classes c CROSS JOIN subjects s
+            WHERE c.school_code=$2 AND c.name=ANY($3::text[])
+              AND s.school_code=$2 AND s.id=ANY($4::int[])`,
+          [user.id, input.schoolCode, classNames, [...new Set(input.teacherSubjectIds ?? [])]],
+        );
+      }
+    } else if (input.role === 'student' && onlineClassName) {
       // Independent online-learning profile: no admission number and no physical report-roster membership.
       await client.query(
         'INSERT INTO students(school_code,full_name,class_name,user_id) VALUES($1,$2,$3,$4)',
