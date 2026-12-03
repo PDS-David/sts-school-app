@@ -49,7 +49,7 @@ router.get('/pending', async (req, res) => {
                         FROM teacher_assignments ta
                         JOIN classes c ON c.id=ta.class_id AND c.school_code=ta.school_code
                         LEFT JOIN subjects s ON s.id=ta.subject_id AND s.school_code=ta.school_code
-                       WHERE ta.user_id=u.id AND ta.origin='self_registration'), '[]'::json) AS requested_teacher_assignments
+                       WHERE ta.user_id=u.id AND ta.school_code=u.school_code AND ta.origin='self_registration'), '[]'::json) AS requested_teacher_assignments
        FROM users u
       WHERE u.pending_admin_review = TRUE AND u.is_active = TRUE
         AND u.role = ANY($1::text[]) AND ($2::text IS NULL OR u.school_code=$2)
