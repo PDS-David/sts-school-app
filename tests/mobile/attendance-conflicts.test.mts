@@ -115,3 +115,14 @@ test('corrupt or mismatched persisted conflict data is never surfaced', async ()
   storage.values.set(key, JSON.stringify({ ...record, accountId: 'teacher-B' }));
   assert.equal(await store.get(scope), null);
 });
+
+
+test('discard restores a blank baseline for a rejected student with no server row', () => {
+  const current = { 'student-1': '17', 'student-2': '8', 'student-3': '6' };
+  const discarded = applyAttendanceConflictServerValues(current, [
+    { student_id: 'student-1', days_present: 17, expected_version: 2 },
+    { student_id: 'student-2', days_present: 8, expected_version: 1 },
+  ], { 'student-1': '14' });
+  assert.deepEqual(discarded, { 'student-1': '14', 'student-2': '', 'student-3': '6' });
+  assert.deepEqual(current, { 'student-1': '17', 'student-2': '8', 'student-3': '6' });
+});

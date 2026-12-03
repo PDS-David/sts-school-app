@@ -367,14 +367,26 @@ export default function AttendanceScreen({ navigation }: any) {
         const nextVersions = captureAttendanceVersions(returnedIds, returned, scope);
         setAttendanceVersions(prev => ({ ...prev, ...nextVersions }));
       }
-      if (conflictFailedIds.length) {
-        await Promise.all(conflictFailedIds.map(id => removeFailedWrite(id, namespace).catch(() => {})));
-        setConflictFailedIds([]);
+      // A confirmed server save is not enough to claim recovery is complete:
+      // the durable failed-write/conflict records must also be removed. If
+      // cleanup fails, retain the recovery gate and tell the teacher not to
+      // submit the already-confirmed values again.
+      try {
+        for (const id of conflictFailedIds) await removeFailedWrite(id, namespace);
+        if (conflictRecord) {
+          await removeAttendanceConflict({ accountId: namespace, schoolCode: effectiveSchoolCode, className: selClass, termId });
+        }
+      } catch {
+        setConflictPending(true);
+        setInfoDialog({
+          title: 'Attendance saved; recovery cleanup incomplete',
+          message: 'The server confirmed attendance, but this device could not clear all saved conflict records. Do not submit these entries again. Keep the app data intact and contact the administrator for recovery before continuing.',
+        });
+        return;
       }
-      if (conflictRecord) {
-        await removeAttendanceConflict({ accountId: namespace, schoolCode: effectiveSchoolCode, className: selClass, termId }).catch(() => {});
-        setConflictRecord(null); setConflictServerValues({});
-      }
+      setConflictFailedIds([]);
+      setConflictRecord(null);
+      setConflictServerValues({});
       setConflictPending(false);
       setLoadNotice('');
       setInfoDialog({
@@ -483,11 +495,20 @@ export default function AttendanceScreen({ navigation }: any) {
                     return <Text key={entry.student_id} style={styles.td}>{student.full_name}: Server {conflictServerValues[entry.student_id] ?? '—'} | Your entry {entries[entry.student_id] ?? String(entry.days_present)}</Text>;
                   })}
                   <Btn label="Discard rejected entries and use server values" variant="outline" onPress={async () => {
-                    setEntries(prev => applyAttendanceConflictServerValues(prev, conflictRecord.entries, conflictServerValues));
-                    await removeAttendanceConflict({ accountId: getCacheNamespace(), schoolCode: effectiveSchoolCode, className: selClass, termId: Number(selTerm) }).catch(() => {});
-                    await Promise.all(conflictFailedIds.map(id => removeFailedWrite(id, getCacheNamespace()).catch(() => {})));
+                    const discardedEntries = applyAttendanceConflictServerValues(entries, conflictRecord.entries, conflictServerValues);
+                    try {
+                      for (const id of conflictFailedIds) await removeFailedWrite(id, getCacheNamespace());
+                      await removeAttendanceConflict({ accountId: getCacheNamespace(), schoolCode: effectiveSchoolCode, className: selClass, termId: Number(selTerm) });
+                    } catch {
+                      setInfoDialog({
+                        title: 'Local discard not fully saved',
+                        message: 'The server values are ready, but this device could not clear all durable conflict records. Your recovery record has been retained; do not submit until cleanup can be completed.',
+                      });
+                      return;
+                    }
+                    setEntries(discardedEntries);
                     setConflictFailedIds([]); setConflictRecord(null); setConflictServerValues({}); setConflictPending(false);
-                    setLoadNotice('Rejected local entries discarded. The form now uses the latest server values.');
+                    setLoadNotice('Rejected local entries discarded. The form now uses the latest live server values.');
                   }} />
                   <Text style={styles.loadError}>To keep your entries, leave them unchanged and press Save Attendance. Fresh server versions have been loaded.</Text>
                 </View>

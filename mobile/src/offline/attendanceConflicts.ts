@@ -97,9 +97,12 @@ export function applyAttendanceConflictServerValues(
 ): Record<string, string> {
   const next = { ...currentEntries };
   for (const entry of conflictEntries) {
-    if (Object.prototype.hasOwnProperty.call(serverValues, entry.student_id)) {
-      next[entry.student_id] = serverValues[entry.student_id];
-    }
+    // A missing attendance row is a real server baseline too: the form's
+    // canonical representation for "no saved row" is blank. Never retain a
+    // rejected teacher value when the conflict is explicitly discarded.
+    next[entry.student_id] = Object.prototype.hasOwnProperty.call(serverValues, entry.student_id)
+      ? serverValues[entry.student_id]
+      : '';
   }
   return next;
 }

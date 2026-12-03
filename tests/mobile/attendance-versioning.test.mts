@@ -178,6 +178,12 @@ test('AttendanceScreen exposes the complete conflict recovery path and retains t
   assert.ok(screen.includes('Latest server values versus your retained entries'), 'the recovery panel presents a server/local comparison');
   assert.ok(screen.includes('Discard rejected entries and use server values'), 'the teacher has an explicit discard-and-use-server resolution');
   assert.ok(screen.includes('applyAttendanceConflictServerValues(prev, conflictRecord.entries, conflictServerValues)'), 'discard applies the latest server values only to rejected entries');
+  const discardStart = screen.indexOf('const discardedEntries = applyAttendanceConflictServerValues');
+  const discardEnd = screen.indexOf('Rejected local entries discarded', discardStart);
+  const discardHandler = screen.slice(discardStart, discardEnd);
+  assert.ok(discardStart >= 0 && !discardHandler.includes('api.put('), 'discard must never submit an attendance write');
+  assert.ok(screen.includes('Attendance saved; recovery cleanup incomplete'), 'confirmed save with failed durable cleanup is reported truthfully');
+  assert.ok(screen.includes('Local discard not fully saved'), 'failed local discard cleanup is not silently treated as complete');
   assert.ok(screen.includes('onPress={handleSave}'), 'retaining and resubmitting requires the teacher to press Save Attendance explicitly');
   const confirmationGate = save.indexOf('if (!isServerConfirmedWrite(attendanceResponse))');
   const successNotice = save.indexOf("title: termSaved ? 'Term details and attendance saved' : 'Attendance saved'");
