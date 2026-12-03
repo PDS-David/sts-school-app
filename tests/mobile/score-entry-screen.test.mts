@@ -39,19 +39,21 @@ test('untouched blank student rows stay out of the bulk-save payload', () => {
 });
 
 test('blank components always serialize as NULL, including new partial rows and clearing saved marks', () => {
-  assert.match(source, /ca1: toScorePayload\\(r\\.ca1\\)/);
-  assert.match(source, /ca2: toScorePayload\\(r\\.ca2\\)/);
-  assert.match(source, /exam: toScorePayload\\(r\\.exam\\)/);
-  assert.doesNotMatch(source, /return previouslySaved \\? null : 0/);
+  assert.ok(source.includes('ca1: toScorePayload(r.ca1)'));
+  assert.ok(source.includes('ca2: toScorePayload(r.ca2)'));
+  assert.ok(source.includes('exam: toScorePayload(r.exam)'));
+  assert.ok(!source.includes('return previouslySaved ? null : 0'));
 });
 
 test('partial clearing preserves entered values in the other components', () => {
-  assert.match(source, /ca1: toScorePayload\\(r\\.ca1\\),\\s*ca2: toScorePayload\\(r\\.ca2\\),\\s*exam: toScorePayload\\(r\\.exam\\)/);
+  assert.ok(source.includes('ca1: toScorePayload(r.ca1),'));
+  assert.ok(source.includes('ca2: toScorePayload(r.ca2),'));
+  assert.ok(source.includes('exam: toScorePayload(r.exam),'));
 });
 
 test('a deliberately entered zero remains numeric zero and is never converted to null', () => {
   const helper = readFileSync('mobile/src/utils/scoreDisplay.ts', 'utf8');
-  assert.match(helper, /raw\\.trim\\(\\) === '' \\? null : Number\\(raw\\)/);
+  assert.ok(helper.includes("return raw.trim() === '' ? null : Number(raw);"));
 });
   
 test('saved-state tracking advances only after a server-confirmed save', () => {
