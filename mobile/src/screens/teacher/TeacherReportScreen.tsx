@@ -59,7 +59,7 @@ export default function TeacherReportScreen({ route, navigation }: any) {
     ? classTeacherScopeParam
     : reportHasClassContext;
   const hasClassContext = isClassTeacherScope;
-  const subjectOnlyScope = !isClassTeacherScope;
+  const subjectOnlyScope = classTeacherScopeParam === false;
 
   return (
     <ScrollView
