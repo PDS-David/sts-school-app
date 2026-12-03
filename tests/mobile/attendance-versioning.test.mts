@@ -159,7 +159,7 @@ test('AttendanceScreen exposes the complete conflict recovery path and retains t
   const reloadEnd = screen.indexOf('}} variant="outline" />', reloadStart);
   const reload = screen.slice(reloadStart, reloadEnd);
   assert.ok(load.includes('setEntries(form)'), 'server load and queued/conflicted values hydrate the visible form');
-  assert.ok(load.includes('setLoadedEntries(conflicts.length || durableConflict ? serverForm : form)'), 'failed replay compares preserved entries to the refreshed server baseline');
+  assert.ok(load.includes('setLoadedEntries(conflicts.length || replayRecord ? serverForm : form)'), 'failed replay compares preserved entries to the refreshed server baseline');
   assert.ok(save.includes('buildVersionedAttendanceEntries'), 'submit attaches the current expected versions');
   assert.ok(save.includes('isAttendanceVersionConflict(e)'), 'submit recognises HTTP 409 separately');
   assert.ok(save.includes('setConflictPending(true)'), 'a 409 enters conflict recovery');
@@ -174,6 +174,7 @@ test('AttendanceScreen exposes the complete conflict recovery path and retains t
   assert.ok(reload.includes('setAttendanceVersions(captureAttendanceVersions'), 'recovery adopts fresh server versions');
   assert.ok(reload.includes('retained entries'), 'recovery explicitly retains local values');
   assert.ok(reload.includes('setConflictServerValues('), 'reload stores the latest server values separately');
+  assert.ok(!reload.includes('setEntries('), 'reloading the server baseline never overwrites rejected teacher entries');
   assert.ok(screen.includes('Latest server values versus your retained entries'), 'the recovery panel presents a server/local comparison');
   assert.ok(screen.includes('Discard rejected entries and use server values'), 'the teacher has an explicit discard-and-use-server resolution');
   assert.ok(screen.includes('applyAttendanceConflictServerValues(prev, conflictRecord.entries, conflictServerValues)'), 'discard applies the latest server values only to rejected entries');
