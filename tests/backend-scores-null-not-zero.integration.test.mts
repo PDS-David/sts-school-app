@@ -302,6 +302,27 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
     assert.equal(report.summary.average, 42.5);
     assert.equal(report.summary.overall_position, 1, 'restoring the score restores the top overall position');
 
+    // Bulk all-null update must clear a previously saved row just like the single-score endpoint.
+    res = await post('/bulk', { scores: [{
+      student_id: full, subject_id: alpha, term_id: termId,
+      ca1: null, ca2: null, exam: null,
+    }] });
+    assert.equal(res.status, 200, await res.clone().text());
+    const clearBody = await res.json() as any;
+    assert.equal(clearBody.saved, 1);
+    assert.equal(clearBody.completeness_summary.expected_subject_assessments, 2);
+    assert.equal(clearBody.completeness_summary.complete_subject_assessments, 1);
+    assert.equal(clearBody.completeness_summary.incomplete_subject_assessments, 1);
+    r = await row(full, alpha);
+    assert.deepEqual([num(r.ca1), num(r.ca2), num(r.exam), num(r.total), r.grade], [null, null, null, null, null]);
+    res = await get(`/report/${full}?term_id=${termId}`);
+    report = await res.json() as any;
+    assert.equal(report.summary.assessment_status, 'incomplete');
+    assert.equal(report.summary.overall_position, null);
+
+    res = await post('/', { student_id: full, subject_id: alpha, term_id: termId, ca1: 18, ca2: 17, exam: 50 });
+    assert.equal(res.status, 200, await res.clone().text());
+
     // 9. Session report: an unrecorded term is not a recorded zero.
     res = await get(`/session-report/${partial}?academic_year=${encodeURIComponent(academicYear)}`);
     assert.equal(res.status, 200, await res.clone().text());
