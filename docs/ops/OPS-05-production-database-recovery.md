@@ -1,5 +1,45 @@
 # OPS-05: Production PostgreSQL recovery and migration baseline
 
+## Current verified status — 2026-12-03
+
+This section supersedes the **2026-11-17 historical snapshot** and its old “Current blocker” statement below. Do not use the November 17 table counts, missing-ledger finding, or missing-backup finding as the current production state.
+
+### Live database identity and schema
+
+- Render database: `sts-school-db-2` (`dpg-dbqhddbrjlhs738a4s4g-a`); application: `sts-school-app` (`srv-dbqmsa142hec73foh6i0`).
+- Connected database identity: `sts_school_db_2`; PostgreSQL **18.7**, UTF8.
+- Current public schema: **73 base tables and 163 indexes**.
+- The immutable baseline contract contains 38 tables and 312 columns. A read-only comparison confirmed all 38 baseline tables and all 312 baseline columns exist, with matching data type, UDT, nullability and default-presence; all explicit baseline indexes are present. No invalid/not-ready public indexes were found.
+- Required `pgcrypto` extension is installed. The live schema also contains `plpgsql`.
+- `schema_migrations` exists with **25 ordered entries (0001–0025)**. The 0001 row name and SHA-256 match the repository's pinned baseline contract. The production app's 2026-12-03 startup log shows startup preflight and `db:migrate` succeeded; the migration runner validates applied migration names, checksums and sequence before applying pending files.
+- `school_events` and `rate_limit_counters` are present. The November 17 finding that these tables and the migration ledger were absent is historical.
+- `teacher_assignments` is absent. Migrations `0026_teacher_assignments.sql` and `0027_teacher_self_registration_assignments.sql` are pending and have **not** been applied.
+- Targeted read-only checks for 0026/0027 found no existing `teacher_assignments` table, no conflicting 0026 index names, no missing school references, no duplicate class names within a school, and no invalid legacy class/subject grants. The existing teacher account has no legacy class allocation or legacy subject grants; 0026's legacy backfill is therefore expected to create zero teacher-assignment rows. The table and indexes will be new additive objects.
+- No production DDL or data mutation was performed during this review.
+
+### Backup and restore evidence
+
+- GitHub encrypted-backup workflow run **[47005521661](https://github.com/PDS-David/sts-school-app/actions/runs/47005521661)** completed successfully on master at 2026-12-03 00:43 UTC. It created encrypted artifact `render-postgres-backup-20261203T004308Z` (artifact ID `15670729726`), uploaded it to GitHub Actions and private Cloudflare R2, and verified R2 retrieval.
+- Render private backup cron run **2026-12-03 02:20 UTC** also completed successfully. Its logs record age encryption, private R2 upload/retrieval and SHA-256 verification, plus a disposable PostgreSQL 18.7 restore rehearsal. The restored copy reported 73 tables, 25 migration entries, 104 students, 104 roster memberships and 61 audit events.
+- The production migration workflow still requires the owner/operator to download the GitHub artifact, decrypt it with the separately held age identity, verify the decrypted dump with `pg_restore --list`, and explicitly set `backup_decryption_verified=true`. The Render cron's restore rehearsal is supporting evidence, but it does not replace that explicit local-decryption confirmation for the GitHub artifact.
+
+### Migration approval and execution gate
+
+- The existing 0001 baseline is already recorded and matches the pinned contract. Do **not** create or replace the ledger and do not run baseline adoption as if this were an untracked database.
+- The guarded production workflow's apply path is idempotent for this state: its baseline step confirms the matching 0001 record and makes no ledger changes; the numbered migration runner then checks all existing checksums and sequence before applying pending migrations.
+- Before production apply, complete the encrypted-artifact decryption confirmation and owner approval. Apply 0026 before 0027 using the guarded production migration workflow. Then verify both ledger entries, the new table, indexes, foreign keys, check constraints (including `self_registration`), and preservation of all pre-existing row counts. Confirm the 0026 backfill result is consistent with the zero legacy teacher grants observed above.
+- Do not deploy the application code that reads/writes `teacher_assignments` until both migrations are confirmed applied. The app's normal startup path runs `db:migrate` before starting the API, but the separate guarded production workflow remains the approved migration control.
+
+### Other current production risks
+
+- The database remains on Render's Free plan (`0.1c-256mb`) in Frankfurt. The November 17 expiry record was **2026-12-12 01:30:29 UTC**; confirm the current expiry in Render and resolve continuity before then. Do not upgrade paid resources without owner approval.
+- The database IP allowlist is still `0.0.0.0/0`. Restrict it to approved application/administrative access as a separate security action; this teacher-registration PR does not change networking.
+- The existing teacher account has no legacy class or subject allocation. Do not assume migration 0026 will infer one. An administrator must grant a valid assignment through the approved assignment-management path before that existing account can use assignment-scoped reporting.
+
+---
+
+**Historical snapshot — 2026-11-17**
+
 **Snapshot date:** 2026-11-17  
 **Database:** Render `sts-school-db-2` (`dpg-dbqhddbrjlhs738a4s4g-a`)  
 **Application:** Render `sts-school-app` (`srv-dbqmsa142hec73foh6i0`)  
