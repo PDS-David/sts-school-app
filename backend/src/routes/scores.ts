@@ -454,7 +454,7 @@ router.get('/', requirePerm('grades.read'), async (req, res) => {
     params.push(user.school_code); sql += ` AND s.school_code=${params.length}`;
     teacherGrants = await loadTeacherGrants(poolDb, user.id, user.school_code);
     if (!accessibleClasses(teacherGrants).length) {
-      return res.json({ scores: [], completeness: [], completeness_summary: { student_count: 0, expected_subject_assessments: 0, complete_subject_assessments: 0, incomplete_subject_assessments: 0 } });
+      return res.json({ scores: [], completeness: [], completeness_summary: completenessTotals([]), completeness_scope: term_id ? 'term' : 'term_required' });
     }
     sql += ` AND rrm.status='active' AND ${teacherScoreScopeSql(teacherGrants, 'rrm.class_name', 'sc.subject_id', params)}`;
   } else if (user.role === 'admin') {
@@ -468,7 +468,7 @@ router.get('/', requirePerm('grades.read'), async (req, res) => {
   const completeness = term_id && user.school_code
     ? await loadStudentTermCompleteness(user.school_code, [Number(term_id)], student_id ? [student_id] : null, class_name || null, teacherGrants)
     : [];
-  return res.json({ scores: rows, completeness, completeness_summary: completenessTotals(completeness) });
+  return res.json({ scores: rows, completeness, completeness_summary: completenessTotals(completeness), completeness_scope: term_id ? 'term' : 'term_required' });
 });
 
 // ── POST /scores  (upsert) ────────────────────────────────────────────────────
