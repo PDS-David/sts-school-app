@@ -2,6 +2,11 @@
 // React Native imports so they can be unit-tested directly.
 
 /** Physical classes the backend has approved for class-teacher operations. */
+export interface RosterStudent {
+  id: string;
+  class_name: string;
+}
+
 export function promotionClassOptions(classNames: string[] | null | undefined): string[] {
   return [...new Set((classNames ?? [])
     .filter((name): name is string => typeof name === 'string' && !!name.trim())
