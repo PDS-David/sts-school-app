@@ -264,8 +264,35 @@ if (!SERVER_URL) {
     const overview = await request('/scores/teacher/overview', classTeacher);
     assert.equal(overview.status, 200, JSON.stringify(overview.payload));
     assert.equal(overview.payload.summary.student_count, 2);
+    assert.deepEqual(overview.payload.students.map((student: any) => student.id).sort(), [studentId, otherStudentId].sort(),
+      'student list and physical-roster count must agree and exclude unrostered/out-of-class students');
+    assert.equal(overview.payload.curriculum.status, 'curriculum_unavailable',
+      'missing active curriculum is distinct from an empty physical roster');
+    assert.equal(overview.payload.curriculum.expected_score_entries, 0);
+    assert.equal(overview.payload.summary.expected_score_entries, 0);
     assert.equal(overview.payload.summary.weekly_effort_entries, 0,
       'teacher marking overview must not expose online-learning weekly-effort data');
+    const unauthorizedClass = await request('/scores/teacher/overview?class_name=Primary%205', classTeacher);
+    assert.equal(unauthorizedClass.status, 403, 'class teacher cannot inspect a class without an approved assignment');
+    const unauthorizedSchool = await request('/scores/teacher/overview?school_code=secondary', classTeacher);
+    assert.equal(unauthorizedSchool.status, 403, 'teacher cannot override the school bound to the session');
+
+    // Activate a real curriculum-package row and prove expected assessments become available
+    // without changing the independent physical-roster count/list.
+    await query(
+      `INSERT INTO nerdc_curriculum_packages
+         (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
+       VALUES ('primary','Primary 4','SMM Mathematics',$1,'SMM test curriculum','test-edition',
+               'https://example.invalid/smm.pdf',$2,1,'ACTIVE')`,
+      ['smm-test-' + suffix, 'a'.repeat(64)],
+    );
+    const curriculumOverview = await request('/scores/teacher/overview', classTeacher);
+    assert.equal(curriculumOverview.status, 200, JSON.stringify(curriculumOverview.payload));
+    assert.equal(curriculumOverview.payload.summary.student_count, 2);
+    assert.equal(curriculumOverview.payload.students.length, 2);
+    assert.equal(curriculumOverview.payload.curriculum.status, 'available');
+    assert.equal(curriculumOverview.payload.summary.expected_score_entries, 2);
+    assert.deepEqual(curriculumOverview.payload.subjects.map((s: any) => s.subject_name), ['SMM Mathematics']);
     assert.equal((await request('/scores/teacher/overview', subjectTeacher)).status, 403,
       'subject-only teacher without an assigned physical class cannot access a marking overview');
     // Approved subject teachers get only their assigned subject for the class, never other subjects.
