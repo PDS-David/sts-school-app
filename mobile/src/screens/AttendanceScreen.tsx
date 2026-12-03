@@ -180,6 +180,7 @@ export default function AttendanceScreen({ navigation }: any) {
         const resolvedFailedIds = new Set(activeConflict?.resolution?.failedWriteIds ?? []);
         const resolvedKeys = new Set(activeConflict?.resolution?.idempotencyKeys ?? []);
         if (resolutionPending && activeConflict?.resolution) {
+          const resolutionKeys = activeConflict.resolution.idempotencyKeys;
           setResolutionCleanupPending(true);
           setConflictPending(true);
           setConflictRecord(activeConflict);
@@ -190,7 +191,7 @@ export default function AttendanceScreen({ navigation }: any) {
               activeConflict.resolution.failedWriteIds,
               id => removeFailedWrite(id, namespace),
               async () => {
-                await removeAttendanceOutboxByIdempotencyKeys(activeConflict.resolution!.idempotencyKeys, namespace);
+                await removeAttendanceOutboxByIdempotencyKeys(resolutionKeys, namespace);
                 await removeAttendanceConflict(scope);
               },
             );
@@ -492,7 +493,7 @@ export default function AttendanceScreen({ navigation }: any) {
         setLoadNotice('Attendance was saved on the server, but local recovery cleanup is incomplete. Do not submit these values again. Retry recovery cleanup before continuing.');
         setInfoDialog({
           title: 'Attendance saved; recovery cleanup incomplete',
-          message: 'The server accepted your attendance, but this device could not finish clearing the local recovery records. The durable recovery marker is retained; do not press Save Attendance again. Retry cleanup before continuing.',
+          message: 'The server accepted your attendance, but this device could not finish clearing the local recovery records. The durable recovery marker is retained; Do not press Save Attendance again. Retry cleanup before continuing.',
         });
         return;
       }
