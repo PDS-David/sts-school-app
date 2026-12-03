@@ -7,7 +7,8 @@ const source = readFileSync('mobile/src/screens/ScoreEntryScreen.tsx', 'utf8');
 
 test('subject retry is independent from initial setup retry and does not reset selected class', () => {
   const subjectEffect = source.slice(source.indexOf('// Every teacher loads subjects'), source.indexOf('// Fetch just the selected class'));
-  const retryUi = source.slice(source.indexOf('if (setupError)'), source.indexOf('if (isAdmin && !effectiveSchoolCode)'));
+  const retryStart = source.indexOf('if (setupError)');
+  const retryUi = source.slice(retryStart, source.indexOf('if (isAdmin && !effectiveSchoolCode)', retryStart));
   assert.match(source, /const \[subjectRetry, setSubjectRetry\] = useState\(0\)/);
   assert.match(subjectEffect, /\[isTeacher, selClass, effectiveSchoolCode, subjectRetry\]/);
   assert.doesNotMatch(subjectEffect, /setupRetry/);
