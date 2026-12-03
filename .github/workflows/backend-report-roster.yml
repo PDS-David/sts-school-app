@@ -113,5 +113,7 @@ jobs:
         run: node --import tsx --test tests/backend-report-roster-lifecycle.integration.test.mts tests/backend-teacher-multi-class-promotion.integration.test.mts tests/backend-roster-decision-safeguards.integration.test.mts tests/backend-class-lock-read-scope.integration.test.mts tests/backend-score-subject-scope-atomicity.integration.test.mts tests/backend-attendance-report-scope.integration.test.mts tests/backend-admin-report-school-scope.integration.test.mts tests/backend-session-report-completeness.integration.test.mts tests/backend-attendance-bulk.integration.test.mts tests/backend-subject-teacher-report-scope.test.mts tests/backend-weekly-feedback-access-scope.integration.test.mts tests/backend-term-session-atomicity.integration.test.mts tests/backend-student-roster-authorization.integration.test.mts tests/backend-teacher-authorization.service.integration.test.mts
       - name: Run T-003A-04 attendance and report-remark authorization regressions
         run: node --import tsx --test tests/backend-attendance-remarks-teacher-authorization.integration.test.mts
+      - name: Verify teacher dashboard class-list route authorization
+        run: node --import tsx --test tests/backend-academic-classes-route.integration.test.mts
       - name: Type-check backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
