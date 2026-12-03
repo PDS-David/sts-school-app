@@ -65,8 +65,9 @@ export function renderTermReportHtml(
   const expectedSubjects = Number(summary.expected_subject_count ?? report?.completeness?.expected_subject_count ?? 0);
   const completedSubjects = Number(summary.completed_subject_count ?? report?.completeness?.completed_subject_count ?? summary.subject_count ?? 0);
   const incompleteSubjects = Number(summary.incomplete_subject_count ?? report?.completeness?.incomplete_subject_count ?? Math.max(0, expectedSubjects - completedSubjects));
-  const assessmentStatus = summary.assessment_status ?? report?.completeness?.status
-    ?? (expectedSubjects > 0 && incompleteSubjects > 0 ? 'incomplete' : expectedSubjects > 0 ? 'complete' : 'curriculum_unavailable');
+  const explicitAssessmentStatus = summary.assessment_status ?? report?.completeness?.status;
+  const assessmentStatus = explicitAssessmentStatus
+    ?? (expectedSubjects > 0 && incompleteSubjects > 0 ? 'incomplete' : expectedSubjects > 0 ? 'complete' : 'unknown');
   const isPrimary = student.school_code === 'primary';
   const maxima = isPrimary
     ? { ca1: 20, ca2: 20, exam: 60 }
@@ -198,7 +199,7 @@ export function renderTermReportHtml(
     <div><span class="label">TERM / SESSION</span><span class="value">${display(term.name, '')}, ${display(term.academic_year, '')}</span></div>
   </section>
 
-  ${assessmentStatus === 'complete' ? '' : '<section class="assessment-notice">' + (assessmentStatus === 'curriculum_unavailable'
+  ${assessmentStatus === 'complete' || assessmentStatus === 'unknown' ? '' : '<section class="assessment-notice">' + (assessmentStatus === 'curriculum_unavailable'
     ? 'ASSESSMENT COMPLETENESS UNKNOWN — No active class curriculum is configured; this report cannot be certified complete.'
     : 'INCOMPLETE ASSESSMENT — ' + completedSubjects + ' of ' + expectedSubjects + ' expected subjects complete; ' + incompleteSubjects + ' incomplete or missing.') + '</section>'}
 
