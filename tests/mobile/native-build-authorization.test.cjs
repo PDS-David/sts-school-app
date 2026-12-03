@@ -2,30 +2,43 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { authorizeNativeBuild } = require('../../scripts/mobile/native-build-authorization.cjs');
+const { authorizeNativeBuild, REQUIRED_CONFIRMATION } = require('../../scripts/mobile/native-build-authorization.cjs');
 
 const trustedRepo = 'PDS-David/sts-school-app';
+const trustedActor = 'PDS-David';
+const trustedActorId = '230282344';
+const approved = {
+  eventName: 'workflow_dispatch',
+  refType: 'branch',
+  refName: 'master',
+  repository: trustedRepo,
+  actor: trustedActor,
+  actorId: trustedActorId,
+  confirmation: REQUIRED_CONFIRMATION,
+};
 
 const cases = [
-  ['trusted master push', { eventName: 'push', refType: 'branch', refName: 'master', repository: trustedRepo }, true],
-  ['push to a tag', { eventName: 'push', refType: 'tag', refName: 'master', repository: trustedRepo }, false],
-  ['push to a fork repository', { eventName: 'push', refType: 'branch', refName: 'master', repository: 'attacker/sts-school-app' }, false],
-  ['push to an unapproved release branch', { eventName: 'push', refType: 'branch', refName: 'release/v1', repository: trustedRepo }, false],
-  ['push to test-only branch', { eventName: 'push', refType: 'branch', refName: 'test-only/native-gate', repository: trustedRepo }, false],
-  ['push to feature branch', { eventName: 'push', refType: 'branch', refName: 'feature/native-gate', repository: trustedRepo }, false],
-  ['push to nested master-like branch', { eventName: 'push', refType: 'branch', refName: 'master/child', repository: trustedRepo }, false],
-  ['push to nested release branch', { eventName: 'push', refType: 'branch', refName: 'release/v1/hotfix', repository: trustedRepo }, false],
-  ['push to case-variant branch', { eventName: 'push', refType: 'branch', refName: 'Master', repository: trustedRepo }, false],
-  ['internal PR targeting approved master', { eventName: 'pull_request', refType: 'branch', refName: 'master', repository: trustedRepo }, false],
-  ['fork PR targeting approved master', { eventName: 'pull_request', refType: 'branch', refName: 'master', repository: trustedRepo }, false],
-  ['manual dispatch on master branch', { eventName: 'workflow_dispatch', refType: 'branch', refName: 'master', repository: trustedRepo }, true],
-  ['manual dispatch on master-named tag', { eventName: 'workflow_dispatch', refType: 'tag', refName: 'master', repository: trustedRepo }, false],
-  ['manual dispatch on release branch', { eventName: 'workflow_dispatch', refType: 'branch', refName: 'release/v1', repository: trustedRepo }, false],
-  ['manual dispatch on test-only branch', { eventName: 'workflow_dispatch', refType: 'branch', refName: 'test-only/native-gate', repository: trustedRepo }, false],
-  ['manual dispatch on nested branch', { eventName: 'workflow_dispatch', refType: 'branch', refName: 'master/child', repository: trustedRepo }, false],
-  ['manual dispatch on a fork repository', { eventName: 'workflow_dispatch', refType: 'branch', refName: 'master', repository: 'attacker/sts-school-app' }, false],
-  ['schedule event', { eventName: 'schedule', refType: 'branch', refName: 'master', repository: trustedRepo }, false],
-  ['missing event metadata', { eventName: undefined, refType: undefined, refName: undefined, repository: trustedRepo }, false],
+  ['trusted manual dispatch from master', approved, true],
+  ['trusted master push is denied (no automatic native builds)', { ...approved, eventName: 'push' }, false],
+  ['internal PR is denied', { ...approved, eventName: 'pull_request' }, false],
+  ['fork PR is denied', { ...approved, eventName: 'pull_request', repository: 'contributor/sts-school-app' }, false],
+  ['wrong repository is denied', { ...approved, repository: 'attacker/sts-school-app' }, false],
+  ['tag ref is denied', { ...approved, refType: 'tag' }, false],
+  ['release branch is denied', { ...approved, refName: 'release/v1' }, false],
+  ['test-only branch is denied', { ...approved, refName: 'test-only/native-gate' }, false],
+  ['feature branch is denied', { ...approved, refName: 'feature/native-gate' }, false],
+  ['nested master-like branch is denied', { ...approved, refName: 'master/child' }, false],
+  ['case-variant branch is denied', { ...approved, refName: 'Master' }, false],
+  ['untrusted actor is denied', { ...approved, actor: 'untrusted-user', actorId: '12345' }, false],
+  ['trusted login with wrong immutable actor ID is denied', { ...approved, actorId: '12345' }, false],
+  ['wrong-case actor login is denied', { ...approved, actor: 'pds-david' }, false],
+  ['missing actor is denied', { ...approved, actor: undefined }, false],
+  ['missing actor ID is denied', { ...approved, actorId: undefined }, false],
+  ['missing confirmation is denied', { ...approved, confirmation: undefined }, false],
+  ['incorrect confirmation is denied', { ...approved, confirmation: 'yes' }, false],
+  ['missing repository metadata is denied', { ...approved, repository: undefined }, false],
+  ['missing event metadata is denied', { ...approved, eventName: undefined }, false],
+  ['missing ref metadata is denied', { ...approved, refType: undefined, refName: undefined }, false],
 ];
 
 for (const [name, input, expected] of cases) {
