@@ -27,7 +27,7 @@ test('each selected class loads its own authorized subjects; class changes clear
 test('unauthorized class/subject combinations are not granted by client state', () => {
   assert.match(source, /api\.get\('\/academic\/subjects', \{/);
   assert.match(source, /if \(!cancelled\) \{/);
-  assert.match(source, /setSubjects\(\[\]\);\s*setSelSub\(''\);\s*setSetupError\(/);
+  assert.match(source, /setSubjects\(\[\]\);\s*setSelSub\(''\);\s*setSubjectLookupFailed\(true\);\s*setSetupError\(/);
   // There is no fallback to the whole-school teacher subject list on a failed class lookup.
   assert.doesNotMatch(source, /catch[\s\S]{0,300}setSubjects\(prev => prev\.length \? prev/);
 });
