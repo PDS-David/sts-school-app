@@ -26,7 +26,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: lta5-teacher-reporting-candidate-${ github.event.pull_request.number || github.ref }}
+  group: lta5-teacher-reporting-candidate-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
