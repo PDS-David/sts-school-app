@@ -180,7 +180,7 @@ test('AttendanceScreen exposes the complete conflict recovery path and retains t
   assert.ok(!reload.includes('setEntries('), 'reloading the server baseline never overwrites rejected teacher entries');
   assert.ok(screen.includes('Latest server values versus your retained entries'), 'the recovery panel presents a server/local comparison');
   assert.ok(screen.includes('Discard rejected entries and use server values'), 'the teacher has an explicit discard-and-use-server resolution');
-  assert.ok(screen.includes('applyAttendanceConflictServerValues(prev, conflictRecord.entries, conflictServerValues)'), 'discard applies the latest server values only to rejected entries');
+  assert.ok(screen.includes('applyAttendanceConflictServerValues(entries, conflictRecord.entries, conflictServerValues)'), 'discard computes the latest server values only for rejected entries before durable cleanup');
   assert.ok(screen.includes('onPress={handleSave}'), 'retaining and resubmitting requires the teacher to press Save Attendance explicitly');
   const confirmationGate = save.indexOf('if (!isServerConfirmedWrite(attendanceResponse))');
   const successNotice = save.indexOf("title: termSaved ? 'Term details and attendance saved' : 'Attendance saved'");
