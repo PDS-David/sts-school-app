@@ -105,7 +105,7 @@ async function loadStudentTermCompleteness(
       ca1: row.ca1 ?? null, ca2: row.ca2 ?? null, exam: row.exam ?? null,
       total: row.total ?? null, grade: row.grade ?? null,
       missing_components: missing, is_complete: complete,
-      status: complete ? 'complete' : (row.score_id == null ? 'missing_assessment' : 'partial'),
+      status: complete ? 'complete' : (row.score_id == null ? 'missing_assessment' : missing.length === 3 ? 'unmarked' : 'partial'),
     });
   }
   return [...grouped.values()].map(item => {
