@@ -263,7 +263,7 @@ CREATE TABLE IF NOT EXISTS attendance (
   student_id   UUID REFERENCES students(id) ON DELETE CASCADE,
   term_id      INT  REFERENCES terms(id) ON DELETE CASCADE,
   days_present INT DEFAULT 0,
-  version INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
+  version INTEGER NOT NULL DEFAULT 1 CONSTRAINT attendance_version_positive CHECK (version >= 1),
   UNIQUE(student_id, term_id)
 );
 
