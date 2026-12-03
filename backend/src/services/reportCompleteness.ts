@@ -79,6 +79,37 @@ const db: Queryable = { query: async (sql, params) => query(sql, params) };
 const numericOrNull = (value: number | string | null): number | null =>
   value === null ? null : Number(value);
 
+export interface ExpectedCurriculumSubject {
+  id: number;
+  name: string;
+}
+
+interface ExpectedCurriculumSubjectDbRow {
+  id: number | string;
+  name: string;
+}
+
+/** Canonical expected-subject lookup shared by term and session report consumers. */
+export async function getExpectedCurriculumSubjects(
+  schoolCode: string,
+  className: string,
+  subjectIds: number[] | null = null,
+): Promise<ExpectedCurriculumSubject[]> {
+  const { rows } = await query(
+    `SELECT DISTINCT s.id, s.name
+       FROM nerdc_curriculum_packages p
+       JOIN subjects s ON s.school_code=p.school_code AND lower(s.name)=lower(p.subject_name)
+      WHERE p.school_code=$1 AND p.class_name=$2 AND p.status='ACTIVE'
+        AND ($3::int[] IS NULL OR s.id=ANY($3::int[]))
+      ORDER BY s.name`,
+    [schoolCode, className, subjectIds],
+  );
+  return (rows as ExpectedCurriculumSubjectDbRow[]).map(row => ({
+    id: Number(row.id),
+    name: String(row.name),
+  }));
+}
+
 /**
  * Return completeness for students in the active physical report roster.
  *
