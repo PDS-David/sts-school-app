@@ -22,7 +22,7 @@ export async function validateTeacherAssignments(client: PoolClient, schoolCode:
     if (subjects.rows.length !== subjectIds.length) throw new TeacherAssignmentValidationError('Every assigned subject must belong to the selected school.');
   }
 }
-/** Additive reconciliation only: never deletes, promotes, or rewrites existing central decisions. */
+/** Add missing grants without deleting history; demote only legacy-backed rows that fail explicit verification/scope rules. */
 export async function synchronizeAdminTeacherAssignments(client: PoolClient, userId: string, _decidedBy: string | null): Promise<void> {
   const users = await client.query('SELECT role,school_code,assigned_class,assigned_class_names,is_active,pending_admin_review FROM users WHERE id=$1 FOR UPDATE', [userId]);
   const user = users.rows[0];
