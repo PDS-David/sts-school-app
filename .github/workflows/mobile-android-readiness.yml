@@ -2,7 +2,7 @@ name: Android mobile readiness
 
 on:
   push:
-    # Native packaging is only eligible after a push to the protected master branch.
+    # Native packaging is eligible only on master; administrators must enforce PR-only protection.
     branches:
       - master
     paths:
@@ -71,7 +71,7 @@ jobs:
     outputs:
       authorized: ${{ steps.authorize.outputs.authorized }}
     steps:
-      # Read the reviewed authorization helper from master, not the dispatch ref.
+      # Read the authorization helper from master, not the selected dispatch ref.
       - uses: actions/checkout@v4
         with:
           ref: master
