@@ -40,6 +40,10 @@ on:
       - "backend/src/utils/registrationDecisions.ts"
       - "backend/migrations/0027_teacher_self_registration_assignments.sql"
       - "tests/backend-self-registration.integration.test.mts"
+      - "backend/src/routes/registrations.ts"
+      - "mobile/src/screens/SelfRegisterScreen.tsx"
+      - "mobile/src/screens/admin/RegistrationReviewScreen.tsx"
+      - "tests/backend-admin-registration-decisions.integration.test.mts"
       - ".github/workflows/backend-self-registration.yml"
 
 permissions:
