@@ -50,12 +50,13 @@ export default function TeacherClassesScreen({ navigation }: any) {
   const visibleItems = user?.role === 'teacher' && !hasClassTeacherAccess
     ? ITEMS.filter(item => item.screen === 'Students' || item.screen === 'ScoreEntry' || item.screen === 'SubjectRemarks')
     : ITEMS;
+  const menuItems = ITEMS.filter(item => item.screen === 'Attendance' ? attendanceAccess.canTakeAttendance : visibleItems.includes(item));
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
       <AppHeader title="Student Reports" />
       <ScrollView contentContainerStyle={{ padding: Spacing.md }}>
         {user?.role === 'teacher' && !scopeLoaded ? <Text style={styles.sub}>Loading approved reporting access…</Text> : null}
-        {visibleItems.filter(item => item.screen !== 'Attendance' || attendanceAccess.canTakeAttendance).map((it) => (
+        {menuItems.map((it) => (
           <TouchableOpacity key={it.label} onPress={() => navigation.navigate(it.screen)} activeOpacity={0.8}>
             <Card style={styles.row}>
               <View style={[styles.iconWrap, { backgroundColor: it.color + '20' }]}>
