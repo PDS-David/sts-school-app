@@ -198,7 +198,39 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
     assert.equal(Number(alphaScore.subject_position), 1, 'the only completed Alpha total is first; partial and blank rows are not ranked');
     assert.equal(report.summary.overall_position, 1);
 
-    // 8. Session report: an unrecorded term is not a recorded zero.
+    // 8. Corrections and clearing recompute the generated total, grade, averages and positions.
+    res = await post('/', { student_id: full, subject_id: alpha, term_id: termId, ca1: 20, ca2: 10, exam: 30 });
+    assert.equal(res.status, 200, await res.clone().text());
+    r = await row(full, alpha);
+    assert.deepEqual([num(r.ca1), num(r.ca2), num(r.exam), num(r.total)], [20, 10, 30, 60]);
+    assert.notEqual(r.grade, 'A', 'correcting a score must also replace its previous grade');
+    res = await get(`/report/${full}?term_id=${termId}`);
+    report = await res.json() as any;
+    assert.equal(report.summary.total_score, 60, 'the corrected 60 plus the deliberate zero');
+    assert.equal(report.summary.average, 30);
+    assert.equal(Number(report.scores.find((s: any) => s.subject_id === alpha).subject_position), 1);
+    assert.equal(report.summary.overall_position, 1);
+
+    res = await post('/', { student_id: full, subject_id: alpha, term_id: termId, ca1: null, ca2: null, exam: null });
+    assert.equal(res.status, 200, await res.clone().text());
+    r = await row(full, alpha);
+    assert.deepEqual([num(r.ca1), num(r.ca2), num(r.exam), num(r.total), r.grade], [null, null, null, null, null]);
+    res = await get(`/report/${full}?term_id=${termId}`);
+    report = await res.json() as any;
+    assert.equal(report.summary.subject_count, 1, 'clearing a score removes it from the completed-subject count');
+    assert.equal(report.summary.total_score, 0, 'the remaining deliberate zero is still a real zero');
+    assert.equal(report.summary.average, 0);
+    assert.equal(report.scores.find((s: any) => s.subject_id === alpha).subject_position, null);
+
+    // Restore the original complete mark so the session-report assertions below exercise it.
+    res = await post('/', { student_id: full, subject_id: alpha, term_id: termId, ca1: 18, ca2: 17, exam: 50 });
+    assert.equal(res.status, 200, await res.clone().text());
+    res = await get(`/report/${full}?term_id=${termId}`);
+    report = await res.json() as any;
+    assert.equal(report.summary.total_score, 85);
+    assert.equal(report.summary.average, 42.5);
+
+    // 9. Session report: an unrecorded term is not a recorded zero.
     res = await get(`/session-report/${partial}?academic_year=${encodeURIComponent(academicYear)}`);
     assert.equal(res.status, 200, await res.clone().text());
     const session = await res.json() as any;
