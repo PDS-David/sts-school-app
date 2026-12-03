@@ -189,11 +189,20 @@ export default function AttendanceScreen({ navigation }: any) {
         const idempotencyFailures = failed.filter(item =>
           item.status === 409 && item.code === 'IDEMPOTENCY_KEY_REUSE' && belongsToCurrentAttendance(item)
         );
+        // Older app versions persisted 409 failures without a code. They are ambiguous, so retain
+        // their entries without guessing which recovery flow is appropriate.
+        const unclassified409Failures = failed.filter(item =>
+          item.status === 409 && !item.code && belongsToCurrentAttendance(item)
+        );
         const replayConflictEntries = conflicts.flatMap(item => {
           const { item: current } = withoutStaleAttendance(item, intents);
           return (current?.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id));
         });
         const idempotencyReplayEntries = idempotencyFailures.flatMap(item => {
+          const { item: current } = withoutStaleAttendance(item, intents);
+          return (current?.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id));
+        });
+        const unclassified409Entries = unclassified409Failures.flatMap(item => {
           const { item: current } = withoutStaleAttendance(item, intents);
           return (current?.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id));
         });
@@ -212,24 +221,25 @@ export default function AttendanceScreen({ navigation }: any) {
         if (replayRecord && conflicts.length) {
           await saveAttendanceConflict(replayRecord);
         }
-        const conflictEntries = [...replayConflictEntries, ...durableEntries, ...idempotencyReplayEntries];
+        const conflictEntries = [...replayConflictEntries, ...durableEntries, ...idempotencyReplayEntries, ...unclassified409Entries];
         const serverForm = buildAttendanceForm(classStudents, r.data.attendance ?? [], []);
         const form = buildAttendanceForm(classStudents, r.data.attendance ?? [], [...pending, ...conflictEntries]);
         setAttendanceVersions(captureAttendanceVersions(rosterIds, r.data.attendance ?? [], scope));
-        setConflictFailedIds([...conflicts, ...idempotencyFailures].map(item => item.id));
+        setConflictFailedIds([...conflicts, ...idempotencyFailures, ...unclassified409Failures].map(item => item.id));
         setConflictRecord(replayRecord);
         setConflictServerValues({});
         setConflictPending(conflicts.length > 0 || !!replayRecord);
         setEntries(form);
         // For a conflicted offline save, compare preserved local values with the fresh server baseline
         // so the teacher can deliberately re-submit them against the newly loaded versions.
-        setLoadedEntries(conflicts.length || idempotencyFailures.length || replayRecord ? serverForm : form);
+        setLoadedEntries(conflicts.length || idempotencyFailures.length || unclassified409Failures.length || replayRecord ? serverForm : form);
         setLoadedKey(selectionKey);
         setLoadNotice([
           r.fromCache ? 'Offline: showing the attendance last loaded on this device. It may be out of date.' : '',
           pending.length ? 'Some values shown are waiting to sync and are NOT yet saved on the server.' : '',
           conflicts.length ? 'A previous offline save conflicted with a newer server version. Your entered values are preserved; reload the latest versions before resolving.' : '',
           idempotencyFailures.length ? 'A previous attendance request was rejected because its idempotency key was reused with a different payload. Your entries are preserved; this is not a version conflict. Review them and press Save Attendance to send a new request.' : '',
+          unclassified409Failures.length ? 'An earlier attendance request was rejected with an unclassified HTTP 409. Its entries are retained, but it cannot safely be treated as a version conflict. Review them and save again to create a new request.' : '',
         ].filter(Boolean).join(' '));
       })
       .catch((e: any) => {
