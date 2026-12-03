@@ -548,3 +548,27 @@ test('learning-material and student-particulars writes are labelled for the bann
   assert.equal(describeQueuedWrite('/learning/materials'), 'Learning material');
   assert.equal(describeQueuedWrite('/students/abc-123'), 'Student particulars');
 });
+
+
+test('T-007: NULL components survive offline persistence, replay and explicit retry unchanged', async () => {
+  await reset();
+  const missingMarkPayload = {
+    scores: [{ student_id: 's1', subject_id: 1, term_id: 1, ca1: null, ca2: 0, exam: null }],
+  };
+  net.mode = 'network';
+  const queuedResponse: any = await api.post('/scores/bulk', missingMarkPayload);
+  assert.equal(queuedResponse.queuedOffline, true);
+  const [queued] = await getOutbox();
+  assert.deepEqual(queued.data, missingMarkPayload, 'JSON persistence must retain null and deliberate zero separately');
+
+  net.mode = 503;
+  const transient = await flushOutbox();
+  assert.deepEqual(transient, { synced: 0, failed: 0, remaining: 1 });
+  assert.deepEqual(net.writes.at(-1)?.body, missingMarkPayload, 'first replay sends the exact nullable payload');
+
+  net.mode = 'ok';
+  const retried = await flushOutbox();
+  assert.deepEqual(retried, { synced: 1, failed: 0, remaining: 0 });
+  assert.deepEqual(net.writes.at(-1)?.body, missingMarkPayload, 'successful retry must not coerce NULL to zero');
+  assert.equal((await getOutbox()).length, 0);
+});
