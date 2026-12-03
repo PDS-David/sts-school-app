@@ -183,6 +183,8 @@ test('teacher report collation is per-student and follows approved class/subject
     assert.equal(classTeacherA1.body.summary.total_score, 60);
     assert.equal(classTeacherA1.body.summary.average, 30);
     assert.ok(classTeacherA1.body.scores.every((row: any) => row.student_id === studentA1));
+    assert.ok(classTeacherA1.body.scores.every((row: any) => row.grade === getGrade(Number(row.total))),
+      'each displayed subject grade matches the stored total under the existing school grading scale');
 
     const classTeacherA2 = await report(studentA2, multiClassTeacher);
     assert.equal(classTeacherA2.status, 200);
