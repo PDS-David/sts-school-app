@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { renderTermReportHtml } from '../../mobile/src/utils/reportTemplate.ts';
+import { renderSessionReportHtml, renderTermReportHtml } from '../../mobile/src/utils/reportTemplate.ts';
 
 const primaryBrand = {
   code: 'primary' as const,
@@ -152,4 +152,55 @@ test('empty term reports distinguish unentered marks and attendance from genuine
   assert.ok(html.includes('<span class="value">—</span>'));
   assert.ok(!html.includes('0.0%'), 'an unentered attendance record must not be rendered as 0%');
   assert.ok(!html.includes('>0.0</span>'), 'an empty report must not fabricate a zero average');
+});
+
+
+test('term PDF explicitly labels incomplete curriculum assessments and counts', () => {
+  const data: any = report('primary');
+  data.scores = [{ subject_name: 'Mathematics', ca1: 15, ca2: null, exam: null, total: null, grade: null }];
+  data.summary = {
+    total_score: null, average: null, subject_count: 0,
+    expected_subject_count: 2, completed_subject_count: 0,
+    incomplete_subject_count: 2, assessment_status: 'incomplete',
+  };
+  const html = renderTermReportHtml(data, primaryBrand, '');
+  assert.ok(html.includes('INCOMPLETE ASSESSMENT'));
+  assert.ok(html.includes('0 of 2 expected subjects complete'));
+  assert.ok(html.includes('SUBJECTS COMPLETE / EXPECTED'));
+});
+
+test('session PDF separates missing terms from incomplete assessments', () => {
+  const html = renderSessionReportHtml({
+    student: { full_name: 'Report Student', class_name: 'Primary 4', admission_number: 'A1' },
+    academic_year: '2026/2027',
+    terms: [{ id: 1, name: '1st Term' }, { id: 2, name: '2nd Term' }],
+    terms_present: 2,
+    is_complete_session: false,
+    session_status: 'missing_terms',
+    missing_term_count: 1,
+    assessment_completeness: {
+      expected_assessments: 6, completed_assessments: 4,
+      incomplete_assessments: 0, missing_term_assessments: 2,
+    },
+    subjects: [{
+      subject_name: 'Mathematics',
+      term_scores: [
+        { total: 70, status: 'complete' },
+        { total: 80, status: 'complete' },
+      ],
+      session_total: 150, session_average: 75, session_grade: 'B',
+    }],
+    summary: {
+      subject_count: 1, expected_subject_count: 2,
+      complete_subject_count: 0, incomplete_subject_count: 2,
+      grand_total: 300, grand_average: 75,
+    },
+    attendance: { days_opened: 40, days_present: 35 },
+  }, primaryBrand, '');
+  assert.ok(html.includes('MISSING TERMS'));
+  assert.ok(html.includes('1 of 3 terms'));
+  assert.ok(!html.includes('INCOMPLETE ASSESSMENTS — 4 of 6'),
+    'missing terms are not misreported as incomplete assessments in available terms');
+  assert.ok(html.includes('Subjects complete for all terms'));
+  assert.ok(html.includes('Subjects incomplete for session'));
 });
