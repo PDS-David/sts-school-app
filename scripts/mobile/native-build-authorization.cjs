@@ -27,10 +27,10 @@ module.exports = { authorizeNativeBuild, APPROVED_BRANCHES, TRUSTED_REPOSITORY }
 
 if (require.main === module) {
   const result = authorizeNativeBuild({
-    eventName: process.env.GITHUB_EVENT_NAME,
-    refType: process.env.GITHUB_REF_TYPE,
-    refName: process.env.GITHUB_REF_NAME,
-    repository: process.env.GITHUB_REPOSITORY,
+    eventName: process.env.NATIVE_AUTH_EVENT_NAME,
+    refType: process.env.NATIVE_AUTH_REF_TYPE,
+    refName: process.env.NATIVE_AUTH_REF_NAME,
+    repository: process.env.NATIVE_AUTH_REPOSITORY,
   });
 
   const output = process.env.GITHUB_OUTPUT;
@@ -45,6 +45,6 @@ if (require.main === module) {
     'utf8',
   );
   process.stdout.write(
-    `event=${process.env.GITHUB_EVENT_NAME || ''} ref_type=${process.env.GITHUB_REF_TYPE || ''} ref_name=${process.env.GITHUB_REF_NAME || ''} repository=${process.env.GITHUB_REPOSITORY || ''} native_build=${result.authorized} reason=${result.reason}\n`,
+    `event=${process.env.NATIVE_AUTH_EVENT_NAME || ''} ref_type=${process.env.NATIVE_AUTH_REF_TYPE || ''} ref_name=${process.env.NATIVE_AUTH_REF_NAME || ''} repository=${process.env.NATIVE_AUTH_REPOSITORY || ''} native_build=${result.authorized} reason=${result.reason}\n`,
   );
 }
