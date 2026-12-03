@@ -4,6 +4,7 @@ import { query, withTransaction } from '../db/pool.js';
 import type { PoolClient } from 'pg';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { getGrade } from '../utils/grades.js';
+import { firstComponentOverMax, normaliseComponent, scoreTotal } from '../utils/scoreComponents.js';
 import { audit } from '../utils/audit.js';
 import { termRank } from '../utils/terms.js';
 import { checkTeacherStudentScope, checkTermSchoolScope } from '../utils/scope.js';
@@ -50,11 +51,25 @@ const scoreEntrySchema = z.object({
   student_id:     z.string().uuid(),
   subject_id:     z.number().int().positive(),
   term_id:        z.number().int().positive(),
-  ca1:            z.number().min(0),
-  ca2:            z.number().min(0),
-  exam:           z.number().min(0),
+  // T-007: null (or omitted) = "not entered"; a number, including 0, = "entered". The API never
+  // turns a blank into 0. Each row replaces the whole stored row, as before, so an omitted
+  // component clears a previously entered one.
+  ca1:            z.number().min(0).nullable().optional(),
+  ca2:            z.number().min(0).nullable().optional(),
+  exam:           z.number().min(0).nullable().optional(),
   teacher_remark: z.string().optional(),
 });
+
+/** Parsed entry with the three components normalised to number | null. */
+function componentsOf(d: { ca1?: number | null; ca2?: number | null; exam?: number | null }) {
+  return { ca1: normaliseComponent(d.ca1), ca2: normaliseComponent(d.ca2), exam: normaliseComponent(d.exam) };
+}
+
+/** Grade only a complete score; a blank or partly entered row has no grade yet. */
+function gradeOf(c: ReturnType<typeof componentsOf>): string | null {
+  const total = scoreTotal(c);
+  return total === null ? null : getGrade(total);
+}
 
 /**
  * Validate and lock all three school-owned references for a score write.
@@ -165,7 +180,9 @@ async function validateScoreWriteScope(
 }
 
 // ── GET /scores/teacher/overview — aggregate-only marking and class analytics ──
-// A missing score row represents an unentered subject/term mark. This endpoint
+// A missing score row, or a row whose total is still NULL (a component not entered yet,
+// T-007), represents an unentered subject/term mark and is counted as pending, never as a
+// zero. This endpoint
 // returns counts and aggregates only; it never returns student names, answer
 // content, or AI essay marks. It follows the same class-vs-subject boundary as
 // GET /scores and ScoreEntryScreen.
@@ -225,11 +242,11 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   const { rows: aggregateRows } = await query(
     `SELECT COUNT(DISTINCT st.id)::int AS student_count,
             COUNT(*)::int AS expected_score_entries,
-            COUNT(sc.id)::int AS marked_score_entries,
-            (COUNT(*) - COUNT(sc.id))::int AS pending_score_entries,
+            COUNT(sc.total)::int AS marked_score_entries,
+            (COUNT(*) - COUNT(sc.total))::int AS pending_score_entries,
             ROUND(AVG(sc.total), 1) AS average_score,
-            CASE WHEN COUNT(sc.id)=0 THEN NULL
-              ELSE ROUND(COUNT(sc.id) FILTER (WHERE sc.total >= 40) * 100.0 / COUNT(sc.id), 1)
+            CASE WHEN COUNT(sc.total)=0 THEN NULL
+              ELSE ROUND(COUNT(sc.total) FILTER (WHERE sc.total >= 40) * 100.0 / COUNT(sc.total), 1)
             END AS pass_rate
        FROM students st
        JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
@@ -242,8 +259,8 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   const { rows: subjectRows } = await query(
     `SELECT su.id AS subject_id, su.name AS subject_name,
             COUNT(*)::int AS expected_score_entries,
-            COUNT(sc.id)::int AS marked_score_entries,
-            (COUNT(*) - COUNT(sc.id))::int AS pending_score_entries,
+            COUNT(sc.total)::int AS marked_score_entries,
+            (COUNT(*) - COUNT(sc.total))::int AS pending_score_entries,
             ROUND(AVG(sc.total), 1) AS average_score
        FROM students st
        LEFT JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
@@ -365,7 +382,8 @@ router.post('/', requireRole('admin', 'teacher'), async (req, res) => {
       [scope.schoolCode],
     );
     const cfg = schRows[0] ?? { ca1_max: 20, ca2_max: 20, exam_max: 60 };
-    if (d.ca1 > Number(cfg.ca1_max) || d.ca2 > Number(cfg.ca2_max) || d.exam > Number(cfg.exam_max)) {
+    const comps = componentsOf(d);
+    if (firstComponentOverMax(comps, cfg)) {
       return {
         ok: false as const,
         status: 400,
@@ -373,7 +391,7 @@ router.post('/', requireRole('admin', 'teacher'), async (req, res) => {
       };
     }
 
-    const grade = getGrade(d.ca1 + d.ca2 + d.exam);
+    const grade = gradeOf(comps);
     const { rows } = await client.query(
       `INSERT INTO scores(student_id,subject_id,term_id,ca1,ca2,exam,grade,teacher_remark,entered_by,updated_at,class_name)
        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,now(),(SELECT COALESCE((SELECT class_name FROM report_roster_memberships WHERE student_id=$1 AND status='active' ORDER BY joined_at DESC LIMIT 1), class_name) FROM students WHERE id=$1))
@@ -381,7 +399,7 @@ router.post('/', requireRole('admin', 'teacher'), async (req, res) => {
        DO UPDATE SET ca1=$4,ca2=$5,exam=$6,grade=$7,teacher_remark=$8,entered_by=$9,updated_at=now(),
                      class_name=COALESCE(scores.class_name, EXCLUDED.class_name)
        RETURNING *`,
-      [d.student_id, d.subject_id, d.term_id, d.ca1, d.ca2, d.exam,
+      [d.student_id, d.subject_id, d.term_id, comps.ca1, comps.ca2, comps.exam,
        grade, d.teacher_remark ?? null, req.user!.id],
     );
     return { ok: true as const, score: rows[0] };
@@ -419,7 +437,7 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
         [scope.schoolCode],
       );
       const cfg = schRows[0] ?? { ca1_max: 20, ca2_max: 20, exam_max: 60 };
-      if (score.ca1 > Number(cfg.ca1_max) || score.ca2 > Number(cfg.ca2_max) || score.exam > Number(cfg.exam_max)) {
+      if (firstComponentOverMax(componentsOf(score), cfg)) {
         return {
           ok: false as const,
           status: 400,
@@ -430,7 +448,8 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
 
     const saved = [];
     for (const score of scores) {
-      const grade = getGrade(score.ca1 + score.ca2 + score.exam);
+      const comps = componentsOf(score);
+      const grade = gradeOf(comps);
       const { rows } = await client.query(
         `INSERT INTO scores(student_id,subject_id,term_id,ca1,ca2,exam,grade,teacher_remark,entered_by,updated_at,class_name)
          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,now(),(SELECT COALESCE((SELECT class_name FROM report_roster_memberships WHERE student_id=$1 AND status='active' ORDER BY joined_at DESC LIMIT 1), class_name) FROM students WHERE id=$1))
@@ -438,7 +457,7 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
          DO UPDATE SET ca1=$4,ca2=$5,exam=$6,grade=$7,teacher_remark=$8,entered_by=$9,updated_at=now(),
                        class_name=COALESCE(scores.class_name, EXCLUDED.class_name)
          RETURNING *`,
-        [score.student_id, score.subject_id, score.term_id, score.ca1, score.ca2, score.exam,
+        [score.student_id, score.subject_id, score.term_id, comps.ca1, comps.ca2, comps.exam,
          grade, score.teacher_remark ?? null, req.user!.id],
       );
       saved.push(rows[0]);
@@ -629,12 +648,15 @@ router.get('/report/:student_id', async (req, res) => {
             -- "Position" column in the report format the school actually
             -- uses (see reportPdf.ts) — added in the same pass that
             -- rebuilt the template to match it.
+            -- T-007: a row whose total is still NULL (a component not entered) has no position;
+            -- without this guard COUNT(*)+1 would hand it position 1.
+            CASE WHEN sc.total IS NULL THEN NULL ELSE
             (SELECT COUNT(*)+1 FROM scores s2 JOIN students st2 ON st2.id=s2.student_id
              LEFT JOIN report_roster_memberships rrm2 ON rrm2.student_id=st2.id AND rrm2.status='active'
              WHERE s2.subject_id=sc.subject_id AND s2.term_id=sc.term_id
                AND st2.school_code=$4 AND st2.deleted_at IS NULL
                AND COALESCE(s2.class_name, rrm2.class_name, st2.class_name)=COALESCE(sc.class_name, $1)
-               AND s2.total > sc.total) AS subject_position
+               AND s2.total > sc.total) END AS subject_position
      FROM scores sc
      JOIN subjects sub ON sub.id=sc.subject_id AND sub.school_code=$4
      WHERE sc.student_id=$2 AND sc.term_id=$3${teacherScopeSql}
@@ -654,8 +676,11 @@ router.get('/report/:student_id', async (req, res) => {
     [student.id, resolvedTermId],
   );
 
-  const totalScore = scoreRows.reduce((s, r) => s + Number(r.total), 0);
-  const n = scoreRows.length;
+  // T-007: only subjects whose total exists (all three components entered) count toward the
+  // summary. A NULL total must never be summed as 0 or counted in the average's denominator.
+  const totaledRows = scoreRows.filter((r) => r.total !== null && r.total !== undefined);
+  const totalScore = totaledRows.reduce((s, r) => s + Number(r.total), 0);
+  const n = totaledRows.length;
 
   // Overall class position (rank by each student's own summed total across
   // whatever subjects they have scores for this term) and class size — the
@@ -687,7 +712,8 @@ router.get('/report/:student_id', async (req, res) => {
        ON rrm3.student_id=st3.id AND rrm3.status='active'
      WHERE COALESCE(s3.class_name, rrm3.class_name, st3.class_name) = $1 AND s3.term_id = $2
        AND st3.school_code=$3 AND st3.deleted_at IS NULL
-     GROUP BY s3.student_id`,
+     GROUP BY s3.student_id
+     HAVING COUNT(s3.total) > 0`,
     [termClass, resolvedTermId, student.school_code],
   );
   // Class size is the physical report roster plus students whose score
@@ -809,6 +835,8 @@ router.get('/session-report/:student_id', async (req, res) => {
   const bySubject = new Map<number, Record<number, number>>();
   for (const row of scoreRows) {
     if (!bySubject.has(Number(row.subject_id))) bySubject.set(Number(row.subject_id), {});
+    // T-007: a term whose total is still NULL is "not recorded", not a recorded zero.
+    if (row.total === null || row.total === undefined) continue;
     bySubject.get(Number(row.subject_id))![Number(row.term_id)] = Number(row.total);
   }
 
@@ -830,7 +858,7 @@ router.get('/session-report/:student_id', async (req, res) => {
     };
   });
   const scoredSubjects = subjects.filter(subject => subject.terms_recorded > 0);
-  const termsPresent = new Set(scoreRows.map(row => Number(row.term_id))).size;
+  const termsPresent = new Set(scoreRows.filter(row => row.total !== null && row.total !== undefined).map(row => Number(row.term_id))).size;
 
   const sessionSubjectOnly = !!teacherScope && !teacherScope.classTeacher;
   const { rows: attRows } = sessionSubjectOnly ? { rows: [] as Array<{ days_present: number | null }> } : await query(
