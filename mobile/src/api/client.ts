@@ -343,12 +343,21 @@ api.interceptors.response.use(
           originalHeaders?.['x-school-code'] ??
           originalHeaders?.['X-School-Code'] ??
           (api.defaults.headers.common as any)?.['x-school-code'];
+        const idempotencyKey =
+          originalHeaders?.get?.('Idempotency-Key') ??
+          originalHeaders?.get?.('idempotency-key') ??
+          originalHeaders?.['Idempotency-Key'] ??
+          originalHeaders?.['idempotency-key'];
+        const queuedHeaders: Record<string, string> = {};
+        if (schoolCode) queuedHeaders['x-school-code'] = String(schoolCode);
+        if (typeof idempotencyKey === 'string' && idempotencyKey) queuedHeaders['Idempotency-Key'] = idempotencyKey;
         const queued = await enqueueRequest({
           method: method as any,
           url: original.url ?? '',
           data: parsedData,
-          ...(schoolCode ? { headers: { 'x-school-code': String(schoolCode) } } : {}),
-          // Attendance keeps the time the teacher chose the value, so a replay or retry can tell old from new.
+          ...(Object.keys(queuedHeaders).length ? { headers: queuedHeaders } : {}),
+          // Keep the original request body and idempotency key unchanged for every replay.
+          // Attendance also keeps the time the teacher chose the value, so old intent cannot beat new intent.
           ...(typeof (original as any)._attendanceIntentAt === 'number' ? { intentAt: (original as any)._attendanceIntentAt } : {}),
         }, requestNamespace);
 
