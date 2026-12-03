@@ -698,7 +698,7 @@ router.get('/report/:student_id', async (req, res) => {
   let bestCount = 0;
   for (const [cn, count] of snapshotCounts) if (count > bestCount) { termClass = cn; bestCount = count; }
 
-  const expectedSubjects = await expectedCurriculumSubjects(
+  const expectedSubjects = await getExpectedCurriculumSubjects(
     student.school_code, termClass, teacherScope?.subjectIds ?? null,
   );
   const scoreBySubject = new Map<number, any>(scoreRows.map((row: any) => [Number(row.subject_id), row]));
