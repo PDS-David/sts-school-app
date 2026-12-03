@@ -572,7 +572,7 @@ export async function getMessageableUsers(user: AuthUser): Promise<MessageableUs
              WHERE ta.user_id=u.id AND ta.school_code=$1 AND ta.status='approved'
                AND (
                  -- A class-teacher grant covers every approved teacher in that exact class.
-                 (ta.role='class_teacher' AND tc.name = ANY($6::text[]))
+                 (tc.name = ANY($6::text[]))
                  -- A subject grant covers that class's class teacher and only peers
                  -- holding the exact same approved class/subject assignment.
                  OR EXISTS (
