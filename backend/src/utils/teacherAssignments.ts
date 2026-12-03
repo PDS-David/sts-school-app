@@ -51,7 +51,7 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
     if (anchor && grant.class_name === anchor && grant.created_by !== null) continue;
     const status = grant.created_by === null ? 'review_required' : baseStatus;
     const note = grant.created_by === null ? 'LEGACY_UNVERIFIED_GRANT' : null;
-    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,$3,'subject_teacher',$4,$5,'admin',$6,jsonb_build_object('source','teacher_class_subjects','class_id',$3,'subject_id',$4,'created_by',$7) WHERE NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=$3 AND ta.role='subject_teacher' AND ta.subject_id=$4 AND ta.status IN ('pending','approved','review_required'))", [userId, schoolCode, grant.class_id, grant.subject_id, status, note, grant.created_by]);
+    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,$3::integer,'subject_teacher',$4::integer,$5,'admin',$6,jsonb_build_object('source','teacher_class_subjects','class_id',$3,'subject_id',$4,'created_by',$7::uuid) WHERE NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=$3 AND ta.role='subject_teacher' AND ta.subject_id=$4 AND ta.status IN ('pending','approved','review_required'))", [userId, schoolCode, grant.class_id, grant.subject_id, status, note, grant.created_by]);
   }
 }
 /** Promote only pending rows that still match the teacher's current explicit, verified allocations. */
