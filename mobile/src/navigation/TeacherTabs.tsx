@@ -24,6 +24,7 @@ import SessionReportScreen from '../screens/SessionReportScreen';
 import ScoreEntryScreen from '../screens/ScoreEntryScreen';
 import AttendanceScreen from '../screens/AttendanceScreen';
 import ReportRemarksScreen from '../screens/teacher/ReportRemarksScreen';
+import SubjectRemarksScreen from '../screens/teacher/SubjectRemarksScreen';
 import PromoteStudentsScreen from '../screens/PromoteStudentsScreen';
 import PinSetupScreen from '../screens/PinSetupScreen';
 
@@ -56,6 +57,7 @@ function ReportsStackNavigator({ subjectTeacher = false }: { subjectTeacher?: bo
       {!subjectTeacher && <ReportsStack.Screen name="SessionReport" component={SessionReportScreen} options={{ headerShown: true, title: 'Session Report', ...opts }} />}
       {!subjectTeacher && <ReportsStack.Screen name="AddStudent" component={AddStudentScreen} options={{ headerShown: true, title: 'Add Physical-Class Student', ...opts }} />}
       <ReportsStack.Screen name="ScoreEntry" component={ScoreEntryScreen} options={{ headerShown: true, title: 'Enter / Edit Scores', ...opts }} />
+      <ReportsStack.Screen name="SubjectRemarks" component={SubjectRemarksScreen} options={{ headerShown: true, title: 'Subject Remarks', ...opts }} />
       {!subjectTeacher && <ReportsStack.Screen name="Attendance" component={AttendanceScreen} options={{ headerShown: true, title: 'Attendance', ...opts }} />}
       {!subjectTeacher && <ReportsStack.Screen name="ReportRemarks" component={ReportRemarksScreen} options={{ headerShown: true, title: 'Report Remarks', ...opts }} />}
       {!subjectTeacher && <ReportsStack.Screen name="PromoteStudents" component={PromoteStudentsScreen} options={{ headerShown: true, title: 'Promote / Retain / Remove', ...opts }} />}
