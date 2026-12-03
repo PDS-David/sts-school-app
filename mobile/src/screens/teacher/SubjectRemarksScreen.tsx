@@ -70,7 +70,7 @@ export default function SubjectRemarksScreen() {
     setRowsLoading(true);
     setRowsError('');
     setRows([]);
-    api.get('/scores', { params: { class_name: selClass, subject_id: selSub, term_id: selTerm } })
+    api.get('/scores/remarks', { params: { class_name: selClass, subject_id: selSub, term_id: selTerm } })
       .then(({ data }) => { if (!cancelled) setRows(buildRemarkRows(data.scores ?? [])); })
       .catch((e: any) => { if (!cancelled) setRowsError(e?.response?.data?.error ?? 'Could not load saved remarks. Retry before editing.'); })
       .finally(() => { if (!cancelled) setRowsLoading(false); });
