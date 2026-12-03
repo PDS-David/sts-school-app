@@ -29,11 +29,12 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/mobile-android-readiness.yml"
-  # Manual runs are evaluated by the same fail-closed branch/ref authorization helper.
+      - ".github/workflows/mobile-pr-validation.yml"
       - ".github/workflows/android-emulator-smoke.yml"
       - ".github/workflows/build-french-mobile-release.yml"
       - ".github/workflows/eas-android-release.yml"
       - "tests/mobile/native-build-authorization.test.cjs"
+  # Manual runs are evaluated by the same fail-closed branch/ref authorization helper.
   workflow_dispatch:
 
 permissions:
