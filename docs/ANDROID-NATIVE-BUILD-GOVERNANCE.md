@@ -1,44 +1,42 @@
 # Android native-build authorization: required repository controls
 
-The native-build decision helper intentionally authorizes only the exact repository
-`PDS-David/sts-school-app`, the `push` or `workflow_dispatch` event, a Git
-branch ref (never a tag), and the exact branch name `master`. Pull requests,
-forks, tags, feature branches, test-only branches, release branches, nested names,
-and missing event metadata are denied.
+The native-build decision helper authorizes only all of the following:
+- Exact repository: `PDS-David/sts-school-app`.
+- Exact ref type: `branch`.
+- Exact branch name: `master` (no prefixes, suffixes, nested names, tags, release branches, test branches or feature branches).
+- Event: `workflow_dispatch` only. Pushes and all PR events are denied for native packaging.
+- Exact trusted GitHub actor login and immutable actor ID: `PDS-David` / `230282344`.
+- Explicit input: `AUTHORIZE_ANDROID_BUILD`.
 
-## Administrator configuration required before relying on this gate
+The helper is checked out from `master` before evaluation. The actual build checks out the exact dispatched `github.sha`. Ordinary PR validation and normal pushes can run mobile tests, type checks and Android JavaScript export, but cannot reach Java/Android SDK setup, Expo native prebuild, Gradle APK packaging or EAS build steps.
 
-These controls are not created by the workflow code and must be configured and
-verified by a repository administrator:
+## Mandatory administrator actions before enabling production builds
 
-1. **Protect `master` as PR-only.** Require changes to enter through reviewed pull
-   requests; prohibit direct pushes, force pushes, and branch deletion. Require
-   the appropriate status checks and dismiss stale approvals when the PR changes.
-2. **Protect workflow and authorization code.** Add a root or `.github/CODEOWNERS`
-   file with real, designated security/maintainer owners for at least:
+These controls are not created by workflow code and must be configured and independently verified by a repository administrator:
+
+1. **Protect `master` as PR-only.** Require reviewed pull requests; prohibit direct pushes, force pushes and branch deletion. Require the mobile authorization decision test and relevant mobile validation checks. Dismiss stale approvals when the PR changes.
+2. **Protect workflow and authorization code.** Add a root or `.github/CODEOWNERS` file with real, designated security/maintainer owners for at least:
    ```
    /.github/workflows/** @REPLACE_WITH_APPROVED_MAINTAINER
    /scripts/mobile/native-build-authorization.cjs @REPLACE_WITH_APPROVED_MAINTAINER
    /tests/mobile/native-build-authorization.test.cjs @REPLACE_WITH_APPROVED_MAINTAINER
    ```
-   Replace the placeholder with an actual GitHub username or team before enabling
-   enforcement. Require CODEOWNERS approval and prevent authors from bypassing it.
-3. **Use a branch protection rule or repository ruleset for `master`.** Require
-   pull requests, required CODEOWNERS review, and the mobile authorization test
-   check. Restrict who can bypass these rules; ideally allow no routine bypass.
-4. **Review every other workflow that can create Android artifacts.** The
-   emulator-smoke and EAS release workflows are also guarded by the same helper.
-   Do not add another Android packaging workflow without applying the same
-   authorization policy and tests.
-5. **Keep workflow permissions minimal.** Do not introduce
-   `pull_request_target` workflows that check out or execute PR-controlled code.
+   Replace the placeholder with a real GitHub user/team. Require CODEOWNERS approval and prevent authors or routine maintainers from bypassing it.
+3. **Configure the `android-production` GitHub Environment.** Before any production AAB or French production EAS build is authorized:
+   - Require at least one independent required reviewer (preferably two); do not allow the initiating actor to approve their own deployment.
+   - Restrict deployment branches to the exact `master` branch.
+   - Store/provide `EXPO_TOKEN` as an Environment secret if operationally possible; do not broaden its scope to unrelated jobs.
+   - Do not permit routine administrator bypass of required reviewers.
+   - Verify the Environment's protection rules are active, not merely that the Environment name exists. A workflow's `environment: android-production` declaration alone does not create reviewer protection.
+4. **Keep repository governance enforced.** Use a branch protection rule or repository ruleset for `master` requiring PRs, CODEOWNERS review and required checks. Restrict bypass actors; ideally allow no routine bypass.
+5. **Keep workflow permissions minimal.** Do not introduce `pull_request_target` workflows that check out or execute PR-controlled code. Apply the same authorization helper to every future native Android packaging workflow.
 
-## Important limitation
+## EAS CLI and credential handling
 
-A workflow file can be changed by a pull request that changes that same workflow.
-The code-level gate is therefore not an independent security boundary. The
-CODEOWNERS and protected-branch controls above are mandatory governance controls,
-not optional documentation. Repository API inspection on 2026-12-03 found no
-CODEOWNERS file at the root or `.github/CODEOWNERS`, no listed repository
-rulesets, and branch-protection details were not readable by the connected
-GitHub integration. Consequently, enforcement is **not verified**.
+All EAS invocations in the release workflows are pinned to `eas-cli@27.10.0`, rather than `@latest`. `EXPO_TOKEN` is scoped only to credential verification, EAS project inspection and the selected EAS build step. Production AAB and French production builds are separate jobs bound to the `android-production` Environment; the internal teacher APK does not require production Environment approval.
+
+## Security boundary and current verification status
+
+The actor allowlist is a code-level additional restriction, not a substitute for account security or GitHub governance. The exact actor ID must be independently verified before changing the allowlist. The CODEOWNERS and protected-branch controls above are mandatory because an unprotected workflow can be modified by a pull request.
+
+Repository inspection on 2026-12-03 previously found no root or `.github/CODEOWNERS` file, no listed repository rulesets, and the branch API reported `master` as unprotected. The connected GitHub integration cannot verify Environment required-reviewer settings. Therefore branch protection, CODEOWNERS enforcement and Environment protection remain **administrative HOLD items** until an administrator verifies them directly in GitHub.
