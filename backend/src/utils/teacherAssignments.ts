@@ -41,7 +41,7 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
   const invalid = await client.query("SELECT tcs.class_id,tcs.subject_id FROM teacher_class_subjects tcs LEFT JOIN classes c ON c.id=tcs.class_id LEFT JOIN subjects s ON s.id=tcs.subject_id WHERE tcs.user_id=$1 AND (c.id IS NULL OR s.id IS NULL OR c.school_code<>$2 OR s.school_code<>$2)", [userId, schoolCode]);
   if (invalid.rows.length) throw new TeacherAssignmentValidationError('A class/subject assignment is missing or belongs to another school.');
   if (anchor) {
-    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,$3,'admin',jsonb_build_object('source','users.assigned_class','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=$4 AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher' AND ta.status IN ('pending','approved','review_required'))", [userId, schoolCode, baseStatus, anchor]);
+    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,$3,'admin',jsonb_build_object('source','users.assigned_class','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=$4 AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher')", [userId, schoolCode, baseStatus, anchor]);
   }
   if (anchor && extras.length) {
     // Correct unsafe grants previously created by the old delete/rebuild helper.
@@ -51,7 +51,7 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
       "UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_ADDITIONAL_CLASS',updated_at=clock_timestamp() FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id AND c.name=ANY($3::text[]) AND ta.role='class_teacher' AND ta.status='approved' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true'",
       [userId, schoolCode, extras],
     );
-    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,'review_required','admin','LEGACY_ADDITIONAL_CLASS',jsonb_build_object('source','users.assigned_class_names','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=ANY($3::text[]) AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher' AND ta.status IN ('pending','approved','review_required'))", [userId, schoolCode, extras]);
+    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,'review_required','admin','LEGACY_ADDITIONAL_CLASS',jsonb_build_object('source','users.assigned_class_names','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=ANY($3::text[]) AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher')", [userId, schoolCode, extras]);
   }
   // Demote old auto-approved rows backed by NULL-created_by legacy evidence.
   // Keep row identity and historical decision metadata; the review note explains
@@ -65,7 +65,7 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
     if (anchor && grant.class_name === anchor && grant.created_by !== null) continue;
     const status = grant.created_by === null ? 'review_required' : baseStatus;
     const note = grant.created_by === null ? 'LEGACY_UNVERIFIED_GRANT' : null;
-    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,$3::integer,'subject_teacher',$4::integer,$5,'admin',$6,jsonb_build_object('source','teacher_class_subjects','class_id',$3,'subject_id',$4,'created_by',$7::uuid) WHERE NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=$3 AND ta.role='subject_teacher' AND ta.subject_id=$4 AND ta.status IN ('pending','approved','review_required'))", [userId, schoolCode, grant.class_id, grant.subject_id, status, note, grant.created_by]);
+    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,$3::integer,'subject_teacher',$4::integer,$5,'admin',$6,jsonb_build_object('source','teacher_class_subjects','class_id',$3,'subject_id',$4,'created_by',$7::uuid) WHERE NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=$3 AND ta.role='subject_teacher' AND ta.subject_id=$4)", [userId, schoolCode, grant.class_id, grant.subject_id, status, note, grant.created_by]);
   }
 }
 /** Promote only pending rows that still match the teacher's current explicit, verified allocations. */

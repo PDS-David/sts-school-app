@@ -1523,3 +1523,30 @@ test('an administrator must explicitly approve and revoke an exact additional cl
     assert.equal(revoked.rows[0].review_note, 'Teacher reassigned by administrator');
   });
 });
+
+
+test('explicit grant can reassign a revoked exact class-teacher identity without deleting history', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA);
+    const { rows: classRows } = await query('SELECT id FROM classes WHERE school_code=$1 AND name=$2', ['primary', f.classB]);
+    const first = await fetch(`${baseUrl}/admin/users/${teacherId}/assignments`, {
+      method: 'POST', headers: { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ class_id: Number(classRows[0].id), role: 'class_teacher' }),
+    });
+    assert.equal(first.status, 201);
+    const created = await first.json() as { assignment: { id: string; status: string } };
+    assert.equal(created.assignment.status, 'approved');
+    const revoke = await fetch(`${baseUrl}/admin/users/${teacherId}/assignments/${created.assignment.id}/revoke`, {
+      method: 'POST', headers: { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ reason: 'Class ownership changed' }),
+    });
+    assert.equal(revoke.status, 200);
+    const second = await fetch(`${baseUrl}/admin/users/${teacherId}/assignments`, {
+      method: 'POST', headers: { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ class_id: Number(classRows[0].id), role: 'class_teacher' }),
+    });
+    assert.equal(second.status, 201, 'a deliberate new grant creates a new row rather than reviving history');
+    const rows = await query("SELECT status FROM teacher_assignments WHERE user_id=$1 AND class_id=$2 AND role='class_teacher' ORDER BY created_at", [teacherId, classRows[0].id]);
+    assert.deepEqual(rows.rows.map((r: any) => r.status), ['inactive', 'approved']);
+  });
+});
