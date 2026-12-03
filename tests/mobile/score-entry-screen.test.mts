@@ -4,6 +4,17 @@ import { readFileSync } from 'node:fs';
 
 const source = readFileSync('mobile/src/screens/ScoreEntryScreen.tsx', 'utf8');
 
+
+test('subject retry is independent from initial setup retry and does not reset selected class', () => {
+  const subjectEffect = source.slice(source.indexOf('// Every teacher loads subjects'), source.indexOf('// Fetch just the selected class'));
+  const retryUi = source.slice(source.indexOf('if (setupError)'), source.indexOf('if (isAdmin && !effectiveSchoolCode)'));
+  assert.match(source, /const \[subjectRetry, setSubjectRetry\] = useState\(0\)/);
+  assert.match(subjectEffect, /\[isTeacher, selClass, effectiveSchoolCode, subjectRetry\]/);
+  assert.doesNotMatch(subjectEffect, /setupRetry/);
+  assert.match(retryUi, /setSubjectRetry\(v => v \+ 1\)/);
+  assert.doesNotMatch(retryUi, /setSelClass\(|setSetupRetry\(/);
+});
+
 test('class-only, subject-only, mixed-role and multi-class teachers use server-approved score-entry classes', () => {
   assert.match(source, /const isTeacher = user\?\.role === 'teacher';/);
   assert.match(source, /scope: isTeacher \? 'score_entry' : undefined/);
