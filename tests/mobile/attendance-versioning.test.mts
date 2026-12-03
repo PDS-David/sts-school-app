@@ -162,7 +162,7 @@ test('AttendanceScreen exposes the complete conflict recovery path and retains t
   const reloadEnd = screen.indexOf('}} variant="outline" />', reloadStart);
   const reload = screen.slice(reloadStart, reloadEnd);
   assert.ok(load.includes('setEntries(form)'), 'server load and queued/conflicted values hydrate the visible form');
-  assert.ok(load.includes('setLoadedEntries(conflicts.length || idempotencyFailures.length || unclassified409Failures.length || replayRecord ? serverForm : form)'), 'failed replay compares preserved entries to the refreshed server baseline');
+  assert.ok(load.includes('setLoadedEntries(resolutionPending || conflicts.length || idempotencyFailures.length || unclassified409Failures.length || replayRecord ? serverForm : form)'), 'failed replay compares preserved entries to the refreshed server baseline');
   assert.ok(save.includes('buildVersionedAttendanceEntries'), 'submit attaches the current expected versions');
   assert.ok(save.includes('isAttendanceVersionConflict(e)'), 'submit recognises HTTP 409 separately');
   assert.ok(save.includes('setConflictPending(true)'), 'a 409 enters conflict recovery');
