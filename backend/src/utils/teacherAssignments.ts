@@ -1,75 +1,131 @@
 import type { PoolClient } from 'pg';
-
-export class TeacherAssignmentValidationError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'TeacherAssignmentValidationError';
-  }
-}
-
+export class TeacherAssignmentValidationError extends Error { constructor(message: string) { super(message); this.name = 'TeacherAssignmentValidationError'; } }
 export function normalizeTeacherSubjectIds(value: unknown): number[] {
   if (value === undefined || value === null) return [];
-  if (!Array.isArray(value)) {
-    throw new TeacherAssignmentValidationError('assigned_subject_ids must be an array of subject IDs.');
-  }
-  if (value.some((id) => !Number.isSafeInteger(id) || id <= 0)) {
-    throw new TeacherAssignmentValidationError('Every assigned_subject_id must be a positive integer.');
-  }
+  if (!Array.isArray(value)) throw new TeacherAssignmentValidationError('assigned_subject_ids must be an array of subject IDs.');
+  if (value.some((id) => !Number.isSafeInteger(id) || id <= 0)) throw new TeacherAssignmentValidationError('Every assigned_subject_id must be a positive integer.');
   return [...new Set(value as number[])];
 }
-
-/**
- * Validate teacher assignments against the selected school using the same
- * transaction client that writes the user and teacher_subjects rows.
- */
-export async function validateTeacherAssignments(
-  client: PoolClient,
-  schoolCode: string | null | undefined,
-  assignedClass: string | null | undefined,
-  subjectIds: number[],
-): Promise<void> {
-  if (typeof schoolCode !== 'string' || !schoolCode.trim()) {
-    throw new TeacherAssignmentValidationError('A teacher must be assigned to a school.');
-  }
-  if (schoolCode !== schoolCode.trim()) {
-    throw new TeacherAssignmentValidationError('The teacher school code must not contain surrounding whitespace.');
-  }
-  if (assignedClass !== null && assignedClass !== undefined && typeof assignedClass !== 'string') {
-    throw new TeacherAssignmentValidationError('The assigned class must be text.');
-  }
-  if (typeof assignedClass === 'string' && assignedClass !== assignedClass.trim()) {
-    throw new TeacherAssignmentValidationError('The assigned class must not contain surrounding whitespace.');
-  }
-
-  const { rows: schools } = await client.query(
-    'SELECT 1 FROM schools WHERE code=$1',
-    [schoolCode],
-  );
-  if (!schools.length) {
-    throw new TeacherAssignmentValidationError('The selected teacher school does not exist.');
-  }
-
+export async function validateTeacherAssignments(client: PoolClient, schoolCode: string | null | undefined, assignedClass: string | null | undefined, subjectIds: number[]): Promise<void> {
+  if (typeof schoolCode !== 'string' || !schoolCode.trim()) throw new TeacherAssignmentValidationError('A teacher must be assigned to a school.');
+  if (schoolCode !== schoolCode.trim()) throw new TeacherAssignmentValidationError('The teacher school code must not contain surrounding whitespace.');
+  if (assignedClass !== null && assignedClass !== undefined && typeof assignedClass !== 'string') throw new TeacherAssignmentValidationError('The assigned class must be text.');
+  if (typeof assignedClass === 'string' && assignedClass !== assignedClass.trim()) throw new TeacherAssignmentValidationError('The assigned class must not contain surrounding whitespace.');
+  const schools = await client.query('SELECT 1 FROM schools WHERE code=$1', [schoolCode]);
+  if (!schools.rows.length) throw new TeacherAssignmentValidationError('The selected teacher school does not exist.');
   if (assignedClass?.trim()) {
-    const { rows: classes } = await client.query(
-      'SELECT 1 FROM classes WHERE school_code=$1 AND name=$2',
-      [schoolCode, assignedClass],
-    );
-    if (!classes.length) {
-      throw new TeacherAssignmentValidationError('The assigned class does not belong to the selected school.');
-    }
+    const classes = await client.query('SELECT 1 FROM classes WHERE school_code=$1 AND name=$2', [schoolCode, assignedClass]);
+    if (!classes.rows.length) throw new TeacherAssignmentValidationError('The assigned class does not belong to the selected school.');
   }
-
   if (subjectIds.length) {
-    const { rows: subjects } = await client.query(
-      'SELECT id FROM subjects WHERE school_code=$1 AND id=ANY($2::int[])',
-      [schoolCode, subjectIds],
-    );
-    if (subjects.length !== subjectIds.length) {
-      throw new TeacherAssignmentValidationError('Every assigned subject must belong to the selected school.');
-    }
+    const subjects = await client.query('SELECT id FROM subjects WHERE school_code=$1 AND id=ANY($2::int[])', [schoolCode, subjectIds]);
+    if (subjects.rows.length !== subjectIds.length) throw new TeacherAssignmentValidationError('Every assigned subject must belong to the selected school.');
   }
 }
-
+/** Add missing grants without deleting history; demote only legacy-backed rows that fail explicit verification/scope rules. */
+export async function synchronizeAdminTeacherAssignments(client: PoolClient, userId: string, decidedBy: string | null, mode: 'admin_allocation' | 'registration_approval' = 'admin_allocation'): Promise<void> {
+  const users = await client.query('SELECT role,school_code,assigned_class,assigned_class_names,is_active,pending_admin_review FROM users WHERE id=$1 FOR UPDATE', [userId]);
+  const user = users.rows[0];
+  if (!user) throw new TeacherAssignmentValidationError('Teacher account not found while synchronizing assignments.');
+  if (user.role !== 'teacher') return;
+  const schoolCode = user.school_code;
+  if (!schoolCode) throw new TeacherAssignmentValidationError('A teacher must be assigned to a school.');
+  const baseStatus = user.pending_admin_review ? 'pending' : user.is_active ? 'approved' : 'inactive';
+  const anchor = user.assigned_class || null;
+  const extras = [...new Set((user.assigned_class_names ?? []).filter((n: string) => n && n !== anchor))];
+  const names = [...new Set([...(anchor ? [anchor] : []), ...extras])];
+  if (names.length) {
+    const classes = await client.query('SELECT name FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', [schoolCode, names]);
+    if (classes.rows.length !== names.length) throw new TeacherAssignmentValidationError('Every assigned class must belong to the selected school before assignments can be synchronized.');
+  }
+  const invalidSubjects = await client.query(
+    "SELECT ts.subject_id FROM teacher_subjects ts LEFT JOIN subjects s ON s.id=ts.subject_id WHERE ts.user_id=$1 AND (s.id IS NULL OR s.school_code<>$2)",
+    [userId, schoolCode],
+  );
+  if (invalidSubjects.rows.length) throw new TeacherAssignmentValidationError('A teacher subject allocation is missing or belongs to another school.');
+  const invalid = await client.query("SELECT tcs.class_id,tcs.subject_id FROM teacher_class_subjects tcs LEFT JOIN classes c ON c.id=tcs.class_id LEFT JOIN subjects s ON s.id=tcs.subject_id WHERE tcs.user_id=$1 AND (c.id IS NULL OR s.id IS NULL OR c.school_code<>$2 OR s.school_code<>$2)", [userId, schoolCode]);
+  if (invalid.rows.length) throw new TeacherAssignmentValidationError('A class/subject assignment is missing or belongs to another school.');
+  if (anchor) {
+    // The anchor class is the one class-teacher identity explicitly selected by
+    // the administrator. Registration approval materializes it as pending;
+    // only the approval transaction later records the decision.
+    await client.query(
+      `INSERT INTO teacher_assignments
+         (user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,legacy_ref)
+       SELECT $1,$2,c.id,'class_teacher',NULL,$3,
+              CASE WHEN $5='admin_allocation' THEN 'admin' ELSE 'legacy_backfill' END,
+              CASE WHEN $3='approved' AND $5='admin_allocation' THEN $6::uuid ELSE NULL END,
+              CASE WHEN $3='approved' AND $5='admin_allocation' THEN clock_timestamp() ELSE NULL END,
+              jsonb_build_object('source','users.assigned_class','class_name',c.name)
+                || CASE WHEN $3='approved' AND $5='admin_allocation'
+                        THEN jsonb_build_object('explicit_admin_approval',true,'approved_by',($6::uuid)::text)
+                        ELSE '{}'::jsonb END
+         FROM classes c
+        WHERE c.school_code=$2 AND c.name=$4
+          AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta
+                           WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher')`,
+      [userId, schoolCode, baseStatus, anchor, mode, decidedBy],
+    );
+  }
+  if (anchor && extras.length) {
+    // Correct unsafe grants previously created by the old delete/rebuild helper.
+    // These rows have explicit legacy evidence as additional classes, so they
+    // are not central-only grants. Preserve their IDs and decision metadata.
+    await client.query(
+      "UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_ADDITIONAL_CLASS',updated_at=clock_timestamp() FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id AND c.name=ANY($3::text[]) AND ta.role='class_teacher' AND ta.status='approved' AND ta.legacy_ref->>'source'='users.assigned_class_names' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true'",
+      [userId, schoolCode, extras],
+    );
+    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,'review_required','legacy_backfill','LEGACY_ADDITIONAL_CLASS',jsonb_build_object('source','users.assigned_class_names','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=ANY($3::text[]) AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher')", [userId, schoolCode, extras]);
+  }
+  // Demote old auto-approved rows backed by NULL-created_by legacy evidence.
+  // Keep row identity and historical decision metadata; the review note explains
+  // why this grant no longer authorizes reporting.
+  await client.query(
+    "UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_UNVERIFIED_GRANT',updated_at=clock_timestamp() FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=tcs.class_id AND ta.subject_id=tcs.subject_id AND tcs.user_id=ta.user_id AND tcs.created_by IS NULL AND c.school_code=ta.school_code AND ta.role='subject_teacher' AND ta.status='approved' AND ta.legacy_ref->>'source'='teacher_class_subjects' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true'",
+    [userId, schoolCode],
+  );
+  // Legacy backfill did not constrain exact subject grants to the selected
+  // class list or teacher subject catalogue. Correct such rows to review_required
+  // unless an administrator has since explicitly approved the central identity.
+  await client.query(
+    "UPDATE teacher_assignments ta SET status='review_required',review_note=CASE WHEN tcs.created_by IS NULL THEN 'LEGACY_UNVERIFIED_GRANT' WHEN c.name<>COALESCE(u.assigned_class,'') AND NOT (c.name=ANY(COALESCE(u.assigned_class_names,ARRAY[]::text[]))) THEN 'LEGACY_UNASSIGNED_CLASS_GRANT' ELSE 'LEGACY_UNASSIGNED_SUBJECT_GRANT' END,updated_at=clock_timestamp() FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id JOIN users u ON u.id=tcs.user_id WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=tcs.class_id AND ta.subject_id=tcs.subject_id AND ta.role='subject_teacher' AND ta.status='approved' AND ta.legacy_ref->>'source'='teacher_class_subjects' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true' AND tcs.user_id=ta.user_id AND c.school_code=ta.school_code AND NOT (c.name=u.assigned_class AND tcs.created_by IS NOT NULL) AND (tcs.created_by IS NULL OR (c.name<>COALESCE(u.assigned_class,'') AND NOT (c.name=ANY(COALESCE(u.assigned_class_names,ARRAY[]::text[])))) OR NOT EXISTS (SELECT 1 FROM teacher_subjects ts WHERE ts.user_id=tcs.user_id AND ts.subject_id=tcs.subject_id))",
+    [userId, schoolCode],
+  );
+  const grants = await client.query("SELECT c.id AS class_id,c.name AS class_name,tcs.subject_id,tcs.created_by,tcs.created_at,EXISTS (SELECT 1 FROM teacher_subjects ts WHERE ts.user_id=tcs.user_id AND ts.subject_id=tcs.subject_id) AS subject_listed FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id JOIN subjects s ON s.id=tcs.subject_id AND s.school_code=c.school_code WHERE tcs.user_id=$1 AND c.school_code=$2 ORDER BY c.id,tcs.subject_id", [userId, schoolCode]);
+  for (const grant of grants.rows) {
+    const isAnchor = !!anchor && grant.class_name === anchor;
+    if (isAnchor && grant.created_by !== null) continue;
+    const classListed = isAnchor || extras.includes(grant.class_name);
+    const verified = grant.created_by !== null && classListed && grant.subject_listed === true;
+    const status = verified ? baseStatus : 'review_required';
+    const note = grant.created_by === null ? 'LEGACY_UNVERIFIED_GRANT'
+      : !classListed ? 'LEGACY_UNASSIGNED_CLASS_GRANT'
+      : !grant.subject_listed ? 'LEGACY_UNASSIGNED_SUBJECT_GRANT' : null;
+    await client.query(
+      `INSERT INTO teacher_assignments
+         (user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,review_note,legacy_ref)
+       SELECT $1,$2,$3::integer,'subject_teacher',$4::integer,$5,
+              CASE WHEN $7::uuid IS NOT NULL THEN 'admin' ELSE 'legacy_backfill' END,
+              CASE WHEN $5='approved' THEN $7::uuid ELSE NULL END,
+              CASE WHEN $5='approved' THEN $8::timestamptz ELSE NULL END,
+              $6,
+              jsonb_build_object('source','teacher_class_subjects','class_id',$3,'subject_id',$4,
+                                 'created_by',$7::uuid,'created_at',$8::timestamptz)
+         WHERE NOT EXISTS (SELECT 1 FROM teacher_assignments ta
+                            WHERE ta.user_id=$1 AND ta.class_id=$3 AND ta.role='subject_teacher' AND ta.subject_id=$4)`,
+      [userId, schoolCode, grant.class_id, grant.subject_id, status, note, grant.created_by, grant.created_at],
+    );
+  }
+}
+/** Promote only pending rows that still match the teacher's current explicit, verified allocations. */
+export async function approvePendingTeacherAssignments(client: PoolClient, userId: string, decidedBy: string): Promise<void> {
+  const users = await client.query('SELECT role,school_code,assigned_class,is_active,pending_admin_review FROM users WHERE id=$1 FOR UPDATE', [userId]);
+  const user = users.rows[0];
+  if (!user || user.role !== 'teacher') return;
+  if (!user.is_active || user.pending_admin_review) throw new TeacherAssignmentValidationError('Teacher account must be active and approved before assignment grants can be promoted.');
+  await client.query("UPDATE teacher_assignments ta SET status='approved',decided_by=$2,decided_at=clock_timestamp(),updated_at=clock_timestamp() FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$3 AND ta.status='pending' AND ta.role='class_teacher' AND ta.class_id=c.id AND c.school_code=ta.school_code AND c.name=$4", [userId, decidedBy, user.school_code, user.assigned_class]);
+  await client.query("UPDATE teacher_assignments ta SET status='approved',decided_by=$2,decided_at=clock_timestamp(),updated_at=clock_timestamp() FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id JOIN subjects s ON s.id=tcs.subject_id AND s.school_code=c.school_code WHERE ta.user_id=$1 AND ta.school_code=$3 AND ta.status='pending' AND ta.role='subject_teacher' AND ta.class_id=tcs.class_id AND ta.subject_id=tcs.subject_id AND tcs.user_id=ta.user_id AND tcs.created_by IS NOT NULL AND c.school_code=ta.school_code AND c.name=ANY(COALESCE((SELECT u.assigned_class_names FROM users u WHERE u.id=ta.user_id),ARRAY[]::text[])) AND EXISTS (SELECT 1 FROM teacher_subjects ts WHERE ts.user_id=tcs.user_id AND ts.subject_id=tcs.subject_id)", [userId, decidedBy, user.school_code]);
+}
 /**
  * Approval gate (audit D3): a pending teacher may only be approved when the
  * role-appropriate allocation is present and valid, so approval never makes an

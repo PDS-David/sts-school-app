@@ -6,9 +6,11 @@ on:
     paths:
       - "backend/src/routes/admin.ts"
       - "backend/src/utils/teacherAssignments.ts"
+      - "backend/src/utils/registrationDecisions.ts"
       - "backend/src/db/pool.ts"
       - "backend/schema.sql"
       - "tests/backend-teacher-assignment.integration.test.mts"
+      - "tests/backend-admin-registration-decisions.integration.test.mts"
       - ".github/workflows/backend-teacher-assignment.yml"
 
 permissions:
@@ -54,7 +56,9 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Bootstrap disposable PostgreSQL schema
         run: npm run db:bootstrap --workspace=backend
-      - name: Run teacher assignment validation and rollback regressions
-        run: node --import tsx --test tests/backend-teacher-assignment.integration.test.mts
+      - name: Apply numbered migrations required by real authentication and reporting routes
+        run: npm run db:migrate --workspace=backend
+      - name: Run administrator teacher provisioning and assignment regressions
+        run: node --import tsx --test --test-concurrency=1 tests/backend-teacher-assignment.integration.test.mts tests/backend-admin-registration-decisions.integration.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json

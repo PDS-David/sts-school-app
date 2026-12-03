@@ -308,7 +308,7 @@ test('admin PIN reset for student, parent and teacher: temporary PIN opens the d
 test('admin-created teacher: temporary six-digit PIN opens the dashboard with assignments in place', async () => {
   const created = await post('/admin/users', {
     full_name: 'Legacy PIN Subject Teacher', role: 'teacher', school_code: 'primary', username: uname('subj'),
-    assigned_class_names: ['Primary 4'], assigned_subject_ids: [subjectId], initial_password: '360741',
+    assigned_class_names: ['Primary 4'], assigned_subject_ids: [subjectId], assigned_class_subjects: [{ class_name: 'Primary 4', subject_id: subjectId }], initial_password: '360741',
   }, bearer(primaryAdminToken));
   assert.equal(created.status, 201, JSON.stringify(created.json));
   const id = String(created.json.user.id);
