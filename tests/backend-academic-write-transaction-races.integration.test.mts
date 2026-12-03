@@ -11,7 +11,7 @@ import { signAccess } from '../backend/src/utils/jwt.js';
 
 after(async () => { await pool.end(); });
 
-async function waitForLockWait(blockerQueryFragment: string): Promise<void> {
+async function waitForLockWait(blockerQueryFragment: string, earlyResult?: () => string | undefined): Promise<void> {
   const deadline = Date.now() + 10_000;
   while (Date.now() < deadline) {
     // Row-level conflicts are exposed as transactionid waits in pg_locks;
@@ -27,6 +27,8 @@ async function waitForLockWait(blockerQueryFragment: string): Promise<void> {
       [`%${blockerQueryFragment}%`],
     );
     if (rows.length) return;
+    const completed = earlyResult?.();
+    if (completed) throw new Error(`Request completed before expected lock wait (${blockerQueryFragment}): ${completed}`);
     await new Promise(resolve => setTimeout(resolve, 25));
   }
   throw new Error(`Timed out waiting for PostgreSQL lock held by: ${blockerQueryFragment}`);
@@ -107,10 +109,11 @@ test('attendance, bulk attendance, class remarks and student edits serialize aut
     try {
       await revoke.query('BEGIN');
       await revoke.query('SELECT id FROM teacher_assignments WHERE id=$1 FOR UPDATE', [assignmentId]);
+      let earlyAttendanceResponse: Response | undefined;
       attendanceRequest = fetch(`${base}/attendance`, {
         method: 'PUT', headers, body: JSON.stringify({ student_id: studentId, term_id: termId, days_present: 8 }),
-      });
-      await waitForLockWait('teacher_assignments');
+      }).then(response => { earlyAttendanceResponse = response; return response; });
+      await waitForLockWait('teacher_assignments', () => earlyAttendanceResponse ? `HTTP ${earlyAttendanceResponse.status}` : undefined);
       await revoke.query(`UPDATE teacher_assignments SET status='inactive' WHERE id=$1`, [assignmentId]);
       await revoke.query('COMMIT');
     } catch (error) {
