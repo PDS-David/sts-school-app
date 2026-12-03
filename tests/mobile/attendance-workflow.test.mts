@@ -70,7 +70,7 @@ axios.defaults.adapter = fakeAdapter;
 (createRequire(import.meta.url)('axios') as typeof axios).defaults.adapter = fakeAdapter;
 
 const { default: api, flushOutbox } = await import('../../mobile/src/api/client.ts');
-const { getOutbox, getFailedWrites, setCacheNamespace, supersedeQueuedAttendance } = await import('../../mobile/src/offline/storage.ts');
+const { getOutbox, getFailedWrites, requeueFailedWrite, setCacheNamespace, supersedeQueuedAttendance } = await import('../../mobile/src/offline/storage.ts');
 
 const roster = [{ id: 'a', full_name: 'Ada' }, { id: 'b', full_name: 'Bayo' }];
 const save = (term_id: number, entries: Array<[string, number]>) =>
@@ -279,6 +279,8 @@ test('replayed idempotency-key reuse preserves code, payload and key in durable 
   assert.equal(failed[0].code, 'IDEMPOTENCY_KEY_REUSE');
   assert.deepEqual(failed[0].data, body);
   assert.equal(failed[0].headers?.['Idempotency-Key'], key);
+  assert.deepEqual(await requeueFailedWrite(failed[0].id, 'teacher-1'), { requeued: false, supersededStudentIds: [] }, 'an attendance 409 is not requeued with the same stale request key');
+  assert.equal((await getFailedWrites('teacher-1')).length, 1, 'the failed teacher payload remains available for screen recovery');
   assert.equal((await getOutbox('teacher-1')).length, 0);
   assert.equal(server.size, 0, 'rejected replay did not change server attendance');
   const screen = readFileSync('mobile/src/screens/AttendanceScreen.tsx', 'utf8');
