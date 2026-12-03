@@ -162,7 +162,7 @@ test('AttendanceScreen exposes the complete conflict recovery path and retains t
   const reloadEnd = screen.indexOf('}} variant="outline" />', reloadStart);
   const reload = screen.slice(reloadStart, reloadEnd);
   assert.ok(load.includes('setEntries(form)'), 'server load and queued/conflicted values hydrate the visible form');
-  assert.ok(load.includes('setLoadedEntries(conflicts.length || replayRecord ? serverForm : form)'), 'failed replay compares preserved entries to the refreshed server baseline');
+  assert.ok(load.includes('setLoadedEntries(conflicts.length || idempotencyFailures.length || unclassified409Failures.length || replayRecord ? serverForm : form)'), 'failed replay compares preserved entries to the refreshed server baseline');
   assert.ok(save.includes('buildVersionedAttendanceEntries'), 'submit attaches the current expected versions');
   assert.ok(save.includes('isAttendanceVersionConflict(e)'), 'submit recognises HTTP 409 separately');
   assert.ok(save.includes('setConflictPending(true)'), 'a 409 enters conflict recovery');
@@ -200,7 +200,7 @@ test('mocked end-to-end version conflict: load, edit, 409, preserve, reload, rev
   // Another device commits first, so this mocked API responds 409.
   server.days_present = 10;
   server.version = 4;
-  const conflict = { response: { status: 409, data: { error: 'Stale attendance version' } } };
+  const conflict = { response: { status: 409, data: { error: 'Stale attendance version', code: 'ATTENDANCE_VERSION_CONFLICT' } } };
   assert.equal(isAttendanceVersionConflict(conflict), true);
   // UI must keep the teacher's input unchanged while the save is rejected.
   assert.deepEqual(localEntry, { student_id: 's1', days_present: 12 });
