@@ -9,6 +9,10 @@ on:
       - ".github/workflows/mobile-release-audit.yml"
       - ".github/workflows/eas-android-release.yml"
       - ".github/workflows/android-emulator-smoke.yml"
+      - ".github/workflows/build-french-mobile-release.yml"
+      - ".github/workflows/mobile-android-readiness.yml"
+      - "scripts/mobile/native-build-authorization.cjs"
+      - "tests/mobile/native-build-authorization.test.cjs"
       - ".github/workflows/retire-legacy-mobile-release-audit.yml"
       - "mobile/**"
       - "package.json"
@@ -18,6 +22,12 @@ on:
     paths:
       - ".github/workflows/mobile-pr-validation.yml"
       - ".github/workflows/mobile-release-audit.yml"
+      - ".github/workflows/eas-android-release.yml"
+      - ".github/workflows/android-emulator-smoke.yml"
+      - ".github/workflows/build-french-mobile-release.yml"
+      - ".github/workflows/mobile-android-readiness.yml"
+      - "scripts/mobile/native-build-authorization.cjs"
+      - "tests/mobile/native-build-authorization.test.cjs"
       - "mobile/**"
       - "package.json"
       - "package-lock.json"
@@ -47,10 +57,12 @@ jobs:
         run: npm run test:mobile:offline
       - name: Frontend contract regression tests
         run: npm run test:mobile:frontend-contracts
+      - name: Native-build authorization decision tests
+        run: node --test tests/mobile/native-build-authorization.test.cjs
       - name: Mobile TypeScript validation
         working-directory: mobile
         run: npx tsc --noEmit -p tsconfig.json
-      - name: Export Android JavaScript bundle
+      - name: Export Android JavaScript bundle (no native project or APK)
         working-directory: mobile
         env:
           CI: "1"
