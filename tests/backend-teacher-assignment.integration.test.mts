@@ -370,7 +370,10 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       { class_name: classB, subject_id: subjectA, status: 'approved' },
     ], 'the real administrator PUT route must replace central grants to match the exact matrix');
   } finally {
-    if (studentId) await query('DELETE FROM students WHERE id=$1', [studentId]);
+    if (studentId) {
+      await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [studentId]);
+      await query('DELETE FROM students WHERE id=$1', [studentId]);
+    }
     if (teacherId) await query('DELETE FROM users WHERE id=$1', [teacherId]);
     await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [[subjectA, subjectB]]);
     await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['primary', [classA, classB]]);
