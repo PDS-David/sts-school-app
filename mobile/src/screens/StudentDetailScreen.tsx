@@ -595,4 +595,5 @@ const styles = StyleSheet.create({
   th:           { flex: 1, fontSize: Fonts.sizes.xs, fontWeight: '700', color: Colors.primary, textAlign: 'center' },
   tableRow:     { flexDirection: 'row', alignItems: 'center', paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: Colors.border },
   td:           { flex: 1, fontSize: Fonts.sizes.xs, color: Colors.text, textAlign: 'center' },
+  subjectRemark: { color: Colors.textSub, fontSize: Fonts.sizes.xs, paddingHorizontal: 8, paddingVertical: 5 },
 });
