@@ -270,7 +270,7 @@ test('a unique-index loss to an unlocked path (e.g. admin-created teacher) is a 
     await holder.query('BEGIN');
     await holder.query(
       `INSERT INTO users(username,password_hash,role,full_name,school_code) VALUES($1,'x','teacher','TUP Holder','primary')`, [username]);
-    const pending = registerSelfServiceAccount({ role: 'teacher', fullName: 'TUP Loser', phone: phone(), schoolCode: 'primary', username, passwordHash: 'x' })
+    const pending = registerSelfServiceAccount({ role: 'teacher', fullName: 'TUP Loser', phone: phone(), schoolCode: 'primary', username, passwordHash: 'x', teacherType: 'class_teacher', teacherClassNames: ['Primary 4'], teacherSubjectIds: [] })
       .then((value) => ({ value }), (error: unknown) => ({ error }));
     await new Promise((r) => setTimeout(r, 400));
     await holder.query('COMMIT');
