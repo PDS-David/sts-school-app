@@ -194,7 +194,8 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   // parameters may narrow that scope, but must never widen or replace it.
   const requestedSchoolCode = typeof req.query.school_code === 'string' ? req.query.school_code : null;
   const schoolCode = user.school_code;
-  if (user.role === 'admin' && requestedSchoolCode && requestedSchoolCode !== schoolCode) {
+  if ((user.role === 'admin' || user.role === 'teacher') &&
+      requestedSchoolCode && requestedSchoolCode !== schoolCode) {
     return res.status(403).json({ error: "You can't view reporting data outside your selected school." });
   }
   if (!schoolCode) return res.status(400).json({ error: 'Select a school before viewing reporting data.' });
@@ -235,10 +236,25 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
     });
   }
 
+  // Physical report-roster membership is the source of class size and student
+  // retrieval. It must not depend on whether curriculum packages are configured.
+  const rosterParams = [schoolCode, className];
+  const { rows: rosterRows } = await query(
+    `SELECT DISTINCT st.id, st.full_name, st.admission_number, rrm.class_name
+       FROM students st
+       JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
+      WHERE st.school_code=$1 AND st.deleted_at IS NULL
+        AND ($2::text IS NULL OR rrm.class_name=$2)
+      ORDER BY st.full_name, st.id`,
+    rosterParams,
+  );
+
   const scopeParams = [schoolCode, className, subjectIds, term.id];
   const scopeWhere = `st.school_code=$1 AND su.school_code=$1 AND st.deleted_at IS NULL
     AND ($2::text IS NULL OR rrm.class_name=$2)
     AND ($3::int[] IS NULL OR su.id=ANY($3))`;
+  // Curriculum determines expected assessment rows only. It never determines
+  // whether an active physical-roster student exists or is returned.
   const expectedSubjectJoin = `JOIN LATERAL (
        SELECT DISTINCT s2.id
          FROM nerdc_curriculum_packages p
@@ -248,8 +264,7 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
      JOIN subjects su ON su.id=expected.id AND su.school_code=st.school_code`;
 
   const { rows: aggregateRows } = await query(
-    `SELECT COUNT(DISTINCT st.id)::int AS student_count,
-            COUNT(*)::int AS expected_score_entries,
+    `SELECT COUNT(*)::int AS expected_score_entries,
             COUNT(sc.total)::int AS marked_score_entries,
             (COUNT(*) - COUNT(sc.total))::int AS pending_score_entries,
             ROUND(AVG(sc.total), 1) AS average_score,
@@ -313,12 +328,18 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   }
 
   const summary = aggregateRows[0] ?? {};
+  const curriculumAvailable = Number(summary.expected_score_entries ?? 0) > 0;
   return res.json({
     term,
+    students: rosterRows,
+    curriculum: {
+      status: curriculumAvailable ? 'available' : 'curriculum_unavailable',
+      expected_score_entries: Number(summary.expected_score_entries ?? 0),
+    },
     summary: {
       ...summary,
-      // Class size is class-level information: only admins and the class teacher see it.
-      student_count: classLevelAllowed ? summary.student_count : null,
+      // The count is derived only from the exact same active-roster list returned above.
+      student_count: classLevelAllowed ? rosterRows.length : null,
       average_score: summary.average_score == null ? null : Number(summary.average_score),
       pass_rate: summary.pass_rate == null ? null : Number(summary.pass_rate),
       attendance_rate: attendanceRate,
