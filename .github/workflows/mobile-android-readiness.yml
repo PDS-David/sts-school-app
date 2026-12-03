@@ -14,6 +14,10 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/mobile-android-readiness.yml"
+      - ".github/workflows/android-emulator-smoke.yml"
+      - ".github/workflows/build-french-mobile-release.yml"
+      - ".github/workflows/eas-android-release.yml"
+      - "tests/mobile/native-build-authorization.test.cjs"
   pull_request:
     # PRs validate mobile code and workflow changes, but never package native Android.
     paths:
@@ -26,6 +30,10 @@ on:
       - "package-lock.json"
       - ".github/workflows/mobile-android-readiness.yml"
   # Manual runs are evaluated by the same fail-closed branch/ref authorization helper.
+      - ".github/workflows/android-emulator-smoke.yml"
+      - ".github/workflows/build-french-mobile-release.yml"
+      - ".github/workflows/eas-android-release.yml"
+      - "tests/mobile/native-build-authorization.test.cjs"
   workflow_dispatch:
 
 permissions:
