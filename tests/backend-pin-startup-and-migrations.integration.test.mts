@@ -177,7 +177,7 @@ test('migrations 0019 through 0026 apply together, seed canonical secondary subj
     assert.equal(run.status, 0, `${run.stdout}${run.stderr}`);
     const applied = [...run.stdout.matchAll(/Applied (\d{4})/g)].map(m => m[1]);
     // The ledger is rewound to before 0019, so every later migration is pending too.
-    assert.deepEqual(applied, ['0019', '0020', '0021', '0022', '0023', '0024', '0025', '0026'], 'all pending authentication, reporting, catalogue, staged-curriculum and teacher-assignment migrations apply in order');
+    assert.deepEqual(applied, ['0019', '0020', '0021', '0022', '0023', '0024', '0025', '0026', '0027'], 'all pending authentication, reporting, catalogue, staged-curriculum and teacher-assignment migrations apply in order');
 
     await withDb(db, async c => {
       const versions = await ledger(c);
