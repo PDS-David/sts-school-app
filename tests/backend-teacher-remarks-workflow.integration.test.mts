@@ -333,7 +333,7 @@ test('subject remark (PUT /scores/remarks): exact approved subject/class only, n
     assert.deepEqual(historicalRows.scores.map(row => [row.student_id, row.teacher_remark]), [[idA, 'Late correction.']],
       'the original class teacher can retrieve the historical remark row after promotion');
     const newClassRows = await (await getRemarks(wrongClassSubject.token, classB, maths, term1)).json() as { scores: Array<{ student_id: string }> };
-    assert.deepEqual(newClassRows.scores, [], 'the new class teacher cannot see a past-class remark row');
+    assert.deepEqual(newClassRows.scores.map(row => row.student_id), [idB], 'the new class teacher sees only the genuine class B row, not the promoted class A student');
     await query(`UPDATE report_roster_memberships SET class_name=$2 WHERE student_id=$1`, [idA, classA]);
 
     // Class lock blocks teachers, not the administrator.
