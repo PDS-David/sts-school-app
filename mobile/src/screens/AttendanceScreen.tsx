@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import api from '../api/client';
-import { getCacheNamespace, getOutbox, getFailedWrites, getAttendanceIntents, removeFailedWrite, supersedeQueuedAttendance, recordAttendanceIntent } from '../offline/storage';
+import { getCacheNamespace, getOutbox, getFailedWrites, getAttendanceIntents, removeFailedWrite, removeAttendanceOutboxByIdempotencyKeys, supersedeQueuedAttendance, recordAttendanceIntent } from '../offline/storage';
 import { saveAttendanceInOrder } from '../offline/attendanceOrdering';
 import { pendingAttendance, withoutStaleAttendance } from '../offline/attendanceQueue';
 import {
@@ -189,7 +189,10 @@ export default function AttendanceScreen({ navigation }: any) {
             await cleanupAttendanceConflictRecovery(
               activeConflict.resolution.failedWriteIds,
               id => removeFailedWrite(id, namespace),
-              () => removeAttendanceConflict(scope),
+              async () => {
+                await removeAttendanceOutboxByIdempotencyKeys(activeConflict.resolution!.idempotencyKeys, namespace);
+                await removeAttendanceConflict(scope);
+              },
             );
             activeConflict = null;
             resolutionPending = false;
@@ -470,9 +473,14 @@ export default function AttendanceScreen({ navigation }: any) {
         await cleanupAttendanceConflictRecovery(
           conflictFailedIds,
           id => removeFailedWrite(id, namespace),
-          () => (resolutionTombstone || conflictRecord)
-            ? removeAttendanceConflict({ accountId: namespace, schoolCode: effectiveSchoolCode, className: selClass, termId })
-            : Promise.resolve(),
+          async () => {
+            if (resolutionTombstone?.resolution) {
+              await removeAttendanceOutboxByIdempotencyKeys(resolutionTombstone.resolution.idempotencyKeys, namespace);
+              await removeAttendanceConflict({ accountId: namespace, schoolCode: effectiveSchoolCode, className: selClass, termId });
+            } else if (conflictRecord) {
+              await removeAttendanceConflict({ accountId: namespace, schoolCode: effectiveSchoolCode, className: selClass, termId });
+            }
+          },
         );
       } catch (cleanupError: any) {
         // The durable tombstone remains in the scoped conflict record. Startup replay,
