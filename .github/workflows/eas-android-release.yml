@@ -43,6 +43,7 @@ jobs:
           NATIVE_AUTH_REPOSITORY: ${{ github.repository }}
           NATIVE_AUTH_ACTOR: ${{ github.actor }}
           NATIVE_AUTH_ACTOR_ID: ${{ github.actor_id }}
+          NATIVE_AUTH_TRIGGERING_ACTOR: ${{ github.triggering_actor }}
           NATIVE_AUTH_CONFIRMATION: ${{ inputs.native_build_authorization }}
         run: node scripts/mobile/native-build-authorization.cjs
 
