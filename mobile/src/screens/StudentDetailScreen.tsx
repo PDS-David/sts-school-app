@@ -9,15 +9,16 @@ import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessag
 import { useAuth } from '../api/AuthContext';
 import { Card, Btn, Input, Loader, Empty, SectionHeader, RowItem, Badge } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
+import { isTeacherClassTeacherForClass } from '../utils/teacherReporting';
 
 export default function StudentDetailScreen({ route, navigation }: any) {
   const { studentId } = route.params as { studentId: string };
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
-  const isClassTeacher = user?.role === 'teacher' && !!user?.assigned_class;
-  const isTeacher = isClassTeacher || isAdmin;
-
   const [student,   setStudent]   = useState<any>(null);
+  const [classTeacherClasses, setClassTeacherClasses] = useState<string[]>([]);
+  const isClassTeacher = user?.role === 'teacher' && isTeacherClassTeacherForClass(student?.class_name, classTeacherClasses);
+  const isTeacher = isClassTeacher || isAdmin;
   const [report,    setReport]    = useState<any>(null);
   const [loading,   setLoading]   = useState(true);
   const [refreshing,setRefreshing]= useState(false);
@@ -99,6 +100,14 @@ export default function StudentDetailScreen({ route, navigation }: any) {
     try {
       const s = await api.get(`/students/${studentId}`);
       setStudent(s.data.student);
+      if (user?.role === 'teacher') {
+        try {
+          const access = await api.get('/academic/classes', { params: { scope: 'attendance' } });
+          setClassTeacherClasses((access.data.classes ?? []).map((item: any) => item.name));
+        } catch {
+          setClassTeacherClasses([]);
+        }
+      }
       setEditFullName(s.data.student?.full_name ?? '');
       setEditGender(s.data.student?.gender ?? '');
       setEditDob(s.data.student?.date_of_birth ? String(s.data.student.date_of_birth).slice(0, 10) : '');
@@ -331,7 +340,7 @@ export default function StudentDetailScreen({ route, navigation }: any) {
         )}
       </View>
 
-      {isClassTeacher && (student.class_name === user?.assigned_class || (user?.assigned_class_names ?? []).includes(student.class_name)) && (
+      {isClassTeacher && (
         <Card style={{ margin: Spacing.md }}>
           <SectionHeader title="Student Placement Decision" />
           <Text style={styles.noLinkTxt}>
