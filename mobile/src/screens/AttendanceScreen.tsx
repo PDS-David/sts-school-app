@@ -455,6 +455,25 @@ export default function AttendanceScreen({ navigation }: any) {
                   setInfoDialog({ title: 'Could not reload latest versions', message: error?.response?.data?.error ?? error?.message ?? 'Connect to the server and try again.' });
                 }
               }} variant="outline" />
+              {Object.keys(conflictServerValues).length > 0 && conflictRecord ? (
+                <View style={{ marginTop: Spacing.sm }}>
+                  <Text style={styles.loadError}>Latest server values versus your retained entries:</Text>
+                  {conflictRecord.entries.map(entry => {
+                    const student = classStudents.find(item => item.id === entry.student_id);
+                    if (!student) return null;
+                    return <Text key={entry.student_id} style={styles.td}>{student.full_name}: Server {conflictServerValues[entry.student_id] ?? '—'} | Your entry {entries[entry.student_id] ?? String(entry.days_present)}</Text>;
+                  })}
+                  <Btn label="Discard rejected entries and use server values" variant="outline" onPress={async () => {
+                    const ids = new Set(conflictRecord.entries.map(entry => entry.student_id));
+                    setEntries(prev => ({ ...prev, ...Object.fromEntries([...ids].map(id => [id, conflictServerValues[id] ?? ''])) }));
+                    await removeAttendanceConflict({ accountId: getCacheNamespace(), schoolCode: effectiveSchoolCode, className: selClass, termId: Number(selTerm) }).catch(() => {});
+                    await Promise.all(conflictFailedIds.map(id => removeFailedWrite(id, getCacheNamespace()).catch(() => {})));
+                    setConflictFailedIds([]); setConflictRecord(null); setConflictServerValues({}); setConflictPending(false);
+                    setLoadNotice('Rejected local entries discarded. The form now uses the latest server values.');
+                  }} />
+                  <Text style={styles.loadError}>To keep your entries, leave them unchanged and press Save Attendance. Fresh server versions have been loaded.</Text>
+                </View>
+              ) : null}
             </View>
           ) : null}
           <View style={styles.tableHeader}>
