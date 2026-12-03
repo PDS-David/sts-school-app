@@ -8,6 +8,7 @@ on:
       - "tests/backend-parent-ward-link-scope.integration.test.mts"
       - "tests/backend-report-print-export-scope.integration.test.mts"
       - "backend/src/middleware/auth.ts"
+      - "backend/src/routes/scores.ts"
       - ".github/workflows/backend-parent-ward-link-scope.yml"
 
 permissions:

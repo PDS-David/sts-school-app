@@ -784,7 +784,9 @@ router.get('/session-report/:student_id', async (req, res) => {
 
   // A teacher only gets the subjects (and score rows recorded in the classes) of their approved scope.
   const assignedSubjectIds = teacherScope ? teacherScope.subjectIds : null;
-  const sessionParams: unknown[] = [student.id, termIds, student.school_code, assignedSubjectIds, student.class_name];
+  const sessionParams: unknown[] = [student.id, termIds, student.school_code, assignedSubjectIds];
+  // The fifth placeholder is only present in the teacher-scoped SQL fragment.
+  if (teacherScope) sessionParams.push(student.class_name);
   const sessionScopeSql = teacherScope
     ? ` AND ${teacherScoreScopeSql(teacherScope.grants, 'COALESCE(sc.class_name, $5)', 'sc.subject_id', sessionParams)}`
     : '';
