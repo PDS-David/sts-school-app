@@ -360,14 +360,14 @@ test('every permitted pair can message in BOTH directions; unrelated pairs in ne
 });
 
 test('contact lists are symmetric: x lists y exactly when y lists x', async () => {
-  const everyone = [tA, tB, tMulti, tSubj, tUnrelated, tNoClass, tSecondary, adminP, adminS,
+  const everyone = [tA, tB, tMulti, tSubj, tSubjSame, tSubjOther, tUnrelated, tNoClass, tSecondary, adminP, adminS,
     current.login, promoted.login, removed.login, unrelatedStu.login, secondaryStu.login, noRoster.login,
     pCurrent, pPromoted, pRemoved, pUnrelated, pSecondary, pNoRoster];
   const lists = new Map<string, Set<string>>();
   for (const actor of everyone) lists.set(actor.id, new Set((await contactIds(actor)).map(c => c.id)));
   // Teacher-facing relations only. A global admin is left out on purpose: it is visible to every school's
   // teachers but lists only the school it has selected (x-school-code), so it replies once it selects theirs.
-  const teachers = new Set([tA, tB, tMulti, tSubj, tUnrelated, tNoClass, tSecondary].map(t => t.id));
+  const teachers = new Set([tA, tB, tMulti, tSubj, tSubjSame, tSubjOther, tUnrelated, tNoClass, tSecondary].map(t => t.id));
   for (const t of teachers) {
     for (const other of everyone) {
       if (other.id === t) continue;
