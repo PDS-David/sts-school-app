@@ -27,7 +27,7 @@ Android packaging as protected:
 
 `.github/CODEOWNERS` assigns `@PDS-David` as the code owner for workflow
 changes, the native-build authorization helper and its tests, the emulator
-smoke script, EAS/app configuration, dependency manifests, and core
+release helper scripts, EAS/app configuration, dependency manifests, and core
 authentication, teacher authorization, assignment-provisioning and academic
 write routes. GitHub only enforces these review requests when the target
 branch has a ruleset or branch protection configuration requiring Code Owner
