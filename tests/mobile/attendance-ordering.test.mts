@@ -264,3 +264,25 @@ test('intent stamps strictly increase even within one millisecond', () => {
   const a = nextAttendanceIntent(5000); const b = nextAttendanceIntent(5000); const c = nextAttendanceIntent(1);
   assert.ok(a < b && b < c);
 });
+
+
+test('offline attendance intent persists across account switches and remains isolated by account', async () => {
+  reset();
+  const queued: any = await queueOffline(3, [['persisted-student', 17]]);
+  assert.equal(queued.queuedOffline, true);
+  const firstAccountQueue = await storage.getOutbox(NS);
+  assert.equal(firstAccountQueue.length, 1);
+  assert.equal(firstAccountQueue[0].intentAt, queued.intentAt);
+
+  storage.setCacheNamespace('teacher-2');
+  assert.deepEqual(await storage.getOutbox('teacher-2'), [], 'another account cannot see this teacher\'s queued attendance');
+  storage.setCacheNamespace(NS);
+  const restored = await storage.getOutbox(NS);
+  assert.equal(restored.length, 1, 'the durable queue remains available after returning to the account');
+  assert.deepEqual(restored[0].data.entries, [{ student_id: 'persisted-student', days_present: 17 }]);
+  assert.equal(restored[0].intentAt, queued.intentAt, 'the original intent timestamp survives restoration');
+
+  await flushOutbox();
+  assert.equal(server.get('3:persisted-student'), 17);
+  assert.equal((await storage.getOutbox(NS)).length, 0);
+});
