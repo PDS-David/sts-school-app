@@ -8,6 +8,7 @@ import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import scoresRouter from '../backend/src/routes/scores.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
+import { getGrade } from '../backend/src/utils/grades.js';
 
 after(async () => {
   await pool.end();
@@ -128,9 +129,9 @@ test('teacher report collation is per-student and follows approved class/subject
     async function saveMarks(studentId: string, className: string, math: number, english: number) {
       await query(
         `INSERT INTO scores(student_id,subject_id,term_id,ca1,ca2,exam,grade,teacher_remark,entered_by,class_name)
-         VALUES($1,$2,$3,$4,5,10,'C',$5,$6,$7),($1,$8,$3,$9,5,10,'B',$10,$6,$7)`,
-        [studentId, mathId, termId, math, `Math remark ${studentId}`, multiClassTeacher.id, className,
-          englishId, english, `English remark ${studentId}`],
+         VALUES($1,$2,$3,$4,5,10,$5,$6,$7,$8),($1,$9,$3,$10,5,10,$11,$12,$7,$8)`,
+        [studentId, mathId, termId, math, getGrade(math + 15), `Math remark ${studentId}`, multiClassTeacher.id, className,
+          englishId, english, getGrade(english + 15), `English remark ${studentId}`],
       );
     }
     await saveMarks(studentA1, classA, 10, 20);
@@ -177,8 +178,8 @@ test('teacher report collation is per-student and follows approved class/subject
     assert.deepEqual(classTeacherA1.body.scores.map((row: any) => Number(row.subject_id)).sort(), [mathId, englishId].sort());
     assert.equal(classTeacherA1.body.attendance.days_present, 15);
     assert.equal(classTeacherA1.body.class_record.class_teacher_remark, 'Class remark A1');
-    assert.equal(classTeacherA1.body.summary.total_score, 45);
-    assert.equal(classTeacherA1.body.summary.average, 22.5);
+    assert.equal(classTeacherA1.body.summary.total_score, 60);
+    assert.equal(classTeacherA1.body.summary.average, 30);
     assert.ok(classTeacherA1.body.scores.every((row: any) => row.student_id === studentA1));
 
     const classTeacherA2 = await report(studentA2, multiClassTeacher);
