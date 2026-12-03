@@ -12,7 +12,11 @@ export interface AttendanceConflictRecord extends AttendanceConflictScope {
   entries: Array<{ student_id: string; days_present: number; expected_version: number }>;
   idempotencyKey: string;
 }
-
+export interface ConflictStorage {
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<void>;
+  removeItem(key: string): Promise<void>;
+}
 const keyFor = (scope: AttendanceConflictScope) =>
   `attendance_conflict:${encodeURIComponent(JSON.stringify([
     scope.accountId, scope.schoolCode ?? '', scope.className, scope.termId,
@@ -22,28 +26,46 @@ function validRecord(value: any, scope: AttendanceConflictScope): value is Atten
   return !!value && value.accountId === scope.accountId
     && (value.schoolCode ?? '') === (scope.schoolCode ?? '')
     && value.className === scope.className && Number(value.termId) === Number(scope.termId)
-    && typeof value.id === 'string' && Array.isArray(value.entries)
+    && typeof value.id === 'string' && Array.isArray(value.entries) && value.entries.length > 0
     && value.entries.every((entry: any) => typeof entry?.student_id === 'string'
       && Number.isFinite(entry.days_present) && Number.isSafeInteger(entry.expected_version))
-    && typeof value.idempotencyKey === 'string';
+    && typeof value.idempotencyKey === 'string' && typeof value.createdAt === 'number';
 }
 
-/** Durable local recovery record. Scope is encoded into the key and revalidated on read. */
-export async function saveAttendanceConflict(record: AttendanceConflictRecord): Promise<void> {
-  await AsyncStorage.setItem(keyFor(record), JSON.stringify(record));
+export function createAttendanceConflictStore(storage: ConflictStorage) {
+  return {
+    async save(record: AttendanceConflictRecord): Promise<void> {
+      await storage.setItem(keyFor(record), JSON.stringify(record));
+    },
+    async get(scope: AttendanceConflictScope): Promise<AttendanceConflictRecord | null> {
+      try {
+        const raw = await storage.getItem(keyFor(scope));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return validRecord(parsed, scope) ? parsed : null;
+      } catch { return null; }
+    },
+    async remove(scope: AttendanceConflictScope): Promise<void> {
+      await storage.removeItem(keyFor(scope));
+    },
+  };
 }
 
-export async function getAttendanceConflict(scope: AttendanceConflictScope): Promise<AttendanceConflictRecord | null> {
-  try {
-    const raw = await AsyncStorage.getItem(keyFor(scope));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return validRecord(parsed, scope) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
+const store = createAttendanceConflictStore(AsyncStorage);
+export const saveAttendanceConflict = store.save;
+export const getAttendanceConflict = store.get;
+export const removeAttendanceConflict = store.remove;
 
-export async function removeAttendanceConflict(scope: AttendanceConflictScope): Promise<void> {
-  await AsyncStorage.removeItem(keyFor(scope));
+/** Side-by-side values for review; local values are never overwritten by this projection. */
+export function buildAttendanceConflictComparison(
+  entries: AttendanceConflictRecord['entries'],
+  serverRows: Array<{ student_id: string; days_present: number }>,
+) {
+  const server = new Map(serverRows.map(row => [row.student_id, String(row.days_present)]));
+  return entries.map(entry => ({
+    student_id: entry.student_id,
+    serverValue: server.get(entry.student_id) ?? '',
+    teacherValue: String(entry.days_present),
+    differs: server.get(entry.student_id) !== String(entry.days_present),
+  }));
 }
