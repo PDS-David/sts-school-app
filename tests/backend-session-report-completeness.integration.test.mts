@@ -8,6 +8,7 @@ import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import scoresRouter from '../backend/src/routes/scores.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
+import { getStudentTermCompleteness } from '../backend/src/services/reportCompleteness.js';
 
 after(async () => {
   await pool.end();
@@ -20,6 +21,7 @@ test('session report completeness includes subjects with no marks in any term', 
   const username = `session-teacher-${suffix}`;
   const admission = `SESSION-${suffix}`;
   let userId: string | undefined;
+  let subjectTeacherId: string | undefined;
   let studentId: string | undefined;
   let missingTermStudentId: string | undefined;
   const missingTermIds: number[] = [];
@@ -43,11 +45,22 @@ test('session report completeness includes subjects with no marks in any term', 
       [username, schoolCode],
     );
     userId = String(users[0].id);
+    const { rows: subjectTeacherRows } = await query(
+      `INSERT INTO users(username,password_hash,role,full_name,school_code,is_active,pending_admin_review)
+       VALUES($1,'test-hash','teacher','Subject Scope Teacher',$2,TRUE,FALSE) RETURNING id`,
+      [`session-subject-teacher-${suffix}`, schoolCode],
+    );
+    subjectTeacherId = String(subjectTeacherRows[0].id);
     // T-003A-02: score-route authority comes only from an approved teacher_assignments row.
     await query(
       `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin)
        SELECT $1,$2,c.id,'class_teacher','approved','admin' FROM classes c WHERE c.school_code=$2 AND c.name='Primary 1'`,
       [userId, schoolCode],
+    );
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,subject_id,role,status,origin)
+       SELECT $1,$2,c.id,$3,'subject_teacher','approved','admin' FROM classes c WHERE c.school_code=$2 AND c.name='Primary 1'`,
+      [subjectTeacherId, schoolCode, subjectIds[0]],
     );
     const token = signAccess({
       id: userId,
@@ -82,6 +95,19 @@ test('session report completeness includes subjects with no marks in any term', 
         [schoolCode, name, `session-${index}-${suffix}`, hash],
       );
     }
+    const serviceScope = await getStudentTermCompleteness({
+      schoolCode, termIds: [termIds[0]], className: 'Primary 1',
+      access: { role: 'teacher', userId: subjectTeacherId! },
+    });
+    assert.equal(serviceScope.length, 1);
+    assert.deepEqual(serviceScope[0].subjects.map(subject => subject.subject_id), [subjectIds[0]],
+      'subject teachers receive only the subject IDs granted for their approved class');
+    const attemptedClassEscape = await getStudentTermCompleteness({
+      schoolCode, termIds: [termIds[0]], className: 'Primary 2',
+      access: { role: 'teacher', userId },
+    });
+    assert.deepEqual(attemptedClassEscape, [], 'teacher-supplied class names cannot widen approved class scope');
+
     const { rows: students } = await query(
       `INSERT INTO students(full_name,class_name,school_code,admission_number)
        VALUES($1,'Primary 1',$2,$3) RETURNING id`,
@@ -234,7 +260,8 @@ test('session report completeness includes subjects with no marks in any term', 
       await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [cleanupStudents]);
       await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [cleanupStudents]);
     }
-    if (userId) await query('DELETE FROM users WHERE id=$1', [userId]);
+    const cleanupUsers = [userId, subjectTeacherId].filter(Boolean);
+    if (cleanupUsers.length) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [cleanupUsers]);
     if (missingTermIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [missingTermIds]);
     if (termIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]);
     if (subjectIds.length) await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [subjectIds]);
