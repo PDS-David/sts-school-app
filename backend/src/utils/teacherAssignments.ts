@@ -38,6 +38,11 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
     const classes = await client.query('SELECT name FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', [schoolCode, names]);
     if (classes.rows.length !== names.length) throw new TeacherAssignmentValidationError('Every assigned class must belong to the selected school before assignments can be synchronized.');
   }
+  const invalidSubjects = await client.query(
+    "SELECT ts.subject_id FROM teacher_subjects ts LEFT JOIN subjects s ON s.id=ts.subject_id WHERE ts.user_id=$1 AND (s.id IS NULL OR s.school_code<>$2)",
+    [userId, schoolCode],
+  );
+  if (invalidSubjects.rows.length) throw new TeacherAssignmentValidationError('A teacher subject allocation is missing or belongs to another school.');
   const invalid = await client.query("SELECT tcs.class_id,tcs.subject_id FROM teacher_class_subjects tcs LEFT JOIN classes c ON c.id=tcs.class_id LEFT JOIN subjects s ON s.id=tcs.subject_id WHERE tcs.user_id=$1 AND (c.id IS NULL OR s.id IS NULL OR c.school_code<>$2 OR s.school_code<>$2)", [userId, schoolCode]);
   if (invalid.rows.length) throw new TeacherAssignmentValidationError('A class/subject assignment is missing or belongs to another school.');
   if (anchor) {
