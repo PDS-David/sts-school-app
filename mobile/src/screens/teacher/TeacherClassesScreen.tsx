@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '../../components/UI';
 import { Colors, Spacing, Fonts } from '../../theme';
 import { AppHeader } from '../../components/AppHeader';
 import { useAuth } from '../../api/AuthContext';
+import api from '../../api/client';
+import { hasTeacherClassReportingAccess } from '../../utils/teacherReporting';
 
 const ITEMS: { icon: keyof typeof Ionicons.glyphMap; label: string; sub: string; screen: string; color: string }[] = [
   { icon: 'person-add-outline', label: 'Add Student', sub: 'Create a student record in your assigned physical class', screen: 'AddStudent', color: '#2E7D32' },
@@ -17,12 +19,37 @@ const ITEMS: { icon: keyof typeof Ionicons.glyphMap; label: string; sub: string;
 
 export default function TeacherClassesScreen({ navigation }: any) {
   const { user } = useAuth();
-  const subjectTeacher = !!user && user.role === 'teacher' && !user.assigned_class;
-  const visibleItems = subjectTeacher ? ITEMS.filter(item => item.screen === 'Students' || item.screen === 'ScoreEntry') : ITEMS;
+  const [classTeacherClasses, setClassTeacherClasses] = useState<string[]>([]);
+  const [scopeLoaded, setScopeLoaded] = useState(user?.role !== 'teacher');
+
+  useEffect(() => {
+    let cancelled = false;
+    if (user?.role !== 'teacher') {
+      setClassTeacherClasses([]);
+      setScopeLoaded(true);
+      return;
+    }
+    setScopeLoaded(false);
+    api.get('/academic/classes', { params: { scope: 'attendance' } })
+      .then(({ data }) => {
+        if (!cancelled) setClassTeacherClasses((data.classes ?? []).map((item: any) => item.name));
+      })
+      .catch(() => {
+        if (!cancelled) setClassTeacherClasses([]);
+      })
+      .finally(() => { if (!cancelled) setScopeLoaded(true); });
+    return () => { cancelled = true; };
+  }, [user?.id, user?.role, user?.school_code]);
+
+  const hasClassTeacherAccess = hasTeacherClassReportingAccess(classTeacherClasses);
+  const visibleItems = user?.role === 'teacher' && !hasClassTeacherAccess
+    ? ITEMS.filter(item => item.screen === 'Students' || item.screen === 'ScoreEntry')
+    : ITEMS;
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
       <AppHeader title="Student Reports" />
       <ScrollView contentContainerStyle={{ padding: Spacing.md }}>
+        {user?.role === 'teacher' && !scopeLoaded ? <Text style={styles.sub}>Loading approved reporting access…</Text> : null}
         {visibleItems.map((it) => (
           <TouchableOpacity key={it.label} onPress={() => navigation.navigate(it.screen)} activeOpacity={0.8}>
             <Card style={styles.row}>
