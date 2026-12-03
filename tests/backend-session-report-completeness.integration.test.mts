@@ -21,6 +21,8 @@ test('session report completeness includes subjects with no marks in any term', 
   const admission = `SESSION-${suffix}`;
   let userId: string | undefined;
   let studentId: string | undefined;
+  let missingTermStudentId: string | undefined;
+  const missingTermIds: number[] = [];
   const termIds: number[] = [];
   const subjectIds: number[] = [];
   let server: Server | undefined;
@@ -71,6 +73,15 @@ test('session report completeness includes subjects with no marks in any term', 
       );
       subjectIds.push(Number(rows[0].id));
     }
+    for (const [index, name] of ['English Language', 'Mathematics'].entries()) {
+      const hash = randomUUID().replaceAll('-', '').padEnd(64, '0').slice(0, 64);
+      await query(
+        `INSERT INTO nerdc_curriculum_packages
+          (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
+         VALUES($1,'Primary 1',$2,$3,'Session test curriculum','2026','https://example.test/curriculum',$4,1,'ACTIVE')`,
+        [schoolCode, name, `session-${index}-${suffix}`, hash],
+      );
+    }
     const { rows: students } = await query(
       `INSERT INTO students(full_name,class_name,school_code,admission_number)
        VALUES($1,'Primary 1',$2,$3) RETURNING id`,
@@ -83,7 +94,7 @@ test('session report completeness includes subjects with no marks in any term', 
       [studentId],
     );
 
-    // English is fully marked, but Mathematics has no marks in any term.
+    // English is complete in every term; Mathematics is absent in two terms and partial in one.
     for (const termId of termIds) {
       await query(
         `INSERT INTO scores(student_id,subject_id,term_id,ca1,ca2,exam,grade,entered_by)
@@ -91,6 +102,11 @@ test('session report completeness includes subjects with no marks in any term', 
         [studentId, subjectIds[0], termId, userId],
       );
     }
+    await query(
+      `INSERT INTO scores(student_id,subject_id,term_id,ca1,ca2,exam,grade,entered_by)
+       VALUES($1,$2,$3,0,NULL,NULL,NULL,$4)`,
+      [studentId, subjectIds[1], termIds[1], userId],
+    );
 
     const app = express();
     app.use(express.json());
@@ -113,17 +129,33 @@ test('session report completeness includes subjects with no marks in any term', 
     const incomplete = await incompleteResponse.json() as {
       terms_present: number;
       is_complete_session: boolean;
+      session_status: string;
+      missing_term_count: number;
+      term_completeness: Array<{ expected_subject_count: number; completed_subject_count: number; incomplete_subject_count: number; status: string }>;
+      assessment_completeness: { expected_assessments: number; completed_assessments: number; incomplete_assessments: number; missing_term_assessments: number };
       subjects: Array<{ subject_name: string; terms_recorded: number; session_total: number | null }>;
       summary: { subject_count: number; expected_subject_count: number; grand_total: number | null; grand_average: number | null };
       attendance: { days_present: number | null; terms_recorded: number; terms_expected: number };
     };
     assert.equal(incomplete.terms_present, 3);
+    assert.equal(incomplete.missing_term_count, 0);
+    assert.equal(incomplete.session_status, 'incomplete_assessments');
+    assert.deepEqual(incomplete.term_completeness.map(t => [t.expected_subject_count, t.completed_subject_count, t.incomplete_subject_count, t.status]),
+      [[2,1,1,'incomplete'],[2,1,1,'incomplete'],[2,1,1,'incomplete']]);
+    assert.deepEqual(incomplete.assessment_completeness, {
+      expected_assessments: 6, completed_assessments: 3,
+      incomplete_assessments: 3, missing_term_assessments: 0,
+      expected_subject_count: 2, complete_subject_count: 1, incomplete_subject_count: 1,
+      status: 'incomplete_assessments',
+    });
     assert.equal(incomplete.is_complete_session, false,
       'a subject with no scores must prevent the session from being marked complete');
     assert.equal(incomplete.subjects.length, 2,
       'the session report must show every expected school subject, including unmarked subjects');
     const missingMath = incomplete.subjects.find(subject => subject.subject_name === 'Mathematics');
     assert.equal(missingMath?.terms_recorded, 0);
+    assert.equal(missingMath?.term_scores[1].status, 'partial');
+    assert.deepEqual(missingMath?.term_scores[1].missing_components, ['ca2', 'exam']);
     assert.equal(missingMath?.session_total, null);
     assert.equal(incomplete.summary.subject_count, 1);
     assert.equal(incomplete.summary.expected_subject_count, 2);
@@ -136,28 +168,74 @@ test('session report completeness includes subjects with no marks in any term', 
     for (const termId of termIds) {
       await query(
         `INSERT INTO scores(student_id,subject_id,term_id,ca1,ca2,exam,grade,entered_by)
-         VALUES($1,$2,$3,10,10,50,'A',$4)`,
+         VALUES($1,$2,$3,10,10,50,'A',$4)
+         ON CONFLICT(student_id,subject_id,term_id)
+         DO UPDATE SET ca1=EXCLUDED.ca1,ca2=EXCLUDED.ca2,exam=EXCLUDED.exam,grade=EXCLUDED.grade`,
         [studentId, subjectIds[1], termId, userId],
       );
     }
     const completeResponse = await getReport();
     assert.equal(completeResponse.status, 200);
-    const complete = await completeResponse.json() as { is_complete_session: boolean; summary: { subject_count: number; expected_subject_count: number } };
+    const complete = await completeResponse.json() as { is_complete_session: boolean; summary: { subject_count: number; expected_subject_count: number; complete_subject_count: number; incomplete_subject_count: number } };
     assert.equal(complete.is_complete_session, true);
     assert.equal(complete.summary.subject_count, 2);
     assert.equal(complete.summary.expected_subject_count, 2);
+    assert.equal(complete.summary.complete_subject_count, 2);
+    assert.equal(complete.summary.incomplete_subject_count, 0);
+
+    // A session with only two terms is missing terms, even when every assessment in those
+    // available terms is complete; this must not be conflated with partial marks.
+    const missingYear = `QA-MISSING-${suffix.slice(0, 6)}`;
+    for (const name of ['1st Term', '2nd Term']) {
+      const { rows } = await query(
+        `INSERT INTO terms(name,academic_year,school_code,days_opened) VALUES($1,$2,$3,20) RETURNING id`,
+        [name, missingYear, schoolCode],
+      );
+      missingTermIds.push(Number(rows[0].id));
+    }
+    const { rows: secondStudent } = await query(
+      `INSERT INTO students(full_name,class_name,school_code,admission_number)
+       VALUES($1,'Primary 1',$2,$3) RETURNING id`,
+      [`Missing term student ${suffix}`, schoolCode, `MISSING-${suffix}`],
+    );
+    missingTermStudentId = String(secondStudent[0].id);
+    await query(
+      `INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status)
+       VALUES($1,'Primary 1','Primary 1','active')`,
+      [missingTermStudentId],
+    );
+    for (const termId of missingTermIds) for (const subjectId of subjectIds) {
+      await query(
+        `INSERT INTO scores(student_id,subject_id,term_id,ca1,ca2,exam,grade,entered_by)
+         VALUES($1,$2,$3,10,10,50,'A',$4)`,
+        [missingTermStudentId, subjectId, termId, userId],
+      );
+    }
+    const missingTermResponse = await fetch(
+      `http://127.0.0.1:${(server.address() as AddressInfo).port}/scores/session-report/${missingTermStudentId}?academic_year=${encodeURIComponent(missingYear)}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    assert.equal(missingTermResponse.status, 200);
+    const missingTermReport = await missingTermResponse.json() as any;
+    assert.equal(missingTermReport.is_complete_session, false);
+    assert.equal(missingTermReport.session_status, 'missing_terms');
+    assert.equal(missingTermReport.missing_term_count, 1);
+    assert.equal(missingTermReport.assessment_completeness.incomplete_assessments, 0);
+    assert.equal(missingTermReport.assessment_completeness.missing_term_assessments, 2);
   } finally {
     if (server) {
       server.closeAllConnections();
       await new Promise<void>(resolve => server!.close(() => resolve()));
     }
-    if (studentId) {
-      await query('DELETE FROM scores WHERE student_id=$1', [studentId]);
-      await query('DELETE FROM report_roster_membership_events WHERE student_id=$1', [studentId]);
-      await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [studentId]);
-      await query('DELETE FROM students WHERE id=$1', [studentId]);
+    const cleanupStudents = [studentId, missingTermStudentId].filter(Boolean);
+    if (cleanupStudents.length) {
+      await query('DELETE FROM scores WHERE student_id=ANY($1::uuid[])', [cleanupStudents]);
+      await query('DELETE FROM report_roster_membership_events WHERE student_id=ANY($1::uuid[])', [cleanupStudents]);
+      await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [cleanupStudents]);
+      await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [cleanupStudents]);
     }
     if (userId) await query('DELETE FROM users WHERE id=$1', [userId]);
+    if (missingTermIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [missingTermIds]);
     if (termIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]);
     if (subjectIds.length) await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [subjectIds]);
     await query('DELETE FROM classes WHERE school_code=$1', [schoolCode]);
