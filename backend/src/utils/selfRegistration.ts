@@ -243,7 +243,11 @@ export async function registerSelfServiceAccount(
     let onlineClassName: string | null = null;
     if (input.role === 'teacher') {
       const classNames = [...new Set(input.teacherClassNames ?? [])];
-      const subjectIds = [...new Set(input.teacherSubjectIds ?? [])];
+      const requestedSubjectIds = input.teacherSubjectIds ?? [];
+      const subjectIds = [...new Set(requestedSubjectIds)];
+      if (requestedSubjectIds.length !== subjectIds.length) {
+        throw new Error('Teaching subjects must be unique.');
+      }
       if (!input.teacherType || !['class_teacher', 'subject_teacher'].includes(input.teacherType)) {
         throw new Error('Select whether you are registering as a class teacher or subject teacher.');
       }
@@ -252,7 +256,7 @@ export async function registerSelfServiceAccount(
       }
       if (input.teacherClassNames?.length !== classNames.length) throw new Error('Teaching classes must be unique.');
       const { rows: classes } = await client.query(
-        'SELECT name FROM classes WHERE school_code=$1 AND name=ANY($2::text[])',
+        'SELECT name FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) FOR SHARE',
         [input.schoolCode, classNames],
       );
       if (classes.length !== classNames.length) return { kind: 'class_not_found' };
@@ -261,7 +265,7 @@ export async function registerSelfServiceAccount(
           throw new Error('Select at least one teaching subject.');
         }
         const { rows: subjects } = await client.query(
-          'SELECT id FROM subjects WHERE school_code=$1 AND id=ANY($2::int[])',
+          'SELECT id FROM subjects WHERE school_code=$1 AND id=ANY($2::int[]) FOR SHARE',
           [input.schoolCode, subjectIds],
         );
         if (subjects.length !== subjectIds.length) return { kind: 'subject_not_found' };
