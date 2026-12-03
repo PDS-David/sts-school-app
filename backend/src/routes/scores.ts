@@ -15,7 +15,7 @@ import {
   subjectScopeForClass,
   type AuthorizationDecision, type Queryable, type TeacherGrants,
 } from '../utils/teacherAuthorization.js';
-import { getStudentTermCompleteness, summarizeCompleteness, summarizeSessionCompleteness } from '../services/reportCompleteness.js';
+import { getExpectedCurriculumSubjects, getStudentTermCompleteness, summarizeCompleteness, summarizeSessionCompleteness } from '../services/reportCompleteness.js';
 
 const router = Router();
 // Teachers may enter and correct physical-class report scores. Every write
@@ -28,27 +28,6 @@ router.use(requireAuth);
 
 /** Pool-backed Queryable for reads that are not part of a transaction. */
 const poolDb: Queryable = { query: (sql, params) => query(sql, params as unknown[] | undefined) };
-
-/** Expected assessments come from explicitly ACTIVE school/class curriculum packages.
- * A school-wide subject list is not a class curriculum. No active package means that
- * completeness is unknown and the student must not be ranked as complete.
- */
-async function expectedCurriculumSubjects(
-  schoolCode: string,
-  className: string,
-  subjectIds: number[] | null = null,
-): Promise<Array<{ id: number; name: string }>> {
-  const { rows } = await query(
-    `SELECT DISTINCT s.id, s.name
-       FROM nerdc_curriculum_packages p
-       JOIN subjects s ON s.school_code=p.school_code AND lower(s.name)=lower(p.subject_name)
-      WHERE p.school_code=$1 AND p.class_name=$2 AND p.status='ACTIVE'
-        AND ($3::int[] IS NULL OR s.id=ANY($3::int[]))
-      ORDER BY s.name`,
-    [schoolCode, className, subjectIds],
-  );
-  return rows.map((row: any) => ({ id: Number(row.id), name: String(row.name) }));
-}
 
 /**
  * SQL predicate + params restricting score rows to a teacher's approved (class, subject) scope.
@@ -896,7 +875,7 @@ router.get('/session-report/:student_id', async (req, res) => {
   const sessionScopeSql = teacherScope
     ? ` AND ${teacherScoreScopeSql(teacherScope.grants, 'COALESCE(sc.class_name, $5)', 'sc.subject_id', sessionParams)}`
     : '';
-  const expectedSubjectRows = await expectedCurriculumSubjects(
+  const expectedSubjectRows = await getExpectedCurriculumSubjects(
     student.school_code, student.class_name, assignedSubjectIds,
   );
   const { rows: scoreRows } = await query(
