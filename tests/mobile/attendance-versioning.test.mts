@@ -4,6 +4,8 @@ import {
   attendanceVersionKey, captureAttendanceVersions, buildVersionedAttendanceEntries,
   createAttendanceIdempotencyKey, isAttendanceVersionConflict, versionsFromAttendanceResponse,
 } from '../../mobile/src/offline/attendanceVersioning.ts';
+import { createOutboxStore } from '../../mobile/src/offline/outboxStore.ts';
+import { replayOutbox } from '../../mobile/src/offline/outboxReplay.ts';
 
 const scope = { schoolCode: 'SCH-A', className: 'Pry1', termId: 3 };
 
@@ -39,4 +41,82 @@ test('HTTP 409 is identified as a version conflict, not a network/offline error'
   assert.equal(isAttendanceVersionConflict({ response: { status: 409 } }), true);
   assert.equal(isAttendanceVersionConflict({ response: { status: 503 } }), false);
   assert.equal(isAttendanceVersionConflict({ code: 'ERR_NETWORK' }), false);
+});
+
+function memoryStorage() {
+  const values = new Map<string, string>();
+  return {
+    values,
+    async getItem(key: string) { return values.get(key) ?? null; },
+    async setItem(key: string, value: string) { values.set(key, value); },
+    async removeItem(key: string) { values.delete(key); },
+  };
+}
+
+test('queued attendance persists exact expected-version payload and idempotency key across store recreation', async () => {
+  const storage = memoryStorage();
+  const createStore = () => createOutboxStore<any>(storage, () => 'teacher-account', 'offline_outbox:');
+  const payload = { term_id: 3, entries: [{ student_id: 's1', days_present: 12, expected_version: 6 }] };
+  const key = createAttendanceIdempotencyKey(1234, 0.5);
+  await createStore().enqueue({
+    id: 'logical-save-1', method: 'put', url: '/attendance/bulk', data: payload,
+    headers: { 'x-school-code': 'SCH-A', 'Idempotency-Key': key }, createdAt: 1234, intentAt: 1234,
+  });
+  const restored = (await createStore().getAll())[0];
+  assert.deepEqual(restored.data, payload);
+  assert.equal(restored.headers['Idempotency-Key'], key);
+  assert.equal(restored.headers['x-school-code'], 'SCH-A');
+});
+
+test('transient replay retries the same stored body and idempotency header', async () => {
+  const item = {
+    id: 'same-save', method: 'put', url: '/attendance/bulk',
+    data: { term_id: 3, entries: [{ student_id: 's1', days_present: 9, expected_version: 2 }] },
+    headers: { 'Idempotency-Key': 'attendance-original-key' }, createdAt: 1,
+  };
+  let attempts = 0;
+  const seen: any[] = [];
+  const queue = [item];
+  const result = await replayOutbox({
+    getQueue: async () => queue,
+    send: async queued => {
+      attempts++;
+      seen.push({ data: structuredClone(queued.data), key: queued.headers['Idempotency-Key'] });
+      if (attempts === 1) throw new Error('temporary network error');
+    },
+    remove: async id => { const index = queue.findIndex(value => value.id === id); if (index >= 0) queue.splice(index, 1); },
+    quarantine: async () => {},
+    isStillCurrent: () => true,
+  });
+  assert.equal(result.remaining, 1);
+  assert.equal(attempts, 1);
+  await replayOutbox({
+    getQueue: async () => queue,
+    send: async queued => { seen.push({ data: structuredClone(queued.data), key: queued.headers['Idempotency-Key'] }); },
+    remove: async id => { const index = queue.findIndex(value => value.id === id); if (index >= 0) queue.splice(index, 1); },
+    quarantine: async () => {},
+    isStillCurrent: () => true,
+  });
+  assert.deepEqual(seen[0], seen[1]);
+  assert.equal(seen[1].key, 'attendance-original-key');
+});
+
+test('409 replay quarantines and preserves the rejected attendance payload instead of auto-retrying', async () => {
+  const item = { id: 'conflicted', method: 'put', url: '/attendance/bulk',
+    data: { term_id: 3, entries: [{ student_id: 's1', days_present: 18, expected_version: 1 }] },
+    headers: { 'Idempotency-Key': 'conflict-key' }, createdAt: 1 };
+  const queue = [item];
+  let preserved: any;
+  const result = await replayOutbox({
+    getQueue: async () => queue,
+    send: async () => { throw { response: { status: 409, data: { error: 'Version conflict' } } }; },
+    remove: async id => { const index = queue.findIndex(value => value.id === id); if (index >= 0) queue.splice(index, 1); },
+    quarantine: async (queued, failure) => { preserved = { queued, failure }; },
+    isStillCurrent: () => true,
+  });
+  assert.equal(result.failed, 1);
+  assert.equal(queue.length, 0);
+  assert.deepEqual(preserved.queued.data, item.data);
+  assert.equal(preserved.queued.headers['Idempotency-Key'], 'conflict-key');
+  assert.equal(preserved.failure.status, 409);
 });
