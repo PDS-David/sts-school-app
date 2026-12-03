@@ -172,6 +172,12 @@ test('teacher report collation is per-student and follows approved class/subject
       });
       return { status: response.status, body: await response.json() as any };
     };
+    const sessionReport = async (studentId: string, actor: { token: string }) => {
+      const response = await fetch(`${baseUrl}/session-report/${studentId}?academic_year=${encodeURIComponent(year)}`, {
+        headers: { Authorization: `Bearer ${actor.token}` },
+      });
+      return { status: response.status, body: await response.json() as any };
+    };
 
     const classTeacherA1 = await report(studentA1, multiClassTeacher);
     assert.equal(classTeacherA1.status, 200);
@@ -216,6 +222,15 @@ test('teacher report collation is per-student and follows approved class/subject
     assert.deepEqual(mixedSubjectReport.body.scores.map((row: any) => Number(row.subject_id)), [englishId]);
     assert.equal(mixedSubjectReport.body.attendance.days_present, null);
     assert.deepEqual(mixedSubjectReport.body.class_record, {});
+
+    const classTeacherSession = await sessionReport(studentA1, multiClassTeacher);
+    assert.equal(classTeacherSession.status, 200);
+    assert.equal(classTeacherSession.body.report_scope, 'class_teacher');
+    assert.equal(classTeacherSession.body.attendance.days_opened, 20);
+    const subjectTeacherSession = await sessionReport(studentA1, subjectTeacher);
+    assert.equal(subjectTeacherSession.status, 200);
+    assert.equal(subjectTeacherSession.body.report_scope, 'subject_only');
+    assert.equal(subjectTeacherSession.body.attendance.days_opened, null);
 
     const multiClassB = await report(studentB1, multiClassTeacher);
     assert.equal(multiClassB.status, 200, 'a class teacher can read every class in their approved assignment set');
