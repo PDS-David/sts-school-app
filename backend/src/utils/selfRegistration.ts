@@ -243,7 +243,11 @@ export async function registerSelfServiceAccount(
     let onlineClassName: string | null = null;
     if (input.role === 'teacher') {
       const classNames = [...new Set(input.teacherClassNames ?? [])];
-      const subjectIds = [...new Set(input.teacherSubjectIds ?? [])];
+      const requestedSubjectIds = input.teacherSubjectIds ?? [];
+      const subjectIds = [...new Set(requestedSubjectIds)];
+      if (requestedSubjectIds.length !== subjectIds.length) {
+        throw new Error('Teaching subjects must be unique.');
+      }
       if (!input.teacherType || !['class_teacher', 'subject_teacher'].includes(input.teacherType)) {
         throw new Error('Select whether you are registering as a class teacher or subject teacher.');
       }
