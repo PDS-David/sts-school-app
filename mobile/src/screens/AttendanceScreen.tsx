@@ -242,10 +242,10 @@ export default function AttendanceScreen({ navigation }: any) {
     const built = buildAttendancePayload(classStudents, entries, loadedEntries, targetDays);
     if (built.ok === false) { setInfoDialog({ title: built.title, message: built.message }); return; }
     const termId = Number(selTerm);
+    const namespace = getCacheNamespace();
     const scope = { accountId: namespace, schoolCode: effectiveSchoolCode, className: selClass, termId };
     const payload = buildVersionedAttendanceEntries(built.entries, attendanceVersions, scope);
     const studentIds = payload.map(entry => entry.student_id);
-    const namespace = getCacheNamespace();
     const idempotencyKey = createAttendanceIdempotencyKey();
 
     savingRef.current = true;
@@ -423,7 +423,7 @@ export default function AttendanceScreen({ navigation }: any) {
               <Btn label="Reload latest versions (keep my entries)" onPress={async () => {
                 if (!selClass || !selTerm || !rosterReady) return;
                 try {
-                  const response = await api.get('/attendance', { params: { class_name: selClass, term_id: selTerm, school_code: effectiveSchoolCode ?? undefined } });
+                  const response: any = await api.get('/attendance', { params: { class_name: selClass, term_id: selTerm, school_code: effectiveSchoolCode ?? undefined } });
                   if (response.fromCache) throw new Error('A live server response is required to resolve this conflict.');
                   const scope = { accountId: getCacheNamespace(), schoolCode: effectiveSchoolCode, className: selClass, termId: Number(selTerm) };
                   setAttendanceVersions(captureAttendanceVersions(classStudents.map(s => s.id), response.data.attendance ?? [], scope));
