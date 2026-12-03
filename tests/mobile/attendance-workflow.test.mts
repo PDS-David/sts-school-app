@@ -1,4 +1,5 @@
 /**
+ * Agent 3 409 response-contract regression coverage.
  * Attendance regressions: the screen's form/payload rules, and offline queue
  * ordering through the REAL API client, outbox and replay against a fake network.
  * Run with --experimental-test-module-mocks (see package.json test:mobile:offline).
