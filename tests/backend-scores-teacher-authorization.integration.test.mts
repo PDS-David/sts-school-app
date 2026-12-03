@@ -223,9 +223,11 @@ test('scores routes authorise teachers only through approved teacher_assignments
       const sec = await call('GET', '/', secCt);
       assert.equal(sec.status, 200, 'authorized teacher GET /scores succeeds');
       assert.ok(sec.json.scores.length >= 1 && sec.json.scores.every((r: any) => r.class_name === 'JSS 1'), 'secondary teacher sees only own school');
+      const ownSchoolQuery = await call('GET', `/?school_code=${encodeURIComponent(SB)}`, secCt);
+      assert.equal(ownSchoolQuery.status, 200, 'teacher may explicitly request their own school');
+      assert.ok(ownSchoolQuery.json.scores.every((r: any) => r.class_name === 'JSS 1'));
       const foreignSchoolQuery = await call('GET', `/?school_code=${encodeURIComponent(SA)}`, secCt);
-      assert.equal(foreignSchoolQuery.status, 200, 'teacher school filter remains a valid parameterized query');
-      assert.ok(foreignSchoolQuery.json.scores.every((r: any) => r.class_name === 'JSS 1'), 'foreign school query cannot escape teacher school');
+      assert.equal(foreignSchoolQuery.status, 403, 'teacher cross-school score request is rejected');
       const mixedGet = await call('GET', `/?term_id=${tA}`, mixed);
       assert.equal(mixedGet.status, 200, 'mixed class/subject teacher GET /scores returns HTTP 200');
       assert.ok(mixedGet.json.scores.length > 0);
@@ -235,6 +237,11 @@ test('scores routes authorise teachers only through approved teacher_assignments
       assert.equal(subjectGet.status, 200, 'subject teacher GET /scores returns HTTP 200');
       assert.ok(subjectGet.json.scores.every((r: any) => r.class_name === 'Primary 4' && Number(r.subject_id) === subA),
         'subject teacher sees only approved class/subject records');
+      const exactFilters = await call('GET',
+        `/?term_id=${tA}&class_name=${encodeURIComponent('Primary 4')}&subject_id=${subA}&student_id=${s4a}`, st4A);
+      assert.equal(exactFilters.status, 200, 'term/class/subject/student GET filters are all parameterized');
+      assert.ok(exactFilters.json.scores.length > 0 && exactFilters.json.scores.every((r: any) =>
+        r.student_id === s4a && r.class_name === 'Primary 4' && Number(r.subject_id) === subA && Number(r.term_id) === tA));
     });
 
     // 6 Option A ───────────────────────────────────────────────────────────────
