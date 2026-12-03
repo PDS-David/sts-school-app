@@ -32,6 +32,8 @@ mock.module('react-native', { namedExports: { Platform: { OS: 'android' } } });
 /** A tiny attendance server: one value per (term, student), like the backend's UNIQUE constraint. */
 const server = new Map<string, number>();
 let online = true;
+let conflictNextAttendanceWrite = false;
+const sentAttendanceRequests: Array<{ data: any; idempotencyKey: string | undefined; namespace: string | undefined }> = [];
 const fakeAdapter = async (config: any) => {
   const ok = (data: unknown) => ({ data, status: 200, statusText: 'OK', headers: {}, config });
   const url = String(config.url);
@@ -39,6 +41,20 @@ const fakeAdapter = async (config: any) => {
   if (!online) throw new axios.AxiosError('Network Error', 'ERR_NETWORK', config);
   if (String(config.method).toLowerCase() === 'get') return ok(url.startsWith('/attendance') ? { attendance: [] } : { from: url });
   const body = JSON.parse(config.data);
+  if (url === '/attendance/bulk') {
+    const headers = config.headers as any;
+    sentAttendanceRequests.push({
+      data: structuredClone(body),
+      idempotencyKey: headers?.get?.('Idempotency-Key') ?? headers?.['Idempotency-Key'],
+      namespace: config._cacheNamespace,
+    });
+    if (conflictNextAttendanceWrite) {
+      conflictNextAttendanceWrite = false;
+      const error: any = new axios.AxiosError('Version conflict', 'ERR_BAD_REQUEST', config);
+      error.response = { data: { error: 'Attendance version conflict' }, status: 409, statusText: 'Conflict', headers: {}, config };
+      throw error;
+    }
+  }
   for (const e of body.entries) server.set(`${body.term_id}:${e.student_id}`, e.days_present);
   return ok({ saved: body.entries.length });
 };
@@ -51,7 +67,10 @@ const { getOutbox, setCacheNamespace, supersedeQueuedAttendance } = await import
 const roster = [{ id: 'a', full_name: 'Ada' }, { id: 'b', full_name: 'Bayo' }];
 const save = (term_id: number, entries: Array<[string, number]>) =>
   api.put('/attendance/bulk', { term_id, entries: entries.map(([student_id, days_present]) => ({ student_id, days_present })) });
-function reset() { kv.clear(); server.clear(); online = true; setCacheNamespace('teacher-1'); }
+function reset() {
+  kv.clear(); server.clear(); online = true; conflictNextAttendanceWrite = false;
+  sentAttendanceRequests.length = 0; setCacheNamespace('teacher-1');
+}
 
 test('values are bound to school, class and term', () => {
   const key = attendanceSelectionKey('primary', 'Primary 1', 1);
@@ -164,4 +183,53 @@ test('screen wiring: double-tap lock, stale-selection guard, queue ordering and 
   assert.ok(screen.includes('r.fromCache') && screen.includes('waiting to sync'));
   assert.ok(screen.includes("scope: 'attendance'"), 'only class-teacher classes are offered');
   assert.ok(screen.includes('You have no approved class-teacher assignment'));
+});
+
+
+test('real API client does not enqueue an HTTP 409 attendance response as an offline write', async () => {
+  reset();
+  conflictNextAttendanceWrite = true;
+  await assert.rejects(api.put('/attendance/bulk', {
+    term_id: 1,
+    entries: [{ student_id: 'a', days_present: 14, expected_version: 3 }],
+  }, { headers: { 'Idempotency-Key': 'logical-save-conflict' } } as any), (error: any) => error?.response?.status === 409);
+  assert.equal((await getOutbox('teacher-1')).length, 0);
+  assert.equal(sentAttendanceRequests.length, 1);
+  assert.equal(sentAttendanceRequests[0].idempotencyKey, 'logical-save-conflict');
+  assert.equal(server.size, 0, 'the rejected batch did not alter the fake server');
+});
+
+test('real API client replays a transient attendance failure with the exact body and idempotency key', async () => {
+  reset();
+  online = false;
+  const body = { term_id: 2, entries: [{ student_id: 'a', days_present: 17, expected_version: 5 }] };
+  const key = 'attendance-stable-retry-key';
+  await api.put('/attendance/bulk', body, { headers: { 'Idempotency-Key': key } } as any);
+  assert.equal((await getOutbox('teacher-1')).length, 1);
+  online = true;
+  await flushOutbox();
+  assert.equal(sentAttendanceRequests.length, 1);
+  assert.deepEqual(sentAttendanceRequests[0].data, body);
+  assert.equal(sentAttendanceRequests[0].idempotencyKey, key);
+  assert.equal(sentAttendanceRequests[0].namespace, 'teacher-1');
+});
+
+test('switching accounts never flushes the previous account attendance queue', async () => {
+  reset();
+  online = false;
+  await api.put('/attendance/bulk', {
+    term_id: 2,
+    entries: [{ student_id: 'a', days_present: 19, expected_version: 1 }],
+  }, { headers: { 'Idempotency-Key': 'teacher-a-key' } } as any);
+  assert.equal((await getOutbox('teacher-1')).length, 1);
+  setCacheNamespace('teacher-2');
+  online = true;
+  await flushOutbox();
+  assert.equal(sentAttendanceRequests.length, 0);
+  assert.equal((await getOutbox('teacher-1')).length, 1);
+  assert.equal((await getOutbox('teacher-2')).length, 0);
+  setCacheNamespace('teacher-1');
+  await flushOutbox();
+  assert.equal(sentAttendanceRequests.length, 1);
+  assert.equal(sentAttendanceRequests[0].namespace, 'teacher-1');
 });
