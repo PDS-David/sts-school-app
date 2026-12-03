@@ -14,6 +14,12 @@ test('teacher roster selections always open the scoped, read-only teacher report
   assert.equal(teacherStudentReportDestination('student'), 'StudentDetail');
 });
 
+test('Add Student class picker uses approved class-teacher assignments, not legacy claims', () => {
+  const addStudent = read('mobile/src/screens/AddStudentScreen.tsx');
+  assert.match(addStudent, /scope: 'attendance'/);
+  assert.doesNotMatch(addStudent, /assigned_class/);
+});
+
 test('class-teacher menu visibility follows server-returned approved assignments', () => {
   assert.equal(hasTeacherClassReportingAccess([]), false);
   assert.equal(hasTeacherClassReportingAccess(['Primary 4']), true);
