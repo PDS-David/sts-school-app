@@ -671,6 +671,15 @@ router.get('/self-claim/classes', async (req, res) => {
   return res.json({ classes: rows.map((r) => r.name) });
 });
 
+// Public, read-only subject catalogue for teacher self-registration. The
+// selected allocations remain pending and grant no access until admin approval.
+router.get('/self-claim/subjects', async (req, res) => {
+  const schoolCode = String(req.query.school_code ?? '').trim();
+  if (!schoolCode) return res.status(400).json({ error: 'school_code is required' });
+  const { rows } = await query('SELECT id, name FROM subjects WHERE school_code=$1 ORDER BY name', [schoolCode]);
+  return res.json({ subjects: rows });
+});
+
 // Verify the class code before any unclaimed student names or identifiers are
 // returned. POST keeps the code out of URLs; no-store prevents caching.
 router.post('/self-claim/roster', async (req, res) => {
