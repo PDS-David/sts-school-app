@@ -66,6 +66,7 @@ function sheetRows(wb: XLSX.WorkBook, name: string): Record<string, unknown>[] {
 test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in the downloaded workbook', async () => {
   const suffix = randomUUID().replaceAll('-', '').slice(0, 8);
   const schoolCode = `zz_xl_${suffix}`;
+  const otherSchoolCode = `zz_xo_${suffix}`;
   let server: Server | undefined;
   const userIds: string[] = [];
   const studentIds: string[] = [];
@@ -73,7 +74,7 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
   let termId: number | undefined;
 
   try {
-    await query('INSERT INTO schools(code,name) VALUES($1,$2)', [schoolCode, `Export test ${suffix}`]);
+    await query('INSERT INTO schools(code,name) VALUES($1,$2),($3,$4)', [schoolCode, `Export test ${suffix}`, otherSchoolCode, `Other export test ${suffix}`]);
     const adminUser = await createAdmin(schoolCode);
     userIds.push(adminUser.id);
 
@@ -107,6 +108,11 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     const allZero = await mkStudent('Xl AllZero', 'XLZ');
     const partial = await mkStudent('Xl Partial', 'XLP');
     const noMarks = await mkStudent('Xl NoMarks', 'XLN');
+    const { rows: foreignRows } = await query(
+      'INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES($1,\'Primary 4\',$2,$3) RETURNING id',
+      ['Foreign School Student', otherSchoolCode, `XLF-${suffix}`],
+    );
+    studentIds.push(String(foreignRows[0].id));
 
     const started = await startServer();
     server = started.server;
@@ -129,6 +135,12 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     const wb = XLSX.read(Buffer.from(await res.arrayBuffer()), { type: 'buffer' });
 
     assert.deepEqual(wb.SheetNames, ['Students', 'Subjects', 'Terms', 'Scores - 1st Term']);
+    const studentRows = sheetRows(wb, 'Students');
+    assert.equal(studentRows.some(x => x.full_name === 'Foreign School Student'), false,
+      'the workbook must not include students from another school');
+    const denied = await fetch(`${started.baseUrl}/admin/export/excel?school_code=${otherSchoolCode}`, { headers });
+    assert.equal(denied.status, 403, 'a school-bound administrator cannot export another school');
+
     const rows = sheetRows(wb, 'Scores - 1st Term');
     assert.equal(rows.length, 3, 'only students with at least one saved score row appear in the current-term Scores sheet');
     const byName = (n: string) => {
@@ -177,6 +189,6 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     if (subjectId !== undefined) await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
     if (termId !== undefined) await query('DELETE FROM terms WHERE id=$1', [termId]);
     if (userIds.length) await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [userIds]);
-    await query('DELETE FROM schools WHERE code=$1', [schoolCode]);
+    await query('DELETE FROM schools WHERE code = ANY($1::text[])', [[schoolCode, otherSchoolCode]]);
   }
 });
