@@ -33,7 +33,7 @@ These controls are not created by workflow code and must be configured and indep
 
 ## EAS CLI and credential handling
 
-All EAS invocations in the release workflows are pinned to `eas-cli@27.10.0`, rather than `@latest`. `EXPO_TOKEN` is scoped only to credential verification, EAS project inspection and the selected EAS build step. Production AAB and French production builds are separate jobs bound to the `android-production` Environment; the internal teacher APK does not require production Environment approval.
+All EAS invocations in the release workflows are pinned to `eas-cli@27.10.0`, rather than `@latest`. `EXPO_TOKEN` is scoped only to credential verification, EAS project inspection and the selected EAS build step. Production AAB, French production builds and the internal teacher APK are bound to the `android-production` Environment. The teacher APK uses the EAS `preview` profile, but `mobile/eas.json` assigns that profile to the EAS `production` environment, so it also requires the production approval gate.
 
 ## Security boundary and current verification status
 
