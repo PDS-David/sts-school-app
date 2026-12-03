@@ -22,15 +22,13 @@ export default function MyResultsScreen({ route, navigation }: any) {
   const effectiveWardId = parentStudentId ?? selectedWardId;
 
   const [report,    setReport]    = useState<any>(null);
-  const [terms, setTerms] = useState<any[]>([]);
-  const [selectedTermId, setSelectedTermId] = useState<number | null>(null);
   const [loading,   setLoading]   = useState(true);
   const [refreshing,setRefreshing]= useState(false);
   const [error,     setError]     = useState('');
   const [pdfBusy, setPdfBusy] = useState<'print' | 'export' | null>(null);
   const [infoDialog, setInfoDialog] = useState<{ title: string; message: string } | null>(null);
 
-  const fetchReport = async (termId?: number) => {
+  const fetchReport = async () => {
     setError('');
     try {
       // For student: backend resolves from JWT. For parent: pass ward's student_id.
@@ -67,22 +65,8 @@ export default function MyResultsScreen({ route, navigation }: any) {
         setError('No student selected.');
         return;
       }
-      const reportUrl = termId ? `${url}?term_id=${termId}` : url;
-      const { data } = await api.get(reportUrl);
+      const { data } = await api.get(url);
       setReport(data);
-      if (data.term?.id) setSelectedTermId(Number(data.term.id));
-      if (user?.role === 'teacher') {
-        const schoolCode = data.student?.school_code ?? user.school_code;
-        if (schoolCode) {
-          try {
-            const termResponse = await api.get('/academic/terms', { params: { school_code: schoolCode } });
-            setTerms(termResponse.data.terms ?? []);
-          } catch {
-            // The selected report remains readable if period metadata cannot load.
-            setTerms([]);
-          }
-        }
-      }
     } catch (e: any) {
       setError(e?.response?.data?.error ?? 'Could not load report');
     } finally {
@@ -105,7 +89,7 @@ export default function MyResultsScreen({ route, navigation }: any) {
           <Btn
             label="Try again"
             variant="outline"
-            onPress={() => { setLoading(true); fetchReport(selectedTermId ?? undefined); }}
+            onPress={() => { setLoading(true); fetchReport(); }}
           />
         ) : null}
       </View>
@@ -114,7 +98,7 @@ export default function MyResultsScreen({ route, navigation }: any) {
   if (!report || !report.student) return <Empty message="No report available" />;
 
   const { student, term, scores, attendance, class_record, summary } = report;
-  const brand = getSchoolBrand(student.school_code ?? user?.school_code);
+  const brand = getSchoolBrand(student.school_code);
 
   // Policy (utils/reportAccess): admins, finance admins and parents may print
   // and export. Teachers and students view only. Handlers re-check this and
@@ -151,7 +135,7 @@ export default function MyResultsScreen({ route, navigation }: any) {
   return (
     <ScrollView
       style={styles.container}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchReport(selectedTermId ?? undefined); }} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchReport(); }} />}
     >
       {/* Official letterhead */}
       {brand && (
@@ -173,31 +157,6 @@ export default function MyResultsScreen({ route, navigation }: any) {
           <Text style={styles.studentMeta}>{student.class_name}  ·  Adm: {student.admission_number ?? '—'}</Text>
         </View>
       </View>
-
-      {/* Teachers can inspect any reporting term, while the server continues
-          to enforce the student's approved physical class/subject scope. */}
-      {user?.role === 'teacher' && terms.length > 0 && (
-        <Card>
-          <SectionHeader title="Reporting Term" />
-          <View style={styles.termChipRow}>
-            {terms.map((item: any) => (
-              <TouchableOpacity
-                key={item.id}
-                style={[styles.termChip, selectedTermId === item.id && styles.termChipActive]}
-                onPress={() => {
-                  if (selectedTermId === item.id) return;
-                  setLoading(true);
-                  fetchReport(Number(item.id));
-                }}
-              >
-                <Text style={[styles.termChipTxt, selectedTermId === item.id && styles.termChipTxtActive]} numberOfLines={1}>
-                  {item.name} · {item.academic_year}{item.is_current ? ' (current)' : ''}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </Card>
-      )}
 
       {/* Term info */}
       {canPrintExport && (
@@ -241,17 +200,12 @@ export default function MyResultsScreen({ route, navigation }: any) {
               ))}
             </View>
             {scores.map((s: any) => (
-              <View key={s.subject_id}>
-                <View style={styles.tableRow}>
-                  <Text style={[styles.tdCell, { flex: 2 }]} numberOfLines={1}>{s.subject_name}</Text>
-                  <Text style={styles.tdCell}>{Number(s.ca1) + Number(s.ca2)}</Text>
-                  <Text style={styles.tdCell}>{s.exam}</Text>
-                  <Text style={[styles.tdCell, { fontWeight: '700' }]}>{s.total}</Text>
-                  <GradePill grade={s.grade} />
-                </View>
-                {s.teacher_remark?.trim() ? (
-                  <Text style={styles.subjectRemark}>Subject teacher: {s.teacher_remark}</Text>
-                ) : null}
+              <View key={s.subject_id} style={styles.tableRow}>
+                <Text style={[styles.tdCell, { flex: 2 }]} numberOfLines={1}>{s.subject_name}</Text>
+                <Text style={styles.tdCell}>{Number(s.ca1) + Number(s.ca2)}</Text>
+                <Text style={styles.tdCell}>{s.exam}</Text>
+                <Text style={[styles.tdCell, { fontWeight: '700' }]}>{s.total}</Text>
+                <GradePill grade={s.grade} />
               </View>
             ))}
           </>
@@ -310,11 +264,6 @@ const styles = StyleSheet.create({
   errorWrap: { flex: 1, justifyContent: 'center', backgroundColor: Colors.background, padding: Spacing.md },
   container:   { flex: 1, backgroundColor: Colors.background, padding: Spacing.sm },
   pdfRow:      { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.sm },
-  termChipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
-  termChip: { borderWidth: 1, borderColor: Colors.border, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
-  termChipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
-  termChipTxt: { color: Colors.text, fontSize: Fonts.sizes.xs },
-  termChipTxtActive: { color: Colors.white, fontWeight: '700' },
   letterhead:  { alignItems: 'center', backgroundColor: Colors.card, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.sm, borderWidth: 1, borderColor: Colors.border },
   letterheadLogo: { width: 64, height: 64, borderRadius: 32, marginBottom: 6 },
   letterheadName: { fontSize: Fonts.sizes.md, fontWeight: '800', color: Colors.primary, textAlign: 'center' },
@@ -327,7 +276,6 @@ const styles = StyleSheet.create({
   studentMeta: { color: Colors.white + 'CC', fontSize: Fonts.sizes.sm, marginTop: 2 },
   tableHeader: { flexDirection: 'row', backgroundColor: Colors.primary + '15', borderRadius: 4, padding: 4, marginBottom: 2 },
   tableRow:    { flexDirection: 'row', alignItems: 'center', paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: Colors.border },
-  subjectRemark: { color: Colors.textSub, fontSize: Fonts.sizes.xs, paddingHorizontal: 8, paddingVertical: 5 },
   thCell:      { flex: 1, fontSize: Fonts.sizes.xs, fontWeight: '700', color: Colors.primary, textAlign: 'center' },
   tdCell:      { flex: 1, fontSize: Fonts.sizes.xs, color: Colors.text, textAlign: 'center' },
   nextTerm:    { textAlign: 'center', color: Colors.primary, fontWeight: '600', fontSize: Fonts.sizes.sm },
