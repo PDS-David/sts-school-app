@@ -3,7 +3,6 @@ import { View, Text, StyleSheet, FlatList } from 'react-native';
 import api from '../api/client';
 import { Card, Btn, Loader, Empty } from '../components/UI';
 import { Colors, Spacing, Fonts } from '../theme';
-import { useAuth } from '../api/AuthContext';
 import { PageContainer, useIsWide } from '../components/layout';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ADMIN_ONLY_PROMOTION_NOTE, availableActions, decisionLabel, promotionClassOptions, resolveSelectedClass, studentsInClass } from '../utils/promotionClasses';
@@ -37,10 +36,34 @@ type PlacementAction = 'promote' | 'retain' | 'remove';
 // the independent online-learning identity or historical academic records.
 export default function PromoteStudentsScreen() {
   const isWide = useIsWide();
-  const { user } = useAuth();
-  const classOptions = promotionClassOptions(user);
+  const [classOptions, setClassOptions] = useState<string[]>([]);
+  const [classOptionsLoading, setClassOptionsLoading] = useState(true);
+  const [classOptionsError, setClassOptionsError] = useState('');
+  const [classRetry, setClassRetry] = useState(0);
   const classKey = classOptions.join('|');
   const [pickedClass, setPickedClass] = useState<string | null>(null);
+
+  // Class-teacher permissions come from the server's approved-assignment scope,
+  // never from legacy user claims. Subject-only classes are excluded here.
+  useEffect(() => {
+    let cancelled = false;
+    setClassOptionsLoading(true);
+    setClassOptionsError('');
+    api.get('/academic/classes', { params: { scope: 'attendance' } })
+      .then(({ data }) => {
+        if (cancelled) return;
+        setClassOptions(promotionClassOptions((data.classes ?? []).map((item: any) => item.name)));
+        setPickedClass(null);
+      })
+      .catch((e: any) => {
+        if (!cancelled) {
+          setClassOptions([]);
+          setClassOptionsError(e?.response?.data?.error ?? 'Could not load your approved class-teacher assignments. Retry before making a placement decision.');
+        }
+      })
+      .finally(() => { if (!cancelled) setClassOptionsLoading(false); });
+    return () => { cancelled = true; };
+  }, [classRetry]);
   const selectedClass = resolveSelectedClass(classOptions, pickedClass);
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [removed, setRemoved] = useState<RemovedRow[]>([]);
@@ -156,6 +179,14 @@ export default function PromoteStudentsScreen() {
   };
 
   const noClassAssigned = classOptions.length === 0;
+
+  if (classOptionsLoading) return <Loader />;
+  if (classOptionsError) return (
+    <PageContainer style={{ flex: 1, justifyContent: 'center', padding: Spacing.md }}>
+      <Empty message={classOptionsError} />
+      <Btn label="Retry approved classes" variant="outline" onPress={() => setClassRetry(v => v + 1)} />
+    </PageContainer>
+  );
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
