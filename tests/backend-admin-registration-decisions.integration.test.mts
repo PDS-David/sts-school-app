@@ -304,7 +304,7 @@ test('approval activates all pending self-registration class-teacher grants atom
   } finally {
     if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[admin.id, teacher.id]]);
-    await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['primary', classNames]);
+    await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['secondary', classNames]);
   }
 });
 
@@ -368,34 +368,34 @@ test('incomplete subject-teacher class/subject matrix cannot be partially approv
 test('administrator registration review returns requested teacher allocations only within school scope', async () => {
   const primaryAdmin = await createUser('review-primary-admin', 'admin', 'primary');
   const secondaryAdmin = await createUser('review-secondary-admin', 'admin', 'secondary');
-  const teacher = await createUser('review-pending-teacher', 'teacher', 'primary', { pending: true });
+  const teacher = await createUser('review-pending-teacher', 'teacher', 'secondary', { pending: true });
   const classNames = [`DEF006 Review A ${randomUUID()}`, `DEF006 Review B ${randomUUID()}`];
   let server: Server | undefined;
   try {
     await query(
       'INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3)',
-      ['primary', classNames[0], classNames[1]],
+      ['secondary', classNames[0], classNames[1]],
     );
     const { rows: classes } = await query(
       'SELECT id,name FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY name',
-      ['primary', classNames],
+      ['secondary', classNames],
     );
     const { rows: subjects } = await query(
-      "SELECT id,name FROM subjects WHERE school_code='primary' ORDER BY id LIMIT 1",
+      "SELECT id,name FROM subjects WHERE school_code='secondary' ORDER BY id LIMIT 1", 
     );
     assert.equal(classes.length, 2);
     assert.equal(subjects.length, 1);
     for (const cls of classes) {
       await query(
         `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
-         VALUES($1,'primary',$2,'subject_teacher',$3,'pending','self_registration')`,
+         VALUES($1,'secondary',$2,'subject_teacher',$3,'pending','self_registration')`,
         [teacher.id, cls.id, subjects[0].id],
       );
     }
     const started = await startServer();
     server = started.server;
     const primaryResponse = await fetch(`${started.baseUrl}/registrations/pending`, {
-      headers: { Authorization: `Bearer ${primaryAdmin.token}` },
+      headers: { Authorization: `Bearer ${secondaryAdmin.token}` }, 
     });
     assert.equal(primaryResponse.status, 200);
     const primaryBody = await primaryResponse.json() as { registrations: Array<{ id: string; requested_teacher_assignments: Array<{ class_name: string; role: string; subject_id: number; subject_name: string; status: string }> }> };
@@ -412,7 +412,7 @@ test('administrator registration review returns requested teacher allocations on
     );
 
     const secondaryResponse = await fetch(`${started.baseUrl}/registrations/pending`, {
-      headers: { Authorization: `Bearer ${secondaryAdmin.token}` },
+      headers: { Authorization: `Bearer ${primaryAdmin.token}` }, 
     });
     assert.equal(secondaryResponse.status, 200);
     const secondaryBody = await secondaryResponse.json() as { registrations: Array<{ id: string }> };
