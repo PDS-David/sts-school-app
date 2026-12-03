@@ -247,7 +247,8 @@ test('subject-only teacher reaches only the approved class roster and overlappin
   assert.ok(got.includes(tA.id), 'the class teacher of the granted class is reachable');
   assert.ok(!got.includes(tB.id) && !got.includes(tUnrelated.id), 'teachers without an overlapping approved class/subject grant are hidden');
   assert.ok(!got.includes(tSecondary.id), 'teachers of another school are not');
-  assert.deepEqual(await contactIds(tNoClass), [], 'a teacher with no approved grant receives no contacts');
+  const noClassContacts = await contactIds(tNoClass);
+  assert.ok(noClassContacts.length > 0 && noClassContacts.every(contact => contact.role === 'admin'), 'a teacher with no approved grant can reach administrators only');
 });
 
 test('legacy-only, pending, review-required, rejected and inactive teachers can contact admins only', async () => {
