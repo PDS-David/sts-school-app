@@ -576,6 +576,21 @@ test('T-007: NULL components survive offline persistence, replay and explicit re
 
 test('T-007: explicit all-null clearing of a saved score survives queue, transient failure and retry unchanged', async () => {
   await reset();
+  const savedScore = {
+    scores: [{
+      student_id: 'previously-saved-student',
+      subject_id: 17,
+      term_id: 4,
+      ca1: 15,
+      ca2: 12,
+      exam: 50,
+    }],
+  };
+  net.mode = 'ok';
+  const savedResponse: any = await api.post('/scores/bulk', savedScore);
+  assert.equal(savedResponse.status, 200, 'establish the previously saved score before clearing it');
+  assert.deepEqual(net.writes.at(-1)?.body, savedScore);
+
   const clearSavedScore = {
     scores: [{
       student_id: 'previously-saved-student',
