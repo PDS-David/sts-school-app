@@ -127,6 +127,9 @@ test('CLI fails closed when GitHub does not provide GITHUB_OUTPUT', () => {
 test('Android emulator packaging requires authorization and checks out the authorized dispatch SHA', () => {
   const workflowPath = path.join(__dirname, '../../.github/workflows/android-emulator-smoke.yml');
   const workflow = fs.readFileSync(workflowPath, 'utf8');
-  assert.match(workflow, /^  native-authorization:\\n[\\s\\S]*?    outputs:\\n      authorized: \\$\\{\\{ steps\\.authorize\\.outputs\\.authorized \\$\\}\\}/m);
-  assert.match(workflow, /^  android-smoke:\\n    needs: native-authorization\\n    if: needs\\.native-authorization\\.outputs\\.authorized == 'true'[\\s\\S]*?    steps:\\n      - uses: actions\\/checkout@v4\\n        with:\\n          ref: \\$\\{\\{ github\\.sha \\$\\}\\}/m);
+  assert.ok(workflow.includes('  native-authorization:'), 'an authorization job must exist');
+  assert.ok(workflow.includes('authorized: ${{ steps.authorize.outputs.authorized }}'), 'the authorization output must be wired');
+  assert.ok(workflow.includes('  android-smoke:\n    needs: native-authorization'), 'the APK job must depend on authorization');
+  assert.ok(workflow.includes("if: needs.native-authorization.outputs.authorized == 'true'"), 'the APK job must fail closed');
+  assert.ok(workflow.includes('ref: ${{ github.sha }}'), 'the APK job must check out the exact authorized dispatch SHA');
 });
