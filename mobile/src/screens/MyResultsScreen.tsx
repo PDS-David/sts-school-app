@@ -241,12 +241,17 @@ export default function MyResultsScreen({ route, navigation }: any) {
               ))}
             </View>
             {scores.map((s: any) => (
-              <View key={s.subject_id} style={styles.tableRow}>
-                <Text style={[styles.tdCell, { flex: 2 }]} numberOfLines={1}>{s.subject_name}</Text>
-                <Text style={styles.tdCell}>{Number(s.ca1) + Number(s.ca2)}</Text>
-                <Text style={styles.tdCell}>{s.exam}</Text>
-                <Text style={[styles.tdCell, { fontWeight: '700' }]}>{s.total}</Text>
-                <GradePill grade={s.grade} />
+              <View key={s.subject_id}>
+                <View style={styles.tableRow}>
+                  <Text style={[styles.tdCell, { flex: 2 }]} numberOfLines={1}>{s.subject_name}</Text>
+                  <Text style={styles.tdCell}>{Number(s.ca1) + Number(s.ca2)}</Text>
+                  <Text style={styles.tdCell}>{s.exam}</Text>
+                  <Text style={[styles.tdCell, { fontWeight: '700' }]}>{s.total}</Text>
+                  <GradePill grade={s.grade} />
+                </View>
+                {s.teacher_remark?.trim() ? (
+                  <Text style={styles.subjectRemark}>Subject teacher: {s.teacher_remark}</Text>
+                ) : null}
               </View>
             ))}
           </>
@@ -322,6 +327,7 @@ const styles = StyleSheet.create({
   studentMeta: { color: Colors.white + 'CC', fontSize: Fonts.sizes.sm, marginTop: 2 },
   tableHeader: { flexDirection: 'row', backgroundColor: Colors.primary + '15', borderRadius: 4, padding: 4, marginBottom: 2 },
   tableRow:    { flexDirection: 'row', alignItems: 'center', paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  subjectRemark: { color: Colors.textSub, fontSize: Fonts.sizes.xs, paddingHorizontal: 8, paddingVertical: 5 },
   thCell:      { flex: 1, fontSize: Fonts.sizes.xs, fontWeight: '700', color: Colors.primary, textAlign: 'center' },
   tdCell:      { flex: 1, fontSize: Fonts.sizes.xs, color: Colors.text, textAlign: 'center' },
   nextTerm:    { textAlign: 'center', color: Colors.primary, fontWeight: '600', fontSize: Fonts.sizes.sm },
