@@ -12,6 +12,7 @@ import { useAdminSchool } from '../api/AdminSchoolContext';
 import { SchoolSwitcherBar } from '../components/SchoolSwitcherBar';
 import { FAB } from '../components/FAB';
 import { PageContainer } from '../components/layout';
+import { teacherStudentReportDestination } from '../utils/teacherReporting';
 
 interface Student {
   id: string; full_name: string; class_name: string;
@@ -21,7 +22,7 @@ interface Student {
 export default function StudentsScreen({ navigation }: any) {
   const { selectedSchoolCode } = useAdminSchool();
   const { user } = useAuth();
-  const isSubjectTeacher = user?.role === 'teacher' && !user.assigned_class;
+  const [classTeacherClasses, setClassTeacherClasses] = useState<string[]>([]);
   const [students,  setStudents]  = useState<Student[]>([]);
   const [filtered,  setFiltered]  = useState<Student[]>([]);
   const [loading,   setLoading]   = useState(true);
@@ -45,6 +46,18 @@ export default function StudentsScreen({ navigation }: any) {
       const { data } = await api.get('/students', { params: { school_code: selectedSchoolCode ?? undefined } });
       setStudents(data.students ?? []);
       setFiltered(data.students ?? []);
+      if (user?.role === 'teacher') {
+        // Server-derived approved class_teacher scope; no token claim is used.
+        try {
+          const access = await api.get('/academic/classes', { params: { scope: 'attendance' } });
+          setClassTeacherClasses((access.data.classes ?? []).map((item: any) => item.name));
+        } catch {
+          // Fail closed for class-level editing; report viewing remains available.
+          setClassTeacherClasses([]);
+        }
+      } else {
+        setClassTeacherClasses([]);
+      }
     } catch (e: any) {
       setLoadError(e?.response?.data?.error ?? 'Could not load the student roster. Check your connection and retry.');
     } finally { setLoading(false); setRefreshing(false); }
@@ -90,8 +103,11 @@ export default function StudentsScreen({ navigation }: any) {
           renderItem={({ item: s }) => (
             <TouchableOpacity
               style={styles.row}
-              onPress={() => { if (!isSubjectTeacher) navigation.navigate('StudentDetail', { studentId: s.id }); }}
-              disabled={isSubjectTeacher}
+              onPress={() => {
+                const destination = teacherStudentReportDestination(user?.role, s.class_name, classTeacherClasses);
+                if (destination === 'MyResults') navigation.navigate('MyResults', { parentStudentId: s.id });
+                else navigation.navigate('StudentDetail', { studentId: s.id });
+              }}
               activeOpacity={0.7}
             >
               <View style={styles.avatar}>
@@ -101,7 +117,7 @@ export default function StudentsScreen({ navigation }: any) {
                 <Text style={styles.name}>{s.full_name}</Text>
                 <Text style={styles.meta}>{s.class_name}  ·  {s.admission_number ?? '—'}</Text>
               </View>
-              {!isSubjectTeacher && <Ionicons name="chevron-forward" size={18} color={Colors.textSub} />}
+              <Ionicons name="chevron-forward" size={18} color={Colors.textSub} />
             </TouchableOpacity>
           )}
         />}
