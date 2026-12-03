@@ -1598,7 +1598,7 @@ test('an exact subject allocation edit leaves unrelated central-only grants unch
   await withAssignmentFixture(async (f) => {
     const teacherId = await createSubjectTeacher(f, [{ class_name: f.classA, subject_id: f.subject1 }]);
     const { rows: inserted } = await query(
-      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,legacy_ref) SELECT $1,'primary',c.id,'subject_teacher',$3,'approved','admin',$4,'2026-12-01T14:00:00Z,'{\\"source\\":\\"central-only\\"}'::jsonb FROM classes c WHERE c.school_code='primary' AND c.name=$2 RETURNING id",
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,legacy_ref) SELECT $1,'primary',c.id,'subject_teacher',$3,'approved','admin',$4,'2026-12-01T14:00:00Z',{\\"source\\":\\"central-only\\"}'::jsonb FROM classes c WHERE c.school_code='primary' AND c.name=$2 RETURNING id",
       [teacherId, f.classC, f.subject2, adminId],
     );
     const before = await query('SELECT * FROM teacher_assignments WHERE id=$1', [inserted[0].id]);
