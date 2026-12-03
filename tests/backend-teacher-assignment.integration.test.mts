@@ -328,7 +328,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       headers: { 'content-type': 'application/json', 'x-device-id': `bsec5-${suffix}` },
       body: JSON.stringify({ username, pin: '482913' }),
     });
-    assert.equal(login.status, 200, await login.text());
+    assert.equal(login.status, 200);
     const loginBody = await login.json() as { access_token: string };
     assert.ok(loginBody.access_token);
     const roster = await fetch(`${baseUrl.replace('/admin', '')}/students`, {
