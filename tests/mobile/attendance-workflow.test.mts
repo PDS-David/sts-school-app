@@ -256,11 +256,13 @@ test('idempotency-key reuse 409 is surfaced distinctly and leaves teacher entrie
   assert.deepEqual(buildAttendanceForm(roster, [{ student_id: 'a', days_present: 19 }], [{ student_id: 'a', days_present: 27 }]), { a: '27', b: '' }, 'restoring the rejected payload keeps the teacher value rather than the server value');
   assert.equal(server.size, 0, 'the mismatch did not write attendance');
   const screen = readFileSync('mobile/src/screens/AttendanceScreen.tsx', 'utf8');
+  const client = readFileSync('mobile/src/api/client.ts', 'utf8');
+  assert.ok(client.includes("'Idempotency-Key': String(idempotencyKey)"), 'offline queue stores the original logical request key');
   assert.ok(screen.includes("item.code === 'ATTENDANCE_VERSION_CONFLICT'"), 'only stale-version failures enter conflict recovery');
   assert.ok(screen.includes("item.code === 'IDEMPOTENCY_KEY_REUSE'"), 'idempotency failures are handled separately');
   assert.ok(screen.includes('Your attendance entries remain on this screen and have not been discarded'));
   assert.ok(screen.includes('idempotencyReplayEntries'), 'replayed idempotency failures are restored into the teacher form');
-  assert.ok(screen.includes('idempotencyFailures.length || replayRecord ? serverForm : form'), 'server baseline remains separate from retained local values');
+  assert.ok(screen.includes('setLoadedEntries(conflicts.length || idempotencyFailures.length || unclassified409Failures.length || replayRecord ? serverForm : form'), 'server baseline remains separate from retained local values');
 });
 
 
