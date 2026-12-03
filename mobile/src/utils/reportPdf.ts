@@ -6,9 +6,9 @@ import type { SchoolBrand } from '../schoolBranding';
 import { renderSessionReportHtml, renderTermReportHtml } from './reportTemplate';
 import { assertCanPrintOrExportReports } from './reportAccess';
 
-// Print and export are role-gated (see ./reportAccess): administrators, finance
-// administrators and parents only. Teachers and students may view reports but
-// never print or export them. printReportHtml and exportReportHtml re-check the
+// Print and export are role-gated (see ./reportAccess): Operations Admins
+// ('admin') and Parents ('parent') only. Finance Admins, teachers and students
+// may view reports but never print or export them. printReportHtml and exportReportHtml re-check the
 // caller's role themselves, so a screen that forgets to hide its buttons still
 // cannot print or export for a disallowed role. Building the HTML for on-screen
 // viewing is not gated.
