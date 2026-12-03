@@ -86,12 +86,13 @@ export async function synchronizeAdminTeacherAssignments(
   if (!schoolCode) throw new TeacherAssignmentValidationError('A teacher must be assigned to a school.');
 
   if (user.assigned_class) {
+    const classNames = [...new Set([user.assigned_class, ...(user.assigned_class_names ?? [])])];
     await client.query(
       `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at)
        SELECT $1,$2,c.id,'class_teacher',NULL,$3,'admin',$4,
               CASE WHEN $3='approved' THEN now() ELSE NULL END
-         FROM classes c WHERE c.school_code=$2 AND c.name=$5`,
-      [userId, schoolCode, status, decidedBy, user.assigned_class],
+         FROM classes c WHERE c.school_code=$2 AND c.name=ANY($5::text[])`,
+      [userId, schoolCode, status, decidedBy, classNames],
     );
   }
 
