@@ -10,7 +10,7 @@ import {
   createAttendanceIdempotencyKey, isAttendanceVersionConflict,
 } from '../offline/attendanceVersioning';
 import { attendanceSelectionKey, buildAttendanceForm, buildAttendancePayload } from '../utils/attendance';
-import { saveAttendanceConflict, getAttendanceConflict, removeAttendanceConflict, type AttendanceConflictRecord } from '../offline/attendanceConflicts';
+import { saveAttendanceConflict, getAttendanceConflict, removeAttendanceConflict, buildAttendanceConflictRecordFromReplay, type AttendanceConflictRecord } from '../offline/attendanceConflicts';
 import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
 import { Card, Btn, Input, Loader, Empty, SectionHeader } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
@@ -187,18 +187,32 @@ export default function AttendanceScreen({ navigation }: any) {
           return (current?.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id));
         });
         const durableEntries = (durableConflict?.entries ?? []).filter(entry => rosterIds.includes(entry.student_id));
+        const replayRecord = conflicts.length
+          ? buildAttendanceConflictRecordFromReplay(
+              scope,
+              conflicts,
+              replayConflictEntries,
+              Date.now(),
+              durableConflict,
+            )
+          : durableConflict;
+        // A replayed 409 must enter the same durable resolution path as a direct 409.
+        // Persist before exposing the controls so reopening the screen restores the record.
+        if (replayRecord && conflicts.length) {
+          await saveAttendanceConflict(replayRecord).catch(() => {});
+        }
         const conflictEntries = [...replayConflictEntries, ...durableEntries];
         const serverForm = buildAttendanceForm(classStudents, r.data.attendance ?? [], []);
         const form = buildAttendanceForm(classStudents, r.data.attendance ?? [], [...pending, ...conflictEntries]);
         setAttendanceVersions(captureAttendanceVersions(rosterIds, r.data.attendance ?? [], scope));
         setConflictFailedIds(conflicts.map(item => item.id));
-        setConflictRecord(durableConflict);
+        setConflictRecord(replayRecord);
         setConflictServerValues({});
-        setConflictPending(conflicts.length > 0 || !!durableConflict);
+        setConflictPending(conflicts.length > 0 || !!replayRecord);
         setEntries(form);
         // For a conflicted offline save, compare preserved local values with the fresh server baseline
         // so the teacher can deliberately re-submit them against the newly loaded versions.
-        setLoadedEntries(conflicts.length || durableConflict ? serverForm : form);
+        setLoadedEntries(conflicts.length || replayRecord ? serverForm : form);
         setLoadedKey(selectionKey);
         setLoadNotice([
           r.fromCache ? 'Offline: showing the attendance last loaded on this device. It may be out of date.' : '',
