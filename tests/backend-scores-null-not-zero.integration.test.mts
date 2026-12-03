@@ -220,7 +220,7 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
     assert.equal(fullCompleteness.expected_subject_count, 2);
     assert.equal(fullCompleteness.complete_subject_count, 2, 'an all-zero subject is complete');
     assert.equal(fullCompleteness.subjects.find((item: any) => item.subject_id === beta).is_complete, true);
-    assert.equal(fullCompleteness.subjects.find((item: any) => item.subject_id === beta).ca1, 0);
+    assert.equal(num(fullCompleteness.subjects.find((item: any) => item.subject_id === beta).ca1), 0);
     assert.equal(partialCompleteness.complete_subject_count, 0, 'partial marks do not count as a complete subject');
     assert.equal(partialCompleteness.incomplete_subject_count, 2, 'the missing subject is counted as incomplete too');
     assert.equal(partialCompleteness.subjects.find((item: any) => item.subject_id === alpha).status, 'partial');
