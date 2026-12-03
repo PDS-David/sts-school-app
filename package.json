@@ -11,7 +11,7 @@
     "mobile:android": "cd mobile && npm run android",
     "test:mobile:offline": "node --import tsx --experimental-test-module-mocks --test tests/mobile/offline-replay.test.mts tests/mobile/offline-write-confirmation.test.mts tests/mobile/attendance-workflow.test.mts tests/mobile/attendance-ordering.test.mts",
     "test:mobile:attendance-access": "node --import tsx --test tests/mobile/attendance-menu-access.test.mts",
-    "test:mobile:frontend-contracts": "node --import tsx --test tests/mobile/frontend-contracts.test.mts tests/mobile/promotion-classes.test.mts tests/mobile/report-print-export-policy.test.mts tests/mobile/report-remarks-screen.test.mts tests/mobile/subject-remarks.test.mts tests/mobile/score-null-not-zero.test.mts tests/mobile/score-entry-screen.test.mts",
+    "test:mobile:frontend-contracts": "node --import tsx --test tests/mobile/frontend-contracts.test.mts tests/mobile/promotion-classes.test.mts tests/mobile/report-print-export-policy.test.mts tests/mobile/report-remarks-screen.test.mts tests/mobile/subject-remarks.test.mts tests/mobile/score-null-not-zero.test.mts tests/mobile/score-entry-screen.test.mts tests/mobile/score-entry-workflow.behavior.test.mts",
     "test:mobile:auth": "node --import tsx --test tests/mobile/login-form.test.mts tests/mobile/pin-setup.test.mts tests/mobile/pin-setup-wiring.test.mts tests/mobile/pending-approval-message.test.mts tests/mobile/pending-approval-refusal.test.mts tests/mobile/login-schools.test.mts",
     "install:all": "cd backend && npm install && cd ../mobile && npm install",
     "test:ss1:english": "node --import tsx --test tests/ss1/english.package.test.mts",
