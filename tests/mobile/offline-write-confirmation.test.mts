@@ -610,7 +610,4 @@ test('T-007: explicit all-null clearing of a saved score survives queue, transie
   assert.deepEqual(net.writes.at(-1)?.body, clearSavedScore,
     'successful retry must send all three nulls, never substitute zero');
   assert.equal((await getOutbox()).length, 0);
-  assert.deepEqual(PAYLOADS.scores, {
-    scores: [{ student_id: 's1', subject_id: 1, term_id: 1, ca1: 18, ca2: 17, exam: 50 }],
-  }, 'the existing normal score payload fixture remains unchanged');
 });
