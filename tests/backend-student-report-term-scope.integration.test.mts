@@ -158,7 +158,7 @@ test('soft-deleted students are excluded from report averages and rankings', asy
     subjectId = Number(subjects[0].id);
     // T-007 report ranking now requires an ACTIVE curriculum expectation. Without this
     // fixture the report correctly reports curriculum_unavailable and has no class rank.
-    const curriculumHash = suffix.replaceAll('-', '').padEnd(64, '0').slice(0, 64);
+    const curriculumHash = 'a'.repeat(64);
     const { rows: packages } = await query(
       `INSERT INTO nerdc_curriculum_packages
         (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
