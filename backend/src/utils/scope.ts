@@ -154,6 +154,96 @@ async function classLockViolation(
  * their authority (a school-bound admin is pinned to their school) and may still write past a class
  * lock, exactly as before. Pass `grants` to reuse one load across a batch.
  */
+
+
+/**
+ * Revalidate and lock a student write scope inside the caller's transaction.
+ * Lock order is student -> active roster membership -> term -> class -> approved
+ * assignment -> class lock. Roster moves, assignment revocations, term changes,
+ * and class-lock changes therefore serialize with the protected write.
+ */
+export async function checkTransactionalStudentWriteScope(
+  client: import('pg').PoolClient,
+  user: AuthUser,
+  studentId: string,
+  operation: 'attendance.write' | 'report_remarks.write' | 'students.edit',
+  termId?: number,
+): Promise<{ status: number; error: string } | null> {
+  const { rows: studentRows } = await client.query(
+    'SELECT id, school_code, deleted_at FROM students WHERE id=$1 FOR UPDATE',
+    [studentId],
+  );
+  const student = studentRows[0];
+  if (!student || student.deleted_at) return { status: 404, error: 'Student not found' };
+  if (user.role === 'admin' && user.school_code && student.school_code !== user.school_code) {
+    return { status: 404, error: 'Student not found' };
+  }
+
+  const { rows: rosterRows } = await client.query(
+    `SELECT class_name FROM report_roster_memberships
+      WHERE student_id=$1 AND status='active'
+      ORDER BY class_name FOR UPDATE`,
+    [studentId],
+  );
+  const className = rosterRows[0]?.class_name as string | undefined;
+  if (!className) return { status: 404, error: 'Student is not in an active physical report roster' };
+
+  if (termId !== undefined) {
+    if (!Number.isSafeInteger(termId) || termId <= 0) return { status: 400, error: 'A valid term_id is required' };
+    const { rows: termRows } = await client.query(
+      'SELECT school_code FROM terms WHERE id=$1 FOR SHARE', [termId],
+    );
+    if (!termRows[0]) return { status: 404, error: 'Term not found' };
+    if (termRows[0].school_code !== student.school_code) {
+      return { status: 400, error: 'The selected term belongs to a different school than the student.' };
+    }
+  }
+
+  const { rows: classRows } = await client.query(
+    'SELECT id FROM classes WHERE school_code=$1 AND name=$2 FOR SHARE',
+    [student.school_code, className],
+  );
+  if (!classRows[0]) return { status: 404, error: 'Student is not in an active physical report roster' };
+
+  if (user.role === 'admin') return null;
+  if (user.role !== 'teacher') return { status: 403, error: 'Not authorized to write records for this student' };
+  if (!user.school_code || student.school_code !== user.school_code) {
+    return { status: 403, error: "You can't write records for a student outside your school" };
+  }
+
+  const { rows: assignments } = await client.query(
+    `SELECT ta.id FROM teacher_assignments ta
+      WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=$3
+        AND ta.role='class_teacher' AND ta.status='approved'
+      ORDER BY ta.id FOR SHARE`,
+    [user.id, user.school_code, classRows[0].id],
+  );
+  if (!assignments.length) {
+    const message = operation === 'attendance.write'
+      ? 'Only a class teacher approved for this physical class can record its attendance.'
+      : operation === 'report_remarks.write'
+        ? 'Only a class teacher approved for this physical class can write its report remarks.'
+        : 'Only a class teacher approved for this physical class can change this student record.';
+    return { status: 403, error: message };
+  }
+
+  if (termId !== undefined && operation !== 'students.edit') {
+    const { rows: lockRows } = await client.query(
+      `SELECT cl.locked_at, u.full_name AS locked_by_name
+         FROM class_locks cl LEFT JOIN users u ON u.id=cl.locked_by
+        WHERE cl.school_code=$1 AND cl.class_name=$2 AND cl.term_id=$3
+        FOR SHARE OF cl`,
+      [student.school_code, className, termId],
+    );
+    if (lockRows[0]) {
+      const who = lockRows[0].locked_by_name ?? 'a class teacher';
+      const when = new Date(lockRows[0].locked_at).toLocaleDateString();
+      return { status: 403, error: `${className}'s records for this term were locked by ${who} on ${when}. Ask an admin to unlock before making changes.` };
+    }
+  }
+  return null;
+}
+
 export async function checkTeacherClassTermOperationScope(
   user: AuthUser,
   studentId: string,

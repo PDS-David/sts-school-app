@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { query, withTransaction } from '../db/pool.js';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { auditContextFromRequest, auditInTransaction, auditStrict } from '../utils/audit.js';
-import { checkTeacherRosterScope, checkTeacherStudentOperationScope, checkTeacherStudentScope } from '../utils/scope.js';
+import { checkTeacherRosterScope, checkTeacherStudentScope, checkTransactionalStudentWriteScope } from '../utils/scope.js';
 import { crossSchoolPromotionFrom, resolveStudentRosterScope } from '../utils/studentRosterScope.js';
 import { accessibleClasses, isClassTeacherFor, isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from '../utils/teacherAuthorization.js';
 import { activeDecision, currentRosterCycle, DECISION_LABEL, NO_CURRENT_YEAR, type RosterDecision } from '../utils/rosterDecisions.js';
@@ -445,14 +445,13 @@ router.put('/:id', requirePerm('grades.write'), async (req, res) => {
   }).refine(d => Object.keys(d).length > 0, 'At least one student field must be supplied');
   const parsed = editSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
-  const scopeError = await checkTeacherStudentOperationScope(req.user!, req.params.id, 'students.edit');
-  if (scopeError) return res.status(scopeError.status).json({ error: scopeError.error });
-
   const { full_name, gender, date_of_birth, admission_number } = parsed.data;
   const class_name = req.user!.role === 'teacher' ? undefined : parsed.data.class_name;
-  // A teacher may edit a physical student record but can never move it: class_name is ignored for
-  // teachers above, so the record stays in the class they were just authorized for.
+  // Revalidate and hold the student's active roster membership and approved class-teacher
+  // assignment locks until the update and its audit event commit.
   const updated = await withTransaction(async (client) => {
+    const violation = await checkTransactionalStudentWriteScope(client, req.user!, req.params.id, 'students.edit');
+    if (violation) return { denied: violation } as const;
     const { rows } = await client.query(
       `UPDATE students SET full_name=COALESCE($1,full_name), class_name=COALESCE($2,class_name),
               gender=COALESCE($3,gender), date_of_birth=COALESCE($4,date_of_birth),
@@ -460,13 +459,14 @@ router.put('/:id', requirePerm('grades.write'), async (req, res) => {
        WHERE id=$6 AND deleted_at IS NULL AND ($7::text IS NULL OR school_code=$7) RETURNING *`,
       [full_name, class_name, gender, date_of_birth, admission_number, req.params.id, req.user!.school_code ?? null],
     );
-    if (!rows[0]) return null;
+    if (!rows[0]) return { student: null } as const;
     await auditInTransaction(
       client, req.user!, 'edit_student', 'student', rows[0].id, 'student record updated',
       auditContextFromRequest(req, { schoolCode: rows[0].school_code, metadata: { changed_fields: Object.keys(req.body ?? {}).filter(key => !/password|token|secret|pin/i.test(key)) } }),
     );
-    return rows[0];
+    return { student: rows[0] } as const;
   });
+  if ('denied' in updated) return res.status(updated.denied.status).json({ error: updated.denied.error });
   // A soft-deleted record can't be edited until it's restored.
   if (!updated) return res.status(404).json({ error: 'Student not found' });
   return res.json({ student: updated });

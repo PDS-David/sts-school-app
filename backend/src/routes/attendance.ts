@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { query } from '../db/pool.js';
+import { query, withTransaction } from '../db/pool.js';
 import { AttendanceTermLimitError, saveAttendanceBulk, saveAttendanceOne } from '../utils/attendanceWrites.js';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { hasPerm } from '../utils/rbac.js';
-import { audit } from '../utils/audit.js';
-import { checkTeacherClassTermOperationScope, checkTermSchoolScope } from '../utils/scope.js';
+import { auditContextFromRequest, auditInTransaction } from '../utils/audit.js';
+import { checkTeacherClassTermOperationScope, checkTermSchoolScope, checkTransactionalStudentWriteScope } from '../utils/scope.js';
 import { isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from '../utils/teacherAuthorization.js';
 
 const router = Router();
@@ -69,24 +69,29 @@ router.put('/', requireRole('admin', 'teacher'), async (req, res) => {
   if (!student_id || !term_id || days_present === undefined) {
     return res.status(400).json({ error: 'student_id, term_id, days_present required' });
   }
-  const scopeViolation = await checkTeacherClassTermOperationScope(req.user!, student_id, term_id, 'attendance.write');
-  if (scopeViolation) return res.status(scopeViolation.status).json({ error: scopeViolation.error });
-
-  const daysOpened = await getDaysOpened(term_id);
-  const validationError = validateDaysPresent(days_present, daysOpened);
-  if (validationError) return res.status(400).json({ error: validationError });
-
-  let saved: Record<string, unknown>;
   try {
-    saved = await saveAttendanceOne({ student_id, days_present }, term_id);
+    const saved = await withTransaction(async client => {
+      const violation = await checkTransactionalStudentWriteScope(client, req.user!, student_id, 'attendance.write', term_id);
+      if (violation) throw Object.assign(new Error(violation.error), { statusCode: violation.status });
+      const { rows: termRows } = await client.query('SELECT days_opened FROM terms WHERE id=$1 FOR SHARE', [term_id]);
+      const validationError = validateDaysPresent(days_present, termRows[0]?.days_opened ?? null);
+      if (validationError) throw Object.assign(new Error(validationError), { statusCode: 400 });
+      const { rows } = await client.query(
+        `INSERT INTO attendance(student_id,term_id,days_present) VALUES($1,$2,$3)
+         ON CONFLICT(student_id,term_id) DO UPDATE SET days_present=$3 RETURNING *`,
+        [student_id, term_id, days_present],
+      );
+      await auditInTransaction(client, req.user!, 'save_attendance', 'attendance', String(rows[0].id),
+        undefined, auditContextFromRequest(req, { schoolCode: req.user!.school_code }));
+      return rows[0] as Record<string, unknown>;
+    });
+    return res.json({ attendance: saved });
   } catch (error) {
     if (error instanceof AttendanceTermLimitError) return res.status(error.statusCode).json({ error: error.message });
+    const statusCode = (error as { statusCode?: number }).statusCode;
+    if (statusCode) return res.status(statusCode).json({ error: (error as Error).message });
     throw error;
   }
-  // Wasn't audited at all before this pass — "who marked attendance" had no
-  // record anywhere except whatever the number itself implies.
-  await audit(req.user!, 'save_attendance', 'attendance', String(saved.id));
-  return res.json({ attendance: saved });
 });
 
 // ── GET /attendance?class_name=&term_id=  (existing values, for editing) ─────
@@ -149,35 +154,39 @@ router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
   if (!Array.isArray(entries) || !entries.length || !term_id) {
     return res.status(400).json({ error: 'term_id and a non-empty entries array are required' });
   }
-  const uniqueStudentIds = [...new Set(entries.map(e => e.student_id))];
-  const bulkGrants = req.user!.role === 'teacher' && req.user!.school_code
-    ? await loadTeacherGrants({ query }, req.user!.id, req.user!.school_code)
-    : undefined;
-  for (const sid of uniqueStudentIds) {
-    const scopeViolation = await checkTeacherClassTermOperationScope(req.user!, sid, term_id, 'attendance.write', bulkGrants);
-    if (scopeViolation) return res.status(scopeViolation.status).json({ error: scopeViolation.error });
-  }
-
-  // Validate every entry against the batch's single term before writing any
-  // of it — same all-or-nothing approach as the scope check just above.
-  const daysOpened = await getDaysOpened(term_id);
-  for (const e of entries) {
-    const validationError = validateDaysPresent(e.days_present, daysOpened);
-    if (validationError) {
-      return res.status(400).json({ error: `${validationError} (student ${e.student_id})` });
-    }
-  }
-
   try {
-    await saveAttendanceBulk(entries, term_id);
+    const savedCount = await withTransaction(async client => {
+      // Acquire every student/roster/assignment lock in a stable order before writes.
+      const uniqueStudentIds = [...new Set(entries.map(e => e.student_id))].sort();
+      for (const sid of uniqueStudentIds) {
+        const violation = await checkTransactionalStudentWriteScope(client, req.user!, sid, 'attendance.write', term_id);
+        if (violation) throw Object.assign(new Error(violation.error), { statusCode: violation.status });
+      }
+      const { rows: termRows } = await client.query('SELECT days_opened FROM terms WHERE id=$1 FOR SHARE', [term_id]);
+      const daysOpened = termRows[0]?.days_opened ?? null;
+      for (const entry of entries) {
+        const validationError = validateDaysPresent(entry.days_present, daysOpened);
+        if (validationError) throw Object.assign(new Error(`${validationError} (student ${entry.student_id})`), { statusCode: 400 });
+      }
+      for (const entry of [...entries].sort((x, y) => x.student_id.localeCompare(y.student_id))) {
+        await client.query(
+          `INSERT INTO attendance(student_id,term_id,days_present) VALUES($1,$2,$3)
+           ON CONFLICT(student_id,term_id) DO UPDATE SET days_present=$3`,
+          [entry.student_id, term_id, entry.days_present],
+        );
+      }
+      await auditInTransaction(client, req.user!, 'save_attendance_bulk', 'attendance', undefined,
+        `${entries.length} student(s), term ${term_id}`,
+        auditContextFromRequest(req, { schoolCode: req.user!.school_code }));
+      return entries.length;
+    });
+    return res.json({ saved: savedCount });
   } catch (error) {
     if (error instanceof AttendanceTermLimitError) return res.status(error.statusCode).json({ error: error.message });
+    const statusCode = (error as { statusCode?: number }).statusCode;
+    if (statusCode) return res.status(statusCode).json({ error: (error as Error).message });
     throw error;
   }
-  // Wasn't audited at all before this pass, same gap as the single route
-  // above — one summary entry per batch, not one per student.
-  await audit(req.user!, 'save_attendance_bulk', 'attendance', undefined, `${entries.length} student(s), term ${term_id}`);
-  return res.json({ saved: entries.length });
 });
 
 // ── GET /class-records/:student_id/:term_id  (single record) ─────────────────
@@ -297,21 +306,25 @@ router.put('/class-records', requirePerm('classRecord.write'), async (req, res) 
   }
   // Teachers may edit only the class-teacher remark, and only for a class where they hold an
   // approved class_teacher assignment (a subject-only teacher cannot write class-level remarks).
-  const scopeViolation = await checkTeacherClassTermOperationScope(req.user!, student_id, term_id, 'report_remarks.write');
-  if (scopeViolation) return res.status(scopeViolation.status).json({ error: scopeViolation.error });
-
-  const { rows } = await query(
-    `INSERT INTO class_records(student_id,term_id,class_teacher_remark,admin_remark,updated_at)
-     VALUES($1,$2,$3,$4,now())
-     ON CONFLICT(student_id,term_id)
-     DO UPDATE SET class_teacher_remark=COALESCE($3,class_records.class_teacher_remark),
-                   admin_remark=COALESCE($4,class_records.admin_remark),
-                   updated_at=now()
-     RETURNING *`,
-    [student_id, term_id, class_teacher_remark ?? null, admin_remark ?? null],
-  );
-  await audit(req.user!, 'save_class_record', 'class_record', String(rows[0].id));
-  return res.json({ class_record: rows[0] });
+  const outcome = await withTransaction(async client => {
+    const violation = await checkTransactionalStudentWriteScope(client, req.user!, student_id, 'report_remarks.write', term_id);
+    if (violation) return { error: violation } as const;
+    const { rows } = await client.query(
+      `INSERT INTO class_records(student_id,term_id,class_teacher_remark,admin_remark,updated_at)
+       VALUES($1,$2,$3,$4,now())
+       ON CONFLICT(student_id,term_id)
+       DO UPDATE SET class_teacher_remark=COALESCE($3,class_records.class_teacher_remark),
+                     admin_remark=COALESCE($4,class_records.admin_remark),
+                     updated_at=now()
+       RETURNING *`,
+      [student_id, term_id, class_teacher_remark ?? null, admin_remark ?? null],
+    );
+    await auditInTransaction(client, req.user!, 'save_class_record', 'class_record', String(rows[0].id),
+      undefined, auditContextFromRequest(req, { schoolCode: req.user!.school_code }));
+    return { record: rows[0] } as const;
+  });
+  if ('error' in outcome) return res.status(outcome.error.status).json({ error: outcome.error.error });
+  return res.json({ class_record: outcome.record });
 });
 
 export default router;
