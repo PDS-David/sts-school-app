@@ -200,6 +200,7 @@ jobs:
             IF (SELECT count(*) FROM public.schema_migrations WHERE version IN ('0001','0002','0003','0004','0005','0006')) <> 6 THEN RAISE EXCEPTION 'Expected migrations 0001-0006'; END IF;
             IF (SELECT count(*) FROM public.schema_migrations WHERE version IN ('0019','0020')) <> 2 THEN RAISE EXCEPTION 'Expected migrations 0019 and 0020 in the ledger'; END IF;
             IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0024') THEN RAISE EXCEPTION 'Migration 0024 is missing from the ledger'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0027' AND name = '0027_scores_null_not_zero.sql') THEN RAISE EXCEPTION 'Reporting migration 0027 is missing or has the wrong name'; END IF;
             IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0026' AND name = '0026_teacher_assignments.sql') THEN RAISE EXCEPTION 'Migration 0026 is missing or has the wrong name'; END IF;
             IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0028' AND name = '0028_teacher_self_registration_assignments.sql') THEN RAISE EXCEPTION 'Migration 0028 is missing or has the wrong name'; END IF;
             IF to_regclass('public.teacher_assignments') IS NULL THEN RAISE EXCEPTION 'teacher_assignments table missing'; END IF;
