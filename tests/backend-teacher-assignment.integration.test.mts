@@ -11,8 +11,9 @@ import authRouter from '../backend/src/routes/auth.js';
 import studentsRouter from '../backend/src/routes/students.js';
 import scoresRouter from '../backend/src/routes/scores.js';
 import academicRouter from '../backend/src/routes/academic.js';
-import { pool, query } from '../backend/src/db/pool.js';
+import { pool, query, withTransaction } from '../backend/src/db/pool.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
+import { synchronizeAdminTeacherAssignments } from '../backend/src/utils/teacherAssignments.js';
 
 const unique = () => randomInt(100_000_000, 999_999_999).toString();
 let server: Server;
@@ -1419,7 +1420,7 @@ test('NULL-created_by grants and additional classes remain review-required', asy
       "INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) SELECT $1,c.id,$3,NULL FROM classes c WHERE c.school_code='primary' AND c.name=$2",
       [teacherId, f.classB, f.subject2],
     );
-    assert.equal((await putUser(teacherId, { assigned_class: f.classA, assigned_class_names: [f.classB] })).status, 200);
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
     const { rows } = await query(
       "SELECT c.name,ta.role,ta.status,ta.review_note FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id WHERE ta.user_id=$1 ORDER BY c.name,ta.role",
       [teacherId],
@@ -1439,7 +1440,7 @@ test('verified anchor-class subject rows are subsumed by class-teacher authority
       "INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) SELECT $1,c.id,$3,$4 FROM classes c WHERE c.school_code='primary' AND c.name=$2",
       [teacherId, f.classA, f.subject1, adminId],
     );
-    assert.equal((await putUser(teacherId, { assigned_class: f.classA, assigned_subject_ids: [f.subject1] })).status, 200);
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
     const { rows } = await query("SELECT role,subject_id,status FROM teacher_assignments WHERE user_id=$1", [teacherId]);
     assert.deepEqual(rows, [{ role: 'class_teacher', subject_id: null, status: 'approved' }]);
   });

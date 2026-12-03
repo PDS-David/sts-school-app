@@ -71,6 +71,6 @@ export async function assertTeacherReadyForApproval(client: PoolClient, userId: 
   await validateTeacherAssignments(client, schoolCode, null, []);
   const classes = await client.query('SELECT name FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', [schoolCode, classNames]);
   if (classes.rows.length !== classNames.length) throw new TeacherAssignmentValidationError('Every assigned class must belong to the selected school before approval.');
-  const grants = await client.query("SELECT count(*)::int AS n FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id JOIN subjects s ON s.id=tcs.subject_id AND s.school_code=c.school_code JOIN teacher_subjects ts ON ts.user_id=tcs.user_id AND ts.subject_id=tcs.subject_id WHERE tcs.user_id=$1 AND c.school_code=$2 AND c.name=ANY($3::text[]) AND tcs.created_by IS NOT NULL", [userId, schoolCode, classNames]);
+  const grants = await client.query("SELECT count(*)::int AS n FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id JOIN subjects s ON s.id=tcs.subject_id AND s.school_code=c.school_code WHERE tcs.user_id=$1 AND c.school_code=$2 AND c.name=ANY($3::text[]) AND tcs.created_by IS NOT NULL", [userId, schoolCode, classNames]);
   if (!grants.rows[0]?.n) throw new TeacherAssignmentValidationError('A subject teacher must have at least one verified class/subject assignment before approval.');
 }
