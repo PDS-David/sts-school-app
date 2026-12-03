@@ -1,11 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { query, withTransaction } from '../db/pool.js';
-import { AttendanceTermLimitError, saveAttendanceBulk, saveAttendanceOne } from '../utils/attendanceWrites.js';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { hasPerm } from '../utils/rbac.js';
 import { auditContextFromRequest, auditInTransaction } from '../utils/audit.js';
-import { checkTeacherClassTermOperationScope, checkTermSchoolScope, checkTransactionalStudentWriteScope } from '../utils/scope.js';
+import { checkTermSchoolScope, checkTransactionalStudentWriteScope } from '../utils/scope.js';
 import { isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from '../utils/teacherAuthorization.js';
 
 const router = Router();
@@ -46,10 +45,6 @@ async function resolveTeacherClassRead(
 // mirrors the same "school config caps the value" shape scores.ts already
 // handles for ca1/ca2/exam — same fix pattern here, scoped to the term's
 // days_opened instead of a school-level max.
-async function getDaysOpened(termId: number): Promise<number | null> {
-  const { rows } = await query('SELECT days_opened FROM terms WHERE id=$1', [termId]);
-  return rows[0]?.days_opened ?? null;
-}
 function validateDaysPresent(days_present: unknown, daysOpened: number | null): string | null {
   if (typeof days_present !== 'number' || !Number.isFinite(days_present) || !Number.isInteger(days_present)) {
     return 'days_present must be a whole number';

@@ -468,8 +468,8 @@ router.put('/:id', requirePerm('grades.write'), async (req, res) => {
   });
   if ('denied' in updated) return res.status(updated.denied.status).json({ error: updated.denied.error });
   // A soft-deleted record can't be edited until it's restored.
-  if (!updated) return res.status(404).json({ error: 'Student not found' });
-  return res.json({ student: updated });
+  if (!updated.student) return res.status(404).json({ error: 'Student not found' });
+  return res.json({ student: updated.student });
 });
 
 // ── POST /students/:id/promotion ──────────────────────────────────────────────
