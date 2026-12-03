@@ -1,0 +1,29 @@
+# T-003A-06 — Teacher reporting readiness
+
+## Verified starting point
+
+- Remote `master` at task start: `b31177026265d59cd64ac1734acbd1a7c27cbca7`.
+- PRs #1141, #1142, #1143 and #1144 were confirmed merged into `master`.
+- Dedicated branch: `feat/T-003A-06-teacher-reporting-readiness`, created directly from that SHA.
+
+## Scope boundaries
+
+This task covers the teacher-facing physical-report workflow: approved class/subject roster selection, term/session report viewing, collation of the student's marks and class-level records, mobile report navigation, and regression coverage.
+
+Authentication/login implementation and missing-mark-versus-zero semantics are explicitly excluded. Do not modify authentication files or score-presence/zero interpretation. Teacher report viewing remains view-only; teacher print/export remains prohibited. No production migration, production data change, deployment or APK build is permitted.
+
+## Initial findings
+
+1. Backend report endpoints already authorize each student against active physical report-roster membership and approved `teacher_assignments`. Class teachers receive class-level attendance/remarks; subject-only teachers receive only their approved subject scores and no class-level fields.
+2. Mobile navigation still classifies subject teachers using the legacy `user.assigned_class` token field. A teacher with valid approved assignments but a missing/stale legacy claim can therefore be shown the wrong reporting screens.
+3. Subject-only teachers can see their assigned students in the roster, but the roster disables row selection and the teacher navigator hides the read-only term/session report screens. This blocks report collation despite backend authorization.
+4. The class-teacher student-detail screen also decides whether to show term/report controls from the legacy claim rather than the selected student's approved class-teacher scope.
+5. The read-only term report defaults to the current term without a teacher-selectable reporting-period control. The session report accepts an academic-year parameter but does not provide a year selector.
+
+## Implementation plan
+
+- Drive teacher reporting navigation from server-returned approved class-teacher classes, never the legacy assignment claim.
+- Route each teacher's roster row to class-teacher detail only when the student's physical class is in that approved class-teacher list; otherwise route to the read-only term report.
+- Make term and academic-year selection available in teacher report views while retaining backend authorization on every request.
+- Preserve report print/export denial for teachers and the existing subject/class-level data separation.
+- Add focused mobile navigation regressions and backend report-collation/isolation integration coverage; run backend/mobile typechecks and the relevant CI workflows.
