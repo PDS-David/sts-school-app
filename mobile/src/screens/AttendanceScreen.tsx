@@ -10,7 +10,7 @@ import {
   createAttendanceIdempotencyKey, isAttendanceVersionConflict,
 } from '../offline/attendanceVersioning';
 import { attendanceSelectionKey, buildAttendanceForm, buildAttendancePayload } from '../utils/attendance';
-import { saveAttendanceConflict, getAttendanceConflict, removeAttendanceConflict, buildAttendanceConflictRecordFromReplay, type AttendanceConflictRecord } from '../offline/attendanceConflicts';
+import { saveAttendanceConflict, getAttendanceConflict, removeAttendanceConflict, buildAttendanceConflictRecordFromReplay, applyAttendanceConflictServerValues, type AttendanceConflictRecord } from '../offline/attendanceConflicts';
 import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
 import { Card, Btn, Input, Loader, Empty, SectionHeader } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
@@ -481,7 +481,7 @@ export default function AttendanceScreen({ navigation }: any) {
                   })}
                   <Btn label="Discard rejected entries and use server values" variant="outline" onPress={async () => {
                     const ids = new Set(conflictRecord.entries.map(entry => entry.student_id));
-                    setEntries(prev => ({ ...prev, ...Object.fromEntries([...ids].map(id => [id, conflictServerValues[id] ?? ''])) }));
+                    setEntries(prev => applyAttendanceConflictServerValues(prev, conflictRecord.entries, conflictServerValues));
                     await removeAttendanceConflict({ accountId: getCacheNamespace(), schoolCode: effectiveSchoolCode, className: selClass, termId: Number(selTerm) }).catch(() => {});
                     await Promise.all(conflictFailedIds.map(id => removeFailedWrite(id, getCacheNamespace()).catch(() => {})));
                     setConflictFailedIds([]); setConflictRecord(null); setConflictServerValues({}); setConflictPending(false);
