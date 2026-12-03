@@ -275,7 +275,9 @@ CREATE TABLE IF NOT EXISTS attendance_idempotency_keys (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY(actor_id,idempotency_key),
   CONSTRAINT attendance_idempotency_key_length CHECK (length(idempotency_key) BETWEEN 8 AND 200),
-  CONSTRAINT attendance_idempotency_hash_shape CHECK (request_hash ~ '^[0-9a-f]{64}
+  CONSTRAINT attendance_idempotency_hash_shape CHECK (request_hash ~ '^[0-9a-f]{64}$')
+);
+CREATE INDEX IF NOT EXISTS attendance_idempotency_created_at_idx ON attendance_idempotency_keys(created_at);
 
 -- ── Class Records (remarks) ───────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS class_records (
