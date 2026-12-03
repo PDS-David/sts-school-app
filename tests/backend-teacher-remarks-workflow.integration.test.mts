@@ -330,7 +330,7 @@ test('subject remark (PUT /scores/remarks): exact approved subject/class only, n
     assert.equal((await put(subjectTeacher.token, idA, maths, term1, 'Late correction.')).status, 200, 'authority follows the class recorded on the term row');
     assert.equal((await put(wrongClassSubject.token, idA, maths, term1)).status, 403, 'the new class subject teacher cannot edit a past-class term row');
     const historicalRows = await (await getRemarks(subjectTeacher.token, classA, maths, term1)).json() as { scores: Array<{ student_id: string; teacher_remark: string | null }> };
-    assert.deepEqual(historicalRows.scores.map(row => [row.student_id, row.teacher_remark]), [[idA, 'Final maths remark.']],
+    assert.deepEqual(historicalRows.scores.map(row => [row.student_id, row.teacher_remark]), [[idA, 'Late correction.']],
       'the original class teacher can retrieve the historical remark row after promotion');
     const newClassRows = await (await getRemarks(wrongClassSubject.token, classB, maths, term1)).json() as { scores: Array<{ student_id: string }> };
     assert.deepEqual(newClassRows.scores, [], 'the new class teacher cannot see a past-class remark row');
