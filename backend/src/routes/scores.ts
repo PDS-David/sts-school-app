@@ -386,13 +386,13 @@ router.get('/', requirePerm('grades.read'), async (req, res) => {
   if (user.role !== 'admin') sql += ' AND s.deleted_at IS NULL';
   sql += ' ORDER BY COALESCE(rrm.class_name,s.class_name), s.full_name, sub.name';
   const { rows } = await query(sql, params);
-  const completeness = term_id && user.school_code
+  const completeness = term_id && user.school_code && (user.role === 'teacher' || user.role === 'admin')
     ? await getStudentTermCompleteness({
         schoolCode: user.school_code,
         termIds: [Number(term_id)],
         studentIds: student_id ? [student_id] : null,
         className: class_name || null,
-        access: user.role === 'teacher' || user.role === 'admin' ? { role: user.role, userId: user.id } : undefined,
+        access: { role: user.role, userId: user.id },
       })
     : [];
   return res.json({ scores: rows, completeness, completeness_summary: summarizeCompleteness(completeness), completeness_scope: term_id ? 'term' : 'term_required' });
