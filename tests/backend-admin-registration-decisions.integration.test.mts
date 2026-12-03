@@ -423,3 +423,44 @@ test('administrator registration review returns requested teacher allocations on
     await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['secondary', classNames]);
   }
 });
+
+test('teacher with pending self-registration allocations cannot be moved to another school', async () => {
+  const globalAdmin = await createUser('school-change-admin', 'admin', null);
+  const teacher = await createUser('school-change-teacher', 'teacher', 'secondary', { pending: true });
+  const className = `DEF006 School Change ${randomUUID()}`;
+  let server: Server | undefined;
+  try {
+    await query('INSERT INTO classes(school_code,name) VALUES($1,$2)', ['secondary', className]);
+    const { rows: classes } = await query(
+      'SELECT id FROM classes WHERE school_code=$1 AND name=$2',
+      ['secondary', className],
+    );
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+       VALUES($1,'secondary',$2,'class_teacher',NULL,'pending','self_registration')`,
+      [teacher.id, classes[0].id],
+    );
+    const started = await startServer();
+    server = started.server;
+    const response = await fetch(`${started.baseUrl}/admin/users/${teacher.id}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${globalAdmin.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ school_code: 'primary' }),
+    });
+    assert.equal(response.status, 400, await response.text());
+    const { rows: account } = await query('SELECT school_code,pending_admin_review FROM users WHERE id=$1', [teacher.id]);
+    assert.equal(account[0].school_code, 'secondary');
+    assert.equal(account[0].pending_admin_review, true);
+    const { rows: assignments } = await query(
+      'SELECT school_code,status FROM teacher_assignments WHERE user_id=$1',
+      [teacher.id],
+    );
+    assert.equal(assignments.length, 1);
+    assert.equal(assignments[0].school_code, 'secondary');
+    assert.equal(assignments[0].status, 'pending');
+  } finally {
+    if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[globalAdmin.id, teacher.id]]);
+    await query('DELETE FROM classes WHERE school_code=$1 AND name=$2', ['secondary', className]);
+  }
+});

@@ -136,6 +136,13 @@ test('teacher self-registration: invalid username formats return 400 and create 
   }
 });
 
+test('teacher self-registration rejects malformed teacher_type values with 400', async () => {
+  const username = unique('badtype');
+  const response = await registerTeacher(username, 'primary', { teacher_type: ['class_teacher'] });
+  assert.equal(response.status, 400, JSON.stringify(response.json));
+  assert.equal(await countNormalized(username), 0);
+});
+
 test('teacher self-registration: reserved system and class-derived usernames return 400', async () => {
   const className = `Zeta Form ${randomInt(10, 99)}`;
   await query(`INSERT INTO classes(school_code,name) VALUES('secondary',$1) ON CONFLICT DO NOTHING`, [className]);
