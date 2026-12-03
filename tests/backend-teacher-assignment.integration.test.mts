@@ -1448,3 +1448,45 @@ test('verified anchor-class subject rows are subsumed by class-teacher authority
     assert.deepEqual(rows, [{ role: 'class_teacher', subject_id: null, status: 'approved' }]);
   });
 });
+
+
+test('reconciliation demotes legacy-backed unsafe approvals but preserves central-only approved grants', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA, [f.classB]);
+    await query(
+      "UPDATE teacher_assignments SET status='approved',decided_by=$3,decided_at='2026-12-01T11:00:00Z' WHERE user_id=$1 AND class_id=(SELECT id FROM classes WHERE school_code='primary' AND name=$2) AND role='class_teacher'",
+      [teacherId, f.classB, adminId],
+    );
+    await query("INSERT INTO teacher_subjects(user_id,subject_id) VALUES($1,$2)", [teacherId, f.subject2]);
+    await query(
+      "INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) SELECT $1,c.id,$3,NULL FROM classes c WHERE c.school_code='primary' AND c.name=$2",
+      [teacherId, f.classB, f.subject2],
+    );
+    const { rows: oldSubject } = await query(
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at) SELECT $1,'primary',c.id,'subject_teacher',$3,'approved','admin',$4,'2026-12-01T12:00:00Z' FROM classes c WHERE c.school_code='primary' AND c.name=$2 RETURNING id",
+      [teacherId, f.classB, f.subject2, adminId],
+    );
+    const { rows: centralOnly } = await query(
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at) SELECT $1,'primary',c.id,'subject_teacher',$3,'approved','admin',$4,'2026-12-01T13:00:00Z' FROM classes c WHERE c.school_code='primary' AND c.name=$2 RETURNING id",
+      [teacherId, f.classC, f.subject2, adminId],
+    );
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    const { rows: classRow } = await query(
+      "SELECT status,decided_by,decided_at,review_note FROM teacher_assignments WHERE user_id=$1 AND role='class_teacher' AND class_id=(SELECT id FROM classes WHERE school_code='primary' AND name=$2)",
+      [teacherId, f.classB],
+    );
+    assert.equal(classRow[0].status, 'review_required');
+    assert.equal(String(classRow[0].decided_by), adminId);
+    assert.equal(new Date(classRow[0].decided_at).toISOString(), '2026-12-01T11:00:00.000Z');
+    assert.equal(classRow[0].review_note, 'LEGACY_ADDITIONAL_CLASS');
+    const { rows: subjectRow } = await query("SELECT status,decided_by,decided_at,review_note FROM teacher_assignments WHERE id=$1", [oldSubject[0].id]);
+    assert.equal(subjectRow[0].status, 'review_required');
+    assert.equal(String(subjectRow[0].decided_by), adminId);
+    assert.equal(new Date(subjectRow[0].decided_at).toISOString(), '2026-12-01T12:00:00.000Z');
+    assert.equal(subjectRow[0].review_note, 'LEGACY_UNVERIFIED_GRANT');
+    const { rows: centralRow } = await query("SELECT status,decided_by,decided_at FROM teacher_assignments WHERE id=$1", [centralOnly[0].id]);
+    assert.equal(centralRow[0].status, 'approved');
+    assert.equal(String(centralRow[0].decided_by), adminId);
+    assert.equal(new Date(centralRow[0].decided_at).toISOString(), '2026-12-01T13:00:00.000Z');
+  });
+});

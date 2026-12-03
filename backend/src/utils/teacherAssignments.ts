@@ -44,8 +44,22 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
     await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,$3,'admin',jsonb_build_object('source','users.assigned_class','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=$4 AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher' AND ta.status IN ('pending','approved','review_required'))", [userId, schoolCode, baseStatus, anchor]);
   }
   if (anchor && extras.length) {
+    // Correct unsafe grants previously created by the old delete/rebuild helper.
+    // These rows have explicit legacy evidence as additional classes, so they
+    // are not central-only grants. Preserve their IDs and decision metadata.
+    await client.query(
+      "UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_ADDITIONAL_CLASS',updated_at=clock_timestamp() FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id AND c.name=ANY($3::text[]) AND ta.role='class_teacher' AND ta.status='approved'",
+      [userId, schoolCode, extras],
+    );
     await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,'review_required','admin','LEGACY_ADDITIONAL_CLASS',jsonb_build_object('source','users.assigned_class_names','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=ANY($3::text[]) AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher' AND ta.status IN ('pending','approved','review_required'))", [userId, schoolCode, extras]);
   }
+  // Demote old auto-approved rows backed by NULL-created_by legacy evidence.
+  // Keep row identity and historical decision metadata; the review note explains
+  // why this grant no longer authorizes reporting.
+  await client.query(
+    "UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_UNVERIFIED_GRANT',updated_at=clock_timestamp() FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=tcs.class_id AND ta.subject_id=tcs.subject_id AND tcs.user_id=ta.user_id AND tcs.created_by IS NULL AND c.school_code=ta.school_code AND ta.role='subject_teacher' AND ta.status='approved'",
+    [userId, schoolCode],
+  );
   const grants = await client.query("SELECT c.id AS class_id,c.name AS class_name,tcs.subject_id,tcs.created_by FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id JOIN subjects s ON s.id=tcs.subject_id AND s.school_code=c.school_code WHERE tcs.user_id=$1 AND c.school_code=$2 ORDER BY c.id,tcs.subject_id", [userId, schoolCode]);
   for (const grant of grants.rows) {
     if (anchor && grant.class_name === anchor && grant.created_by !== null) continue;
