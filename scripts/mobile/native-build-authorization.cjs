@@ -73,16 +73,16 @@ if (require.main === module) {
 
   const output = process.env.GITHUB_OUTPUT;
   if (!output) {
-    process.stderr.write('GITHUB_OUTPUT is required; refusing to continue.\\n');
+    process.stderr.write('GITHUB_OUTPUT is required; refusing to continue.\n');
     process.exit(1);
   }
 
   require('node:fs').appendFileSync(
     output,
-    `authorized=${result.authorized}\\nreason=${result.reason}\\n`,
+    `authorized=${result.authorized}\nreason=${result.reason}\n`,
     'utf8',
   );
   process.stdout.write(
-    `event=${process.env.NATIVE_AUTH_EVENT_NAME || ''} ref_type=${process.env.NATIVE_AUTH_REF_TYPE || ''} ref_name=${process.env.NATIVE_AUTH_REF_NAME || ''} repository=${process.env.NATIVE_AUTH_REPOSITORY || ''} actor=${process.env.NATIVE_AUTH_ACTOR || ''} native_build=${result.authorized} reason=${result.reason}\\n`,
+    `event=${process.env.NATIVE_AUTH_EVENT_NAME || ''} ref_type=${process.env.NATIVE_AUTH_REF_TYPE || ''} ref_name=${process.env.NATIVE_AUTH_REF_NAME || ''} repository=${process.env.NATIVE_AUTH_REPOSITORY || ''} actor=${process.env.NATIVE_AUTH_ACTOR || ''} native_build=${result.authorized} reason=${result.reason}\n`,
   );
 }
