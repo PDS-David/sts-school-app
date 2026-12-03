@@ -612,7 +612,7 @@ router.put('/users/:id', async (req, res) => {
              `UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_ADDITIONAL_CLASS',
                      updated_at=clock_timestamp()
                FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id
-                 AND c.name=ANY($3::text[]) AND ta.role='class_teacher' AND ta.status='approved'`,
+                 AND c.name=ANY($3::text[]) AND ta.role='class_teacher' AND ta.status='approved' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true'`,
              [req.params.id, current.school_code, current.assigned_class_names ?? []],
            );
          }
@@ -762,14 +762,14 @@ router.post('/users/:id/assignments/:assignmentId/approve', async (req, res) => 
       [req.params.id, req.user!.school_code ?? null],
     );
     const user = users[0];
-    if (!user) return { status: 404 as const };
+    if (!user) return { status: 404 as const, error: 'Teacher not found' };
     if (user.role !== 'teacher' || !user.is_active || user.pending_admin_review) return { status: 409 as const, error: 'The teacher account must be active and approved before an assignment can be approved.' };
     const { rows: assignments } = await client.query(
       'SELECT * FROM teacher_assignments WHERE id=$1 AND user_id=$2 AND school_code=$3 FOR UPDATE',
       [req.params.assignmentId, req.params.id, user.school_code],
     );
     const assignment = assignments[0];
-    if (!assignment) return { status: 404 as const };
+    if (!assignment) return { status: 404 as const, error: 'Assignment not found' };
     if (!['pending', 'review_required'].includes(assignment.status)) return { status: 409 as const, error: 'Only a pending or review-required assignment can be approved.' };
     const { rows: classes } = await client.query('SELECT id FROM classes WHERE id=$1 AND school_code=$2', [assignment.class_id, user.school_code]);
     if (!classes[0]) return { status: 400 as const, error: 'The assignment class does not belong to the teacher school.' };
@@ -807,7 +807,7 @@ router.post('/users/:id/assignments/:assignmentId/revoke', async (req, res) => {
       "SELECT * FROM teacher_assignments WHERE id=$1 AND user_id=$2 AND school_code=$3 AND status='approved' FOR UPDATE",
       [req.params.assignmentId, req.params.id, user.school_code],
     );
-    if (!assignments[0]) return { status: 404 as const };
+    if (!assignments[0]) return { status: 404 as const, error: 'Approved assignment not found' };
     const assignment = assignments[0];
     const { rows: updated } = await client.query(
       "UPDATE teacher_assignments SET status='inactive',decided_by=$2,decided_at=clock_timestamp(),review_note=$3,updated_at=clock_timestamp() WHERE id=$1 RETURNING *",
