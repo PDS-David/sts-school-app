@@ -26,7 +26,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: lta5-teacher-reporting-candidate-\${{ github.event.pull_request.number || github.ref }}
+  group: lta5-teacher-reporting-candidate-${ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -96,6 +96,7 @@ jobs:
           tests/mobile/report-remarks-screen.test.mts
           tests/mobile/subject-remarks.test.mts
           tests/mobile/score-null-not-zero.test.mts
+          tests/mobile/score-entry-screen.test.mts
           tests/mobile/teacher-reporting-workflow.test.mts
       - name: Run report template regressions
         run: node --import tsx --test tests/mobile/report-template.test.mts
