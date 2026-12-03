@@ -1,0 +1,65 @@
+name: Attendance 409 PR validation
+
+on:
+  pull_request:
+    branches:
+      - agent3/attendance-409-base-20261203
+    paths:
+      - "backend/src/routes/attendance.ts"
+      - "tests/backend-attendance-version-idempotency.integration.test.mts"
+      - "mobile/src/offline/attendanceVersioning.ts"
+      - "mobile/src/offline/attendanceConflicts.ts"
+      - "mobile/src/offline/storage.ts"
+      - "mobile/src/offline/outboxReplay.ts"
+      - "mobile/src/screens/AttendanceScreen.tsx"
+      - "tests/mobile/attendance-versioning.test.mts"
+      - "tests/mobile/attendance-conflicts.test.mts"
+      - "tests/mobile/attendance-workflow.test.mts"
+
+permissions:
+  contents: read
+
+jobs:
+  attendance-409-contract:
+    name: Backend 409 contract, mobile recovery and TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sts_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sts_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/sts_test
+      JWT_SECRET: attendance-409-test-access-secret-not-for-production
+      JWT_REFRESH_SECRET: attendance-409-test-refresh-secret-not-for-production
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked workspace dependencies
+        run: npm ci --ignore-scripts
+      - name: Bootstrap disposable PostgreSQL schema
+        run: npm run db:bootstrap --workspace=backend
+      - name: Apply numbered migrations to disposable PostgreSQL
+        run: npm run db:migrate --workspace=backend
+      - name: Backend attendance 409 response regression
+        run: node --import tsx --test tests/backend-attendance-version-idempotency.integration.test.mts
+      - name: Mobile attendance 409 and outbox preservation regressions
+        run: node --import tsx --experimental-test-module-mocks --test tests/mobile/attendance-versioning.test.mts tests/mobile/attendance-conflicts.test.mts tests/mobile/attendance-workflow.test.mts
+      - name: Backend TypeScript
+        run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
+      - name: Mobile TypeScript
+        run: ./node_modules/.bin/tsc --noEmit -p mobile/tsconfig.json
