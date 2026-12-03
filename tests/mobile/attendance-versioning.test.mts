@@ -221,3 +221,58 @@ test('mocked end-to-end version conflict: load, edit, 409, preserve, reload, rev
   server.version++;
   assert.deepEqual(server, { days_present: 12, version: 5 });
 });
+
+
+test('process restart after server acceptance replays the exact idempotent attendance operation', async () => {
+  const storage = memoryStorage();
+  const store = createOutboxStore<any>(storage, () => 'teacher-account', 'offline_outbox:');
+  const payload = {
+    term_id: 3,
+    entries: [{ student_id: 's1', days_present: 11, expected_version: 6 }],
+  };
+  const key = 'attendance-stable-across-process-restart';
+  await store.enqueue({
+    id: 'attendance-write-1', method: 'put', url: '/attendance/bulk',
+    data: payload, headers: { 'Idempotency-Key': key, 'x-school-code': 'SCH-A' },
+  });
+
+  const accepted = new Map<string, string>();
+  let logicalChanges = 0;
+  const send = async (item: any) => {
+    const body = JSON.stringify(item.data);
+    const prior = accepted.get(item.headers['Idempotency-Key']);
+    if (prior !== undefined) {
+      assert.equal(prior, body, 'same key with a different payload must not be replayed');
+      return;
+    }
+    accepted.set(item.headers['Idempotency-Key'], body);
+    logicalChanges++;
+  };
+
+  const first = await replayOutbox({
+    getQueue: () => store.getAll(),
+    send,
+    remove: async () => { throw new Error('simulated local storage removal failure'); },
+    quarantine: async () => {},
+    isStillCurrent: () => true,
+    acknowledged: new Set<string>(),
+  });
+  assert.deepEqual(first, { synced: 0, failed: 0, remaining: 1 });
+  assert.equal(logicalChanges, 1);
+
+  const second = await replayOutbox({
+    getQueue: () => store.getAll(),
+    send,
+    remove: async id => {
+      const remaining = (await store.getAll()).filter(item => item.id !== id);
+      await storage.setItem('offline_outbox:teacher-account', JSON.stringify(remaining));
+    },
+    quarantine: async () => {},
+    isStillCurrent: () => true,
+    acknowledged: new Set<string>(),
+  });
+  assert.deepEqual(second, { synced: 1, failed: 0, remaining: 0 });
+  assert.equal(logicalChanges, 1, 'server idempotency permits only one logical attendance change');
+  assert.deepEqual(JSON.parse(accepted.get(key)!), payload);
+  assert.equal((await store.getAll()).length, 0);
+});
