@@ -358,7 +358,8 @@ test('one class teacher account can own multiple classes and overlapping class o
     );
     assert.deepEqual(classTeacherGrants.rows, [
       { name: classA, role: 'class_teacher', status: 'approved' },
-    ], 'only the primary class is a class-teacher grant; legacy extra class names do not widen authority');
+      { name: classB, role: 'class_teacher', status: 'approved' },
+    ], 'the administrator route provisions every assigned class as an approved class-teacher grant');
 
     const updated = await putUser(teacherId, { assigned_class_names: [classB, classC] });
     assert.equal(updated.status, 200);
@@ -368,6 +369,16 @@ test('one class teacher account can own multiple classes and overlapping class o
     ));
     assert.equal(rows[0].assigned_class, classA);
     assert.deepEqual(rows[0].assigned_class_names, [classB, classC]);
+    const multiClassGrants = await query(
+      `SELECT c.name,ta.role,ta.status FROM teacher_assignments ta
+         JOIN classes c ON c.id=ta.class_id WHERE ta.user_id=$1 ORDER BY c.name`,
+      [teacherId],
+    );
+    assert.deepEqual(multiClassGrants.rows, [
+      { name: classA, role: 'class_teacher', status: 'approved' },
+      { name: classB, role: 'class_teacher', status: 'approved' },
+      { name: classC, role: 'class_teacher', status: 'approved' },
+    ], 'editing the allocations must update the full multi-class approved grant set');
 
     const conflict = await postUser({
       full_name: 'Duplicate Class Teacher',
