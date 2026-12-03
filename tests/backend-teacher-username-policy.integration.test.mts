@@ -99,8 +99,21 @@ async function post(path: string, body: unknown, headers: Record<string, string>
 }
 const login = (username: string, secret: string) => post('/auth/login', { username, pin: secret }, { 'x-device-id': device() });
 
-const registerTeacher = (username: string, schoolCode = 'primary', extra: Record<string, unknown> = {}) =>
-  post('/auth/self-register', { role: 'teacher', full_name: 'TUP Teacher', phone: phone(), school_code: schoolCode, username, pin: PIN, ...extra });
+const registerTeacher = async (username: string, schoolCode = 'primary', extra: Record<string, unknown> = {}) => {
+  const className = schoolCode === 'primary' ? 'Primary 4' : 'TUP Secondary Test Class';
+  if (schoolCode !== 'primary') {
+    await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2) ON CONFLICT DO NOTHING',
+      [schoolCode, className],
+    );
+    if (!createdClassNames.includes(className)) createdClassNames.push(className);
+  }
+  return post('/auth/self-register', {
+    role: 'teacher', full_name: 'TUP Teacher', phone: phone(), school_code: schoolCode,
+    username, pin: PIN, teacher_type: 'class_teacher', teacher_class_names: [className],
+    teacher_subject_ids: [], ...extra,
+  });
+};
 
 const countNormalized = async (username: string) =>
   Number((await query(`SELECT count(*)::int AS n FROM users WHERE lower(btrim(username))=$1`, [username.replace(/^ +| +$/g, '').toLowerCase()])).rows[0].n);
@@ -234,7 +247,7 @@ test('teacher self-registration racing a student self-claim never yields two acc
       `INSERT INTO class_access_codes(school_code,class_name,code) VALUES('primary','Primary 4',$1)
        ON CONFLICT (school_code,class_name) DO UPDATE SET code=$1, fail_count=0, locked_until=NULL`, [code]);
     await Promise.all([
-      registerSelfServiceAccount({ role: 'teacher', fullName: 'TUP Race Teacher', phone: phone(), schoolCode: 'secondary', username: claimBase, passwordHash: 'x' }),
+      registerSelfServiceAccount({ role: 'teacher', fullName: 'TUP Race Teacher', phone: phone(), schoolCode: 'secondary', username: claimBase, passwordHash: 'x', teacherType: 'class_teacher', teacherClassNames: ['TUP Secondary Test Class'], teacherSubjectIds: [] }),
       claimStudentAccount({ schoolCode: 'primary', className: 'Primary 4', studentId: String(s[0].id), admissionNumber: admission, accessCode: code, passwordHash: 'x' }),
     ]);
     if (await countNormalized(claimBase) > 1) duplicates++;
