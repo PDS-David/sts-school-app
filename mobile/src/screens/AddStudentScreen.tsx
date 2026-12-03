@@ -52,7 +52,7 @@ export default function AddStudentScreen({ navigation }: any) {
         if (cancelled) return;
         const names = (data.classes ?? []).map((c: any) => c.name);
         // The backend's attendance scope returns only approved class-teacher classes.
-        // Do not narrow it again using legacy assigned_class claims: a teacher may hold
+        // Do not narrow it again using legacy assignment claims: a teacher may hold
         // approved class-teacher assignments in several classes, including mixed-role accounts.
         const scopedNames = names;
         setClasses(scopedNames);
@@ -63,7 +63,7 @@ export default function AddStudentScreen({ navigation }: any) {
       })
       .finally(() => { if (!cancelled) setClassLoading(false); });
     return () => { cancelled = true; };
-  }, [effectiveSchoolCode, classRetry, user?.role, user?.assigned_class, user?.assigned_class_names?.join('|')]);
+  }, [effectiveSchoolCode, classRetry, user?.role]);
 
   const validate = () => {
     const e: Record<string, string> = {};
