@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {
   attendanceVersionKey, captureAttendanceVersions, buildVersionedAttendanceEntries,
@@ -147,4 +148,24 @@ test('identical queued idempotency keys remain isolated in separate account name
   assert.deepEqual((await storeA.getAll())[0].data, (await storeB.getAll())[0].data);
   assert.equal(storage.values.has('offline_outbox:teacher-A'), true);
   assert.equal(storage.values.has('offline_outbox:teacher-B'), true);
+});
+
+
+test('AttendanceScreen exposes the complete conflict recovery path and retains the teacher form', () => {
+  const screen = readFileSync('mobile/src/screens/AttendanceScreen.tsx', 'utf8');
+  const load = screen.slice(screen.indexOf('// Pre-fill existing attendance'), screen.indexOf('// Term metadata'));
+  const save = screen.slice(screen.indexOf('const handleSave'), screen.indexOf('if (loading) return'));
+  const reload = screen.slice(screen.indexOf('Reload latest versions'), screen.indexOf('<View style={styles.tableHeader}>'));
+  assert.ok(load.includes('setEntries(form)'), 'server load and queued/conflicted values hydrate the visible form');
+  assert.ok(load.includes('setLoadedEntries(conflicts.length ? serverForm : form)'), 'failed replay compares preserved entries to the refreshed server baseline');
+  assert.ok(save.includes('buildVersionedAttendanceEntries'), 'submit attaches the current expected versions');
+  assert.ok(save.includes('isAttendanceVersionConflict(e)'), 'submit recognises HTTP 409 separately');
+  assert.ok(save.includes('setConflictPending(true)'), 'a 409 enters conflict recovery');
+  assert.ok(save.includes('Your entries remain on this screen'), 'the teacher is told that local values are retained');
+  assert.ok(reload.includes('api.get(\'/attendance\''), 'recovery fetches live attendance');
+  assert.ok(reload.includes('if (response.fromCache) throw'), 'cached data cannot resolve a conflict');
+  assert.ok(reload.includes('setAttendanceVersions(captureAttendanceVersions'), 'recovery adopts fresh server versions');
+  assert.ok(reload.includes('Your entries were preserved'), 'recovery explicitly retains local values');
+  assert.ok(reload.includes('setEntries(') === false, 'reload does not overwrite the teacher-entered values');
+  assert.ok(screen.includes('disabled={saving || conflictPending'), 'resubmission is blocked until fresh versions are loaded');
 });
