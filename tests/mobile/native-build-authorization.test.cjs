@@ -55,9 +55,7 @@ for (const [name, input, expected] of cases) {
 
 // Exercise the actual CLI entry point: GitHub Actions parses GITHUB_OUTPUT
 // as newline-delimited key/value records, so literal backslash-n is invalid.
-const fs = require('node:fs');
 const os = require('node:os');
-const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 function runAuthorizationCli(t, overrides = {}) {
