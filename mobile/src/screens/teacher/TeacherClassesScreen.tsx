@@ -43,6 +43,7 @@ export default function TeacherClassesScreen({ navigation }: any) {
   }, [user?.id, user?.role, user?.school_code]);
 
   const hasClassTeacherAccess = hasTeacherClassReportingAccess(classTeacherClasses);
+  // Subject remarks is available to every approved subject teacher; class-level actions require class-teacher scope.
   const visibleItems = user?.role === 'teacher' && !hasClassTeacherAccess
     ? ITEMS.filter(item => item.screen === 'Students' || item.screen === 'ScoreEntry' || item.screen === 'SubjectRemarks')
     : ITEMS;
