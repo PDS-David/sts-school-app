@@ -153,6 +153,8 @@ export default function AttendanceScreen({ navigation }: any) {
     setAttendanceError('');
     setAttendanceVersions({});
     setConflictPending(false);
+    setConflictRecord(null);
+    setConflictServerValues({});
     setConflictFailedIds([]);
     if (!selClass || !selTerm || !rosterReady || rosterError) return;
 
@@ -448,6 +450,7 @@ export default function AttendanceScreen({ navigation }: any) {
                   if (response.fromCache) throw new Error('A live server response is required to resolve this conflict.');
                   const scope = { accountId: getCacheNamespace(), schoolCode: effectiveSchoolCode, className: selClass, termId: Number(selTerm) };
                   setAttendanceVersions(captureAttendanceVersions(classStudents.map(s => s.id), response.data.attendance ?? [], scope));
+                  setLoadedEntries(buildAttendanceForm(classStudents, response.data.attendance ?? [], []));
                   setConflictServerValues(Object.fromEntries((response.data.attendance ?? []).map((row: any) => [row.student_id, String(row.days_present ?? '')])));
                   setConflictPending(false);
                   setLoadNotice('Latest live server values and versions loaded. Compare the server values with your retained entries before resolving.');
