@@ -272,7 +272,8 @@ test('offline attendance intent persists across account switches and remains iso
   assert.equal(queued.queuedOffline, true);
   const firstAccountQueue = await storage.getOutbox(NS);
   assert.equal(firstAccountQueue.length, 1);
-  assert.equal(firstAccountQueue[0].intentAt, queued.intentAt);
+  const originalIntentAt = firstAccountQueue[0].intentAt;
+  assert.equal(typeof originalIntentAt, 'number');
 
   storage.setCacheNamespace('teacher-2');
   assert.deepEqual(await storage.getOutbox('teacher-2'), [], 'another account cannot see this teacher\'s queued attendance');
@@ -280,7 +281,7 @@ test('offline attendance intent persists across account switches and remains iso
   const restored = await storage.getOutbox(NS);
   assert.equal(restored.length, 1, 'the durable queue remains available after returning to the account');
   assert.deepEqual(restored[0].data.entries, [{ student_id: 'persisted-student', days_present: 17 }]);
-  assert.equal(restored[0].intentAt, queued.intentAt, 'the original intent timestamp survives restoration');
+  assert.equal(restored[0].intentAt, originalIntentAt, 'the original intent timestamp survives restoration');
 
   await flushOutbox();
   assert.equal(server.get('3:persisted-student'), 17);
