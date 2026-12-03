@@ -117,7 +117,13 @@ function collectSourceFiles(directory: string): string[] {
 test('recursive mobile source scan: direct print/PDF/share/download APIs are allowlisted', () => {
   const files = collectSourceFiles('mobile/src');
   const directUseFiles = files.filter(path => directSideEffect.test(read(path)));
-  const approved = new Set(['mobile/src/utils/reportPdf.ts', ...approvedUnrelatedExports]);
+  // These screens are the only approved callers of the guarded report PDF helpers;
+  // their role gates and injected handler behavior are asserted above.
+  const approvedReportCallers = new Set([
+    'mobile/src/screens/MyResultsScreen.tsx',
+    'mobile/src/screens/SessionReportScreen.tsx',
+  ]);
+  const approved = new Set(['mobile/src/utils/reportPdf.ts', ...approvedUnrelatedExports, ...approvedReportCallers]);
   const unexpected = directUseFiles.filter(path => !approved.has(path));
   assert.deepEqual(unexpected, [], 'new print/export/share entry points require explicit policy review');
 
