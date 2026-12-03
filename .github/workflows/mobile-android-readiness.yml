@@ -2,9 +2,11 @@ name: Android mobile readiness
 
 on:
   push:
+    # Native-build-capable branches only. Test-only branches still get PR validation.
     branches:
       - master
-      - "agent/mobile-android-readiness-*"
+      - "release/**"
+      - "agent/mobile-*"
     paths:
       - "mobile/**"
       - "config/apiTarget.js"
@@ -14,6 +16,7 @@ on:
       - "package-lock.json"
       - ".github/workflows/mobile-android-readiness.yml"
   pull_request:
+    # Keep path filtering broad: package.json can affect mobile dependencies.
     paths:
       - "mobile/**"
       - "config/apiTarget.js"
@@ -56,28 +59,65 @@ jobs:
         env:
           CI: "1"
         run: npx expo export --platform android --output-dir ../artifacts/mobile-android
+
+      # Default-deny native packaging. Only master, release/* and agent/mobile-*
+      # are approved for native builds. Test-only and all other PR branches still
+      # execute the mobile tests, typecheck and JS bundle export above.
+      - name: Decide whether native Android build is authorized
+        id: native-build-gate
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          enabled=false
+          branch="$REF_NAME"
+
+          case "$EVENT_NAME" in
+            pull_request)
+              branch="$HEAD_REF"
+              case "$branch" in
+                release/*|agent/mobile-*) enabled=true ;;
+              esac
+              ;;
+            push|workflow_dispatch)
+              case "$branch" in
+                master|release/*|agent/mobile-*) enabled=true ;;
+              esac
+              ;;
+          esac
+
+          if [[ "$branch" == test-only/* ]]; then
+            enabled=false
+            echo "Native Android packaging explicitly disabled for test-only branch: $branch"
+          fi
+
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+          echo "Event=$EVENT_NAME branch=$branch native_build=$enabled"
+
       - name: Set up Java for Android build
-        if: github.event_name != 'pull_request' || github.head_ref != 'fix/T-003A-04-attendance-terms-remarks-authorization'
+        if: steps.native-build-gate.outputs.enabled == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
       - name: Set up Android SDK
-        if: github.event_name != 'pull_request' || github.head_ref != 'fix/T-003A-04-attendance-terms-remarks-authorization'
+        if: steps.native-build-gate.outputs.enabled == 'true'
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
       - name: Generate Android native project
-        if: github.event_name != 'pull_request' || github.head_ref != 'fix/T-003A-04-attendance-terms-remarks-authorization'
+        if: steps.native-build-gate.outputs.enabled == 'true'
         working-directory: mobile
         run: npx expo prebuild --platform android --non-interactive
       - name: Build installable Android debug APK
-        if: github.event_name != 'pull_request' || github.head_ref != 'fix/T-003A-04-attendance-terms-remarks-authorization'
+        if: steps.native-build-gate.outputs.enabled == 'true'
         timeout-minutes: 25
         working-directory: mobile/android
         run: ./gradlew --no-daemon --console=plain assembleDebug
       - name: Upload Android bundle and installable debug APK
-        if: github.event_name != 'pull_request' || github.head_ref != 'fix/T-003A-04-attendance-terms-remarks-authorization'
+        if: steps.native-build-gate.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: mobile-android-debug-build
