@@ -30,6 +30,12 @@ changes and the native-build authorization helper. GitHub only enforces these
 review requests when the target branch has a ruleset or branch protection
 configuration requiring Code Owner review.
 
+Because `@PDS-David` is also the repository owner and may author changes, an
+owner-authored PR cannot satisfy its own approval requirement. Before enabling
+required Code Owner review, designate at least one independent, trusted
+reviewer or team as an additional code owner for these paths. Do not weaken the
+rule or use routine administrator bypass to work around this limitation.
+
 ## Verification before enabling native builds
 
 - Verify the trusted account login and immutable account ID independently.
