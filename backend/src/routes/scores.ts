@@ -525,10 +525,10 @@ router.get('/remarks', requirePerm('grades.read'), async (req, res) => {
     return res.status(403).json({ error: 'Not authorized to view subject remarks.' });
   }
 
-  // Score snapshots preserve the class that owned the mark for that historical term.
-  // The active roster join is retained because the write route requires an active report roster.
-  // This prevents the remarks editor from showing a row to the new class teacher when only the
-  // former class teacher is authorised to correct that historical term.
+  // A non-null scores.class_name is the immutable class snapshot stamped when the mark was
+  // entered and must take precedence over the student's current roster class. The active roster
+  // join is retained because the write route requires an active physical-report-roster member.
+  // Legacy score rows with a null class snapshot necessarily fall back to the current roster.
   const { rows } = await query(
     `SELECT sc.id, sc.teacher_remark, s.id AS student_id, s.full_name
        FROM scores sc
