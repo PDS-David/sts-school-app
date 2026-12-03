@@ -16,6 +16,7 @@ import { pool, query } from '../backend/src/db/pool.js';
 import scoresRouter from '../backend/src/routes/scores.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
 import { isScoreComplete, scoreTotal } from '../backend/src/utils/scoreComponents.js';
+import { getStudentTermCompleteness } from '../backend/src/services/reportCompleteness.js';
 
 after(async () => {
   await pool.end();
@@ -133,6 +134,45 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
     const lower = await mkStudent('T007 Lower');
     const partial = await mkStudent('T007 Partial');
     const blank = await mkStudent('T007 Blank');
+    const noScoreRows = await mkStudent('T007 No Score Rows');
+    const inactiveCurriculumStudent = await (async () => {
+      const { rows } = await query(
+        `INSERT INTO students(full_name,class_name,school_code,admission_number)
+         VALUES($1,'Nursery','primary',$2) RETURNING id`,
+        [`T007 Inactive Curriculum ${suffix}`, `T007-Inactive-${suffix.slice(0, 8)}`],
+      );
+      const id = String(rows[0].id);
+      studentIds.push(id);
+      await query(
+        `INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status)
+         VALUES($1,'Nursery','Nursery','active')`,
+        [id],
+      );
+      const hash = randomUUID().replaceAll('-', '').padEnd(64, '0').slice(0, 64);
+      const { rows: packages } = await query(
+        `INSERT INTO nerdc_curriculum_packages
+          (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
+         VALUES('primary','Nursery',$1,$2,'Inactive test curriculum','2026','https://example.test/curriculum',$3,1,'INACTIVE')
+         RETURNING id`,
+        [`T007 Alpha ${suffix}`, `t007-inactive-${suffix}`, hash],
+      );
+      packageIds.push(Number(packages[0].id));
+      return id;
+    })();
+
+    const serviceRows = await getStudentTermCompleteness({
+      schoolCode: 'primary', termIds: [termId],
+      studentIds: [noScoreRows, inactiveCurriculumStudent],
+      access: { role: 'admin', userId: admin.id },
+    });
+    const noMarks = serviceRows.find(item => item.student_id === noScoreRows);
+    assert.ok(noMarks, 'active physical-roster students are included even without score rows');
+    assert.equal(noMarks.expected_subject_count, 2);
+    assert.deepEqual(noMarks.subjects.map(subject => subject.status), ['missing_assessment', 'missing_assessment']);
+    const noCurriculum = serviceRows.find(item => item.student_id === inactiveCurriculumStudent);
+    assert.ok(noCurriculum, 'roster students remain visible when curriculum is unavailable');
+    assert.equal(noCurriculum.expected_subject_count, 0);
+    assert.equal(noCurriculum.status, 'curriculum_unavailable');
 
     const started = await startServer();
     server = started.server;
