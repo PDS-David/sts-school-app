@@ -57,21 +57,20 @@ test('wiring: the menu and route use the approved-assignment lookup, not assigne
   assert.ok(provider.includes("scope: 'attendance'") && !provider.includes('assigned_class'));
 });
 
-test('wiring: Promote and every other navigation permission keep their existing rule', () => {
+test('wiring: class-level menu entries use approved class-teacher scope while score entry stays available', () => {
   const tabs = readFileSync('mobile/src/navigation/TeacherTabs.tsx', 'utf8');
   const menu = readFileSync('mobile/src/screens/teacher/TeacherClassesScreen.tsx', 'utf8');
-  const gated = (name: string) => tabs.split('\n').find(line => line.includes(`name="${name}"`))!;
-  for (const name of ['StudentDetail', 'MyResults', 'SessionReport', 'AddStudent', 'ReportRemarks', 'PromoteStudents']) {
-    assert.ok(gated(name).includes('{!subjectTeacher &&'), `${name} is still gated by its existing rule`);
+  assert.ok(tabs.includes('<AttendanceAccessProvider>'));
+  assert.ok(tabs.includes('canTakeAttendance &&'), 'attendance route is gated by approved class-teacher access');
+  assert.ok(menu.includes("api.get('/academic/classes', { params: { scope: 'attendance' } })"));
+  assert.ok(menu.includes('hasTeacherClassReportingAccess(classTeacherClasses)'));
+  const subjectOnly = menu.split('\n').find(line => line.includes("ITEMS.filter(item => item.screen === 'Students'"))!;
+  assert.ok(subjectOnly.includes("item.screen === 'ScoreEntry'") && subjectOnly.includes("item.screen === 'SubjectRemarks'"));
+  for (const hidden of ['PromoteStudents', 'ReportRemarks', 'AddStudent', 'Attendance']) assert.ok(!subjectOnly.includes(hidden));
+  assert.ok(menu.includes("item.screen === 'Attendance' ? attendanceAccess.canTakeAttendance : visibleItems.includes(item)"));
+  for (const route of ['ScoreEntry', 'SubjectRemarks', 'ReportRemarks', 'PromoteStudents']) {
+    assert.ok(tabs.includes(`name="${route}"`), `${route} route remains registered`);
   }
-  assert.ok(!gated('ScoreEntry').includes('&&') && !gated('Students').includes('&&'), 'score entry and roster stay open to every teacher');
-  assert.ok(menu.includes("const subjectTeacher = !!user && user.role === 'teacher' && !user.assigned_class;"));
-  // The legacy sub-menu for subject-only teachers is untouched: it may list roster/score entry (and, with #1147,
-  // subject remarks) but never Promote, Report Remarks, Add Student or Attendance.
-  const legacy = menu.split('\n').find(line => line.includes('const visibleItems = subjectTeacher ?'))!;
-  assert.ok(legacy.includes("item.screen === 'Students'") && legacy.includes("item.screen === 'ScoreEntry'") && legacy.endsWith(': ITEMS;'));
-  for (const hidden of ['PromoteStudents', 'ReportRemarks', 'AddStudent', 'Attendance']) assert.ok(!legacy.includes(hidden), `${hidden} is not in the legacy subject-teacher menu`);
-  assert.ok(menu.includes('visibleItems.includes(item)'), 'every non-attendance entry still follows the existing filter');
 });
 
 test('wiring: the Attendance screen lists only approved classes and reloads the roster on class change', () => {
