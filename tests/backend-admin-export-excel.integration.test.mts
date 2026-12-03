@@ -68,6 +68,9 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
   const schoolCode = `zz_xl_${suffix}`;
   let server: Server | undefined;
   const userIds: string[] = [];
+  const studentIds: string[] = [];
+  let subjectId: number | undefined;
+  let termId: number | undefined;
 
   try {
     await query('INSERT INTO schools(code,name) VALUES($1,$2)', [schoolCode, `Export test ${suffix}`]);
@@ -78,12 +81,12 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
       'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
       [schoolCode, 'Mathematics', `XL-${suffix}`],
     );
-    const subjectId = Number(subj[0].id);
+    subjectId = Number(subj[0].id);
     const { rows: termRows } = await query(
       `INSERT INTO terms(name,academic_year,school_code,is_current) VALUES('1st Term',$1,$2,TRUE) RETURNING id`,
       [`XL/${suffix}`, schoolCode],
     );
-    const termId = Number(termRows[0].id);
+    termId = Number(termRows[0].id);
 
     const mkStudent = async (name: string, admission: string) => {
       const { rows } = await query(
@@ -92,6 +95,7 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
         [name, schoolCode, `${admission}-${suffix}`],
       );
       const id = String(rows[0].id);
+      studentIds.push(id);
       await query(
         `INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status)
          VALUES($1,'Primary 4','Primary 4','active')`,
@@ -102,6 +106,7 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     const complete = await mkStudent('Xl Complete', 'XLC');
     const allZero = await mkStudent('Xl AllZero', 'XLZ');
     const partial = await mkStudent('Xl Partial', 'XLP');
+    const noMarks = await mkStudent('Xl NoMarks', 'XLN');
 
     const started = await startServer();
     server = started.server;
@@ -125,7 +130,7 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
 
     assert.deepEqual(wb.SheetNames, ['Students', 'Subjects', 'Terms', 'Scores - 1st Term']);
     const rows = sheetRows(wb, 'Scores - 1st Term');
-    assert.equal(rows.length, 3, 'one score row per student');
+    assert.equal(rows.length, 3, 'only students with at least one saved score row appear in the current-term Scores sheet');
     const byName = (n: string) => {
       const r = rows.find(x => x.full_name === n);
       assert.ok(r, `row for ${n} missing`);
@@ -135,6 +140,8 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     const c = byName('Xl Complete');
     const z = byName('Xl AllZero');
     const p = byName('Xl Partial');
+    assert.equal(rows.some(x => x.full_name === 'Xl NoMarks'), false,
+      'a student with no score row must not be fabricated as a zero-score row');
 
     // Complete: real numbers (numeric cells, not text), real total and grade.
     assert.deepEqual([c.ca1, c.ca2, c.exam, c.total, c.grade], [18, 17, 50, 85, 'A'],
@@ -159,7 +166,17 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
       'column layout is unchanged so the blank cells line up under their headers');
   } finally {
     server?.close();
-    await query('DELETE FROM schools WHERE code=$1', [schoolCode]).catch(() => {});
-    if (userIds.length) await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [userIds]).catch(() => {});
+    // Delete dependants before their parents. Do not swallow FK failures: a
+    // failed cleanup must fail the test instead of leaving disposable rows
+    // behind in the PostgreSQL service for later CI steps.
+    if (studentIds.length) {
+      await query('DELETE FROM scores WHERE student_id = ANY($1::uuid[])', [studentIds]);
+      await query('DELETE FROM report_roster_memberships WHERE student_id = ANY($1::uuid[])', [studentIds]);
+      await query('DELETE FROM students WHERE id = ANY($1::uuid[])', [studentIds]);
+    }
+    if (subjectId !== undefined) await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
+    if (termId !== undefined) await query('DELETE FROM terms WHERE id=$1', [termId]);
+    if (userIds.length) await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [userIds]);
+    await query('DELETE FROM schools WHERE code=$1', [schoolCode]);
   }
 });
