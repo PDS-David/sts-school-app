@@ -2,9 +2,9 @@
  * Single source of truth for who may print or export (PDF) a student report.
  *
  * Policy:
- *   - Operations Admin ('admin'):    may print and export.
- *   - Finance Admin ('finance_admin'): may print and export.
- *   - Parent:                         may print and export their wards' reports.
+ *   - Operations Admin ('admin'): may print and export within their school scope.
+ *   - Parent ('parent'): may print and export reports for linked wards only.
+ *   - Finance Admin ('finance_admin'): denied; no report print/export access.
  *   - Teacher:                        may VIEW assigned-class reports, never print/export.
  *   - Student:                        may view own results, never print/export.
  *
@@ -14,7 +14,7 @@
  * refuses to print or export for any other role, so hiding a button is never
  * the only protection. Unknown, missing or future roles are denied.
  */
-export const REPORT_PRINT_EXPORT_ROLES: readonly string[] = ['admin', 'finance_admin', 'parent'];
+export const REPORT_PRINT_EXPORT_ROLES: readonly string[] = ['admin', 'parent'];
 
 export function canPrintOrExportReports(role: string | null | undefined): boolean {
   return typeof role === 'string' && REPORT_PRINT_EXPORT_ROLES.includes(role);
