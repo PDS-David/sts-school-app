@@ -155,18 +155,24 @@ test('AttendanceScreen exposes the complete conflict recovery path and retains t
   const screen = readFileSync('mobile/src/screens/AttendanceScreen.tsx', 'utf8');
   const load = screen.slice(screen.indexOf('// Pre-fill existing attendance'), screen.indexOf('// Term metadata'));
   const save = screen.slice(screen.indexOf('const handleSave'), screen.indexOf('if (loading) return'));
-  const reload = screen.slice(screen.indexOf('Reload latest versions'), screen.indexOf('<View style={styles.tableHeader}>'));
+  const reloadStart = screen.indexOf('Reload latest versions');
+  const reloadEnd = screen.indexOf('}} variant="outline" />', reloadStart);
+  const reload = screen.slice(reloadStart, reloadEnd);
   assert.ok(load.includes('setEntries(form)'), 'server load and queued/conflicted values hydrate the visible form');
-  assert.ok(load.includes('setLoadedEntries(conflicts.length ? serverForm : form)'), 'failed replay compares preserved entries to the refreshed server baseline');
+  assert.ok(load.includes('setLoadedEntries(conflicts.length || durableConflict ? serverForm : form)'), 'failed replay compares preserved entries to the refreshed server baseline');
   assert.ok(save.includes('buildVersionedAttendanceEntries'), 'submit attaches the current expected versions');
   assert.ok(save.includes('isAttendanceVersionConflict(e)'), 'submit recognises HTTP 409 separately');
   assert.ok(save.includes('setConflictPending(true)'), 'a 409 enters conflict recovery');
   assert.ok(save.includes('Your entries remain on this screen'), 'the teacher is told that local values are retained');
+  assert.ok(save.includes('await saveAttendanceConflict(rejected)'), 'an immediate 409 is durably stored before showing the recovery dialog');
+  assert.ok(load.includes('getAttendanceConflict(scope)'), 'reopening the screen restores only the current scope conflict');
   assert.ok(reload.includes('api.get(\'/attendance\''), 'recovery fetches live attendance');
   assert.ok(reload.includes('if (response.fromCache) throw'), 'cached data cannot resolve a conflict');
   assert.ok(reload.includes('setAttendanceVersions(captureAttendanceVersions'), 'recovery adopts fresh server versions');
   assert.ok(reload.includes('Your entries were preserved'), 'recovery explicitly retains local values');
-  assert.ok(reload.includes('setEntries(') === false, 'reload does not overwrite the teacher-entered values');
+  assert.ok(reload.includes('setConflictServerValues('), 'reload stores the latest server values separately');
+  assert.ok(screen.includes('Latest server values versus your retained entries'), 'the recovery panel presents a server/local comparison');
+  assert.ok(screen.includes('Discard rejected entries and use server values'), 'the teacher has an explicit discard-and-use-server resolution');
   assert.ok(screen.includes('disabled={saving || conflictPending'), 'resubmission is blocked until fresh versions are loaded');
 });
 
