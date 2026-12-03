@@ -3,18 +3,22 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ADMIN_ONLY_PROMOTION_NOTE, availableActions, decisionLabel, promotionClassOptions, resolveSelectedClass, studentsInClass } from '../../mobile/src/utils/promotionClasses.ts';
 
-test('class options come from the class-teacher anchor plus extra grants, de-duplicated', () => {
-  assert.deepEqual(promotionClassOptions({ assigned_class: 'Primary 2', assigned_class_names: [] }), ['Primary 2']);
-  assert.deepEqual(
-    promotionClassOptions({ assigned_class: ' Primary 2 ', assigned_class_names: ['Primary 2', 'Primary 4', ''] }),
-    ['Primary 2', 'Primary 4'],
-  );
+test('promotion class options are normalized and de-duplicated from approved server results', () => {
+  assert.deepEqual(promotionClassOptions(['Primary 2']), ['Primary 2']);
+  assert.deepEqual(promotionClassOptions([' Primary 2 ', 'Primary 2', 'Primary 4', '']), ['Primary 2', 'Primary 4']);
 });
 
-test('subject-only and unassigned teachers get no promotion classes', () => {
-  assert.deepEqual(promotionClassOptions({ assigned_class: null, assigned_class_names: ['Primary 2'] }), []);
-  assert.deepEqual(promotionClassOptions({ assigned_class: '  ', assigned_class_names: ['Primary 2'] }), []);
+test('no approved class-teacher classes means no promotion options', () => {
+  assert.deepEqual(promotionClassOptions([]), []);
   assert.deepEqual(promotionClassOptions(null), []);
+  assert.deepEqual(promotionClassOptions(undefined), []);
+});
+
+test('promotion screen loads class options from approved class-teacher scope, never legacy claims', () => {
+  const screen = readFileSync('mobile/src/screens/PromoteStudentsScreen.tsx', 'utf8');
+  assert.match(screen, /api\.get\('\/academic\/classes', \{ params: \{ scope: 'attendance' \} \}\)/);
+  assert.doesNotMatch(screen, /user\?\.(?:assigned_class|assigned_class_names)/);
+  assert.match(screen, /Retry approved classes/);
 });
 
 test('a single class is selected automatically; several require an explicit choice', () => {
