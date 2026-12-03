@@ -89,4 +89,3 @@ jobs:
         env:
           CI: "1"
         run: npx expo export --platform android --output-dir ../artifacts/attendance-android
-
