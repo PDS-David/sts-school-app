@@ -120,3 +120,29 @@ test('409 replay quarantines and preserves the rejected attendance payload inste
   assert.equal(preserved.queued.headers['Idempotency-Key'], 'conflict-key');
   assert.equal(preserved.failure.status, 409);
 });
+
+test('confirmed version-aware bulk response adopts only returned server revisions', () => {
+  const adopted = versionsFromAttendanceResponse({
+    data: { attendance: [{ student_id: 's1', version: 8 }, { student_id: 's2', version: 3 }] },
+  }, ['s1', 's2', 's3'], scope);
+  assert.equal(adopted[attendanceVersionKey(scope, 's1')], 8);
+  assert.equal(adopted[attendanceVersionKey(scope, 's2')], 3);
+  assert.equal(adopted[attendanceVersionKey(scope, 's3')], 0);
+});
+
+test('identical queued idempotency keys remain isolated in separate account namespaces', async () => {
+  const storage = memoryStorage();
+  const storeA = createOutboxStore<any>(storage, () => 'teacher-A', 'offline_outbox:');
+  const storeB = createOutboxStore<any>(storage, () => 'teacher-B', 'offline_outbox:');
+  const request = {
+    id: 'same-local-id', method: 'put', url: '/attendance/bulk',
+    data: { term_id: 3, entries: [{ student_id: 's1', days_present: 4, expected_version: 0 }] },
+    headers: { 'Idempotency-Key': 'same-key' }, createdAt: 1,
+  };
+  await storeA.enqueue(request);
+  await storeB.enqueue(request);
+  assert.equal((await storeA.getAll()).length, 1);
+  assert.equal((await storeB.getAll()).length, 1);
+  assert.deepEqual((await storeA.getAll())[0].data, (await storeB.getAll())[0].data);
+  assert.notEqual('offline_outbox:teacher-A', 'offline_outbox:teacher-B');
+});
