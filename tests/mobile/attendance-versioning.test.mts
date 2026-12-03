@@ -27,6 +27,7 @@ test('expected_version is attached per student and is isolated by school, class 
   assert.notEqual(attendanceVersionKey(scope, 's1'), attendanceVersionKey({ ...scope, schoolCode: 'SCH-B' }, 's1'));
   assert.notEqual(attendanceVersionKey(scope, 's1'), attendanceVersionKey({ ...scope, className: 'Pry2' }, 's1'));
   assert.notEqual(attendanceVersionKey(scope, 's1'), attendanceVersionKey({ ...scope, termId: 4 }, 's1'));
+  assert.notEqual(attendanceVersionKey(scope, 's1'), attendanceVersionKey({ ...scope, accountId: 'teacher-B' }, 's1'));
 });
 
 test('one logical save receives one idempotency key; a retry reuses the persisted header value', () => {
@@ -144,5 +145,6 @@ test('identical queued idempotency keys remain isolated in separate account name
   assert.equal((await storeA.getAll()).length, 1);
   assert.equal((await storeB.getAll()).length, 1);
   assert.deepEqual((await storeA.getAll())[0].data, (await storeB.getAll())[0].data);
-  assert.notEqual('offline_outbox:teacher-A', 'offline_outbox:teacher-B');
+  assert.equal(storage.values.has('offline_outbox:teacher-A'), true);
+  assert.equal(storage.values.has('offline_outbox:teacher-B'), true);
 });
