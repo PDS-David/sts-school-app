@@ -74,8 +74,13 @@ export default function MyResultsScreen({ route, navigation }: any) {
       if (user?.role === 'teacher') {
         const schoolCode = data.student?.school_code ?? user.school_code;
         if (schoolCode) {
-          const termResponse = await api.get('/academic/terms', { params: { school_code: schoolCode } });
-          setTerms(termResponse.data.terms ?? []);
+          try {
+            const termResponse = await api.get('/academic/terms', { params: { school_code: schoolCode } });
+            setTerms(termResponse.data.terms ?? []);
+          } catch {
+            // The selected report remains readable if period metadata cannot load.
+            setTerms([]);
+          }
         }
       }
     } catch (e: any) {
@@ -100,7 +105,7 @@ export default function MyResultsScreen({ route, navigation }: any) {
           <Btn
             label="Try again"
             variant="outline"
-            onPress={() => { setLoading(true); fetchReport(); }}
+            onPress={() => { setLoading(true); fetchReport(selectedTermId ?? undefined); }}
           />
         ) : null}
       </View>
