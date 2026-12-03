@@ -25,12 +25,13 @@ Authentication/login implementation and missing-mark-versus-zero semantics are e
 
 ## Implementation plan
 
-- Drive teacher reporting navigation from server-returned approved class-teacher classes, never the legacy assignment claim.
-- Route every teacher roster row to a dedicated read-only teacher report. Use the server-returned approved class-teacher class list only to select the correct report presentation context; the backend remains the authority for score, attendance and remark fields.
+- Drive teacher reporting navigation from the role and the server-authorized student roster, never the legacy assignment claim.
+- Route every teacher roster row to a dedicated read-only teacher report. The report API now returns an explicit `report_scope` (`class_teacher` or `subject_only`) derived from approved assignments. Mobile uses this server-authoritative value—not shared term metadata or a second roster request—to decide whether attendance and class-level remarks are visible. Missing scope fails closed for teachers.
 - Make term and academic-year selection available in teacher report views while retaining backend authorization on every request.
 - Display subject-teacher remarks alongside each subject score and keep class-level remarks/attendance restricted to class-teacher report contexts.
 - Keep the shared student-detail editing screen out of the teacher navigator; teacher report views remain read-only.
 - Limit the class-remark picker to approved class-teacher classes.
 - Leave `ScoreEntryScreen.tsx` unchanged for Short-task 2; verify its per-class subject selection after that task lands.
 - Preserve report print/export denial for teachers and the existing subject/class-level data separation.
+- Regression test explicitly covers the subtle case where subject-only report responses contain shared `days_opened` term metadata: mobile must not interpret that metadata as class-teacher authority.
 - Add focused mobile navigation regressions and backend report-collation/isolation integration coverage; run backend/mobile typechecks and the relevant CI workflows.
