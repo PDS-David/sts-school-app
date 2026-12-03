@@ -72,7 +72,7 @@ interface Ctx {
   studentB: string;
   deletedStudentB: string;
   put: (termId: number, actor: Actor, body: unknown) => Promise<Response>;
-  bulk: (actor: Actor, body: unknown) => Promise<Response>;
+  bulk: (actor: Actor, body: { term_id: number; entries: Array<{ student_id: string; days_present: number; expected_version?: number }> }) => Promise<Response>;
   post: (actor: Actor, body: unknown) => Promise<Response>;
   term: (id?: number) => Promise<{ days_opened: number; next_term_begins: string | null; name: string; is_current: boolean }>;
   setAttendance: (studentId: string, days: number) => Promise<void>;
