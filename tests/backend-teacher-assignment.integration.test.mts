@@ -1551,3 +1551,26 @@ test('explicit grant can reassign a revoked exact class-teacher identity without
     assert.deepEqual(rows.rows.map((r: any) => r.status), ['inactive', 'approved']);
   });
 });
+
+
+test('unlisted legacy class/subject pairs are held for review instead of becoming approved', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createSubjectTeacher(f, [{ class_name: f.classA, subject_id: f.subject1 }]);
+    await query(
+      "INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) SELECT $1,c.id,$3,$4 FROM classes c WHERE c.school_code='primary' AND c.name=$2",
+      [teacherId, f.classB, f.subject2, adminId],
+    );
+    await query(
+      "INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) SELECT $1,c.id,$3,$4 FROM classes c WHERE c.school_code='primary' AND c.name=$2",
+      [teacherId, f.classA, f.subject2, adminId],
+    );
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    const { rows } = await query(
+      "SELECT c.name,ta.subject_id,ta.status,ta.review_note FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id WHERE ta.user_id=$1 AND ta.role='subject_teacher' ORDER BY c.name,ta.subject_id",
+      [teacherId],
+    );
+    assert.ok(rows.some((r: any) => r.name === f.classB && Number(r.subject_id) === f.subject2 && r.status === 'review_required' && r.review_note === 'LEGACY_UNASSIGNED_CLASS_GRANT'));
+    assert.ok(rows.some((r: any) => r.name === f.classA && Number(r.subject_id) === f.subject2 && r.status === 'review_required' && r.review_note === 'LEGACY_UNASSIGNED_SUBJECT_GRANT'));
+    assert.ok(rows.some((r: any) => r.name === f.classA && Number(r.subject_id) === f.subject1 && r.status === 'approved'));
+  });
+});
