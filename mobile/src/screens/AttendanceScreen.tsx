@@ -174,13 +174,16 @@ export default function AttendanceScreen({ navigation }: any) {
         const conflictEntries = conflicts.flatMap(item =>
           (item.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id))
         );
+        const serverForm = buildAttendanceForm(classStudents, r.data.attendance ?? [], []);
         const form = buildAttendanceForm(classStudents, r.data.attendance ?? [], [...pending, ...conflictEntries]);
         const scope = { schoolCode: effectiveSchoolCode, className: selClass, termId };
         setAttendanceVersions(captureAttendanceVersions(rosterIds, r.data.attendance ?? [], scope));
         setConflictFailedIds(conflicts.map(item => item.id));
         setConflictPending(conflicts.length > 0);
         setEntries(form);
-        setLoadedEntries(form);
+        // For a conflicted offline save, compare preserved local values with the fresh server baseline
+        // so the teacher can deliberately re-submit them against the newly loaded versions.
+        setLoadedEntries(conflicts.length ? serverForm : form);
         setLoadedKey(selectionKey);
         setLoadNotice([
           r.fromCache ? 'Offline: showing the attendance last loaded on this device. It may be out of date.' : '',
