@@ -81,6 +81,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
   let subjectId = 0;
   let otherSubjectId = 0;
   let server: Server | undefined;
+  const curriculumSourceIds: string[] = [];
 
   try {
     await approveClassTeacher(classTeacher.id, 'primary', [className]);
@@ -108,6 +109,16 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       [`T003A04 Unassigned Subject ${suffix.slice(0, 8)}`, `T003A04-U-${suffix.slice(0, 8)}`, 'primary'],
     );
     otherSubjectId = Number(otherSubjectRows[0].id);
+    const curriculumSourceId = `t003a04-curriculum-${suffix}`;
+    curriculumSourceIds.push(curriculumSourceId);
+    await query(
+      `INSERT INTO nerdc_curriculum_packages(
+         school_code,class_name,subject_name,source_id,source_title,edition,source_url,
+         source_sha256,topic_count,status
+       ) VALUES('primary',$1,$2,$3,$3,'test','https://example.invalid/t003a04',$4,1,'ACTIVE')`,
+      [className, `T003A04 Subject ${suffix.slice(0, 8)}`, curriculumSourceId,
+       randomUUID().replaceAll('-', '').padEnd(64, '0').slice(0, 64)],
+    );
     const { rows: classRows } = await query('SELECT id FROM classes WHERE school_code=$1 AND name=$2', ['primary', className]);
     const classId = Number(classRows[0].id);
     await query(
@@ -167,14 +178,14 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     const get = (path: string, token: string) => fetch(`${started.baseUrl}${path}`, { headers: headers(token) });
     const getAcademic = (path: string, token: string) => fetch(`${started.academicBaseUrl}${path}`, { headers: headers(token) });
     const put = (path: string, token: string, body: unknown) => fetch(`${started.baseUrl}${path}`, {
-      method: 'PUT', headers: headers(token), body: JSON.stringify(body),
+      method: 'PUT', headers: { ...headers(token), ...(path === '/' || path === '/bulk' ? { 'Idempotency-Key': randomUUID() } : {}) }, body: JSON.stringify(body),
     });
 
     assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, classTeacher.token)).status, 200,
       'approved class teachers can read attendance for their exact class');
-    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 12 })).status, 200,
+    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 12, expected_version: 0 })).status, 200,
       'approved class teachers can write one attendance record');
-    assert.equal((await put('/bulk', classTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[0], days_present: 13 }] })).status, 200,
+    assert.equal((await put('/bulk', classTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[0], days_present: 13, expected_version: 1 }] })).status, 200,
       'approved class teachers can write bulk attendance');
     assert.equal((await put('/class-records', classTeacher.token, {
       student_id: studentIds[0], term_id: termId, class_teacher_remark: 'T003A04 approved remark',
@@ -182,9 +193,9 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
 
     assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, subjectTeacher.token)).status, 403,
       'subject-only teachers cannot read class-wide attendance');
-    assert.equal((await put('/', subjectTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 14 })).status, 403,
+    assert.equal((await put('/', subjectTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 14, expected_version: 2 })).status, 403,
       'subject-only teachers cannot write single attendance');
-    assert.equal((await put('/bulk', subjectTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[0], days_present: 14 }] })).status, 403,
+    assert.equal((await put('/bulk', subjectTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[0], days_present: 14, expected_version: 2 }] })).status, 403,
       'subject-only teachers cannot write bulk attendance');
     assert.equal((await put('/class-records', subjectTeacher.token, {
       student_id: studentIds[0], term_id: termId, class_teacher_remark: 'Not permitted',
@@ -199,9 +210,9 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, revoked.token)).status, 403,
       'revoked assignments (stored as inactive) grant no attendance access');
 
-    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[1], term_id: termId, days_present: 9 })).status, 403,
+    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[1], term_id: termId, days_present: 9, expected_version: 0 })).status, 403,
       'a class teacher cannot write attendance for a different class');
-    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[2], term_id: secondaryTermId, days_present: 9 })).status, 403,
+    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[2], term_id: secondaryTermId, days_present: 9, expected_version: 0 })).status, 403,
       'a teacher cannot write attendance across school boundaries');
 
     await query(
@@ -209,14 +220,14 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
        VALUES('primary',$1,$2,$3,now())`,
       [className, termId, classTeacher.id],
     );
-    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 15 })).status, 403,
+    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 15, expected_version: 2 })).status, 403,
       'class locks prevent an assigned teacher from changing attendance');
-    assert.equal((await put('/', admin.token, { student_id: studentIds[0], term_id: termId, days_present: 16 })).status, 200,
+    assert.equal((await put('/', admin.token, { student_id: studentIds[0], term_id: termId, days_present: 16, expected_version: 2 })).status, 200,
       'administrators retain their existing ability to correct attendance past a class lock');
 
     assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, mixed.token)).status, 200,
       'a mixed-role teacher retains class-teacher attendance access in the approved class');
-    assert.equal((await put('/', mixed.token, { student_id: studentIds[1], term_id: termId, days_present: 17 })).status, 403,
+    assert.equal((await put('/', mixed.token, { student_id: studentIds[1], term_id: termId, days_present: 17, expected_version: 0 })).status, 403,
       'a subject grant in another class does not confer class-wide attendance access');
 
     const teacherClasses = await getAcademic('/classes', classTeacher.token);
@@ -261,6 +272,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
     }
     if (termId || secondaryTermId) await query('DELETE FROM class_locks WHERE term_id=ANY($1::int[])', [[termId, secondaryTermId].filter(Boolean)]).catch(() => undefined);
+    if (curriculumSourceIds.length) await query('DELETE FROM nerdc_curriculum_packages WHERE source_id=ANY($1::text[])', [curriculumSourceIds]).catch(() => undefined);
     if (termId) await query('DELETE FROM terms WHERE id=$1', [termId]).catch(() => undefined);
     if (secondaryTermId) await query('DELETE FROM terms WHERE id=$1', [secondaryTermId]).catch(() => undefined);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[classTeacher.id, subjectTeacher.id, legacyOnly.id, unassigned.id, pending.id, revoked.id, mixed.id, admin.id]]).catch(() => undefined);

@@ -202,13 +202,16 @@ export interface FailedRequest extends QueuedRequest {
   failedAt: number;
   status?: number;
   error: string;
+  /** Stable backend error code, when the server supplied one. */
+  code?: string;
 }
 
 function isFailedRequest(value: unknown): value is FailedRequest {
   if (!isQueuedRequest(value)) return false;
   const item = value as unknown as Record<string, unknown>;
   return typeof item.failedAt === 'number' && typeof item.error === 'string'
-    && (item.status === undefined || typeof item.status === 'number');
+    && (item.status === undefined || typeof item.status === 'number')
+    && (item.code === undefined || typeof item.code === 'string');
 }
 
 const failedOutbox = createOutboxStore<FailedRequest>(
@@ -228,7 +231,7 @@ export function failedWriteCount(userNamespace?: string): Promise<number> {
 
 export async function addFailedWrite(
   item: QueuedRequest,
-  failure: { status?: number; message: string },
+  failure: { status?: number; code?: string; message: string },
   userNamespace?: string,
 ): Promise<FailedRequest> {
   // Idempotent by id: if a previous quarantine succeeded but removing the
@@ -236,7 +239,7 @@ export async function addFailedWrite(
   const existing = (await failedOutbox.getAll(userNamespace)).find((f) => f.id === item.id);
   if (existing) return existing;
   return failedOutbox.enqueue(
-    { ...item, failedAt: Date.now(), status: failure.status, error: failure.message },
+    { ...item, failedAt: Date.now(), status: failure.status, code: failure.code, error: failure.message },
     userNamespace,
   );
 }
@@ -269,6 +272,11 @@ export function requeueFailedWrite(id: string, userNamespace?: string): Promise<
   const run = (async (): Promise<RequeueResult> => {
     const item = (await failedOutbox.getAll(userNamespace)).find((f) => f.id === id);
     if (!item) return { requeued: false, supersededStudentIds: [] };
+    // An attendance 409 is a permanent server decision, not a transient retry.
+    // Keep the failed payload/key available for screen recovery; a new deliberate save gets a new key.
+    if (item.status === 409 && item.url === '/attendance/bulk') {
+      return { requeued: false, supersededStudentIds: [] };
+    }
     const intentAt = intentOf(item);
     const { item: fresh, dropped } = withoutStaleAttendance({ ...item, intentAt }, await getAttendanceIntents(userNamespace));
     if (fresh) {

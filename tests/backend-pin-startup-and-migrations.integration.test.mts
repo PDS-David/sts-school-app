@@ -125,7 +125,7 @@ test('npm start chain: bad PIN_PEPPER stops before any migration; valid pepper t
 
 // ── 0019 onward together, with legacy users present ──────────────────────────
 
-test('migrations 0019 through 0028 apply together, seed canonical secondary subjects, stage NERDC packages, and preserve existing users', async () => {
+test('migrations 0019 through 0029 apply together, seed canonical secondary subjects, stage NERDC packages, and preserve existing users', async () => {
   const db = await createDb();
   try {
     assert.equal(npm('db:bootstrap', db, { NODE_ENV: 'test' }).status, 0);
@@ -181,7 +181,7 @@ test('migrations 0019 through 0028 apply together, seed canonical secondary subj
 
     await withDb(db, async c => {
       const versions = await ledger(c);
-      assert.ok(versions.includes('0019') && versions.includes('0020') && versions.includes('0021') && versions.includes('0024') && versions.includes('0025') && versions.includes('0027'));
+      assert.ok(versions.includes('0019') && versions.includes('0020') && versions.includes('0021') && versions.includes('0024') && versions.includes('0025') && versions.includes('0027') && versions.includes('0028') && versions.includes('0029'));
       assert.equal((await c.query("SELECT count(*)::int AS n FROM public.subjects WHERE school_code='secondary' AND name IN ('Agricultural Science','Biology','Bookkeeping','Catering Craft','Chemistry','Civic Education','Commerce','Computer Studies','CRS/IRS','Data Processing','Economics','English Language','Financial Accounting','Food and Nutrition','French','Further Mathematics','Geography','Government','Literature-in-English','Mathematics','Physical & Health Education','Physics','Technical Drawing','Yoruba')")).rows[0].n, 24, '0024 inserts all 24 canonical secondary subjects');
       assert.equal((await c.query("SELECT to_regclass('teacher_class_subjects') AS table_name")).rows[0].table_name !== null, true, '0021 teacher subject grants table is installed');
       assert.equal((await c.query("SELECT to_regclass('nerdc_curriculum_packages') AS table_name")).rows[0].table_name !== null, true, '0025 staged NERDC package table is installed');

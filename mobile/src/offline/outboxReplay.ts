@@ -3,7 +3,7 @@ import { shouldStopOutboxFlush } from './outboxFlushPolicy';
 
 export interface ReplayItem { id: string }
 
-export interface ReplayFailure { status?: number; message: string }
+export interface ReplayFailure { status?: number; code?: string; message: string }
 
 export interface ReplayDeps<T extends ReplayItem> {
   getQueue(): Promise<T[]>;
@@ -62,7 +62,11 @@ export async function replayOutbox<T extends ReplayItem>(deps: ReplayDeps<T>): P
           try {
             // Persist the failed copy BEFORE removing the original so a storage
             // error can never lose the teacher's entry.
-            await deps.quarantine(item, { status, message: failureMessage(e, status) });
+            await deps.quarantine(item, {
+              status,
+              code: typeof e?.response?.data?.code === 'string' ? e.response.data.code : undefined,
+              message: failureMessage(e, status),
+            });
             await deps.remove(item.id);
             failed++;
           } catch {

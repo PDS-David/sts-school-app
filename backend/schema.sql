@@ -263,8 +263,21 @@ CREATE TABLE IF NOT EXISTS attendance (
   student_id   UUID REFERENCES students(id) ON DELETE CASCADE,
   term_id      INT  REFERENCES terms(id) ON DELETE CASCADE,
   days_present INT DEFAULT 0,
+  version INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
   UNIQUE(student_id, term_id)
 );
+
+CREATE TABLE IF NOT EXISTS attendance_idempotency_keys (
+  actor_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  idempotency_key TEXT NOT NULL,
+  request_hash TEXT NOT NULL,
+  response_body JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY(actor_id,idempotency_key),
+  CONSTRAINT attendance_idempotency_key_length CHECK (length(idempotency_key) BETWEEN 8 AND 200),
+  CONSTRAINT attendance_idempotency_hash_shape CHECK (request_hash ~ '^[0-9a-f]{64}$')
+);
+CREATE INDEX IF NOT EXISTS attendance_idempotency_created_at_idx ON attendance_idempotency_keys(created_at);
 
 -- ── Class Records (remarks) ───────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS class_records (
@@ -1603,3 +1616,4 @@ CREATE INDEX IF NOT EXISTS teacher_assignments_approved_user_idx
   ON teacher_assignments (user_id) WHERE status = 'approved';
 CREATE INDEX IF NOT EXISTS teacher_assignments_review_queue_idx
   ON teacher_assignments (school_code, user_id) WHERE status = 'review_required';
+
