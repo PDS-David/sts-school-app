@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createAttendanceConflictStore, buildAttendanceConflictComparison, cleanupAttendanceConflictRecovery,
-  markAttendanceConflictResolutionPending, isAttendanceFailedWriteResolutionPending, isAttendanceRequestResolutionPending,
+  markAttendanceConflictResolutionPending,
   buildAttendanceConflictRecordFromReplay, applyAttendanceConflictServerValues,
   type AttendanceConflictRecord,
 } from '../../mobile/src/offline/attendanceConflicts.ts';
@@ -47,7 +47,8 @@ test('replayed HTTP 409 reconstructs and persists a complete scoped conflict rec
     idempotencyKey: 'replayed-save-key',
   });
   await createAttendanceConflictStore(storage).save(recovered!);
-  const reopened = await createAttendanceConflictStore(storage).get(scope);
+  const reopenedStore = createAttendanceConflictStore(storage);
+  const reopened = await reopenedStore.get(scope);
   assert.deepEqual(reopened, recovered);
   assert.equal(reopened?.entries[0].days_present, 12);
 });
@@ -179,10 +180,10 @@ test('server-accepted tombstone survives restart and suppresses only exact faile
   const reopened = await createAttendanceConflictStore(storage).get(scope);
   assert.equal(reopened?.resolution?.status, 'server_accepted_cleanup_pending');
   assert.deepEqual(reopened?.resolution?.failedWriteIds, ['failed-1', 'failed-2']);
-  assert.equal(await isAttendanceFailedWriteResolutionPending('teacher-A', 'failed-1'), true);
-  assert.equal(await isAttendanceRequestResolutionPending('teacher-A', 'attendance-accepted-key'), true);
-  assert.equal(await isAttendanceFailedWriteResolutionPending('teacher-B', 'failed-1'), false);
-  assert.equal(await isAttendanceRequestResolutionPending('teacher-A', 'later-new-save-key'), false);
+  assert.equal(await reopenedStore.hasResolution('teacher-A', 'failed-1'), true);
+  assert.equal(await reopenedStore.hasResolution('teacher-A', undefined, 'attendance-accepted-key'), true);
+  assert.equal(await reopenedStore.hasResolution('teacher-B', 'failed-1'), false);
+  assert.equal(await reopenedStore.hasResolution('teacher-A', undefined, 'later-new-save-key'), false);
 });
 
 test('tombstone cleanup can be retried after a partial local storage failure', async () => {
@@ -204,5 +205,5 @@ test('unknown or malformed tombstone versions fail closed', async () => {
   const key = [...storage.values.keys()][0];
   storage.values.set(key, JSON.stringify({ ...record, resolution: { version: 2, status: 'server_accepted_cleanup_pending', resolvedAt: 1, failedWriteIds: [], idempotencyKeys: ['x'] } }));
   await assert.rejects(store.get(scope), /invalid or belongs to a different scope/);
-  await assert.rejects(isAttendanceRequestResolutionPending('teacher-A', 'x'), /invalid/);
+  await assert.rejects(store.hasResolution('teacher-A', undefined, 'x'), /invalid/);
 });
