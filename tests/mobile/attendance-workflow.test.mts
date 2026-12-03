@@ -19,6 +19,7 @@ mock.module('@react-native-async-storage/async-storage', {
     getItem: async (k: string) => kv.get(k) ?? null,
     setItem: async (k: string, v: string) => { kv.set(k, v); },
     removeItem: async (k: string) => { kv.delete(k); },
+    getAllKeys: async () => [...kv.keys()],
   },
 });
 mock.module('expo-secure-store', {
@@ -262,7 +263,7 @@ test('idempotency-key reuse 409 is surfaced distinctly and leaves teacher entrie
   assert.ok(screen.includes("item.code === 'IDEMPOTENCY_KEY_REUSE'"), 'idempotency failures are handled separately');
   assert.ok(screen.includes('Your attendance entries remain on this screen and have not been discarded'));
   assert.ok(screen.includes('idempotencyReplayEntries'), 'replayed idempotency failures are restored into the teacher form');
-  assert.ok(screen.includes('setLoadedEntries(conflicts.length || idempotencyFailures.length || unclassified409Failures.length || replayRecord ? serverForm : form'), 'server baseline remains separate from retained local values');
+  assert.ok(screen.includes('setLoadedEntries(resolutionPending || conflicts.length || idempotencyFailures.length || unclassified409Failures.length || replayRecord ? serverForm : form'), 'server baseline remains separate from retained local values');
 });
 
 
