@@ -9,15 +9,15 @@ import {
 
 const read = (path: string) => readFileSync(path, 'utf8');
 
-test('policy: administrators, finance administrators and parents may print and export', () => {
-  for (const role of ['admin', 'finance_admin', 'parent']) {
+test('policy: Operations Admin and Parent may print and export', () => {
+  for (const role of ['admin', 'parent']) {
     assert.equal(canPrintOrExportReports(role), true, role);
     assert.doesNotThrow(() => assertCanPrintOrExportReports(role), role);
   }
 });
 
-test('policy: teachers and students may NOT print or export', () => {
-  for (const role of ['teacher', 'student']) {
+test('policy: Finance Admin, teachers and students may NOT print or export', () => {
+  for (const role of ['finance_admin', 'teacher', 'student']) {
     assert.equal(canPrintOrExportReports(role), false, role);
     assert.throws(() => assertCanPrintOrExportReports(role), { message: REPORT_PRINT_EXPORT_DENIED_MESSAGE }, role);
   }
@@ -91,6 +91,20 @@ test('no other screen calls the report print/export functions (every caller is c
     }
   }
   assert.deepEqual(offenders, []);
+});
+
+test('Finance Admin cannot reach report screens through its navigator; Operations Admin and Parent retain their report routes', () => {
+  const financeTabs = read('mobile/src/navigation/FinanceAdminTabs.tsx');
+  assert.ok(!financeTabs.includes('MyResultsScreen'));
+  assert.ok(!financeTabs.includes('SessionReportScreen'));
+  assert.ok(!/name="(MyResults|SessionReport)"/.test(financeTabs));
+
+  const adminTabs = read('mobile/src/navigation/AdminTabs.tsx');
+  assert.match(adminTabs, /name="MyResults" component=\{MyResultsScreen\}/);
+  assert.match(adminTabs, /name="SessionReport" component=\{SessionReportScreen\}/);
+  const parentTabs = read('mobile/src/navigation/ParentTabs.tsx');
+  assert.match(parentTabs, /name="MyResults" component=\{MyResultsScreen\}/);
+  assert.match(parentTabs, /name="SessionReport" component=\{SessionReportScreen\}/);
 });
 
 test('teachers keep read access: report screens remain registered in the teacher navigator', () => {
