@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { query, withTransaction } from '../db/pool.js';
+import { AttendanceTermLimitError } from '../utils/attendanceWrites.js';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { hasPerm } from '../utils/rbac.js';
 import { auditContextFromRequest, auditInTransaction } from '../utils/audit.js';
