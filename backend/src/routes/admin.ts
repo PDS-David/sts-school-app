@@ -850,7 +850,15 @@ router.get('/export/excel', async (req, res) => {
        ORDER BY st.class_name,st.full_name,sub.name`,
       [sc, currentTerm[0].id],
     );
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(scores), `Scores - ${currentTerm[0].name}`);
+    // pg returns NUMERIC as strings; written as-is they become TEXT cells ('18.00'), which
+    // Excel's SUM/AVERAGE skip, so teachers' totals silently treated real marks as zero.
+    // Convert entered marks to numbers. NULL (not entered) stays null, which json_to_sheet
+    // leaves as a blank cell - it must never be turned into 0.
+    const asNumber = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+    const scoreRows = scores.map(r => ({
+      ...r, ca1: asNumber(r.ca1), ca2: asNumber(r.ca2), exam: asNumber(r.exam), total: asNumber(r.total),
+    }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(scoreRows), `Scores - ${currentTerm[0].name}`);
   }
 
   const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
