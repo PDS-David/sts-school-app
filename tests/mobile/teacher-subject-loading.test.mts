@@ -3,6 +3,8 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { startTeacherSubjectsLoad } from '../../mobile/src/utils/teacherSubjectLoading.ts';
 
+const flush = () => new Promise<void>(resolve => setImmediate(resolve));
+
 const deferred = <T,>() => {
   let resolve!: (value: T) => void;
   let reject!: (reason?: unknown) => void;
@@ -23,13 +25,11 @@ test('subject failure retries only the subject endpoint and clears the error aft
   const start = () => startTeacherSubjectsLoad(api, 'Primary 4', value => { subjects = value; error = ''; }, message => { error = message; });
   start();
   first.reject(new Error('offline'));
-  await Promise.resolve();
-  await Promise.resolve();
+  await flush();
   assert.match(error, /Could not load the subjects/);
   start();
   second.resolve({ data: { subjects: [{ id: 8, name: 'Mathematics' }] } });
-  await Promise.resolve();
-  await Promise.resolve();
+  await flush();
   assert.deepEqual(subjects.map(item => item.name), ['Mathematics']);
   assert.equal(error, '');
   assert.deepEqual(calls, ['/academic/subjects', '/academic/subjects']);
@@ -51,11 +51,9 @@ test('a late response from a previous class cannot replace current subjects or e
   const cancelCurrent = startTeacherSubjectsLoad(api, 'Primary 5', value => { subjects = value; error = ''; }, message => { error = message; });
   cancelOld();
   currentRequest.resolve({ data: { subjects: [{ id: 5, name: 'English' }] } });
-  await Promise.resolve();
-  await Promise.resolve();
+  await flush();
   oldRequest.reject(new Error('old class failed'));
-  await Promise.resolve();
-  await Promise.resolve();
+  await flush();
   assert.deepEqual(subjects.map(item => item.name), ['English']);
   assert.equal(error, '');
   cancelCurrent();
