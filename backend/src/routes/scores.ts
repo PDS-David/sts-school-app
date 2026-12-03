@@ -240,12 +240,16 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   // retrieval. It must not depend on whether curriculum packages are configured.
   const rosterParams = [schoolCode, className];
   const { rows: rosterRows } = await query(
-    `SELECT DISTINCT st.id, st.full_name, st.admission_number, rrm.class_name
-       FROM students st
-       JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
-      WHERE st.school_code=$1 AND st.deleted_at IS NULL
-        AND ($2::text IS NULL OR rrm.class_name=$2)
-      ORDER BY st.full_name, st.id`,
+    `SELECT id, full_name, admission_number, class_name
+       FROM (
+         SELECT DISTINCT ON (st.id) st.id, st.full_name, st.admission_number, rrm.class_name
+           FROM students st
+           JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
+          WHERE st.school_code=$1 AND st.deleted_at IS NULL
+            AND ($2::text IS NULL OR rrm.class_name=$2)
+          ORDER BY st.id, rrm.class_name
+       ) roster
+      ORDER BY full_name, id`,
     rosterParams,
   );
 
