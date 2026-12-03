@@ -292,3 +292,35 @@ test('replayed idempotency-key reuse preserves code, payload and key in durable 
   assert.ok(screen.includes('setConflictPending(conflicts.length > 0 || !!replayRecord)'), 'idempotency failures alone do not activate stale-version recovery');
   assert.ok(screen.includes('An earlier attendance request was rejected with an unclassified HTTP 409'), 'legacy ambiguous failures are surfaced without guessed classification');
 });
+
+
+test('explicit discard clears durable recovery before changing teacher-visible entries', () => {
+  const screen = readFileSync('mobile/src/screens/AttendanceScreen.tsx', 'utf8');
+  const start = screen.indexOf('<Btn label="Discard rejected entries and use server values"');
+  const end = screen.indexOf('}} />', start);
+  assert.ok(start >= 0 && end > start);
+  const discard = screen.slice(start, end);
+  const cleanupAt = discard.indexOf('await cleanupAttendanceConflictRecovery(');
+  const updateAt = discard.indexOf('setEntries(nextEntries)');
+  assert.ok(cleanupAt >= 0 && updateAt > cleanupAt, 'durable cleanup must complete before visible entries change');
+  const catchAt = discard.indexOf('} catch (cleanupError: any)');
+  const catchBody = discard.slice(catchAt, discard.indexOf('                    }', catchAt) + 21);
+  assert.ok(catchAt > cleanupAt);
+  assert.ok(catchBody.includes('setInfoDialog('), 'cleanup failure is actionable');
+  assert.ok(catchBody.includes('Your teacher entries and recovery state are retained'));
+  assert.ok(!catchBody.includes('setEntries('), 'failed cleanup cannot discard teacher values');
+  assert.ok(!catchBody.includes('setConflictRecord(null)'), 'failed cleanup cannot clear recovery state');
+});
+
+test('confirmed attendance save cleanup failure retains recovery lock and blocks duplicate submission', () => {
+  const screen = readFileSync('mobile/src/screens/AttendanceScreen.tsx', 'utf8');
+  const save = screen.slice(screen.indexOf('const handleSave'), screen.indexOf('if (loading) return'));
+  const cleanupAt = save.indexOf('await cleanupAttendanceConflictRecovery(');
+  const catchAt = save.indexOf('} catch (cleanupError: any)', cleanupAt);
+  assert.ok(cleanupAt >= 0 && catchAt > cleanupAt);
+  const failure = save.slice(catchAt, save.indexOf('      setConflictFailedIds([])', catchAt));
+  assert.ok(failure.includes('setConflictPending(true)'), 'recovery remains locked after server acceptance');
+  assert.ok(failure.includes('Do not press Save Attendance again'));
+  assert.ok(failure.includes('Attendance saved; recovery cleanup incomplete'));
+  assert.ok(save.indexOf('setConflictPending(false)', catchAt) > save.indexOf('setConflictFailedIds([])', catchAt), 'recovery is cleared only after cleanup succeeds');
+});
