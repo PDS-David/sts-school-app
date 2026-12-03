@@ -59,7 +59,8 @@ test('dedicated teacher term/session reports provide period selection and show s
   assert.match(term, /attendance/);
   assert.match(term, /report\.report_scope === 'class_teacher'/);
   assert.match(term, /report\.report_scope === 'subject_only'/);
-  assert.doesNotMatch(term, /attendance\.days_opened/);
+  assert.match(term, /\{hasClassContext && \(/);
+  assert.match(term, /attendance\?\.days_opened/);
   assert.match(session, /Reporting Session/);
   assert.match(session, /academic_year=\$\{encodeURIComponent\(year\)\}/);
   assert.match(session, /is_complete_session/);
