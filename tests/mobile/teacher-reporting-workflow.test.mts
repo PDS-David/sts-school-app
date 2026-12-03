@@ -54,6 +54,8 @@ test('teacher term and session reports provide period selection and retain view-
   }
   assert.match(term, /Reporting Term/);
   assert.match(term, /term_id=\$\{termId\}/);
+  assert.match(term, /s\.teacher_remark/);
+  assert.match(read('mobile/src/screens/StudentDetailScreen.tsx'), /s\.teacher_remark/);
   assert.match(session, /Reporting Session/);
   assert.match(session, /academic_year=\$\{encodeURIComponent\(requestedYear\)\}/);
 });
