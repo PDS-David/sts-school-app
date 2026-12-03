@@ -267,7 +267,7 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
         expected_score_entries: 0,
       },
       summary: {
-        student_count: classLevelAllowed ? rosterRows.length : null,
+        student_count: rosterRows.length,
         expected_score_entries: 0, marked_score_entries: 0, pending_score_entries: 0,
         average_score: null, pass_rate: null, attendance_rate: null,
         attendance_records: 0, weekly_effort_entries: 0,
