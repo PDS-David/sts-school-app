@@ -128,8 +128,9 @@ test('recursive mobile source scan: direct print/PDF/share/download APIs are all
   assert.match(reportPdf, /assertCanPrintOrExportReports\(role\)/);
   assert.ok(reportPdf.indexOf('assertCanPrintOrExportReports(role)') < reportPdf.indexOf('window.open'));
   assert.ok(reportPdf.indexOf('assertCanPrintOrExportReports(role)') < reportPdf.indexOf('Print.printAsync'));
-  assert.ok(reportPdf.indexOf('assertCanPrintOrExportReports(role)') < reportPdf.indexOf('Print.printToFileAsync'));
-  assert.ok(reportPdf.indexOf('assertCanPrintOrExportReports(role)') < reportPdf.indexOf('Sharing.shareAsync'));
+  const exportFunction = reportPdf.slice(reportPdf.indexOf('export async function exportReportHtml'));
+  assert.ok(exportFunction.indexOf('assertCanPrintOrExportReports(role)') < exportFunction.indexOf('Print.printToFileAsync'));
+  assert.ok(exportFunction.indexOf('assertCanPrintOrExportReports(role)') < exportFunction.indexOf('Sharing.shareAsync'));
 });
 
 test('Finance Admin cannot navigate to report screens; other report viewers retain view routes', () => {

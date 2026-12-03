@@ -41,13 +41,14 @@ function resetCalls() {
 
 function installBrowserSpy() {
   const opened: Array<{ document: { open: () => void; write: (html: string) => void; close: () => void }; print: () => void }> = [];
+  let printCalls = 0;
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'window');
   Object.defineProperty(globalThis, 'window', {
     configurable: true,
     writable: true,
     value: {
       open: () => {
-        const win = { document: { open() {}, write(_html: string) {}, close() {} }, print() {} };
+        const win = { document: { open() {}, write(_html: string) {}, close() {} }, print() { printCalls += 1; } };
         opened.push(win);
         return win;
       },
@@ -55,6 +56,7 @@ function installBrowserSpy() {
   });
   return {
     opened,
+    get printCalls() { return printCalls; },
     restore() {
       if (previous) Object.defineProperty(globalThis, 'window', previous);
       else delete (globalThis as any).window;
@@ -117,6 +119,8 @@ test('Operations Admin and Parent retain browser print/save-as-PDF path', async 
       await exportReportHtml('<html />', 'student-report', role);
     }
     assert.equal(browser.opened.length, 4);
+    await new Promise(resolve => setTimeout(resolve, 350));
+    assert.equal(browser.printCalls, 4, 'permitted browser paths must actually invoke window.print');
     assert.equal(calls.printAsync.length, 0);
     assert.equal(calls.printToFileAsync.length, 0);
     assert.equal(calls.isAvailableAsync, 0);
