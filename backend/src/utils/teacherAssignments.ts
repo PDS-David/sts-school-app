@@ -23,7 +23,7 @@ export async function validateTeacherAssignments(client: PoolClient, schoolCode:
   }
 }
 /** Add missing grants without deleting history; demote only legacy-backed rows that fail explicit verification/scope rules. */
-export async function synchronizeAdminTeacherAssignments(client: PoolClient, userId: string, _decidedBy: string | null): Promise<void> {
+export async function synchronizeAdminTeacherAssignments(client: PoolClient, userId: string, decidedBy: string | null, mode: 'admin_allocation' | 'registration_approval' = 'admin_allocation'): Promise<void> {
   const users = await client.query('SELECT role,school_code,assigned_class,assigned_class_names,is_active,pending_admin_review FROM users WHERE id=$1 FOR UPDATE', [userId]);
   const user = users.rows[0];
   if (!user) throw new TeacherAssignmentValidationError('Teacher account not found while synchronizing assignments.');
@@ -41,33 +41,52 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
   const invalid = await client.query("SELECT tcs.class_id,tcs.subject_id FROM teacher_class_subjects tcs LEFT JOIN classes c ON c.id=tcs.class_id LEFT JOIN subjects s ON s.id=tcs.subject_id WHERE tcs.user_id=$1 AND (c.id IS NULL OR s.id IS NULL OR c.school_code<>$2 OR s.school_code<>$2)", [userId, schoolCode]);
   if (invalid.rows.length) throw new TeacherAssignmentValidationError('A class/subject assignment is missing or belongs to another school.');
   if (anchor) {
-    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,$3,'admin',jsonb_build_object('source','users.assigned_class','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=$4 AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher')", [userId, schoolCode, baseStatus, anchor]);
+    // The anchor class is the one class-teacher identity explicitly selected by
+    // the administrator. Registration approval materializes it as pending;
+    // only the approval transaction later records the decision.
+    await client.query(
+      `INSERT INTO teacher_assignments
+         (user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,legacy_ref)
+       SELECT $1,$2,c.id,'class_teacher',NULL,$3,
+              CASE WHEN $5='admin_allocation' THEN 'admin' ELSE 'legacy_backfill' END,
+              CASE WHEN $3='approved' AND $5='admin_allocation' THEN $6::uuid ELSE NULL END,
+              CASE WHEN $3='approved' AND $5='admin_allocation' THEN clock_timestamp() ELSE NULL END,
+              jsonb_build_object('source','users.assigned_class','class_name',c.name)
+                || CASE WHEN $3='approved' AND $5='admin_allocation'
+                        THEN jsonb_build_object('explicit_admin_approval',true,'approved_by',($6::uuid)::text)
+                        ELSE '{}'::jsonb END
+         FROM classes c
+        WHERE c.school_code=$2 AND c.name=$4
+          AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta
+                           WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher')`,
+      [userId, schoolCode, baseStatus, anchor, mode, decidedBy],
+    );
   }
   if (anchor && extras.length) {
     // Correct unsafe grants previously created by the old delete/rebuild helper.
     // These rows have explicit legacy evidence as additional classes, so they
     // are not central-only grants. Preserve their IDs and decision metadata.
     await client.query(
-      "UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_ADDITIONAL_CLASS',updated_at=clock_timestamp() FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id AND c.name=ANY($3::text[]) AND ta.role='class_teacher' AND ta.status='approved' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true'",
+      "UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_ADDITIONAL_CLASS',updated_at=clock_timestamp() FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id AND c.name=ANY($3::text[]) AND ta.role='class_teacher' AND ta.status='approved' AND ta.legacy_ref->>'source'='users.assigned_class_names' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true'",
       [userId, schoolCode, extras],
     );
-    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,'review_required','admin','LEGACY_ADDITIONAL_CLASS',jsonb_build_object('source','users.assigned_class_names','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=ANY($3::text[]) AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher')", [userId, schoolCode, extras]);
+    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,'review_required','legacy_backfill','LEGACY_ADDITIONAL_CLASS',jsonb_build_object('source','users.assigned_class_names','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=ANY($3::text[]) AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher')", [userId, schoolCode, extras]);
   }
   // Demote old auto-approved rows backed by NULL-created_by legacy evidence.
   // Keep row identity and historical decision metadata; the review note explains
   // why this grant no longer authorizes reporting.
   await client.query(
-    "UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_UNVERIFIED_GRANT',updated_at=clock_timestamp() FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=tcs.class_id AND ta.subject_id=tcs.subject_id AND tcs.user_id=ta.user_id AND tcs.created_by IS NULL AND c.school_code=ta.school_code AND ta.role='subject_teacher' AND ta.status='approved' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true'",
+    "UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_UNVERIFIED_GRANT',updated_at=clock_timestamp() FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=tcs.class_id AND ta.subject_id=tcs.subject_id AND tcs.user_id=ta.user_id AND tcs.created_by IS NULL AND c.school_code=ta.school_code AND ta.role='subject_teacher' AND ta.status='approved' AND ta.legacy_ref->>'source'='teacher_class_subjects' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true'",
     [userId, schoolCode],
   );
   // Legacy backfill did not constrain exact subject grants to the selected
   // class list or teacher subject catalogue. Correct such rows to review_required
   // unless an administrator has since explicitly approved the central identity.
   await client.query(
-    "UPDATE teacher_assignments ta SET status='review_required',review_note=CASE WHEN tcs.created_by IS NULL THEN 'LEGACY_UNVERIFIED_GRANT' WHEN c.name<>COALESCE(u.assigned_class,'') AND NOT (c.name=ANY(COALESCE(u.assigned_class_names,ARRAY[]::text[]))) THEN 'LEGACY_UNASSIGNED_CLASS_GRANT' ELSE 'LEGACY_UNASSIGNED_SUBJECT_GRANT' END,updated_at=clock_timestamp() FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id JOIN users u ON u.id=tcs.user_id WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=tcs.class_id AND ta.subject_id=tcs.subject_id AND ta.role='subject_teacher' AND ta.status='approved' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true' AND tcs.user_id=ta.user_id AND c.school_code=ta.school_code AND NOT (c.name=u.assigned_class AND tcs.created_by IS NOT NULL) AND (tcs.created_by IS NULL OR (c.name<>COALESCE(u.assigned_class,'') AND NOT (c.name=ANY(COALESCE(u.assigned_class_names,ARRAY[]::text[])))) OR NOT EXISTS (SELECT 1 FROM teacher_subjects ts WHERE ts.user_id=tcs.user_id AND ts.subject_id=tcs.subject_id))",
+    "UPDATE teacher_assignments ta SET status='review_required',review_note=CASE WHEN tcs.created_by IS NULL THEN 'LEGACY_UNVERIFIED_GRANT' WHEN c.name<>COALESCE(u.assigned_class,'') AND NOT (c.name=ANY(COALESCE(u.assigned_class_names,ARRAY[]::text[]))) THEN 'LEGACY_UNASSIGNED_CLASS_GRANT' ELSE 'LEGACY_UNASSIGNED_SUBJECT_GRANT' END,updated_at=clock_timestamp() FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id JOIN users u ON u.id=tcs.user_id WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=tcs.class_id AND ta.subject_id=tcs.subject_id AND ta.role='subject_teacher' AND ta.status='approved' AND ta.legacy_ref->>'source'='teacher_class_subjects' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true' AND tcs.user_id=ta.user_id AND c.school_code=ta.school_code AND NOT (c.name=u.assigned_class AND tcs.created_by IS NOT NULL) AND (tcs.created_by IS NULL OR (c.name<>COALESCE(u.assigned_class,'') AND NOT (c.name=ANY(COALESCE(u.assigned_class_names,ARRAY[]::text[])))) OR NOT EXISTS (SELECT 1 FROM teacher_subjects ts WHERE ts.user_id=tcs.user_id AND ts.subject_id=tcs.subject_id))",
     [userId, schoolCode],
   );
-  const grants = await client.query("SELECT c.id AS class_id,c.name AS class_name,tcs.subject_id,tcs.created_by,EXISTS (SELECT 1 FROM teacher_subjects ts WHERE ts.user_id=tcs.user_id AND ts.subject_id=tcs.subject_id) AS subject_listed FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id JOIN subjects s ON s.id=tcs.subject_id AND s.school_code=c.school_code WHERE tcs.user_id=$1 AND c.school_code=$2 ORDER BY c.id,tcs.subject_id", [userId, schoolCode]);
+  const grants = await client.query("SELECT c.id AS class_id,c.name AS class_name,tcs.subject_id,tcs.created_by,tcs.created_at,EXISTS (SELECT 1 FROM teacher_subjects ts WHERE ts.user_id=tcs.user_id AND ts.subject_id=tcs.subject_id) AS subject_listed FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id JOIN subjects s ON s.id=tcs.subject_id AND s.school_code=c.school_code WHERE tcs.user_id=$1 AND c.school_code=$2 ORDER BY c.id,tcs.subject_id", [userId, schoolCode]);
   for (const grant of grants.rows) {
     const isAnchor = !!anchor && grant.class_name === anchor;
     if (isAnchor && grant.created_by !== null) continue;
@@ -77,7 +96,20 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
     const note = grant.created_by === null ? 'LEGACY_UNVERIFIED_GRANT'
       : !classListed ? 'LEGACY_UNASSIGNED_CLASS_GRANT'
       : !grant.subject_listed ? 'LEGACY_UNASSIGNED_SUBJECT_GRANT' : null;
-    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,$3::integer,'subject_teacher',$4::integer,$5,'admin',$6,jsonb_build_object('source','teacher_class_subjects','class_id',$3,'subject_id',$4,'created_by',$7::uuid) WHERE NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=$3 AND ta.role='subject_teacher' AND ta.subject_id=$4)", [userId, schoolCode, grant.class_id, grant.subject_id, status, note, grant.created_by]);
+    await client.query(
+      `INSERT INTO teacher_assignments
+         (user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,review_note,legacy_ref)
+       SELECT $1,$2,$3::integer,'subject_teacher',$4::integer,$5,
+              CASE WHEN $7::uuid IS NOT NULL THEN 'admin' ELSE 'legacy_backfill' END,
+              CASE WHEN $5='approved' THEN $7::uuid ELSE NULL END,
+              CASE WHEN $5='approved' THEN $8::timestamptz ELSE NULL END,
+              $6,
+              jsonb_build_object('source','teacher_class_subjects','class_id',$3,'subject_id',$4,
+                                 'created_by',$7::uuid,'created_at',$8::timestamptz)
+         WHERE NOT EXISTS (SELECT 1 FROM teacher_assignments ta
+                            WHERE ta.user_id=$1 AND ta.class_id=$3 AND ta.role='subject_teacher' AND ta.subject_id=$4)`,
+      [userId, schoolCode, grant.class_id, grant.subject_id, status, note, grant.created_by, grant.created_at],
+    );
   }
 }
 /** Promote only pending rows that still match the teacher's current explicit, verified allocations. */
