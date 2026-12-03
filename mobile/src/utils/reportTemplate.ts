@@ -337,7 +337,7 @@ export function renderSessionReportHtml(
     <div class="student-name">${display(student.full_name, '')}</div>
     <div class="student-meta">${display(student.class_name, '')} &middot; Adm: ${display(student.admission_number)}</div>
   </div>
-  ${!complete ? '<div class="notice">' + (missingTermCount > 0 ? 'MISSING TERMS — ' + missingTermCount + ' of 3 terms have not been created/recorded. ' : '') + (incompleteAssessments > 0 ? 'INCOMPLETE ASSESSMENTS — ' + completedAssessments + ' of ' + expectedAssessments + ' expected term-subject assessments are complete. ' : '') + (sessionStatus === 'curriculum_unavailable' ? 'ASSESSMENT COMPLETENESS UNKNOWN — No active class curriculum is configured. ' : '') + 'Totals reflect only complete subject-term assessments.' + (noScores ? ' No scores have been entered yet.' : '') + '</div>' : ''}
+  ${!complete ? '<div class="notice">Session in progress. ' + (missingTermCount > 0 ? 'MISSING TERMS — ' + missingTermCount + ' of 3 terms have not been created/recorded. ' : '') + (incompleteAssessments > 0 ? 'INCOMPLETE ASSESSMENTS — ' + completedAssessments + ' of ' + expectedAssessments + ' expected term-subject assessments are complete. ' : '') + (sessionStatus === 'curriculum_unavailable' ? 'ASSESSMENT COMPLETENESS UNKNOWN — No active class curriculum is configured. ' : '') + 'Totals reflect only complete subject-term assessments.' + (noScores ? ' No scores have been entered yet.' : '') + '</div>' : ''}
   <table>
     <tr class="summary-row"><td class="summary-label">Terms Recorded</td><td class="summary-value">${termsPresent} / 3</td></tr>
     <tr class="summary-row"><td class="summary-label">Days Opened (session)</td><td class="summary-value">${display(attendance?.days_opened)}</td></tr>
