@@ -33,10 +33,12 @@ on:
       - "tests/mobile/report-remarks-screen.test.mts"
       - "tests/mobile/promotion-classes.test.mts"
       - "tests/mobile/subject-remarks.test.mts"
+      - "mobile/src/screens/ScoreEntryScreen.tsx"
+      - "tests/mobile/score-entry-screen.test.mts"
       - ".github/workflows/teacher-reporting-readiness.yml"
       - ".github/workflows/mobile-android-readiness.yml"
   push:
-    branches: [master]
+    branches: [master, ci/score-entry-focused-non-apk-20261203]
     paths:
       - "backend/src/routes/scores.ts"
       - "backend/src/routes/attendance.ts"
@@ -61,6 +63,8 @@ on:
       - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
       - "tests/mobile/teacher-reporting-workflow.test.mts"
       - "tests/mobile/report-print-export-policy.test.mts"
+      - "mobile/src/screens/ScoreEntryScreen.tsx"
+      - "tests/mobile/score-entry-screen.test.mts"
       - ".github/workflows/teacher-reporting-readiness.yml"
       - ".github/workflows/mobile-android-readiness.yml"
 
@@ -125,6 +129,8 @@ jobs:
           tests/mobile/report-remarks-screen.test.mts
           tests/mobile/promotion-classes.test.mts
           tests/mobile/subject-remarks.test.mts
+      - name: Run focused score-entry screen regressions
+        run: node --import tsx --test tests/mobile/score-entry-screen.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
       - name: Typecheck mobile
