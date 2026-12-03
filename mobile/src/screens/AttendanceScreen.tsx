@@ -10,7 +10,7 @@ import {
   createAttendanceIdempotencyKey, isAttendanceVersionConflict, isAttendanceIdempotencyKeyReuse,
 } from '../offline/attendanceVersioning';
 import { attendanceSelectionKey, buildAttendanceForm, buildAttendancePayload } from '../utils/attendance';
-import { saveAttendanceConflict, getAttendanceConflict, removeAttendanceConflict, buildAttendanceConflictRecordFromReplay, applyAttendanceConflictServerValues, cleanupAttendanceConflictRecovery, type AttendanceConflictRecord } from '../offline/attendanceConflicts';
+import { saveAttendanceConflict, getAttendanceConflict, removeAttendanceConflict, buildAttendanceConflictRecordFromReplay, applyAttendanceConflictServerValues, cleanupAttendanceConflictRecovery, markAttendanceConflictResolutionPending, type AttendanceConflictRecord } from '../offline/attendanceConflicts';
 import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
 import { Card, Btn, Input, Loader, Empty, SectionHeader } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
@@ -62,6 +62,7 @@ export default function AttendanceScreen({ navigation }: any) {
   const [loadedEntries, setLoadedEntries] = useState<Record<string, string>>({});
   const [attendanceVersions, setAttendanceVersions] = useState<Record<string, number>>({});
   const [conflictPending, setConflictPending] = useState(false);
+  const [resolutionCleanupPending, setResolutionCleanupPending] = useState(false);
   const [conflictRecord, setConflictRecord] = useState<AttendanceConflictRecord | null>(null);
   const [conflictServerValues, setConflictServerValues] = useState<Record<string, string>>({});
   const [conflictFailedIds, setConflictFailedIds] = useState<string[]>([]);
@@ -170,28 +171,63 @@ export default function AttendanceScreen({ navigation }: any) {
           getOutbox(namespace).catch(() => []),
           getFailedWrites(namespace).catch(() => []),
           getAttendanceIntents(namespace).catch(() => ({})),
-          getAttendanceConflict(scope).catch(() => null),
+          // Corrupt or unknown tombstones must fail closed; do not silently treat them as no conflict.
+          getAttendanceConflict(scope),
         ]);
         if (cancelled) return;
+        let activeConflict = durableConflict;
+        let resolutionPending = activeConflict?.resolution?.status === 'server_accepted_cleanup_pending';
+        const resolvedFailedIds = new Set(activeConflict?.resolution?.failedWriteIds ?? []);
+        const resolvedKeys = new Set(activeConflict?.resolution?.idempotencyKeys ?? []);
+        if (resolutionPending && activeConflict?.resolution) {
+          setResolutionCleanupPending(true);
+          setConflictPending(true);
+          setConflictRecord(activeConflict);
+          setConflictFailedIds([...resolvedFailedIds]);
+          setLoadNotice('A previous attendance save was already accepted. Local recovery cleanup is pending; do not submit these values again.');
+          try {
+            await cleanupAttendanceConflictRecovery(
+              activeConflict.resolution.failedWriteIds,
+              id => removeFailedWrite(id, namespace),
+              () => removeAttendanceConflict(scope),
+            );
+            activeConflict = null;
+            resolutionPending = false;
+            setResolutionCleanupPending(false);
+            setConflictRecord(null);
+            setConflictFailedIds([]);
+            setConflictPending(false);
+          } catch {
+            // Keep the durable tombstone. The retry button reruns this exact idempotent cleanup.
+          }
+        } else {
+          setResolutionCleanupPending(false);
+        }
+        const isTombstoned = (item: any) => {
+          const key = item.headers?.['Idempotency-Key'] ?? item.headers?.['idempotency-key'];
+          return resolvedFailedIds.has(item.id) || (typeof key === 'string' && resolvedKeys.has(key));
+        };
+        const activeQueue = queue.filter(item => !(item.url === '/attendance/bulk' && isTombstoned(item)));
+        const activeFailed = failed.filter(item => !isTombstoned(item));
         const rosterIds = classStudents.map(s => s.id);
-        const pending = pendingAttendance(queue, termId, rosterIds);
+        const pending = pendingAttendance(activeQueue, termId, rosterIds);
         const belongsToCurrentAttendance = (item: any) =>
           Number(item.data?.term_id) === termId &&
           (item.headers?.['x-school-code'] ?? (isAdmin ? '' : effectiveSchoolCode ?? '')) === (effectiveSchoolCode ?? '') &&
           Array.isArray(item.data?.entries) &&
           item.data.entries.some((entry: any) => rosterIds.includes(entry.student_id));
         // Only the explicit version-conflict code may enter stale-version recovery.
-        const conflicts = failed.filter(item =>
+        const conflicts = activeFailed.filter(item =>
           item.status === 409 && item.code === 'ATTENDANCE_VERSION_CONFLICT' && belongsToCurrentAttendance(item)
         );
         // Idempotency-key reuse is a separate permanent request error. Preserve its teacher values
         // in the form, but never create a version-conflict record or enable the discard workflow.
-        const idempotencyFailures = failed.filter(item =>
+        const idempotencyFailures = activeFailed.filter(item =>
           item.status === 409 && item.code === 'IDEMPOTENCY_KEY_REUSE' && belongsToCurrentAttendance(item)
         );
         // Older app versions persisted 409 failures without a code. They are ambiguous, so retain
         // their entries without guessing which recovery flow is appropriate.
-        const unclassified409Failures = failed.filter(item =>
+        const unclassified409Failures = activeFailed.filter(item =>
           item.status === 409 && !item.code && belongsToCurrentAttendance(item)
         );
         const replayConflictEntries = conflicts.flatMap(item => {
@@ -206,16 +242,16 @@ export default function AttendanceScreen({ navigation }: any) {
           const { item: current } = withoutStaleAttendance(item, intents);
           return (current?.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id));
         });
-        const durableEntries = (durableConflict?.entries ?? []).filter(entry => rosterIds.includes(entry.student_id));
-        const replayRecord = conflicts.length
+        const durableEntries = resolutionPending ? [] : (activeConflict?.entries ?? []).filter(entry => rosterIds.includes(entry.student_id));
+        const replayRecord = resolutionPending ? null : conflicts.length
           ? buildAttendanceConflictRecordFromReplay(
               scope,
               conflicts,
               replayConflictEntries,
               Date.now(),
-              durableConflict,
+              activeConflict,
             )
-          : durableConflict;
+          : activeConflict;
         // A replayed 409 must enter the same durable resolution path as a direct 409.
         // Persist before exposing the controls so reopening the screen restores the record.
         if (replayRecord && conflicts.length) {
@@ -225,14 +261,15 @@ export default function AttendanceScreen({ navigation }: any) {
         const serverForm = buildAttendanceForm(classStudents, r.data.attendance ?? [], []);
         const form = buildAttendanceForm(classStudents, r.data.attendance ?? [], [...pending, ...conflictEntries]);
         setAttendanceVersions(captureAttendanceVersions(rosterIds, r.data.attendance ?? [], scope));
-        setConflictFailedIds([...conflicts, ...idempotencyFailures, ...unclassified409Failures].map(item => item.id));
-        setConflictRecord(replayRecord);
+        setConflictFailedIds(resolutionPending ? [...resolvedFailedIds] : [...conflicts, ...idempotencyFailures, ...unclassified409Failures].map(item => item.id));
+        setConflictRecord(resolutionPending ? activeConflict : replayRecord);
         setConflictServerValues({});
-        setConflictPending(conflicts.length > 0 || !!replayRecord);
+        setResolutionCleanupPending(resolutionPending);
+        setConflictPending(resolutionPending || conflicts.length > 0 || !!replayRecord);
         setEntries(form);
         // For a conflicted offline save, compare preserved local values with the fresh server baseline
         // so the teacher can deliberately re-submit them against the newly loaded versions.
-        setLoadedEntries(conflicts.length || idempotencyFailures.length || unclassified409Failures.length || replayRecord ? serverForm : form);
+        setLoadedEntries(resolutionPending || conflicts.length || idempotencyFailures.length || unclassified409Failures.length || replayRecord ? serverForm : form);
         setLoadedKey(selectionKey);
         setLoadNotice([
           r.fromCache ? 'Offline: showing the attendance last loaded on this device. It may be out of date.' : '',
@@ -240,6 +277,7 @@ export default function AttendanceScreen({ navigation }: any) {
           conflicts.length ? 'A previous offline save conflicted with a newer server version. Your entered values are preserved; reload the latest versions before resolving.' : '',
           idempotencyFailures.length ? 'A previous attendance request was rejected because its idempotency key was reused with a different payload. Your entries are preserved; this is not a version conflict. Review them and press Save Attendance to send a new request.' : '',
           unclassified409Failures.length ? 'An earlier attendance request was rejected with an unclassified HTTP 409. Its entries are retained, but it cannot safely be treated as a version conflict. Review them and save again to create a new request.' : '',
+          resolutionPending ? 'A previous attendance save was already accepted. Local recovery cleanup is pending; do not submit these values again.' : '',
         ].filter(Boolean).join(' '));
       })
       .catch((e: any) => {
@@ -266,6 +304,10 @@ export default function AttendanceScreen({ navigation }: any) {
   const nextTermChanged = isAdmin && nextTermBegins.trim() !== savedNextTerm;
 
   const handleSave = async () => {
+    if (resolutionCleanupPending) {
+      setInfoDialog({ title: 'Attendance recovery cleanup pending', message: 'A previous attendance save was already accepted by the server. Retry local recovery cleanup before making another attendance submission.' });
+      return;
+    }
     if (savingRef.current) return;
     if (!selTerm) { setInfoDialog({ title: 'Select a term', message: 'Choose a term before saving attendance.' }); return; }
     if (!formReady) return;
@@ -394,31 +436,62 @@ export default function AttendanceScreen({ navigation }: any) {
         const nextVersions = captureAttendanceVersions(returnedIds, returned, scope);
         setAttendanceVersions(prev => ({ ...prev, ...nextVersions }));
       }
+      let resolutionTombstone: AttendanceConflictRecord | null = null;
+      if (conflictRecord || conflictFailedIds.length) {
+        const recoveryBase: AttendanceConflictRecord = conflictRecord ?? {
+          accountId: namespace,
+          schoolCode: effectiveSchoolCode,
+          className: selClass,
+          termId,
+          id: `attendance-resolution-${Date.now()}-${idempotencyKey}`,
+          createdAt: Date.now(),
+          entries: payload,
+          idempotencyKey,
+        };
+        resolutionTombstone = markAttendanceConflictResolutionPending(recoveryBase, conflictFailedIds, idempotencyKey);
+        try {
+          // Persist the one-key tombstone BEFORE deleting failed writes or the conflict record.
+          await saveAttendanceConflict(resolutionTombstone);
+          setConflictRecord(resolutionTombstone);
+          setResolutionCleanupPending(true);
+          setConflictPending(true);
+        } catch {
+          setConflictPending(true);
+          setResolutionCleanupPending(false);
+          setLoadNotice('Attendance was accepted by the server, but this device could not save the durable recovery marker. Do not submit these values again. Keep the app data intact and retry when storage is available.');
+          setInfoDialog({
+            title: 'Attendance saved; recovery marker not stored',
+            message: 'The server accepted your attendance, but the device could not persist the marker needed to finish local cleanup safely. Do not submit again or clear app data. Retry recovery after storage is available.',
+          });
+          return;
+        }
+      }
       try {
         await cleanupAttendanceConflictRecovery(
           conflictFailedIds,
           id => removeFailedWrite(id, namespace),
-          () => conflictRecord
+          () => (resolutionTombstone || conflictRecord)
             ? removeAttendanceConflict({ accountId: namespace, schoolCode: effectiveSchoolCode, className: selClass, termId })
             : Promise.resolve(),
         );
       } catch (cleanupError: any) {
-        // The server has accepted the save, so keep recovery locked and never invite
-        // the teacher to submit the same attendance batch again while local cleanup
-        // is incomplete. The durable conflict record remains the restart fallback.
+        // The durable tombstone remains in the scoped conflict record. Startup replay,
+        // failed-write retry and screen hydration all suppress this exact accepted request.
         setConflictPending(true);
-        setLoadNotice('Attendance was saved on the server, but local recovery cleanup is incomplete. Do not submit these values again. Check device storage and reopen attendance to retry recovery cleanup.');
+        setResolutionCleanupPending(!!resolutionTombstone);
+        setConflictRecord(resolutionTombstone ?? conflictRecord);
+        setConflictFailedIds(conflictFailedIds);
+        setLoadNotice('Attendance was saved on the server, but local recovery cleanup is incomplete. Do not submit these values again. Retry recovery cleanup before continuing.');
         setInfoDialog({
           title: 'Attendance saved; recovery cleanup incomplete',
-          message: 'The server accepted your attendance, but this device could not finish clearing the local recovery records. Do not press Save Attendance again. Your recovery state is being retained; check device storage and reopen this screen before continuing.',
+          message: 'The server accepted your attendance, but this device could not finish clearing the local recovery records. The durable recovery marker is retained; do not press Save Attendance again. Retry cleanup before continuing.',
         });
         return;
       }
       setConflictFailedIds([]);
-      if (conflictRecord) {
-        setConflictRecord(null);
-        setConflictServerValues({});
-      }
+      setConflictRecord(null);
+      setResolutionCleanupPending(false);
+      setConflictServerValues({});
       setConflictPending(false);
       setLoadNotice('');
       setInfoDialog({
@@ -500,7 +573,12 @@ export default function AttendanceScreen({ navigation }: any) {
         <Card>
           <SectionHeader title={`${selClass} Attendance`} />
           {loadNotice ? <Text style={styles.loadError}>{loadNotice}</Text> : null}
-          {conflictPending || conflictRecord ? (
+          {resolutionCleanupPending ? (
+            <View style={styles.loadErrorWrap}>
+              <Text style={styles.loadError}>A previous attendance save was already accepted by the server. Durable local recovery cleanup is still pending, so no new attendance write will be sent.</Text>
+              <Btn label="Retry recovery cleanup" onPress={() => setAttendanceRetry(v => v + 1)} variant="outline" />
+            </View>
+          ) : conflictPending || conflictRecord ? (
             <View style={styles.loadErrorWrap}>
               <Text style={styles.loadError}>Conflict recovery is required. Your local entries are retained and automatic replay is stopped for this rejected save.</Text>
               <Btn label="Reload latest versions (keep my entries)" onPress={async () => {

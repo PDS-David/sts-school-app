@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createOutboxStore } from './outboxStore';
 import { withoutSupersededAttendance, withoutStaleAttendance, attendanceIntentKey, intentOf, type AttendanceIntents } from './attendanceQueue';
 import { createSerialQueue } from './serialQueue';
+import { isAttendanceFailedWriteResolutionPending } from './attendanceConflicts';
 
 // ── Per-user namespace ──────────────────────────────────────────────────────
 // The cache and outbox below are prefixed with whichever user is currently
@@ -272,6 +273,10 @@ export function requeueFailedWrite(id: string, userNamespace?: string): Promise<
   const run = (async (): Promise<RequeueResult> => {
     const item = (await failedOutbox.getAll(userNamespace)).find((f) => f.id === id);
     if (!item) return { requeued: false, supersededStudentIds: [] };
+    const idempotencyKey = item.headers?.['Idempotency-Key'] ?? item.headers?.['idempotency-key'];
+    if (item.url === '/attendance/bulk' && await isAttendanceFailedWriteResolutionPending(userNamespace ?? namespace, item.id, idempotencyKey)) {
+      return { requeued: false, supersededStudentIds: [] };
+    }
     // An attendance 409 is a permanent server decision, not a transient retry.
     // Keep the failed payload/key available for screen recovery; a new deliberate save gets a new key.
     if (item.status === 409 && item.url === '/attendance/bulk') {

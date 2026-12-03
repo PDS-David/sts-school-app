@@ -3,10 +3,20 @@ name: Attendance 409 PR validation
 on:
   pull_request:
     branches:
-      - agent3/attendance-409-safe-base-20261203
+      - master
     paths:
+      - "backend/schema.sql"
+      - "backend/migrations/**"
+      - "backend/migrations/README.md"
+      - ".github/workflows/production-db-migrations.yml"
       - "backend/src/routes/attendance.ts"
+      - "backend/src/routes/academic.ts"
+      - "backend/src/routes/students.ts"
+      - "backend/src/utils/scope.ts"
+      - "backend/src/utils/attendanceIdempotency.ts"
+      - "tests/backend-pin-startup-and-migrations.integration.test.mts"
       - "tests/backend-attendance-version-idempotency.integration.test.mts"
+      - "mobile/src/api/client.ts"
       - "mobile/src/offline/attendanceVersioning.ts"
       - "mobile/src/offline/attendanceConflicts.ts"
       - "mobile/src/offline/storage.ts"
@@ -15,6 +25,7 @@ on:
       - "tests/mobile/attendance-versioning.test.mts"
       - "tests/mobile/attendance-conflicts.test.mts"
       - "tests/mobile/attendance-workflow.test.mts"
+      - "tests/mobile/offline-write-confirmation.test.mts"
 
 permissions:
   contents: read

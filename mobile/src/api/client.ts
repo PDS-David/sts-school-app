@@ -32,6 +32,7 @@ import { getSecureItem, setSecureItem, deleteSecureItems, migrateLegacyTokens } 
 import { resolveApiBaseUrl } from '../../config/apiTarget';
 import { shouldEnqueueOfflineWrite, isAccountSwitchCancellation } from '../offline/replayPolicy';
 import { replayOutbox } from '../offline/outboxReplay';
+import { isAttendanceRequestResolutionPending } from '../offline/attendanceConflicts';
 import { createBackendReadinessGate } from './backendReadiness';
 
 // Kicked off once at module load (not awaited here) and awaited lazily by
@@ -453,6 +454,11 @@ export async function flushOutbox(): Promise<{ synced: number; failed: number; r
     // reason, in a failed-writes list the teacher can see — never dropped and
     // never retried automatically.
     quarantine: async (item, failure) => { await addFailedWrite(item, failure, userNamespace); },
+    isSuppressed: async item => {
+      if (item.url !== '/attendance/bulk') return false;
+      const key = (item.headers as any)?.['Idempotency-Key'] ?? (item.headers as any)?.['idempotency-key'];
+      return typeof key === 'string' && key.length > 0 ? isAttendanceRequestResolutionPending(userNamespace, key) : false;
+    },
   });
 
   inFlightFlushes.set(userNamespace, flushPromise);

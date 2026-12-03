@@ -21,6 +21,7 @@ export interface ReplayDeps<T extends ReplayItem> {
    * exactly-once guarantee: it is lost if the app restarts before removal succeeds.
    */
   acknowledged?: Set<string>;
+  isSuppressed?: (item: T) => Promise<boolean>;
 }
 
 export interface ReplayResult {
@@ -53,6 +54,10 @@ export async function replayOutbox<T extends ReplayItem>(deps: ReplayDeps<T>): P
   let failed = 0;
   for (const item of queue) {
     if (!deps.isStillCurrent()) break;
+    if (await deps.isSuppressed?.(item)) {
+      try { await deps.remove(item.id); deps.acknowledged?.delete(item.id); synced++; } catch { break; }
+      continue;
+    }
     if (!deps.acknowledged?.has(item.id)) {
       try {
         await deps.send(item);

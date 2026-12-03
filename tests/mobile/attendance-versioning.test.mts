@@ -218,3 +218,44 @@ test('mocked end-to-end version conflict: load, edit, 409, preserve, reload, rev
   server.version++;
   assert.deepEqual(server, { days_present: 12, version: 5 });
 });
+
+test('process restart after server acceptance replays the exact idempotent attendance operation', async () => {
+  const storage = memoryStorage();
+  const store = createOutboxStore<any>(storage, () => 'teacher-account', 'offline_outbox:');
+  const payload = { term_id: 3, entries: [{ student_id: 's1', days_present: 11, expected_version: 6 }] };
+  const key = 'attendance-stable-across-process-restart';
+  await store.enqueue({ id: 'attendance-write-1', method: 'put', url: '/attendance/bulk', data: payload, headers: { 'Idempotency-Key': key, 'x-school-code': 'SCH-A' } });
+  const accepted = new Map<string, string>();
+  let logicalChanges = 0;
+  const send = async (item: any) => {
+    const body = JSON.stringify(item.data);
+    const prior = accepted.get(item.headers['Idempotency-Key']);
+    if (prior !== undefined) { assert.equal(prior, body); return; }
+    accepted.set(item.headers['Idempotency-Key'], body); logicalChanges++;
+  };
+  const first = await replayOutbox({ getQueue: () => store.getAll(), send, remove: async () => { throw new Error('simulated local storage removal failure'); }, quarantine: async () => {}, isStillCurrent: () => true, acknowledged: new Set<string>() });
+  assert.deepEqual(first, { synced: 0, failed: 0, remaining: 1 }); assert.equal(logicalChanges, 1);
+  const second = await replayOutbox({ getQueue: () => store.getAll(), send, remove: async id => { const remaining = (await store.getAll()).filter(item => item.id !== id); await storage.setItem('offline_outbox:teacher-account', JSON.stringify(remaining)); }, quarantine: async () => {}, isStillCurrent: () => true, acknowledged: new Set<string>() });
+  assert.deepEqual(second, { synced: 1, failed: 0, remaining: 0 }); assert.equal(logicalChanges, 1);
+  assert.deepEqual(JSON.parse(accepted.get(key)!), payload); assert.equal((await store.getAll()).length, 0);
+});
+
+test('durable tombstone suppresses an already accepted attendance outbox item after process restart', async () => {
+  const storage = memoryStorage();
+  const store = createOutboxStore<any>(storage, () => 'teacher-account', 'offline_outbox:');
+  await store.enqueue({ id: 'accepted-attendance-write', method: 'put', url: '/attendance/bulk', data: { term_id: 3, entries: [{ student_id: 's1', days_present: 11, expected_version: 6 }] }, headers: { 'Idempotency-Key': 'accepted-key', 'x-school-code': 'SCH-A' } });
+  let sends = 0;
+  const result = await replayOutbox({ getQueue: () => store.getAll(), send: async () => { sends++; }, remove: async id => { const remaining = (await store.getAll()).filter(item => item.id !== id); await storage.setItem('offline_outbox:teacher-account', JSON.stringify(remaining)); }, quarantine: async () => {}, isStillCurrent: () => true, isSuppressed: async item => item.headers?.['Idempotency-Key'] === 'accepted-key' });
+  assert.equal(sends, 0); assert.deepEqual(result, { synced: 1, failed: 0, remaining: 0 });
+});
+
+test('attendance screen never sends a second write while resolving an accepted save or discarding conflicts', () => {
+  const screen = readFileSync(new URL('../../mobile/src/screens/AttendanceScreen.tsx', import.meta.url), 'utf8');
+  const discardStart = screen.indexOf('const nextEntries = applyAttendanceConflictServerValues');
+  const discardEnd = screen.indexOf('setConflictPending(false)', discardStart);
+  const discardHandler = screen.slice(discardStart, discardEnd);
+  assert.ok(discardStart >= 0 && !discardHandler.includes('api.put('));
+  assert.ok(screen.includes('Attendance saved; recovery cleanup incomplete'));
+  assert.ok(screen.includes('Could not discard attendance entries'));
+  assert.ok(screen.includes('markAttendanceConflictResolutionPending'));
+});

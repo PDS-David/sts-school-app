@@ -1,22 +1,43 @@
-# Attendance conflict resolution tombstone — deferred design
+# Durable attendance conflict-resolution tombstone
 
-## Decision
+## Status
 
-This compatibility patch does **not** add a resolved-conflict tombstone. The current recovery record, failed-write records, and outbox are stored as separate AsyncStorage keys. AsyncStorage does not provide a multi-key transaction, and replay can start independently of the attendance screen. Adding a marker only to screen hydration would therefore not prevent the outbox replay path from observing and resubmitting a stale failed write.
+Implemented in the consolidated attendance integration candidate.
 
-## Safe design required before implementation
+## Record and scope
 
-1. Define a versioned tombstone scoped by account, school code, class, and term. It must identify the exact conflict record ID, exact failed-write IDs, and the original idempotency keys. It must not suppress later saves for the same class/term.
-2. Persist the tombstone with status `resolving` **before** deleting any failed-write or conflict record. If persisting the tombstone fails, do not start destructive cleanup or update the UI.
-3. Make both startup/outbox replay and attendance-screen hydration load tombstones first. Replay must skip only the exact failed-write IDs / idempotency keys named by a valid tombstone; screen hydration must not reconstruct those same rejected writes as a new conflict.
-4. Delete the named failed-write records, then the scoped conflict record. Verify each targeted record is absent before removing the tombstone. If any step fails, retain the tombstone and retry the same idempotent cleanup on the next startup.
-5. Add crash-boundary tests for interruption after tombstone write, after each failed-write deletion, after conflict deletion, and before tombstone deletion. Also test concurrent new saves, account/school switching, corrupt/unknown tombstone versions, and duplicate IDs.
-6. Define downgrade behavior. Older app versions do not understand tombstones and may replay the original outbox items. A safe rollout therefore needs an explicit minimum-client/upgrade policy or a server-side resolution contract that older clients cannot bypass.
+The resolution tombstone is stored as versioned metadata on the existing `attendance_conflict` record, using the same single AsyncStorage key. It is scoped by account, school code, class and term and contains the conflict record ID, `server_accepted_cleanup_pending` status, exact failed-write IDs, exact idempotency keys (including the newly accepted save key), resolution timestamp and schema version.
 
-## Backward compatibility and migration
+Using the existing conflict key avoids pretending AsyncStorage can atomically update multiple independent keys.
 
-No migration is performed by this patch. Existing conflict records and failed-write records remain in their current formats and continue to be read by the current code. A future tombstone implementation should treat an absent tombstone as the legacy format, validate versioned tombstones strictly, and never infer that a conflict is resolved merely because a tombstone is malformed or unreadable.
+## Required order
 
-## Remaining blocker
+1. After the server confirms a save, persist the tombstone before deleting any failed-write or conflict record.
+2. If tombstone persistence fails, do not begin destructive cleanup. Keep the current screen locked and tell the teacher not to submit again.
+3. Remove only the named failed-write records.
+4. Remove the scoped conflict record last. If any cleanup step fails, the tombstone remains.
+5. On screen hydration, load the tombstone before rebuilding conflicts from failed writes. Retry the same idempotent cleanup and do not show the old rejected values as a fresh conflict.
+6. Background outbox replay and manual failed-write retry consult the tombstone. They suppress only the exact account-scoped failed-write IDs or idempotency keys it names. A new save with a different key is not suppressed.
+7. Invalid JSON, mismatched scope, or an unknown tombstone version fails closed: screen recovery reports an error and replay/retry does not send the write.
 
-The repository currently lacks a shared tombstone-aware replay gate and a defined old-client downgrade contract. Implementing only a marker write in the screen would create a false claim of restart safety: background replay could still submit the old request, and an older app could ignore the marker. The tombstone should be implemented only together with the replay gate, screen hydration behavior, verified cleanup lifecycle, downgrade policy, and process-restart tests described above.
+## Restart and replay behavior
+
+A crash after the tombstone is persisted leaves enough durable information to resume cleanup. A crash after some failed-write removals is safe because removals are idempotent and the tombstone remains until the scoped conflict record is removed. An outbox item whose idempotency key is covered by the tombstone is removed locally without another network send.
+
+If the server accepted a request but the device cannot persist the tombstone at all, the app does not delete any recovery record and blocks another submission in the current screen. The backend's version check still rejects stale writes, but that storage-failure case cannot be made restart-transparent without a successful durable write; the UI explicitly reports this limitation rather than claiming cleanup completed.
+
+## Older-client / downgrade contract
+
+The backend requires both a valid `Idempotency-Key` and a non-negative `expected_version` for attendance writes. An older client that does not send these fields receives HTTP 400 and cannot bypass version checks. Replaying the exact same accepted key and payload returns the stored idempotent response; reusing a key with a different payload returns the distinct `IDEMPOTENCY_KEY_REUSE` 409 response.
+
+**Rollout constraint:** distribute/require the version-aware mobile client before enabling the backend migration in production. This integration does not deploy the backend or run production migrations.
+
+## Verification added
+
+- tombstone persistence and recreation;
+- exact account/failed-write/idempotency-key suppression;
+- no suppression of a later save with a different key;
+- partial cleanup failure and retry;
+- unknown/corrupt tombstone fail-closed behavior;
+- outbox replay skips a tombstoned accepted request without a network send;
+- process-restart replay retains the original idempotency key and produces one logical write.
