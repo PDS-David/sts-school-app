@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createOutboxStore } from './outboxStore';
-import { withoutSupersededAttendance } from './attendanceQueue';
+import { withoutSupersededAttendance, withoutStaleAttendance, attendanceIntentKey, intentOf, type AttendanceIntents } from './attendanceQueue';
+import { createSerialQueue } from './serialQueue';
 
 // ── Per-user namespace ──────────────────────────────────────────────────────
 // The cache and outbox below are prefixed with whichever user is currently
@@ -113,6 +114,8 @@ export interface QueuedRequest {
   /** Tenant context captured at enqueue time; never replay a write under a later school selection. */
   headers?: Record<string, string>;
   createdAt: number;
+  /** When the person chose this value (attendance). Kept across a rejection and a retry; see attendanceOrdering.ts. */
+  intentAt?: number;
 }
 
 function isQueuedRequest(value: unknown): value is QueuedRequest {
@@ -123,7 +126,8 @@ function isQueuedRequest(value: unknown): value is QueuedRequest {
     && ['post', 'put', 'patch', 'delete'].includes(item.method as string)
     && typeof item.url === 'string'
     && (item.headers === undefined || (typeof item.headers === 'object' && item.headers !== null && Object.values(item.headers as Record<string, unknown>).every(value => typeof value === 'string')))
-    && typeof item.createdAt === 'number';
+    && typeof item.createdAt === 'number'
+    && (item.intentAt === undefined || typeof item.intentAt === 'number');
 }
 
 const outbox = createOutboxStore<QueuedRequest>(
@@ -155,6 +159,33 @@ export function removeFromOutbox(id: string, userNamespace?: string): Promise<vo
 
 export function supersedeQueuedAttendance(termId: number, studentIds: string[], userNamespace?: string): Promise<void> {
   return outbox.update(items => withoutSupersededAttendance(items, termId, studentIds), userNamespace);
+}
+
+// ── Attendance intent ledger ──────────────────────────────────────────────────
+// The newest intentional save per student and term, per account. Replays and retries consult it so a
+// value the teacher has since replaced can never be delivered over the newer one.
+const INTENT_PREFIX = 'attendance_intent:';
+const intentMutations = createSerialQueue();
+
+export async function getAttendanceIntents(userNamespace: string = namespace): Promise<AttendanceIntents> {
+  try {
+    const raw = await AsyncStorage.getItem(`${INTENT_PREFIX}${userNamespace}`);
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as AttendanceIntents : {};
+  } catch {
+    return {};
+  }
+}
+
+export function recordAttendanceIntent(termId: number, studentIds: string[], intentAt: number, userNamespace: string = namespace): Promise<void> {
+  return intentMutations(async () => {
+    const next = { ...(await getAttendanceIntents(userNamespace)) };
+    for (const id of studentIds) {
+      const key = attendanceIntentKey(termId, id);
+      next[key] = Math.max(next[key] ?? 0, intentAt);
+    }
+    await AsyncStorage.setItem(`${INTENT_PREFIX}${userNamespace}`, JSON.stringify(next));
+  });
 }
 
 export function outboxCount(userNamespace?: string): Promise<number> {
@@ -217,18 +248,34 @@ export function removeFailedWrite(id: string, userNamespace?: string): Promise<v
 // Concurrent retries of the same failed write (e.g. a double tap on "Retry") share one
 // operation. Without this both callers read the failed copy before either removed it and
 // each queued a copy, so the write would be sent twice.
-const requeueInFlight = new Map<string, Promise<void>>();
+const requeueInFlight = new Map<string, Promise<RequeueResult>>();
 
-/** Puts a failed write back in the outbox for another attempt (re-queue first, then drop the failed copy). */
-export function requeueFailedWrite(id: string, userNamespace?: string): Promise<void> {
+export interface RequeueResult {
+  /** The write went back in the outbox (possibly without the students a newer save replaced). */
+  requeued: boolean;
+  /** Students whose retried value was NOT re-sent because a newer intentional save replaced it. */
+  supersededStudentIds: string[];
+}
+
+/**
+ * Puts a failed write back in the outbox for another attempt (re-queue first, then drop the failed copy).
+ * The retry keeps the time the teacher chose the value, so it can never overwrite a newer one; anything a
+ * newer save replaced is reported back to the caller instead of being re-sent or silently lost.
+ */
+export function requeueFailedWrite(id: string, userNamespace?: string): Promise<RequeueResult> {
   const key = `${userNamespace ?? namespace}:${id}`;
   const existing = requeueInFlight.get(key);
   if (existing) return existing;
-  const run = (async () => {
+  const run = (async (): Promise<RequeueResult> => {
     const item = (await failedOutbox.getAll(userNamespace)).find((f) => f.id === id);
-    if (!item) return;
-    await enqueueRequest({ method: item.method, url: item.url, data: item.data, headers: item.headers }, userNamespace);
+    if (!item) return { requeued: false, supersededStudentIds: [] };
+    const intentAt = intentOf(item);
+    const { item: fresh, dropped } = withoutStaleAttendance({ ...item, intentAt }, await getAttendanceIntents(userNamespace));
+    if (fresh) {
+      await enqueueRequest({ method: item.method, url: item.url, data: fresh.data, headers: item.headers, ...(item.url === '/attendance/bulk' ? { intentAt } : {}) }, userNamespace);
+    }
     await failedOutbox.remove(id, userNamespace);
+    return { requeued: !!fresh, supersededStudentIds: dropped };
   })();
   requeueInFlight.set(key, run);
   const done = () => { if (requeueInFlight.get(key) === run) requeueInFlight.delete(key); };

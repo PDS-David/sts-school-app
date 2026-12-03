@@ -153,12 +153,14 @@ test('screen wiring: double-tap lock, stale-selection guard, queue ordering and 
   assert.ok(handler.includes('if (savingRef.current) return;'));
   assert.ok(handler.indexOf('savingRef.current = true') < handler.indexOf('await '), 'locked before the first await');
   assert.ok(handler.includes('if (!formReady) return;'));
-  const flushAt = handler.indexOf('await flushOutbox()');
+  const orderedAt = handler.indexOf('await saveAttendanceInOrder(');
   const putAt = handler.indexOf("api.put('/attendance/bulk'");
   const confirmAt = handler.indexOf('isServerConfirmedWrite(');
-  const supersedeAt = handler.indexOf('await supersedeQueuedAttendance(');
-  assert.ok(flushAt > 0 && flushAt < putAt, 'older queued writes go first');
-  assert.ok(supersedeAt > confirmAt && confirmAt > putAt, 'queued values are dropped only after a confirmed save');
+  assert.ok(orderedAt > 0 && putAt > orderedAt, 'the save is sent inside the ordered attendance lane');
+  assert.ok(handler.includes('_attendanceIntentAt: intentAt'), 'the queued copy keeps the time the teacher chose the value');
+  assert.ok(handler.includes('recordAttendanceIntent(') && handler.includes('supersedeQueuedAttendance('));
+  assert.ok(!handler.includes('flushOutbox'), 'ordering no longer depends on a racy pre-flush');
+  assert.ok(confirmAt > putAt, 'confirmation is judged after the send');
   assert.ok(screen.includes('r.fromCache') && screen.includes('waiting to sync'));
   assert.ok(screen.includes("scope: 'attendance'"), 'only class-teacher classes are offered');
   assert.ok(screen.includes('You have no approved class-teacher assignment'));

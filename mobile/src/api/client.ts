@@ -4,9 +4,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   cacheGet, cacheSet, cacheInvalidatePrefix,
   enqueueRequest, getOutbox, removeFromOutbox, addFailedWrite,
-  isOnline, subscribeConnectivity, setCacheNamespace, getCacheNamespace,
+  isOnline, subscribeConnectivity, setCacheNamespace, getCacheNamespace, getAttendanceIntents,
   type QueuedRequest,
 } from '../offline';
+import { sendQueuedAttendanceInOrder } from '../offline/attendanceOrdering';
 
 // A write to e.g. `/scores/bulk` should invalidate cached GETs under
 // `/scores` (including `/scores/report/:id`, `/scores/session-report/:id`,
@@ -347,6 +348,8 @@ api.interceptors.response.use(
           url: original.url ?? '',
           data: parsedData,
           ...(schoolCode ? { headers: { 'x-school-code': String(schoolCode) } } : {}),
+          // Attendance keeps the time the teacher chose the value, so a replay or retry can tell old from new.
+          ...(typeof (original as any)._attendanceIntentAt === 'number' ? { intentAt: (original as any)._attendanceIntentAt } : {}),
         }, requestNamespace);
 
         // Best-effort synthetic response so calling screens don't have to special-case
@@ -407,14 +410,28 @@ export async function flushOutbox(): Promise<{ synced: number; failed: number; r
   const flushPromise = replayOutbox<QueuedRequest>({
     getQueue: () => getOutbox(userNamespace),
     send: async (item) => {
-      await api.request({
-        method: item.method,
-        url: item.url,
-        data: item.data,
-        headers: item.headers,
-        _skipOfflineQueue: true,
-        _cacheNamespace: userNamespace,
-      } as any);
+      const dispatch = async (queued: QueuedRequest) => {
+        await api.request({
+          method: queued.method,
+          url: queued.url,
+          data: queued.data,
+          headers: queued.headers,
+          _skipOfflineQueue: true,
+          _cacheNamespace: userNamespace,
+        } as any);
+      };
+      // Attendance is one value per student and term, so it is sent through the attendance lane, using the
+      // stored copy and the newest intents at the moment of sending (not the snapshot this flush started with).
+      if (item.url === '/attendance/bulk') {
+        await sendQueuedAttendanceInOrder(item, {
+          namespace: userNamespace,
+          current: async (id) => (await getOutbox(userNamespace)).find((queued) => queued.id === id) ?? null,
+          intents: () => getAttendanceIntents(userNamespace),
+          send: dispatch,
+        });
+        return;
+      }
+      await dispatch(item);
     },
     remove: (id) => removeFromOutbox(id, userNamespace),
     acknowledged: (acknowledgedSends.get(userNamespace) ?? acknowledgedSends.set(userNamespace, new Set()).get(userNamespace)!),

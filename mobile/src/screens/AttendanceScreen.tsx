@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
-import api, { flushOutbox } from '../api/client';
-import { getCacheNamespace, getOutbox, supersedeQueuedAttendance } from '../offline/storage';
+import api from '../api/client';
+import { getCacheNamespace, getOutbox, supersedeQueuedAttendance, recordAttendanceIntent } from '../offline/storage';
+import { saveAttendanceInOrder } from '../offline/attendanceOrdering';
 import { pendingAttendance } from '../offline/attendanceQueue';
 import { attendanceSelectionKey, buildAttendanceForm, buildAttendancePayload } from '../utils/attendance';
 import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
@@ -244,10 +245,18 @@ export default function AttendanceScreen({ navigation }: any) {
       }
       // Step 2: the attendance batch (atomic on the server).
       try {
-        // Send any older queued attendance first so it cannot land after these newer values.
-        const queue = await getOutbox(namespace).catch(() => []);
-        if (pendingAttendance(queue, termId, studentIds).length) await flushOutbox().catch(() => {});
-        attendanceResponse = await api.put('/attendance/bulk', { term_id: termId, entries: payload });
+        // One lane per account: a background sync that is already sending finishes first, and anything it has
+        // not sent yet is re-checked against this save, so the latest edit is always the last to arrive.
+        attendanceResponse = await saveAttendanceInOrder({
+          namespace,
+          termId,
+          entries: payload,
+          put: (intentAt) => api.put('/attendance/bulk', { term_id: termId, entries: payload }, { _attendanceIntentAt: intentAt } as any),
+          isConfirmed: isServerConfirmedWrite,
+          // Anything older still queued for these students is now obsolete.
+          supersedeQueued: () => supersedeQueuedAttendance(termId, studentIds, namespace),
+          recordIntent: (intentAt) => recordAttendanceIntent(termId, studentIds, intentAt, namespace),
+        });
       } catch (e: any) {
         setInfoDialog({
           title: termSaved ? 'Term details saved, attendance NOT saved' : 'Could not save attendance',
@@ -265,8 +274,6 @@ export default function AttendanceScreen({ navigation }: any) {
         });
         return;
       }
-      // Anything older still queued for these students is now obsolete.
-      await supersedeQueuedAttendance(termId, studentIds, namespace).catch(() => {});
       setLoadedEntries(prev => ({ ...prev, ...Object.fromEntries(payload.map(e => [e.student_id, String(e.days_present)])) }));
       setLoadNotice('');
       setInfoDialog({

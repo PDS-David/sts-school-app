@@ -8,6 +8,7 @@ import { SidebarLayout, SidebarItem, SidebarAction } from '../components/Sidebar
 import { navigationRef } from './navigationRef';
 import { useIsWide } from '../components/layout';
 import { useAuth } from '../api/AuthContext';
+import { AttendanceAccessProvider, useAttendanceAccess } from '../components/AttendanceAccess';
 
 import TeacherDashboardHomeScreen from '../screens/teacher/TeacherDashboardHomeScreen';
 import TeacherClassesScreen from '../screens/teacher/TeacherClassesScreen';
@@ -47,6 +48,8 @@ function DashStackNavigator() {
 }
 
 function ReportsStackNavigator({ subjectTeacher = false }: { subjectTeacher?: boolean }) {
+  // Attendance follows approved class-teacher assignments, not the legacy assigned_class field.
+  const { canTakeAttendance } = useAttendanceAccess();
   return (
     <ReportsStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
       <ReportsStack.Screen name="ReportsHome" component={TeacherClassesScreen} />
@@ -56,7 +59,7 @@ function ReportsStackNavigator({ subjectTeacher = false }: { subjectTeacher?: bo
       {!subjectTeacher && <ReportsStack.Screen name="SessionReport" component={SessionReportScreen} options={{ headerShown: true, title: 'Session Report', ...opts }} />}
       {!subjectTeacher && <ReportsStack.Screen name="AddStudent" component={AddStudentScreen} options={{ headerShown: true, title: 'Add Physical-Class Student', ...opts }} />}
       <ReportsStack.Screen name="ScoreEntry" component={ScoreEntryScreen} options={{ headerShown: true, title: 'Enter / Edit Scores', ...opts }} />
-      {!subjectTeacher && <ReportsStack.Screen name="Attendance" component={AttendanceScreen} options={{ headerShown: true, title: 'Attendance', ...opts }} />}
+      {canTakeAttendance && <ReportsStack.Screen name="Attendance" component={AttendanceScreen} options={{ headerShown: true, title: 'Attendance', ...opts }} />}
       {!subjectTeacher && <ReportsStack.Screen name="ReportRemarks" component={ReportRemarksScreen} options={{ headerShown: true, title: 'Report Remarks', ...opts }} />}
       {!subjectTeacher && <ReportsStack.Screen name="PromoteStudents" component={PromoteStudentsScreen} options={{ headerShown: true, title: 'Promote / Retain / Remove', ...opts }} />}
     </ReportsStack.Navigator>
@@ -106,6 +109,7 @@ export default function TeacherTabs() {
   const isWide = useIsWide();
 
   return (
+    <AttendanceAccessProvider>
     <SidebarLayout items={SIDEBAR_ITEMS} activeRouteName={activeRouteName} quickActions={QUICK_ACTIONS}>
       <Tab.Navigator
         id={undefined}
@@ -123,5 +127,6 @@ export default function TeacherTabs() {
         <Tab.Screen name="MoreTab" component={MoreStackNavigator} options={{ title: 'More', tabBarIcon: ({ color, size }) => <Ionicons name="menu" size={size} color={color} /> }} />
       </Tab.Navigator>
     </SidebarLayout>
+    </AttendanceAccessProvider>
   );
 }

@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '../../components/UI';
 import { Colors, Spacing, Fonts } from '../../theme';
 import { AppHeader } from '../../components/AppHeader';
 import { useAuth } from '../../api/AuthContext';
+import { useAttendanceAccess } from '../../components/AttendanceAccess';
 
 const ITEMS: { icon: keyof typeof Ionicons.glyphMap; label: string; sub: string; screen: string; color: string }[] = [
   { icon: 'person-add-outline', label: 'Add Student', sub: 'Create a student record in your assigned physical class', screen: 'AddStudent', color: '#2E7D32' },
@@ -17,13 +18,17 @@ const ITEMS: { icon: keyof typeof Ionicons.glyphMap; label: string; sub: string;
 
 export default function TeacherClassesScreen({ navigation }: any) {
   const { user } = useAuth();
+  const attendanceAccess = useAttendanceAccess();
+  // Re-check approved classes whenever this menu comes back into view (an admin may have approved or changed them).
+  useEffect(() => navigation.addListener?.('focus', attendanceAccess.refresh), [navigation, attendanceAccess.refresh]);
   const subjectTeacher = !!user && user.role === 'teacher' && !user.assigned_class;
   const visibleItems = subjectTeacher ? ITEMS.filter(item => item.screen === 'Students' || item.screen === 'ScoreEntry') : ITEMS;
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
       <AppHeader title="Student Reports" />
       <ScrollView contentContainerStyle={{ padding: Spacing.md }}>
-        {visibleItems.map((it) => (
+        {/* Attendance follows approved class-teacher assignments; every other entry keeps its existing visibility. */}
+        {ITEMS.filter(item => item.screen === 'Attendance' ? attendanceAccess.canTakeAttendance : visibleItems.includes(item)).map((it) => (
           <TouchableOpacity key={it.label} onPress={() => navigation.navigate(it.screen)} activeOpacity={0.8}>
             <Card style={styles.row}>
               <View style={[styles.iconWrap, { backgroundColor: it.color + '20' }]}>
