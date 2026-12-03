@@ -6,7 +6,7 @@ import { Colors, Spacing, Fonts, Radius } from '../../theme';
 import { useAuth } from '../../api/AuthContext';
 
 export default function TeacherReportScreen({ route, navigation }: any) {
-  const { studentId } = route.params as { studentId: string };
+  const { studentId, classTeacherScope: classTeacherScopeParam } = route.params as { studentId: string; classTeacherScope?: boolean };
   const { user } = useAuth();
   const [report, setReport] = useState<any>(null);
   const [terms, setTerms] = useState<any[]>([]);
@@ -53,8 +53,13 @@ export default function TeacherReportScreen({ route, navigation }: any) {
   if (!report?.student) return <Empty message="No report available for this student." />;
 
   const { student, term, scores = [], attendance, class_record = {}, summary = {} } = report;
-  const hasClassContext = !!attendance && (attendance.days_opened != null || attendance.days_present != null);
-  const subjectOnlyScope = !!attendance && attendance.days_opened == null && attendance.days_present == null;
+  const reportHasClassContext = !!attendance && (attendance.days_opened != null || attendance.days_present != null)
+    || Object.keys(class_record ?? {}).length > 0;
+  const isClassTeacherScope = typeof classTeacherScopeParam === 'boolean'
+    ? classTeacherScopeParam
+    : reportHasClassContext;
+  const hasClassContext = isClassTeacherScope;
+  const subjectOnlyScope = !isClassTeacherScope;
 
   return (
     <ScrollView
