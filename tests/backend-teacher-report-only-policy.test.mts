@@ -85,11 +85,11 @@ test('report ranking uses physical roster placement for legacy score rows and co
   assert.match(source, /COALESCE\(s2\.class_name, rrm2\.class_name, st2\.class_name\)/);
   assert.match(source, /COALESCE\(sc\.class_name,rrm3\.class_name,st3\.class_name\)=\$1/,
     'historical class totals use the score snapshot, then active physical roster, then current class');
-  assert.match(source, /st3\\.school_code=\\$3 AND st3\\.deleted_at IS NULL/,
+  assert.match(source, /st3\.school_code=\$3 AND st3\.deleted_at IS NULL/,
     'the report cohort stays inside the student school and excludes deleted students');
-  assert.match(source, /rrm3\\.status='active'/,
+  assert.match(source, /rrm3\.status='active'/,
     'only active physical roster memberships establish current report placement');
-  assert.match(source, /sx\\.term_id=\\$2 AND sx\\.class_name=\\$1/,
+  assert.match(source, /sx\.term_id=\$2 AND sx\.class_name=\$1/,
     'historical cohort inclusion is limited to the requested term and score class');
   assert.match(source, /COUNT\(\*\)::int AS class_size/);
   assert.match(source, /COALESCE\(rrm\.class_name,s\.class_name\) AS class_name/);
