@@ -19,6 +19,8 @@ import StudentsScreen from '../screens/StudentsScreen';
 import AddStudentScreen from '../screens/AddStudentScreen';
 import TeacherReportScreen from '../screens/teacher/TeacherReportScreen';
 import TeacherSessionReportScreen from '../screens/teacher/TeacherSessionReportScreen';
+import MyResultsScreen from '../screens/MyResultsScreen';
+import SessionReportScreen from '../screens/SessionReportScreen';
 import ScoreEntryScreen from '../screens/ScoreEntryScreen';
 import AttendanceScreen from '../screens/AttendanceScreen';
 import ReportRemarksScreen from '../screens/teacher/ReportRemarksScreen';
@@ -51,6 +53,8 @@ function ReportsStackNavigator() {
       <ReportsStack.Screen name="Students" component={StudentsScreen} options={{ headerShown: true, title: 'Report Roster', ...opts }} />
       <ReportsStack.Screen name="TeacherReport" component={TeacherReportScreen} options={{ headerShown: true, title: 'Student Term Report', ...opts }} />
       <ReportsStack.Screen name="TeacherSessionReport" component={TeacherSessionReportScreen} options={{ headerShown: true, title: 'Student Session Report', ...opts }} />
+      <ReportsStack.Screen name="MyResults" component={MyResultsScreen} options={{ headerShown: true, title: 'Term Report', ...opts }} />
+      <ReportsStack.Screen name="SessionReport" component={SessionReportScreen} options={{ headerShown: true, title: 'Session Report', ...opts }} />
       <ReportsStack.Screen name="AddStudent" component={AddStudentScreen} options={{ headerShown: true, title: 'Add Physical-Class Student', ...opts }} />
       <ReportsStack.Screen name="ScoreEntry" component={ScoreEntryScreen} options={{ headerShown: true, title: 'Enter / Edit Scores', ...opts }} />
       <ReportsStack.Screen name="Attendance" component={AttendanceScreen} options={{ headerShown: true, title: 'Attendance', ...opts }} />
