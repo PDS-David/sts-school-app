@@ -13,7 +13,7 @@ import { accountKeyFor } from '../utils/usernames.js';
 import { classUsernameFromName } from '../utils/usernamePolicy.js';
 import { clearAccountThrottle } from '../utils/loginThrottle.js';
 import { getBackupStatus, runBackup, BackupConfigError } from '../utils/backup.js';
-import { assertTeacherReadyForApproval, normalizeTeacherSubjectIds, TeacherAssignmentValidationError, validateTeacherAssignments } from '../utils/teacherAssignments.js';
+import { assertTeacherReadyForApproval, normalizeTeacherSubjectIds, synchronizeAdminTeacherAssignments, TeacherAssignmentValidationError, validateTeacherAssignments } from '../utils/teacherAssignments.js';
 import type { AuthUser } from '../types/index.js';
 import { approveRegistration, rejectRegistration } from '../utils/registrationDecisions.js';
 import { resolveLearningAccessPolicy } from '../utils/learningAccessPolicy.js';
@@ -373,6 +373,7 @@ router.post('/users', async (req, res) => {
             [rows[0].id, schoolCodeN, grant.subject_id, req.user!.id, grant.class_name.trim()],
           );
         }
+        await synchronizeAdminTeacherAssignments(client, rows[0].id, req.user!.id);
         await auditInTransaction(
           client, req.user!, 'add_user', 'user', rows[0].id,
           'teacher account created with administrator-issued temporary six-digit PIN; no forced change at first sign-in',
@@ -609,6 +610,7 @@ router.put('/users/:id', async (req, res) => {
           );
         }
       }
+      await synchronizeAdminTeacherAssignments(client, req.params.id, req.user!.id);
       await auditInTransaction(
         client, req.user!, 'edit_user', 'user', req.params.id,
         'user account and access assignments updated',
