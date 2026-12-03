@@ -301,7 +301,10 @@ test('scores routes authorise teachers only through approved teacher_assignments
 
       const old = await call('GET', `/report/${m}?term_id=${tA2}`, ct4);
       assert.ok(old.json.scores.every((r: any) => r.id === null && r.total === null), 'P5 score is not leaked; only P4 expected-subject placeholders are returned');
-      assert.equal((await call('GET', `/report/${m}?term_id=${tA2}`, admin)).json.scores.length, 1, 'admin keeps full visibility');
+      const adminOld = await call('GET', `/report/${m}?term_id=${tA2}`, admin);
+      assert.equal(adminOld.status, 200);
+      assert.ok(adminOld.json.scores.some((r: any) => Number(r.subject_id) === subB && r.id !== null && r.total !== null),
+        'admin keeps visibility of the recorded P5 score alongside expected-subject placeholders');
     });
 
     // 8 ───────────────────────────────────────────────────────────────────────
