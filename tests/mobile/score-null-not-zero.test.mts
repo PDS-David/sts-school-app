@@ -48,9 +48,11 @@ test('formatCombinedCa and formatTotal never turn NULL into 0', () => {
 test('ScoreEntryScreen sends blank boxes as null and no longer coerces them with || 0', () => {
   const src = read('mobile/src/screens/ScoreEntryScreen.tsx');
   assert.doesNotMatch(src, /Number\(r\.(ca1|ca2|exam) \|\| 0\)/);
-  assert.match(src, /ca1: toScorePayload\(r\.ca1\)/);
-  assert.match(src, /ca2: toScorePayload\(r\.ca2\)/);
-  assert.match(src, /exam: toScorePayload\(r\.exam\)/);
+  assert.match(src, /buildChangedScorePayload\(/);
+  const workflow = read('mobile/src/utils/scoreEntryWorkflow.ts');
+  assert.match(workflow, /ca1: toScorePayload\(row\.ca1\)/);
+  assert.match(workflow, /ca2: toScorePayload\(row\.ca2\)/);
+  assert.match(workflow, /exam: toScorePayload\(row\.exam\)/);
   assert.doesNotMatch(src, /\{total \|\| '—'\}/, 'a real total of 0 must not render as a dash');
   assert.doesNotMatch(src, /placeholder="0"/, 'a blank box must not look like a zero');
 });
