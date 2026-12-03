@@ -13,7 +13,8 @@ import { useAuth } from '../api/AuthContext';
 import { useAdminSchool } from '../api/AdminSchoolContext';
 import { SchoolSwitcherBar } from '../components/SchoolSwitcherBar';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { NOT_ENTERED, entryTotal, toScorePayload } from '../utils/scoreDisplay';
+import { NOT_ENTERED, entryTotal } from '../utils/scoreDisplay';
+import { applyConfirmedScorePayload, buildChangedScorePayload, mapSavedScoreRows, startCancellableRequest } from '../utils/scoreEntryWorkflow';
 
 interface Student { id: string; full_name: string; class_name: string; }
 interface Subject { id: number; name: string; }
@@ -116,27 +117,25 @@ export default function ScoreEntryScreen({ navigation }: any) {
   // without relying on legacy client-side role claims.
   useEffect(() => {
     if (!isTeacher || !selClass) return;
-    let cancelled = false;
     setSubjects([]);
     setSelSub('');
     setSetupError('');
     setSubjectLookupFailed(false);
-    api.get('/academic/subjects', {
+    return startCancellableRequest(api.get('/academic/subjects', {
       params: { school_code: effectiveSchoolCode ?? undefined, class_name: selClass },
-    }).then(({ data }) => {
-      if (cancelled) return;
-      const classSubjects = data.subjects ?? [];
-      setSubjects(classSubjects);
-      setSelSub(classSubjects[0]?.id ?? '');
-    }).catch(() => {
-      if (!cancelled) {
+    }), {
+      onSuccess: ({ data }) => {
+        const classSubjects = data.subjects ?? [];
+        setSubjects(classSubjects);
+        setSelSub(classSubjects[0]?.id ?? '');
+      },
+      onError: () => {
         setSubjects([]);
         setSelSub('');
         setSubjectLookupFailed(true);
         setSetupError('Could not load the subjects assigned to this class. Retry before entering scores.');
-      }
+      },
     });
-    return () => { cancelled = true; };
   }, [isTeacher, selClass, effectiveSchoolCode, subjectRetry]);
 
   // Fetch just the selected class's roster — one class at a time, not the
@@ -170,35 +169,22 @@ export default function ScoreEntryScreen({ navigation }: any) {
       setScoresError('');
       return;
     }
-    let cancelled = false;
     setScoresLoading(true);
     setScoresError('');
-    api.get(`/scores?class_name=${encodeURIComponent(selClass)}&subject_id=${selSub}&term_id=${selTerm}`)
-      .then(({ data }) => {
-        if (cancelled) return;
-        const scoreMap: Record<string, any> = {};
-        data.scores.forEach((sc: any) => { scoreMap[sc.student_id] = sc; });
-        const loadedSavedMarks: Record<string, { ca1: string; ca2: string; exam: string; teacher_remark: string }> = {};
-        Object.values(scoreMap).forEach((sc: any) => {
-          loadedSavedMarks[sc.student_id] = {
-            ca1: String(sc.ca1 ?? ''), ca2: String(sc.ca2 ?? ''), exam: String(sc.exam ?? ''),
-            teacher_remark: String(sc.teacher_remark ?? ''),
-          };
-        });
-        setSavedMarks(loadedSavedMarks);
-        setRows(classStudents.map(s => ({
-          student_id: s.id, name: s.full_name,
-          ca1: String(scoreMap[s.id]?.ca1 ?? ''),
-          ca2: String(scoreMap[s.id]?.ca2 ?? ''),
-          exam: String(scoreMap[s.id]?.exam ?? ''),
-          teacher_remark: String(scoreMap[s.id]?.teacher_remark ?? ''),
-        })));
-      })
-      .catch(() => {
-        if (!cancelled) setScoresError('Could not load saved scores. Retry before editing so existing marks are not overlooked.');
-      })
-      .finally(() => { if (!cancelled) setScoresLoading(false); });
-    return () => { cancelled = true; };
+    return startCancellableRequest(
+      api.get(`/scores?class_name=${encodeURIComponent(selClass)}&subject_id=${selSub}&term_id=${selTerm}`),
+      {
+        onSuccess: ({ data }) => {
+          const loaded = mapSavedScoreRows(classStudents, data.scores ?? []);
+          setSavedMarks(loaded.savedMarks);
+          setRows(loaded.rows);
+        },
+        onError: () => {
+          setScoresError('Could not load saved scores. Retry before editing so existing marks are not overlooked.');
+        },
+        onFinally: () => setScoresLoading(false),
+      },
+    );
   }, [selClass, selSub, selTerm, students, rosterLoading, rosterError, scoresRetry]);
 
   const updateRow = (idx: number, field: 'ca1'|'ca2'|'exam'|'teacher_remark', val: string) => {
@@ -219,23 +205,9 @@ export default function ScoreEntryScreen({ navigation }: any) {
       setInfoDialog({ title: 'Score outside allowed range', message: `Each score must be a valid number within the school's limits: CA1 0–${schoolCfg.ca1_max}, CA2 0–${schoolCfg.ca2_max}, Exam 0–${schoolCfg.exam_max}.` });
       return;
     }
-    const changedRows = rows.filter(r => {
-      const saved = savedMarks[r.student_id];
-      const hasEnteredValue = r.ca1.trim() !== '' || r.ca2.trim() !== '' || r.exam.trim() !== '' || r.teacher_remark.trim() !== '';
-      if (!saved) return hasEnteredValue; // untouched blank student rows are excluded
-      return (['ca1', 'ca2', 'exam'] as const).some(field => r[field].trim() !== saved[field]) ||
-        r.teacher_remark !== saved.teacher_remark;
-    });
-    const payload = changedRows.map(r => ({
-      student_id: r.student_id,
-      subject_id: Number(selSub),
-      term_id: Number(selTerm),
-      // T-007: every blank component is NULL; a deliberate typed zero remains numeric 0.
-      ca1: toScorePayload(r.ca1),
-      ca2: toScorePayload(r.ca2),
-      exam: toScorePayload(r.exam),
-      teacher_remark: r.teacher_remark,
-    }));
+    // Only changed rows are sent. Blank components serialize as NULL while
+    // a deliberately entered zero remains numeric 0.
+    const payload = buildChangedScorePayload(rows, savedMarks, Number(selSub), Number(selTerm));
     if (!payload.length) { setInfoDialog({ title: 'No scores entered', message: 'Enter at least one score before saving.' }); return; }
     setSaving(true);
     try {
@@ -246,18 +218,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
         setInfoDialog({ title: UNCONFIRMED_WRITE_TITLE, message: unconfirmedWriteMessage(`${payload.length} student score record(s)`) });
       } else {
         // Advance the saved baseline only after a server-confirmed response.
-        setSavedMarks(prev => {
-          const updated = { ...prev };
-          payload.forEach(score => {
-            updated[score.student_id] = {
-              ca1: score.ca1 === null ? '' : String(score.ca1),
-              ca2: score.ca2 === null ? '' : String(score.ca2),
-              exam: score.exam === null ? '' : String(score.exam),
-              teacher_remark: score.teacher_remark,
-            };
-          });
-          return updated;
-        });
+        setSavedMarks(prev => applyConfirmedScorePayload(prev, payload));
         setInfoDialog({ title: 'Scores saved', message: `${payload.length} student score record(s) saved successfully.` });
       }
     } catch (e: any) {
