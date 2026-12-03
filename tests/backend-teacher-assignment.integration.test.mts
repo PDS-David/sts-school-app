@@ -1681,6 +1681,6 @@ test('administrator allocation edits can regrant a previously revoked exact subj
     assert.deepEqual(rows.map((row: any) => [row.name, row.status]), [
       [f.classA, 'inactive'], [f.classA, 'inactive'],
       [f.classB, 'inactive'], [f.classB, 'approved'],
-    ];
+    ]);
   });
 });
