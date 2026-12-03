@@ -18,7 +18,7 @@ after(async () => { await pool.end(); });
 type Who = { id: string; token: string };
 type Resp = { status: number; json: any };
 
-test('scores routes authorise teachers only through approved teacher_assignments', async () => {
+test('scores routes authorise teachers only through approved teacher_assignments', async (t) => {
   const sfx = randomUUID().slice(0, 8);
   const SA = `az_${sfx}`; const SB = `azb_${sfx}`;
   const year = `AZ/${sfx}`;
@@ -148,7 +148,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
     const sSec = await mkStudent('JSS1 a', 'JSS 1', SB);
 
     // 1 ───────────────────────────────────────────────────────────────────────
-    await t_(async () => {
+    await t.test("authorised class-teacher single and bulk score writes", async () => {
       assert.equal((await post(ct4, entry(s4a, subA))).status, 200, 'class teacher: subject A');
       assert.equal((await post(ct4, entry(s4a, subB))).status, 200, 'class teacher: subject B');
       const s4b = await mkStudent('P4 b', 'Primary 4');
@@ -158,7 +158,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
     });
 
     // 2 ───────────────────────────────────────────────────────────────────────
-    await t_(async () => {
+    await t.test("subject-teacher class/subject permissions and atomic bulk denial", async () => {
       const s = await mkStudent('P4 c', 'Primary 4');
       assert.equal((await post(st4A, entry(s, subA))).status, 200, 'exact class/subject');
       assert.equal((await post(st4A, entry(s, subB))).status, 403, 'other subject, same class');
@@ -170,7 +170,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
     });
 
     // 3 ───────────────────────────────────────────────────────────────────────
-    await t_(async () => {
+    await t.test("mixed-role teachers receive only the union of approved scopes", async () => {
       assert.equal((await post(mixed, entry(s5a, subA))).status, 200, 'class teacher of P5: any subject (A)');
       assert.equal((await post(mixed, entry(s5a, subB))).status, 200, 'class teacher of P5: any subject (B)');
       const s4n = await mkStudent('P4 n', 'Primary 4');
@@ -189,7 +189,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
     });
 
     // 4 ───────────────────────────────────────────────────────────────────────
-    await t_(async () => {
+    await t.test("unassigned, pending, inactive and legacy-only teachers are denied", async () => {
       for (const [label, who] of [['unassigned', unassigned], ['pending', pending], ['review_required', reviewReq],
         ['inactive assignment', inactiveAssign], ['inactive account', inactiveAcct], ['legacy only', legacyOnly]] as const) {
         denied(await post(who, entry(s4a, subA, tA, 3)), `${label}: POST /`);
@@ -207,7 +207,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
     });
 
     // 5 ───────────────────────────────────────────────────────────────────────
-    await t_(async () => {
+    await t.test("cross-school score read and write isolation", async () => {
       assert.equal((await post(secCt, entry(sSec, subSec, tB))).status, 200, 'sanity: own-school write');
       assert.equal((await post(secCt, entry(s4a, subA, tA, 4))).status, 403, 'foreign student');
       assert.equal((await post(ct4, entry(sSec, subSec, tB, 4))).status, 403, 'primary teacher, secondary student');
@@ -245,7 +245,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
     });
 
     // 6 Option A ───────────────────────────────────────────────────────────────
-    await t_(async () => {
+    await t.test("score overwrite permissions follow current approved assignments", async () => {
       const e = await mkStudent('P4 e', 'Primary 4');
       assert.equal((await post(admin, entry(e, subA))).status, 200);
       const blocked = await post(st4A, entry(e, subA, tA, 1));
@@ -281,7 +281,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
     });
 
     // 7 ───────────────────────────────────────────────────────────────────────
-    await t_(async () => {
+    await t.test("score reports enforce class and subject visibility", async () => {
       const m = await mkStudent('P4 m', 'Primary 4');
       for (const s of [subA, subB]) assert.equal((await post(admin, entry(m, s))).status, 200);
       await query(`INSERT INTO scores(student_id,subject_id,term_id,ca1,ca2,exam,grade,entered_by,class_name) VALUES($1,$2,$3,9,9,9,'F',$4,'Primary 5')`, [m, subB, tA2, admin.id]);
@@ -315,7 +315,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
     });
 
     // 8 ───────────────────────────────────────────────────────────────────────
-    await t_(async () => {
+    await t.test("teacher overview and score-entry picker authorization", async () => {
       await query('INSERT INTO attendance(student_id,term_id,days_present) VALUES($1,$2,15)', [s5a, tA]);
       const p5 = await call('GET', `/teacher/overview?class_name=${encodeURIComponent('Primary 5')}`, mixed);
       assert.equal(p5.status, 200);
@@ -381,7 +381,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
     });
 
     // 9 ───────────────────────────────────────────────────────────────────────
-    await t_(async () => {
+    await t.test("legacy claims cannot restore revoked or unapproved access", async () => {
       for (const who of [legacyOnly, legacyExtra]) {
         denied(await post(who, entry(s5a, subA, tA, 6)), 'legacy class teacher claim (P5 x A)');
         denied(await post(who, entry(s5a, subB, tA, 6)), 'legacy subject grant (P5 x B)');
@@ -414,5 +414,3 @@ test('scores routes authorise teachers only through approved teacher_assignments
   }
 });
 
-// Sequential section runner: a failing assertion surfaces with its position in the stack trace.
-async function t_(fn: () => Promise<void>) { await fn(); }
