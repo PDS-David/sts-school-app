@@ -6,7 +6,7 @@ import { getCacheNamespace, getOutbox, getFailedWrites, removeFailedWrite, super
 import { saveAttendanceInOrder } from '../offline/attendanceOrdering';
 import { pendingAttendance } from '../offline/attendanceQueue';
 import {
-  attendanceVersionKey, captureAttendanceVersions, buildVersionedAttendanceEntries,
+  captureAttendanceVersions, buildVersionedAttendanceEntries,
   createAttendanceIdempotencyKey, isAttendanceVersionConflict,
 } from '../offline/attendanceVersioning';
 import { attendanceSelectionKey, buildAttendanceForm, buildAttendancePayload } from '../utils/attendance';
@@ -148,6 +148,9 @@ export default function AttendanceScreen({ navigation }: any) {
     setLoadedKey('');
     setLoadNotice('');
     setAttendanceError('');
+    setAttendanceVersions({});
+    setConflictPending(false);
+    setConflictFailedIds([]);
     if (!selClass || !selTerm || !rosterReady || rosterError) return;
 
     let cancelled = false;
