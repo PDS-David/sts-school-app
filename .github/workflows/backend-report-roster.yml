@@ -34,7 +34,7 @@ on:
       - "tests/report-roster-schema.test.mts"
       - ".github/workflows/backend-report-roster.yml"
   push:
-    branches: [master]
+    branches: [master, agent/teacher-dashboard-subject-recovery-20261203]
     paths:
       - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
       - "tests/helpers/approvedTeacherAssignments.mts"
