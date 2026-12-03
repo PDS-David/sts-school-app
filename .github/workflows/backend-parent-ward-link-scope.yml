@@ -6,6 +6,8 @@ on:
     paths:
       - "backend/src/routes/students.ts"
       - "tests/backend-parent-ward-link-scope.integration.test.mts"
+      - "tests/backend-report-print-export-scope.integration.test.mts"
+      - "backend/src/middleware/auth.ts"
       - ".github/workflows/backend-parent-ward-link-scope.yml"
 
 permissions:
@@ -50,6 +52,6 @@ jobs:
       - name: Bootstrap disposable PostgreSQL schema
         run: npm run db:bootstrap --workspace=backend
       - name: Run parent ward link authorization regressions
-        run: node --import tsx --test tests/backend-parent-ward-link-scope.integration.test.mts
+        run: node --import tsx --test tests/backend-parent-ward-link-scope.integration.test.mts tests/backend-report-print-export-scope.integration.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json

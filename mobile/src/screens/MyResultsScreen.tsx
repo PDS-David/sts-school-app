@@ -9,6 +9,7 @@ import { useWards } from '../api/WardContext';
 import { getSchoolBrand } from '../schoolBranding';
 import { buildTermReportHtml, printReportHtml, exportReportHtml } from '../utils/reportPdf';
 import { canPrintOrExportReports } from '../utils/reportAccess';
+import { createReportActionHandlers } from '../utils/reportActions';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 
 export default function MyResultsScreen({ route, navigation }: any) {
@@ -106,31 +107,18 @@ export default function MyResultsScreen({ route, navigation }: any) {
   const canPrintExport = canPrintOrExportReports(user?.role);
 
 
-  const handlePrint = async () => {
-    if (!canPrintExport) return;
-    setPdfBusy('print');
-    try {
-      const html = await buildTermReportHtml(report, brand);
-      await printReportHtml(html, user?.role);
-    } catch (e: any) {
-      setInfoDialog({ title: 'Could not print report', message: e?.message ?? 'Something went wrong. Please try again.' });
-    } finally {
-      setPdfBusy(null);
-    }
-  };
-
-  const handleExport = async () => {
-    if (!canPrintExport) return;
-    setPdfBusy('export');
-    try {
-      const html = await buildTermReportHtml(report, brand);
-      await exportReportHtml(html, `${student.full_name}-${term?.name ?? 'report'}`.replace(/\s+/g, '_'), user?.role);
-    } catch (e: any) {
-      setInfoDialog({ title: 'Could not export report', message: e?.message ?? 'Something went wrong. Please try again.' });
-    } finally {
-      setPdfBusy(null);
-    }
-  };
+  const { handlePrint, handleExport } = createReportActionHandlers({
+    canPrintExport,
+    role: user?.role,
+    report,
+    brand,
+    filenameBase: `${student.full_name}-${term?.name ?? 'report'}`.replace(/\s+/g, '_'),
+    setPdfBusy,
+    setInfoDialog,
+    buildHtml: buildTermReportHtml,
+    printHtml: printReportHtml,
+    exportHtml: exportReportHtml,
+  });
 
   return (
     <ScrollView
