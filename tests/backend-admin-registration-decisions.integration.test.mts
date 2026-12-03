@@ -420,6 +420,6 @@ test('administrator registration review returns requested teacher allocations on
   } finally {
     if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[primaryAdmin.id, secondaryAdmin.id, teacher.id]]);
-    await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['primary', classNames]);
+    await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['secondary', classNames]);
   }
 });
