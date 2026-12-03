@@ -119,6 +119,11 @@ test('session report completeness includes subjects with no marks in any term', 
       access: { role: 'teacher', userId },
     });
     assert.deepEqual(attemptedClassEscape, [], 'teacher-supplied class names cannot widen approved class scope');
+    const attemptedSchoolEscape = await getStudentTermCompleteness({
+      schoolCode: `${schoolCode}_other`, termIds: [termIds[0]],
+      access: { role: 'teacher', userId: subjectTeacherId! },
+    });
+    assert.deepEqual(attemptedSchoolEscape, [], 'teacher grants from one school cannot be reused against another school');
 
     // English is complete in every term; Mathematics is absent in two terms and partial in one.
     for (const termId of termIds) {
