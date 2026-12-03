@@ -9,16 +9,15 @@ import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessag
 import { useAuth } from '../api/AuthContext';
 import { Card, Btn, Input, Loader, Empty, SectionHeader, RowItem, Badge } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
-import { isTeacherClassTeacherForClass } from '../utils/teacherReporting';
 
 export default function StudentDetailScreen({ route, navigation }: any) {
   const { studentId } = route.params as { studentId: string };
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
-  const [student,   setStudent]   = useState<any>(null);
-  const [classTeacherClasses, setClassTeacherClasses] = useState<string[]>([]);
-  const isClassTeacher = user?.role === 'teacher' && isTeacherClassTeacherForClass(student?.class_name, classTeacherClasses);
+  const isClassTeacher = user?.role === 'teacher' && !!user?.assigned_class;
   const isTeacher = isClassTeacher || isAdmin;
+
+  const [student,   setStudent]   = useState<any>(null);
   const [report,    setReport]    = useState<any>(null);
   const [loading,   setLoading]   = useState(true);
   const [refreshing,setRefreshing]= useState(false);
@@ -100,14 +99,6 @@ export default function StudentDetailScreen({ route, navigation }: any) {
     try {
       const s = await api.get(`/students/${studentId}`);
       setStudent(s.data.student);
-      if (user?.role === 'teacher') {
-        try {
-          const access = await api.get('/academic/classes', { params: { scope: 'attendance' } });
-          setClassTeacherClasses((access.data.classes ?? []).map((item: any) => item.name));
-        } catch {
-          setClassTeacherClasses([]);
-        }
-      }
       setEditFullName(s.data.student?.full_name ?? '');
       setEditGender(s.data.student?.gender ?? '');
       setEditDob(s.data.student?.date_of_birth ? String(s.data.student.date_of_birth).slice(0, 10) : '');
@@ -340,7 +331,7 @@ export default function StudentDetailScreen({ route, navigation }: any) {
         )}
       </View>
 
-      {isClassTeacher && (
+      {isClassTeacher && (student.class_name === user?.assigned_class || (user?.assigned_class_names ?? []).includes(student.class_name)) && (
         <Card style={{ margin: Spacing.md }}>
           <SectionHeader title="Student Placement Decision" />
           <Text style={styles.noLinkTxt}>
@@ -502,17 +493,12 @@ export default function StudentDetailScreen({ route, navigation }: any) {
             ))}
           </View>
           {scores.map((s: any) => (
-            <View key={s.subject_id}>
-              <View style={styles.tableRow}>
-                <Text style={[styles.td, { flex: 2, textAlign: 'left' }]} numberOfLines={1}>{s.subject_name}</Text>
-                <Text style={styles.td}>{Number(s.ca1) + Number(s.ca2)}</Text>
-                <Text style={styles.td}>{s.exam}</Text>
-                <Text style={[styles.td, { fontWeight: '700' }]}>{Number(s.total)}</Text>
-                <Text style={[styles.td, { color: Colors.primary, fontWeight: '700' }]}>{s.grade}</Text>
-              </View>
-              {s.teacher_remark?.trim() ? (
-                <Text style={styles.subjectRemark}>Subject teacher: {s.teacher_remark}</Text>
-              ) : null}
+            <View key={s.subject_id} style={styles.tableRow}>
+              <Text style={[styles.td, { flex: 2, textAlign: 'left' }]} numberOfLines={1}>{s.subject_name}</Text>
+              <Text style={styles.td}>{Number(s.ca1) + Number(s.ca2)}</Text>
+              <Text style={styles.td}>{s.exam}</Text>
+              <Text style={[styles.td, { fontWeight: '700' }]}>{Number(s.total)}</Text>
+              <Text style={[styles.td, { color: Colors.primary, fontWeight: '700' }]}>{s.grade}</Text>
             </View>
           ))}
         </Card>
@@ -595,5 +581,4 @@ const styles = StyleSheet.create({
   th:           { flex: 1, fontSize: Fonts.sizes.xs, fontWeight: '700', color: Colors.primary, textAlign: 'center' },
   tableRow:     { flexDirection: 'row', alignItems: 'center', paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: Colors.border },
   td:           { flex: 1, fontSize: Fonts.sizes.xs, color: Colors.text, textAlign: 'center' },
-  subjectRemark: { color: Colors.textSub, fontSize: Fonts.sizes.xs, paddingHorizontal: 8, paddingVertical: 5 },
 });
