@@ -445,10 +445,10 @@ router.get('/', requirePerm('grades.read'), async (req, res) => {
              JOIN terms t ON t.id=sc.term_id AND t.school_code=s.school_code
              WHERE 1=1`;
   const params: unknown[] = [];
-  if (term_id) { params.push(term_id); sql += ` AND sc.term_id=${params.length}`; }
-  if (class_name) { params.push(class_name); sql += ` AND COALESCE(rrm.class_name,s.class_name)=${params.length}`; }
-  if (subject_id) { params.push(subject_id); sql += ` AND sc.subject_id=${params.length}`; }
-  if (student_id) { params.push(student_id); sql += ` AND sc.student_id=${params.length}`; }
+  if (term_id) { params.push(term_id); sql += ` AND sc.term_id=$${params.length}`; }
+  if (class_name) { params.push(class_name); sql += ` AND COALESCE(rrm.class_name,s.class_name)=$${params.length}`; }
+  if (subject_id) { params.push(subject_id); sql += ` AND sc.subject_id=$${params.length}`; }
+  if (student_id) { params.push(student_id); sql += ` AND sc.student_id=$${params.length}`; }
   if (user.role === 'teacher') {
     if (!user.school_code) return res.status(403).json({ error: 'Your teacher account is not assigned to a school.' });
     params.push(user.school_code); sql += ` AND s.school_code=${params.length}`;
