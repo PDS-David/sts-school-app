@@ -108,6 +108,10 @@ export async function assertTeacherReadyForApproval(
     if (roles[0] === 'subject_teacher' && !subjectIds.length) {
       throw new TeacherAssignmentValidationError('A subject teacher must have at least one assigned subject.');
     }
+    const expectedGrantCount = roles[0] === 'class_teacher' ? classNames.length : classNames.length * subjectIds.length;
+    if (requestedRows.length !== expectedGrantCount) {
+      throw new TeacherAssignmentValidationError('The requested class/subject allocation is incomplete. Update the teacher allocation before approval.');
+    }
     await validateTeacherAssignments(client, schoolCode, null, subjectIds);
     const { rows: validClasses } = await client.query(
       'SELECT name FROM classes WHERE school_code=$1 AND name=ANY($2::text[])',
