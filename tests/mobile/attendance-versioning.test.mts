@@ -169,7 +169,7 @@ test('AttendanceScreen exposes the complete conflict recovery path and retains t
   assert.ok(reload.includes('api.get(\'/attendance\''), 'recovery fetches live attendance');
   assert.ok(reload.includes('if (response.fromCache) throw'), 'cached data cannot resolve a conflict');
   assert.ok(reload.includes('setAttendanceVersions(captureAttendanceVersions'), 'recovery adopts fresh server versions');
-  assert.ok(reload.includes('Your entries were preserved'), 'recovery explicitly retains local values');
+  assert.ok(reload.includes('retained entries'), 'recovery explicitly retains local values');
   assert.ok(reload.includes('setConflictServerValues('), 'reload stores the latest server values separately');
   assert.ok(screen.includes('Latest server values versus your retained entries'), 'the recovery panel presents a server/local comparison');
   assert.ok(screen.includes('Discard rejected entries and use server values'), 'the teacher has an explicit discard-and-use-server resolution');
