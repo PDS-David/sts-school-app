@@ -172,12 +172,10 @@ jobs:
           for table in sorted(set(before) & set(after)):
               old_count = int(before[table])
               new_count = int(after[table])
-              if table == "subjects":
-                  # Migration 0024 intentionally adds exactly 24 canonical
-                  # secondary subjects. Any other subjects-table delta fails.
-                  if new_count != old_count + 24:
-                      changed.append((table, old_count, new_count))
-              elif new_count != old_count:
+              # Production already has migrations 0001-0025, including 0024.
+              # This apply is limited to 0026/0027, so every pre-existing
+              # application table must retain its exact row count.
+              if new_count != old_count:
                   changed.append((table, old_count, new_count))
           added = sorted(set(after) - set(before))
 
@@ -189,8 +187,11 @@ jobs:
                   print(f"Unexpected row-count change: {table}: {old_count} -> {new_count}")
               sys.exit(1)
 
+          if added not in ([], ["teacher_assignments"]):
+              print("::error::Unexpected new application tables appeared during the 0026/0027 migration window: " + ", ".join(added))
+              sys.exit(1)
           if added:
-              print("Tables absent from the initial snapshot (not included in the pre-existing-table row-count comparison): " + ", ".join(added))
+              print("Expected additive table created by migration 0026: teacher_assignments")
           print("All pre-existing application table row counts are unchanged.")
           PY
           migration_file_count="$(find backend/migrations -maxdepth 1 -type f -name '[0-9][0-9][0-9][0-9]_*.sql' | wc -l | tr -d ' ')"
@@ -199,6 +200,14 @@ jobs:
             IF (SELECT count(*) FROM public.schema_migrations WHERE version IN ('0001','0002','0003','0004','0005','0006')) <> 6 THEN RAISE EXCEPTION 'Expected migrations 0001-0006'; END IF;
             IF (SELECT count(*) FROM public.schema_migrations WHERE version IN ('0019','0020')) <> 2 THEN RAISE EXCEPTION 'Expected migrations 0019 and 0020 in the ledger'; END IF;
             IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0024') THEN RAISE EXCEPTION 'Migration 0024 is missing from the ledger'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0026' AND name = '0026_teacher_assignments.sql') THEN RAISE EXCEPTION 'Migration 0026 is missing or has the wrong name'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0027' AND name = '0027_teacher_self_registration_assignments.sql') THEN RAISE EXCEPTION 'Migration 0027 is missing or has the wrong name'; END IF;
+            IF to_regclass('public.teacher_assignments') IS NULL THEN RAISE EXCEPTION 'teacher_assignments table missing'; END IF;
+            IF (SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND indexname IN ('teacher_assignments_live_class_teacher_uq','teacher_assignments_live_subject_teacher_uq','teacher_assignments_user_status_idx','teacher_assignments_class_role_status_idx','teacher_assignments_school_idx','teacher_assignments_approved_user_idx','teacher_assignments_review_queue_idx')) <> 7 THEN RAISE EXCEPTION 'teacher_assignments indexes incomplete'; END IF;
+            IF (SELECT count(*) FROM pg_constraint WHERE conrelid='public.teacher_assignments'::regclass AND conname IN ('teacher_assignments_user_school_fk','teacher_assignments_class_school_fk','teacher_assignments_subject_school_fk','teacher_assignments_role_check','teacher_assignments_subject_shape','teacher_assignments_status_check','teacher_assignments_origin_check','teacher_assignments_review_note_required') AND convalidated) <> 8 THEN RAISE EXCEPTION 'teacher_assignments constraints missing or unvalidated'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.teacher_assignments'::regclass AND conname='teacher_assignments_origin_check' AND convalidated AND pg_get_constraintdef(oid) LIKE '%self_registration%') THEN RAISE EXCEPTION 'teacher_assignments_origin_check does not allow self_registration'; END IF;
+            IF (SELECT count(*) FROM pg_constraint WHERE conrelid IN ('public.users'::regclass,'public.classes'::regclass,'public.subjects'::regclass) AND conname IN ('users_id_school_code_uq','classes_id_school_code_uq','subjects_id_school_code_uq') AND convalidated) <> 3 THEN RAISE EXCEPTION 'teacher assignment composite school keys missing or unvalidated'; END IF;
+            IF EXISTS (SELECT 1 FROM public.teacher_assignments ta LEFT JOIN public.users u ON u.id=ta.user_id AND u.school_code=ta.school_code LEFT JOIN public.classes c ON c.id=ta.class_id AND c.school_code=ta.school_code LEFT JOIN public.subjects s ON s.id=ta.subject_id AND s.school_code=ta.school_code WHERE u.id IS NULL OR c.id IS NULL OR (ta.subject_id IS NOT NULL AND s.id IS NULL)) THEN RAISE EXCEPTION 'teacher_assignments contains a cross-school or orphaned grant'; END IF;
             IF (SELECT count(*) FROM public.subjects WHERE school_code = 'secondary' AND name IN ('Agricultural Science','Biology','Bookkeeping','Catering Craft','Chemistry','Civic Education','Commerce','Computer Studies','CRS/IRS','Data Processing','Economics','English Language','Financial Accounting','Food and Nutrition','French','Further Mathematics','Geography','Government','Literature-in-English','Mathematics','Physical & Health Education','Physics','Technical Drawing','Yoruba')) <> 24 THEN RAISE EXCEPTION 'Expected exactly the 24 canonical secondary subjects'; END IF;
             IF (SELECT count(*) FROM public.schema_migrations) <> $migration_file_count THEN RAISE EXCEPTION 'Migration ledger row count does not match the number of migration files'; END IF;
             IF (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='users' AND column_name IN ('must_set_pin','pin_hash_version','pin_set_at')) <> 3 THEN RAISE EXCEPTION 'users PIN columns incomplete'; END IF;
@@ -258,5 +267,5 @@ jobs:
             echo '- Report-roster tables, three indexes, append-only function and two triggers exist; no provisional 0005 backfill or unaudited enrolment is active; explicitly sourced physical-roster enrolments remain valid.'
             echo '- Existing student rows are preserved; provisional 0005 memberships are inactive until the physical source roster is reconciled.'
             echo '- No unvalidated constraints or invalid indexes.'
-            echo '- Existing application table row counts are unchanged except for the explicitly approved +24 canonical secondary subjects in subjects.'
+            echo '- All pre-existing application table row counts are unchanged; teacher assignment table, indexes, constraints, self_registration origin and tenant-scope invariants are verified.'
           } >> "$GITHUB_STEP_SUMMARY"
