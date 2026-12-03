@@ -53,7 +53,7 @@ jobs:
       - name: Install locked workspace dependencies (pinned xlsx)
         run: npm ci --ignore-scripts
       - name: Show resolved xlsx version
-        run: node -e "console.log('xlsx', require('xlsx/package.json').version)"
+        run: node --input-type=module -e "const m = await import('xlsx'); console.log('xlsx', m.version)"
       - name: Bootstrap disposable PostgreSQL schema
         run: npm run db:bootstrap --workspace=backend
       - name: Apply numbered migrations against the fresh baseline
