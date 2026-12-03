@@ -9,6 +9,13 @@ on:
       - "backend/src/routes/attendance.ts"
       - "backend/src/routes/students.ts"
       - "backend/src/utils/scope.ts"
+      - "backend/src/utils/attendanceIdempotency.ts"
+      - "backend/migrations/0028_attendance_versions_and_idempotency.sql"
+      - "backend/schema.sql"
+      - "tests/backend-attendance-version-idempotency.integration.test.mts"
+      - "tests/backend-attendance-report-scope.integration.test.mts"
+      - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
+      - "tests/backend-attendance-term-settings-safety.integration.test.mts"
       - "tests/backend-academic-subject-catalogue-scope.integration.test.mts"
       - "tests/backend-academic-write-transaction-races.integration.test.mts"
       - ".github/workflows/backend-academic-subject-catalogue-scope.yml"
@@ -19,6 +26,13 @@ on:
       - "backend/src/routes/attendance.ts"
       - "backend/src/routes/students.ts"
       - "backend/src/utils/scope.ts"
+      - "backend/src/utils/attendanceIdempotency.ts"
+      - "backend/migrations/0028_attendance_versions_and_idempotency.sql"
+      - "backend/schema.sql"
+      - "tests/backend-attendance-version-idempotency.integration.test.mts"
+      - "tests/backend-attendance-report-scope.integration.test.mts"
+      - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
+      - "tests/backend-attendance-term-settings-safety.integration.test.mts"
       - "tests/backend-academic-subject-catalogue-scope.integration.test.mts"
       - "tests/backend-academic-write-transaction-races.integration.test.mts"
       - ".github/workflows/backend-academic-subject-catalogue-scope.yml"
@@ -72,5 +86,9 @@ jobs:
         run: node --import tsx --test tests/backend-academic-subject-catalogue-scope.integration.test.mts
       - name: Test concurrent authorization revocation and roster movement
         run: node --import tsx --test tests/backend-academic-write-transaction-races.integration.test.mts
+      - name: Test attendance versions and durable idempotency
+        run: node --import tsx --test tests/backend-attendance-version-idempotency.integration.test.mts
+      - name: Test existing attendance scope regressions
+        run: node --import tsx --test tests/backend-attendance-report-scope.integration.test.mts tests/backend-attendance-remarks-teacher-authorization.integration.test.mts tests/backend-attendance-term-settings-safety.integration.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json

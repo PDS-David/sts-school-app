@@ -167,14 +167,14 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     const get = (path: string, token: string) => fetch(`${started.baseUrl}${path}`, { headers: headers(token) });
     const getAcademic = (path: string, token: string) => fetch(`${started.academicBaseUrl}${path}`, { headers: headers(token) });
     const put = (path: string, token: string, body: unknown) => fetch(`${started.baseUrl}${path}`, {
-      method: 'PUT', headers: headers(token), body: JSON.stringify(body),
+      method: 'PUT', headers: { ...headers(token), ...(path === '/' || path === '/bulk' ? { 'Idempotency-Key': randomUUID() } : {}) }, body: JSON.stringify(body),
     });
 
     assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, classTeacher.token)).status, 200,
       'approved class teachers can read attendance for their exact class');
-    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 12 })).status, 200,
+    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 12, expected_version: 0 })).status, 200,
       'approved class teachers can write one attendance record');
-    assert.equal((await put('/bulk', classTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[0], days_present: 13 }] })).status, 200,
+    assert.equal((await put('/bulk', classTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[0], days_present: 13, expected_version: 1 }] })).status, 200,
       'approved class teachers can write bulk attendance');
     assert.equal((await put('/class-records', classTeacher.token, {
       student_id: studentIds[0], term_id: termId, class_teacher_remark: 'T003A04 approved remark',
@@ -182,9 +182,9 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
 
     assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, subjectTeacher.token)).status, 403,
       'subject-only teachers cannot read class-wide attendance');
-    assert.equal((await put('/', subjectTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 14 })).status, 403,
+    assert.equal((await put('/', subjectTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 14, expected_version: 2 })).status, 403,
       'subject-only teachers cannot write single attendance');
-    assert.equal((await put('/bulk', subjectTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[0], days_present: 14 }] })).status, 403,
+    assert.equal((await put('/bulk', subjectTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[0], days_present: 14, expected_version: 2 }] })).status, 403,
       'subject-only teachers cannot write bulk attendance');
     assert.equal((await put('/class-records', subjectTeacher.token, {
       student_id: studentIds[0], term_id: termId, class_teacher_remark: 'Not permitted',

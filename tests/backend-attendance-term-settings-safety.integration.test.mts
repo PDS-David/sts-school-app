@@ -134,7 +134,13 @@ async function withFixture(
       termId, otherSchoolTermId, teacherA, teacherAB, teacherB, subjectOnlyNoClass, subjectOnlyWithGrant,
       secondaryTeacher, schoolAdmin, otherSchoolAdmin, globalAdmin, studentA, studentB, deletedStudentB, baseUrl,
       put: (id, actor, body) => send('PUT', `/academic/terms/${id}`, actor, body),
-      bulk: (actor, body) => send('PUT', '/attendance/bulk', actor, body),
+      bulk: async (actor, body) => {
+        const entries = await Promise.all(body.entries.map(async (entry: any) => {
+          const { rows } = await query('SELECT version FROM attendance WHERE student_id=$1 AND term_id=$2', [entry.student_id, body.term_id]);
+          return { ...entry, expected_version: entry.expected_version ?? Number(rows[0]?.version ?? 0) };
+        }));
+        return fetch(`${baseUrl}/attendance/bulk`, { method: 'PUT', headers: { authorization: `Bearer ${actor.token}`, 'content-type': 'application/json', 'Idempotency-Key': randomUUID() }, body: JSON.stringify({ ...body, entries }) });
+      },
       post: (actor, body) => send('POST', '/academic/terms', actor, body),
       term: async (id = termId) => {
         const { rows } = await query('SELECT days_opened,next_term_begins,name,is_current FROM terms WHERE id=$1', [id]);
@@ -540,9 +546,10 @@ test('teachers can record and manage attendance for their assigned class', async
     assert.equal(first.status, 200);
     const edit = await c.bulk(c.teacherA, { term_id: c.termId, entries: [{ student_id: c.studentA, days_present: 52 }] });
     assert.equal(edit.status, 200);
+    const { rows: currentAttendance } = await query('SELECT version FROM attendance WHERE student_id=$1 AND term_id=$2', [c.studentA, c.termId]);
     const single = await fetch(`${c.baseUrl}/attendance`, {
-      method: 'PUT', headers: { authorization: `Bearer ${c.teacherA.token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ student_id: c.studentA, term_id: c.termId, days_present: 53 }),
+      method: 'PUT', headers: { authorization: `Bearer ${c.teacherA.token}`, 'content-type': 'application/json', 'Idempotency-Key': randomUUID() },
+      body: JSON.stringify({ student_id: c.studentA, term_id: c.termId, days_present: 53, expected_version: Number(currentAttendance[0]?.version ?? 0) }),
     });
     assert.equal(single.status, 200);
     const { rows } = await query('SELECT days_present FROM attendance WHERE student_id=$1 AND term_id=$2', [c.studentA, c.termId]);

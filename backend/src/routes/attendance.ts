@@ -6,6 +6,7 @@ import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { hasPerm } from '../utils/rbac.js';
 import { auditContextFromRequest, auditInTransaction } from '../utils/audit.js';
 import { checkTermSchoolScope, checkTransactionalStudentWriteScope } from '../utils/scope.js';
+import { attendanceRequestHash, claimAttendanceIdempotency, completeAttendanceIdempotency } from '../utils/attendanceIdempotency.js';
 import { isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from '../utils/teacherAuthorization.js';
 
 const router = Router();
@@ -57,31 +58,40 @@ function validateDaysPresent(days_present: unknown, daysOpened: number | null): 
   return null;
 }
 
-// ── PUT /attendance  (upsert days present) ────────────────────────────────────
+// ── PUT /attendance (version-checked, idempotent upsert) ──────────────────────
 router.put('/', requireRole('admin', 'teacher'), async (req, res) => {
-  const { student_id, term_id, days_present } = req.body as {
-    student_id: string; term_id: number; days_present: number;
-  };
-  if (!student_id || !term_id || days_present === undefined) {
-    return res.status(400).json({ error: 'student_id, term_id, days_present required' });
+  const { student_id, term_id, days_present, expected_version } = req.body as { student_id: string; term_id: number; days_present: number; expected_version: number };
+  const key = req.get('Idempotency-Key')?.trim();
+  if (!key || !/^[A-Za-z0-9][A-Za-z0-9._:-]{7,199}$/.test(key)) return res.status(400).json({ error: 'A valid Idempotency-Key header is required' });
+  if (typeof student_id !== 'string' || !student_id || !Number.isSafeInteger(term_id) || term_id <= 0 || !Number.isSafeInteger(expected_version) || expected_version < 0 || days_present === undefined) {
+    return res.status(400).json({ error: 'student_id, positive term_id, days_present and non-negative expected_version are required' });
   }
+  const requestHash = attendanceRequestHash('single', req.user!.school_code ?? null, { student_id, term_id, days_present, expected_version });
   try {
-    const saved = await withTransaction(async client => {
+    const outcome = await withTransaction(async client => {
       const violation = await checkTransactionalStudentWriteScope(client, req.user!, student_id, 'attendance.write', term_id);
       if (violation) throw Object.assign(new Error(violation.error), { statusCode: violation.status });
-      const { rows: termRows } = await client.query('SELECT days_opened FROM terms WHERE id=$1 FOR SHARE', [term_id]);
+      const claim = await claimAttendanceIdempotency(client, req.user!.id, key, requestHash);
+      if (claim.kind === 'replay') return { kind: 'response' as const, body: claim.response };
+      if (claim.kind === 'mismatch') return { kind: 'mismatch' as const };
+      const { rows: termRows } = await client.query("SELECT days_opened FROM terms WHERE id=$1 FOR SHARE", [term_id]);
       const validationError = validateDaysPresent(days_present, termRows[0]?.days_opened ?? null);
       if (validationError) throw Object.assign(new Error(validationError), { statusCode: 400 });
       const { rows } = await client.query(
-        `INSERT INTO attendance(student_id,term_id,days_present) VALUES($1,$2,$3)
-         ON CONFLICT(student_id,term_id) DO UPDATE SET days_present=$3 RETURNING *`,
-        [student_id, term_id, days_present],
+        "INSERT INTO attendance(student_id,term_id,days_present,version) SELECT $1,$2,$3,1 WHERE $4=0 " +
+        "ON CONFLICT(student_id,term_id) DO UPDATE SET days_present=EXCLUDED.days_present, version=attendance.version+1 " +
+        "WHERE attendance.version=$4 RETURNING id,student_id,term_id,days_present,version",
+        [student_id, term_id, days_present, expected_version],
       );
-      await auditInTransaction(client, req.user!, 'save_attendance', 'attendance', String(rows[0].id),
-        undefined, auditContextFromRequest(req, { schoolCode: req.user!.school_code }));
-      return rows[0] as Record<string, unknown>;
+      if (!rows[0]) throw Object.assign(new Error('Attendance was changed by another request. Reload the latest version and try again.'), { statusCode: 409 });
+      await auditInTransaction(client, req.user!, 'save_attendance', 'attendance', String(rows[0].id), undefined,
+        auditContextFromRequest(req, { schoolCode: req.user!.school_code }));
+      const body = { attendance: rows[0] };
+      await completeAttendanceIdempotency(client, req.user!.id, key, requestHash, body);
+      return { kind: 'response' as const, body };
     });
-    return res.json({ attendance: saved });
+    if (outcome.kind === 'mismatch') return res.status(409).json({ error: 'Idempotency-Key was already used with a different attendance request.' });
+    return res.json(outcome.body);
   } catch (error) {
     if (error instanceof AttendanceTermLimitError) return res.status(error.statusCode).json({ error: error.message });
     const statusCode = (error as { statusCode?: number }).statusCode;
@@ -127,7 +137,7 @@ router.get('/', requirePerm('attendance.read'), async (req, res) => {
   if (termScopeError) return res.status(termScopeError.status).json({ error: termScopeError.error });
 
   const { rows } = await query(
-    `SELECT a.student_id, a.days_present
+    `SELECT a.student_id, a.days_present, a.version
      FROM attendance a
      JOIN students s ON s.id = a.student_id
      LEFT JOIN report_roster_memberships rrm
@@ -141,42 +151,57 @@ router.get('/', requirePerm('attendance.read'), async (req, res) => {
   return res.json({ attendance: rows });
 });
 
-// ── PUT /attendance/bulk  (whole class at once) ───────────────────────────────
+// ── PUT /attendance/bulk (atomic version-checked, idempotent batch) ───────────
 router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
-  const { entries, term_id } = req.body as {
-    term_id: number;
-    entries: Array<{ student_id: string; days_present: number }>;
-  };
-  if (!Array.isArray(entries) || !entries.length || !term_id) {
-    return res.status(400).json({ error: 'term_id and a non-empty entries array are required' });
+  const { entries, term_id } = req.body as { term_id: number; entries: Array<{ student_id: string; days_present: number; expected_version: number }> };
+  const key = req.get('Idempotency-Key')?.trim();
+  if (!key || !/^[A-Za-z0-9][A-Za-z0-9._:-]{7,199}$/.test(key)) return res.status(400).json({ error: 'A valid Idempotency-Key header is required' });
+  if (!Array.isArray(entries) || !entries.length || !Number.isSafeInteger(term_id) || term_id <= 0) return res.status(400).json({ error: 'term_id and a non-empty entries array are required' });
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    if (!entry || typeof entry.student_id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(entry.student_id) ||
+        !Number.isSafeInteger(entry.expected_version) || entry.expected_version < 0 || typeof entry.days_present !== 'number') {
+      return res.status(400).json({ error: 'Each entry requires student_id, days_present and a non-negative expected_version' });
+    }
+    if (seen.has(entry.student_id)) return res.status(400).json({ error: 'A student may appear only once in an attendance batch' });
+    seen.add(entry.student_id);
   }
+  const requestHash = attendanceRequestHash('bulk', req.user!.school_code ?? null, { term_id, entries });
   try {
-    const savedCount = await withTransaction(async client => {
-      // Acquire every student/roster/assignment lock in a stable order before writes.
+    const outcome = await withTransaction(async client => {
       const uniqueStudentIds = [...new Set(entries.map(e => e.student_id))].sort();
       for (const sid of uniqueStudentIds) {
         const violation = await checkTransactionalStudentWriteScope(client, req.user!, sid, 'attendance.write', term_id);
         if (violation) throw Object.assign(new Error(violation.error), { statusCode: violation.status });
       }
-      const { rows: termRows } = await client.query('SELECT days_opened FROM terms WHERE id=$1 FOR SHARE', [term_id]);
+      const claim = await claimAttendanceIdempotency(client, req.user!.id, key, requestHash);
+      if (claim.kind === 'replay') return { kind: 'response' as const, body: claim.response };
+      if (claim.kind === 'mismatch') return { kind: 'mismatch' as const };
+      const { rows: termRows } = await client.query("SELECT days_opened FROM terms WHERE id=$1 FOR SHARE", [term_id]);
       const daysOpened = termRows[0]?.days_opened ?? null;
       for (const entry of entries) {
         const validationError = validateDaysPresent(entry.days_present, daysOpened);
-        if (validationError) throw Object.assign(new Error(`${validationError} (student ${entry.student_id})`), { statusCode: 400 });
+        if (validationError) throw Object.assign(new Error(validationError + ' (student ' + entry.student_id + ')'), { statusCode: 400 });
       }
+      const savedRows: Array<Record<string, unknown>> = [];
       for (const entry of [...entries].sort((x, y) => x.student_id.localeCompare(y.student_id))) {
-        await client.query(
-          `INSERT INTO attendance(student_id,term_id,days_present) VALUES($1,$2,$3)
-           ON CONFLICT(student_id,term_id) DO UPDATE SET days_present=$3`,
-          [entry.student_id, term_id, entry.days_present],
+        const { rows } = await client.query(
+          "INSERT INTO attendance(student_id,term_id,days_present,version) SELECT $1,$2,$3,1 WHERE $4=0 " +
+          "ON CONFLICT(student_id,term_id) DO UPDATE SET days_present=EXCLUDED.days_present, version=attendance.version+1 " +
+          "WHERE attendance.version=$4 RETURNING id,student_id,term_id,days_present,version",
+          [entry.student_id, term_id, entry.days_present, entry.expected_version],
         );
+        if (!rows[0]) throw Object.assign(new Error('Attendance for student ' + entry.student_id + ' was changed by another request. Reload the latest versions and try again.'), { statusCode: 409 });
+        savedRows.push(rows[0] as Record<string, unknown>);
       }
       await auditInTransaction(client, req.user!, 'save_attendance_bulk', 'attendance', undefined,
-        `${entries.length} student(s), term ${term_id}`,
-        auditContextFromRequest(req, { schoolCode: req.user!.school_code }));
-      return entries.length;
+        entries.length + ' student(s), term ' + term_id, auditContextFromRequest(req, { schoolCode: req.user!.school_code }));
+      const body = { saved: savedRows.length, attendance: savedRows };
+      await completeAttendanceIdempotency(client, req.user!.id, key, requestHash, body);
+      return { kind: 'response' as const, body };
     });
-    return res.json({ saved: savedCount });
+    if (outcome.kind === 'mismatch') return res.status(409).json({ error: 'Idempotency-Key was already used with a different attendance request.' });
+    return res.json(outcome.body);
   } catch (error) {
     if (error instanceof AttendanceTermLimitError) return res.status(error.statusCode).json({ error: error.message });
     const statusCode = (error as { statusCode?: number }).statusCode;
