@@ -26,12 +26,16 @@ export default function ReportRemarksScreen() {
   useEffect(() => {
     let cancelled = false;
     setError('');
-    Promise.all([api.get('/students'), api.get('/academic/terms')])
-      .then(([s, t]) => {
+    // Report remarks are a class-teacher operation: only list students of classes where the teacher
+    // holds an approved class-teacher assignment (scope=attendance), not subject-only classes.
+    Promise.all([api.get('/students'), api.get('/academic/terms'), api.get('/academic/classes', { params: { scope: 'attendance' } })])
+      .then(([s, t, c]) => {
         if (cancelled) return;
-        const roster = s.data.students ?? [];
+        const classTeacherClasses = new Set<string>((c.data.classes ?? []).map((cls: any) => String(cls.name)));
+        const roster = (s.data.students ?? []).filter((student: any) => classTeacherClasses.has(String(student.class_name ?? '')));
         const availableTerms = t.data.terms ?? [];
         setStudents(roster);
+        if (!roster.length) setError('Report remarks are available only to approved class teachers. No class-teacher assignment with students was found for your account.');
         const rosterClasses: string[] = [...new Set<string>(roster.map((student: any) => String(student.class_name ?? '')).filter((className: string) => !!className))].sort();
         setSelectedClass(rosterClasses[0] ?? '');
         setStudentId(roster.find((student: any) => student.class_name === rosterClasses[0])?.id ?? '');
