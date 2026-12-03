@@ -235,6 +235,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
   const subjectA = await createSubject(`BSEC5 Subject A ${suffix}`, 'primary');
   const subjectB = await createSubject(`BSEC5 Subject B ${suffix}`, 'primary');
   let teacherId = '';
+  let mixedTeacherId = '';
   let studentId = '';
   await query('INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3)', ['primary', classA, classB]);
 
@@ -281,6 +282,32 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       { class_name: classA, subject_id: subjectA, role: 'subject_teacher', status: 'approved' },
       { class_name: classB, subject_id: subjectB, role: 'subject_teacher', status: 'approved' },
     ], 'the real administrator POST route must provision approved central grants, not just legacy rows');
+
+    const mixed = await postUser({
+      full_name: 'Mixed Role Teacher',
+      role: 'teacher',
+      school_code: 'primary',
+      assigned_class: classA,
+      assigned_class_names: [classB],
+      assigned_subject_ids: [subjectA],
+      assigned_class_subjects: [{ class_name: classB, subject_id: subjectA }],
+      initial_password: '482913',
+    });
+    assert.equal(mixed.status, 201);
+    mixedTeacherId = ((await mixed.json()) as { user: { id: string } }).user.id;
+    const mixedGrants = await query(
+      `SELECT c.name AS class_name,ta.subject_id,ta.role,ta.status
+         FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id
+        WHERE ta.user_id=$1 ORDER BY c.name,ta.role`,
+      [mixedTeacherId],
+    );
+    assert.deepEqual(mixedGrants.rows.map((row: any) => ({
+      class_name: row.class_name, subject_id: row.subject_id == null ? null : Number(row.subject_id),
+      role: row.role, status: row.status,
+    })), [
+      { class_name: classA, subject_id: null, role: 'class_teacher', status: 'approved' },
+      { class_name: classB, subject_id: subjectA, role: 'subject_teacher', status: 'approved' },
+    ], 'mixed-role provisioning must not widen an explicitly subject-scoped additional class');
 
     // Complete the real provisioning -> PIN login -> physical roster -> score save path.
     const { rows: termRows } = await query(
@@ -374,7 +401,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [studentId]);
       await query('DELETE FROM students WHERE id=$1', [studentId]);
     }
-    if (teacherId) await query('DELETE FROM users WHERE id=$1', [teacherId]);
+    if (teacherId || mixedTeacherId) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[teacherId, mixedTeacherId].filter(Boolean)]);
     await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [[subjectA, subjectB]]);
     await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['primary', [classA, classB]]);
   }
