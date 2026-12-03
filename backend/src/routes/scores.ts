@@ -723,6 +723,7 @@ router.get('/report/:student_id', async (req, res) => {
 
   return res.json({
     student: reportStudent,
+    report_scope: teacherScope ? (teacherScope.classTeacher ? 'class_teacher' : 'subject_only') : null,
     term,
     scores: scoreRows,
     attendance: { days_present: attRows[0]?.days_present ?? null, days_opened: term?.days_opened ?? 0 },
@@ -854,6 +855,7 @@ router.get('/session-report/:student_id', async (req, res) => {
     : student;
   return res.json({
     student: reportStudent,
+    report_scope: teacherScope ? (teacherScope.classTeacher ? 'class_teacher' : 'subject_only') : null,
     academic_year: year,
     terms: terms.map(t => ({ id: t.id, name: t.name, is_current: t.is_current })),
     terms_present: termsPresent,
