@@ -1,4 +1,5 @@
 name: Attendance 409 response contract validation
+# Final focused validation after preserving legacy unclassified 409 outbox entries.
 
 on:
   push:
