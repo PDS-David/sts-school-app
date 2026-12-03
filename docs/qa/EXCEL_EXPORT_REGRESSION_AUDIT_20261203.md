@@ -67,3 +67,38 @@ Until that coordination lands, no completeness status/count column is emitted. A
 - **Incomplete subjects / missing terms in Excel:** not yet represented. LTA3's API distinguishes these, but export integration is blocked on the shared service contract.
 - **Class/student authorization:** the existing endpoint is admin-only and school-wide. It is not a class-filtered teacher export; do not describe it as such.
 - **Final acceptance:** **BLOCKED / PARTIAL** until the expanded regression passes and LTA3 confirms/exposes the reusable completeness contract. No production verification is claimed.
+
+
+## LTA3 completeness service wired into the workbook — 2026-12-03
+
+The accepted service source from LTA3 `fix/T-007-completeness-reporting-20261203` at
+`f7d4e08dc935db5c6bc240ee09522573a10b45c4` is included verbatim at
+`backend/src/services/reportCompleteness.ts`. Its `teacherAuthorization.ts` dependency
+was verified byte-identical on the Excel branch and LTA3 source. The export calls
+`getStudentTermCompleteness` for active roster members across the school's terms and
+`summarizeSessionCompleteness` for session summaries. No curriculum SQL or expected-subject
+calculation was copied into the export.
+
+Workbook additions:
+- `Term Completeness`: one row per active report-roster student for the current term,
+  including expected/complete/incomplete counts, `is_complete`, status and incomplete subjects.
+  It includes roster members with no score rows and reports classes without ACTIVE curriculum
+  as `curriculum_unavailable`.
+- `Session Completeness`: one row per active roster student and academic year, including
+  `terms_present`, `missing_term_count`, expected/completed/incomplete assessment counts,
+  `missing_term_assessments`, `is_complete_session`, `session_status` and term statuses.
+  Missing academic terms remain distinct from incomplete assessments.
+- Existing `Scores - <current term>` columns and numeric/zero/NULL behavior remain unchanged.
+
+The integration regression parses the generated XLSX returned by the real HTTP export endpoint
+and asserts workbook cells for missing academic term, incomplete assessment, complete session,
+active roster student with no score rows and curriculum unavailable. Existing zero, blank/NULL,
+partial marks, school isolation, cross-school 403 and current-term-only score assertions remain.
+
+Authorization boundary: `/admin/export/excel` remains behind the admin router's existing
+`requireRole('admin')` gate and school-scope validation. This change does not create a
+teacher-authenticated download endpoint or broaden teacher access. A teacher-scoped export
+entry point requires a separately agreed route/authorization integration with LTA5.
+
+Verification for this implementation is pending the exact branch CI run; no production
+database, deployment, APK, PDF, attendance or teacher score-entry changes are included.

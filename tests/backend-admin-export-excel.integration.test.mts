@@ -72,7 +72,10 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
   const studentIds: string[] = [];
   let subjectId: number | undefined;
   let termId: number | undefined;
+  let secondTermId: number | undefined;
   let historicalTermId: number | undefined;
+  const missingTermIds: number[] = [];
+  const missingAcademicYear = `XL-MISSING/${suffix}`;
 
   try {
     await query('INSERT INTO schools(code,name) VALUES($1,$2),($3,$4)', [schoolCode, `Export test ${suffix}`, otherSchoolCode, `Other export test ${suffix}`]);
@@ -89,24 +92,45 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
       [`XL/${suffix}`, schoolCode],
     );
     termId = Number(termRows[0].id);
+    const { rows: secondTerms } = await query(
+      `INSERT INTO terms(name,academic_year,school_code,is_current) VALUES('2nd Term',$1,$2,FALSE) RETURNING id`,
+      [`XL/${suffix}`, schoolCode],
+    );
+    secondTermId = Number(secondTerms[0].id);
     const { rows: historicalTerms } = await query(
       `INSERT INTO terms(name,academic_year,school_code,is_current) VALUES('3rd Term',$1,$2,FALSE) RETURNING id`,
       [`XL/${suffix}`, schoolCode],
     );
     historicalTermId = Number(historicalTerms[0].id);
 
-    const mkStudent = async (name: string, admission: string) => {
+    const curriculumHash = randomUUID().replaceAll('-', '').padEnd(64, '0').slice(0, 64);
+    await query(
+      `INSERT INTO nerdc_curriculum_packages
+        (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
+       VALUES($1,'Primary 4','Mathematics',$2,'Excel regression curriculum','2026',
+              'https://example.test/curriculum',$3,1,'ACTIVE')`,
+      [schoolCode, `excel-export-${suffix}`, curriculumHash],
+    );
+    for (const name of ['1st Term', '2nd Term']) {
+      const { rows } = await query(
+        `INSERT INTO terms(name,academic_year,school_code,is_current) VALUES($1,$2,$3,FALSE) RETURNING id`,
+        [name, missingAcademicYear, schoolCode],
+      );
+      missingTermIds.push(Number(rows[0].id));
+    }
+
+    const mkStudent = async (name: string, admission: string, className = 'Primary 4') => {
       const { rows } = await query(
         `INSERT INTO students(full_name,class_name,school_code,admission_number)
-         VALUES($1,'Primary 4',$2,$3) RETURNING id`,
-        [name, schoolCode, `${admission}-${suffix}`],
+         VALUES($1,$2,$3,$4) RETURNING id`,
+        [name, className, schoolCode, `${admission}-${suffix}`],
       );
       const id = String(rows[0].id);
       studentIds.push(id);
       await query(
         `INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status)
-         VALUES($1,'Primary 4','Primary 4','active')`,
-        [id],
+         VALUES($1,$2,$2,'active')`,
+        [id, className],
       );
       return id;
     };
@@ -114,6 +138,8 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     const allZero = await mkStudent('Xl AllZero', 'XLZ');
     const partial = await mkStudent('Xl Partial', 'XLP');
     const noMarks = await mkStudent('Xl NoMarks', 'XLN');
+    const missingTerm = await mkStudent('Xl MissingTerm', 'XLM');
+    const curriculumUnavailable = await mkStudent('Xl CurriculumUnavailable', 'XLCU', 'Primary 5');
     const { rows: foreignRows } = await query(
       'INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES($1,\'Primary 4\',$2,$3) RETURNING id',
       ['Foreign School Student', otherSchoolCode, `XLF-${suffix}`],
@@ -132,7 +158,10 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     await post({ student_id: complete, ca1: 18, ca2: 17, exam: 50, teacher_remark: 'Excellent' });
     await post({ student_id: allZero, ca1: 0, ca2: 0, exam: 0 });
     await post({ student_id: partial, ca1: 15 });
-    await post({ student_id: complete, term_id: historicalTermId, ca1: 10, ca2: 10, exam: 10 });
+    await post({ student_id: complete, term_id: secondTermId, ca1: 10, ca2: 10, exam: 50 });
+    await post({ student_id: complete, term_id: historicalTermId, ca1: 10, ca2: 10, exam: 50 });
+    await post({ student_id: missingTerm, term_id: missingTermIds[0], ca1: 10, ca2: 10, exam: 50 });
+    await post({ student_id: missingTerm, term_id: missingTermIds[1], ca1: 10, ca2: 10, exam: 50 });
 
     // Download the workbook from the real export route.
     const res = await fetch(`${started.baseUrl}/admin/export/excel?school_code=${schoolCode}`, { headers });
@@ -141,9 +170,11 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     assert.match(res.headers.get('content-disposition') ?? '', new RegExp(`attachment; filename="school-report-${schoolCode}-\\d+\\.xlsx"`));
     const wb = XLSX.read(Buffer.from(await res.arrayBuffer()), { type: 'buffer' });
 
-    assert.deepEqual(wb.SheetNames, ['Students', 'Subjects', 'Terms', 'Scores - 1st Term']);
+    assert.deepEqual(wb.SheetNames, [
+      'Students', 'Subjects', 'Terms', 'Scores - 1st Term', 'Term Completeness', 'Session Completeness',
+    ]);
     const termSheetRows = sheetRows(wb, 'Terms');
-    assert.equal(termSheetRows.length, 2, 'both school terms belong in the Terms sheet');
+    assert.equal(termSheetRows.length, 5, 'all current and historical academic terms belong in the Terms sheet');
     const studentRows = sheetRows(wb, 'Students');
     assert.equal(studentRows.some(x => x.full_name === 'Foreign School Student'), false,
       'the workbook must not include students from another school');
@@ -187,6 +218,78 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     const header = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets['Scores - 1st Term'], { header: 1 })[0];
     assert.deepEqual(header, ['admission_number', 'full_name', 'class_name', 'subject', 'ca1', 'ca2', 'exam', 'total', 'grade', 'teacher_remark'],
       'column layout is unchanged so the blank cells line up under their headers');
+
+    // Read the actual generated XLSX sheets, not an intermediate API response.
+    const termCompletenessRows = sheetRows(wb, 'Term Completeness');
+    assert.equal(termCompletenessRows.length, 6, 'every active report-roster student appears in term completeness');
+    const termByName = (name: string) => {
+      const row = termCompletenessRows.find(x => x.full_name === name);
+      assert.ok(row, `term completeness row for ${name} missing`);
+      return row!;
+    };
+    const noMarksTerm = termByName('Xl NoMarks');
+    assert.deepEqual(
+      [noMarksTerm.expected_subject_count, noMarksTerm.complete_subject_count, noMarksTerm.incomplete_subject_count, noMarksTerm.is_complete, noMarksTerm.status],
+      [1, 0, 1, false, 'incomplete'],
+      'an active roster student without score rows remains visible and incomplete, not zero-scored',
+    );
+    assert.match(String(noMarksTerm.incomplete_subjects), /Mathematics \(missing_assessment/);
+
+    const unavailableTerm = termByName('Xl CurriculumUnavailable');
+    assert.deepEqual(
+      [unavailableTerm.expected_subject_count, unavailableTerm.complete_subject_count, unavailableTerm.incomplete_subject_count, unavailableTerm.is_complete, unavailableTerm.status],
+      [0, 0, 0, false, 'curriculum_unavailable'],
+      'no active curriculum must be explicit and must never be reported as complete',
+    );
+    const partialTerm = termByName('Xl Partial');
+    assert.deepEqual(
+      [partialTerm.expected_subject_count, partialTerm.complete_subject_count, partialTerm.incomplete_subject_count, partialTerm.is_complete, partialTerm.status],
+      [1, 0, 1, false, 'incomplete'],
+      'a partial assessment remains incomplete in the term completeness sheet',
+    );
+
+    const sessionRows = sheetRows(wb, 'Session Completeness');
+    const sessionByNameAndYear = (name: string, year: string) => {
+      const row = sessionRows.find(x => x.full_name === name && x.academic_year === year);
+      assert.ok(row, `session completeness row for ${name} / ${year} missing`);
+      return row!;
+    };
+    const completeSession = sessionByNameAndYear('Xl Complete', `XL/${suffix}`);
+    assert.deepEqual(
+      [completeSession.terms_present, completeSession.missing_term_count, completeSession.expected_assessments,
+       completeSession.completed_assessments, completeSession.incomplete_assessments,
+       completeSession.missing_term_assessments, completeSession.is_complete_session, completeSession.session_status],
+      [3, 0, 3, 3, 0, 0, true, 'complete'],
+      'three complete academic terms produce a complete session',
+    );
+    const incompleteSession = sessionByNameAndYear('Xl Partial', `XL/${suffix}`);
+    assert.deepEqual(
+      [incompleteSession.terms_present, incompleteSession.missing_term_count, incompleteSession.expected_assessments,
+       incompleteSession.completed_assessments, incompleteSession.incomplete_assessments,
+       incompleteSession.missing_term_assessments, incompleteSession.is_complete_session, incompleteSession.session_status],
+      [3, 0, 3, 0, 3, 0, false, 'incomplete_assessments'],
+      'three present terms with missing assessment components are not a complete session',
+    );
+    const missingTermSession = sessionByNameAndYear('Xl MissingTerm', missingAcademicYear);
+    assert.deepEqual(
+      [missingTermSession.terms_present, missingTermSession.missing_term_count, missingTermSession.expected_assessments,
+       missingTermSession.completed_assessments, missingTermSession.incomplete_assessments,
+       missingTermSession.missing_term_assessments, missingTermSession.is_complete_session, missingTermSession.session_status],
+      [2, 1, 3, 2, 0, 1, false, 'missing_terms'],
+      'a missing academic term is counted separately from incomplete assessments',
+    );
+    const noMarksSession = sessionByNameAndYear('Xl NoMarks', `XL/${suffix}`);
+    assert.deepEqual(
+      [noMarksSession.expected_subject_count, noMarksSession.incomplete_assessments, noMarksSession.session_status],
+      [1, 3, 'incomplete_assessments'],
+      'a roster student without any score rows remains incomplete in session reporting',
+    );
+    const unavailableSession = sessionByNameAndYear('Xl CurriculumUnavailable', `XL/${suffix}`);
+    assert.deepEqual(
+      [unavailableSession.expected_subject_count, unavailableSession.is_complete_session, unavailableSession.session_status],
+      [0, false, 'curriculum_unavailable'],
+      'curriculum_unavailable is never converted into a complete session',
+    );
   } finally {
     server?.close();
     // Delete dependants before their parents. Do not swallow FK failures: a
@@ -198,9 +301,10 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
       await query('DELETE FROM students WHERE id = ANY($1::uuid[])', [studentIds]);
     }
     if (subjectId !== undefined) await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
-    const termIds = [termId, historicalTermId].filter((id): id is number => id !== undefined);
+    const termIds = [termId, secondTermId, historicalTermId, ...missingTermIds].filter((id): id is number => id !== undefined);
     if (termIds.length) await query('DELETE FROM terms WHERE id = ANY($1::int[])', [termIds]);
     if (userIds.length) await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [userIds]);
+    await query('DELETE FROM nerdc_curriculum_packages WHERE school_code = ANY($1::text[])', [[schoolCode, otherSchoolCode]]);
     await query('DELETE FROM schools WHERE code = ANY($1::text[])', [[schoolCode, otherSchoolCode]]);
   }
 });

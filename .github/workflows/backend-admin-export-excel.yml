@@ -8,6 +8,7 @@ on:
     paths:
       - "backend/src/routes/admin.ts"
       - "backend/src/routes/scores.ts"
+      - "backend/src/services/reportCompleteness.ts"
       - "backend/src/utils/scoreComponents.ts"
       - "backend/migrations/**"
       - "tests/backend-admin-export-excel.integration.test.mts"
@@ -22,7 +23,7 @@ concurrency:
 
 jobs:
   admin-export-excel:
-    name: PostgreSQL Excel export (complete, all-zero, partial NULL)
+    name: PostgreSQL Excel export and completeness workbook
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
