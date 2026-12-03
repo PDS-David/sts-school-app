@@ -32,10 +32,10 @@ jobs:
       - name: Reject PRs, tags, forks and unapproved refs
         id: authorize
         env:
-          GITHUB_EVENT_NAME: ${{ github.event_name }}
-          GITHUB_REF_TYPE: ${{ github.ref_type }}
-          GITHUB_REF_NAME: ${{ github.ref_name }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
+          NATIVE_AUTH_EVENT_NAME: ${{ github.event_name }}
+          NATIVE_AUTH_REF_TYPE: ${{ github.ref_type }}
+          NATIVE_AUTH_REF_NAME: ${{ github.ref_name }}
+          NATIVE_AUTH_REPOSITORY: ${{ github.repository }}
         run: node scripts/mobile/native-build-authorization.cjs
 
   android-production:
