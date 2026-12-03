@@ -300,7 +300,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
       assert.equal(cls.json.attendance.days_present, 12); assert.equal(cls.json.class_record.class_teacher_remark, 'ct remark');
 
       const old = await call('GET', `/report/${m}?term_id=${tA2}`, ct4);
-      assert.deepEqual(old.json.scores, [], 'score recorded in another class is outside a P4 class teacher’s scope');
+      assert.ok(old.json.scores.every((r: any) => r.id === null && r.total === null), 'P5 score is not leaked; only P4 expected-subject placeholders are returned');
       assert.equal((await call('GET', `/report/${m}?term_id=${tA2}`, admin)).json.scores.length, 1, 'admin keeps full visibility');
     });
 
