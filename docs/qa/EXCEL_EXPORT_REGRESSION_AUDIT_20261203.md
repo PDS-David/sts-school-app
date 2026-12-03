@@ -1,68 +1,69 @@
-# Excel export regression audit (GET /admin/export/excel) - 2026-12-03
+# Excel export regression and acceptance record — 2026-12-03
 
-Scope: the Excel export route and its regression test only. No score API, migration, attendance,
-navigation or teacher-reporting file was changed.
+## Branch and ancestry
 
-## Original failure
-`GET /admin/export/excel` wrote the Scores sheet from raw `pg` rows. `pg` returns `NUMERIC` as
-strings, so ca1, ca2, exam and total were exported as TEXT cells (`'18.00'`, `'85.00'`).
-Excel's SUM/AVERAGE skip text cells, so any teacher total or average built on the export
-silently treated real marks as zero. Reproduced by the new test before the fix:
-actual `['18.00','17.00','50.00','85.00','A']`, expected `[18,17,50,85,'A']`.
+- Repository: `PDS-David/sts-school-app`
+- Working branch: `test/excel-export-regression-20261203`
+- Existing contribution preserved from `6186c67048c7344450230e3c559929d6177e58c8`
+- Stacked T-007 base / common ancestor: `8c6032a63c511bf0d3b3907ae8c9d92836fb4cdf`
+- Reporting integration baseline supplied for comparison: `6c9e89a697c8e23314a2b3cbad157e7d5c437286`
+- LTA3 completeness branch inspected: `fix/T-007-completeness-reporting-20261203`, head observed at `f09123b4dfcf65420c11e5f3963196a05c0ade8b`
 
-## Fix (one hunk, backend/src/routes/admin.ts)
-Entered marks are converted with `Number()` before `json_to_sheet`. `NULL` stays `null`, which
-`json_to_sheet` leaves as a blank cell, so an unentered component is never exported as 0.
-Column order, sheet names, filename, scoping and error handling are untouched.
+The existing route correction, integration test, lockfile pin and workflow were retained. The test file was extended; the fixture cleanup was corrected after CI logs exposed swallowed foreign-key failures. No production data, migrations, deployment or APK build was performed.
 
-## Regression coverage
-`tests/backend-admin-export-excel.integration.test.mts` (real PostgreSQL, bootstrap + migrations
-incl. 0027). Scores are written through the real `routes/scores.ts`, the workbook is downloaded
-from the real `GET /admin/export/excel` route and parsed with `xlsx`:
-- complete (18/17/50): numeric cells, total 85, grade A
-- legitimate all-zero (0/0/0): explicit 0 cells, total 0, grade F
-- partial (ca1 15, others never entered): ca1 15; ca2, exam, total, grade are blank cells,
-  not 0, no grade
-- response headers, sheet list, header row (column layout) of the Scores sheet
+## Numeric-cell correction
 
-## CI evidence
-Workflow `.github/workflows/backend-admin-export-excel.yml` (PostgreSQL 16 service, `npm ci`
-from the lockfile, bootstrap, numbered migrations, `npm run test:backend:export-excel`,
-backend typecheck). The lockfile pins `xlsx` 0.20.3, so CI runs the export test on the pinned
-version, unlike the local 0.18.5 sandbox run.
-- First run (commit b5fbc1ae8): failed at the "Show resolved xlsx version" diagnostic step
-  only (the probe read `xlsx/package.json`, which 0.20.x does not export). Install succeeded;
-  the later steps were skipped, not failed. Probe changed to an ESM import.
-- Run 47018718362 (commit a96143858): all ten steps succeeded, including install with the
-  pinned xlsx, bootstrap, migrations, the export regression test and the typecheck.
-- Printed log text (version line, test counts) could not be fetched from the sandbox because
-  the log download redirects to a host the sandbox network blocks; step conclusions were read
-  from the Actions API. Open the run page to see the printed output.
-The workflow runs on pushes to this branch and on pull requests (to master, fix/** or
-integration/**) that touch the export route, scores route, score helper, migrations, the
-test or the workflow.
+PostgreSQL `NUMERIC` values arrive from `pg` as strings. The export route converts entered `ca1`, `ca2`, `exam` and `total` values with `Number()` before `XLSX.utils.json_to_sheet`. The conversion preserves `null`/undefined as `null`, so a missing component remains a blank cell and is never coerced to zero.
 
-## Completeness status column: not added (dependency on LTA3)
-A branch for the completeness reporting work exists (`fix/T-007-completeness-reporting-20261203`)
-but at the time of writing it points at the same commit as the T-007 branch: no completeness API,
-helper or spec had been published. Defining an export status column now would risk a second,
-conflicting definition of "complete". Nothing was guessed.
-Current behaviour (tested): completeness is visible as blanks. A complete or all-zero row has
-ca1, ca2, exam, total and grade all filled; a partial row has the unentered components, total
-and grade blank, never 0.
-When LTA3 publishes the definition, the export should reuse it (for example the existing
-`isScoreComplete` / `scoreTotal` helpers in `backend/src/utils/scoreComponents.ts`, or whatever
-LTA3's API exposes) rather than re-deriving it, add the column at the END of the Scores sheet
-so existing columns keep their positions, and extend the existing test with the three cases.
-Decisions needed from LTA3 first: the definition of complete, the status wording, and whether a
-sheet-level summary (counts of complete vs incomplete rows) belongs in the export.
+The regression parses the workbook downloaded from the actual `GET /admin/export/excel` route using `XLSX.read` and `sheet_to_json({ raw: true })`. Strict number assertions distinguish numeric cells from numeric-looking text:
+- Complete student: 18, 17, 50, total 85, grade A.
+- All-zero student: 0, 0, 0, total 0, grade F.
+- Partially assessed student: CA1 15; CA2, exam, total and grade absent/blank.
 
-## Remaining limitations
-- No explicit status column or summary yet (see above); completeness is shown by blanks only.
-- Baseline is the T-007 branch (migration 0027), which LTA3 is still correcting. This branch
-  must not be merged or rebased until that work settles, then re-verified against it.
-- Local runs used xlsx 0.18.5; CI uses the pinned 0.20.3 (see CI evidence).
-- The two frontend-contract failures reported by the previous STA could not be reproduced
-  (`npm run test:mobile:frontend-contracts`: 40 of 40 pass on this baseline; 48 of 48 on the
-  #1149 integration branch). No assertions were changed. Investigate only if the actual failing
-  test names or output become available.
+## Export boundary and regression coverage
+
+The test creates disposable schools, students, a current term and a historical term. It exercises score writes through the real `POST /scores` route, downloads through the real `GET /admin/export/excel` route, then parses the resulting workbook.
+
+Covered assertions:
+- Response MIME type, attachment filename and sheet names.
+- Scores are numeric cells, not numeric strings; zero is retained as zero.
+- Missing score components remain blank, not zero; partial rows have no total or grade.
+- A student with no entered marks remains present on the Students sheet but is not fabricated as a zero-score row in the current-term Scores sheet.
+- A school-bound administrator cannot request another school's export (403), and another school's student is absent from the workbook.
+- The Terms sheet includes both terms, while the Scores sheet is restricted to the current term.
+- Existing score column order is unchanged.
+
+Authorization note: this is an admin-only, school-wide export. It does not accept a class/student filter and therefore does not implement teacher class-level or per-student report authorization. The route retains its existing admin role gate and `resolveAdminSchoolScope` school boundary. This is a school-wide administrator export, not a teacher-scoped endpoint.
+
+## Pinned dependency and CI
+
+- Root `package-lock.json` pins `xlsx` **0.20.3** (SheetJS CDN tarball).
+- The workflow runs `npm ci --ignore-scripts`, prints the resolved version through ESM import, bootstraps disposable PostgreSQL 16, applies numbered migrations, runs `npm run test:backend:export-excel`, and typechecks the backend.
+- Existing successful run **47018718362**: the Actions job log explicitly printed `xlsx 0.20.3`; PostgreSQL bootstrap and migrations through 0027 passed; the original real-route regression passed 1/1; backend TypeScript check passed.
+- That run's Postgres service log also exposed two swallowed fixture-cleanup FK errors: deleting the school before its students/roster rows and deleting the admin before score rows. The test now deletes scores, roster memberships, students, subjects, terms, user and schools in dependency order, and no longer suppresses cleanup failures.
+- Expanded regression run **47019502899** on the updated test commit: status pending at the time this audit text was prepared. Do not treat the earlier run as verification of the expanded assertions; update this section with its final job result and parsed workbook evidence before acceptance.
+- Workflow: `.github/workflows/backend-admin-export-excel.yml`. Existing push trigger and pull-request path filters include the export route, scores route, score helper, migrations, test and workflow. Existing workflow safeguards were retained; no Android/APK job was added or altered.
+
+## LTA3 completeness API contract — coordination required
+
+The LTA3 branch now contains a server-derived completeness contract; this is no longer accurately described as “no API exists”. Inspection of that branch shows:
+
+1. `GET /scores?term_id=...` returns `scores`, a `completeness` array and `completeness_summary`. Each student/term completeness item includes `expected_subject_count`, `complete_subject_count`, `incomplete_subject_count`, `is_complete`, `status` and subject-level details. Expected subjects are derived from ACTIVE curriculum packages and the physical report roster, not from a client guess.
+2. `GET /scores/report/:student_id` returns term assessment completeness counts and a status (`complete`, `incomplete` or `curriculum_unavailable`).
+3. `GET /scores/session-report/:student_id` explicitly distinguishes `missing_terms` from `incomplete_assessments`, and reports `missing_term_count`, term-level counts and assessment counts.
+
+However, the completeness loader and aggregation functions inspected in `backend/src/routes/scores.ts` are private to that route module. They are not yet a reusable service contract for `admin.ts`. The LTA3 branch is separate from this export branch; its API changes are not in this branch's test baseline. The export must not duplicate its curriculum SQL, infer expected counts from score rows, or turn missing terms into incomplete assessments.
+
+**Coordination decision required from LTA3 before implementation:** expose the authoritative completeness loader/typed contract as a reusable backend service (or provide another supported internal integration point), confirm the status vocabulary and whether the export should include current-term status only or a session-level completeness sheet. Once agreed, append completeness columns to the Scores sheet (preserving existing column positions) and add a session completeness sheet only if explicitly part of the reporting contract. Include all rostered students, including those with no score rows, only when the authoritative API can return their expected-subject counts.
+
+Until that coordination lands, no completeness status/count column is emitted. A student with no score row is visible in Students but absent from the current-term Scores sheet. No guessed status is claimed.
+
+## Remaining verification gaps and acceptance
+
+- **Numeric / zero / NULL export semantics:** implementation exists; original pinned-0.20.3 CI run passed the original real-endpoint regression. Expanded regression run 47019502899 must pass before final code acceptance.
+- **School isolation:** added to the expanded regression; awaiting its CI result.
+- **Current-term isolation:** added to the expanded regression; awaiting its CI result.
+- **No-entered-marks student:** added as an explicit assertion that no synthetic zero row is exported; a completeness status for that student remains blocked on the LTA3 reusable contract.
+- **Incomplete subjects / missing terms in Excel:** not yet represented. LTA3's API distinguishes these, but export integration is blocked on the shared service contract.
+- **Class/student authorization:** the existing endpoint is admin-only and school-wide. It is not a class-filtered teacher export; do not describe it as such.
+- **Final acceptance:** **BLOCKED / PARTIAL** until the expanded regression passes and LTA3 confirms/exposes the reusable completeness contract. No production verification is claimed.
