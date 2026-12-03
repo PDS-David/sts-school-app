@@ -386,15 +386,15 @@ test('teacher self-registration stores subject-by-class choices as pending exact
   const username = `bsec8-teacher-subject-${suffix()}`;
   let userId: string | undefined;
   try {
-    const { rows: classes } = await query(
-      "SELECT name FROM classes WHERE school_code='primary' ORDER BY id LIMIT 2",
+    const classNames = [`BSEC8 Subject Class A ${suffix()}`, `BSEC8 Subject Class B ${suffix()}`];
+    await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3)',
+      ['secondary', classNames[0], classNames[1]],
     );
     const { rows: subjects } = await query(
-      "SELECT id FROM subjects WHERE school_code='primary' ORDER BY id LIMIT 2",
+      "SELECT id FROM subjects WHERE school_code='secondary' ORDER BY id LIMIT 2",
     );
-    assert.equal(classes.length, 2, 'fixture requires two primary-school classes');
-    assert.equal(subjects.length, 2, 'fixture requires two primary-school subjects');
-    const classNames = classes.map(row => String(row.name));
+    assert.equal(subjects.length, 2, 'migration 0024 supplies two canonical secondary-school subjects');
     const subjectIds = subjects.map(row => Number(row.id));
     const result = await registerSelfServiceAccount({
       role: 'teacher',
