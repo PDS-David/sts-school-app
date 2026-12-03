@@ -175,6 +175,7 @@ test('teacher report collation is per-student and follows approved class/subject
 
     const classTeacherA1 = await report(studentA1, multiClassTeacher);
     assert.equal(classTeacherA1.status, 200);
+    assert.equal(classTeacherA1.body.report_scope, 'class_teacher');
     assert.deepEqual(classTeacherA1.body.scores.map((row: any) => Number(row.subject_id)).sort(), [mathId, englishId].sort());
     assert.equal(classTeacherA1.body.attendance.days_present, 15);
     assert.equal(classTeacherA1.body.class_record.class_teacher_remark, 'Class remark A1');
@@ -195,6 +196,7 @@ test('teacher report collation is per-student and follows approved class/subject
 
     const subjectReport = await report(studentA1, subjectTeacher);
     assert.equal(subjectReport.status, 200);
+    assert.equal(subjectReport.body.report_scope, 'subject_only');
     assert.deepEqual(subjectReport.body.scores.map((row: any) => Number(row.subject_id)), [mathId]);
     assert.equal(subjectReport.body.scores[0].teacher_remark, `Math remark ${studentA1}`);
     assert.equal(subjectReport.body.attendance.days_present, null);
@@ -204,10 +206,12 @@ test('teacher report collation is per-student and follows approved class/subject
 
     const mixedClassTeacherReport = await report(studentA1, mixedRoleTeacher);
     assert.equal(mixedClassTeacherReport.status, 200);
+    assert.equal(mixedClassTeacherReport.body.report_scope, 'class_teacher');
     assert.equal(mixedClassTeacherReport.body.scores.length, 2);
     assert.equal(mixedClassTeacherReport.body.attendance.days_present, 15);
     const mixedSubjectReport = await report(studentB1, mixedRoleTeacher);
     assert.equal(mixedSubjectReport.status, 200);
+    assert.equal(mixedSubjectReport.body.report_scope, 'subject_only');
     assert.deepEqual(mixedSubjectReport.body.scores.map((row: any) => Number(row.subject_id)), [englishId]);
     assert.equal(mixedSubjectReport.body.attendance.days_present, null);
     assert.deepEqual(mixedSubjectReport.body.class_record, {});
