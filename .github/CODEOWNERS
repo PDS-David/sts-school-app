@@ -10,3 +10,12 @@
 
 # Protect the ownership policy itself.
 /.github/CODEOWNERS @PDS-David
+
+# Files that determine the signed Android build target, runtime configuration,
+# build-time scripts and dependency supply chain.
+/.github/scripts/android-emulator-smoke.sh @PDS-David
+/mobile/eas.json @PDS-David
+/mobile/app.config.js @PDS-David
+/mobile/app.json @PDS-David
+/package.json @PDS-David
+/package-lock.json @PDS-David
