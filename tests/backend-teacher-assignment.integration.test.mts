@@ -1451,7 +1451,7 @@ test('verified anchor-class subject rows are subsumed by class-teacher authority
 });
 
 
-test('reconciliation demotes legacy-backed unsafe approvals but preserves central-only approved grants', async () => {
+test('reconciliation demotes only provenance-marked unsafe legacy rows and preserves ambiguous central-only grants', async () => {
   await withAssignmentFixture(async (f) => {
     const teacherId = await createClassTeacher(f, f.classA, [f.classB]);
     await query(
@@ -1464,12 +1464,12 @@ test('reconciliation demotes legacy-backed unsafe approvals but preserves centra
       [teacherId, f.classB, f.subject2],
     );
     const { rows: oldSubject } = await query(
-      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at) SELECT $1,'primary',c.id,'subject_teacher',$3,'approved','admin',$4,'2026-12-01T12:00:00Z' FROM classes c WHERE c.school_code='primary' AND c.name=$2 RETURNING id",
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,legacy_ref) SELECT $1,'primary',c.id,'subject_teacher',$3,'approved','admin',$4,'2026-12-01T12:00:00Z','{\\"source\\":\\"teacher_class_subjects\\"}'::jsonb FROM classes c WHERE c.school_code='primary' AND c.name=$2 RETURNING id",
       [teacherId, f.classB, f.subject2, adminId],
     );
     const { rows: centralOnly } = await query(
       "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at) SELECT $1,'primary',c.id,'subject_teacher',$3,'approved','admin',$4,'2026-12-01T13:00:00Z' FROM classes c WHERE c.school_code='primary' AND c.name=$2 RETURNING id",
-      [teacherId, f.classC, f.subject2, adminId],
+      [teacherId, f.classB, f.subject1, adminId],
     );
     await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
     const { rows: classRow } = await query(
@@ -1485,7 +1485,7 @@ test('reconciliation demotes legacy-backed unsafe approvals but preserves centra
     assert.equal(String(subjectRow[0].decided_by), adminId);
     assert.equal(new Date(subjectRow[0].decided_at).toISOString(), '2026-12-01T12:00:00.000Z');
     assert.equal(subjectRow[0].review_note, 'LEGACY_UNVERIFIED_GRANT');
-    const { rows: centralRow } = await query("SELECT status,decided_by,decided_at FROM teacher_assignments WHERE id=$1", [centralOnly[0].id]);
+    const { rows: centralRow } = await query("SELECT status,decided_by,decided_at,legacy_ref FROM teacher_assignments WHERE id=$1", [centralOnly[0].id]);
     assert.equal(centralRow[0].status, 'approved');
     assert.equal(String(centralRow[0].decided_by), adminId);
     assert.equal(new Date(centralRow[0].decided_at).toISOString(), '2026-12-01T13:00:00.000Z');
@@ -1575,6 +1575,43 @@ test('unlisted legacy class/subject pairs are held for review instead of becomin
   });
 });
 
+
+
+test('repeated reconciliation is idempotent and does not rewrite decision metadata', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA, [f.classB]);
+    const before = await query(
+      'SELECT * FROM teacher_assignments WHERE user_id=$1 ORDER BY id',
+      [teacherId],
+    );
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    const after = await query(
+      'SELECT * FROM teacher_assignments WHERE user_id=$1 ORDER BY id',
+      [teacherId],
+    );
+    assert.deepEqual(after.rows, before.rows);
+  });
+});
+
+test('an exact subject allocation edit leaves unrelated central-only grants unchanged', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createSubjectTeacher(f, [{ class_name: f.classA, subject_id: f.subject1 }]);
+    const { rows: inserted } = await query(
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,legacy_ref) SELECT $1,'primary',c.id,'subject_teacher',$3,'approved','admin',$4,'2026-12-01T14:00:00Z,'{\\"source\\":\\"central-only\\"}'::jsonb FROM classes c WHERE c.school_code='primary' AND c.name=$2 RETURNING id",
+      [teacherId, f.classC, f.subject2, adminId],
+    );
+    const before = await query('SELECT * FROM teacher_assignments WHERE id=$1', [inserted[0].id]);
+    const response = await putUser(teacherId, {
+      assigned_class_names: [f.classB],
+      assigned_subject_ids: [f.subject2],
+      assigned_class_subjects: [{ class_name: f.classB, subject_id: f.subject2 }],
+    });
+    assert.equal(response.status, 200);
+    const after = await query('SELECT * FROM teacher_assignments WHERE id=$1', [inserted[0].id]);
+    assert.deepEqual(after.rows[0], before.rows[0]);
+  });
+});
 
 test('synchronization preserves pending, review-required, rejected and inactive assignment history', async () => {
   await withAssignmentFixture(async (f) => {
