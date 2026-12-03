@@ -2,26 +2,30 @@ name: Android mobile readiness
 
 on:
   push:
+    # Native packaging is only eligible after a push to the protected master branch.
     branches:
       - master
-      - "agent/mobile-android-readiness-*"
     paths:
       - "mobile/**"
       - "config/apiTarget.js"
       - "config/apiTarget.test.js"
       - "tests/mobile/**"
+      - "scripts/mobile/native-build-authorization.cjs"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/mobile-android-readiness.yml"
   pull_request:
+    # PRs validate mobile code and workflow changes, but never package native Android.
     paths:
       - "mobile/**"
       - "config/apiTarget.js"
       - "config/apiTarget.test.js"
       - "tests/mobile/**"
+      - "scripts/mobile/native-build-authorization.cjs"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/mobile-android-readiness.yml"
+  # Manual runs are evaluated by the same fail-closed branch/ref authorization helper.
   workflow_dispatch:
 
 permissions:
@@ -33,7 +37,7 @@ concurrency:
 
 jobs:
   mobile-checks:
-    name: Mobile tests, types and Android bundle
+    name: Mobile tests, types and Android JS bundle
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -48,36 +52,74 @@ jobs:
         run: npm run test:mobile:offline
       - name: Frontend navigation and recovery contract tests
         run: npm run test:mobile:frontend-contracts
+      - name: Native-build authorization decision tests
+        run: node --test tests/mobile/native-build-authorization.test.cjs
       - name: Validate mobile TypeScript
         working-directory: mobile
         run: npx tsc --noEmit -p tsconfig.json
-      - name: Export Android JavaScript bundle
+      - name: Export Android JavaScript bundle (no native project or APK)
         working-directory: mobile
         env:
           CI: "1"
         run: npx expo export --platform android --output-dir ../artifacts/mobile-android
+
+  native-authorization:
+    name: Authorize trusted native packaging
+    if: github.event_name != 'pull_request'
+    needs: mobile-checks
+    runs-on: ubuntu-latest
+    outputs:
+      authorized: ${{ steps.authorize.outputs.authorized }}
+    steps:
+      # Read the reviewed authorization helper from master, not the dispatch ref.
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          sparse-checkout: scripts/mobile/native-build-authorization.cjs
+      - name: Evaluate repository, event, ref type and exact branch allowlist
+        id: authorize
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF_TYPE: ${{ github.ref_type }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/mobile/native-build-authorization.cjs
+
+  android-native-build:
+    name: Build and upload Android debug APK
+    needs:
+      - mobile-checks
+      - native-authorization
+    if: needs.native-authorization.outputs.authorized == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install workspace dependencies
+        run: npm ci
       - name: Set up Java for Android build
-        if: github.event_name != 'pull_request' || github.head_ref != 'fix/T-003A-04-attendance-terms-remarks-authorization'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
       - name: Set up Android SDK
-        if: github.event_name != 'pull_request' || github.head_ref != 'fix/T-003A-04-attendance-terms-remarks-authorization'
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
       - name: Generate Android native project
-        if: github.event_name != 'pull_request' || github.head_ref != 'fix/T-003A-04-attendance-terms-remarks-authorization'
         working-directory: mobile
         run: npx expo prebuild --platform android --non-interactive
       - name: Build installable Android debug APK
-        if: github.event_name != 'pull_request' || github.head_ref != 'fix/T-003A-04-attendance-terms-remarks-authorization'
         timeout-minutes: 25
         working-directory: mobile/android
         run: ./gradlew --no-daemon --console=plain assembleDebug
       - name: Upload Android bundle and installable debug APK
-        if: github.event_name != 'pull_request' || github.head_ref != 'fix/T-003A-04-attendance-terms-remarks-authorization'
         uses: actions/upload-artifact@v4
         with:
           name: mobile-android-debug-build
