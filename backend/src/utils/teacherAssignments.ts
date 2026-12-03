@@ -18,10 +18,6 @@ export function normalizeTeacherSubjectIds(value: unknown): number[] {
   return [...new Set(value as number[])];
 }
 
-/**
- * Validate teacher assignments against the selected school using the same
- * transaction client that writes the user and teacher_subjects rows.
- */
 export async function validateTeacherAssignments(
   client: PoolClient,
   schoolCode: string | null | undefined,
@@ -41,28 +37,19 @@ export async function validateTeacherAssignments(
     throw new TeacherAssignmentValidationError('The assigned class must not contain surrounding whitespace.');
   }
 
-  const { rows: schools } = await client.query(
-    'SELECT 1 FROM schools WHERE code=$1',
-    [schoolCode],
-  );
-  if (!schools.length) {
-    throw new TeacherAssignmentValidationError('The selected teacher school does not exist.');
-  }
+  const { rows: schools } = await client.query('SELECT 1 FROM schools WHERE code=$1', [schoolCode]);
+  if (!schools.length) throw new TeacherAssignmentValidationError('The selected teacher school does not exist.');
 
   if (assignedClass?.trim()) {
     const { rows: classes } = await client.query(
-      'SELECT 1 FROM classes WHERE school_code=$1 AND name=$2',
-      [schoolCode, assignedClass],
+      'SELECT 1 FROM classes WHERE school_code=$1 AND name=$2', [schoolCode, assignedClass],
     );
-    if (!classes.length) {
-      throw new TeacherAssignmentValidationError('The assigned class does not belong to the selected school.');
-    }
+    if (!classes.length) throw new TeacherAssignmentValidationError('The assigned class does not belong to the selected school.');
   }
 
   if (subjectIds.length) {
     const { rows: subjects } = await client.query(
-      'SELECT id FROM subjects WHERE school_code=$1 AND id=ANY($2::int[])',
-      [schoolCode, subjectIds],
+      'SELECT id FROM subjects WHERE school_code=$1 AND id=ANY($2::int[])', [schoolCode, subjectIds],
     );
     if (subjects.length !== subjectIds.length) {
       throw new TeacherAssignmentValidationError('Every assigned subject must belong to the selected school.');
@@ -71,15 +58,65 @@ export async function validateTeacherAssignments(
 }
 
 /**
+ * Rebuild the live central grants from the administrator-maintained allocation
+ * records while still inside the provisioning transaction. Legacy tables remain
+ * for older clients, but are never the authorization source.
+ */
+export async function synchronizeAdminTeacherAssignments(
+  client: PoolClient,
+  userId: string,
+  decidedBy: string | null,
+): Promise<void> {
+  const { rows: users } = await client.query(
+    'SELECT role,school_code,assigned_class,assigned_class_names,is_active,pending_admin_review FROM users WHERE id=$1 FOR UPDATE',
+    [userId],
+  );
+  const user = users[0];
+  if (!user) throw new TeacherAssignmentValidationError('Teacher account not found while synchronizing assignments.');
+
+  await client.query(
+    `DELETE FROM teacher_assignments
+      WHERE user_id=$1 AND status IN ('pending','approved','review_required')`,
+    [userId],
+  );
+  if (user.role !== 'teacher') return;
+
+  const status = user.pending_admin_review ? 'pending' : user.is_active ? 'approved' : 'inactive';
+  const schoolCode = user.school_code;
+  if (!schoolCode) throw new TeacherAssignmentValidationError('A teacher must be assigned to a school.');
+
+  if (user.assigned_class) {
+    await client.query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at)
+       SELECT $1,$2,c.id,'class_teacher',NULL,$3,'admin',$4,
+              CASE WHEN $3='approved' THEN now() ELSE NULL END
+         FROM classes c WHERE c.school_code=$2 AND c.name=$5`,
+      [userId, schoolCode, status, decidedBy, user.assigned_class],
+    );
+  }
+
+  const { rows: grants } = await client.query(
+    `SELECT c.id AS class_id,tcs.subject_id
+       FROM teacher_class_subjects tcs
+       JOIN classes c ON c.id=tcs.class_id
+      WHERE tcs.user_id=$1 AND c.school_code=$2
+      ORDER BY c.id,tcs.subject_id`,
+    [userId, schoolCode],
+  );
+  for (const grant of grants) {
+    await client.query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at)
+       VALUES($1,$2,$3,'subject_teacher',$4,$5,'admin',$6,
+              CASE WHEN $5='approved' THEN now() ELSE NULL END)`,
+      [userId, schoolCode, grant.class_id, grant.subject_id, status, decidedBy],
+    );
+  }
+}
+
+/**
  * Approval gate (audit D3): a pending teacher may only be approved when the
- * role-appropriate allocation is present and valid, so approval never makes an
- * incompletely configured teacher operational. Must run on the same
- * transaction client that locks the user row and clears the pending flag.
- *
- *  - class teacher (has a primary class): the class must exist in the
- *    teacher's school; no subject grants are required;
- *  - subject teacher (no primary class): at least one class, one subject and
- *    one valid class/subject grant, the same minimum POST and PUT enforce.
+ * role-appropriate allocation is present and valid. Must run in the same
+ * transaction that locks the user row and clears the pending flag.
  */
 export async function assertTeacherReadyForApproval(
   client: PoolClient,
@@ -94,37 +131,29 @@ export async function assertTeacherReadyForApproval(
   }
 
   const classNames = [...new Set((assignedClassNames ?? []).map((name) => name))];
-  const { rows: subjectRows } = await client.query(
-    'SELECT subject_id FROM teacher_subjects WHERE user_id=$1',
-    [userId],
-  );
+  const { rows: subjectRows } = await client.query('SELECT subject_id FROM teacher_subjects WHERE user_id=$1', [userId]);
   const subjectIds = subjectRows.map((row) => Number(row.subject_id));
   if (!classNames.length || !subjectIds.length) {
-    throw new TeacherAssignmentValidationError(
-      'A subject teacher must have at least one assigned class and one assigned subject before approval.',
-    );
+    throw new TeacherAssignmentValidationError('A subject teacher must have at least one assigned class and one assigned subject before approval.');
   }
 
   await validateTeacherAssignments(client, schoolCode, null, subjectIds);
   const { rows: classRows } = await client.query(
-    'SELECT name FROM classes WHERE school_code=$1 AND name=ANY($2::text[])',
-    [schoolCode, classNames],
+    'SELECT name FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', [schoolCode, classNames],
   );
   if (classRows.length !== classNames.length) {
-    throw new TeacherAssignmentValidationError('Every assigned class must belong to the teacher\'s school before approval.');
+    throw new TeacherAssignmentValidationError('Every assigned class must belong to the teacher\\'s school before approval.');
   }
 
   const { rows: grants } = await client.query(
     `SELECT count(*)::int AS n
-     FROM teacher_class_subjects tcs
-     JOIN classes c ON c.id=tcs.class_id
-     JOIN teacher_subjects ts ON ts.user_id=tcs.user_id AND ts.subject_id=tcs.subject_id
-     WHERE tcs.user_id=$1 AND c.school_code=$2 AND c.name=ANY($3::text[])`,
+       FROM teacher_class_subjects tcs
+       JOIN classes c ON c.id=tcs.class_id
+       JOIN teacher_subjects ts ON ts.user_id=tcs.user_id AND ts.subject_id=tcs.subject_id
+      WHERE tcs.user_id=$1 AND c.school_code=$2 AND c.name=ANY($3::text[])`,
     [userId, schoolCode, classNames],
   );
   if (!grants[0]?.n) {
-    throw new TeacherAssignmentValidationError(
-      'A subject teacher must have at least one valid class/subject assignment before approval.',
-    );
+    throw new TeacherAssignmentValidationError('A subject teacher must have at least one valid class/subject assignment before approval.');
   }
 }
