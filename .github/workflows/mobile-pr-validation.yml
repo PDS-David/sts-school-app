@@ -14,6 +14,10 @@ on:
       - "package.json"
       - "package-lock.json"
       - "tests/mobile/**"
+      - ".github/workflows/build-french-mobile-release.yml"
+      - ".github/workflows/mobile-android-readiness.yml"
+      - "scripts/mobile/native-build-authorization.cjs"
+      - "tests/mobile/native-build-authorization.test.cjs"
   pull_request:
     paths:
       - ".github/workflows/mobile-pr-validation.yml"
@@ -22,6 +26,12 @@ on:
       - "package.json"
       - "package-lock.json"
       - "tests/mobile/**"
+      - ".github/workflows/android-emulator-smoke.yml"
+      - ".github/workflows/build-french-mobile-release.yml"
+      - ".github/workflows/eas-android-release.yml"
+      - ".github/workflows/mobile-android-readiness.yml"
+      - "scripts/mobile/native-build-authorization.cjs"
+      - "tests/mobile/native-build-authorization.test.cjs"
 
 permissions:
   contents: read
