@@ -267,8 +267,8 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
     report = await res.json() as any;
     assert.equal(report.summary.total_score, 60, 'the corrected 60 plus the deliberate zero');
     assert.equal(report.summary.average, 30);
-    assert.equal(Number(report.scores.find((s: any) => s.subject_id === alpha).subject_position), 1);
-    assert.equal(report.summary.overall_position, 1);
+    assert.equal(Number(report.scores.find((s: any) => s.subject_id === alpha).subject_position), 3, 'the corrected score now ranks below the two higher complete students');
+    assert.equal(report.summary.overall_position, 3, 'overall rank is recalculated after correction');
 
     res = await post('/', { student_id: full, subject_id: alpha, term_id: termId, ca1: null, ca2: null, exam: null });
     assert.equal(res.status, 200, await res.clone().text());
@@ -291,6 +291,7 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
     report = await res.json() as any;
     assert.equal(report.summary.total_score, 85);
     assert.equal(report.summary.average, 42.5);
+    assert.equal(report.summary.overall_position, 1, 'restoring the score restores the top overall position');
 
     // 9. Session report: an unrecorded term is not a recorded zero.
     res = await get(`/session-report/${partial}?academic_year=${encodeURIComponent(academicYear)}`);
