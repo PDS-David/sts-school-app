@@ -1656,3 +1656,31 @@ test('synchronization preserves pending, review-required, rejected and inactive 
     assert.deepEqual(after.rows, before.rows);
   });
 });
+
+
+
+test('administrator allocation edits can regrant a previously revoked exact subject allocation', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createSubjectTeacher(f, [{ class_name: f.classA, subject_id: f.subject1 }]);
+    const edit = (className: string, subjectId: number) => putUser(teacherId, {
+      assigned_class_names: [className],
+      assigned_subject_ids: [subjectId],
+      assigned_class_subjects: [{ class_name: className, subject_id: subjectId }],
+    });
+    assert.equal((await edit(f.classB, f.subject2)).status, 200);
+    assert.equal((await edit(f.classA, f.subject1)).status, 200);
+    assert.equal((await edit(f.classB, f.subject2)).status, 200);
+    const { rows } = await query(
+      `SELECT c.name,ta.status FROM teacher_assignments ta
+         JOIN classes c ON c.id=ta.class_id
+        WHERE ta.user_id=$1 AND ta.role='subject_teacher'
+          AND ((c.name=$2 AND ta.subject_id=$3) OR (c.name=$4 AND ta.subject_id=$5))
+        ORDER BY c.name,ta.created_at,ta.id`,
+      [teacherId, f.classA, f.subject1, f.classB, f.subject2],
+    );
+    assert.deepEqual(rows.map((row: any) => [row.name, row.status]), [
+      [f.classA, 'approved'], [f.classA, 'inactive'],
+      [f.classB, 'approved'], [f.classB, 'inactive'], [f.classB, 'approved'],
+    ]);
+  });
+});
