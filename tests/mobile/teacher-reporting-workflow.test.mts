@@ -44,6 +44,17 @@ test('teacher report routing never depends on legacy assignment claims', () => {
   assert.match(roster, /navigation\.navigate\('MyResults', \{ parentStudentId: s\.id \}\)/);
 });
 
+test('score and remark entry resolve the selected class from approved grants, including mixed-role teachers', () => {
+  const scoreEntry = read('mobile/src/screens/ScoreEntryScreen.tsx');
+  const remarks = read('mobile/src/screens/teacher/ReportRemarksScreen.tsx');
+  assert.doesNotMatch(scoreEntry, /assigned_class/);
+  assert.match(scoreEntry, /if \(!isTeacher \|\| !selClass\) return;/);
+  assert.match(scoreEntry, /class_name: selClass/);
+  assert.match(scoreEntry, /setSelClass\(value\); if \(isTeacher\)/);
+  assert.match(remarks, /scope: 'attendance'/);
+  assert.match(remarks, /allStudents\.filter\(\(student: any\) => classTeacherClasses\.has\(student\.class_name\)\)/);
+});
+
 test('teacher term and session reports provide period selection and retain view-only policy', () => {
   const term = read('mobile/src/screens/MyResultsScreen.tsx');
   const session = read('mobile/src/screens/SessionReportScreen.tsx');
