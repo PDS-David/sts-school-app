@@ -1577,7 +1577,7 @@ CREATE TABLE IF NOT EXISTS teacher_assignments (
   CONSTRAINT teacher_assignments_status_check
     CHECK (status IN ('pending', 'approved', 'review_required', 'rejected', 'inactive')),
   CONSTRAINT teacher_assignments_origin_check
-    CHECK (origin IN ('admin', 'legacy_backfill')),
+    CHECK (origin IN ('admin', 'legacy_backfill', 'self_registration')),
   CONSTRAINT teacher_assignments_review_note_required
     CHECK (status <> 'review_required' OR review_note IS NOT NULL)
 );
