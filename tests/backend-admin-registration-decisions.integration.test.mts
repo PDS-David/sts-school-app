@@ -197,3 +197,56 @@ test('DEF-006 approval and rejection of registrations', async () => {
     await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [allIds]);
   }
 });
+
+test('administrator approval provisions central approved grants for a pending subject teacher', async () => {
+  const suffix = randomUUID();
+  const admin = await createUser('teacher-approval-admin', 'admin', 'primary');
+  const teacher = await createUser('teacher-approval-target', 'teacher', 'primary', { pending: true });
+  const className = `DEF006 Approval Class ${suffix}`;
+  let subjectId = 0;
+  let server: Server | undefined;
+  try {
+    await query('INSERT INTO classes(school_code,name) VALUES($1,$2)', ['primary', className]);
+    const subject = await query(
+      'INSERT INTO subjects(school_code,name) VALUES($1,$2) RETURNING id',
+      ['primary', `DEF006 Approval Subject ${suffix}`],
+    );
+    subjectId = Number(subject.rows[0].id);
+    await query('UPDATE users SET assigned_class_names=$1 WHERE id=$2', [[className], teacher.id]);
+    await query('INSERT INTO teacher_subjects(user_id,subject_id) VALUES($1,$2)', [teacher.id, subjectId]);
+    await query(
+      `INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by)
+       SELECT $1,c.id,$3,$4 FROM classes c WHERE c.school_code='primary' AND c.name=$2`,
+      [teacher.id, className, subjectId, admin.id],
+    );
+
+    const started = await startServer();
+    server = started.server;
+    const response = await fetch(`${started.baseUrl}/admin/users/${teacher.id}/approve`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${admin.token}`, 'content-type': 'application/json' },
+      body: '{}',
+    });
+    assert.equal(response.status, 200, await response.text());
+    const { rows } = await query(
+      `SELECT c.name AS class_name,ta.subject_id,ta.role,ta.status,ta.origin,ta.decided_by
+         FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id
+        WHERE ta.user_id=$1`,
+      [teacher.id],
+    );
+    assert.deepEqual(rows.map((row: any) => ({
+      class_name: row.class_name, subject_id: Number(row.subject_id), role: row.role,
+      status: row.status, origin: row.origin, decided_by: String(row.decided_by),
+    })), [{
+      class_name: className, subject_id: subjectId, role: 'subject_teacher',
+      status: 'approved', origin: 'admin', decided_by: admin.id,
+    }], 'the real approval route must convert validated legacy allocations into approved central grants');
+    const { rows: userRows } = await query('SELECT pending_admin_review FROM users WHERE id=$1', [teacher.id]);
+    assert.equal(userRows[0].pending_admin_review, false);
+  } finally {
+    if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[admin.id, teacher.id]]);
+    if (subjectId) await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
+    await query('DELETE FROM classes WHERE school_code=$1 AND name=$2', ['primary', className]);
+  }
+});
