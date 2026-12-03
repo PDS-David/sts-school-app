@@ -79,9 +79,9 @@ export default function SessionReportScreen({ route }: any) {
   const { student, academic_year, terms, terms_present, is_complete_session, subjects, attendance, summary } = report;
   const brand = getSchoolBrand(student.school_code);
 
-  // Policy (utils/reportAccess): admins, finance admins and parents may print
-  // and export. Teachers and students view only. Handlers re-check this and
-  // reportPdf enforces it again.
+  // Policy (utils/reportAccess): Operations Admins and Parents may print and
+  // export. Finance Admins, teachers and students are view-only. Handlers
+  // re-check this and reportPdf enforces it again.
   const canPrintExport = canPrintOrExportReports(user?.role);
   const handlePrint = async () => {
     if (!canPrintExport) return;
