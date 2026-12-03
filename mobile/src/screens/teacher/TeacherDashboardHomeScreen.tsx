@@ -11,9 +11,14 @@ import { startTeacherDashboardClassesLoad } from '../../utils/teacherDashboardCl
 export default function TeacherDashboardHomeScreen({ navigation }: any) {
   const { user } = useAuth();
   const userKey = `${user?.id ?? ''}:${user?.school_code ?? ''}`;
-  const classOwnerKey = useRef(userKey);
-  const [teacherClasses, setTeacherClasses] = useState<string[]>([]);
-  const [classError, setClassError] = useState('');
+  const activeUserKey = useRef(userKey);
+  // Update during render so a response from the previous identity is rejected
+  // immediately, before the next effect cleanup runs.
+  activeUserKey.current = userKey;
+  const [classData, setClassData] = useState<{ userKey: string; names: string[] }>({ userKey, names: [] });
+  const [classErrorData, setClassErrorData] = useState<{ userKey: string; message: string }>({ userKey, message: '' });
+  const teacherClasses = classData.userKey === userKey ? classData.names : [];
+  const classError = classErrorData.userKey === userKey ? classErrorData.message : '';
   const [classRetry, setClassRetry] = useState(0);
   const [term, setTerm] = useState<any>(null);
   const [studentCount, setStudentCount] = useState<number | null>(null);
@@ -25,16 +30,15 @@ export default function TeacherDashboardHomeScreen({ navigation }: any) {
   // The server's default /academic/classes scope is the union of approved class and
   // subject grants. Do not request the attendance-only subset for the dashboard.
   useEffect(() => {
-    if (classOwnerKey.current !== userKey) {
-      classOwnerKey.current = userKey;
-      setTeacherClasses([]);
-      setClassError('');
-    }
-    setClassError('');
+    setClassErrorData({ userKey, message: '' });
     const cancel = startTeacherDashboardClassesLoad(
       api,
-      names => setTeacherClasses(names),
-      message => setClassError(message),
+      names => {
+        if (activeUserKey.current === userKey) setClassData({ userKey, names });
+      },
+      message => {
+        if (activeUserKey.current === userKey) setClassErrorData({ userKey, message });
+      },
     );
     return cancel;
   }, [userKey, classRetry]);
@@ -50,13 +54,13 @@ export default function TeacherDashboardHomeScreen({ navigation }: any) {
     const errors: string[] = [];
     Promise.all([
       api.get('/academic/terms/current')
-        .then(({ data }) => { if (active) setTerm(data.term ?? null); })
+        .then(({ data }) => { if (active && activeUserKey.current === userKey) setTerm(data.term ?? null); })
         .catch(() => { errors.push('current term'); }),
       api.get('/students')
-        .then(({ data }) => { if (active) setStudentCount((data.students ?? []).length); })
+        .then(({ data }) => { if (active && activeUserKey.current === userKey) setStudentCount((data.students ?? []).length); })
         .catch(() => { errors.push('assigned-class report roster'); }),
     ]).finally(() => {
-      if (!active) return;
+      if (!active || activeUserKey.current !== userKey) return;
       if (errors.length) setLoadError(`Could not refresh ${errors.join(' and ')}. Pull down or retry.`);
       setLoading(false);
       setRefreshing(false);
