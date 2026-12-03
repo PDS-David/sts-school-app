@@ -55,7 +55,7 @@ test('a deliberately entered zero remains numeric zero and is never converted to
   const helper = readFileSync('mobile/src/utils/scoreDisplay.ts', 'utf8');
   assert.ok(helper.includes("return raw.trim() === '' ? null : Number(raw);"));
 });
-  
+
 test('saved-state tracking advances only after a server-confirmed save', () => {
   const branch = source.slice(source.indexOf('const response = await api.post'), source.indexOf('} catch (e: any)', source.indexOf('const response = await api.post')));
   assert.ok(branch.indexOf('if (!isServerConfirmedWrite(response))') < branch.indexOf('setSavedMarks(prev =>'));
