@@ -304,7 +304,7 @@ router.put('/class-records', requirePerm('classRecord.write'), async (req, res) 
   // approved class_teacher assignment (a subject-only teacher cannot write class-level remarks).
   const outcome = await withTransaction(async client => {
     const violation = await checkTransactionalStudentWriteScope(client, req.user!, student_id, 'report_remarks.write', term_id);
-    if (violation) return { error: violation } as const;
+    if (violation) return { ok: false as const, violation };
     const { rows } = await client.query(
       `INSERT INTO class_records(student_id,term_id,class_teacher_remark,admin_remark,updated_at)
        VALUES($1,$2,$3,$4,now())
@@ -317,9 +317,9 @@ router.put('/class-records', requirePerm('classRecord.write'), async (req, res) 
     );
     await auditInTransaction(client, req.user!, 'save_class_record', 'class_record', String(rows[0].id),
       undefined, auditContextFromRequest(req, { schoolCode: req.user!.school_code }));
-    return { record: rows[0] } as const;
+    return { ok: true as const, record: rows[0] };
   });
-  if ('error' in outcome) return res.status(outcome.error.status).json({ error: outcome.error.error });
+  if (!outcome.ok) return res.status(outcome.violation.status).json({ error: outcome.violation.error });
   return res.json({ class_record: outcome.record });
 });
 
