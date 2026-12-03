@@ -272,6 +272,11 @@ export function requeueFailedWrite(id: string, userNamespace?: string): Promise<
   const run = (async (): Promise<RequeueResult> => {
     const item = (await failedOutbox.getAll(userNamespace)).find((f) => f.id === id);
     if (!item) return { requeued: false, supersededStudentIds: [] };
+    // An attendance 409 is a permanent server decision, not a transient retry.
+    // Keep the failed payload/key available for screen recovery; a new deliberate save gets a new key.
+    if (item.status === 409 && item.url === '/attendance/bulk') {
+      return { requeued: false, supersededStudentIds: [] };
+    }
     const intentAt = intentOf(item);
     const { item: fresh, dropped } = withoutStaleAttendance({ ...item, intentAt }, await getAttendanceIntents(userNamespace));
     if (fresh) {
