@@ -96,15 +96,23 @@ test('attendance, bulk attendance, class remarks and student edits serialize aut
     // Hold the approved assignment row. The API must wait at its in-transaction
     // FOR SHARE check; after revocation commits, it must deny without writing.
     const revoke = await pool.connect();
-    await revoke.query('BEGIN');
-    await revoke.query('SELECT id FROM teacher_assignments WHERE id=$1 FOR UPDATE', [assignmentId]);
-    const attendanceRequest = fetch(`${base}/attendance`, {
-      method: 'PUT', headers, body: JSON.stringify({ student_id: studentId, term_id: termId, days_present: 8 }),
-    });
-    await waitForLockWait('teacher_assignments');
-    await revoke.query(`UPDATE teacher_assignments SET status='inactive' WHERE id=$1`, [assignmentId]);
-    await revoke.query('COMMIT');
-    revoke.release();
+    let attendanceRequest: Promise<Response> | undefined;
+    try {
+      await revoke.query('BEGIN');
+      await revoke.query('SELECT id FROM teacher_assignments WHERE id=$1 FOR UPDATE', [assignmentId]);
+      attendanceRequest = fetch(`${base}/attendance`, {
+        method: 'PUT', headers, body: JSON.stringify({ student_id: studentId, term_id: termId, days_present: 8 }),
+      });
+      await waitForLockWait('teacher_assignments');
+      await revoke.query(`UPDATE teacher_assignments SET status='inactive' WHERE id=$1`, [assignmentId]);
+      await revoke.query('COMMIT');
+    } catch (error) {
+      await revoke.query('ROLLBACK').catch(() => undefined);
+      throw error;
+    } finally {
+      revoke.release();
+    }
+    assert.ok(attendanceRequest);
     assert.equal((await attendanceRequest).status, 403, 'revocation committed before the write obtains its assignment lock');
     assert.equal((await query('SELECT 1 FROM attendance WHERE student_id=$1 AND term_id=$2', [studentId, termId])).rows.length, 0);
     assert.equal(await auditCount('save_attendance'), 0, 'denied attendance has no audit success event');
@@ -136,15 +144,23 @@ test('attendance, bulk attendance, class remarks and student edits serialize aut
     // membership outside the approved class before releasing the lock must
     // cause the edit to re-evaluate the new class and reject.
     const move = await pool.connect();
-    await move.query('BEGIN');
-    await move.query(`SELECT student_id FROM report_roster_memberships WHERE student_id=$1 AND status='active' FOR UPDATE`, [studentId]);
-    const editRequest = fetch(`${base}/students/${studentId}`, {
-      method: 'PUT', headers, body: JSON.stringify({ full_name: 'Should Not Change' }),
-    });
-    await waitForLockWait('report_roster_memberships');
-    await move.query(`UPDATE report_roster_memberships SET class_name='Primary 2' WHERE student_id=$1`, [studentId]);
-    await move.query('COMMIT');
-    move.release();
+    let editRequest: Promise<Response> | undefined;
+    try {
+      await move.query('BEGIN');
+      await move.query(`SELECT student_id FROM report_roster_memberships WHERE student_id=$1 AND status='active' FOR UPDATE`, [studentId]);
+      editRequest = fetch(`${base}/students/${studentId}`, {
+        method: 'PUT', headers, body: JSON.stringify({ full_name: 'Should Not Change' }),
+      });
+      await waitForLockWait('report_roster_memberships');
+      await move.query(`UPDATE report_roster_memberships SET class_name='Primary 2' WHERE student_id=$1`, [studentId]);
+      await move.query('COMMIT');
+    } catch (error) {
+      await move.query('ROLLBACK').catch(() => undefined);
+      throw error;
+    } finally {
+      move.release();
+    }
+    assert.ok(editRequest);
     assert.equal((await editRequest).status, 403, 'student edit sees the committed roster move');
     const { rows: afterMove } = await query('SELECT full_name FROM students WHERE id=$1', [studentId]);
     assert.equal(afterMove[0].full_name, 'Race Student');
