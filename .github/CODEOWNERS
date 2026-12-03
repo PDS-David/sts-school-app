@@ -1,0 +1,32 @@
+# Security-sensitive release controls require review by the repository owner.
+# This file only creates review requests; branch protection must enforce them.
+
+# CI workflows, including Android native packaging and release workflows.
+/.github/workflows/ @PDS-David
+
+# Native Android build authorization policy and helper.
+/scripts/mobile/native-build-authorization.cjs @PDS-David
+/tests/mobile/native-build-authorization.test.cjs @PDS-David
+
+# Protect the ownership policy itself.
+/.github/CODEOWNERS @PDS-David
+
+# Files that determine the signed Android build target, runtime configuration,
+# build-time scripts and dependency supply chain.
+/.github/scripts/ @PDS-David
+/mobile/eas.json @PDS-David
+/mobile/package.json @PDS-David
+/mobile/app.config.js @PDS-David
+/mobile/app.json @PDS-David
+/package.json @PDS-David
+/package-lock.json @PDS-David
+
+# Authentication, teacher authorization and assignment provisioning.
+/backend/src/middleware/auth.ts @PDS-David
+/backend/src/routes/auth.ts @PDS-David
+/backend/src/routes/admin.ts @PDS-David
+/backend/src/routes/scores.ts @PDS-David
+/backend/src/routes/attendance.ts @PDS-David
+/backend/src/utils/teacherAuthorization.ts @PDS-David
+/backend/src/utils/teacherAssignments.ts @PDS-David
+/mobile/src/api/AuthContext.tsx @PDS-David
