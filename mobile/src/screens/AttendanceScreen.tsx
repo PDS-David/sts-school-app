@@ -10,6 +10,7 @@ import {
   createAttendanceIdempotencyKey, isAttendanceVersionConflict,
 } from '../offline/attendanceVersioning';
 import { attendanceSelectionKey, buildAttendanceForm, buildAttendancePayload } from '../utils/attendance';
+import { saveAttendanceConflict, getAttendanceConflict, removeAttendanceConflict, type AttendanceConflictRecord } from '../offline/attendanceConflicts';
 import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
 import { Card, Btn, Input, Loader, Empty, SectionHeader } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
@@ -61,6 +62,8 @@ export default function AttendanceScreen({ navigation }: any) {
   const [loadedEntries, setLoadedEntries] = useState<Record<string, string>>({});
   const [attendanceVersions, setAttendanceVersions] = useState<Record<string, number>>({});
   const [conflictPending, setConflictPending] = useState(false);
+  const [conflictRecord, setConflictRecord] = useState<AttendanceConflictRecord | null>(null);
+  const [conflictServerValues, setConflictServerValues] = useState<Record<string, string>>({});
   const [conflictFailedIds, setConflictFailedIds] = useState<string[]>([]);
   const [loadNotice, setLoadNotice] = useState('');
   const [infoDialog, setInfoDialog] = useState<{ title: string; message: string } | null>(null);
@@ -160,10 +163,12 @@ export default function AttendanceScreen({ navigation }: any) {
       .then(async (r: any) => {
         // Values saved offline and not yet synced are newer than what the server returned.
         const namespace = getCacheNamespace();
-        const [queue, failed, intents] = await Promise.all([
+        const scope = { accountId: namespace, schoolCode: effectiveSchoolCode, className: selClass, termId };
+        const [queue, failed, intents, durableConflict] = await Promise.all([
           getOutbox(namespace).catch(() => []),
           getFailedWrites(namespace).catch(() => []),
           getAttendanceIntents(namespace).catch(() => ({})),
+          getAttendanceConflict(scope).catch(() => null),
         ]);
         if (cancelled) return;
         const rosterIds = classStudents.map(s => s.id);
@@ -175,16 +180,20 @@ export default function AttendanceScreen({ navigation }: any) {
           Array.isArray(item.data?.entries) &&
           item.data.entries.some((entry: any) => rosterIds.includes(entry.student_id))
         );
-        const conflictEntries = conflicts.flatMap(item => {
+        const replayConflictEntries = conflicts.flatMap(item => {
           const { item: current } = withoutStaleAttendance(item, intents);
           return (current?.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id));
         });
+        const durableEntries = (durableConflict?.entries ?? []).filter(entry => rosterIds.includes(entry.student_id));
+        const conflictEntries = [...replayConflictEntries, ...durableEntries];
         const serverForm = buildAttendanceForm(classStudents, r.data.attendance ?? [], []);
         const form = buildAttendanceForm(classStudents, r.data.attendance ?? [], [...pending, ...conflictEntries]);
         const scope = { accountId: namespace, schoolCode: effectiveSchoolCode, className: selClass, termId };
         setAttendanceVersions(captureAttendanceVersions(rosterIds, r.data.attendance ?? [], scope));
         setConflictFailedIds(conflicts.map(item => item.id));
-        setConflictPending(conflicts.length > 0);
+        setConflictRecord(durableConflict);
+        setConflictServerValues({});
+        setConflictPending(conflicts.length > 0 || !!durableConflict);
         setEntries(form);
         // For a conflicted offline save, compare preserved local values with the fresh server baseline
         // so the teacher can deliberately re-submit them against the newly loaded versions.
@@ -299,6 +308,14 @@ export default function AttendanceScreen({ navigation }: any) {
         });
       } catch (e: any) {
         if (isAttendanceVersionConflict(e)) {
+          const rejected: AttendanceConflictRecord = {
+            id: 'attendance-conflict-' + Date.now() + '-' + idempotencyKey,
+            createdAt: Date.now(), accountId: namespace, schoolCode: effectiveSchoolCode,
+            className: selClass, termId, entries: payload, idempotencyKey,
+          };
+          await saveAttendanceConflict(rejected);
+          setConflictRecord(rejected);
+          setConflictServerValues({});
           setConflictPending(true);
           setInfoDialog({
             title: 'Attendance changed elsewhere',
@@ -335,6 +352,10 @@ export default function AttendanceScreen({ navigation }: any) {
       if (conflictFailedIds.length) {
         await Promise.all(conflictFailedIds.map(id => removeFailedWrite(id, namespace).catch(() => {})));
         setConflictFailedIds([]);
+      }
+      if (conflictRecord) {
+        await removeAttendanceConflict({ accountId: namespace, schoolCode: effectiveSchoolCode, className: selClass, termId }).catch(() => {});
+        setConflictRecord(null); setConflictServerValues({});
       }
       setConflictPending(false);
       setLoadNotice('');
@@ -427,8 +448,9 @@ export default function AttendanceScreen({ navigation }: any) {
                   if (response.fromCache) throw new Error('A live server response is required to resolve this conflict.');
                   const scope = { accountId: getCacheNamespace(), schoolCode: effectiveSchoolCode, className: selClass, termId: Number(selTerm) };
                   setAttendanceVersions(captureAttendanceVersions(classStudents.map(s => s.id), response.data.attendance ?? [], scope));
+                  setConflictServerValues(Object.fromEntries((response.data.attendance ?? []).map((row: any) => [row.student_id, String(row.days_present ?? '')])));
                   setConflictPending(false);
-                  setLoadNotice('Latest server versions loaded. Your entries were preserved; review them before saving again.');
+                  setLoadNotice('Latest live server values and versions loaded. Compare the server values with your retained entries before resolving.');
                 } catch (error: any) {
                   setInfoDialog({ title: 'Could not reload latest versions', message: error?.response?.data?.error ?? error?.message ?? 'Connect to the server and try again.' });
                 }
