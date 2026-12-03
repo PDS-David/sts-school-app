@@ -138,6 +138,7 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
     const beforeStaleAudit = await auditCount();
     const staleSingle = await single(studentA, 99, 0, 'single-a-stale-0001');
     assert.equal(staleSingle.status, 409);
+    assert.equal((await staleSingle.json()).code, 'ATTENDANCE_VERSION_CONFLICT');
     assert.deepEqual(await state(studentA), { days_present: 10, version: 1 });
     assert.equal(await auditCount(), beforeStaleAudit);
 
@@ -149,6 +150,7 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
 
     const mismatchedReplay = await single(studentA, 11, 0, 'single-a-initial-0001');
     assert.equal(mismatchedReplay.status, 409);
+    assert.equal((await mismatchedReplay.json()).code, 'IDEMPOTENCY_KEY_REUSE');
     assert.deepEqual(await state(studentA), { days_present: 10, version: 1 });
 
     const [firstId, secondId] = [studentA, studentB].sort();
@@ -158,6 +160,7 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
       { student_id: secondId, days_present: 40, expected_version: 0 },
     ], 'bulk-partial-rollback-0001');
     assert.equal(failedBulk.status, 409);
+    assert.equal((await failedBulk.json()).code, 'ATTENDANCE_VERSION_CONFLICT');
     assert.deepEqual(await state(studentA), { days_present: 10, version: 1 });
     assert.deepEqual(await state(studentB), { days_present: 20, version: 1 });
     assert.equal(await auditCount(), beforeBulkAudit);
@@ -186,6 +189,7 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
       { student_id: studentB, days_present: 41, expected_version: 1 },
     ], 'bulk-success-replay-0001');
     assert.equal(afterRestartMismatch.status, 409);
+    assert.equal((await afterRestartMismatch.json()).code, 'IDEMPOTENCY_KEY_REUSE');
 
     const concurrentEntries = [{ student_id: studentA, days_present: 50, expected_version: 2 }];
     const concurrentKey = 'bulk-concurrent-same-key-0001';
