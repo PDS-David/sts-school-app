@@ -262,6 +262,18 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       { class_name: classA, subject_id: subjectA },
       { class_name: classB, subject_id: subjectB },
     ]);
+    const central = await query(
+      `SELECT c.name AS class_name,ta.subject_id,ta.role,ta.status
+         FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id
+        WHERE ta.user_id=$1 ORDER BY c.name,ta.subject_id`,
+      [teacherId],
+    );
+    assert.deepEqual(central.rows.map((row: any) => ({
+      class_name: row.class_name, subject_id: Number(row.subject_id), role: row.role, status: row.status,
+    })), [
+      { class_name: classA, subject_id: subjectA, role: 'subject_teacher', status: 'approved' },
+      { class_name: classB, subject_id: subjectB, role: 'subject_teacher', status: 'approved' },
+    ], 'the real administrator POST route must provision approved central grants, not just legacy rows');
 
     const listed = await fetch(`${baseUrl}/admin/users?role=teacher`, {
       headers: { authorization: `Bearer ${adminToken}` },
@@ -292,6 +304,18 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       { class_name: classA, subject_id: subjectB },
       { class_name: classB, subject_id: subjectA },
     ]);
+    const updatedCentral = await query(
+      `SELECT c.name AS class_name,ta.subject_id,ta.status
+         FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id
+        WHERE ta.user_id=$1 AND ta.status='approved' ORDER BY c.name,ta.subject_id`,
+      [teacherId],
+    );
+    assert.deepEqual(updatedCentral.rows.map((row: any) => ({
+      class_name: row.class_name, subject_id: Number(row.subject_id), status: row.status,
+    })), [
+      { class_name: classA, subject_id: subjectB, status: 'approved' },
+      { class_name: classB, subject_id: subjectA, status: 'approved' },
+    ], 'the real administrator PUT route must replace central grants to match the exact matrix');
   } finally {
     if (teacherId) await query('DELETE FROM users WHERE id=$1', [teacherId]);
     await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [[subjectA, subjectB]]);
@@ -327,6 +351,14 @@ test('one class teacher account can own multiple classes and overlapping class o
     );
     assert.equal(rows[0].assigned_class, classA);
     assert.deepEqual(rows[0].assigned_class_names, [classB]);
+    const classTeacherGrants = await query(
+      `SELECT c.name,ta.role,ta.status FROM teacher_assignments ta
+         JOIN classes c ON c.id=ta.class_id WHERE ta.user_id=$1 ORDER BY c.name`,
+      [teacherId],
+    );
+    assert.deepEqual(classTeacherGrants.rows, [
+      { name: classA, role: 'class_teacher', status: 'approved' },
+    ], 'only the primary class is a class-teacher grant; legacy extra class names do not widen authority');
 
     const updated = await putUser(teacherId, { assigned_class_names: [classB, classC] });
     assert.equal(updated.status, 200);
