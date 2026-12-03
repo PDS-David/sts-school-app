@@ -43,7 +43,7 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
   if (anchor) {
     await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,$3,'admin',jsonb_build_object('source','users.assigned_class','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=$4 AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher' AND ta.status IN ('pending','approved','review_required'))", [userId, schoolCode, baseStatus, anchor]);
   }
-  if (extras.length) {
+  if (anchor && extras.length) {
     await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,'review_required','admin','LEGACY_ADDITIONAL_CLASS',jsonb_build_object('source','users.assigned_class_names','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=ANY($3::text[]) AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher' AND ta.status IN ('pending','approved','review_required'))", [userId, schoolCode, extras]);
   }
   const grants = await client.query("SELECT c.id AS class_id,c.name AS class_name,tcs.subject_id,tcs.created_by FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id JOIN subjects s ON s.id=tcs.subject_id AND s.school_code=c.school_code WHERE tcs.user_id=$1 AND c.school_code=$2 ORDER BY c.id,tcs.subject_id", [userId, schoolCode]);

@@ -417,9 +417,11 @@ test('subject-teacher assignments are stored and returned as exact class/subject
     assert.deepEqual(updatedCentral.rows.map((row: any) => ({
       class_name: row.class_name, subject_id: Number(row.subject_id), status: row.status,
     })), [
+      { class_name: classA, subject_id: subjectA, status: 'inactive' },
       { class_name: classA, subject_id: subjectB, status: 'approved' },
       { class_name: classB, subject_id: subjectA, status: 'approved' },
-    ], 'the real administrator PUT route must replace central grants to match the exact matrix');
+      { class_name: classB, subject_id: subjectB, status: 'inactive' },
+    ], 'only explicitly removed legacy-backed pairs are revoked; newly selected exact pairs are approved');
   } finally {
     if (studentId) {
       await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [studentId]);
@@ -466,8 +468,8 @@ test('one class teacher account can own multiple classes and overlapping class o
     );
     assert.deepEqual(classTeacherGrants.rows, [
       { name: classA, role: 'class_teacher', status: 'approved' },
-      { name: classB, role: 'class_teacher', status: 'approved' },
-    ], 'the administrator route provisions every assigned class as an approved class-teacher grant');
+      { name: classB, role: 'class_teacher', status: 'review_required' },
+    ], 'additional class names remain review-required rather than receiving class-teacher authority');
 
     const updated = await putUser(teacherId, { assigned_class_names: [classB, classC] });
     assert.equal(updated.status, 200);
@@ -484,9 +486,9 @@ test('one class teacher account can own multiple classes and overlapping class o
     );
     assert.deepEqual(multiClassGrants.rows, [
       { name: classA, role: 'class_teacher', status: 'approved' },
-      { name: classB, role: 'class_teacher', status: 'approved' },
-      { name: classC, role: 'class_teacher', status: 'approved' },
-    ], 'editing the allocations must update the full multi-class approved grant set');
+      { name: classB, role: 'class_teacher', status: 'review_required' },
+      { name: classC, role: 'class_teacher', status: 'review_required' },
+    ], 'additional class names are not automatically promoted to class-teacher authority');
 
     const conflict = await postUser({
       full_name: 'Duplicate Class Teacher',

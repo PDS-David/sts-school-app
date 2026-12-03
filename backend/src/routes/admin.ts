@@ -310,9 +310,7 @@ router.post('/users', async (req, res) => {
       return res.status(400).json({ error: 'assigned_class_names must be an array of unique class names.' });
     }
     const classNames = rawClassNames.filter(name => name !== assignedClassN);
-    const classSubjectGrants = Array.isArray(assigned_class_subjects)
-      ? assigned_class_subjects
-      : classNames.flatMap((class_name: string) => subjectIds.map(subject_id => ({ class_name, subject_id })));
+    const classSubjectGrants = Array.isArray(assigned_class_subjects) ? assigned_class_subjects : [];
     if (!Array.isArray(classSubjectGrants) || classSubjectGrants.some((grant: any) =>
       !grant || typeof grant.class_name !== 'string' || !grant.class_name.trim() ||
       !Number.isSafeInteger(grant.subject_id) || grant.subject_id <= 0 ||
@@ -321,7 +319,7 @@ router.post('/users', async (req, res) => {
       return res.status(400).json({ error: 'assigned_class_subjects must contain unique valid class/subject assignments within the selected classes and subjects.' });
     }
     if (!assignedClassN && (!classSubjectGrants.length || !subjectIds.length)) {
-      return res.status(400).json({ error: 'A subject teacher must have at least one assigned class and one assigned subject.' });
+      return res.status(400).json({ error: 'A subject teacher must have explicit class/subject pairs, at least one assigned class and one assigned subject.' });
     }
 
     let hash: string;
@@ -342,12 +340,12 @@ router.post('/users', async (req, res) => {
           if (classRows.length !== classNames.length) throw new TeacherAssignmentValidationError('Every additional or subject-teacher class must belong to the selected school.');
         }
         if (isClassTeacher) {
-          const classesToAssign = [assignedClassN!, ...classNames];
+          const classesToAssign = [assignedClassN!];
           await client.query('SELECT id FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY name FOR UPDATE', [schoolCodeN, classesToAssign]);
           const { rows: conflicts } = await client.query(
             `SELECT assigned_class FROM users
              WHERE role='teacher' AND school_code=$1 AND assigned_class IS NOT NULL
-               AND (assigned_class=ANY($2::text[]) OR assigned_class_names && $2::text[])
+               AND assigned_class=ANY($2::text[])
              LIMIT 1`,
             [schoolCodeN, classesToAssign],
           );
@@ -536,12 +534,6 @@ router.put('/users/:id', async (req, res) => {
             class_name: grant.class_name.trim(),
             subject_id: grant.subject_id,
           }));
-        } else if (!nextClass) {
-          // Compatibility for older clients: preserve their former
-          // subject-by-class Cartesian assignment until they use the matrix UI.
-          nextClassSubjectGrants = nextClassNames.flatMap(class_name =>
-            nextSubjectIds.map(subject_id => ({ class_name, subject_id })),
-          );
         }
         // Same minimum as POST: a subject teacher (no primary class) must end up
         // with at least one class, one subject and one class/subject grant. Only
@@ -551,7 +543,7 @@ router.put('/users/:id', async (req, res) => {
         const allocationsRewritten = current.role !== 'teacher' || hasClassNames || hasSubjectIds ||
           hasClassSubjectGrants || convertedType;
         if (!nextClass && allocationsRewritten && (!nextClassSubjectGrants.length || !nextSubjectIds.length)) {
-          throw new TeacherAssignmentValidationError('A subject teacher must have at least one assigned class and one assigned subject.');
+          throw new TeacherAssignmentValidationError('A subject teacher must have explicit class/subject pairs, at least one assigned class and one assigned subject.');
         }
         if (nextClass) {
           const classesToAssign = [nextClass, ...nextClassNames];
@@ -559,7 +551,7 @@ router.put('/users/:id', async (req, res) => {
           const { rows: conflicts } = await client.query(
             `SELECT id, assigned_class FROM users
              WHERE role='teacher' AND school_code=$1 AND id<>$3 AND assigned_class IS NOT NULL
-               AND (assigned_class=ANY($2::text[]) OR assigned_class_names && $2::text[])
+               AND assigned_class=ANY($2::text[])
              LIMIT 1`,
             [nextSchool, classesToAssign, req.params.id],
           );
@@ -588,6 +580,50 @@ router.put('/users/:id', async (req, res) => {
       if (!rows[0]) return { user: null };
 
        if (nextRole !== 'teacher' || hasClassNames || hasSubjectIds || hasClassSubjectGrants || nextClass || convertedType) {
+         const { rows: previousPairs } = await client.query(
+           `SELECT c.id AS class_id,tcs.subject_id FROM teacher_class_subjects tcs
+             JOIN classes c ON c.id=tcs.class_id WHERE tcs.user_id=$1 AND c.school_code=$2`,
+           [req.params.id, current.school_code],
+         );
+         const nextPairKeys = new Set(nextClassSubjectGrants.map(grant => `${grant.class_name}:${grant.subject_id}`));
+         for (const previous of previousPairs) {
+           const { rows: previousClass } = await client.query('SELECT name FROM classes WHERE id=$1', [previous.class_id]);
+           if (previousClass[0] && !nextPairKeys.has(`${previousClass[0].name}:${Number(previous.subject_id)}`)) {
+             await client.query(
+               `UPDATE teacher_assignments SET status='inactive',decided_by=$3,decided_at=clock_timestamp(),
+                       review_note='Revoked by explicit administrator allocation edit',updated_at=clock_timestamp()
+                 WHERE user_id=$1 AND school_code=$2 AND class_id=$4 AND role='subject_teacher'
+                   AND subject_id=$5 AND status='approved'`,
+               [req.params.id, current.school_code, req.user!.id, previous.class_id, previous.subject_id],
+             );
+           }
+         }
+         if (hasAssignedClass && current.assigned_class && current.assigned_class !== nextClass) {
+           await client.query(
+             `UPDATE teacher_assignments ta SET status='inactive',decided_by=$3,decided_at=clock_timestamp(),
+                     review_note='Revoked by explicit administrator class reassignment',updated_at=clock_timestamp()
+               FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id
+                 AND c.name=$4 AND ta.role='class_teacher' AND ta.status='approved'`,
+             [req.params.id, current.school_code, req.user!.id, current.assigned_class],
+           );
+         }
+         if (hasClassNames && current.assigned_class) {
+           await client.query(
+             `UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_ADDITIONAL_CLASS',
+                     updated_at=clock_timestamp()
+               FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id
+                 AND c.name=ANY($3::text[]) AND ta.role='class_teacher' AND ta.status='approved'`,
+             [req.params.id, current.school_code, current.assigned_class_names ?? []],
+           );
+         }
+         if (nextRole !== 'teacher') {
+           await client.query(
+             `UPDATE teacher_assignments SET status='inactive',decided_by=$2,decided_at=clock_timestamp(),
+                     review_note='Teacher role removed by administrator',updated_at=clock_timestamp()
+               WHERE user_id=$1 AND status='approved'`,
+             [req.params.id, req.user!.id],
+           );
+         }
          await client.query('DELETE FROM teacher_class_subjects WHERE user_id=$1', [req.params.id]);
          for (const grant of nextClassSubjectGrants) {
            await client.query(
