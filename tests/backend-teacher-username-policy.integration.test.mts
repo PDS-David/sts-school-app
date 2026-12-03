@@ -136,6 +136,13 @@ test('teacher self-registration: invalid username formats return 400 and create 
   }
 });
 
+test('teacher self-registration rejects malformed teacher_type values with 400', async () => {
+  const username = unique('badtype');
+  const response = await registerTeacher(username, 'primary', { teacher_type: ['class_teacher'] });
+  assert.equal(response.status, 400, JSON.stringify(response.json));
+  assert.equal(await countNormalized(username), 0);
+});
+
 test('teacher self-registration: reserved system and class-derived usernames return 400', async () => {
   const className = `Zeta Form ${randomInt(10, 99)}`;
   await query(`INSERT INTO classes(school_code,name) VALUES('secondary',$1) ON CONFLICT DO NOTHING`, [className]);
@@ -233,6 +240,9 @@ test('concurrent teacher self-registrations of one username (case/space variants
 test('teacher self-registration racing a student self-claim never yields two accounts for one username', async () => {
   const trials = 12;
   let duplicates = 0;
+  const raceClass = `TUP Secondary Race Class ${sfx()}`;
+  await query('INSERT INTO classes(school_code,name) VALUES(\'secondary\',$1)', [raceClass]);
+  createdClassNames.push(raceClass);
   for (let i = 0; i < trials; i++) {
     const first = letters(7), last = letters(7);
     const fullName = `${first[0].toUpperCase()}${first.slice(1)} ${last[0].toUpperCase()}${last.slice(1)}`;
@@ -246,10 +256,14 @@ test('teacher self-registration racing a student self-claim never yields two acc
     await query(
       `INSERT INTO class_access_codes(school_code,class_name,code) VALUES('primary','Primary 4',$1)
        ON CONFLICT (school_code,class_name) DO UPDATE SET code=$1, fail_count=0, locked_until=NULL`, [code]);
-    await Promise.all([
-      registerSelfServiceAccount({ role: 'teacher', fullName: 'TUP Race Teacher', phone: phone(), schoolCode: 'secondary', username: claimBase, passwordHash: 'x', teacherType: 'class_teacher', teacherClassNames: ['TUP Secondary Test Class'], teacherSubjectIds: [] }),
+    const [teacherOutcome] = await Promise.all([
+      registerSelfServiceAccount({ role: 'teacher', fullName: 'TUP Race Teacher', phone: phone(), schoolCode: 'secondary', username: claimBase, passwordHash: 'x', teacherType: 'class_teacher', teacherClassNames: [raceClass], teacherSubjectIds: [] }),
       claimStudentAccount({ schoolCode: 'primary', className: 'Primary 4', studentId: String(s[0].id), admissionNumber: admission, accessCode: code, passwordHash: 'x' }),
     ]);
+    assert.ok(
+      teacherOutcome.kind === 'registered' || teacherOutcome.kind === 'username_taken',
+      `teacher race must reach the username decision, got ${teacherOutcome.kind}`,
+    );
     if (await countNormalized(claimBase) > 1) duplicates++;
     await track(claimBase);
     const { rows: claimed } = await query('SELECT user_id FROM students WHERE id=$1', [s[0].id]);
