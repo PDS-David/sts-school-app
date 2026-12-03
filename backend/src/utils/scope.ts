@@ -192,6 +192,11 @@ export async function checkTransactionalStudentWriteScope(
   );
   const className = rosterRows[0]?.class_name as string | undefined;
   if (!className) return { status: 404, error: 'Student is not in an active physical report roster' };
+  // Preserve the established teacher boundary response before resolving a class
+  // in another school's catalogue (which may legitimately have a different name).
+  if (user.role === 'teacher' && (!user.school_code || student.school_code !== user.school_code)) {
+    return { status: 403, error: "You can't write records for a student outside your school" };
+  }
 
   if (termId !== undefined) {
     if (!Number.isSafeInteger(termId) || termId <= 0) return { status: 400, error: 'A valid term_id is required' };
@@ -212,9 +217,6 @@ export async function checkTransactionalStudentWriteScope(
 
   if (user.role === 'admin') return null;
   if (user.role !== 'teacher') return { status: 403, error: 'Not authorized to write records for this student' };
-  if (!user.school_code || student.school_code !== user.school_code) {
-    return { status: 403, error: "You can't write records for a student outside your school" };
-  }
 
   const { rows: assignments } = await client.query(
     `SELECT ta.id FROM teacher_assignments ta
