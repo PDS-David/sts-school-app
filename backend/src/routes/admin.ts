@@ -546,7 +546,7 @@ router.put('/users/:id', async (req, res) => {
           throw new TeacherAssignmentValidationError('A subject teacher must have explicit class/subject pairs, at least one assigned class and one assigned subject.');
         }
         if (nextClass) {
-          const classesToAssign = [nextClass, ...nextClassNames];
+          const classesToAssign = [nextClass];
           await client.query('SELECT id FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) FOR UPDATE', [nextSchool, classesToAssign]);
           const { rows: conflicts } = await client.query(
             `SELECT id, assigned_class FROM users
@@ -579,7 +579,7 @@ router.put('/users/:id', async (req, res) => {
       );
       if (!rows[0]) return { user: null };
 
-       if (nextRole !== 'teacher' || hasClassNames || hasSubjectIds || hasClassSubjectGrants || nextClass || convertedType) {
+       if (nextRole !== 'teacher' || hasClassSubjectGrants || convertedType) {
          const { rows: previousPairs } = await client.query(
            `SELECT c.id AS class_id,tcs.subject_id FROM teacher_class_subjects tcs
              JOIN classes c ON c.id=tcs.class_id WHERE tcs.user_id=$1 AND c.school_code=$2`,

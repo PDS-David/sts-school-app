@@ -1403,9 +1403,12 @@ test('profile edits preserve approved central-only grants and decision metadata'
       [teacherId, f.subject2, adminId, f.classB],
     );
     const before = await query('SELECT * FROM teacher_assignments WHERE id=$1', [inserted[0].id]);
+    const legacyBefore = await query('SELECT class_id,subject_id,created_by FROM teacher_class_subjects WHERE user_id=$1 ORDER BY class_id,subject_id', [teacherId]);
     assert.equal((await putUser(teacherId, { full_name: 'Profile-only edit' })).status, 200);
     const after = await query('SELECT * FROM teacher_assignments WHERE id=$1', [inserted[0].id]);
+    const legacyAfter = await query('SELECT class_id,subject_id,created_by FROM teacher_class_subjects WHERE user_id=$1 ORDER BY class_id,subject_id', [teacherId]);
     assert.deepEqual(after.rows[0], before.rows[0]);
+    assert.deepEqual(legacyAfter.rows, legacyBefore.rows, 'profile-only edits must not rewrite legacy allocation rows either');
   });
 });
 
