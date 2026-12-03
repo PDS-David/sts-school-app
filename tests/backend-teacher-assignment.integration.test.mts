@@ -1613,6 +1613,23 @@ test('an exact subject allocation edit leaves unrelated central-only grants unch
   });
 });
 
+
+test('teacher_subjects catalogue rows alone never create reporting grants', async () => {
+  await withAssignmentFixture(async (f) => {
+    const { rows } = await query(
+      `INSERT INTO users(username,password_hash,role,full_name,school_code,assigned_class_names,is_active,pending_admin_review)
+       VALUES($1,'test-hash','teacher','Catalogue Only Teacher','primary',$2::text[],TRUE,FALSE) RETURNING id`,
+      [`catalogue-only-${unique()}`, [f.classA]],
+    );
+    const teacherId = String(rows[0].id);
+    f.teachers.push(teacherId);
+    await query('INSERT INTO teacher_subjects(user_id,subject_id) VALUES($1,$2)', [teacherId, f.subject1]);
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    const assignments = await query('SELECT id,status,role,subject_id FROM teacher_assignments WHERE user_id=$1', [teacherId]);
+    assert.deepEqual(assignments.rows, [], 'a subject catalogue association without a verified class/subject pair is not authorization');
+  });
+});
+
 test('synchronization preserves pending, review-required, rejected and inactive assignment history', async () => {
   await withAssignmentFixture(async (f) => {
     const teacherId = await createClassTeacher(f, f.classA, [f.classB]);
