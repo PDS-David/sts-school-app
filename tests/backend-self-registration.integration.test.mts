@@ -385,8 +385,8 @@ test('teacher self-registration stores multiple requested class-teacher allocati
 test('teacher self-registration stores subject-by-class choices as pending exact grants', async () => {
   const username = `bsec8-teacher-subject-${suffix()}`;
   let userId: string | undefined;
+  const classNames = [`BSEC8 Subject Class A ${suffix()}`, `BSEC8 Subject Class B ${suffix()}`];
   try {
-    const classNames = [`BSEC8 Subject Class A ${suffix()}`, `BSEC8 Subject Class B ${suffix()}`];
     await query(
       'INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3)',
       ['secondary', classNames[0], classNames[1]],
@@ -400,7 +400,7 @@ test('teacher self-registration stores subject-by-class choices as pending exact
       role: 'teacher',
       fullName: 'BSEC8 Subject Teacher',
       phone: phone(),
-      schoolCode: 'primary',
+      schoolCode: 'secondary',
       username,
       passwordHash: 'test-password-hash',
       teacherType: 'subject_teacher',
@@ -420,5 +420,6 @@ test('teacher self-registration stores subject-by-class choices as pending exact
   } finally {
     if (userId) await query('DELETE FROM users WHERE id=$1', [userId]);
     else await query('DELETE FROM users WHERE username=$1', [username]);
+    await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['secondary', classNames]);
   }
 });
