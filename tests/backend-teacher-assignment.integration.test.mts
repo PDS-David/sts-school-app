@@ -7,6 +7,9 @@ import type { Server } from 'node:http';
 import express from 'express';
 import test, { after, before } from 'node:test';
 import adminRouter from '../backend/src/routes/admin.js';
+import authRouter from '../backend/src/routes/auth.js';
+import studentsRouter from '../backend/src/routes/students.js';
+import scoresRouter from '../backend/src/routes/scores.js';
 import { pool, query } from '../backend/src/db/pool.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
 
@@ -37,6 +40,9 @@ before(async () => {
   const app = express();
   app.use(express.json());
   app.use('/admin', adminRouter);
+  app.use('/auth', authRouter);
+  app.use('/students', studentsRouter);
+  app.use('/scores', scoresRouter);
   app.use((error: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
     if (res.headersSent) return next(error);
     return res.status(500).json({ error: 'Internal server error' });
@@ -229,6 +235,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
   const subjectA = await createSubject(`BSEC5 Subject A ${suffix}`, 'primary');
   const subjectB = await createSubject(`BSEC5 Subject B ${suffix}`, 'primary');
   let teacherId = '';
+  let studentId = '';
   await query('INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3)', ['primary', classA, classB]);
 
   try {
@@ -275,6 +282,52 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       { class_name: classB, subject_id: subjectB, role: 'subject_teacher', status: 'approved' },
     ], 'the real administrator POST route must provision approved central grants, not just legacy rows');
 
+    // Complete the real provisioning -> PIN login -> physical roster -> score save path.
+    const { rows: termRows } = await query(
+      "SELECT id FROM terms WHERE school_code='primary' AND is_current=TRUE LIMIT 1",
+    );
+    assert.ok(termRows[0], 'the disposable database has a current primary-school term');
+    const student = await query(
+      'INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES($1,$2,$3,$4) RETURNING id',
+      ['BSEC5 Provisioned Subject Pupil', classA, 'primary', `BSEC5-${suffix}`],
+    );
+    studentId = String(student.rows[0].id);
+    await query(
+      "INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,$2,$2,'active')",
+      [studentId, classA],
+    );
+    const login = await fetch(`${baseUrl.replace('/admin', '')}/auth/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-device-id': `bsec5-${suffix}` },
+      body: JSON.stringify({ username, pin: '482913' }),
+    });
+    assert.equal(login.status, 200, await login.text());
+    const loginBody = await login.json() as { access_token: string };
+    assert.ok(loginBody.access_token);
+    const roster = await fetch(`${baseUrl.replace('/admin', '')}/students`, {
+      headers: { authorization: `Bearer ${loginBody.access_token}` },
+    });
+    assert.equal(roster.status, 200);
+    const rosterBody = await roster.json() as any;
+    const rosterStudents = Array.isArray(rosterBody) ? rosterBody : rosterBody.students ?? rosterBody.data ?? [];
+    assert.ok(rosterStudents.some((row: any) => String(row.id) === studentId),
+      'a subject teacher sees the active physical roster in the approved class');
+    const saved = await fetch(`${baseUrl.replace('/admin', '')}/scores`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${loginBody.access_token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        student_id: studentId, subject_id: subjectA, term_id: Number(termRows[0].id),
+        ca1: 12, ca2: 13, exam: 45,
+      }),
+    });
+    assert.equal(saved.status, 200, await saved.text());
+    const persisted = await query(
+      'SELECT ca1,ca2,exam,total FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3',
+      [studentId, subjectA, Number(termRows[0].id)],
+    );
+    assert.equal(persisted.rows.length, 1);
+    assert.equal(Number(persisted.rows[0].total), 70);
+
     const listed = await fetch(`${baseUrl}/admin/users?role=teacher`, {
       headers: { authorization: `Bearer ${adminToken}` },
     });
@@ -317,6 +370,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       { class_name: classB, subject_id: subjectA, status: 'approved' },
     ], 'the real administrator PUT route must replace central grants to match the exact matrix');
   } finally {
+    if (studentId) await query('DELETE FROM students WHERE id=$1', [studentId]);
     if (teacherId) await query('DELETE FROM users WHERE id=$1', [teacherId]);
     await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [[subjectA, subjectB]]);
     await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['primary', [classA, classB]]);
