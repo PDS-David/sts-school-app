@@ -9,6 +9,7 @@ import { pool, query } from '../backend/src/db/pool.js';
 import adminRouter from '../backend/src/routes/admin.js';
 import { requireAuth } from '../backend/src/middleware/auth.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
+import { loadTeacherGrants } from '../backend/src/utils/teacherAuthorization.js';
 
 // DEF-006: database-backed tests for approving and rejecting self-registered accounts.
 // Parents are used as targets because, unlike students, they are never waived by the
@@ -195,5 +196,55 @@ test('DEF-006 approval and rejection of registrations', async () => {
     if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
     // audit_log is append-only: tagged rows are intentionally left behind, as in the other suites.
     await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [allIds]);
+  }
+});
+
+
+test('approval activates all pending self-registration teacher class/subject grants atomically', async () => {
+  const admin = await createUser('allocation-admin', 'admin', 'primary');
+  const teacher = await createUser('allocation-teacher', 'teacher', 'primary', { pending: true });
+  let server: Server | undefined;
+  try {
+    const { rows: classes } = await query(
+      "SELECT id,name FROM classes WHERE school_code='primary' ORDER BY id LIMIT 2",
+    );
+    const { rows: subjects } = await query(
+      "SELECT id FROM subjects WHERE school_code='primary' ORDER BY id LIMIT 2",
+    );
+    assert.equal(classes.length, 2);
+    assert.equal(subjects.length, 2);
+    for (const cls of classes) {
+      for (const subject of subjects) {
+        await query(
+          `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+           VALUES($1,'primary',$2,'subject_teacher',$3,'pending','self_registration')`,
+          [teacher.id, cls.id, subject.id],
+        );
+      }
+    }
+    const started = await startServer();
+    server = started.server;
+    const response = await fetch(`${started.baseUrl}/admin/users/${teacher.id}/approve`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${admin.token}`, 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    assert.equal(response.status, 200, await response.text());
+    const { rows: assignments } = await query(
+      'SELECT status,origin,decided_by,decided_at FROM teacher_assignments WHERE user_id=$1',
+      [teacher.id],
+    );
+    assert.equal(assignments.length, 4);
+    assert.ok(assignments.every(row => row.status === 'approved' && row.origin === 'self_registration'));
+    assert.ok(assignments.every(row => String(row.decided_by) === admin.id && row.decided_at));
+    const grants = await loadTeacherGrants({ query }, teacher.id, 'primary');
+    assert.equal(grants.classTeacherClasses.length, 0);
+    assert.deepEqual(Object.keys(grants.subjectGrants).sort(), classes.map(row => String(row.name)).sort());
+    assert.ok(Object.values(grants.subjectGrants).every(ids => ids.length === 2));
+    const { rows: account } = await query('SELECT pending_admin_review FROM users WHERE id=$1', [teacher.id]);
+    assert.equal(account[0].pending_admin_review, false);
+  } finally {
+    if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[admin.id, teacher.id]]);
   }
 });
