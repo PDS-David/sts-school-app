@@ -264,6 +264,8 @@ test('subject remark (PUT /scores/remarks): exact approved subject/class only, n
     });
     const put = (token: string, student_id: string, subject_id: number, term_id: number, teacher_remark = 'Good progress in algebra.') =>
       call('PUT', '/scores/remarks', token, { student_id, subject_id, term_id, teacher_remark });
+    const getRemarks = (token: string, className: string, subject_id: number, term_id: number) =>
+      call('GET', `/scores/remarks?class_name=${encodeURIComponent(className)}&subject_id=${subject_id}&term_id=${term_id}`, token);
     const row = async (student: string, subject: number, term: number) => (await query(
       'SELECT ca1,ca2,exam,total,grade,teacher_remark,entered_by FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3', [student, subject, term])).rows[0];
 
@@ -327,6 +329,11 @@ test('subject remark (PUT /scores/remarks): exact approved subject/class only, n
     await query(`UPDATE report_roster_memberships SET class_name=$2 WHERE student_id=$1`, [idA, classB]);
     assert.equal((await put(subjectTeacher.token, idA, maths, term1, 'Late correction.')).status, 200, 'authority follows the class recorded on the term row');
     assert.equal((await put(wrongClassSubject.token, idA, maths, term1)).status, 403, 'the new class subject teacher cannot edit a past-class term row');
+    const historicalRows = await (await getRemarks(subjectTeacher.token, classA, maths, term1)).json() as { scores: Array<{ student_id: string; teacher_remark: string | null }> };
+    assert.deepEqual(historicalRows.scores.map(row => [row.student_id, row.teacher_remark]), [[idA, 'Final maths remark.']],
+      'the original class teacher can retrieve the historical remark row after promotion');
+    const newClassRows = await (await getRemarks(wrongClassSubject.token, classB, maths, term1)).json() as { scores: Array<{ student_id: string }> };
+    assert.deepEqual(newClassRows.scores, [], 'the new class teacher cannot see a past-class remark row');
     await query(`UPDATE report_roster_memberships SET class_name=$2 WHERE student_id=$1`, [idA, classA]);
 
     // Class lock blocks teachers, not the administrator.
