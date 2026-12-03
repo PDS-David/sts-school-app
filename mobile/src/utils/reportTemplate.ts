@@ -230,7 +230,7 @@ export function renderTermReportHtml(
   <section class="summary">
     <div><span class="label">TOTAL SCORE</span><span class="value">${formatNumber(summary.total_score)}</span></div>
     <div><span class="label">AVERAGE</span><span class="value">${formatNumber(summary.average)}%</span></div>
-    <div><span class="label">SUBJECTS COMPLETE / EXPECTED</span><span class="value">${display(completedSubjects, '0')} / ${display(expectedSubjects, '0')}</span></div>
+    <div><span class="label">${expectedSubjects > 0 ? 'SUBJECTS COMPLETE / EXPECTED' : 'SUBJECTS TAKEN'}</span><span class="value">${expectedSubjects > 0 ? display(completedSubjects, '0') + ' / ' + display(expectedSubjects, '0') : display(summary.subject_count, '0')}</span></div>
   </section>
 
   <section class="key">
