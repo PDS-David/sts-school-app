@@ -2,9 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import api from '../api/client';
-import { getCacheNamespace, getOutbox, supersedeQueuedAttendance, recordAttendanceIntent } from '../offline/storage';
+import { getCacheNamespace, getOutbox, getFailedWrites, removeFailedWrite, supersedeQueuedAttendance, recordAttendanceIntent } from '../offline/storage';
 import { saveAttendanceInOrder } from '../offline/attendanceOrdering';
 import { pendingAttendance } from '../offline/attendanceQueue';
+import {
+  attendanceVersionKey, captureAttendanceVersions, buildVersionedAttendanceEntries,
+  createAttendanceIdempotencyKey, isAttendanceVersionConflict,
+} from '../offline/attendanceVersioning';
 import { attendanceSelectionKey, buildAttendanceForm, buildAttendancePayload } from '../utils/attendance';
 import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
 import { Card, Btn, Input, Loader, Empty, SectionHeader } from '../components/UI';
@@ -55,6 +59,9 @@ export default function AttendanceScreen({ navigation }: any) {
   const [rosterKey, setRosterKey] = useState('');
   const [loadedKey, setLoadedKey] = useState('');
   const [loadedEntries, setLoadedEntries] = useState<Record<string, string>>({});
+  const [attendanceVersions, setAttendanceVersions] = useState<Record<string, number>>({});
+  const [conflictPending, setConflictPending] = useState(false);
+  const [conflictFailedIds, setConflictFailedIds] = useState<string[]>([]);
   const [loadNotice, setLoadNotice] = useState('');
   const [infoDialog, setInfoDialog] = useState<{ title: string; message: string } | null>(null);
   const [setupError, setSetupError] = useState('');
@@ -149,16 +156,36 @@ export default function AttendanceScreen({ navigation }: any) {
     api.get('/attendance', { params: { class_name: selClass, term_id: selTerm, school_code: effectiveSchoolCode ?? undefined } })
       .then(async (r: any) => {
         // Values saved offline and not yet synced are newer than what the server returned.
-        const queue = await getOutbox(getCacheNamespace()).catch(() => []);
+        const namespace = getCacheNamespace();
+        const [queue, failed] = await Promise.all([
+          getOutbox(namespace).catch(() => []),
+          getFailedWrites(namespace).catch(() => []),
+        ]);
         if (cancelled) return;
-        const pending = pendingAttendance(queue, termId, classStudents.map(s => s.id));
-        const form = buildAttendanceForm(classStudents, r.data.attendance ?? [], pending);
+        const rosterIds = classStudents.map(s => s.id);
+        const pending = pendingAttendance(queue, termId, rosterIds);
+        const conflicts = failed.filter(item =>
+          item.status === 409 &&
+          Number(item.data?.term_id) === termId &&
+          (item.headers?.['x-school-code'] ?? effectiveSchoolCode ?? '') === (effectiveSchoolCode ?? '') &&
+          Array.isArray(item.data?.entries) &&
+          item.data.entries.some((entry: any) => rosterIds.includes(entry.student_id))
+        );
+        const conflictEntries = conflicts.flatMap(item =>
+          (item.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id))
+        );
+        const form = buildAttendanceForm(classStudents, r.data.attendance ?? [], [...pending, ...conflictEntries]);
+        const scope = { schoolCode: effectiveSchoolCode, className: selClass, termId };
+        setAttendanceVersions(captureAttendanceVersions(rosterIds, r.data.attendance ?? [], scope));
+        setConflictFailedIds(conflicts.map(item => item.id));
+        setConflictPending(conflicts.length > 0);
         setEntries(form);
         setLoadedEntries(form);
         setLoadedKey(selectionKey);
         setLoadNotice([
           r.fromCache ? 'Offline: showing the attendance last loaded on this device. It may be out of date.' : '',
           pending.length ? 'Some values shown are waiting to sync and are NOT yet saved on the server.' : '',
+          conflicts.length ? 'A previous offline save conflicted with a newer server version. Your entered values are preserved; reload the latest versions before resolving.' : '',
         ].filter(Boolean).join(' '));
       })
       .catch((e: any) => {
@@ -206,10 +233,12 @@ export default function AttendanceScreen({ navigation }: any) {
     const targetDays = termUpdate.days_opened ?? Number(selectedTermRecord?.days_opened ?? 0);
     const built = buildAttendancePayload(classStudents, entries, loadedEntries, targetDays);
     if (built.ok === false) { setInfoDialog({ title: built.title, message: built.message }); return; }
-    const payload = built.entries;
     const termId = Number(selTerm);
+    const scope = { schoolCode: effectiveSchoolCode, className: selClass, termId };
+    const payload = buildVersionedAttendanceEntries(built.entries, attendanceVersions, scope);
     const studentIds = payload.map(entry => entry.student_id);
     const namespace = getCacheNamespace();
+    const idempotencyKey = createAttendanceIdempotencyKey();
 
     savingRef.current = true;
     setSaving(true);
@@ -251,19 +280,30 @@ export default function AttendanceScreen({ navigation }: any) {
           namespace,
           termId,
           entries: payload,
-          put: (intentAt) => api.put('/attendance/bulk', { term_id: termId, entries: payload }, { _attendanceIntentAt: intentAt } as any),
+          put: (intentAt) => api.put('/attendance/bulk', { term_id: termId, entries: payload }, {
+            headers: { 'Idempotency-Key': idempotencyKey },
+            _attendanceIntentAt: intentAt,
+          } as any),
           isConfirmed: isServerConfirmedWrite,
           // Anything older still queued for these students is now obsolete.
           supersedeQueued: () => supersedeQueuedAttendance(termId, studentIds, namespace),
           recordIntent: (intentAt) => recordAttendanceIntent(termId, studentIds, intentAt, namespace),
         });
       } catch (e: any) {
-        setInfoDialog({
-          title: termSaved ? 'Term details saved, attendance NOT saved' : 'Could not save attendance',
-          message: termSaved
-            ? `Your term details were saved, but attendance for ${payload.length} student(s) was NOT saved. ${errorText(e, 'Check your connection')} Fix the problem and press Save again; the term details will not be resent.`
-            : errorText(e, 'Save failed. Check your connection and try again.'),
-        });
+        if (isAttendanceVersionConflict(e)) {
+          setConflictPending(true);
+          setInfoDialog({
+            title: 'Attendance changed elsewhere',
+            message: 'The server has a newer version of at least one attendance record. Your entries remain on this screen and were not overwritten. Reload the latest server versions, review your entries, then save again to resolve the conflict.',
+          });
+        } else {
+          setInfoDialog({
+            title: termSaved ? 'Term details saved, attendance NOT saved' : 'Could not save attendance',
+            message: termSaved
+              ? `Your term details were saved, but attendance for ${payload.length} student(s) was NOT saved. ${errorText(e, 'Check your connection')} Fix the problem and press Save again; the term details will not be resent.`
+              : errorText(e, 'Save failed. Check your connection and try again.'),
+          });
+        }
         return;
       }
       // A queued/202 response is not a confirmed save; the entries stay on screen.
@@ -275,6 +315,19 @@ export default function AttendanceScreen({ navigation }: any) {
         return;
       }
       setLoadedEntries(prev => ({ ...prev, ...Object.fromEntries(payload.map(e => [e.student_id, String(e.days_present)])) }));
+      // Adopt only versions actually returned by the server; never guess a revision locally.
+      const returned = Array.isArray(attendanceResponse?.data?.attendance)
+        ? attendanceResponse.data.attendance
+        : Array.isArray(attendanceResponse?.data?.versions) ? attendanceResponse.data.versions : [];
+      if (returned.length) {
+        const nextVersions = captureAttendanceVersions(classStudents.map(s => s.id), returned, scope);
+        setAttendanceVersions(prev => ({ ...prev, ...nextVersions }));
+      }
+      if (conflictFailedIds.length) {
+        await Promise.all(conflictFailedIds.map(id => removeFailedWrite(id, namespace).catch(() => {})));
+        setConflictFailedIds([]);
+      }
+      setConflictPending(false);
       setLoadNotice('');
       setInfoDialog({
         title: termSaved ? 'Term details and attendance saved' : 'Attendance saved',
@@ -355,6 +408,24 @@ export default function AttendanceScreen({ navigation }: any) {
         <Card>
           <SectionHeader title={`${selClass} Attendance`} />
           {loadNotice ? <Text style={styles.loadError}>{loadNotice}</Text> : null}
+          {conflictPending ? (
+            <View style={styles.loadErrorWrap}>
+              <Text style={styles.loadError}>Conflict recovery is required. Your local entries are retained and automatic replay is stopped for this rejected save.</Text>
+              <Btn label="Reload latest versions (keep my entries)" onPress={async () => {
+                if (!selClass || !selTerm || !rosterReady) return;
+                try {
+                  const response = await api.get('/attendance', { params: { class_name: selClass, term_id: selTerm, school_code: effectiveSchoolCode ?? undefined } });
+                  if (response.fromCache) throw new Error('A live server response is required to resolve this conflict.');
+                  const scope = { schoolCode: effectiveSchoolCode, className: selClass, termId: Number(selTerm) };
+                  setAttendanceVersions(captureAttendanceVersions(classStudents.map(s => s.id), response.data.attendance ?? [], scope));
+                  setConflictPending(false);
+                  setLoadNotice('Latest server versions loaded. Your entries were preserved; review them before saving again.');
+                } catch (error: any) {
+                  setInfoDialog({ title: 'Could not reload latest versions', message: error?.response?.data?.error ?? error?.message ?? 'Connect to the server and try again.' });
+                }
+              }} variant="outline" />
+            </View>
+          ) : null}
           <View style={styles.tableHeader}>
             <Text style={[styles.th, { flex: 2, textAlign: 'left' }]}>Student</Text>
             <Text style={styles.th}>Days Present</Text>
@@ -387,7 +458,7 @@ export default function AttendanceScreen({ navigation }: any) {
               />
             </View>
           ))}
-          <Btn label={saving ? 'Saving…' : 'Save Attendance'} onPress={handleSave} loading={saving} disabled={saving || rosterLoading || !!rosterError || attendanceLoading || !!attendanceError || !formReady || classStudents.length === 0} style={{ marginTop: Spacing.md }} />
+          <Btn label={saving ? 'Saving…' : 'Save Attendance'} onPress={handleSave} loading={saving} disabled={saving || conflictPending || rosterLoading || !!rosterError || attendanceLoading || !!attendanceError || !formReady || classStudents.length === 0} style={{ marginTop: Spacing.md }} />
         </Card>
       </PageContainer>
     </ScrollView>
