@@ -89,7 +89,7 @@ test('subject remarks screen is wired to the endpoint, navigation and menu witho
   const tabs = readFileSync('mobile/src/navigation/TeacherTabs.tsx', 'utf8');
   const menu = readFileSync('mobile/src/screens/teacher/TeacherClassesScreen.tsx', 'utf8');
   assert.ok(screen.includes('saveSubjectRemark(api'));
-  assert.ok(screen.includes("api.get('/scores', { params: { class_name: selClass, subject_id: selSub, term_id: selTerm } })"));
+  assert.ok(screen.includes("api.get('/scores/remarks', { params: { class_name: selClass, subject_id: selSub, term_id: selTerm } })"));
   assert.ok(screen.includes("api.get('/academic/subjects', { params: { class_name: selClass } })"));
   assert.ok(!/ca1|ca2|exam/.test(screen), 'the screen has no mark fields');
   assert.ok(tabs.includes('<ReportsStack.Screen name="SubjectRemarks"'));
