@@ -119,13 +119,13 @@ async function loadStudentTermCompleteness(
 }
 
 function completenessTotals(items: any[]) {
-  return items.reduce((sum, item) => ({
-    student_count: sum.student_count + 1,
+  const studentIds = new Set(items.map(item => item.student_id));
+  const totals = items.reduce((sum, item) => ({
     expected_subject_assessments: sum.expected_subject_assessments + item.expected_subject_count,
     complete_subject_assessments: sum.complete_subject_assessments + item.complete_subject_count,
     incomplete_subject_assessments: sum.incomplete_subject_assessments + item.incomplete_subject_count,
-  }), { student_count: 0, expected_subject_assessments: 0,
-    complete_subject_assessments: 0, incomplete_subject_assessments: 0 });
+  }), { expected_subject_assessments: 0, complete_subject_assessments: 0, incomplete_subject_assessments: 0 });
+  return { student_count: studentIds.size, student_term_count: items.length, ...totals };
 }
 
 
@@ -792,7 +792,6 @@ router.get('/report/:student_id', async (req, res) => {
   const expectedSubjects = await expectedCurriculumSubjects(
     student.school_code, termClass, teacherScope?.subjectIds ?? null,
   );
-  const expectedSubjectIds = new Set(expectedSubjects.map(subject => subject.id));
   const scoreBySubject = new Map<number, any>(scoreRows.map((row: any) => [Number(row.subject_id), row]));
   const completedExpectedRows = expectedSubjects
     .map(subject => scoreBySubject.get(subject.id))
