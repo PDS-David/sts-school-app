@@ -177,7 +177,8 @@ test('server-accepted tombstone survives restart and suppresses only exact faile
   const firstStore = createAttendanceConflictStore(storage);
   const tombstone = markAttendanceConflictResolutionPending(record, ['failed-1', 'failed-2'], 'attendance-accepted-key', 500);
   await firstStore.save(tombstone);
-  const reopened = await createAttendanceConflictStore(storage).get(scope);
+  const reopenedStore = createAttendanceConflictStore(storage);
+  const reopened = await reopenedStore.get(scope);
   assert.equal(reopened?.resolution?.status, 'server_accepted_cleanup_pending');
   assert.deepEqual(reopened?.resolution?.failedWriteIds, ['failed-1', 'failed-2']);
   assert.equal(await reopenedStore.hasResolution('teacher-A', 'failed-1'), true);
