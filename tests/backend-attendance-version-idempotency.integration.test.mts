@@ -167,7 +167,7 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
       { student_id: studentB, days_present: 41, expected_version: 1 },
     ];
     const validBulk = await bulk(validBulkEntries, 'bulk-success-replay-0001');
-    assert.equal(validBulk.status, 200);
+    assert.equal(validBulk.status, 200, await validBulk.clone().text());
     const validBulkBody = await validBulk.json() as any;
     assert.equal(validBulkBody.saved, 2);
     assert.deepEqual(
