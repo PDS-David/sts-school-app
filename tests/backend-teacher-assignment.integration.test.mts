@@ -1490,3 +1490,36 @@ test('reconciliation demotes legacy-backed unsafe approvals but preserves centra
     assert.equal(new Date(centralRow[0].decided_at).toISOString(), '2026-12-01T13:00:00.000Z');
   });
 });
+
+
+test('an administrator must explicitly approve and revoke an exact additional class-teacher grant', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA, [f.classB]);
+    const { rows: reviewRows } = await query(
+      "SELECT id,status FROM teacher_assignments WHERE user_id=$1 AND role='class_teacher' AND class_id=(SELECT id FROM classes WHERE school_code='primary' AND name=$2)",
+      [teacherId, f.classB],
+    );
+    assert.equal(reviewRows[0].status, 'review_required');
+    const approve = await fetch(`${baseUrl}/admin/users/${teacherId}/assignments/${reviewRows[0].id}/approve`, {
+      method: 'POST', headers: { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' }, body: '{}',
+    });
+    assert.equal(approve.status, 200);
+    const approved = await query('SELECT status,decided_by,decided_at,legacy_ref FROM teacher_assignments WHERE id=$1', [reviewRows[0].id]);
+    assert.equal(approved.rows[0].status, 'approved');
+    assert.equal(String(approved.rows[0].decided_by), adminId);
+    assert.ok(approved.rows[0].decided_at);
+    assert.equal(approved.rows[0].legacy_ref.explicit_admin_approval, true);
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    const afterSync = await query('SELECT status FROM teacher_assignments WHERE id=$1', [reviewRows[0].id]);
+    assert.equal(afterSync.rows[0].status, 'approved', 'a subsequent sync must not undo an explicit administrator approval');
+    const revoke = await fetch(`${baseUrl}/admin/users/${teacherId}/assignments/${reviewRows[0].id}/revoke`, {
+      method: 'POST', headers: { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' }, body: JSON.stringify({ reason: 'Teacher reassigned by administrator' }),
+    });
+    assert.equal(revoke.status, 200);
+    const revoked = await query('SELECT status,decided_by,decided_at,review_note FROM teacher_assignments WHERE id=$1', [reviewRows[0].id]);
+    assert.equal(revoked.rows[0].status, 'inactive');
+    assert.equal(String(revoked.rows[0].decided_by), adminId);
+    assert.ok(revoked.rows[0].decided_at);
+    assert.equal(revoked.rows[0].review_note, 'Teacher reassigned by administrator');
+  });
+});

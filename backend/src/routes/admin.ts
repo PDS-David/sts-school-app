@@ -753,6 +753,77 @@ router.post('/users/:id/reject', async (req, res) => {
   return res.status(r.status).json(r.body);
 });
 
+
+/** Explicitly approve one exact pending/review-required teacher assignment. */
+router.post('/users/:id/assignments/:assignmentId/approve', async (req, res) => {
+  const result = await withTransaction(async (client) => {
+    const { rows: users } = await client.query(
+      'SELECT id,role,school_code,is_active,pending_admin_review FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
+      [req.params.id, req.user!.school_code ?? null],
+    );
+    const user = users[0];
+    if (!user) return { status: 404 as const };
+    if (user.role !== 'teacher' || !user.is_active || user.pending_admin_review) return { status: 409 as const, error: 'The teacher account must be active and approved before an assignment can be approved.' };
+    const { rows: assignments } = await client.query(
+      'SELECT * FROM teacher_assignments WHERE id=$1 AND user_id=$2 AND school_code=$3 FOR UPDATE',
+      [req.params.assignmentId, req.params.id, user.school_code],
+    );
+    const assignment = assignments[0];
+    if (!assignment) return { status: 404 as const };
+    if (!['pending', 'review_required'].includes(assignment.status)) return { status: 409 as const, error: 'Only a pending or review-required assignment can be approved.' };
+    const { rows: classes } = await client.query('SELECT id FROM classes WHERE id=$1 AND school_code=$2', [assignment.class_id, user.school_code]);
+    if (!classes[0]) return { status: 400 as const, error: 'The assignment class does not belong to the teacher school.' };
+    if (assignment.subject_id !== null) {
+      const { rows: subjects } = await client.query('SELECT id FROM subjects WHERE id=$1 AND school_code=$2', [assignment.subject_id, user.school_code]);
+      if (!subjects[0]) return { status: 400 as const, error: 'The assignment subject does not belong to the teacher school.' };
+    }
+    const { rows: updated } = await client.query(
+      "UPDATE teacher_assignments SET status='approved',decided_by=$2,decided_at=clock_timestamp(),review_note=NULL,legacy_ref=COALESCE(legacy_ref,'{}'::jsonb)||jsonb_build_object('explicit_admin_approval',true,'approved_by',$2::text,'approved_at',clock_timestamp()),updated_at=clock_timestamp() WHERE id=$1 RETURNING *",
+      [assignment.id, req.user!.id],
+    );
+    await auditInTransaction(
+      client, req.user!, 'approve_teacher_assignment', 'teacher_assignment', assignment.id,
+      'administrator explicitly approved one teacher assignment',
+      auditContextFromRequest(req, { schoolCode: user.school_code, metadata: { target_user_id: user.id, assignment_id: assignment.id, class_id: assignment.class_id, role: assignment.role, subject_id: assignment.subject_id } }),
+    );
+    return { status: 200 as const, assignment: updated[0] };
+  });
+  if (result.status !== 200) return res.status(result.status).json({ error: result.error ?? 'Assignment not found' });
+  return res.json({ assignment: result.assignment });
+});
+
+/** Explicitly revoke one approved assignment while retaining its audit history. */
+router.post('/users/:id/assignments/:assignmentId/revoke', async (req, res) => {
+  const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+  if (reason.length < 3 || reason.length > 300) return res.status(400).json({ error: 'A revocation reason (3 to 300 characters) is required.' });
+  const result = await withTransaction(async (client) => {
+    const { rows: users } = await client.query(
+      'SELECT id,role,school_code FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
+      [req.params.id, req.user!.school_code ?? null],
+    );
+    const user = users[0];
+    if (!user) return { status: 404 as const };
+    const { rows: assignments } = await client.query(
+      "SELECT * FROM teacher_assignments WHERE id=$1 AND user_id=$2 AND school_code=$3 AND status='approved' FOR UPDATE",
+      [req.params.assignmentId, req.params.id, user.school_code],
+    );
+    if (!assignments[0]) return { status: 404 as const };
+    const assignment = assignments[0];
+    const { rows: updated } = await client.query(
+      "UPDATE teacher_assignments SET status='inactive',decided_by=$2,decided_at=clock_timestamp(),review_note=$3,updated_at=clock_timestamp() WHERE id=$1 RETURNING *",
+      [assignment.id, req.user!.id, reason],
+    );
+    await auditInTransaction(
+      client, req.user!, 'revoke_teacher_assignment', 'teacher_assignment', assignment.id,
+      'administrator explicitly revoked one teacher assignment',
+      auditContextFromRequest(req, { schoolCode: user.school_code, metadata: { target_user_id: user.id, assignment_id: assignment.id, class_id: assignment.class_id, role: assignment.role, subject_id: assignment.subject_id, reason } }),
+    );
+    return { status: 200 as const, assignment: updated[0] };
+  });
+  if (result.status !== 200) return res.status(404).json({ error: 'Approved assignment not found' });
+  return res.json({ assignment: result.assignment });
+});
+
 router.delete('/users/:id', async (req, res) => {
   if (req.params.id === req.user!.id) return res.status(400).json({ error: 'Cannot delete yourself' });
   const result = await withTransaction(async (client) => {
