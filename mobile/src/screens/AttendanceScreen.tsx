@@ -480,7 +480,6 @@ export default function AttendanceScreen({ navigation }: any) {
                     return <Text key={entry.student_id} style={styles.td}>{student.full_name}: Server {conflictServerValues[entry.student_id] ?? '—'} | Your entry {entries[entry.student_id] ?? String(entry.days_present)}</Text>;
                   })}
                   <Btn label="Discard rejected entries and use server values" variant="outline" onPress={async () => {
-                    const ids = new Set(conflictRecord.entries.map(entry => entry.student_id));
                     setEntries(prev => applyAttendanceConflictServerValues(prev, conflictRecord.entries, conflictServerValues));
                     await removeAttendanceConflict({ accountId: getCacheNamespace(), schoolCode: effectiveSchoolCode, className: selClass, termId: Number(selTerm) }).catch(() => {});
                     await Promise.all(conflictFailedIds.map(id => removeFailedWrite(id, getCacheNamespace()).catch(() => {})));
