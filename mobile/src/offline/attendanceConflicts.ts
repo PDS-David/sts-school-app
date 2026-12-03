@@ -89,6 +89,20 @@ export const saveAttendanceConflict = store.save;
 export const getAttendanceConflict = store.get;
 export const removeAttendanceConflict = store.remove;
 
+/**
+ * Removes durable recovery records in a strict order. A failure stops the sequence
+ * so callers can keep the visible recovery state and retry without pretending that
+ * the discard/cleanup completed.
+ */
+export async function cleanupAttendanceConflictRecovery(
+  failedWriteIds: string[],
+  removeFailedWriteById: (id: string) => Promise<void>,
+  removeConflictRecord: () => Promise<void>,
+): Promise<void> {
+  for (const id of failedWriteIds) await removeFailedWriteById(id);
+  await removeConflictRecord();
+}
+
 /** Applies server values only to the explicitly discarded conflict entries. */
 export function applyAttendanceConflictServerValues(
   currentEntries: Record<string, string>,
