@@ -65,7 +65,9 @@ test('result screens do not add NULL marks as zeros', () => {
   }
 });
 
-test('admin class ranking skips rows with no total instead of summing them as 0', () => {
+test('admin class ranking requires every expected curriculum subject and preserves competition ties', () => {
   const src = read('mobile/src/screens/AdminExtraScreens.tsx');
-  assert.match(src, /if \(sc\.total === null \|\| sc\.total === undefined\) return;/);
+  assert.match(src, /filter\(item => item\.status === 'complete' && item\.expected_subject_count > 0\)/);
+  assert.match(src, /previousTotal === item\.total/);
+  assert.match(src, /Not ranked — incomplete assessments/);
 });
