@@ -16,6 +16,7 @@ mock.module('@react-native-async-storage/async-storage', {
     getItem: async (k: string) => kv.get(k) ?? null,
     setItem: async (k: string, v: string) => { kv.set(k, v); },
     removeItem: async (k: string) => { kv.delete(k); },
+    getAllKeys: async () => [...kv.keys()],
   },
 });
 mock.module('expo-secure-store', {
