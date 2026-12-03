@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   score-completeness:
-    name: PostgreSQL, offline, report and type checks
+    name: PostgreSQL authorization, completeness, offline, report and type checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
@@ -47,11 +47,12 @@ jobs:
         run: npm run db:bootstrap --workspace=backend
       - name: Apply numbered migrations to disposable PostgreSQL schema
         run: npm run db:migrate --workspace=backend
-      - name: Run NULL versus zero and session completeness integration tests
+      - name: Run T-007 completeness, NULL versus zero, session and teacher authorization integration tests
         run: >-
           node --import tsx --test
           tests/backend-scores-null-not-zero.integration.test.mts
           tests/backend-session-report-completeness.integration.test.mts
+          tests/backend-scores-teacher-authorization.integration.test.mts
       - name: Run offline queue and retry regressions
         run: npm run test:mobile:offline
       - name: Run class-ranking and frontend contracts
