@@ -1616,9 +1616,6 @@ CREATE INDEX IF NOT EXISTS teacher_assignments_approved_user_idx
   ON teacher_assignments (user_id) WHERE status = 'approved';
 CREATE INDEX IF NOT EXISTS teacher_assignments_review_queue_idx
   ON teacher_assignments (school_code, user_id) WHERE status = 'review_required';
-)
-);
-CREATE INDEX IF NOT EXISTS attendance_idempotency_created_at_idx ON attendance_idempotency_keys(created_at);
 
 -- ── Class Records (remarks) ───────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS class_records (
