@@ -12,6 +12,39 @@ export interface AttendanceConflictRecord extends AttendanceConflictScope {
   entries: Array<{ student_id: string; days_present: number; expected_version: number }>;
   idempotencyKey: string;
 }
+export interface ReplayedAttendanceConflict {
+  id: string;
+  headers?: Record<string, string>;
+}
+
+/** Rebuilds a durable conflict from failed-write records after an offline replay returns HTTP 409. */
+export function buildAttendanceConflictRecordFromReplay(
+  scope: AttendanceConflictScope,
+  failedWrites: ReplayedAttendanceConflict[],
+  entries: AttendanceConflictRecord['entries'],
+  createdAt = Date.now(),
+  existing?: AttendanceConflictRecord | null,
+): AttendanceConflictRecord | null {
+  const uniqueEntries = new Map<string, AttendanceConflictRecord['entries'][number]>();
+  for (const entry of [...(existing?.entries ?? []), ...entries]) {
+    if (entry && typeof entry.student_id === 'string'
+      && Number.isFinite(entry.days_present) && Number.isSafeInteger(entry.expected_version)) {
+      uniqueEntries.set(entry.student_id, entry);
+    }
+  }
+  if (!uniqueEntries.size) return existing ?? null;
+  const keys = failedWrites.map(item =>
+    item.headers?.['Idempotency-Key'] ?? item.headers?.['idempotency-key'] ?? item.id,
+  ).filter(Boolean);
+  return {
+    ...scope,
+    id: existing?.id ?? `attendance-replay-conflict-${failedWrites.map(item => item.id).join('-') || createdAt}`,
+    createdAt: existing?.createdAt ?? createdAt,
+    entries: [...uniqueEntries.values()],
+    idempotencyKey: [...new Set([existing?.idempotencyKey, ...keys].filter(Boolean))].join(','),
+  };
+}
+
 export interface ConflictStorage {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
