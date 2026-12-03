@@ -62,3 +62,48 @@ test('saved-state tracking advances only after a server-confirmed save', () => {
   assert.match(branch, /setSavedMarks\(prev => \{/);
   assert.match(branch, /ca1: score\.ca1 === null \? '' : String\(score\.ca1\)/);
 });
+
+
+test('subject lookup retry and stale-response cancellation are wired', () => {
+  const effect = source.slice(source.indexOf('// Every teacher loads subjects'), source.indexOf('// Fetch just the selected class'));
+  assert.match(source, /\}, \[isTeacher, selClass, effectiveSchoolCode, setupRetry\]\);/);
+  assert.match(effect, /let cancelled = false;/);
+  assert.match(effect, /if \(cancelled\) return;/);
+  assert.match(effect, /return \(\) => \{ cancelled = true; \};/);
+  assert.match(source, /setSetupRetry\(v => v \+ 1\)/);
+});
+
+test('class change clears the previous subject, rows and saved baseline', () => {
+  const picker = source.slice(source.indexOf('onValueChange={value => {'), source.indexOf('accessibilityLabel="Select score-entry-class"'));
+  for (const reset of ["setSelSub('')", 'setRows([])', 'setSavedMarks({})', "setScoresError('')"]) {
+    assert.ok(picker.includes(reset), reset);
+  }
+});
+
+test('saved-score read populates editable values and baseline while ignoring stale responses', () => {
+  const effect = source.slice(source.indexOf('// Rebuild rows when class/subject/term changes'), source.indexOf('const updateRow'));
+  assert.match(effect, /setSavedMarks\(loadedSavedMarks\)/);
+  assert.match(effect, /ca1: String\(scoreMap\[s\.id\]\?\.ca1 \?\? ''\)/);
+  assert.match(effect, /if \(cancelled\) return;/);
+  assert.match(effect, /return \(\) => \{ cancelled = true; \};/);
+});
+
+test('failed roster and saved-score reads display retry controls', () => {
+  assert.match(source, /setRosterError\('Could not load this class roster/);
+  assert.match(source, /setScoresError\('Could not load saved scores/);
+  assert.match(source, /Retry roster/);
+  assert.match(source, /Retry saved scores/);
+  assert.match(source, /\{rosterError \? \(/);
+  assert.match(source, /: scoresError \? \(/);
+});
+
+test('failed and queued score writes do not advance the saved baseline', () => {
+  const save = source.slice(source.indexOf('const response = await api.post'), source.indexOf('const handleAddSubject'));
+  const queued = save.indexOf('if (!isServerConfirmedWrite(response))');
+  const baseline = save.indexOf('setSavedMarks(prev =>');
+  const failure = save.indexOf('} catch (e: any)');
+  assert.ok(queued >= 0 && baseline > queued);
+  assert.ok(failure > baseline);
+  assert.match(save, /UNCONFIRMED_WRITE_TITLE/);
+  assert.match(save, /Could not save scores/);
+});
