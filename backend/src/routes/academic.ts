@@ -349,16 +349,15 @@ router.get('/subjects', async (req, res) => {
       [sc, scopedClasses],
     );
     const seenSubjectIds = new Set<number>();
-    const subjects = curriculumRows.filter((subject: { id: number; curriculum_class_name: string }) => {
-      const allowedForClass = grants.classTeacherClasses.includes(subject.curriculum_class_name) ||
-        (grants.subjectGrants[subject.curriculum_class_name] ?? []).includes(Number(subject.id));
-      if (!allowedForClass || seenSubjectIds.has(Number(subject.id))) return false;
-      seenSubjectIds.add(Number(subject.id));
-      const { curriculum_class_name: _className, ...publicSubject } = subject;
-      Object.assign(subject, publicSubject);
-      delete (subject as { curriculum_class_name?: string }).curriculum_class_name;
-      return true;
-    });
+    const subjects = curriculumRows
+      .filter((subject: { id: number; curriculum_class_name: string }) => {
+        const allowedForClass = grants.classTeacherClasses.includes(subject.curriculum_class_name) ||
+          (grants.subjectGrants[subject.curriculum_class_name] ?? []).includes(Number(subject.id));
+        if (!allowedForClass || seenSubjectIds.has(Number(subject.id))) return false;
+        seenSubjectIds.add(Number(subject.id));
+        return true;
+      })
+      .map(({ curriculum_class_name: _className, ...subject }: Record<string, unknown>) => subject);
     return res.json({ subjects });
   }
   const { rows } = await query(
