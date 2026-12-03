@@ -142,7 +142,7 @@ export async function assertTeacherReadyForApproval(
     'SELECT name FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', [schoolCode, classNames],
   );
   if (classRows.length !== classNames.length) {
-    throw new TeacherAssignmentValidationError('Every assigned class must belong to the teacher\\'s school before approval.');
+    throw new TeacherAssignmentValidationError('Every assigned class must belong to the selected school before approval.');
   }
 
   const { rows: grants } = await client.query(
