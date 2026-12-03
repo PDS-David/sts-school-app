@@ -115,10 +115,11 @@ test('attendance, bulk attendance, class remarks and student edits serialize aut
       await revoke.query('BEGIN');
       await revoke.query('SELECT id FROM teacher_assignments WHERE id=$1 FOR UPDATE', [assignmentId]);
       let earlyAttendanceResponse: Response | undefined;
+    let earlyAttendanceResult = '';
       attendanceRequest = fetch(`${base}/attendance`, {
         method: 'PUT', headers, body: JSON.stringify({ student_id: studentId, term_id: termId, days_present: 8 }),
-      }).then(response => { earlyAttendanceResponse = response; return response; });
-      await waitForLockWait('teacher_assignments', () => earlyAttendanceResponse ? `HTTP ${earlyAttendanceResponse.status}` : undefined);
+      }).then(async response => { earlyAttendanceResponse = response; earlyAttendanceResult = `HTTP ${response.status} ${await response.clone().text()}`; return response; });
+      await waitForLockWait('teacher_assignments', () => earlyAttendanceResponse ? earlyAttendanceResult : undefined);
       await revoke.query(`UPDATE teacher_assignments SET status='inactive' WHERE id=$1`, [assignmentId]);
       await revoke.query('COMMIT');
     } catch (error) {
