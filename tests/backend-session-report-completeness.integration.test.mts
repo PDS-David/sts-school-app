@@ -57,11 +57,6 @@ test('session report completeness includes subjects with no marks in any term', 
        SELECT $1,$2,c.id,'class_teacher','approved','admin' FROM classes c WHERE c.school_code=$2 AND c.name='Primary 1'`,
       [userId, schoolCode],
     );
-    await query(
-      `INSERT INTO teacher_assignments(user_id,school_code,class_id,subject_id,role,status,origin)
-       SELECT $1,$2,c.id,$3,'subject_teacher','approved','admin' FROM classes c WHERE c.school_code=$2 AND c.name='Primary 1'`,
-      [subjectTeacherId, schoolCode, subjectIds[0]],
-    );
     const token = signAccess({
       id: userId,
       username,
@@ -95,6 +90,23 @@ test('session report completeness includes subjects with no marks in any term', 
         [schoolCode, name, `session-${index}-${suffix}`, hash],
       );
     }
+    const { rows: students } = await query(
+      `INSERT INTO students(full_name,class_name,school_code,admission_number)
+       VALUES($1,'Primary 1',$2,$3) RETURNING id`,
+      [`Session Report Student ${suffix}`, schoolCode, admission],
+    );
+    studentId = String(students[0].id);
+    await query(
+      `INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status)
+       VALUES($1,'Primary 1','Primary 1','active')`,
+      [studentId],
+    );
+
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,subject_id,role,status,origin)
+       SELECT $1,$2,c.id,$3,'subject_teacher','approved','admin' FROM classes c WHERE c.school_code=$2 AND c.name='Primary 1'`,
+      [subjectTeacherId, schoolCode, subjectIds[0]],
+    );
     const serviceScope = await getStudentTermCompleteness({
       schoolCode, termIds: [termIds[0]], className: 'Primary 1',
       access: { role: 'teacher', userId: subjectTeacherId! },
@@ -107,18 +119,6 @@ test('session report completeness includes subjects with no marks in any term', 
       access: { role: 'teacher', userId },
     });
     assert.deepEqual(attemptedClassEscape, [], 'teacher-supplied class names cannot widen approved class scope');
-
-    const { rows: students } = await query(
-      `INSERT INTO students(full_name,class_name,school_code,admission_number)
-       VALUES($1,'Primary 1',$2,$3) RETURNING id`,
-      [`Session Report Student ${suffix}`, schoolCode, admission],
-    );
-    studentId = String(students[0].id);
-    await query(
-      `INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status)
-       VALUES($1,'Primary 1','Primary 1','active')`,
-      [studentId],
-    );
 
     // English is complete in every term; Mathematics is absent in two terms and partial in one.
     for (const termId of termIds) {
