@@ -115,9 +115,10 @@ test('attendance, bulk attendance, class remarks and student edits serialize aut
       await revoke.query('BEGIN');
       await revoke.query('SELECT id FROM teacher_assignments WHERE id=$1 FOR UPDATE', [assignmentId]);
       let earlyAttendanceResponse: Response | undefined;
-    let earlyAttendanceResult = '';
+      let earlyAttendanceResult = '';
       attendanceRequest = fetch(`${base}/attendance`, {
-        method: 'PUT', headers, body: JSON.stringify({ student_id: studentId, term_id: termId, days_present: 8 }),
+        method: 'PUT', headers: { ...headers, 'Idempotency-Key': 'race-assignment-revoke-0001' },
+        body: JSON.stringify({ student_id: studentId, term_id: termId, days_present: 8, expected_version: 0 }),
       }).then(async response => { earlyAttendanceResponse = response; earlyAttendanceResult = `HTTP ${response.status} ${await response.clone().text()}`; return response; });
       await waitForLockWait('teacher_assignments', () => earlyAttendanceResponse ? earlyAttendanceResult : undefined);
       await revoke.query(`UPDATE teacher_assignments SET status='inactive' WHERE id=$1`, [assignmentId]);
@@ -137,9 +138,9 @@ test('attendance, bulk attendance, class remarks and student edits serialize aut
     await query(`UPDATE teacher_assignments SET status='approved' WHERE id=$1`, [assignmentId]);
     await query(`UPDATE report_roster_memberships SET class_name='Primary 2' WHERE student_id=$1`, [studentId2]);
     const bulk = await fetch(`${base}/attendance/bulk`, {
-      method: 'PUT', headers,
+      method: 'PUT', headers: { ...headers, 'Idempotency-Key': 'race-bulk-denied-0001' },
       body: JSON.stringify({ term_id: termId, entries: [
-        { student_id: studentId, days_present: 7 }, { student_id: studentId2, days_present: 6 },
+        { student_id: studentId, days_present: 7, expected_version: 0 }, { student_id: studentId2, days_present: 6, expected_version: 0 },
       ] }),
     });
     assert.equal(bulk.status, 403);
