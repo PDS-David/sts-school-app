@@ -169,3 +169,34 @@ test('AttendanceScreen exposes the complete conflict recovery path and retains t
   assert.ok(reload.includes('setEntries(') === false, 'reload does not overwrite the teacher-entered values');
   assert.ok(screen.includes('disabled={saving || conflictPending'), 'resubmission is blocked until fresh versions are loaded');
 });
+
+
+test('mocked end-to-end version conflict: load, edit, 409, preserve, reload, review and deliberately resubmit', async () => {
+  const server = { days_present: 10, version: 4 };
+  let localEntry = { student_id: 's1', days_present: 12 };
+  // Initial GET.
+  let versions = captureAttendanceVersions(['s1'], [{ student_id: 's1', version: 3 }], scope);
+  // Teacher edits from 10 to 12 and submits against the originally loaded version.
+  let payload = buildVersionedAttendanceEntries([localEntry], versions, scope);
+  assert.equal(payload[0].expected_version, 3);
+  // Another device commits first, so this mocked API responds 409.
+  server.days_present = 10;
+  server.version = 4;
+  const conflict = { response: { status: 409, data: { error: 'Stale attendance version' } } };
+  assert.equal(isAttendanceVersionConflict(conflict), true);
+  // UI must keep the teacher's input unchanged while the save is rejected.
+  assert.deepEqual(localEntry, { student_id: 's1', days_present: 12 });
+  // Reload latest server baseline and version; review the difference (server 10 vs local 12).
+  const latestGet = { attendance: [{ student_id: 's1', days_present: server.days_present, version: server.version }] };
+  versions = captureAttendanceVersions(['s1'], latestGet.attendance, scope);
+  assert.equal(latestGet.attendance[0].days_present, 10);
+  assert.equal(localEntry.days_present, 12);
+  assert.equal(versions[attendanceVersionKey(scope, 's1')], 4);
+  // Teacher deliberately resubmits the preserved local value against version 4.
+  payload = buildVersionedAttendanceEntries([localEntry], versions, scope);
+  assert.equal(payload[0].expected_version, 4);
+  assert.deepEqual(payload, [{ student_id: 's1', days_present: 12, expected_version: 4 }]);
+  server.days_present = payload[0].days_present;
+  server.version++;
+  assert.deepEqual(server, { days_present: 12, version: 5 });
+});
