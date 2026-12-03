@@ -47,7 +47,7 @@ const fakeAdapter = async (config: any) => {
     const headers = config.headers as any;
     sentAttendanceRequests.push({
       data: structuredClone(body),
-      idempotencyKey: headers?.get?.('Idempotency-Key') ?? headers?.['Idempotency-Key'],
+      idempotencyKey: headers?.get?.('Idempotency-Key') ?? headers?.['Idempotency-Key'] ?? headers?.['idempotency-key'],
       namespace: config._cacheNamespace,
     });
     if (idempotencyReuseNextAttendanceWrite) {
@@ -278,7 +278,7 @@ test('replayed idempotency-key reuse preserves code, payload and key in durable 
   assert.equal(failed.length, 1);
   assert.equal(failed[0].code, 'IDEMPOTENCY_KEY_REUSE');
   assert.deepEqual(failed[0].data, body);
-  assert.equal(failed[0].headers?.['Idempotency-Key'], key);
+  assert.equal(failed[0].headers?.['Idempotency-Key'] ?? failed[0].headers?.['idempotency-key'], key);
   assert.deepEqual(await requeueFailedWrite(failed[0].id, 'teacher-1'), { requeued: false, supersededStudentIds: [] }, 'an attendance 409 is not requeued with the same stale request key');
   assert.equal((await getFailedWrites('teacher-1')).length, 1, 'the failed teacher payload remains available for screen recovery');
   assert.equal((await getOutbox('teacher-1')).length, 0);
