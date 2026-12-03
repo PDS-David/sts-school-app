@@ -92,7 +92,7 @@ test('late subject responses are ignored after the selected class changes or the
 });
 
 test('late saved-score responses cannot overwrite a newer class, subject or term selection', () => {
-  const effect = source.slice(source.indexOf('api.get(`/scores?class_name='), source.indexOf('const updateRow'));
+  const effect = source.slice(source.indexOf('// Rebuild rows when class/subject/term changes.'), source.indexOf('const updateRow'));
   assert.match(effect, /let cancelled = false/);
   assert.match(effect, /if \(cancelled\) return;[\s\S]*const scoreMap/);
   assert.match(effect, /return \(\) => \{ cancelled = true; \}/);
