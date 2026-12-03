@@ -469,6 +469,95 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
   return res.json({ saved: saved.length });
 });
 
+// ── PUT /scores/remarks  (subject remark only — never touches marks) ─────────
+// A subject remark lives on the student's score row for (student, subject, term). This route edits
+// that one column and nothing else, so a remark can be corrected without resubmitting marks and
+// without the marks-entry overwrite policy. It never creates a score row (a remark cannot invent
+// marks): if no mark has been recorded yet it answers 404. Authority is the central service's
+// 'subject_remarks.write' operation against approved teacher_assignments, evaluated for the class
+// the score row belongs to (its snapshot class, or the student's report class for older rows), so
+// the subject teacher of that exact (class, subject) — or the class teacher of that class — can
+// write it; every other teacher, pending/inactive assignments and the legacy fields cannot.
+const subjectRemarkSchema = z.object({
+  student_id:     z.string().uuid(),
+  subject_id:     z.number().int().positive(),
+  term_id:        z.number().int().positive(),
+  teacher_remark: z.string().max(3000),
+});
+
+router.put('/remarks', requireRole('admin', 'teacher'), async (req, res) => {
+  const parsed = subjectRemarkSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const d = parsed.data;
+  const user = req.user!;
+  const remark = d.teacher_remark.trim() === '' ? null : d.teacher_remark.trim();
+
+  const result = await withTransaction(async (client) => {
+    const { rows: studentRows } = await client.query(
+      'SELECT school_code, deleted_at FROM students WHERE id=$1 FOR SHARE', [d.student_id],
+    );
+    const student = studentRows[0];
+    if (!student || student.deleted_at) return { ok: false as const, status: 404, error: 'Student not found' };
+    if (user.role === 'admin' && user.school_code && student.school_code !== user.school_code) {
+      return { ok: false as const, status: 404, error: 'Student not found' };
+    }
+    const { rows: rosterRows } = await client.query(
+      `SELECT class_name FROM report_roster_memberships
+       WHERE student_id=$1 AND status='active' ORDER BY joined_at DESC LIMIT 1 FOR SHARE`,
+      [d.student_id],
+    );
+    if (!rosterRows[0]) return { ok: false as const, status: 404, error: 'Student is not in an active physical report roster.' };
+
+    const { rows: subjectRows } = await client.query('SELECT school_code FROM subjects WHERE id=$1', [d.subject_id]);
+    const { rows: termRows } = await client.query('SELECT school_code FROM terms WHERE id=$1', [d.term_id]);
+    if (!subjectRows[0]) return { ok: false as const, status: 400, error: 'Subject not found' };
+    if (!termRows[0]) return { ok: false as const, status: 404, error: 'Term not found' };
+    if (!student.school_code || subjectRows[0].school_code !== student.school_code || termRows[0].school_code !== student.school_code) {
+      return { ok: false as const, status: 400, error: 'Student, subject and term must all belong to the same school.' };
+    }
+
+    const { rows: scoreRows } = await client.query(
+      `SELECT id, class_name FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3 FOR UPDATE`,
+      [d.student_id, d.subject_id, d.term_id],
+    );
+    const classForRecord: string = scoreRows[0]?.class_name ?? rosterRows[0].class_name;
+
+    if (user.role === 'teacher') {
+      const notAssigned = { ok: false as const, status: 403, error: 'You can only write remarks for your assigned classes and subjects.' };
+      if (!user.school_code || user.school_code !== student.school_code) return notAssigned;
+      const { rows: classRows } = await client.query(
+        'SELECT id FROM classes WHERE school_code=$1 AND name=$2 LIMIT 1', [student.school_code, classForRecord],
+      );
+      if (!classRows[0]) return notAssigned;
+      const decision = await authorizeTeacherOperation(
+        client,
+        { id: user.id, role: user.role, school_code: user.school_code },
+        { operation: 'subject_remarks.write', classId: Number(classRows[0].id), subjectId: d.subject_id },
+      );
+      if (!decision.allowed) return notAssigned;
+      const { rows: locks } = await client.query(
+        'SELECT 1 FROM class_locks WHERE school_code=$1 AND class_name=$2 AND term_id=$3 FOR SHARE',
+        [student.school_code, classForRecord, d.term_id],
+      );
+      if (locks[0]) return { ok: false as const, status: 403, error: 'This class is locked for the selected term. Ask an administrator to unlock it.' };
+    }
+
+    if (!scoreRows[0]) {
+      return { ok: false as const, status: 404, error: 'No mark has been recorded for this student, subject and term yet. Enter the mark first.' };
+    }
+    const { rows } = await client.query(
+      `UPDATE scores SET teacher_remark=$1, updated_at=now() WHERE id=$2
+       RETURNING id, student_id, subject_id, term_id, teacher_remark`,
+      [remark, scoreRows[0].id],
+    );
+    return { ok: true as const, score: rows[0] };
+  });
+
+  if (!result.ok) return res.status(result.status).json({ error: result.error });
+  await audit(user, 'save_subject_remark', 'score', String(result.score.id));
+  return res.json({ score: result.score });
+});
+
 // ── Report read authorisation (shared by /report and /session-report) ────────
 // Explicit allow-list: student (own record), parent (linked ward), teacher (own school and
 // an approved teacher_assignments row covering the student's active report-roster class), admin
