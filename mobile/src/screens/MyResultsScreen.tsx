@@ -100,9 +100,9 @@ export default function MyResultsScreen({ route, navigation }: any) {
   const { student, term, scores, attendance, class_record, summary } = report;
   const brand = getSchoolBrand(student.school_code);
 
-  // Policy (utils/reportAccess): admins, finance admins and parents may print
-  // and export. Teachers and students view only. Handlers re-check this and
-  // reportPdf enforces it again.
+  // Policy (utils/reportAccess): Operations Admins and Parents may print and
+  // export. Finance Admins, teachers and students are view-only. Handlers
+  // re-check this and reportPdf enforces it again.
   const canPrintExport = canPrintOrExportReports(user?.role);
 
 
