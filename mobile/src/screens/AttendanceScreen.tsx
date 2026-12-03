@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import api from '../api/client';
-import { getCacheNamespace, getOutbox, getFailedWrites, removeFailedWrite, supersedeQueuedAttendance, recordAttendanceIntent } from '../offline/storage';
+import { getCacheNamespace, getOutbox, getFailedWrites, getAttendanceIntents, removeFailedWrite, supersedeQueuedAttendance, recordAttendanceIntent } from '../offline/storage';
 import { saveAttendanceInOrder } from '../offline/attendanceOrdering';
-import { pendingAttendance } from '../offline/attendanceQueue';
+import { pendingAttendance, withoutStaleAttendance } from '../offline/attendanceQueue';
 import {
   captureAttendanceVersions, buildVersionedAttendanceEntries,
   createAttendanceIdempotencyKey, isAttendanceVersionConflict,
@@ -136,7 +136,7 @@ export default function AttendanceScreen({ navigation }: any) {
       .catch(() => { if (!cancelled) { setStudents([]); setRosterError('Could not load this class roster. Try again before entering attendance.'); } })
       .finally(() => { if (!cancelled) setRosterLoading(false); });
     return () => { cancelled = true; };
-  }, [selClass, effectiveSchoolCode, rosterRetry]);
+  }, [selClass, effectiveSchoolCode, user?.id, rosterRetry]);
 
   const classStudents = students.filter(s => s.class_name === selClass);
   const rosterReady = rosterKey === attendanceSelectionKey(effectiveSchoolCode, selClass, '');
@@ -160,9 +160,10 @@ export default function AttendanceScreen({ navigation }: any) {
       .then(async (r: any) => {
         // Values saved offline and not yet synced are newer than what the server returned.
         const namespace = getCacheNamespace();
-        const [queue, failed] = await Promise.all([
+        const [queue, failed, intents] = await Promise.all([
           getOutbox(namespace).catch(() => []),
           getFailedWrites(namespace).catch(() => []),
+          getAttendanceIntents(namespace).catch(() => ({})),
         ]);
         if (cancelled) return;
         const rosterIds = classStudents.map(s => s.id);
@@ -174,12 +175,13 @@ export default function AttendanceScreen({ navigation }: any) {
           Array.isArray(item.data?.entries) &&
           item.data.entries.some((entry: any) => rosterIds.includes(entry.student_id))
         );
-        const conflictEntries = conflicts.flatMap(item =>
-          (item.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id))
-        );
+        const conflictEntries = conflicts.flatMap(item => {
+          const { item: current } = withoutStaleAttendance(item, intents);
+          return (current?.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id));
+        });
         const serverForm = buildAttendanceForm(classStudents, r.data.attendance ?? [], []);
         const form = buildAttendanceForm(classStudents, r.data.attendance ?? [], [...pending, ...conflictEntries]);
-        const scope = { schoolCode: effectiveSchoolCode, className: selClass, termId };
+        const scope = { accountId: namespace, schoolCode: effectiveSchoolCode, className: selClass, termId };
         setAttendanceVersions(captureAttendanceVersions(rosterIds, r.data.attendance ?? [], scope));
         setConflictFailedIds(conflicts.map(item => item.id));
         setConflictPending(conflicts.length > 0);
@@ -202,7 +204,7 @@ export default function AttendanceScreen({ navigation }: any) {
       .finally(() => { if (!cancelled) setAttendanceLoading(false); });
 
     return () => { cancelled = true; setAttendanceLoading(false); };
-  }, [selectionKey, rosterReady, students, rosterError, attendanceRetry]);
+  }, [selectionKey, rosterReady, students, rosterError, user?.id, attendanceRetry]);
 
   // Term metadata is only ever sent when the teacher deliberately edited the
   // field. The form is prefilled from the term as it was when this screen
@@ -240,7 +242,7 @@ export default function AttendanceScreen({ navigation }: any) {
     const built = buildAttendancePayload(classStudents, entries, loadedEntries, targetDays);
     if (built.ok === false) { setInfoDialog({ title: built.title, message: built.message }); return; }
     const termId = Number(selTerm);
-    const scope = { schoolCode: effectiveSchoolCode, className: selClass, termId };
+    const scope = { accountId: namespace, schoolCode: effectiveSchoolCode, className: selClass, termId };
     const payload = buildVersionedAttendanceEntries(built.entries, attendanceVersions, scope);
     const studentIds = payload.map(entry => entry.student_id);
     const namespace = getCacheNamespace();
@@ -326,7 +328,8 @@ export default function AttendanceScreen({ navigation }: any) {
         ? attendanceResponse.data.attendance
         : Array.isArray(attendanceResponse?.data?.versions) ? attendanceResponse.data.versions : [];
       if (returned.length) {
-        const nextVersions = captureAttendanceVersions(classStudents.map(s => s.id), returned, scope);
+        const returnedIds = returned.map((row: any) => row?.student_id).filter((id: unknown): id is string => typeof id === 'string');
+        const nextVersions = captureAttendanceVersions(returnedIds, returned, scope);
         setAttendanceVersions(prev => ({ ...prev, ...nextVersions }));
       }
       if (conflictFailedIds.length) {
@@ -422,7 +425,7 @@ export default function AttendanceScreen({ navigation }: any) {
                 try {
                   const response = await api.get('/attendance', { params: { class_name: selClass, term_id: selTerm, school_code: effectiveSchoolCode ?? undefined } });
                   if (response.fromCache) throw new Error('A live server response is required to resolve this conflict.');
-                  const scope = { schoolCode: effectiveSchoolCode, className: selClass, termId: Number(selTerm) };
+                  const scope = { accountId: getCacheNamespace(), schoolCode: effectiveSchoolCode, className: selClass, termId: Number(selTerm) };
                   setAttendanceVersions(captureAttendanceVersions(classStudents.map(s => s.id), response.data.attendance ?? [], scope));
                   setConflictPending(false);
                   setLoadNotice('Latest server versions loaded. Your entries were preserved; review them before saving again.');
