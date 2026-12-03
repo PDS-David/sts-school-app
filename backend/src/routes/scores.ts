@@ -519,8 +519,7 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
         schoolCode: req.user!.school_code,
         termIds,
         studentIds,
-        access: req.user!.role === 'teacher' || req.user!.role === 'admin'
-          ? { role: req.user!.role, userId: req.user!.id } : undefined,
+        access: { role: req.user!.role as 'admin' | 'teacher', userId: req.user!.id },
       }) : [];
   return res.json({ saved: saved.length, completeness, completeness_summary: summarizeCompleteness(completeness) });
 });
