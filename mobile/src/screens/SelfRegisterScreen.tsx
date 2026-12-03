@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   error:     { color: Colors.error, fontSize: Fonts.sizes.sm, marginTop: Spacing.sm, marginBottom: Spacing.sm },
   choiceList: { marginBottom: Spacing.sm },
   choice: { paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: Colors.border, borderRadius: 8, marginTop: Spacing.xs },
-  choiceSelected: { borderColor: Colors.primary, backgroundColor: Colors.surface },
+  choiceSelected: { borderColor: Colors.primary, backgroundColor: Colors.card },
   choiceText: { color: Colors.text, fontSize: Fonts.sizes.sm },
   choiceTextSelected: { color: Colors.primary, fontWeight: '700' },
 });
