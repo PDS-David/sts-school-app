@@ -28,6 +28,10 @@ export function validateLoginInput(mode: CredentialMode, username: string, secre
 }
 
 export const GENERIC_LOGIN_FAILURE = 'Incorrect username or PIN.';
+/** Backend reply code when a username is shared by teachers at several schools and no school was chosen. */
+export const SCHOOL_REQUIRED_CODE = 'SCHOOL_REQUIRED';
+export const SCHOOL_REQUIRED_FALLBACK =
+  'More than one school uses this username. Select your school from the list and sign in again.';
 export const SCHOOL_LIST_FAILURE =
   'Could not load the school list. Teachers need it to sign in; check your connection and tap Retry.';
 
@@ -65,6 +69,9 @@ export function loginErrorMessage(e: any): string {
   const res = e?.response;
   if (!res) return NETWORK_FAILURE;
   if (res.status === 401) return GENERIC_LOGIN_FAILURE;
+  if (res.status === 409 && res.data?.code === SCHOOL_REQUIRED_CODE) {
+    return typeof res.data?.error === 'string' && res.data.error ? res.data.error : SCHOOL_REQUIRED_FALLBACK;
+  }
   const serverMessage = typeof res.data?.error === 'string' ? res.data.error : '';
   if (res.status === 403 || res.status === 429 || res.status === 503) {
     return serverMessage || GENERIC_LOGIN_FAILURE;

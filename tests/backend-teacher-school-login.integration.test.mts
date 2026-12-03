@@ -85,3 +85,118 @@ test('GET /auth/login-schools is public and returns only code and name for each 
   const { rows } = await query('SELECT count(*)::int AS n FROM schools');
   assert.equal(body.schools.length, rows[0].n);
 });
+
+test('duplicate teacher username across schools: the selected school decides the account', async () => {
+  const name = `shared-${sfx()}`;
+  const idPrimary = await makePinUser(name, 'teacher', 'primary', PIN_A);
+  const idSecondary = await makePinUser(name, 'teacher', 'secondary', PIN_B);
+
+  const p = await login(name, PIN_A, { school_code: 'primary' });
+  assert.equal(p.status, 200);
+  assert.equal(p.json.user.id, idPrimary);
+  assert.equal(p.json.user.school_code, 'primary');
+  assert.equal(p.json.user.role, 'teacher');
+
+  const s = await login(name, PIN_B, { school_code: 'secondary' });
+  assert.equal(s.status, 200);
+  assert.equal(s.json.user.id, idSecondary);
+  assert.equal(s.json.user.school_code, 'secondary');
+});
+
+test('duplicate teacher username with the SAME PIN in both schools signs into the selected school only', async () => {
+  const name = `samepin-${sfx()}`;
+  const idPrimary = await makePinUser(name, 'teacher', 'primary', PIN_A);
+  const idSecondary = await makePinUser(name, 'teacher', 'secondary', PIN_A);
+  const p = await login(name, PIN_A, { school_code: 'primary' });
+  assert.equal(p.status, 200);
+  assert.equal(p.json.user.id, idPrimary);
+  const s = await login(name, PIN_A, { school_code: ' secondary ' });
+  assert.equal(s.status, 200);
+  assert.equal(s.json.user.id, idSecondary);
+});
+
+test('missing school selection on a shared teacher username is refused before any PIN is checked', async () => {
+  const name = `noschool-${sfx()}`;
+  await makePinUser(name, 'teacher', 'primary', PIN_A);
+  await makePinUser(name, 'teacher', 'secondary', PIN_B);
+  const before = await attemptCount(name);
+
+  for (const extra of [{}, { school_code: '' }, { school_code: '   ' }, { school_code: 42 }, { school_code: null }]) {
+    // Each teacher's CORRECT PIN is refused too: the server must not pick whichever account matches.
+    for (const pin of [PIN_A, PIN_B, '111112']) {
+      const r = await login(name, pin, extra);
+      assert.equal(r.status, 409, JSON.stringify(extra));
+      assert.equal(r.json.code, 'SCHOOL_REQUIRED');
+      noSession(r);
+    }
+  }
+  assert.equal(await attemptCount(name), before, 'no credential was verified, so no attempt was recorded');
+});
+
+test('wrong-school PIN: another school\'s PIN never opens the selected school\'s account', async () => {
+  const name = `wrongpin-${sfx()}`;
+  await makePinUser(name, 'teacher', 'primary', PIN_A);
+  await makePinUser(name, 'teacher', 'secondary', PIN_B);
+
+  const r1 = await login(name, PIN_B, { school_code: 'primary' });   // secondary teacher's PIN, primary selected
+  assert.equal(r1.status, 401);
+  noSession(r1);
+  const r2 = await login(name, PIN_A, { school_code: 'secondary' }); // primary teacher's PIN, secondary selected
+  assert.equal(r2.status, 401);
+  noSession(r2);
+  const r3 = await login(name, PIN_A, { school_code: 'no-such-school' });
+  assert.equal(r3.status, 401);
+  noSession(r3);
+  assert.ok(await attemptCount(name) >= 3, 'wrong-PIN attempts are still throttled');
+});
+
+test('a unique teacher username signs in without a school, and a mismatched school is refused', async () => {
+  const name = `solo-${sfx()}`;
+  const id = await makePinUser(name, 'teacher', 'primary', PIN_A);
+
+  const none = await login(name, PIN_A);
+  assert.equal(none.status, 200);
+  assert.equal(none.json.user.id, id);
+  const ok = await login(name, PIN_A, { school_code: 'primary' });
+  assert.equal(ok.status, 200);
+  const wrong = await login(name, PIN_A, { school_code: 'secondary' });
+  assert.equal(wrong.status, 401);
+  noSession(wrong);
+});
+
+test('non-teacher login is unchanged: students and administrators ignore the school field', async () => {
+  const stu = `stu-${sfx()}`;
+  const stuId = await makePinUser(stu, 'student', 'primary', PIN_A);
+  for (const extra of [{}, { school_code: 'primary' }, { school_code: 'secondary' }, { school_code: 'no-such-school' }]) {
+    const r = await login(stu, PIN_A, extra);
+    assert.equal(r.status, 200, JSON.stringify(extra));
+    assert.equal(r.json.user.id, stuId);
+    assert.equal(r.json.user.role, 'student');
+  }
+  const bad = await login(stu, PIN_B);
+  assert.equal(bad.status, 401);
+
+  const adm = `adm-${sfx()}`;
+  const admId = await makeAdmin(adm);
+  for (const extra of [{}, { school_code: 'secondary' }]) {
+    const r = await login(adm, ADMIN_PASSWORD, extra);
+    assert.equal(r.status, 200, JSON.stringify(extra));
+    assert.equal(r.json.user.id, admId);
+    assert.equal(r.json.user.role, 'admin');
+  }
+});
+
+test('a teacher and a non-teacher sharing a username are never tried against each other\'s credentials', async () => {
+  const name = `cross-${sfx()}`;
+  await makePinUser(name, 'teacher', 'primary', PIN_A);
+  await makePinUser(name, 'student', 'primary', PIN_B);
+  const before = await attemptCount(name);
+  for (const extra of [{}, { school_code: 'primary' }]) {
+    for (const pin of [PIN_A, PIN_B]) {
+      const r = await login(name, pin, extra);
+      assert.equal(r.status, 401, JSON.stringify(extra));
+      noSession(r);
+    }
+  }
+  assert.equal(await attemptCount(name), before, 'ambiguous accounts are refused without verifying any credential');
+});
