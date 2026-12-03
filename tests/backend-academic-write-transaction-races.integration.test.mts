@@ -11,18 +11,25 @@ import { signAccess } from '../backend/src/utils/jwt.js';
 
 after(async () => { await pool.end(); });
 
-async function waitForLockWait(fragment: string): Promise<void> {
+async function waitForLockWait(blockerQueryFragment: string): Promise<void> {
   const deadline = Date.now() + 10_000;
   while (Date.now() < deadline) {
+    // Row-level conflicts are exposed as transactionid waits in pg_locks;
+    // inspect the blocking backend's query rather than the waiter's query.
     const { rows } = await query(
-      `SELECT 1 FROM pg_stat_activity
-        WHERE wait_event_type='Lock' AND query ILIKE $1 LIMIT 1`,
-      [`%${fragment}%`],
+      `SELECT 1
+         FROM pg_stat_activity waiting
+         JOIN LATERAL unnest(pg_blocking_pids(waiting.pid)) AS blocker_pid(pid) ON TRUE
+         JOIN pg_stat_activity blocker ON blocker.pid=blocker_pid.pid
+        WHERE waiting.wait_event_type='Lock'
+          AND blocker.query ILIKE $1
+        LIMIT 1`,
+      [`%${blockerQueryFragment}%`],
     );
     if (rows.length) return;
     await new Promise(resolve => setTimeout(resolve, 25));
   }
-  throw new Error(`Timed out waiting for PostgreSQL lock wait: ${fragment}`);
+  throw new Error(`Timed out waiting for PostgreSQL lock held by: ${blockerQueryFragment}`);
 }
 
 test('attendance, bulk attendance, class remarks and student edits serialize authorization, mutation and audit', async () => {
