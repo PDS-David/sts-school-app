@@ -48,7 +48,6 @@ export default function StudentsScreen({ navigation }: any) {
       const { data } = await api.get('/students', { params: { school_code: selectedSchoolCode ?? undefined } });
       setStudents(data.students ?? []);
       setFiltered(data.students ?? []);
-      setSelectedClass('all');
       if (user?.role === 'teacher') {
         try {
           const access = await api.get('/academic/classes', { params: { scope: 'attendance' } });
@@ -66,6 +65,12 @@ export default function StudentsScreen({ navigation }: any) {
   };
 
   useEffect(() => { fetch(); }, [selectedSchoolCode]);
+
+  useEffect(() => {
+    if (selectedClass !== 'all' && !students.some(student => student.class_name === selectedClass)) {
+      setSelectedClass('all');
+    }
+  }, [students, selectedClass]);
 
   useEffect(() => {
     const q = search.toLowerCase();
