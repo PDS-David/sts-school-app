@@ -23,3 +23,9 @@
 - Mobile score-entry, offline, frontend, TypeScript and Android JavaScript bundle export.
 
 Native Java/SDK setup, prebuild and APK steps are explicitly skipped for this candidate. No production migration, production data mutation or deployment is authorized.
+
+## Full reporting follow-up
+
+- The Excel export route now consumes the shared T-007 completeness service; the candidate runs the workbook regression for missing term, incomplete assessment, complete session, active roster student with no score rows, and curriculum unavailable.
+- The session PDF template now labels incomplete sessions as "Session in progress"; its fidelity test is included in the candidate combined gate.
+- Both are being validated on the candidate SHA. The earlier teacher-start gate remains green.
