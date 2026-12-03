@@ -10,6 +10,7 @@ import adminRouter from '../backend/src/routes/admin.js';
 import authRouter from '../backend/src/routes/auth.js';
 import studentsRouter from '../backend/src/routes/students.js';
 import scoresRouter from '../backend/src/routes/scores.js';
+import academicRouter from '../backend/src/routes/academic.js';
 import { pool, query } from '../backend/src/db/pool.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
 
@@ -43,6 +44,7 @@ before(async () => {
   app.use('/auth', authRouter);
   app.use('/students', studentsRouter);
   app.use('/scores', scoresRouter);
+  app.use('/academic', academicRouter);
   app.use((error: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
     if (res.headersSent) return next(error);
     return res.status(500).json({ error: 'Internal server error' });
@@ -323,7 +325,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       "INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,$2,$2,'active')",
       [studentId, classA],
     );
-    const login = await fetch(`${baseUrl.replace('/admin', '')}/auth/login`, {
+    const login = await fetch(`${baseUrl}/auth/login`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-device-id': `bsec5-${suffix}` },
       body: JSON.stringify({ username, pin: '482913' }),
@@ -331,7 +333,29 @@ test('subject-teacher assignments are stored and returned as exact class/subject
     assert.equal(login.status, 200);
     const loginBody = await login.json() as { access_token: string };
     assert.ok(loginBody.access_token);
-    const roster = await fetch(`${baseUrl.replace('/admin', '')}/students`, {
+    const classesResponse = await fetch(`${baseUrl}/academic/classes`, {
+      headers: { authorization: `Bearer ${loginBody.access_token}` },
+    });
+    assert.equal(classesResponse.status, 200);
+    const classesBody = await classesResponse.json() as { classes: Array<{ name: string }> };
+    assert.deepEqual(classesBody.classes.map(row => row.name).sort(), [classA, classB].sort(),
+      'the signed-in subject teacher retrieves only classes in their approved grants');
+    const subjectAResponse = await fetch(`${baseUrl}/academic/subjects?class_name=${encodeURIComponent(classA)}`, {
+      headers: { authorization: `Bearer ${loginBody.access_token}` },
+    });
+    assert.equal(subjectAResponse.status, 200);
+    const subjectABody = await subjectAResponse.json() as { subjects: Array<{ id: number }> };
+    assert.deepEqual(subjectABody.subjects.map(row => Number(row.id)), [subjectA],
+      'the teacher retrieves only the exact subject granted in class A');
+    const subjectBResponse = await fetch(`${baseUrl}/academic/subjects?class_name=${encodeURIComponent(classB)}`, {
+      headers: { authorization: `Bearer ${loginBody.access_token}` },
+    });
+    assert.equal(subjectBResponse.status, 200);
+    const subjectBBody = await subjectBResponse.json() as { subjects: Array<{ id: number }> };
+    assert.deepEqual(subjectBBody.subjects.map(row => Number(row.id)), [subjectB],
+      'the teacher retrieves only the exact subject granted in class B');
+
+    const roster = await fetch(`${baseUrl}/students`, {
       headers: { authorization: `Bearer ${loginBody.access_token}` },
     });
     assert.equal(roster.status, 200);
