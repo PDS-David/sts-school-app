@@ -103,6 +103,11 @@ jobs:
       - name: Run score authorization and atomic rollback regression independently
         run: node --import tsx --test tests/backend-score-subject-scope-atomicity.integration.test.mts
 
+      - name: Run PostgreSQL school-management and teacher marking-overview regression
+        env:
+          SCHOOL_MANAGEMENT_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/sts_test
+        run: node --import tsx --test tests/school-management.db.test.mts
+
       - name: Run combined backend authorization, login, scores, completeness, attendance and remarks suite
         run: >-
           node --import tsx --test --test-concurrency=1
