@@ -10,7 +10,7 @@ import {
   createAttendanceIdempotencyKey, isAttendanceVersionConflict, isAttendanceIdempotencyKeyReuse,
 } from '../offline/attendanceVersioning';
 import { attendanceSelectionKey, buildAttendanceForm, buildAttendancePayload } from '../utils/attendance';
-import { saveAttendanceConflict, getAttendanceConflict, removeAttendanceConflict, buildAttendanceConflictRecordFromReplay, applyAttendanceConflictServerValues, type AttendanceConflictRecord } from '../offline/attendanceConflicts';
+import { saveAttendanceConflict, getAttendanceConflict, removeAttendanceConflict, buildAttendanceConflictRecordFromReplay, applyAttendanceConflictServerValues, cleanupAttendanceConflictRecovery, type AttendanceConflictRecord } from '../offline/attendanceConflicts';
 import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
 import { Card, Btn, Input, Loader, Empty, SectionHeader } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
@@ -394,13 +394,30 @@ export default function AttendanceScreen({ navigation }: any) {
         const nextVersions = captureAttendanceVersions(returnedIds, returned, scope);
         setAttendanceVersions(prev => ({ ...prev, ...nextVersions }));
       }
-      if (conflictFailedIds.length) {
-        await Promise.all(conflictFailedIds.map(id => removeFailedWrite(id, namespace).catch(() => {})));
-        setConflictFailedIds([]);
+      try {
+        await cleanupAttendanceConflictRecovery(
+          conflictFailedIds,
+          id => removeFailedWrite(id, namespace),
+          () => conflictRecord
+            ? removeAttendanceConflict({ accountId: namespace, schoolCode: effectiveSchoolCode, className: selClass, termId })
+            : Promise.resolve(),
+        );
+      } catch (cleanupError: any) {
+        // The server has accepted the save, so keep recovery locked and never invite
+        // the teacher to submit the same attendance batch again while local cleanup
+        // is incomplete. The durable conflict record remains the restart fallback.
+        setConflictPending(true);
+        setLoadNotice('Attendance was saved on the server, but local recovery cleanup is incomplete. Do not submit these values again. Check device storage and reopen attendance to retry recovery cleanup.');
+        setInfoDialog({
+          title: 'Attendance saved; recovery cleanup incomplete',
+          message: 'The server accepted your attendance, but this device could not finish clearing the local recovery records. Do not press Save Attendance again. Your recovery state is being retained; check device storage and reopen this screen before continuing.',
+        });
+        return;
       }
+      setConflictFailedIds([]);
       if (conflictRecord) {
-        await removeAttendanceConflict({ accountId: namespace, schoolCode: effectiveSchoolCode, className: selClass, termId }).catch(() => {});
-        setConflictRecord(null); setConflictServerValues({});
+        setConflictRecord(null);
+        setConflictServerValues({});
       }
       setConflictPending(false);
       setLoadNotice('');
@@ -510,10 +527,27 @@ export default function AttendanceScreen({ navigation }: any) {
                     return <Text key={entry.student_id} style={styles.td}>{student.full_name}: Server {conflictServerValues[entry.student_id] ?? '—'} | Your entry {entries[entry.student_id] ?? String(entry.days_present)}</Text>;
                   })}
                   <Btn label="Discard rejected entries and use server values" variant="outline" onPress={async () => {
-                    setEntries(prev => applyAttendanceConflictServerValues(prev, conflictRecord.entries, conflictServerValues));
-                    await removeAttendanceConflict({ accountId: getCacheNamespace(), schoolCode: effectiveSchoolCode, className: selClass, termId: Number(selTerm) }).catch(() => {});
-                    await Promise.all(conflictFailedIds.map(id => removeFailedWrite(id, getCacheNamespace()).catch(() => {})));
-                    setConflictFailedIds([]); setConflictRecord(null); setConflictServerValues({}); setConflictPending(false);
+                    const scope = { accountId: getCacheNamespace(), schoolCode: effectiveSchoolCode, className: selClass, termId: Number(selTerm) };
+                    const nextEntries = applyAttendanceConflictServerValues(entries, conflictRecord.entries, conflictServerValues);
+                    try {
+                      await cleanupAttendanceConflictRecovery(
+                        conflictFailedIds,
+                        id => removeFailedWrite(id, scope.accountId),
+                        () => removeAttendanceConflict(scope),
+                      );
+                    } catch (cleanupError: any) {
+                      setLoadNotice('Local discard was not completed. Your teacher entries and conflict recovery state are retained. Check device storage and retry.');
+                      setInfoDialog({
+                        title: 'Could not discard attendance entries',
+                        message: 'The local recovery records could not all be cleared, so no entries were discarded. Your teacher entries and recovery state are retained. Check device storage and try again.',
+                      });
+                      return;
+                    }
+                    setEntries(nextEntries);
+                    setConflictFailedIds([]);
+                    setConflictRecord(null);
+                    setConflictServerValues({});
+                    setConflictPending(false);
                     setLoadNotice('Rejected local entries discarded. The form now uses the latest server values.');
                   }} />
                   <Text style={styles.loadError}>To keep your entries, leave them unchanged and press Save Attendance. Fresh server versions have been loaded.</Text>
