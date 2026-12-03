@@ -480,6 +480,19 @@ router.put('/users/:id', async (req, res) => {
       const current = currentRows[0];
       const nextRole = role ?? current.role;
       const nextSchool = schoolCodeN ?? current.school_code;
+      if (nextSchool !== current.school_code) {
+        const { rows: pendingSelfRequests } = await client.query(
+          `SELECT 1 FROM teacher_assignments
+            WHERE user_id=$1 AND origin='self_registration' AND status='pending'
+            LIMIT 1`,
+          [req.params.id],
+        );
+        if (pendingSelfRequests[0]) {
+          throw new TeacherAssignmentValidationError(
+            'This teacher has pending self-registration allocations. Resolve those requests before changing the school.',
+          );
+        }
+      }
       const teacherClassExplicit = nextRole === 'teacher' && hasAssignedClass;
       const nextClass = (nextRole === 'admin' || nextRole === 'finance_admin')
         ? null
