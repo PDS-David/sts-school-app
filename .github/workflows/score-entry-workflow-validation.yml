@@ -14,6 +14,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/score-entry-workflow-validation.yml"
+      - "docs/qa/score-entry-screen-interaction-manual.md"
 
 permissions:
   contents: read
