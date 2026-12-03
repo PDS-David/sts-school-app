@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { authorizeNativeBuild, REQUIRED_CONFIRMATION } = require('../../scripts/mobile/native-build-authorization.cjs');
 
 const trustedRepo = 'PDS-David/sts-school-app';
@@ -49,3 +51,17 @@ for (const [name, input, expected] of cases) {
     assert.equal(authorizeNativeBuild(input).authorized, expected);
   });
 }
+
+test('Android emulator packaging requires authorization and checks out the authorized dispatch SHA', () => {
+  const workflowPath = path.join(__dirname, '../../.github/workflows/android-emulator-smoke.yml');
+  const workflow = fs.readFileSync(workflowPath, 'utf8');
+
+  assert.match(
+    workflow,
+    /^  native-authorization:\n[\s\S]*?    outputs:\n      authorized: \$\{\{ steps\.authorize\.outputs\.authorized \}\}/m,
+  );
+  assert.match(
+    workflow,
+    /^  android-smoke:\n    needs: native-authorization\n    if: needs\.native-authorization\.outputs\.authorized == 'true'[\s\S]*?    steps:\n      - uses: actions\/checkout@v4\n        with:\n          ref: \$\{\{ github\.sha \}\}/m,
+  );
+});
