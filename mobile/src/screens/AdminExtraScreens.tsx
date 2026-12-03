@@ -63,7 +63,7 @@ export function ClassSummaryScreen({ navigation }: any) {
 
   const fetchScores = useCallback(async () => {
     const requestId = ++scoresRequestRef.current;
-    if (!selClass || !selTerm) { setScores([]); setScoresError(''); setScoresLoading(false); setRefreshing(false); return; }
+    if (!selClass || !selTerm) { setCompleteness([]); setScoresError(''); setScoresLoading(false); setRefreshing(false); return; }
     setScoresLoading(true);
     setScoresError('');
     setCompleteness([]);
