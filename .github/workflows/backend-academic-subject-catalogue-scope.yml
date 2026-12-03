@@ -9,18 +9,18 @@ on:
       - "backend/src/routes/attendance.ts"
       - "backend/src/routes/students.ts"
       - "backend/src/utils/scope.ts"
-      - "tests/backend-academic-write-transaction-races.integration.test.mts"
-      - "backend/src/routes/attendance.ts"
-      - "backend/src/routes/students.ts"
-      - "backend/src/utils/scope.ts"
-      - "tests/backend-academic-write-transaction-races.integration.test.mts"
       - "tests/backend-academic-subject-catalogue-scope.integration.test.mts"
+      - "tests/backend-academic-write-transaction-races.integration.test.mts"
       - ".github/workflows/backend-academic-subject-catalogue-scope.yml"
   pull_request:
     branches: [master]
     paths:
       - "backend/src/routes/academic.ts"
+      - "backend/src/routes/attendance.ts"
+      - "backend/src/routes/students.ts"
+      - "backend/src/utils/scope.ts"
       - "tests/backend-academic-subject-catalogue-scope.integration.test.mts"
+      - "tests/backend-academic-write-transaction-races.integration.test.mts"
       - ".github/workflows/backend-academic-subject-catalogue-scope.yml"
 
 permissions:
