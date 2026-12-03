@@ -485,6 +485,66 @@ const subjectRemarkSchema = z.object({
   teacher_remark: z.string().max(3000),
 });
 
+// ── GET /scores/remarks — read subject remarks using the same historical class scope as writes ──
+router.get('/remarks', requirePerm('grades.read'), async (req, res) => {
+  const { class_name, subject_id, term_id } = req.query as Record<string, string>;
+  const subjectId = Number(subject_id);
+  const termId = Number(term_id);
+  const className = typeof class_name === 'string' ? class_name.trim() : '';
+  if (!className || !Number.isSafeInteger(subjectId) || subjectId <= 0 || !Number.isSafeInteger(termId) || termId <= 0) {
+    return res.status(400).json({ error: 'A valid class, subject and term are required.' });
+  }
+
+  const user = req.user!;
+  const schoolCode = user.school_code;
+  if (!schoolCode) return res.status(400).json({ error: 'Select a school before viewing subject remarks.' });
+
+  const { rows: classRows } = await query(
+    'SELECT id FROM classes WHERE school_code=$1 AND name=$2 LIMIT 1',
+    [schoolCode, className],
+  );
+  if (!classRows[0]) return res.status(404).json({ error: 'Class not found.' });
+  const { rows: subjectRows } = await query(
+    'SELECT id FROM subjects WHERE id=$1 AND school_code=$2',
+    [subjectId, schoolCode],
+  );
+  if (!subjectRows[0]) return res.status(404).json({ error: 'Subject not found.' });
+  const { rows: termRows } = await query(
+    'SELECT id FROM terms WHERE id=$1 AND school_code=$2',
+    [termId, schoolCode],
+  );
+  if (!termRows[0]) return res.status(404).json({ error: 'Term not found.' });
+
+  if (user.role === 'teacher') {
+    const grants = await loadTeacherGrants(poolDb, user.id, schoolCode);
+    const subjectScope = subjectScopeForClass(grants, className);
+    if (!accessibleClasses(grants).includes(className) || (subjectScope !== null && !subjectScope.includes(subjectId))) {
+      return res.status(403).json({ error: 'You can only view remarks for your approved class and subject assignments.' });
+    }
+  } else if (user.role !== 'admin') {
+    return res.status(403).json({ error: 'Not authorized to view subject remarks.' });
+  }
+
+  // Score snapshots preserve the class that owned the mark for that historical term.
+  // The active roster join is retained because the write route requires an active report roster.
+  // This prevents the remarks editor from showing a row to the new class teacher when only the
+  // former class teacher is authorised to correct that historical term.
+  const { rows } = await query(
+    `SELECT sc.id, sc.teacher_remark, s.id AS student_id, s.full_name
+       FROM scores sc
+       JOIN students s ON s.id=sc.student_id
+       JOIN subjects su ON su.id=sc.subject_id AND su.school_code=s.school_code
+       JOIN terms t ON t.id=sc.term_id AND t.school_code=s.school_code
+       JOIN report_roster_memberships rrm ON rrm.student_id=s.id AND rrm.status='active'
+      WHERE s.school_code=$1 AND s.deleted_at IS NULL
+        AND sc.subject_id=$2 AND sc.term_id=$3
+        AND COALESCE(sc.class_name, rrm.class_name, s.class_name)=$4
+      ORDER BY s.full_name`,
+    [schoolCode, subjectId, termId, className],
+  );
+  return res.json({ scores: rows });
+});
+
 router.put('/remarks', requireRole('admin', 'teacher'), async (req, res) => {
   const parsed = subjectRemarkSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
