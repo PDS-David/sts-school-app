@@ -81,3 +81,12 @@ test('wiring: the Attendance screen lists only approved classes and reloads the 
   assert.ok(screen.includes("params: { school_code: effectiveSchoolCode ?? undefined, class_name: selClass }"));
   assert.ok(screen.includes("setRosterKey('');") && screen.includes("setLoadedKey('');"), 'a class change clears the previous class values');
 });
+
+
+test('access revalidates fail-closed on refresh and app foreground after assignment changes', () => {
+  const provider = readFileSync('mobile/src/components/AttendanceAccess.tsx', 'utf8');
+  assert.ok(provider.includes('setState(ATTENDANCE_ACCESS_LOADING)'), 'hide Attendance while current server authority is rechecked');
+  assert.ok(provider.includes("AppState.addEventListener('change'"), 'refresh when the app returns to foreground');
+  assert.ok(provider.includes("setState({ status: 'error', classes: [] })"), 'a failed refresh must not retain stale approved classes');
+  assert.ok(!provider.includes("setState(prev => (prev.status === 'ready'"), 'never keep a previous ready grant after refresh failure');
+});
