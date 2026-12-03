@@ -20,7 +20,7 @@ Authentication/login implementation and missing-mark-versus-zero semantics are e
 4. The class-teacher student-detail screen also decides whether to show term/report controls from the legacy claim rather than the selected student's approved class-teacher scope.
 5. The read-only term report defaults to the current term without a teacher-selectable reporting-period control. The session report accepts an academic-year parameter but does not provide a year selector.
 6. Subject remarks are included in the report API and PDF template but were omitted from both mobile report score tables.
-7. Score entry used the legacy `user.assigned_class` claim to decide whether to load class-scoped subject options. Mixed-role teachers could therefore be offered the wrong subjects in classes where they had only a subject grant.
+7. Score entry still uses the legacy `user.assigned_class` claim to decide whether to load class-scoped subject options. This was deliberately left untouched because `ScoreEntryScreen.tsx` is an expected Short-task-2 editing surface for missing-mark-versus-zero behavior; the two tasks must coordinate before changing that file.
 8. The mixed-role report-remarks screen started from the union student roster and did not filter the picker to classes where the teacher had approved class-teacher authority.
 
 ## Implementation plan
@@ -29,6 +29,7 @@ Authentication/login implementation and missing-mark-versus-zero semantics are e
 - Route each teacher's roster row to class-teacher detail only when the student's physical class is in that approved class-teacher list; otherwise route to the read-only term report.
 - Make term and academic-year selection available in teacher report views while retaining backend authorization on every request.
 - Display subject-teacher remarks alongside each subject score and keep class-level remarks/attendance restricted to class-teacher report contexts.
-- Resolve score-entry subjects per selected class and limit the class-remark picker to approved class-teacher classes.
+- Limit the class-remark picker to approved class-teacher classes.
+- Leave `ScoreEntryScreen.tsx` unchanged for Short-task 2; verify its per-class subject selection after that task lands.
 - Preserve report print/export denial for teachers and the existing subject/class-level data separation.
 - Add focused mobile navigation regressions and backend report-collation/isolation integration coverage; run backend/mobile typechecks and the relevant CI workflows.
