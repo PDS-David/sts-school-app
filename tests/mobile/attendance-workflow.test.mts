@@ -69,7 +69,7 @@ axios.defaults.adapter = fakeAdapter;
 (createRequire(import.meta.url)('axios') as typeof axios).defaults.adapter = fakeAdapter;
 
 const { default: api, flushOutbox } = await import('../../mobile/src/api/client.ts');
-const { getOutbox, setCacheNamespace, supersedeQueuedAttendance } = await import('../../mobile/src/offline/storage.ts');
+const { getOutbox, getFailedWrites, setCacheNamespace, supersedeQueuedAttendance } = await import('../../mobile/src/offline/storage.ts');
 
 const roster = [{ id: 'a', full_name: 'Ada' }, { id: 'b', full_name: 'Bayo' }];
 const save = (term_id: number, entries: Array<[string, number]>) =>
@@ -252,6 +252,7 @@ test('idempotency-key reuse 409 is surfaced distinctly and leaves teacher entrie
   }, { headers: { 'Idempotency-Key': 'reused-logical-save-key' } } as any), (error: any) =>
     error?.response?.status === 409 && error?.response?.data?.code === 'IDEMPOTENCY_KEY_REUSE');
   assert.deepEqual(localEntries, { a: '27', b: '8' }, 'teacher form values are not mutated by the rejected request');
+  assert.deepEqual(buildAttendanceForm(roster, [{ student_id: 'a', days_present: 19 }], [{ student_id: 'a', days_present: 27 }]), { a: '27', b: '' }, 'restoring the rejected payload keeps the teacher value rather than the server value');
   assert.equal(server.size, 0, 'the mismatch did not write attendance');
   const screen = readFileSync('mobile/src/screens/AttendanceScreen.tsx', 'utf8');
   assert.ok(screen.includes("item.code === 'ATTENDANCE_VERSION_CONFLICT'"), 'only stale-version failures enter conflict recovery');
@@ -259,4 +260,29 @@ test('idempotency-key reuse 409 is surfaced distinctly and leaves teacher entrie
   assert.ok(screen.includes('Your attendance entries remain on this screen and have not been discarded'));
   assert.ok(screen.includes('idempotencyReplayEntries'), 'replayed idempotency failures are restored into the teacher form');
   assert.ok(screen.includes('idempotencyFailures.length || replayRecord ? serverForm : form'), 'server baseline remains separate from retained local values');
+});
+
+
+test('replayed idempotency-key reuse preserves code, payload and key in durable failed writes', async () => {
+  reset();
+  online = false;
+  const body = { term_id: 1, entries: [{ student_id: 'a', days_present: 29, expected_version: 6 }] };
+  const key = 'replayed-idempotency-reuse-key';
+  await api.put('/attendance/bulk', body, { headers: { 'Idempotency-Key': key, 'x-school-code': 'SCH-A' } } as any);
+  assert.equal((await getOutbox('teacher-1')).length, 1);
+  online = true;
+  idempotencyReuseNextAttendanceWrite = true;
+  await flushOutbox();
+  const failed = await getFailedWrites('teacher-1');
+  assert.equal(failed.length, 1);
+  assert.equal(failed[0].code, 'IDEMPOTENCY_KEY_REUSE');
+  assert.deepEqual(failed[0].data, body);
+  assert.equal(failed[0].headers?.['Idempotency-Key'], key);
+  assert.equal((await getOutbox('teacher-1')).length, 0);
+  assert.equal(server.size, 0, 'rejected replay did not change server attendance');
+  const screen = readFileSync('mobile/src/screens/AttendanceScreen.tsx', 'utf8');
+  assert.ok(screen.includes("item.code === 'ATTENDANCE_VERSION_CONFLICT'"));
+  assert.ok(screen.includes("item.code === 'IDEMPOTENCY_KEY_REUSE'"));
+  assert.ok(screen.includes('idempotencyReplayEntries'), 'replayed idempotency entries are restored to the form without becoming a version conflict');
+  assert.ok(screen.includes('setConflictPending(conflicts.length > 0 || !!replayRecord)'), 'idempotency failures alone do not activate stale-version recovery');
 });
