@@ -1,0 +1,115 @@
+name: Teacher reporting readiness
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - "backend/src/routes/scores.ts"
+      - "backend/src/routes/attendance.ts"
+      - "backend/src/routes/academic.ts"
+      - "backend/src/routes/students.ts"
+      - "backend/src/utils/teacherAuthorization.ts"
+      - "backend/src/utils/scope.ts"
+      - "mobile/src/navigation/TeacherTabs.tsx"
+      - "mobile/src/screens/StudentsScreen.tsx"
+      - "mobile/src/screens/StudentDetailScreen.tsx"
+      - "mobile/src/screens/MyResultsScreen.tsx"
+      - "mobile/src/screens/SessionReportScreen.tsx"
+      - "mobile/src/screens/teacher/TeacherClassesScreen.tsx"
+      - "mobile/src/utils/teacherReporting.ts"
+      - "mobile/src/utils/reportAccess.ts"
+      - "tests/backend-teacher-report-collation.integration.test.mts"
+      - "tests/backend-scores-teacher-authorization.integration.test.mts"
+      - "tests/backend-student-report-term-scope.integration.test.mts"
+      - "tests/backend-session-report-completeness.integration.test.mts"
+      - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
+      - "tests/mobile/teacher-reporting-workflow.test.mts"
+      - "tests/mobile/report-print-export-policy.test.mts"
+      - ".github/workflows/teacher-reporting-readiness.yml"
+  push:
+    branches: [master]
+    paths:
+      - "backend/src/routes/scores.ts"
+      - "backend/src/routes/attendance.ts"
+      - "backend/src/routes/academic.ts"
+      - "backend/src/routes/students.ts"
+      - "backend/src/utils/teacherAuthorization.ts"
+      - "backend/src/utils/scope.ts"
+      - "mobile/src/navigation/TeacherTabs.tsx"
+      - "mobile/src/screens/StudentsScreen.tsx"
+      - "mobile/src/screens/StudentDetailScreen.tsx"
+      - "mobile/src/screens/MyResultsScreen.tsx"
+      - "mobile/src/screens/SessionReportScreen.tsx"
+      - "mobile/src/screens/teacher/TeacherClassesScreen.tsx"
+      - "mobile/src/utils/teacherReporting.ts"
+      - "mobile/src/utils/reportAccess.ts"
+      - "tests/backend-teacher-report-collation.integration.test.mts"
+      - "tests/backend-scores-teacher-authorization.integration.test.mts"
+      - "tests/backend-student-report-term-scope.integration.test.mts"
+      - "tests/backend-session-report-completeness.integration.test.mts"
+      - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
+      - "tests/mobile/teacher-reporting-workflow.test.mts"
+      - "tests/mobile/report-print-export-policy.test.mts"
+      - ".github/workflows/teacher-reporting-readiness.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  teacher-reporting:
+    name: PostgreSQL teacher report collation and mobile workflow
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sts_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sts_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/sts_test
+      NODE_ENV: test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked workspace dependencies
+        run: npm ci --ignore-scripts
+      - name: Bootstrap disposable PostgreSQL schema
+        run: npm run db:bootstrap --workspace=backend
+      - name: Apply numbered migrations to disposable PostgreSQL schema
+        run: npm run db:migrate --workspace=backend
+      - name: Run teacher report collation and authorization regressions
+        run: >-
+          node --import tsx --test
+          tests/backend-teacher-report-collation.integration.test.mts
+          tests/backend-scores-teacher-authorization.integration.test.mts
+          tests/backend-student-report-term-scope.integration.test.mts
+          tests/backend-session-report-completeness.integration.test.mts
+          tests/backend-attendance-remarks-teacher-authorization.integration.test.mts
+      - name: Run mobile teacher reporting and print/export policy regressions
+        run: >-
+          node --import tsx --test
+          tests/mobile/teacher-reporting-workflow.test.mts
+          tests/mobile/report-print-export-policy.test.mts
+          tests/mobile/frontend-contracts.test.mts
+      - name: Typecheck backend
+        run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
+      - name: Typecheck mobile
+        run: ./node_modules/.bin/tsc --noEmit -p mobile/tsconfig.json
