@@ -354,7 +354,7 @@ router.get('/', requirePerm('grades.read'), async (req, res) => {
     if (school_code && school_code !== user.school_code) {
       return res.status(403).json({ error: "You can't view scores outside your school." });
     }
-    params.push(user.school_code); sql += ` AND s.school_code=${params.length}`;
+    params.push(user.school_code); sql += ' AND s.school_code=$' + params.length;
     teacherGrants = await loadTeacherGrants(poolDb, user.id, user.school_code);
     if (!accessibleClasses(teacherGrants).length) {
       return res.json({ scores: [], completeness: [], completeness_summary: summarizeCompleteness([]), completeness_scope: term_id ? 'term' : 'term_required' });
