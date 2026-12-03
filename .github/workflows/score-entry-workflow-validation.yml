@@ -1,0 +1,41 @@
+name: ScoreEntryScreen focused validation
+
+on:
+  push:
+    branches:
+      - fix/score-entry-subject-retry-preserve-class-20261203
+    paths:
+      - "mobile/src/screens/ScoreEntryScreen.tsx"
+      - "mobile/src/utils/scoreEntryWorkflow.ts"
+      - "mobile/src/utils/scoreDisplay.ts"
+      - "mobile/src/offline/writeStatus.ts"
+      - "tests/mobile/score-entry-*.test.mts"
+      - "tests/mobile/score-null-not-zero.test.mts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/score-entry-workflow-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: score-entry-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  score-entry:
+    name: Score entry workflow tests and mobile typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked workspace dependencies
+        run: npm ci --ignore-scripts
+      - name: Run focused score-entry tests
+        run: npm run test:mobile:score-entry
+      - name: Typecheck mobile
+        run: npm run mobile:typecheck
