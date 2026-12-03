@@ -129,7 +129,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
       }
     });
     return () => { cancelled = true; };
-  }, [isTeacher, selClass, effectiveSchoolCode]);
+  }, [isTeacher, selClass, effectiveSchoolCode, setupRetry]);
 
   // Fetch just the selected class's roster — one class at a time, not the
   // whole school. GET /students now requires a non-class-teacher to name a
