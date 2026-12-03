@@ -42,7 +42,10 @@ export default function TeacherSessionReportScreen({ route }: any) {
     }
   };
 
-  useEffect(() => { fetchReport(); }, [studentId, academicYearParam]);
+  useEffect(() => {
+    setSelectedYear(academicYearParam ?? null);
+    fetchReport(academicYearParam ?? '');
+  }, [studentId, academicYearParam]);
 
   if (loading) return <Loader />;
   if (error) return (
