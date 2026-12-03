@@ -793,6 +793,7 @@ router.post('/self-register', async (req, res) => {
     if (!Array.isArray(teacher_class_names) || !teacher_class_names.length || teacher_class_names.some((v: unknown) => typeof v !== 'string' || !v.trim())) return res.status(400).json({ error: 'Select at least one teaching class.' });
     if (new Set((teacher_class_names as string[]).map(name => name.trim())).size !== teacher_class_names.length) return res.status(400).json({ error: 'Select each teaching class only once.' });
     if (teacher_type === 'subject_teacher' && (!Array.isArray(teacher_subject_ids) || !teacher_subject_ids.length || teacher_subject_ids.some((v: unknown) => !Number.isSafeInteger(v) || Number(v) <= 0))) return res.status(400).json({ error: 'Select at least one teaching subject.' });
+    if (teacher_type === 'subject_teacher' && new Set(teacher_subject_ids as number[]).size !== (teacher_subject_ids as number[]).length) return res.status(400).json({ error: 'Select each teaching subject only once.' });
     if (teacher_type === 'class_teacher' && Array.isArray(teacher_subject_ids) && teacher_subject_ids.length) return res.status(400).json({ error: 'Class teachers do not need to select individual subjects.' });
   }
   if (role === 'parent') {
