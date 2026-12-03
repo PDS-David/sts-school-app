@@ -7,6 +7,7 @@ import express from 'express';
 import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import adminRouter from '../backend/src/routes/admin.js';
+import registrationsRouter from '../backend/src/routes/registrations.js';
 import { requireAuth } from '../backend/src/middleware/auth.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
 import { loadTeacherGrants } from '../backend/src/utils/teacherAuthorization.js';
@@ -19,7 +20,7 @@ after(async () => {
   await pool.end();
 });
 
-type Role = 'admin' | 'student' | 'parent' | 'teacher';
+type Role = 'admin' | 'finance_admin' | 'student' | 'parent' | 'teacher';
 
 async function createUser(label: string, role: Role, schoolCode: string | null, opts: { pending?: boolean; active?: boolean } = {}) {
   const username = `def006-${label}-${randomUUID()}`;
@@ -40,6 +41,7 @@ async function startServer(): Promise<{ server: Server; baseUrl: string }> {
   const app = express();
   app.use(express.json());
   app.use('/admin', adminRouter);
+  app.use('/registrations', registrationsRouter);
   // Minimal protected route: lets the test observe requireAuth's real decision for an account.
   app.get('/probe', requireAuth, (_req, res) => res.json({ ok: true }));
   app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
@@ -345,5 +347,43 @@ test('approval activates all pending self-registration teacher class/subject gra
     if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[admin.id, teacher.id]]);
     await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['secondary', classNames]);
+  }
+});
+
+
+test('Finance Admin registration approval provisions the central reporting grant', async () => {
+  const financeAdmin = await createUser('finance-approval-admin', 'finance_admin', 'primary');
+  const teacher = await createUser('finance-approval-teacher', 'teacher', 'primary', { pending: true });
+  const className = `Finance Approval Class ${randomUUID()}`;
+  let server: Server | undefined;
+  try {
+    await query('INSERT INTO classes(school_code,name) VALUES($1,$2)', ['primary', className]);
+    await query('UPDATE users SET assigned_class=$1 WHERE id=$2', [className, teacher.id]);
+    const started = await startServer();
+    server = started.server;
+    const response = await fetch(`${started.baseUrl}/registrations/${teacher.id}/approve`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${financeAdmin.token}`, 'content-type': 'application/json' },
+      body: '{}',
+    });
+    assert.equal(response.status, 200, await response.text());
+    const { rows } = await query(
+      `SELECT c.name,ta.role,ta.status,ta.origin,ta.decided_by,ta.decided_at
+         FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id
+        WHERE ta.user_id=$1`,
+      [teacher.id],
+    );
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].name, className);
+    assert.equal(rows[0].role, 'class_teacher');
+    assert.equal(rows[0].status, 'approved');
+    assert.equal(String(rows[0].decided_by), financeAdmin.id);
+    assert.ok(rows[0].decided_at);
+    const { rows: account } = await query('SELECT pending_admin_review FROM users WHERE id=$1', [teacher.id]);
+    assert.equal(account[0].pending_admin_review, false);
+  } finally {
+    if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[financeAdmin.id, teacher.id]]);
+    await query('DELETE FROM classes WHERE school_code=$1 AND name=$2', ['primary', className]);
   }
 });
