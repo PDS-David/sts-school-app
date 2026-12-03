@@ -502,12 +502,17 @@ export default function StudentDetailScreen({ route, navigation }: any) {
             ))}
           </View>
           {scores.map((s: any) => (
-            <View key={s.subject_id} style={styles.tableRow}>
-              <Text style={[styles.td, { flex: 2, textAlign: 'left' }]} numberOfLines={1}>{s.subject_name}</Text>
-              <Text style={styles.td}>{Number(s.ca1) + Number(s.ca2)}</Text>
-              <Text style={styles.td}>{s.exam}</Text>
-              <Text style={[styles.td, { fontWeight: '700' }]}>{Number(s.total)}</Text>
-              <Text style={[styles.td, { color: Colors.primary, fontWeight: '700' }]}>{s.grade}</Text>
+            <View key={s.subject_id}>
+              <View style={styles.tableRow}>
+                <Text style={[styles.td, { flex: 2, textAlign: 'left' }]} numberOfLines={1}>{s.subject_name}</Text>
+                <Text style={styles.td}>{Number(s.ca1) + Number(s.ca2)}</Text>
+                <Text style={styles.td}>{s.exam}</Text>
+                <Text style={[styles.td, { fontWeight: '700' }]}>{Number(s.total)}</Text>
+                <Text style={[styles.td, { color: Colors.primary, fontWeight: '700' }]}>{s.grade}</Text>
+              </View>
+              {s.teacher_remark?.trim() ? (
+                <Text style={styles.subjectRemark}>Subject teacher: {s.teacher_remark}</Text>
+              ) : null}
             </View>
           ))}
         </Card>
