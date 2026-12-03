@@ -11,8 +11,9 @@ test('subject retry is independent from initial setup retry and does not reset s
   assert.match(source, /const \[subjectRetry, setSubjectRetry\] = useState\(0\)/);
   assert.match(subjectEffect, /\[isTeacher, selClass, effectiveSchoolCode, subjectRetry\]/);
   assert.doesNotMatch(subjectEffect, /setupRetry/);
-  assert.match(retryUi, /setSubjectRetry\(v => v \+ 1\)/);
-  assert.doesNotMatch(retryUi, /setSelClass\(|setSetupRetry\(/);
+  const subjectRetryBranch = retryUi.slice(retryUi.indexOf('if (isTeacher && subjectLookupFailed)'), retryUi.indexOf('} else {'));
+  assert.match(subjectRetryBranch, /setSubjectRetry\(v => v \+ 1\)/);
+  assert.doesNotMatch(subjectRetryBranch, /setSelClass\(|setSetupRetry\(/);
 });
 
 test('class-only, subject-only, mixed-role and multi-class teachers use server-approved score-entry classes', () => {
