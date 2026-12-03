@@ -187,8 +187,11 @@ jobs:
                   print(f"Unexpected row-count change: {table}: {old_count} -> {new_count}")
               sys.exit(1)
 
+          if added not in ([], ["teacher_assignments"]):
+              print("::error::Unexpected new application tables appeared during the 0026/0027 migration window: " + ", ".join(added))
+              sys.exit(1)
           if added:
-              print("Tables absent from the initial snapshot (not included in the pre-existing-table row-count comparison): " + ", ".join(added))
+              print("Expected additive table created by migration 0026: teacher_assignments")
           print("All pre-existing application table row counts are unchanged.")
           PY
           migration_file_count="$(find backend/migrations -maxdepth 1 -type f -name '[0-9][0-9][0-9][0-9]_*.sql' | wc -l | tr -d ' ')"
