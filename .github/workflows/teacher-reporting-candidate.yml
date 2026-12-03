@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - integration/teacher-reporting-candidate-20261203
+      - integration/teacher-allocation-reporting-combined-20261203
   pull_request:
     branches: [master]
     paths:
@@ -31,7 +32,7 @@ concurrency:
 
 jobs:
   teacher-start:
-    if: github.event_name == 'push' || github.head_ref == 'integration/teacher-reporting-candidate-20261203'
+    if: github.event_name == 'push' || github.head_ref == 'integration/teacher-allocation-reporting-combined-20261203' || github.head_ref == 'integration/teacher-reporting-candidate-20261203'
     name: Combined teacher sign-in, marks, attendance and remarks
     runs-on: ubuntu-latest
     timeout-minutes: 90
