@@ -810,7 +810,11 @@ router.get('/session-report/:student_id', async (req, res) => {
 
   // A teacher only gets the subjects (and score rows recorded in the classes) of their approved scope.
   const assignedSubjectIds = teacherScope ? teacherScope.subjectIds : null;
-  const sessionParams: unknown[] = [student.id, termIds, student.school_code, assignedSubjectIds, student.class_name];
+  // $5 (the class used by the teacher scope predicate) is only bound for teachers: PostgreSQL
+  // rejects a bind message that supplies more parameters than the statement references, which
+  // made this report fail with a 500 for admin, student and parent viewers.
+  const sessionParams: unknown[] = [student.id, termIds, student.school_code, assignedSubjectIds];
+  if (teacherScope) sessionParams.push(student.class_name);
   const sessionScopeSql = teacherScope
     ? ` AND ${teacherScoreScopeSql(teacherScope.grants, 'COALESCE(sc.class_name, $5)', 'sc.subject_id', sessionParams)}`
     : '';
