@@ -166,6 +166,9 @@ test('AttendanceScreen exposes the complete conflict recovery path and retains t
   assert.ok(save.includes('Your entries remain on this screen'), 'the teacher is told that local values are retained');
   assert.ok(save.includes('await saveAttendanceConflict(rejected)'), 'an immediate 409 is durably stored before showing the recovery dialog');
   assert.ok(load.includes('getAttendanceConflict(scope)'), 'reopening the screen restores only the current scope conflict');
+  assert.ok(load.includes('buildAttendanceConflictRecordFromReplay'), 'replayed 409 failures are reconstructed into a complete conflict record');
+  assert.ok(load.includes('await saveAttendanceConflict(replayRecord)'), 'replayed conflict record is persisted before controls are exposed');
+  assert.ok(load.includes('setConflictRecord(replayRecord)'), 'replayed 409 activates the same comparison and discard controls');
   assert.ok(reload.includes('api.get(\'/attendance\''), 'recovery fetches live attendance');
   assert.ok(reload.includes('if (response.fromCache) throw'), 'cached data cannot resolve a conflict');
   assert.ok(reload.includes('setAttendanceVersions(captureAttendanceVersions'), 'recovery adopts fresh server versions');
@@ -173,6 +176,11 @@ test('AttendanceScreen exposes the complete conflict recovery path and retains t
   assert.ok(reload.includes('setConflictServerValues('), 'reload stores the latest server values separately');
   assert.ok(screen.includes('Latest server values versus your retained entries'), 'the recovery panel presents a server/local comparison');
   assert.ok(screen.includes('Discard rejected entries and use server values'), 'the teacher has an explicit discard-and-use-server resolution');
+  assert.ok(screen.includes('applyAttendanceConflictServerValues(prev, conflictRecord.entries, conflictServerValues)'), 'discard applies the latest server values only to rejected entries');
+  assert.ok(screen.includes('onPress={handleSave}'), 'retaining and resubmitting requires the teacher to press Save Attendance explicitly');
+  const confirmationGate = save.indexOf('if (!isServerConfirmedWrite(attendanceResponse))');
+  const successNotice = save.indexOf("title: termSaved ? 'Term details and attendance saved' : 'Attendance saved'");
+  assert.ok(confirmationGate >= 0 && successNotice > confirmationGate, 'success is reported only after the server-confirmation gate');
   assert.ok(screen.includes('disabled={saving || conflictPending'), 'resubmission is blocked until fresh versions are loaded');
 });
 
