@@ -290,7 +290,7 @@ test('replayed idempotency-key reuse preserves code, payload and key in durable 
   assert.ok(screen.includes("item.code === 'ATTENDANCE_VERSION_CONFLICT'"));
   assert.ok(screen.includes("item.code === 'IDEMPOTENCY_KEY_REUSE'"));
   assert.ok(screen.includes('idempotencyReplayEntries'), 'replayed idempotency entries are restored to the form without becoming a version conflict');
-  assert.ok(screen.includes('setConflictPending(conflicts.length > 0 || !!replayRecord)'), 'idempotency failures alone do not activate stale-version recovery');
+  assert.ok(screen.includes('setConflictPending(resolutionPending || conflicts.length > 0 || !!replayRecord)'), 'idempotency failures alone do not activate stale-version recovery');
   assert.ok(screen.includes('An earlier attendance request was rejected with an unclassified HTTP 409'), 'legacy ambiguous failures are surfaced without guessed classification');
 });
 
