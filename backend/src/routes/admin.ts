@@ -789,7 +789,7 @@ router.post('/users/:id/assignments', async (req, res) => {
     );
     if (live[0]) return { status: 409 as const, error: 'A live assignment already exists. Approve or review that exact assignment instead.' };
     const { rows: created } = await client.query(
-      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,legacy_ref) VALUES($1,$2,$3,$4,$5,'approved','admin',$6,clock_timestamp(),jsonb_build_object('explicit_admin_approval',true,'source','explicit_admin_assignment','approved_by',$6::text)) RETURNING *",
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,legacy_ref) VALUES($1,$2,$3,$4,$5,'approved','admin',$6::uuid,clock_timestamp(),jsonb_build_object('explicit_admin_approval',true,'source','explicit_admin_assignment','approved_by',($6::uuid)::text)) RETURNING *",
       [user.id, user.school_code, class_id, role, role === 'subject_teacher' ? subject_id : null, req.user!.id],
     );
     await auditInTransaction(
@@ -827,7 +827,7 @@ router.post('/users/:id/assignments/:assignmentId/approve', async (req, res) => 
       if (!subjects[0]) return { status: 400 as const, error: 'The assignment subject does not belong to the teacher school.' };
     }
     const { rows: updated } = await client.query(
-      "UPDATE teacher_assignments SET status='approved',decided_by=$2,decided_at=clock_timestamp(),review_note=NULL,legacy_ref=COALESCE(legacy_ref,'{}'::jsonb)||jsonb_build_object('explicit_admin_approval',true,'approved_by',$2::text,'approved_at',clock_timestamp()),updated_at=clock_timestamp() WHERE id=$1 RETURNING *",
+      "UPDATE teacher_assignments SET status='approved',decided_by=$2::uuid,decided_at=clock_timestamp(),review_note=NULL,legacy_ref=COALESCE(legacy_ref,'{}'::jsonb)||jsonb_build_object('explicit_admin_approval',true,'approved_by',($2::uuid)::text,'approved_at',clock_timestamp()),updated_at=clock_timestamp() WHERE id=$1 RETURNING *",
       [assignment.id, req.user!.id],
     );
     await auditInTransaction(

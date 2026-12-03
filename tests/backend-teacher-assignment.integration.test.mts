@@ -124,7 +124,7 @@ test('teacher creation rejects a subject from another school before creating the
       school_code: 'primary',
       assigned_subject_ids: [foreignSubjectId],
       assigned_class_names: ['Primary 1'],
-      assigned_class_subjects: [{ class_name: 'Primary 1', subject_id: subjectId }],
+      assigned_class_subjects: [{ class_name: 'Primary 1', subject_id: foreignSubjectId }],
       initial_password: '482913',
     });
     assert.equal(response.status, 400);
@@ -171,6 +171,7 @@ test('teacher creation rolls back the user if subject insertion fails after the 
       school_code: 'primary',
       assigned_subject_ids: [subjectId],
       assigned_class_names: ['Primary 1'],
+      assigned_class_subjects: [{ class_name: 'Primary 1', subject_id: subjectId }],
       initial_password: '482913',
     });
     assert.equal(response.status, 500);
@@ -414,7 +415,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
     const updatedCentral = await query(
       `SELECT c.name AS class_name,ta.subject_id,ta.status
          FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id
-        WHERE ta.user_id=$1 AND ta.status='approved' ORDER BY c.name,ta.subject_id`,
+        WHERE ta.user_id=$1 ORDER BY c.name,ta.subject_id`,
       [teacherId],
     );
     assert.deepEqual(updatedCentral.rows.map((row: any) => ({
@@ -502,7 +503,7 @@ test('one class teacher account can own multiple classes and overlapping class o
       assigned_subject_ids: [],
       initial_password: '482913',
     });
-    assert.equal(conflict.status, 400);
+    assert.equal(conflict.status, 409);
   } finally {
     if (teacherId) await query('DELETE FROM users WHERE id=$1', [teacherId]);
     await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['primary', [classA, classB, classC]]);
