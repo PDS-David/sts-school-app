@@ -779,7 +779,7 @@ router.post('/users/:id/assignments', async (req, res) => {
       const { rows: subjects } = await client.query('SELECT id FROM subjects WHERE id=$1 AND school_code=$2', [subject_id, user.school_code]);
       if (!subjects[0]) return { status: 400 as const, error: 'The selected subject does not belong to the teacher school.' };
       if (user.assigned_class) {
-        const { rows: anchor } = await client.query("SELECT 1 FROM classes c JOIN teacher_assignments ta ON ta.class_id=c.id WHERE c.school_code=$1 AND c.name=$2 AND ta.user_id=$3 AND ta.role='class_teacher' AND ta.status='approved'", [user.school_code, user.assigned_class, user.id]);
+        const { rows: anchor } = await client.query("SELECT c.id FROM classes c JOIN teacher_assignments ta ON ta.class_id=c.id WHERE c.school_code=$1 AND c.name=$2 AND ta.user_id=$3 AND ta.role='class_teacher' AND ta.status='approved'", [user.school_code, user.assigned_class, user.id]);
         if (anchor[0] && Number(anchor[0].id) === class_id) return { status: 409 as const, error: 'The anchor class already has class-teacher authority; a duplicate subject grant is unnecessary.' };
       }
     }
