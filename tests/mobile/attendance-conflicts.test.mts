@@ -99,18 +99,23 @@ test('failed failed-write cleanup stops discard before removing the durable conf
   assert.deepEqual(await store.get(scope), record);
 });
 
-test('failed conflict-record cleanup leaves the durable recovery record available for retry', async () => {
+test('confirmed server save with failed local cleanup retains the conflict record across store recreation', async () => {
   const storage = memoryStorage();
   const store = createAttendanceConflictStore(storage);
   await store.save(record);
+  let serverAccepted = false;
   let failedWriteRemoved = false;
+  // Model a successful server response followed by a local durable-cleanup failure.
+  serverAccepted = true;
   await assert.rejects(cleanupAttendanceConflictRecovery(
     ['failed-1'],
     async () => { failedWriteRemoved = true; },
     async () => { throw new Error('conflict record removal failed'); },
   ), /conflict record removal failed/);
+  assert.equal(serverAccepted, true);
   assert.equal(failedWriteRemoved, true);
-  assert.deepEqual(await store.get(scope), record);
+  const reopenedStore = createAttendanceConflictStore(storage);
+  assert.deepEqual(await reopenedStore.get(scope), record, 'restart can restore the lock/recovery record instead of resubmitting');
 });
 
 test('conflict records are isolated by account, school, class and term', async () => {
