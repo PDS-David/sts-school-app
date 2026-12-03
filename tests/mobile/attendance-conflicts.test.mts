@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createAttendanceConflictStore, buildAttendanceConflictComparison,
+  buildAttendanceConflictRecordFromReplay, applyAttendanceConflictServerValues,
   type AttendanceConflictRecord,
 } from '../../mobile/src/offline/attendanceConflicts.ts';
 
@@ -26,6 +27,52 @@ test('immediate 409 conflict survives screen/store recreation and preserves exac
   await createAttendanceConflictStore(storage).save(record);
   const restored = await createAttendanceConflictStore(storage).get(scope);
   assert.deepEqual(restored, record);
+});
+
+test('replayed HTTP 409 reconstructs and persists a complete scoped conflict record', async () => {
+  const storage = memoryStorage();
+  const failed = [{
+    id: 'failed-replay-1',
+    headers: { 'Idempotency-Key': 'replayed-save-key' },
+  }];
+  const replayedEntries = [{ student_id: 'student-1', days_present: 12, expected_version: 4 }];
+  const recovered = buildAttendanceConflictRecordFromReplay(scope, failed, replayedEntries, 200);
+  assert.deepEqual(recovered, {
+    ...scope,
+    id: 'attendance-replay-conflict-failed-replay-1',
+    createdAt: 200,
+    entries: replayedEntries,
+    idempotencyKey: 'replayed-save-key',
+  });
+  await createAttendanceConflictStore(storage).save(recovered!);
+  const reopened = await createAttendanceConflictStore(storage).get(scope);
+  assert.deepEqual(reopened, recovered);
+  assert.equal(reopened?.entries[0].days_present, 12);
+});
+
+test('reopening a replayed 409 retains rejected teacher entries for comparison', async () => {
+  const storage = memoryStorage();
+  const recovered = buildAttendanceConflictRecordFromReplay(scope, [{
+    id: 'failed-replay-2', headers: { 'Idempotency-Key': 'retry-key' },
+  }], [{ student_id: 'student-1', days_present: 17, expected_version: 2 }], 300);
+  await createAttendanceConflictStore(storage).save(recovered!);
+  const reopened = await createAttendanceConflictStore(storage).get(scope);
+  const comparison = buildAttendanceConflictComparison(reopened!.entries, [
+    { student_id: 'student-1', days_present: 14 },
+  ]);
+  assert.equal(reopened!.entries[0].days_present, 17);
+  assert.deepEqual(comparison[0], {
+    student_id: 'student-1', serverValue: '14', teacherValue: '17', differs: true,
+  });
+});
+
+test('explicit discard replaces only rejected entries with the latest server values', () => {
+  const current = { 'student-1': '17', 'student-2': '8' };
+  const discarded = applyAttendanceConflictServerValues(current, [
+    { student_id: 'student-1', days_present: 17, expected_version: 2 },
+  ], { 'student-1': '14' });
+  assert.deepEqual(discarded, { 'student-1': '14', 'student-2': '8' });
+  assert.deepEqual(current, { 'student-1': '17', 'student-2': '8' });
 });
 
 test('conflict records are isolated by account, school, class and term', async () => {
