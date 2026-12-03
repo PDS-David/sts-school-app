@@ -763,7 +763,7 @@ function AdminUsersScreenContent() {
 
               {isClassTeacher && (
                 <View style={{ marginTop: Spacing.sm }}>
-                  <Text style={styles.filterLabel}>Additional classes for this class teacher</Text>
+                  <Text style={styles.filterLabel}>Additional classes requiring class-teacher review</Text>
                   {availableClasses.filter(c => c.name !== form.assigned_class).map(c => {
                     const selected = form.assigned_class_names.includes(c.name);
                     return (
@@ -778,7 +778,7 @@ function AdminUsersScreenContent() {
                       </TouchableOpacity>
                     );
                   })}
-                  <Text style={styles.expiryHint}>Select every other class this teacher is responsible for. The teacher will be able to manage each selected class.</Text>
+                  <Text style={styles.expiryHint}>These additional classes are review-only until an administrator explicitly approves a separate class-teacher assignment. Selecting a class here does not grant reporting or class-management access.</Text>
                 </View>
               )}
               {!form.assigned_class && (
