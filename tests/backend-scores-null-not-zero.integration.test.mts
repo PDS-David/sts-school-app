@@ -81,6 +81,7 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
   const suffix = randomUUID();
   const admin = await createUser('admin', 'admin', 'primary');
   const subjectIds: number[] = [];
+  const packageIds: number[] = [];
   const studentIds: string[] = [];
   let termId = 0;
   let server: Server | undefined;
@@ -94,6 +95,17 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
       subjectIds.push(Number(rows[0].id));
     }
     const [alpha, beta] = subjectIds;
+    for (const [subjectName, packageSuffix] of [[`T007 Alpha ${suffix}`, 'alpha'], [`T007 Beta ${suffix}`, 'beta']] as const) {
+      const hash = randomUUID().replaceAll('-', '').padEnd(64, '0').slice(0, 64);
+      const { rows: packageRows } = await query(
+        `INSERT INTO nerdc_curriculum_packages
+          (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
+         VALUES('primary','Primary 4',$1,$2,'T-007 test curriculum','2026','https://example.test/curriculum',$3,1,'ACTIVE')
+         RETURNING id`,
+        [subjectName, `t007-${packageSuffix}-${suffix}`, hash],
+      );
+      packageIds.push(Number(packageRows[0].id));
+    }
     const { rows: termRows } = await query(
       `INSERT INTO terms(name,academic_year,school_code) VALUES('1st Term',$1,'primary') RETURNING id`,
       [`T007/${suffix.slice(0, 8)}`],
@@ -117,6 +129,8 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
       return id;
     };
     const full = await mkStudent('T007 Complete');
+    const tied = await mkStudent('T007 Tied');
+    const lower = await mkStudent('T007 Lower');
     const partial = await mkStudent('T007 Partial');
     const blank = await mkStudent('T007 Blank');
 
@@ -150,16 +164,37 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
     r = await row(full, beta);
     assert.deepEqual([num(r.ca1), num(r.ca2), num(r.exam), num(r.total), r.grade], [0, 0, 0, 0, 'F']);
 
+    // Complete students with tied totals and a lower total exercise competition ranking.
+    for (const [studentId, ca1, ca2, exam] of [[tied, 18, 17, 50], [lower, 15, 15, 40]] as const) {
+      res = await post('/', { student_id: studentId, subject_id: alpha, term_id: termId, ca1, ca2, exam });
+      assert.equal(res.status, 200, await res.clone().text());
+      res = await post('/', { student_id: studentId, subject_id: beta, term_id: termId, ca1: 0, ca2: 0, exam: 0 });
+      assert.equal(res.status, 200, await res.clone().text());
+    }
+
     // 4. Bulk: a remark-only row and an all-blank row stay NULL; mixed rows keep each value.
     res = await post('/bulk', { scores: [
       { student_id: blank, subject_id: alpha, term_id: termId, ca1: null, ca2: null, exam: null, teacher_remark: 'Absent for CA' },
       { student_id: partial, subject_id: beta, term_id: termId, ca1: 0, exam: 55 },
     ] });
     assert.equal(res.status, 200, await res.clone().text());
+    const bulkBody = await res.clone().json() as any;
+    assert.equal(bulkBody.saved, 2);
+    assert.ok(Array.isArray(bulkBody.completeness));
+    assert.equal(bulkBody.completeness_summary.expected_subject_assessments, 4);
+    assert.equal(bulkBody.completeness_summary.complete_subject_assessments, 0);
     r = await row(blank, alpha);
     assert.deepEqual([num(r.ca1), num(r.ca2), num(r.exam), num(r.total), r.grade, r.teacher_remark], [null, null, null, null, null, 'Absent for CA']);
     r = await row(partial, beta);
     assert.deepEqual([num(r.ca1), num(r.ca2), num(r.exam), num(r.total), r.grade], [0, null, 55, null, null], 'a typed 0 beside a blank stays 0; the blank stays NULL');
+
+    // 4b. A later invalid row rejects the entire batch; the earlier valid row is not written.
+    res = await post('/bulk', { scores: [
+      { student_id: blank, subject_id: beta, term_id: termId, ca1: 10, ca2: 10, exam: 50 },
+      { student_id: blank, subject_id: alpha, term_id: termId, ca1: 999, ca2: null, exam: null },
+    ] });
+    assert.equal(res.status, 400);
+    assert.equal(await row(blank, beta), undefined, 'bulk validation must roll back all writes');
 
     // 5. Maximum checks still apply to entered components and ignore unentered ones.
     res = await post('/', { student_id: blank, subject_id: beta, term_id: termId, ca1: 999, ca2: null, exam: null });
@@ -177,6 +212,13 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
     assert.equal(partialRow.exam, null);
     assert.equal(partialRow.total, null);
     assert.equal(partialRow.grade, null);
+    const listBody = await (await get(`/?term_id=${termId}&class_name=${encodeURIComponent('Primary 4')}`)).json() as any;
+    const completenessByStudent = new Map(listBody.completeness.map((item: any) => [item.student_id, item]));
+    assert.equal(completenessByStudent.get(full).expected_subject_count, 2);
+    assert.equal(completenessByStudent.get(full).complete_subject_count, 2, 'an all-zero subject is complete');
+    assert.equal(completenessByStudent.get(partial).complete_subject_count, 0, 'partial marks do not count as a complete subject');
+    assert.equal(completenessByStudent.get(partial).incomplete_subject_count, 2, 'the missing subject is counted as incomplete too');
+    assert.equal(completenessByStudent.get(blank).status, 'incomplete', 'a student with no score rows is not complete');
 
     // 7. Term report: only the complete subjects count; NULL totals are not summed as 0, do
     //    not dilute the average, and a row without a total has no subject position.
@@ -184,6 +226,10 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
     assert.equal(res.status, 200, await res.clone().text());
     let report = await res.json() as any;
     assert.equal(report.summary.subject_count, 0, 'a student with no complete subject has nothing to total');
+    assert.equal(report.summary.expected_subject_count, 2);
+    assert.equal(report.summary.completed_subject_count, 0);
+    assert.equal(report.summary.incomplete_subject_count, 2);
+    assert.equal(report.summary.assessment_status, 'incomplete');
     assert.equal(report.summary.total_score, null);
     assert.equal(report.summary.average, null);
     assert.equal(report.summary.overall_position, null);
@@ -192,11 +238,24 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
     res = await get(`/report/${full}?term_id=${termId}`);
     report = await res.json() as any;
     assert.equal(report.summary.subject_count, 2);
+    assert.equal(report.summary.expected_subject_count, 2);
+    assert.equal(report.summary.completed_subject_count, 2);
+    assert.equal(report.summary.incomplete_subject_count, 0);
+    assert.equal(report.summary.assessment_status, 'complete');
     assert.equal(report.summary.total_score, 85, '85 + a real 0');
     assert.equal(report.summary.average, 42.5);
     const alphaScore = report.scores.find((s: any) => s.subject_id === alpha);
     assert.equal(Number(alphaScore.subject_position), 1, 'the only completed Alpha total is first; partial and blank rows are not ranked');
     assert.equal(report.summary.overall_position, 1);
+    res = await get(`/report/${tied}?term_id=${termId}`);
+    const tiedReport = await res.json() as any;
+    assert.equal(tiedReport.summary.overall_position, 1, 'equal complete totals share first place');
+    res = await get(`/report/${lower}?term_id=${termId}`);
+    const lowerReport = await res.json() as any;
+    assert.equal(lowerReport.summary.overall_position, 3, 'competition ranking skips second place after a tie');
+    res = await get(`/report/${blank}?term_id=${termId}`);
+    const blankReport = await res.json() as any;
+    assert.equal(blankReport.summary.overall_position, null, 'a student with missing subjects receives no rank');
 
     // 8. Corrections and clearing recompute the generated total, grade, averages and positions.
     res = await post('/', { student_id: full, subject_id: alpha, term_id: termId, ca1: 20, ca2: 10, exam: 30 });
@@ -218,6 +277,9 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
     res = await get(`/report/${full}?term_id=${termId}`);
     report = await res.json() as any;
     assert.equal(report.summary.subject_count, 1, 'clearing a score removes it from the completed-subject count');
+    assert.equal(report.summary.expected_subject_count, 2);
+    assert.equal(report.summary.incomplete_subject_count, 1);
+    assert.equal(report.summary.overall_position, null, 'incomplete students must not retain a rank');
     assert.equal(report.summary.total_score, 0, 'the remaining deliberate zero is still a real zero');
     assert.equal(report.summary.average, 0);
     assert.equal(report.scores.find((s: any) => s.subject_id === alpha).subject_position, null);
@@ -253,6 +315,7 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
       await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]);
     }
     if (termId) await query('DELETE FROM terms WHERE id=$1', [termId]);
+    if (packageIds.length) await query('DELETE FROM nerdc_curriculum_packages WHERE id=ANY($1::int[])', [packageIds]);
     if (subjectIds.length) await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [subjectIds]);
     await query('DELETE FROM users WHERE id=$1', [admin.id]);
   }
