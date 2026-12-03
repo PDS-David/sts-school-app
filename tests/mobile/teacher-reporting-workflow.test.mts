@@ -34,7 +34,7 @@ test('teacher report navigation does not rely on legacy assignment claims', () =
   assert.match(roster, /selectedClass === 'all'/);
   assert.match(roster, /selectedClass !== 'all' && !students\.some\(student => student\.class_name === selectedClass\)/);
   assert.match(roster, /navigation\.navigate\('TeacherReport'/);
-  assert.match(roster, /classTeacherScope: classTeacherClasses === null \? undefined : classTeacherClasses\.includes\(s\.class_name\)/);
+  assert.doesNotMatch(roster, /classTeacherScope/);
   assert.match(tabs, /name="TeacherReport" component=\{TeacherReportScreen\}/);
   assert.match(tabs, /name="TeacherSessionReport" component=\{TeacherSessionReportScreen\}/);
 });
@@ -57,8 +57,12 @@ test('dedicated teacher term/session reports provide period selection and show s
   assert.match(term, /score\.teacher_remark/);
   assert.match(term, /class_teacher_remark/);
   assert.match(term, /attendance/);
-  assert.match(term, /classTeacherScopeParam/);
+  assert.match(term, /report\.report_scope === 'class_teacher'/);
+  assert.match(term, /report\.report_scope === 'subject_only'/);
+  assert.doesNotMatch(term, /attendance\.days_opened/);
   assert.match(session, /Reporting Session/);
   assert.match(session, /academic_year=\$\{encodeURIComponent\(year\)\}/);
   assert.match(session, /is_complete_session/);
+  assert.match(session, /report\.report_scope === 'class_teacher'/);
+  assert.match(session, /report\.report_scope === 'subject_only'/);
 });
