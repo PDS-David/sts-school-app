@@ -200,6 +200,7 @@ test('teacher report collation is per-student and follows approved class/subject
     assert.deepEqual(subjectReport.body.scores.map((row: any) => Number(row.subject_id)), [mathId]);
     assert.equal(subjectReport.body.scores[0].teacher_remark, `Math remark ${studentA1}`);
     assert.equal(subjectReport.body.attendance.days_present, null);
+    assert.equal(subjectReport.body.attendance.days_opened, 20, 'shared term metadata must not be used by mobile to infer class-teacher scope');
     assert.deepEqual(subjectReport.body.class_record, {});
     assert.equal(subjectReport.body.summary.overall_position, null);
     assert.equal(subjectReport.body.summary.class_size, null);
