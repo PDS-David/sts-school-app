@@ -320,7 +320,9 @@ export default function PromoteStudentsScreen() {
             ? `Keep ${confirm.student.full_name} in ${confirm.student.class_name} for the next reporting period?`
             : confirm.action === 'remove'
               ? `Remove ${confirm.student.full_name} from the active physical report roster? Their online account and academic history will remain unchanged.`
-              : `Promote ${confirm.student.full_name} to the next class in the physical report roster only? Their online account and academic history will remain unchanged.`}
+              : confirm.action === 'demote'
+                ? `Move ${confirm.student.full_name} to the previous class in the physical report roster only? This saves demotion as this academic year's progression decision.`
+                : `Promote ${confirm.student.full_name} to the next class in the physical report roster only? Their online account and academic history will remain unchanged.`}
           confirmLabel={confirm.action === 'promote' ? 'Promote' : confirm.action === 'demote' ? 'Demote' : confirm.action === 'remove' ? 'Remove' : 'Retain'}
           destructive={confirm.action === 'remove'}
           onConfirm={() => runAction(confirm.student, confirm.action)}
