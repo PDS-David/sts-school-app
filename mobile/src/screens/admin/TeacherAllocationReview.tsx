@@ -5,7 +5,7 @@ import api from '../../api/client';
 import { Card, Btn, Loader } from '../../components/UI';
 import { Colors, Spacing, Fonts } from '../../theme';
 
-type Teacher = { id: string; username: string; full_name: string | null; school_code: string | null };
+type Teacher = { id: string; username: string; full_name: string | null; school_code: string | null; requested_teacher_assignments?: Array<{ class_name: string; role: Role; subject_id: number | null }> };
 type Option = { id: number; name: string };
 type Role = 'class_teacher' | 'subject_teacher';
 type Props = { teacher: Teacher | null; onClose: () => void; onComplete: (message: string) => void };
@@ -28,9 +28,18 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
     api.get('/registrations/teacher-allocation-options', { params: { school_code: teacher.school_code } })
       .then(({ data }) => {
         if (!active) return;
-        setClasses(Array.isArray(data?.classes) ? data.classes : []);
-        setSubjects(Array.isArray(data?.subjects) ? data.subjects : []);
-        if (!Array.isArray(data?.classes) || !data.classes.length) setError('No classes are configured for this school.');
+        const classOptions: Option[] = Array.isArray(data?.classes) ? data.classes : [];
+        const subjectOptions: Option[] = Array.isArray(data?.subjects) ? data.subjects : [];
+        setClasses(classOptions);
+        setSubjects(subjectOptions);
+        const requested = teacher.requested_teacher_assignments ?? [];
+        if (requested.length) {
+          setRole(requested[0].role);
+          const requestedNames = [...new Set(requested.map(item => item.class_name))];
+          setClassIds(classOptions.filter(item => requestedNames.includes(item.name)).map(item => item.id));
+          setSubjectIds([...new Set(requested.filter(item => item.subject_id != null).map(item => Number(item.subject_id)))]);
+        }
+        if (!classOptions.length) setError('No classes are configured for this school.');
       })
       .catch((e: any) => {
         if (active) setError(e?.response?.data?.error ?? 'Could not load this school allocation catalogue.');
