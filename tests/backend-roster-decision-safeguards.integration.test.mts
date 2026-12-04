@@ -227,15 +227,17 @@ test('a decision belongs to its academic year: the next year starts clean', asyn
 });
 
 // ── 2. Class locks ────────────────────────────────────────────────────────────
-test('class locks never block authorized class teachers or administrators from promote, retain or remove', async () => {
+test('class locks never block authorized class teachers or administrators from promote, retain, demote or remove', async () => {
   const f = await fixture('lock');
   await lockClass(f.school, 'Primary 3', f.termId, f.multi);
   const mk = (label: string) => makeStudent(f.school, 'Primary 3', `Lock ${label} ${f.suffix}`);
   // The class teacher acts in a class that is locked for the current term.
-  const [promote, retain, remove] = [await mk('promote'), await mk('retain'), await mk('remove')];
+  const [promote, retain, demote, remove] = [await mk('promote'), await mk('retain'), await mk('demote'), await mk('remove')];
   assert.equal((await decide(f.multi, promote, { action: 'promote' })).status, 200, 'teacher promote');
   assert.equal((await membership(promote)).class_name, 'Primary 4');
   assert.equal((await decide(f.multi, retain, { action: 'retain' })).status, 200, 'teacher retain');
+  assert.equal((await decide(f.multi, demote, { action: 'demote' })).status, 200, 'teacher demote');
+  assert.equal((await membership(demote)).class_name, 'Primary 2');
   assert.equal((await decide(f.multi, remove, { action: 'remove' })).status, 200, 'teacher remove');
   assert.equal((await membership(remove)).status, 'removed');
   // Moving a student INTO a locked class is not blocked either.
@@ -250,6 +252,9 @@ test('class locks never block authorized class teachers or administrators from p
   assert.equal(evs[0].details.decision, 'promote');
   assert.ok(evs[0].details.academic_year);
   assert.ok((await auditActions(promote)).length >= 1);
+  const demotionEvents = await events(demote);
+  assert.equal(demotionEvents.at(-1)?.details.decision, 'demote', 'teacher demotion is a saved annual progression decision');
+  assert.equal((await decide(f.multi, demote, { action: 'demote' })).status, 409, 'a teacher cannot repeat the saved demotion');
   // Duplicate-decision protection still applies under a lock.
   assert.equal((await decide(f.multi, promote, { action: 'retain' })).status, 409);
   assert.equal((await decide(f.multi, retain, { action: 'promote' })).status, 409);
