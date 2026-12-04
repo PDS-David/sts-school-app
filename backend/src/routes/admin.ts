@@ -1453,6 +1453,11 @@ router.post('/term-pins', async (req, res) => {
        RETURNING *`,
       [student_id, term_label, pin, req.user!.id],
     );
+    await auditInTransaction(
+      client, req.user!, 'issue_term_access_pin', 'student', student_id,
+      'administrator issued or reissued a term access PIN',
+      auditContextFromRequest(req, { schoolCode: req.user!.school_code, metadata: { student_id, term_label, credential_type: 'term_access_pin' } }),
+    );
     return { ok: true as const, termPin: rows[0] };
   });
   if (!result.ok) return res.status(404).json({ error: 'Student not found' });
@@ -1460,10 +1465,7 @@ router.post('/term-pins', async (req, res) => {
 });
 
 // ── GET /admin/term-pins?student_id=&term_label= — view issued/redeemed status ──
-// Note: this deliberately returns the live `pin` value too (not just
-// redemption status) — an admin re-checking what they handed a student
-// needs to be able to read it back, same as `POST /admin/users`'s
-// `temporary_password` being visible to admin, not just the recipient.
+// PIN values are returned only once by issuance; list reads expose status and metadata only.
 router.get('/term-pins', async (req, res) => {
   const { student_id, term_label, school_code } = req.query as Record<string, string>;
   const scope = resolveAdminSchoolScope(req.user!, school_code);
@@ -1475,7 +1477,7 @@ router.get('/term-pins', async (req, res) => {
   if (term_label && !TERM_LABELS.includes(term_label)) {
     return res.status(400).json({ error: 'Invalid term_label' });
   }
-  let sql = `SELECT tp.*, st.full_name AS student_name, st.class_name
+  let sql = `SELECT tp.id,tp.student_id,tp.term_label,tp.redeemed_at,tp.created_by,tp.created_at, st.full_name AS student_name, st.class_name
              FROM term_access_pins tp JOIN students st ON st.id=tp.student_id WHERE 1=1`;
   const params: unknown[] = [];
   if (scope.schoolCode) { params.push(scope.schoolCode); sql += ` AND st.school_code=$${params.length}`; }
@@ -1516,6 +1518,11 @@ router.post('/class-codes', async (req, res) => {
      DO UPDATE SET code=EXCLUDED.code, fail_count=0, locked_until=NULL, created_by=EXCLUDED.created_by, created_at=now()
      RETURNING *`,
     [sc, class_name.trim(), code, req.user!.id],
+  );
+  await auditStrict(
+    req.user!, 'issue_class_access_code', 'class_access_code', rows[0].id,
+    'administrator issued or reissued a class access code',
+    auditContextFromRequest(req, { schoolCode: sc, metadata: { class_name: class_name.trim(), credential_type: 'class_access_code' } }),
   );
   return res.status(201).json({ class_code: rows[0] });
 });
