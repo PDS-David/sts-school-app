@@ -96,3 +96,38 @@ test('class reporting completeness is reachable and lists the exact students and
   assert.match(route, /pending_students: pendingStudentRows/);
   assert.match(route, /HAVING COUNT\(\*\) FILTER \(WHERE sc\.student_id IS NOT NULL AND sc\.total IS NULL/);
 });
+
+
+test('teachers prepare report snapshots offline and upload them into an administrator review queue', () => {
+  const menu = read('mobile/src/screens/teacher/TeacherClassesScreen.tsx');
+  const tabs = read('mobile/src/navigation/TeacherTabs.tsx');
+  const screen = read('mobile/src/screens/teacher/TeacherReportSubmissionScreen.tsx');
+  const pdf = read('mobile/src/utils/reportPdf.ts');
+  const client = read('mobile/src/api/client.ts');
+  const backend = read('backend/src/routes/reportSubmissions.ts');
+  const migration = read('backend/migrations/0031_teacher_report_submissions.sql');
+  const adminTabs = read('mobile/src/navigation/AdminTabs.tsx');
+  const adminMore = read('mobile/src/screens/admin/AdminMoreScreen.tsx');
+  const adminScreen = read('mobile/src/screens/admin/ReportSubmissionInboxScreen.tsx');
+  assert.match(menu, /Generate & Submit Reports/);
+  assert.match(tabs, /name="TeacherReportSubmission"/);
+  assert.match(screen, /Prepare offline report data/);
+  assert.match(screen, /Generate PDF offline/);
+  assert.match(screen, /Submit report online/);
+  assert.match(screen, /FileSystem\.documentDirectory/);
+  assert.match(pdf, /buildTeacherSubmissionReportPdf/);
+  assert.match(client, /url\.startsWith\('\/report-submissions'\)/);
+  assert.match(backend, /router\.post\(/);
+  assert.match(backend, /requireRole\('teacher'\)/);
+  assert.match(backend, /router\.patch\('\/:id\/review'/);
+  assert.match(backend, /requireRole\('admin'\)/);
+  assert.match(backend, /file\.buffer\.subarray\(0, 5\)/);
+  assert.match(backend, /roster_count/);
+  assert.match(migration, /teacher_report_submissions/);
+  assert.match(migration, /report_pdf BYTEA/);
+  assert.match(adminTabs, /name="ReportSubmissionInbox"/);
+  assert.match(adminMore, /Teacher Report Submissions/);
+  assert.match(adminScreen, /Download \/ view PDF/);
+  assert.match(adminScreen, /Accept/);
+  assert.match(adminScreen, /Return/);
+});

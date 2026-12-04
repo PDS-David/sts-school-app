@@ -97,6 +97,17 @@ router.post('/', requireRole('teacher'), parsePdfUpload, async (req: any, res) =
     return res.status(400).json({ error: 'The selected term does not belong to this school and academic year.' });
   }
 
+  const { rows: rosterRows } = await query(
+    `SELECT COUNT(*)::int AS roster_count
+       FROM report_roster_memberships rrm
+       JOIN students st ON st.id=rrm.student_id
+      WHERE st.school_code=$1 AND rrm.class_name=$2 AND rrm.status='active' AND st.deleted_at IS NULL`,
+    [user.school_code, className],
+  );
+  if (Number(rosterRows[0]?.roster_count ?? 0) !== rosterCount) {
+    return res.status(409).json({ error: 'The submitted report roster count no longer matches the active class roster. Prepare the report again.' });
+  }
+
   const fileName = cleanFileName(file.originalname);
   const digest = createHash('sha256').update(file.buffer).digest('hex');
   const { rows } = await query(
@@ -152,6 +163,7 @@ router.get('/', requireRole('admin'), async (req, res) => {
 });
 
 router.get('/:id/file', async (req, res) => {
+  if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(404).json({ error: 'Report submission not found.' });
   const user = req.user!;
   const { rows } = await query(
     'SELECT teacher_id, school_code, file_name, report_pdf FROM teacher_report_submissions WHERE id=$1',
@@ -171,6 +183,7 @@ router.get('/:id/file', async (req, res) => {
 });
 
 router.patch('/:id/review', requireRole('admin'), async (req, res) => {
+  if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(404).json({ error: 'Report submission not found.' });
   const schoolCode = req.user!.school_code ??
     (typeof req.body?.school_code === 'string' ? req.body.school_code.trim() : '');
   if (!schoolCode) return res.status(400).json({ error: 'Select a school before reviewing report submissions.' });

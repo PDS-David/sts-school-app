@@ -315,7 +315,7 @@ api.interceptors.response.use(
         //     before a form clears and a refreshed school list is expected.
         const url = original.url ?? '';
         if (
-          url.startsWith('/ai/') || url.startsWith('/auth/') ||
+          url.startsWith('/ai/') || url.startsWith('/auth/') || url.startsWith('/report-submissions') ||
           /^\/learning\/topics\/[^/]+\/complete/.test(url) ||
           /^\/learning\/assessments(?:\?|$)/.test(url) ||
           /^\/learning\/assessments\/[^/]+\/submit(?:\?|$)/.test(url) ||
