@@ -166,7 +166,7 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
         <Card style={{ marginBottom: Spacing.md }}>
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.sm }}>Enter or correct this student's records</Text>
           <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, lineHeight: 18, marginBottom: Spacing.sm }}>
-            These open the existing reporting forms. Until selected-student preselection is coordinated with those screens, confirm this student in the form before saving. Server-side class and subject permissions remain enforced.
+            Each form opens with this student and class preselected. You can still change the selection where your approved assignment allows it; the server independently enforces class and subject permissions.
           </Text>
           <ActionRow label="CA and examination marks" icon="create-outline" onPress={() => navigation.navigate('ScoreEntry', { studentId, className: student.class_name })} />
           <ActionRow label="Subject remarks" icon="chatbubble-outline" onPress={() => navigation.navigate('SubjectRemarks', { studentId, className: student.class_name })} />
