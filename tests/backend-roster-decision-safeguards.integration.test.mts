@@ -238,12 +238,12 @@ test('class locks never block authorized class teachers or administrators from p
   assert.equal((await decide(f.multi, retain, { action: 'retain' })).status, 200, 'teacher retain');
   assert.equal((await decide(f.multi, demote, { action: 'demote' })).status, 200, 'teacher demote');
   assert.equal((await membership(demote)).class_name, 'Primary 2');
+  const p2Teacher = await makeActor({ role: 'teacher', school: f.school, label: 'demote-p2', suffix: f.suffix, assignedClass: 'Primary 2' });
   assert.equal((await decide(f.multi, remove, { action: 'remove' })).status, 200, 'teacher remove');
   assert.equal((await membership(remove)).status, 'removed');
   // Moving a student INTO a locked class is not blocked either.
   await lockClass(f.school, 'Primary 2', f.termId, f.admin);
   const into = await makeStudent(f.school, 'Primary 2', `Lock into ${f.suffix}`);
-  const p2Teacher = await makeActor({ role: 'teacher', school: f.school, label: 'lock-p2', suffix: f.suffix, assignedClass: 'Primary 2' });
   assert.equal((await decide(p2Teacher, into, { action: 'promote' })).status, 200, 'destination class is locked');
   assert.equal((await membership(into)).class_name, 'Primary 3');
   // Decisions made under a lock are fully recorded: one event, academic year, audit entry.
@@ -254,7 +254,7 @@ test('class locks never block authorized class teachers or administrators from p
   assert.ok((await auditActions(promote)).length >= 1);
   const demotionEvents = await events(demote);
   assert.equal(demotionEvents.at(-1)?.details.decision, 'demote', 'teacher demotion is a saved annual progression decision');
-  assert.equal((await decide(f.multi, demote, { action: 'demote' })).status, 409, 'a teacher cannot repeat the saved demotion');
+  assert.equal((await decide(p2Teacher, demote, { action: 'demote' })).status, 409, 'a teacher cannot repeat the saved demotion');
   // Duplicate-decision protection still applies under a lock.
   assert.equal((await decide(f.multi, promote, { action: 'retain' })).status, 409);
   assert.equal((await decide(f.multi, retain, { action: 'promote' })).status, 409);
