@@ -322,22 +322,15 @@ test('scores routes authorise teachers only through approved teacher_assignments
       assert.equal(st.json.summary.student_count, null); assert.equal(st.json.summary.attendance_records, 0);
       assert.equal(st.json.summary.pending_attendance_records, null, 'subject teacher does not receive class attendance completeness');
       assert.ok(Array.isArray(st.json.pending_students), 'teacher overview exposes student-level outstanding marks');
-      const subjectAName = String((await query('SELECT name FROM subjects WHERE id=$1', [subA])).rows[0].name);
-      assert.ok(st.json.pending_students.length > 0, 'fixture includes students whose assigned subject mark is outstanding');
-      assert.ok(st.json.pending_students.every((student: any) =>
-        Array.isArray(student.pending_subjects) && student.pending_subjects.every((name: string) => name === subjectAName)),
-      'subject-only teacher sees only the outstanding subject in their approved class/subject scope');
+      assert.deepEqual(st.json.pending_students, [],
+        'subject-only teacher is not shown a completely unentered assessment as outstanding');
       const ctOverview = await call('GET', '/teacher/overview', ct4);
       assert.equal(ctOverview.status, 200);
       assert.equal(ctOverview.json.summary.pending_attendance_records,
         Math.max(0, ctOverview.json.summary.student_count - ctOverview.json.summary.attendance_records),
         'class teacher sees the number of active students whose attendance record is outstanding');
-      const classTeacherPendingSubjects = new Set<string>(
-        (ctOverview.json.pending_students ?? []).flatMap((student: any) => student.pending_subjects ?? []),
-      );
-      const subjectBName = String((await query('SELECT name FROM subjects WHERE id=$1', [subB])).rows[0].name);
-      assert.ok(classTeacherPendingSubjects.has(subjectAName) && classTeacherPendingSubjects.has(subjectBName),
-        'class teacher sees outstanding marks across every report subject in the approved class');
+      assert.deepEqual(ctOverview.json.pending_students, [],
+        'class teacher is not shown completely unentered assessments as outstanding marks');
       assert.equal((await call('GET', `/teacher/overview?class_name=${encodeURIComponent('Primary 5')}`, st4A)).status, 403);
 
       // Route-level score-entry picker contracts.
