@@ -162,8 +162,8 @@ test('whole-class attendance and class-record reads enforce school and term owne
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
        VALUES
-         ($1,'retained','Shared Class',jsonb_build_object('academic_year',$3,'decision','retain','actor_role','teacher')),
-         ($2,'retained','Second Class',jsonb_build_object('academic_year',$3,'decision','retain','actor_role','teacher'))`,
+         ($1,'retained','Shared Class',jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher')),
+         ($2,'retained','Second Class',jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
       [studentIds[0], studentIds[3], progressionAcademicYear],
     );
 

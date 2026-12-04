@@ -190,8 +190,8 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
        VALUES
-         ($1,'retained','Primary 4',jsonb_build_object('academic_year',$3,'decision','retain','actor_role','teacher')),
-         ($2,'retained','Primary 5',jsonb_build_object('academic_year',$3,'decision','retain','actor_role','teacher'))`,
+         ($1,'retained','Primary 4',jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher')),
+         ($2,'retained','Primary 5',jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
       [studentIds[0], studentIds[1], progressionAcademicYear],
     );
 
