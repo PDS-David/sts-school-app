@@ -7,7 +7,7 @@ import { auditContextFromRequest, auditInTransaction, auditStrict, verifyAuditLo
 import { sendAdminLogEmail } from '../utils/email.js';
 import * as XLSX from 'xlsx';
 import { generateTempPassword, generateNumericPin } from '../utils/password.js';
-import { PIN_HASH_VERSION, PinConfigError, generateTemporaryPin, generateTemporaryTeacherCode, hashPin, hashTeacherCode } from '../utils/pin.js';
+import { PIN_HASH_VERSION, PinConfigError, generateTemporaryPin, hashPin } from '../utils/pin.js';
 import { revokeUserSessions } from '../utils/authSessions.js';
 import { accountKeyFor } from '../utils/usernames.js';
 import { classUsernameFromName } from '../utils/usernamePolicy.js';
@@ -222,8 +222,8 @@ function blankToNull<T>(v: T): T | null {
   return v;
 }
 
-/** Teacher passwords are exactly four numeric digits, per the school owner's teacher-login requirement. */
-export const TEACHER_CODE_FORMAT_MESSAGE = 'Teacher password must be exactly four digits (numbers only).';
+/** Teacher PINs are exactly six numeric digits. */
+export const TEACHER_PIN_FORMAT_MESSAGE = 'Teacher PIN must be exactly six digits (numbers only).';
 
 router.post('/users', async (req, res) => {
   const { username, full_name, role, school_code, assigned_class, assigned_class_names, assigned_subject_ids, assigned_class_subjects, phone, email, access_expires_at, initial_password } = req.body ?? {};
@@ -261,8 +261,7 @@ router.post('/users', async (req, res) => {
   // is handing out for a limited time. Admin accounts never expire this way.
   const expiresAt = (role === 'teacher' || role === 'parent') ? (access_expires_at ?? null) : null;
 
-  // Teacher accounts: admin sets the four-digit numeric password directly.
-  // It works immediately at sign-in; no forced first-sign-in PIN setup is required.
+  // Teacher accounts: admin sets the initial six-digit PIN.
   // rather than self-activating via a one-time code. Deliberately scoped to
   // 'teacher' only; every other role still goes through the Task C
   // activation-code flow below unchanged.
@@ -307,7 +306,7 @@ router.post('/users', async (req, res) => {
 
     let hash: string;
     try {
-      hash = await hashTeacherCode(initial_password);
+      hash = await hashPin(initial_password);
     } catch (error) {
       if (error instanceof PinConfigError) {
         return res.status(503).json({ error: 'PIN service is not configured. Contact the system administrator.' });
@@ -357,7 +356,7 @@ router.post('/users', async (req, res) => {
         await synchronizeAdminTeacherAssignments(client, rows[0].id, req.user!.id);
         await auditInTransaction(
           client, req.user!, 'add_user', 'user', rows[0].id,
-          'teacher account created with administrator-issued four-digit password; no forced change at first sign-in',
+          'teacher account created with administrator-issued six-digit PIN',
           auditContextFromRequest(req, { schoolCode: schoolCodeN, metadata: { target_user_id: rows[0].id, assigned_subject_count: subjectIds.length } }),
         );
         return rows[0];
@@ -654,7 +653,7 @@ router.put('/users/:id', async (req, res) => {
 });
 
 router.post('/users/:id/reset-password', async (req, res) => {
-  let result: { password: string; isPin: boolean; isTeacherCode?: boolean } | null;
+  let result: { credential: string; isPin: boolean } | null;
   try {
     result = await withTransaction(async (client) => {
       const { rows: existing } = await client.query(
@@ -663,11 +662,10 @@ router.post('/users/:id/reset-password', async (req, res) => {
       );
       if (!existing[0]) return null;
 
-      // Teacher recovery follows the school's four-digit numeric password policy.
-      // The new code is peppered, shown once, and all existing sessions are revoked.
+      // Teacher recovery issues a six-digit PIN and revokes all existing sessions.
       if (existing[0].role === 'teacher') {
-        const code = generateTemporaryTeacherCode();
-        const hash = await hashTeacherCode(code);
+        const code = generateTemporaryPin();
+        const hash = await hashPin(code);
         await client.query(
           `UPDATE users SET password_hash=$1, pin_hash_version=$2, pin_set_at=clock_timestamp(),
                   must_set_pin=FALSE, must_change_pw=FALSE
@@ -678,10 +676,10 @@ router.post('/users/:id/reset-password', async (req, res) => {
         await clearAccountThrottle(accountKeyFor(existing[0].username), client);
         await auditInTransaction(
           client, req.user!, 'reset_teacher_password', 'user', req.params.id,
-          'administrator issued a new four-digit teacher password; all sessions revoked',
-          auditContextFromRequest(req, { schoolCode: existing[0].school_code, metadata: { target_user_id: req.params.id, credential_type: 'teacher_four_digit', sessions_revoked: true } }),
+          'administrator issued a new six-digit teacher PIN; all sessions revoked',
+          auditContextFromRequest(req, { schoolCode: existing[0].school_code, metadata: { target_user_id: req.params.id, credential_type: 'teacher_six_digit_pin', sessions_revoked: true } }),
         );
-        return { password: code, isPin: false, isTeacherCode: true };
+        return { credential: code, isPin: true };
       }
 
       // Students and parents continue to use secure six-digit PIN recovery.
@@ -701,7 +699,7 @@ router.post('/users/:id/reset-password', async (req, res) => {
           'administrator issued a temporary six-digit PIN; all sessions revoked; no forced change at next sign-in',
           auditContextFromRequest(req, { schoolCode: existing[0].school_code, metadata: { target_user_id: req.params.id, must_set_pin: false, sessions_revoked: true } }),
         );
-        return { password: pin, isPin: true };
+        return { credential: pin, isPin: true };
       }
 
       // Administrator / Finance Administrator accounts: a temporary password
@@ -719,7 +717,7 @@ router.post('/users/:id/reset-password', async (req, res) => {
         'administrator reset user password; temporary password issued; no forced change on next login',
         auditContextFromRequest(req, { schoolCode: existing[0].school_code, metadata: { target_user_id: req.params.id, must_change_password: false } }),
       );
-      return { password: pw, isPin: false };
+      return { credential: pw, isPin: false };
     });
   } catch (error) {
     if (error instanceof PinConfigError) {
@@ -731,8 +729,7 @@ router.post('/users/:id/reset-password', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   return res.json({
     ok: true,
-    temporary_password: result.password,
-    ...(result.isPin ? { temporary_pin: result.password } : result.isTeacherCode ? { temporary_teacher_code: result.password } : {}),
+    ...(result.isPin ? { temporary_pin: result.credential } : { temporary_password: result.credential }),
   });
 });
 
