@@ -772,7 +772,7 @@ router.post('/users/:id/assignments', async (req, res) => {
   }
   const result = await withTransaction(async (client) => {
     const { rows: users } = await client.query(
-      'SELECT id,role,school_code,assigned_class,is_active,pending_admin_review FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
+      'SELECT id,role,school_code,assigned_class,assigned_class_names,is_active,pending_admin_review FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
       [req.params.id, req.user!.school_code ?? null],
     );
     const user = users[0];
@@ -784,7 +784,15 @@ router.post('/users/:id/assignments', async (req, res) => {
       [user.id, conflictingRole],
     );
     if (conflictingAssignments.length) return { status: 409 as const, error: 'A teacher account must be either a class teacher or a subject teacher, never both.' };
-    const { rows: classes } = await client.query('SELECT id FROM classes WHERE id=$1 AND school_code=$2', [class_id, user.school_code]);
+    const { rows: legacySubjectRows } = await client.query('SELECT 1 FROM teacher_subjects WHERE user_id=$1 LIMIT 1', [user.id]);
+    const { rows: legacyPairRows } = await client.query('SELECT 1 FROM teacher_class_subjects WHERE user_id=$1 LIMIT 1', [user.id]);
+    if (role === 'class_teacher' && (legacySubjectRows.length || legacyPairRows.length || (!user.assigned_class && (user.assigned_class_names ?? []).length))) {
+      return { status: 409 as const, error: 'A subject-teacher account must be converted explicitly before class-teacher allocation.' };
+    }
+    if (role === 'subject_teacher' && user.assigned_class) {
+      return { status: 409 as const, error: 'A class-teacher account must be converted explicitly before subject-teacher allocation.' };
+    }
+    const { rows: classes } = await client.query('SELECT id,name FROM classes WHERE id=$1 AND school_code=$2', [class_id, user.school_code]);
     if (!classes[0]) return { status: 400 as const, error: 'The selected class does not belong to the teacher school.' };
     if (role === 'subject_teacher') {
       const { rows: subjects } = await client.query('SELECT id FROM subjects WHERE id=$1 AND school_code=$2', [subject_id, user.school_code]);
@@ -803,6 +811,23 @@ router.post('/users/:id/assignments', async (req, res) => {
       "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,legacy_ref) VALUES($1,$2,$3,$4,$5,'approved','admin',$6::uuid,clock_timestamp(),jsonb_build_object('explicit_admin_approval',true,'source','explicit_admin_assignment','approved_by',($6::uuid)::text)) RETURNING *",
       [user.id, user.school_code, class_id, role, role === 'subject_teacher' ? subject_id : null, req.user!.id],
     );
+    if (role === 'class_teacher') {
+      if (user.assigned_class) {
+        await client.query(
+          "UPDATE users SET assigned_class_names=(SELECT ARRAY(SELECT DISTINCT name FROM unnest(COALESCE(assigned_class_names,ARRAY[]::text[]) || ARRAY[$2::text]) AS name WHERE name<>$3 ORDER BY name)) WHERE id=$1",
+          [user.id, classes[0].name, user.assigned_class],
+        );
+      } else {
+        await client.query("UPDATE users SET assigned_class=$2,assigned_class_names='{}'::text[] WHERE id=$1", [user.id, classes[0].name]);
+      }
+    } else {
+      await client.query('INSERT INTO teacher_subjects(user_id,subject_id) VALUES($1,$2) ON CONFLICT DO NOTHING', [user.id, subject_id]);
+      await client.query('INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING', [user.id, class_id, subject_id, req.user!.id]);
+      await client.query(
+        "UPDATE users SET assigned_class_names=(SELECT ARRAY(SELECT DISTINCT name FROM unnest(COALESCE(assigned_class_names,ARRAY[]::text[]) || ARRAY[$2::text]) AS name ORDER BY name)) WHERE id=$1",
+        [user.id, classes[0].name],
+      );
+    }
     await auditInTransaction(
       client, req.user!, 'grant_teacher_assignment', 'teacher_assignment', created[0].id,
       'administrator explicitly granted one teacher assignment',
