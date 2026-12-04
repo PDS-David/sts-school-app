@@ -213,3 +213,11 @@ test('administrator subject-teacher allocation cannot submit pairs from unselect
   assert.ok(screen.includes('classes.filter(cls => classIds.includes(cls.id)).map(cls =>'), 'subject choices are shown only for classes selected for allocation');
   assert.ok(screen.includes("role === 'subject_teacher' && !selectedSubjectPairs.length"), 'the save button uses the same filtered pairs as the request');
 });
+
+
+test('admin class-teacher creation does not offer incompatible subject-only grants', () => {
+  const screen = read('mobile/src/screens/AdminUsersScreen.tsx');
+  const classTeacherForm = screen.slice(screen.indexOf('const isNewClassTeacher'), screen.indexOf('const openNew'));
+  assert.ok(classTeacherForm.includes("const isClassTeacher = form.role === 'teacher' && !!form.assigned_class;"));
+  assert.ok(!screen.includes('<Text style={styles.filterLabel}>Assigned Subjects</Text>'), 'class teachers receive all subjects through their approved class-teacher assignment');
+});
