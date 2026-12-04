@@ -284,7 +284,7 @@ test('Rejected teacher restoration returns the account to review without approvi
 
     const restored = await call('POST', admin.token, `/admin/users/${teacher.id}/restore-registration`, {});
     assert.equal(restored.status, 200);
-    assert.deepEqual(await restored.json(), { ok: true, pending_admin_review: true, access_granted: false });
+    assert.deepEqual(await restored.json(), { ok: true, pending_admin_review: true, login_allowed: true, teacher_dashboard_access_granted: false });
 
     const account = await state(teacher.id);
     assert.deepEqual(
