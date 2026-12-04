@@ -1,0 +1,262 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Alert, Platform, ScrollView, Text, View } from 'react-native';
+import { Picker } from '@react-native-picker/picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as FileSystem from 'expo-file-system/legacy';
+import api from '../../api/client';
+import { useAuth } from '../../api/AuthContext';
+import { AppHeader } from '../../components/AppHeader';
+import { Btn, Card, Empty, Loader } from '../../components/UI';
+import { Colors, Fonts, Spacing } from '../../theme';
+import { buildTeacherSubmissionReportPdf } from '../../utils/reportPdf';
+
+type ClassOption = { id: number; name: string };
+type TermOption = { id: number; name: string; academic_year: string; is_current?: boolean };
+type LocalJob = {
+  submission_key: string;
+  class_name: string;
+  term_id: number;
+  academic_year: string;
+  report_scope: 'class_teacher' | 'subject_only';
+  roster_student_count: number;
+  file_name: string;
+  file_uri: string;
+  status: 'ready_to_submit' | 'submitted';
+  server_submission_id?: string;
+  submitted_at?: string;
+};
+
+const localKey = (userId: string) => 'sts.teacher-report-jobs.v1.' + userId;
+const preparedPath = (userId: string, className: string, termId: number) =>
+  (FileSystem.documentDirectory ?? '') + 'teacher-report-prepared-' + userId + '-' +
+  encodeURIComponent(className) + '-' + termId + '.json';
+const safeName = (value: string) => value.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
+
+export default function TeacherReportSubmissionScreen() {
+  const { user } = useAuth();
+  const [classes, setClasses] = useState<ClassOption[]>([]);
+  const [terms, setTerms] = useState<TermOption[]>([]);
+  const [className, setClassName] = useState('');
+  const [termId, setTermId] = useState('');
+  const [jobs, setJobs] = useState<LocalJob[]>([]);
+  const [serverSubmissions, setServerSubmissions] = useState<any[]>([]);
+  const [prepared, setPrepared] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [preparing, setPreparing] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [uploadingKey, setUploadingKey] = useState('');
+  const [error, setError] = useState('');
+
+  const persistJobs = useCallback(async (next: LocalJob[]) => {
+    if (!user?.id) return;
+    setJobs(next);
+    await AsyncStorage.setItem(localKey(user.id), JSON.stringify(next));
+  }, [user?.id]);
+
+  const load = useCallback(async () => {
+    if (!user?.id) return;
+    setLoading(true);
+    setError('');
+    try {
+      const savedJobs = await AsyncStorage.getItem(localKey(user.id));
+      setJobs(savedJobs ? JSON.parse(savedJobs) : []);
+      const [classResult, termResult, submissionResult] = await Promise.allSettled([
+        api.get('/academic/classes'),
+        api.get('/academic/terms'),
+        api.get('/report-submissions/mine'),
+      ]);
+      if (classResult.status === 'fulfilled') {
+        const next = Array.isArray(classResult.value.data?.classes) ? classResult.value.data.classes : [];
+        setClasses(next);
+        setClassName(current => next.some((item: ClassOption) => item.name === current) ? current : next[0]?.name ?? '');
+      }
+      if (termResult.status === 'fulfilled') {
+        const next = Array.isArray(termResult.value.data?.terms) ? termResult.value.data.terms : [];
+        setTerms(next);
+        setTermId(current => next.some((item: TermOption) => String(item.id) === current)
+          ? current : String(next.find((item: TermOption) => item.is_current)?.id ?? next[0]?.id ?? ''));
+      }
+      if (submissionResult.status === 'fulfilled') setServerSubmissions(submissionResult.value.data?.submissions ?? []);
+      if (classResult.status === 'rejected' && termResult.status === 'rejected') {
+        setError('Connect once to load approved classes and reporting terms. Previously prepared report data remains on this device.');
+      }
+    } catch (e: any) {
+      setError(e?.message ?? 'Could not load report submission details.');
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  useEffect(() => {
+    if (!user?.id || !className || !termId || !FileSystem.documentDirectory) { setPrepared(false); return; }
+    FileSystem.getInfoAsync(preparedPath(user.id, className, Number(termId)))
+      .then(info => setPrepared(info.exists))
+      .catch(() => setPrepared(false));
+  }, [user?.id, className, termId]);
+
+  const prepareOfflineData = async () => {
+    if (!user?.id || !className || !termId) return;
+    setPreparing(true);
+    setError('');
+    try {
+      const { data } = await api.get('/students', { params: { class_name: className } });
+      const roster = (Array.isArray(data?.students) ? data.students : [])
+        .filter((student: any) => student.class_name === className);
+      if (!roster.length) throw new Error('There are no active report-roster students in this class.');
+      const reports: any[] = [];
+      for (const student of roster) {
+        const response = await api.get('/scores/report/' + student.id, {
+          params: { term_id: Number(termId), pdf_gate: true },
+        });
+        const report = response.data;
+        if (!report?.student?.id || report.student.id !== student.id) {
+          throw new Error('The report for ' + student.full_name + ' could not be verified.');
+        }
+        if (report.completeness?.status === 'incomplete') {
+          throw new Error(student.full_name + ' has an assessment with missing components. Complete the started assessment before preparing reports.');
+        }
+        if (report.report_scope === 'class_teacher' && Number(report.term?.days_opened) > 0 &&
+            (report.attendance?.days_present === null || report.attendance?.days_present === undefined)) {
+          throw new Error(student.full_name + ' has no attendance record for this term.');
+        }
+        reports.push(report);
+      }
+      const scope = reports[0]?.report_scope;
+      if (!['class_teacher', 'subject_only'].includes(scope) || reports.some(report => report.report_scope !== scope)) {
+        throw new Error('The report scope is inconsistent. Check your approved teacher allocation.');
+      }
+      const path = preparedPath(user.id, className, Number(termId));
+      await FileSystem.writeAsStringAsync(path, JSON.stringify(reports), { encoding: FileSystem.EncodingType.UTF8 });
+      setPrepared(true);
+      Alert.alert('Offline data prepared', reports.length + ' student reports are saved on this device. You can now generate the PDF without internet access.');
+    } catch (e: any) {
+      setError(e?.response?.data?.error ?? e?.message ?? 'Could not prepare offline report data. Check your connection and reporting records.');
+    } finally {
+      setPreparing(false);
+    }
+  };
+
+  const generateOfflinePdf = async () => {
+    if (!user?.id || !className || !termId) return;
+    if (Platform.OS === 'web') {
+      setError('Offline PDF generation is supported in the Android/iOS app, not the web version.');
+      return;
+    }
+    setGenerating(true);
+    setError('');
+    try {
+      const path = preparedPath(user.id, className, Number(termId));
+      const info = await FileSystem.getInfoAsync(path);
+      if (!info.exists) throw new Error('Prepare the report data while connected before generating the offline PDF.');
+      const reports = JSON.parse(await FileSystem.readAsStringAsync(path));
+      if (!Array.isArray(reports) || !reports.length) throw new Error('The prepared report data is empty. Prepare it again.');
+      const scope = reports[0].report_scope;
+      const built = await buildTeacherSubmissionReportPdf(reports);
+      if (!FileSystem.documentDirectory) throw new Error('Local document storage is unavailable on this device.');
+      const folder = FileSystem.documentDirectory + 'teacher-report-submissions/';
+      await FileSystem.makeDirectoryAsync(folder, { intermediates: true }).catch(() => undefined);
+      const fileName = 'STS-' + safeName(className) + '-' + safeName(reports[0].term?.name ?? 'term') + '-' + Number(termId) + '-' + Date.now() + '.pdf';
+      const destination = folder + fileName;
+      await FileSystem.copyAsync({ from: built.uri, to: destination });
+      const job: LocalJob = {
+        submission_key: user.id + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 12),
+        class_name: className,
+        term_id: Number(termId),
+        academic_year: String(reports[0].term?.academic_year ?? ''),
+        report_scope: scope,
+        roster_student_count: reports.length,
+        file_name: fileName,
+        file_uri: destination,
+        status: 'ready_to_submit',
+      };
+      await persistJobs([job, ...jobs]);
+      Alert.alert('Report generated offline', fileName + ' is saved on this device. Upload it when you are connected.');
+    } catch (e: any) {
+      setError(e?.response?.data?.error ?? e?.message ?? 'Could not generate the report PDF.');
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const submitJob = async (job: LocalJob) => {
+    if (job.status === 'submitted') return;
+    setUploadingKey(job.submission_key);
+    setError('');
+    try {
+      const fileInfo = await FileSystem.getInfoAsync(job.file_uri);
+      if (!fileInfo.exists) throw new Error('The locally saved PDF is missing. Generate the report again.');
+      const form = new FormData();
+      form.append('class_name', job.class_name);
+      form.append('term_id', String(job.term_id));
+      form.append('academic_year', job.academic_year);
+      form.append('report_scope', job.report_scope);
+      form.append('roster_student_count', String(job.roster_student_count));
+      form.append('submission_key', job.submission_key);
+      form.append('report', { uri: job.file_uri, name: job.file_name, type: 'application/pdf' } as any);
+      const { data } = await api.post('/report-submissions', form);
+      const updated: LocalJob = {
+        ...job, status: 'submitted',
+        server_submission_id: data?.submission?.id,
+        submitted_at: data?.submission?.submitted_at ?? new Date().toISOString(),
+      };
+      await persistJobs(jobs.map(item => item.submission_key === job.submission_key ? updated : item));
+      const remote = await api.get('/report-submissions/mine').catch(() => null);
+      if (remote) setServerSubmissions(remote.data?.submissions ?? []);
+      Alert.alert('Report submitted', 'The administrator has received your report file.');
+    } catch (e: any) {
+      setError(e?.response?.data?.error ?? e?.message ?? 'Upload failed. Your PDF remains saved on this device for retry.');
+    } finally {
+      setUploadingKey('');
+    }
+  };
+
+  if (loading) return <Loader />;
+
+  return (
+    <View style={{ flex: 1, backgroundColor: Colors.background }}>
+      <AppHeader title="Generate & Submit Reports" subtitle="Prepare offline · Upload online" />
+      <ScrollView contentContainerStyle={{ padding: Spacing.md }}>
+        <Card style={{ marginBottom: Spacing.md }}>
+          <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, lineHeight: 20 }}>
+            Prepare student report data while connected. The app keeps those records on this device so you can create the PDF offline. When internet returns, submit the saved PDF to your administrator.
+          </Text>
+          <Text style={{ color: Colors.text, fontWeight: '700', marginTop: Spacing.md }}>Approved class</Text>
+          <Picker selectedValue={className} onValueChange={setClassName}>
+            {classes.map(item => <Picker.Item key={item.id} label={item.name} value={item.name} />)}
+          </Picker>
+          <Text style={{ color: Colors.text, fontWeight: '700' }}>Reporting term</Text>
+          <Picker selectedValue={termId} onValueChange={setTermId}>
+            {terms.map(item => <Picker.Item key={item.id} label={item.name + ' · ' + item.academic_year} value={String(item.id)} />)}
+          </Picker>
+          <Btn label={preparing ? 'Preparing records…' : 'Prepare offline report data'} onPress={prepareOfflineData} disabled={preparing || generating || !className || !termId} style={{ marginTop: Spacing.sm }} />
+          <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>
+            {prepared ? 'Prepared report data is available on this device.' : 'No offline report snapshot has been prepared for this class and term yet.'}
+          </Text>
+          <Btn label={generating ? 'Generating PDF…' : 'Generate PDF offline'} variant="outline" onPress={generateOfflinePdf} disabled={!prepared || preparing || generating || !className || !termId} style={{ marginTop: Spacing.sm }} />
+        </Card>
+        {!!error && <Card style={{ marginBottom: Spacing.md }}><Text style={{ color: Colors.error, fontSize: Fonts.sizes.sm }}>{error}</Text><Btn label="Refresh" variant="outline" onPress={() => { void load(); }} style={{ marginTop: Spacing.sm }} /></Card>}
+        <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.sm }}>Reports saved on this device</Text>
+        {jobs.length === 0 ? <Empty message="No generated report files yet." /> : jobs.map(job => (
+          <Card key={job.submission_key} style={{ marginBottom: Spacing.sm }}>
+            <Text style={{ color: Colors.text, fontWeight: '800' }}>{job.class_name} · {job.academic_year}</Text>
+            <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: 3 }}>{job.file_name} · {job.roster_student_count} students</Text>
+            <Text style={{ color: job.status === 'submitted' ? Colors.primary : Colors.warning, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>
+              {job.status === 'submitted' ? 'Submitted to administrator' : 'Saved offline · Awaiting upload'}
+            </Text>
+            {job.status !== 'submitted' && <Btn label={uploadingKey === job.submission_key ? 'Uploading…' : 'Submit report online'} onPress={() => submitJob(job)} disabled={!!uploadingKey} style={{ marginTop: Spacing.sm }} />}
+          </Card>
+        ))}
+        <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginVertical: Spacing.sm }}>Server submission history</Text>
+        {serverSubmissions.length === 0 ? <Empty message="No report submissions have reached the administrator yet." /> : serverSubmissions.map(item => (
+          <Card key={item.id} style={{ marginBottom: Spacing.xs }}>
+            <Text style={{ color: Colors.text, fontWeight: '700' }}>{item.class_name} · {item.academic_year}</Text>
+            <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>{item.file_name} · {item.status} · {new Date(item.submitted_at).toLocaleString()}</Text>
+            {!!item.review_note && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: 4 }}>Administrator: {item.review_note}</Text>}
+          </Card>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
