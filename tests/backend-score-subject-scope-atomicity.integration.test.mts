@@ -329,6 +329,14 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     assert.deepEqual(subjectPendingStudent?.pending_subjects, [subjectAName],
       'subject teacher sees only the partial subject within their approved class/subject pair');
 
+    const subjectTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
+    assert.equal(subjectTeacherBeforeProgression.status, 409,
+      'a subject teacher cannot write before class progression is saved');
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
+       VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+      [subjectGateStudentId, classTeacher.id, progressionAcademicYear],
+    );
     const subjectTeacherAfterProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
     assert.equal(subjectTeacherAfterProgression.status, 200,
       'the authorized subject teacher can enter the exact approved subject after progression is saved');
@@ -340,15 +348,6 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     assert.equal(subjectTeacherSavedScore[0].entered_by, subjectTeacher.id);
     await query('DELETE FROM scores WHERE student_id=$1', [subjectGateStudentId]);
     await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [subjectGateStudentId]);
-
-    const subjectTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
-    assert.equal(subjectTeacherBeforeProgression.status, 409,
-      'a subject teacher must wait until the class teacher has saved the student progression decision');
-    await query(
-      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
-       VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
-      [subjectGateStudentId, classTeacher.id, progressionAcademicYear],
-    );
 
 
     const multiClassTeacherSubject = await post('/', score(studentIds[1], subjectIds[1], termIds[0]), multiClassTeacher.token);
