@@ -73,6 +73,12 @@ export default function TeacherDashboardHomeScreen({ navigation }: any) {
             </TouchableOpacity>
           </Card>
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.sm }}>Assigned classes and students</Text>
+          <View style={{ marginBottom: Spacing.md }}>
+            <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '800' }}>Reporting sequence</Text>
+            <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>
+              Class teachers must first review each student and save a promote, retain or demote decision. After that, record attendance, marks and report remarks. Subject teachers can enter marks and subject remarks only for their approved class-subject pairs; progression and attendance are class-teacher duties.
+            </Text>
+          </View>
           <TeacherRosterList
             navigation={navigation}
             refreshKey={refreshKey}
