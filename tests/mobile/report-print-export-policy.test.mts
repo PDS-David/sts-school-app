@@ -122,6 +122,7 @@ test('recursive mobile source scan: direct print/PDF/share/download APIs are all
   const approvedReportCallers = new Set([
     'mobile/src/screens/MyResultsScreen.tsx',
     'mobile/src/screens/SessionReportScreen.tsx',
+    'mobile/src/screens/AdminExtraScreens.tsx',
   ]);
   const approved = new Set(['mobile/src/utils/reportPdf.ts', ...approvedUnrelatedExports, ...approvedReportCallers]);
   const unexpected = directUseFiles.filter(path => !approved.has(path));
@@ -137,6 +138,17 @@ test('recursive mobile source scan: direct print/PDF/share/download APIs are all
   const exportFunction = reportPdf.slice(reportPdf.indexOf('export async function exportReportHtml'));
   assert.ok(exportFunction.indexOf('assertCanPrintOrExportReports(role)') < exportFunction.indexOf('Print.printToFileAsync'));
   assert.ok(exportFunction.indexOf('assertCanPrintOrExportReports(role)') < exportFunction.indexOf('Sharing.shareAsync'));
+});
+
+test('ClassSummaryScreen is admin-only and uses role-guarded class PDF helpers', () => {
+  const screen = read('mobile/src/screens/AdminExtraScreens.tsx');
+  const adminTabs = read('mobile/src/navigation/AdminTabs.tsx');
+  const financeTabs = read('mobile/src/navigation/FinanceAdminTabs.tsx');
+  assert.match(screen, /buildClassTermReportHtml/);
+  assert.match(screen, /printReportHtml\(classPdfHtml, 'admin'\)/);
+  assert.match(screen, /exportReportHtml\(classPdfHtml, base, 'admin'\)/);
+  assert.match(adminTabs, /ClassSummaryScreen/);
+  assert.doesNotMatch(financeTabs, /ClassSummaryScreen|ClassSummary/);
 });
 
 test('Finance Admin cannot navigate to report screens; other report viewers retain view routes', () => {
