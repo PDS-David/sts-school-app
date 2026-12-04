@@ -234,6 +234,32 @@ export async function checkTransactionalStudentWriteScope(
     return { status: 403, error: message };
   }
 
+  // Mandatory class-progression gate: a class teacher must record the student's
+  // promote/retain decision for the school's current academic year before any
+  // physical reporting write (attendance or class-teacher remarks). The check
+  // runs in the same transaction as the attempted write.
+  if (operation === 'attendance.write' || operation === 'report_remarks.write') {
+    const { rows: currentTerms } = await client.query(
+      'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1 FOR SHARE',
+      [student.school_code],
+    );
+    const academicYear = String(currentTerms[0]?.academic_year ?? '(no current term)');
+    const { rows: decisions } = await client.query(
+      `SELECT details->>'decision' AS decision
+         FROM report_roster_membership_events
+        WHERE student_id=$1 AND details->>'academic_year'=$2
+        ORDER BY id DESC LIMIT 1`,
+      [studentId, academicYear],
+    );
+    const decision = decisions[0]?.decision;
+    if (!['promote', 'retain', 'promoted_in'].includes(String(decision ?? ''))) {
+      return {
+        status: 409,
+        error: 'Class progression must be completed and saved for this student before attendance or class-teacher reporting can be recorded.',
+      };
+    }
+  }
+
   if (termId !== undefined && operation !== 'students.edit') {
     const { rows: lockRows } = await client.query(
       `SELECT cl.locked_at, u.full_name AS locked_by_name
