@@ -280,7 +280,7 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
         student_count: rosterRows.length,
         expected_score_entries: 0, marked_score_entries: 0, pending_score_entries: 0,
         average_score: null, pass_rate: null, attendance_rate: null,
-        attendance_records: 0, weekly_effort_entries: 0,
+        attendance_records: 0, pending_attendance_records: null, weekly_effort_entries: 0,
       },
       subjects: [],
       pending_students: [],
@@ -400,6 +400,8 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
       pass_rate: summary.pass_rate == null ? null : Number(summary.pass_rate),
       attendance_rate: attendanceRate,
       attendance_records: attendanceRecords,
+      pending_attendance_records: classLevelAllowed && Number(term.days_opened) > 0
+        ? Math.max(0, rosterRows.length - attendanceRecords) : null,
       weekly_effort_entries: weeklyEffortEntries,
     },
     subjects: subjectRows,
