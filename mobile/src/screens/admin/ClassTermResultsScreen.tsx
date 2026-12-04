@@ -201,7 +201,7 @@ export default function ClassTermResultsScreen() {
           <Card style={{ marginBottom: Spacing.md }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800' }}>Reporting completeness</Text>
-              <Btn label="Refresh" size="sm" variant="outline" onPress={() => { void loadCompleteness(); }} />
+              <Btn label="Refresh" variant="outline" onPress={() => { void loadCompleteness(); }} />
             </View>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginTop: Spacing.xs }}>
               {summary.complete_students} of {summary.student_count} active students complete · {summary.incomplete_subject_assessments} incomplete entered assessments
