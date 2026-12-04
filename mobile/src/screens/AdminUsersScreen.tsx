@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import api from '../api/client';
-import { checkPin, sanitizePin } from '../api/pinSetup';
+
 import { teacherAccountCreatedMessage } from '../api/pinForms';
 import { isPinRole } from '../api/authPhase';
 import { Loader, Empty, Btn, Input, Badge, Card, SectionHeader } from '../components/UI';
@@ -122,7 +122,7 @@ function AdminUsersScreenContent() {
     assigned_subject_ids: [] as number[],
     assigned_class_names: [] as string[],
     assigned_class_subjects: [] as Array<{ class_name: string; subject_id: number }>,
-    initial_password: '', // teacher only — admin sets a temporary six-digit PIN (works as a normal PIN; the teacher may change it later)
+    initial_password: '', // teacher only — administrator-issued four-digit numeric password
   });
 
   const fetchUsers = async () => {
@@ -229,8 +229,8 @@ function AdminUsersScreenContent() {
       setInfoDialog({ title: 'Teacher username required', message: 'Choose a class or subject from the teacher username dropdown.' });
       return;
     }
-    if (!editUser && form.role === 'teacher' && !checkPin(form.initial_password).ok) {
-      setInfoDialog({ title: 'Invalid PIN', message: (checkPin(form.initial_password) as { ok: false; message: string }).message + ' The teacher signs in with this PIN straight away and can change it later from More.' });
+    if (!editUser && form.role === 'teacher' && !/^\d{4}$/.test(form.initial_password)) {
+      setInfoDialog({ title: 'Invalid teacher password', message: 'Enter exactly four numbers for the teacher password.' });
       return;
     }
     if (!editUser && form.role !== 'teacher' && !form.username.trim()) {
@@ -577,7 +577,7 @@ function AdminUsersScreenContent() {
             >
               <Ionicons name={actionsUser?.pending_activation ? 'refresh-circle' : 'key'} size={20} color={Colors.accent} />
               <Text style={styles.sheetRowText}>
-                {actionsUser?.pending_activation ? 'Reissue Activation Code' : actionsUser?.role === 'teacher' ? 'Reset Teacher PIN' : 'Reset Password'}
+                {actionsUser?.pending_activation ? 'Reissue Activation Code' : actionsUser?.role === 'teacher' ? 'Reset Teacher Password' : 'Reset Password'}
               </Text>
             </TouchableOpacity>
 
@@ -744,9 +744,9 @@ function AdminUsersScreenContent() {
 
           {!editUser && form.role === 'teacher' && (
             <Input
-              label="Temporary six-digit PIN"
+              label="Four-digit teacher password"
               value={form.initial_password}
-              onChangeText={v => setForm(f => ({ ...f, initial_password: sanitizePin(v) }))}
+              onChangeText={v => setForm(f => ({ ...f, initial_password: v.replace(/\D/g, '').slice(0, 4) }))}
               keyboardType="numeric"
               autoCapitalize="none"
               secureTextEntry
