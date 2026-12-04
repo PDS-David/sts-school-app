@@ -61,6 +61,7 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
       <ScrollView contentContainerStyle={{ padding: Spacing.md }} refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />
       }>
+        {classes.length === 0 && <Card><Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>No approved reporting class is available for this account.</Text></Card>}
         <Card style={{ marginBottom: Spacing.sm }}>
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '700' }}>Approved reporting class</Text>
           <Picker selectedValue={selectedClass} onValueChange={value => { setSelectedClass(String(value)); setLoading(true); }}>
@@ -70,7 +71,7 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
         {!!loadError && <Card><Text style={{ color: Colors.error, fontSize: Fonts.sizes.sm }}>{loadError}</Text><Btn label="Retry analytics" variant="outline" onPress={() => load()} style={{ marginTop: Spacing.sm }} /></Card>}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
           {[
-            { label: 'Students', value: summary.student_count ?? 0 },
+            { label: 'Students', value: summary.student_count ?? '—' },
             { label: 'Marks pending', value: summary.pending_score_entries ?? 0 },
             { label: 'Marks entered', value: summary.marked_score_entries ?? 0 },
             { label: 'Expected marks', value: summary.expected_score_entries ?? 0 },
@@ -88,7 +89,6 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
           <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginTop: 8 }}>Average score: {summary.average_score ?? 'Not available'}</Text>
           <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginTop: 4 }}>Pass rate (40% and above): {summary.pass_rate == null ? 'Not available' : `${summary.pass_rate}%`}</Text>
           <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginTop: 4 }}>Average attendance: {summary.attendance_rate == null ? 'Not available for this assignment scope' : `${summary.attendance_rate}%`}</Text>
-          <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginTop: 4 }}>Weekly effort records: {summary.weekly_effort_entries ?? 0}</Text>
         </Card>
 
         <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '700', marginTop: Spacing.lg, marginBottom: Spacing.xs }}>Students with outstanding marks</Text>
