@@ -234,10 +234,8 @@ test('scores routes authorise teachers only through approved teacher_assignments
       const foreignSchoolQuery = await call('GET', `/?school_code=${encodeURIComponent(SA)}`, secCt);
       assert.equal(foreignSchoolQuery.status, 403, 'teacher cross-school score request is rejected');
       const mixedGet = await call('GET', `/?term_id=${tA}`, mixed);
-      assert.equal(mixedGet.status, 200, 'mixed class/subject teacher GET /scores returns HTTP 200');
-      assert.ok(mixedGet.json.scores.length > 0);
-      assert.ok(mixedGet.json.scores.every((r: any) => r.class_name === 'Primary 5' || (r.class_name === 'Primary 4' && Number(r.subject_id) === subB)),
-        'mixed teacher sees only the union of approved class and subject grants');
+      assert.equal(mixedGet.status, 200, 'legacy mixed-role accounts do not crash score reads');
+      assert.deepEqual(mixedGet.json.scores, [], 'a legacy account holding both teacher categories receives no reporting authority');
       const subjectGet = await call('GET', `/?term_id=${tA}`, st4A);
       assert.equal(subjectGet.status, 200, 'subject teacher GET /scores returns HTTP 200');
       assert.ok(subjectGet.json.scores.every((r: any) => r.class_name === 'Primary 4' && Number(r.subject_id) === subA),
@@ -272,8 +270,8 @@ test('scores routes authorise teachers only through approved teacher_assignments
       assert.equal((await row(g, subA)).entered_by, st4A2.id);
 
       const h = await mkStudent('P4 h', 'Primary 4');
-      assert.equal((await post(mixed, entry(h, subB))).status, 200, 'mixed teacher authors via subject grant');
-      assert.equal((await post(st4B, entry(h, subB, tA, 2))).status, 200, 'class-teacher status in P5 does not protect a P4 mark');
+      assert.equal((await post(mixed, entry(h, subB))).status, 403, 'legacy mixed-role account cannot author through either category');
+      assert.equal((await post(st4B, entry(h, subB, tA, 2))).status, 200, 'the separately approved subject teacher can write the exact P4 subject pair');
 
       const i = await mkStudent('P4 i', 'Primary 4');
       await query('INSERT INTO scores(student_id,subject_id,term_id,ca1,ca2,exam,grade,entered_by,class_name) VALUES($1,$2,$3,5,5,5,$4,NULL,$5)', [i, subA, tA, 'F', 'Primary 4']);
