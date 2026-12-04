@@ -64,7 +64,7 @@ test('generated device ids match the backend format and differ', () => {
 
 test('sign-in screen has one unified credential field and no credential-mode selector', () => {
   const source = readFileSync(resolve(process.cwd(), 'mobile/src/screens/LoginScreen.tsx'), 'utf8');
-  assert.match(source, /PIN \/ Password/);
+  assert.match(source, /label="PIN or password"/);
   assert.doesNotMatch(source, /PIN login|modeSelector|Teacher 4-digit/);
   assert.match(source, /PIN or password/);
 });
