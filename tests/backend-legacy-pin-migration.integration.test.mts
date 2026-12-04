@@ -2,14 +2,12 @@
 // change" rule for administrator-issued temporary credentials (PR #1062),
 // against a real PostgreSQL schema:
 //
-//   * existing students, parents and teachers whose credential is a legacy
-//     four-digit or eight-digit code sign in with it, then must establish a
-//     six-digit PIN before any dashboard route; nobody re-registers and no
-//     record or link is lost or detached;
-//   * existing six-digit users go straight to their dashboards;
-//   * administrator-issued temporary PINs (teacher creation, PIN reset, parent
-//     auto-provisioning) and temporary passwords (Administrator / Finance
-//     Administrator reset) open the dashboard directly;
+//   * legacy four-digit student/parent codes and eight-digit/character public-role
+//     credentials require a six-digit PIN before dashboard access;
+//   * four-digit teacher passwords and existing six-digit users go straight to
+//     their dashboards; nobody re-registers and no record or link is lost;
+//   * administrator-issued teacher passwords, student/parent PIN resets and
+//     temporary passwords (Administrator / Finance Administrator) work directly;
 //   * voluntary PIN and password changes keep working; administrator passwords
 //     stay separate from the six-digit PIN policy;
 //   * migration 0023 clears only flags it can attribute (public-role PIN rows;
