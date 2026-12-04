@@ -396,7 +396,7 @@ function AdminUsersScreenContent() {
   const handleRestoreRejectedTeacher = (u: User) => {
     setConfirmDialog({
       title: 'Restore to Review',
-      message: `Restore ${u.username} to the administrator review queue? The account will remain blocked from sign-in until a new allocation and approval is completed. Existing requested classes and subjects will be preserved.`,
+      message: `Restore ${u.username} to the administrator review queue? The account will remain pending review. The teacher may sign in to see the pending-review screen, but teacher dashboard and class access remain unavailable until a fresh allocation and approval are completed. Existing requested classes and subjects will be preserved.`,
       confirmLabel: 'Restore to Review',
       destructive: false,
       onConfirm: async () => {
@@ -405,7 +405,7 @@ function AdminUsersScreenContent() {
           await api.post(`/admin/users/${u.id}/restore-registration`, {});
           setInfoDialog({
             title: 'Restored to Review',
-            message: `${u.username} is back in the teacher review queue. No teaching access or sign-in access has been granted. Review the existing allocation request and make a fresh decision.`,
+            message: `${u.username} is back in the teacher review queue. Sign-in remains limited to the pending-review experience; no teacher dashboard or class access has been granted. Review the existing allocation request and make a fresh decision.`,
           });
           fetchUsers();
         } catch (e: any) {
