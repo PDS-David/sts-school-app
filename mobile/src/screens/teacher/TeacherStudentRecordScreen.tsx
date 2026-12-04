@@ -265,7 +265,12 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
             if (goBack) navigation.goBack();
             else void load();
           }}
-          onCancel={() => setNotice(null)}
+          onCancel={() => {
+            const goBack = notice.goBack;
+            setNotice(null);
+            if (goBack) navigation.goBack();
+            else void load();
+          }}
         />
       )}
       {busy && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#00000010', justifyContent: 'center', alignItems: 'center' }}><Loader /></View>}
