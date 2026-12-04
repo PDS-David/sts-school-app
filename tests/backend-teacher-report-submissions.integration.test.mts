@@ -162,6 +162,7 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     const teacherIds = [ids.classTeacherId, ids.subjectTeacherId, ids.outsiderId].filter(Boolean);
     if (teacherIds.length) await query('DELETE FROM teacher_assignments WHERE user_id=ANY($1::uuid[])', [teacherIds]).catch(() => undefined);
     if (studentIds.length) {
+      await query('DELETE FROM report_roster_membership_events WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
       await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
       await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
     }
