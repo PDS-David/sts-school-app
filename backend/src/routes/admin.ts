@@ -1109,7 +1109,7 @@ router.post('/class-term-reports/generate', async (req, res) => {
   if (settings[0]?.auto_generate !== true) return res.status(409).json({ error: 'Automatic consolidated report generation is disabled by the administrator.' });
   const [{ rows: classes }, { rows: terms }] = await Promise.all([
     query('SELECT 1 FROM classes WHERE school_code=$1 AND name=$2', [schoolCode, className]),
-    query('SELECT id,name,academic_year FROM terms WHERE school_code=$1 AND id=$2', [schoolCode, termId]),
+    query('SELECT id,name,academic_year,days_opened FROM terms WHERE school_code=$1 AND id=$2', [schoolCode, termId]),
   ]);
   if (!classes[0] || !terms[0]) return res.status(404).json({ error: 'The selected class or reporting term does not belong to this school.' });
   const completeness = await getClassTermCompleteness(
