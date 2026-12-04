@@ -491,9 +491,8 @@ router.get('/class-locks', async (req, res) => {
     return res.status(403).json({ error: "You can't view class locks outside your school" });
   }
 
-  const termScopeError = await checkTermSchoolScope(schoolCode, parsedTermId);
-  if (termScopeError) return res.status(termScopeError.status).json({ error: termScopeError.error });
-
+  // Authorize before checking whether the requested term or class exists. This
+  // keeps unauthorized callers on a consistent 403 path and avoids scope leaks.
   if (user.role === 'teacher') {
     const grants = await loadTeacherGrants({ query }, user.id, schoolCode);
     if (!isClassTeacherFor(grants, class_name.trim())) {
@@ -502,6 +501,8 @@ router.get('/class-locks', async (req, res) => {
   } else if (user.role !== 'admin') {
     return res.status(403).json({ error: 'Only administrators and approved class teachers can view class locks.' });
   }
+  const termScopeError = await checkTermSchoolScope(schoolCode, parsedTermId);
+  if (termScopeError) return res.status(termScopeError.status).json({ error: termScopeError.error });
   const { rows: classRows } = await query(
     'SELECT 1 FROM classes WHERE school_code=$1 AND name=$2',
     [schoolCode, class_name.trim()],
@@ -536,9 +537,7 @@ router.put('/class-locks', async (req, res) => {
     return res.status(403).json({ error: "You can't change class locks outside your school" });
   }
 
-  const termScopeError = await checkTermSchoolScope(sc, parsedTermId);
-  if (termScopeError) return res.status(termScopeError.status).json({ error: termScopeError.error });
-
+  // Authorize before checking whether the requested term or class exists.
   if (user.role === 'teacher') {
     const grants = await loadTeacherGrants({ query }, user.id, sc);
     if (!isClassTeacherFor(grants, className)) {
@@ -547,6 +546,8 @@ router.put('/class-locks', async (req, res) => {
   } else if (user.role !== 'admin') {
     return res.status(403).json({ error: 'Only administrators and approved class teachers can change class locks.' });
   }
+  const termScopeError = await checkTermSchoolScope(sc, parsedTermId);
+  if (termScopeError) return res.status(termScopeError.status).json({ error: termScopeError.error });
   const { rows: classRows } = await query(
     'SELECT 1 FROM classes WHERE school_code=$1 AND name=$2',
     [sc, className],
