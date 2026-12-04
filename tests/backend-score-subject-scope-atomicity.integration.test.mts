@@ -206,10 +206,9 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
        VALUES
-         ($1,'retained','Primary 4',jsonb_build_object('academic_year',$4::text,'decision','retain','actor_role','teacher')),
-         ($2,'retained','Primary 5',jsonb_build_object('academic_year',$4::text,'decision','retain','actor_role','teacher')),
-         ($3,'retained','Primary 4',jsonb_build_object('academic_year',$4::text,'decision','retain','actor_role','teacher'))`,
-      [studentIds[0], studentIds[1], studentIds[2], progressionAcademicYear],
+         ($1,'retained','Primary 4',jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher')),
+         ($2,'retained','Primary 5',jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+      [studentIds[0], studentIds[1], progressionAcademicYear],
     );
 
     const { rows: onlineOnlyRows } = await query(
@@ -305,9 +304,9 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     assert.equal(classTeacherSavedScore[0].class_name, 'Primary 4', 'score is recorded against the assigned physical class');
     assert.equal(Number(classTeacherSavedScore[0].total), 50, 'server-calculated score total is persisted');
 
-    const partialSubjectA = await post('/', partialScore(studentIds[2], subjectIds[0], termIds[0]), subjectTeacher.token);
+    const partialSubjectA = await post('/', partialScore(studentIds[0], subjectIds[0], termIds[0]), subjectTeacher.token);
     assert.equal(partialSubjectA.status, 200, 'subject teacher can save an explicitly partial mark in the approved subject');
-    const partialSubjectB = await post('/', partialScore(studentIds[2], subjectIds[1], termIds[0]), classTeacher.token);
+    const partialSubjectB = await post('/', partialScore(studentIds[0], subjectIds[1], termIds[0]), classTeacher.token);
     assert.equal(partialSubjectB.status, 200, 'class teacher can save an explicitly partial mark in another report subject');
 
     const completeness = await get('/teacher/overview?class_name=Primary%204', classTeacher.token);
@@ -325,18 +324,10 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     const subjectCompleteness = await get('/teacher/overview?class_name=Primary%204', subjectTeacher.token);
     assert.equal(subjectCompleteness.status, 200);
     const subjectCompletenessBody = await subjectCompleteness.json() as any;
-    const subjectPendingStudent = subjectCompletenessBody.pending_students.find((row: any) => row.student_id === studentIds[2]);
+    const subjectPendingStudent = subjectCompletenessBody.pending_students.find((row: any) => row.student_id === studentIds[0]);
     assert.deepEqual(subjectPendingStudent?.pending_subjects, [subjectAName],
       'subject teacher sees only the partial subject within their approved class/subject pair');
 
-    const subjectTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
-    assert.equal(subjectTeacherBeforeProgression.status, 409,
-      'a subject teacher must wait until the class teacher has saved the student progression decision');
-    await query(
-      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
-       VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
-      [subjectGateStudentId, classTeacher.id, progressionAcademicYear],
-    );
     const subjectTeacherAfterProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
     assert.equal(subjectTeacherAfterProgression.status, 200,
       'the authorized subject teacher can enter the exact approved subject after progression is saved');
@@ -348,6 +339,16 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     assert.equal(subjectTeacherSavedScore[0].entered_by, subjectTeacher.id);
     await query('DELETE FROM scores WHERE student_id=$1', [subjectGateStudentId]);
     await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [subjectGateStudentId]);
+
+    const subjectTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
+    assert.equal(subjectTeacherBeforeProgression.status, 409,
+      'a subject teacher must wait until the class teacher has saved the student progression decision');
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
+       VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+      [subjectGateStudentId, classTeacher.id, progressionAcademicYear],
+    );
+
 
     const multiClassTeacherSubject = await post('/', score(studentIds[1], subjectIds[1], termIds[0]), multiClassTeacher.token);
     assert.equal(multiClassTeacherSubject.status, 200, 'a class teacher can enter marks in an additional assigned class');
