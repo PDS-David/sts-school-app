@@ -165,7 +165,8 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       ),
     ]);
     studentIds.push(...studentRows.slice(0, 3).map(result => String(result.rows[0].id)));
-    rollbackIds.push(...studentRows.slice(3).map(result => String(result.rows[0].id)));
+    rollbackIds.push(...studentRows.slice(3, 5).map(result => String(result.rows[0].id)));
+    const subjectGateStudentId = String(studentRows[5].rows[0].id);
 
     for (const [index, className] of ['Primary 4', 'Primary 5', 'Primary 4'].entries()) {
       await query(
@@ -183,10 +184,15 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
         [studentId],
       );
     }
+    await query(
+      `INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status)
+       VALUES($1,'Primary 4','Primary 4','active')`,
+      [subjectGateStudentId],
+    );
 
     // Class teachers must have saved progression for the current school year
-    // before entering scores. Resolve the year from the same current-term source
-    // used by the backend; subject-only teachers remain exempt from this gate.
+    // before any teacher enters physical-class academic reports. Resolve the year from
+    // the same current-term source used by the backend.
     const { rows: currentYearRows } = await query(
       'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1',
       ['primary'],
