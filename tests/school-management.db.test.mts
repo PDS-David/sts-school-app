@@ -129,7 +129,7 @@ if (!SERVER_URL) {
 
   const future = (days: number) => new Date(Date.now() + days * 86400000).toISOString();
   const eventDate = future(8);
-  const eventEnd = future(8).replace(/T.*$/, 'T23:59:00.000Z');
+  const eventEnd = new Date(Date.parse(eventDate) + 60 * 60 * 1000).toISOString();
   const assessmentOne = await query(
     "INSERT INTO assessments(school_code,subject_id,class_name,term_id,title,total_marks,start_at,end_at,status,created_by) VALUES('primary',$1,'Primary 4',$2,'Ward Test',100,$3,$4,'open',$5) RETURNING id",
     [mathId, termId, future(3), future(4), schoolAdmin.id],
