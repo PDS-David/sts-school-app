@@ -68,14 +68,6 @@ test('four-digit teacher passwords are supported without changing six-digit stud
   const backend = readFileSync(new URL('../../backend/src/routes/admin.ts', import.meta.url), 'utf8');
   assert.match(backend, /TEACHER_PASSWORD_FOUR_DIGITS_REQUIRED/);
 });
-  const s = src('screens/AdminUsersScreen.tsx');
-  assert.match(s, /form\.role === 'teacher' && !checkPin\(form\.initial_password\)\.ok/);
-  assert.match(s, /label="Temporary six-digit PIN"/);
-  assert.match(s, /initial_password: sanitizePin\(v\)/);
-  // Reset dialog treats every PIN role the same and shows the temporary PIN.
-  assert.match(s, /isPinRole\(u\.role\) \? 'Reset PIN' : 'Reset Password'/);
-  assert.match(s, /data\?\.temporary_pin \?\? data\?\.temporary_password/);
-});
 
 test('ChangePasswordScreen never runs the administrator flow for a teacher, student or parent', () => {
   const s = src('screens/ChangePasswordScreen.tsx');
