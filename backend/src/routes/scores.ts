@@ -149,6 +149,30 @@ async function validateScoreWriteScope(
     }
     if (!decision.allowed) return notAssigned;
 
+    // Class teachers must complete the student's annual roster decision before
+    // entering any physical-class score. Subject-only teachers are not responsible
+    // for progression and remain governed by their approved subject assignment.
+    if (decision.via === 'class_teacher') {
+      const { rows: currentTerms } = await client.query(
+        'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1 FOR SHARE',
+        [student.school_code],
+      );
+      const academicYear = String(currentTerms[0]?.academic_year ?? '(no current term)');
+      const { rows: decisions } = await client.query(
+        `SELECT details->>'decision' AS decision
+           FROM report_roster_membership_events
+          WHERE student_id=$1 AND details->>'academic_year'=$2
+          ORDER BY id DESC LIMIT 1`,
+        [score.student_id, academicYear],
+      );
+      if (!['promote', 'retain', 'promoted_in'].includes(String(decisions[0]?.decision ?? ''))) {
+        return {
+          status: 409,
+          error: 'Class progression must be completed and saved for this student before scores or class-teacher reporting can be recorded.',
+        };
+      }
+    }
+
     // Option A overwrite policy. Class teachers of this exact class (and admins) may overwrite any
     // mark in scope. A subject-only teacher may correct another subject teacher's mark, but not an
     // administrator's, nor one authored by a user who CURRENTLY holds an approved class_teacher
