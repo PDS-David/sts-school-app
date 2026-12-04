@@ -25,7 +25,7 @@ export function validateLoginInput(mode: CredentialMode, username: string, secre
   if (!secret) return mode === 'pin' ? 'Enter your username and six-digit PIN.' : 'Enter your username and password.';
   // The unified sign-in field accepts either a PIN or an administrator password.
   // The server verifies the secret against the account's actual role.
-  if (!unified && mode === 'pin' && !new RegExp(`^\\\\d{\\${PIN_LENGTH}}$`).test(secret)) return 'Your PIN is exactly six digits.';
+  if (!unified && mode === 'pin' && !/^\d{6}$/.test(secret)) return 'Your PIN is exactly six digits.';
   return null;
 }
 
