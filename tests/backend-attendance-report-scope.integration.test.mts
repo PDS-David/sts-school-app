@@ -152,15 +152,19 @@ test('whole-class attendance and class-record reads enforce school and term owne
       [studentIds[3]],
     );
 
-    // Class-teacher reporting is permitted only after the student has a saved
-    // annual progression decision. These fixtures intentionally have no
-    // current term, so the scope check resolves the documented fallback year.
+    // Match the same current academic year used by the backend progression gate.
+    // The clean bootstrap already creates a current term for each school.
+    const { rows: currentYearRows } = await query(
+      'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1',
+      ['primary'],
+    );
+    const progressionAcademicYear = String(currentYearRows[0]?.academic_year ?? '(no current term)');
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
        VALUES
-         ($1,'retained','Shared Class',jsonb_build_object('academic_year','(no current term)','decision','retain','actor_role','teacher')),
-         ($2,'retained','Second Class',jsonb_build_object('academic_year','(no current term)','decision','retain','actor_role','teacher'))`,
-      [studentIds[0], studentIds[3]],
+         ($1,'retained','Shared Class',jsonb_build_object('academic_year',$3,'decision','retain','actor_role','teacher')),
+         ($2,'retained','Second Class',jsonb_build_object('academic_year',$3,'decision','retain','actor_role','teacher'))`,
+      [studentIds[0], studentIds[3], progressionAcademicYear],
     );
 
     await query(

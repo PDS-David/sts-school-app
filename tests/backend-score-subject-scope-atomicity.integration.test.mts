@@ -179,14 +179,20 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       );
     }
 
-    // Class teachers must have saved progression before entering scores.
-    // Subject-only teachers remain exempt from this class-teacher prerequisite.
+    // Class teachers must have saved progression for the current school year
+    // before entering scores. Resolve the year from the same current-term source
+    // used by the backend; subject-only teachers remain exempt from this gate.
+    const { rows: currentYearRows } = await query(
+      'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1',
+      ['primary'],
+    );
+    const progressionAcademicYear = String(currentYearRows[0]?.academic_year ?? '(no current term)');
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
        VALUES
-         ($1,'retained','Primary 4',jsonb_build_object('academic_year','(no current term)','decision','retain','actor_role','teacher')),
-         ($2,'retained','Primary 5',jsonb_build_object('academic_year','(no current term)','decision','retain','actor_role','teacher'))`,
-      [studentIds[0], studentIds[1]],
+         ($1,'retained','Primary 4',jsonb_build_object('academic_year',$3,'decision','retain','actor_role','teacher')),
+         ($2,'retained','Primary 5',jsonb_build_object('academic_year',$3,'decision','retain','actor_role','teacher'))`,
+      [studentIds[0], studentIds[1], progressionAcademicYear],
     );
 
     const { rows: onlineOnlyRows } = await query(
