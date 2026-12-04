@@ -438,7 +438,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [studentId]);
       await query('DELETE FROM students WHERE id=$1', [studentId]);
     }
-    if (teacherId || mixedTeacherId) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[teacherId, mixedTeacherId].filter(Boolean)]);
+    if (teacherId) await query('DELETE FROM users WHERE id=$1', [teacherId]);
     await query('DELETE FROM nerdc_curriculum_packages WHERE source_id=ANY($1::text[])', [[`BSEC5-TEST-${suffix}-A`, `BSEC5-TEST-${suffix}-B`]]);
     await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [[subjectA, subjectB]]);
     await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['primary', [classA, classB]]);
