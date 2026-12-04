@@ -264,9 +264,8 @@ router.post('/login', loginIpFailureLimiter, async (req, res) => {
   // Legacy-credential migration (students, parents, teachers). Decided here,
   // from the credential that was just proven, because a stored hash does not
   // reveal how many digits it protects:
-  //   * not six digits (old four-digit teacher codes, eight-digit/character
-  //     temporary credentials, older 8+ character passwords) → the account
-  //     must establish a six-digit PIN before anything else;
+  //   * students/parents with non-six-digit legacy credentials, and teachers
+  //     with non-four/non-six-digit legacy credentials, must establish a PIN;
   //   * six digits (existing PIN holders, administrator-issued temporary
   //     PINs) → straight to the dashboard; any stale forced-change flag is
   //     cleared.
