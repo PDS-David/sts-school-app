@@ -56,17 +56,21 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
     return () => { active = false; };
   }, [teacher?.id, teacher?.school_code]);
 
-  const toggle = (values: number[], setter: (next: number[]) => void, id: number) => {
-    setter(values.includes(id) ? values.filter(value => value !== id) : [...values, id]);
-  };
+  // Only class/subject pairs belonging to selected classes can be submitted.
+  // Keeping this derived list in one place prevents a stale pair from enabling
+  // Save while the filtered request body is actually empty.
+  const selectedSubjectPairs = selectedPairs.filter(pair => classIds.includes(Number(pair.split(':')[0])));
 
   const save = async () => {
     if (!teacher || saving) return;
     if (!classIds.length) { setError('Allocate at least one class.'); return; }
-    if (role === 'subject_teacher' && !selectedPairs.length) { setError('Allocate at least one class-and-subject pair.'); return; }
+    if (role === 'subject_teacher' && !selectedSubjectPairs.length) {
+      setError('Select at least one subject in an approved class.');
+      return;
+    }
     const assignments = role === 'class_teacher'
       ? classIds.map(class_id => ({ class_id, role, subject_id: null }))
-      : selectedPairs.filter(pair => classIds.includes(Number(pair.split(':')[0]))).map(pair => {
+      : selectedSubjectPairs.map(pair => {
           const parts = pair.split(':');
           return { class_id: Number(parts[0]), role, subject_id: Number(parts[1]) };
         });
@@ -112,7 +116,7 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
             ))}
             {role === 'subject_teacher' && <>
               <Text style={styles.label}>Approved subjects (select one or more)</Text>
-              {classes.map(cls => <View key={cls.id}>
+              {classes.filter(cls => classIds.includes(cls.id)).map(cls => <View key={cls.id}>
                 <Text style={styles.pairHeading}>{cls.name}</Text>
                 {subjects.map(subject => {
                   const key = String(cls.id) + ':' + String(subject.id);
@@ -129,7 +133,7 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
             <View style={styles.actions}>
               <Btn label="Cancel" variant="outline" onPress={onClose} disabled={saving} style={{ flex: 1 }} />
               <Btn label="Allocate & approve" onPress={() => { void save(); }} loading={saving}
-                disabled={saving || loading || (role === 'class_teacher' ? !classIds.length : !selectedPairs.length)}
+                disabled={saving || loading || !classIds.length || (role === 'subject_teacher' && !selectedSubjectPairs.length)}
                 style={{ flex: 1 }} />
             </View>
           </Card>

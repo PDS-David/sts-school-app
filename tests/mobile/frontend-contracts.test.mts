@@ -204,3 +204,29 @@ test('admin Users and logout routes fail visibly and use cross-platform confirma
     assert.ok(screen.includes('void logout()'));
   }
 });
+
+
+test('administrator subject-teacher allocation cannot submit pairs from unselected classes', () => {
+  const screen = read('mobile/src/screens/admin/TeacherAllocationReview.tsx');
+  assert.ok(screen.includes('const selectedSubjectPairs = selectedPairs.filter(pair => classIds.includes(Number(pair.split(\':\')[0])));'));
+  assert.ok(screen.includes("if (role === 'subject_teacher' && !selectedSubjectPairs.length)"), 'save rejects a subject teacher with no selected class/subject pair');
+  assert.ok(screen.includes('classes.filter(cls => classIds.includes(cls.id)).map(cls =>'), 'subject choices are shown only for classes selected for allocation');
+  assert.ok(screen.includes("role === 'subject_teacher' && !selectedSubjectPairs.length"), 'the save button uses the same filtered pairs as the request');
+});
+
+
+test('admin class-teacher creation does not offer incompatible subject-only grants', () => {
+  const screen = read('mobile/src/screens/AdminUsersScreen.tsx');
+  const classTeacherForm = screen.slice(screen.indexOf('const isNewClassTeacher'), screen.indexOf('const openNew'));
+  assert.ok(classTeacherForm.includes("const isClassTeacher = form.role === 'teacher' && !!form.assigned_class;"));
+  assert.ok(!screen.includes('<Text style={styles.filterLabel}>Assigned Subjects</Text>'), 'class teachers receive all subjects through their approved class-teacher assignment');
+});
+
+
+test('rejected teachers are restored to review and cannot be approved from the generic Users action', () => {
+  const screen = read('mobile/src/screens/AdminUsersScreen.tsx');
+  assert.ok(screen.includes("actionsUser?.role === 'teacher' && actionsUser?.pending_admin_review && !actionsUser?.is_active"), 'rejected teachers have a dedicated restore action');
+  assert.ok(screen.includes("api.post(`/admin/users/${u.id}/restore-registration`, {})"), 'restore calls the audited recovery endpoint');
+  assert.ok(screen.includes("actionsUser?.role !== 'teacher'"), 'generic approval is not offered for teacher registrations');
+  assert.ok(screen.includes('Recorded reason:'), 'the administrator can inspect the recorded rejection reason');
+});

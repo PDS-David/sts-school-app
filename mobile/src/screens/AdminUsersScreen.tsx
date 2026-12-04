@@ -34,6 +34,7 @@ interface User {
   // password already, but still needs an admin's one-time approval before
   // it gets real access (see the "Approve Access" action below).
   pending_admin_review?: boolean;
+  revocation_reason?: string | null;
 }
 
 // 'finance_admin' deliberately excluded from SCHOOL_ROLES/EXPIRY_ROLES below,
@@ -389,6 +390,31 @@ function AdminUsersScreenContent() {
     });
   };
 
+
+  // Re-open a rejected teacher registration for a fresh decision. This does
+  // not approve the account or change its pending class/subject requests.
+  const handleRestoreRejectedTeacher = (u: User) => {
+    setConfirmDialog({
+      title: 'Restore to Review',
+      message: `Restore ${u.username} to the administrator review queue? The account will remain pending review. The teacher may sign in to see the pending-review screen, but teacher dashboard and class access remain unavailable until a fresh allocation and approval are completed. Existing requested classes and subjects will be preserved.`,
+      confirmLabel: 'Restore to Review',
+      destructive: false,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          await api.post(`/admin/users/${u.id}/restore-registration`, {});
+          setInfoDialog({
+            title: 'Restored to Review',
+            message: `${u.username} is back in the teacher review queue. Sign-in remains limited to the pending-review experience; no teacher dashboard or class access has been granted. Review the existing allocation request and make a fresh decision.`,
+          });
+          fetchUsers();
+        } catch (e: any) {
+          setInfoDialog({ title: 'Not restored', message: e?.response?.data?.error ?? 'Could not restore this teacher registration.' });
+        }
+      },
+    });
+  };
+
   // Rejects a pending registration without deleting anything (account is deactivated, can be reactivated).
   // The administrator must type a reason; the server enforces this too.
   const [rejectTarget, setRejectTarget] = useState<User | null>(null);
@@ -498,9 +524,9 @@ function AdminUsersScreenContent() {
                 <Text style={styles.userMeta}>@{u.username}  ·  {u.school_code ?? 'All'}</Text>
                 <View style={{ flexDirection: 'row', gap: 4, marginTop: 4, flexWrap: 'wrap' }}>
                   <Badge label={u.role} color={Colors.roleBadge[u.role as keyof typeof Colors.roleBadge] ?? Colors.primary} />
-                  {!u.is_active && <Badge label="INACTIVE" color={Colors.error} />}
+                  {!u.is_active && <Badge label={u.pending_admin_review ? 'REJECTED' : 'INACTIVE'} color={Colors.error} />}
                   {u.pending_activation && <Badge label="PENDING ACTIVATION" color={Colors.warning} />}
-                  {u.pending_admin_review && <Badge label="AWAITING REVIEW" color={Colors.accent} />}
+                  {u.pending_admin_review && u.is_active && <Badge label="AWAITING REVIEW" color={Colors.accent} />}
                   {u.assigned_class && <Badge label={u.assigned_class} color={Colors.textSub} />}
                   {EXPIRY_ROLES.includes(u.role) && (
                     <Badge
@@ -530,8 +556,11 @@ function AdminUsersScreenContent() {
           <TouchableOpacity activeOpacity={1} style={styles.sheet} onPress={() => {}}>
             <Text style={styles.sheetName}>{actionsUser?.full_name || actionsUser?.username}</Text>
             <Text style={styles.sheetMeta}>@{actionsUser?.username} · {actionsUser?.role}</Text>
+            {!!actionsUser?.revocation_reason && (
+              <Text style={styles.sheetMeta}>Recorded reason: {actionsUser.revocation_reason}</Text>
+            )}
 
-            {actionsUser?.pending_admin_review && (
+            {actionsUser?.pending_admin_review && actionsUser?.is_active && actionsUser?.role !== 'teacher' && (
               <TouchableOpacity
                 style={styles.sheetRow}
                 onPress={() => { const u = actionsUser!; setActionsUser(null); handleApprove(u); }}
@@ -539,6 +568,9 @@ function AdminUsersScreenContent() {
                 <Ionicons name="checkmark-circle" size={20} color={Colors.success} />
                 <Text style={[styles.sheetRowText, { color: Colors.success }]}>Approve Access</Text>
               </TouchableOpacity>
+            )}
+            {actionsUser?.role === 'teacher' && actionsUser?.pending_admin_review && actionsUser?.is_active && (
+              <Text style={styles.sheetMeta}>Use Registrations → Review & allocate to make a fresh teacher approval. This account has no teacher dashboard or class access until then.</Text>
             )}
 
             {actionsUser?.pending_admin_review && actionsUser?.is_active && (
@@ -559,6 +591,17 @@ function AdminUsersScreenContent() {
               <Text style={styles.sheetRowText}>Edit Details</Text>
             </TouchableOpacity>
 
+            {actionsUser?.role === 'teacher' && actionsUser?.pending_admin_review && !actionsUser?.is_active && (
+              <TouchableOpacity
+                style={styles.sheetRow}
+                onPress={() => { const u = actionsUser!; setActionsUser(null); handleRestoreRejectedTeacher(u); }}
+              >
+                <Ionicons name="refresh-circle" size={20} color={Colors.warning} />
+                <Text style={styles.sheetRowText}>Restore to Review</Text>
+              </TouchableOpacity>
+            )}
+
+            {!(actionsUser?.role === 'teacher' && actionsUser?.pending_admin_review && !actionsUser?.is_active) && (
             <TouchableOpacity
               style={styles.sheetRow}
               onPress={() => { const u = actionsUser!; setActionsUser(null); handleToggle(u); }}
@@ -566,6 +609,7 @@ function AdminUsersScreenContent() {
               <Ionicons name={actionsUser?.is_active ? 'pause-circle' : 'play-circle'} size={20} color={Colors.warning} />
               <Text style={styles.sheetRowText}>{actionsUser?.is_active ? 'Deactivate Account' : 'Reactivate Account'}</Text>
             </TouchableOpacity>
+            )}
 
             <TouchableOpacity
               style={styles.sheetRow}
@@ -815,33 +859,6 @@ function AdminUsersScreenContent() {
               )}
 
 
-              {isNewClassTeacher && (
-              <>
-              <Text style={styles.filterLabel}>Assigned Subjects</Text>
-              <View style={styles.chipRow}>
-                {availableSubjects.length === 0 && (
-                  <Text style={styles.chipEmptyHint}>Select a school to see its subjects.</Text>
-                )}
-                {availableSubjects.map(sub => {
-                  const selected = form.assigned_subject_ids.includes(sub.id);
-                  return (
-                    <TouchableOpacity
-                      key={sub.id}
-                      onPress={() => setForm(f => ({
-                        ...f,
-                        assigned_subject_ids: selected
-                          ? f.assigned_subject_ids.filter(id => id !== sub.id)
-                          : [...f.assigned_subject_ids, sub.id],
-                      }))}
-                      style={[styles.chip, selected && styles.chipSelected]}
-                    >
-                      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{sub.name}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-              </>
-              )}
             </>
           )}
 
