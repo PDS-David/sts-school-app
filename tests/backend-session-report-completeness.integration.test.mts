@@ -112,8 +112,10 @@ test('session report completeness includes subjects with no marks in any term', 
       access: { role: 'teacher', userId: subjectTeacherId! },
     });
     assert.equal(serviceScope.length, 1);
-    assert.deepEqual(serviceScope[0].subjects.map(subject => subject.subject_id), [subjectIds[0]],
-      'subject teachers receive only the subject IDs granted for their approved class');
+    assert.deepEqual(serviceScope[0].subjects, [],
+      'curriculum subjects with no teacher-entered values are not required assessments');
+    assert.equal(serviceScope[0].is_complete, true,
+      'zero entered assessments do not block the term completeness gate');
     const attemptedClassEscape = await getStudentTermCompleteness({
       schoolCode, termIds: [termIds[0]], className: 'Primary 2',
       access: { role: 'teacher', userId },
@@ -138,6 +140,20 @@ test('session report completeness includes subjects with no marks in any term', 
        VALUES($1,$2,$3,0,NULL,NULL,NULL,$4)`,
       [studentId, subjectIds[1], termIds[1], userId],
     );
+
+    const enteredScope = await getStudentTermCompleteness({
+      schoolCode, termIds: [termIds[1]], className: 'Primary 1',
+      access: { role: 'teacher', userId: subjectTeacherId! },
+    });
+    assert.deepEqual(enteredScope[0].subjects.map(subject => subject.subject_id), [subjectIds[0]],
+      'subject teachers see only entered assessments inside their approved subject grant');
+    const classScope = await getStudentTermCompleteness({
+      schoolCode, termIds: [termIds[1]], className: 'Primary 1',
+      access: { role: 'teacher', userId },
+    });
+    assert.deepEqual(classScope[0].subjects.map(subject => [subject.subject_name, subject.status]),
+      [['English Language', 'complete'], ['Mathematics', 'partial']],
+      'explicit zero starts a required assessment, while all-unentered subjects are excluded');
 
     const app = express();
     app.use(express.json());
