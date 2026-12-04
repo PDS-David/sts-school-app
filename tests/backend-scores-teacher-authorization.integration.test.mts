@@ -176,21 +176,14 @@ test('scores routes authorise teachers only through approved teacher_assignments
 
     // 3 ───────────────────────────────────────────────────────────────────────
     await t_(async () => {
-      assert.equal((await post(mixed, entry(s5a, subA))).status, 200, 'class teacher of P5: any subject (A)');
-      assert.equal((await post(mixed, entry(s5a, subB))).status, 200, 'class teacher of P5: any subject (B)');
+      assert.equal((await post(mixed, entry(s5a, subA))).status, 403, 'a mixed-role account cannot act as a class teacher');
+      assert.equal((await post(mixed, entry(s5a, subB))).status, 403, 'a mixed-role account cannot act as a subject teacher');
       const s4n = await mkStudent('P4 n', 'Primary 4');
-      assert.equal((await post(mixed, entry(s4n, subB, tA, 11))).status, 200, 'subject grant P4 x B');
-      assert.equal((await post(mixed, entry(s4n, subA, tA, 12))).status, 403, 'no P4 x A grant (class-teacher role is per class)');
-      assert.equal((await post(mixed, entry(s4a, subB, tA, 13))).status, 403, 'P4 x B mark authored by P4 class teacher stays protected');
+      assert.equal((await post(mixed, entry(s4n, subB, tA, 11))).status, 403);
+      assert.equal((await post(mixed, entry(s4n, subA, tA, 12))).status, 403);
       const list = await call('GET', `/?term_id=${tA}`, mixed);
       assert.equal(list.status, 200);
-      assert.ok(list.json.scores.length >= 3);
-      for (const r of list.json.scores) {
-        const ok = r.class_name === 'Primary 5' || (r.class_name === 'Primary 4' && Number(r.subject_id) === subB);
-        assert.ok(ok, `union of approved scopes only, got ${r.class_name}/${r.subject_id}`);
-      }
-      assert.ok(list.json.scores.some((r: any) => r.class_name === 'Primary 5' && Number(r.subject_id) === subA));
-      assert.ok(list.json.scores.some((r: any) => r.class_name === 'Primary 4' && Number(r.subject_id) === subB));
+      assert.deepEqual(list.json.scores, [], 'legacy mixed-role accounts receive no combined reporting scope');
     });
 
     // 4 ───────────────────────────────────────────────────────────────────────
@@ -398,7 +391,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
       denied(await post(legacyExtra, entry(s4a, subA, tA, 6)), 'revoked: legacy fields and token claims do not restore access');
       const after = await call('GET', '/', legacyExtra);
       assert.deepEqual(after.json.scores, []);
-      assert.equal((await row(s5a, subA)).entered_by, mixed.id, 'P5 mark untouched by legacy principals');
+      assert.equal(await row(s5a, subA), undefined, 'the mixed-role account could not create a P5 score');
     });
   } finally {
     if (server) { server.closeAllConnections(); await new Promise<void>(r => server!.close(() => r())); }
@@ -414,7 +407,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
     await query('DELETE FROM nerdc_curriculum_packages WHERE id=ANY($1::int[])', [packageIds]).catch(() => undefined);
     await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [subjectIds]).catch(() => undefined);
     await query('DELETE FROM classes WHERE school_code=ANY($1::text[])', [[SA, SB]]).catch(() => undefined);
-    await query('DELETE FROM schools WHERE code=ANY($1::text[])', [[SA, SB]]).catch(() => undefined);
+    // Keep fixture schools: append-only progression events retain their student anchors.
   }
 });
 
