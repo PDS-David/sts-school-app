@@ -15,7 +15,6 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
   const [classes, setClasses] = useState<Option[]>([]);
   const [subjects, setSubjects] = useState<Option[]>([]);
   const [classIds, setClassIds] = useState<number[]>([]);
-  const [subjectIds, setSubjectIds] = useState<number[]>([]);
   const [selectedPairs, setSelectedPairs] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -29,7 +28,6 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
     setClasses([]);
     setSubjects([]);
     setClassIds([]);
-    setSubjectIds([]);
     setSelectedPairs([]);
     setRole(teacher.requested_teacher_assignments?.[0]?.role ?? 'class_teacher');
     api.get('/registrations/teacher-allocation-options', { params: { school_code: teacher.school_code } })
@@ -44,7 +42,6 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
           setRole(requested[0].role);
           const requestedNames = [...new Set(requested.map(item => item.class_name))];
           setClassIds(classOptions.filter(item => requestedNames.includes(item.name)).map(item => item.id));
-          setSubjectIds([...new Set(requested.filter(item => item.subject_id != null).map(item => Number(item.subject_id)))]);
           setSelectedPairs(requested.filter(item => item.subject_id != null).flatMap(item => {
             const cls = classOptions.find(option => option.name === item.class_name);
             return cls ? [String(cls.id) + ':' + String(item.subject_id)] : [];
@@ -96,7 +93,7 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
             <Text style={styles.label}>Teacher category</Text>
             <Picker selectedValue={role} onValueChange={value => {
               setRole(value as Role);
-              if (value === 'class_teacher') { setSubjectIds([]); setSelectedPairs([]); }
+              if (value === 'class_teacher') setSelectedPairs([]);
               setError('');
             }}>
               <Picker.Item label="Class Teacher" value="class_teacher" />
