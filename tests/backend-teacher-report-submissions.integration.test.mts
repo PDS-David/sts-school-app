@@ -92,7 +92,7 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
       form.set('report_scope', reportScope);
       form.set('roster_student_count', '1');
       form.set('submission_key', key);
-      form.set('report', new Blob([bytes], { type: 'application/pdf' }), 'class-report.pdf');
+      form.set('report', new Blob([bytes.toString('ascii')], { type: 'application/pdf' }), 'class-report.pdf');
       return fetch(base + '/report-submissions', {
         method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form,
       });
