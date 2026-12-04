@@ -130,6 +130,7 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
   const year = `TCOMPAT/${suffix.slice(0, 8)}`;
   const subjectIds: number[] = [];
   const termIds: number[] = [];
+  const previousCurrentTermIds: number[] = [];
   const studentIds: string[] = [];
   const userIds: string[] = [];
   let server: Server | undefined;
@@ -142,6 +143,9 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
       );
       subjectIds.push(Number(rows[0].id));
     }
+    const { rows: previousCurrentTerms } = await query('SELECT id FROM terms WHERE is_current=TRUE');
+    previousCurrentTermIds.push(...previousCurrentTerms.map((row: any) => Number(row.id)));
+    await query('UPDATE terms SET is_current=FALSE WHERE is_current=TRUE');
     for (const school of ['primary', 'secondary']) {
       const { rows } = await query(
         `INSERT INTO terms(name,academic_year,school_code,is_current) VALUES('1st Term',$1,$2,$3) RETURNING id`, [year, school, school === 'primary']);
@@ -307,5 +311,6 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [userIds]).catch(() => undefined);
     await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [subjectIds]).catch(() => undefined);
     await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]).catch(() => undefined);
+    if (previousCurrentTermIds.length) await query('UPDATE terms SET is_current=TRUE WHERE id=ANY($1::int[])', [previousCurrentTermIds]).catch(() => undefined);
   }
 });
