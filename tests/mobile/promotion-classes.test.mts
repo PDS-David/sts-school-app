@@ -48,13 +48,15 @@ test('promotion screen wires the class selector to the roster request and every 
   for (const reset of ['setConfirm(null)', 'setInfo(null)', 'setStudents([])', 'setPickedClass(className)']) {
     assert.ok(chooseClass.includes(reset), `switching class must reset state via ${reset}`);
   }
-  assert.ok(!/action: ['"](demote|reinstate)['"]/.test(screen), 'teacher screen never offers demotion or reinstatement');
+  assert.match(screen, /action: 'demote'/, 'teacher screen exposes demotion as a progression decision');
+  assert.ok(!/action: ['"]reinstate['"]/.test(screen), 'teacher screen never offers reinstatement');
 });
 
-test('an undecided student gets all three actions; a decided one gets none', () => {
+test('an undecided student gets promote, retain, demote and remove when the previous class exists', () => {
   assert.deepEqual(availableActions({}), ['retain', 'promote', 'remove']);
-  assert.deepEqual(availableActions({ roster_decision: null }), ['retain', 'promote', 'remove']);
-  for (const decision of ['retain', 'promote', 'promoted_in', 'remove']) {
+  assert.deepEqual(availableActions({ can_demote: true }), ['retain', 'promote', 'demote', 'remove']);
+  assert.deepEqual(availableActions({ roster_decision: null, can_demote: true }), ['retain', 'promote', 'demote', 'remove']);
+  for (const decision of ['retain', 'promote', 'demote', 'promoted_in', 'remove']) {
     assert.deepEqual(availableActions({ roster_decision: decision }), [], `${decision} is final for the academic year`);
     assert.ok(decisionLabel(decision), `${decision} has a label`);
   }
@@ -64,6 +66,7 @@ test('an undecided student gets all three actions; a decided one gets none', () 
 
 test('promotion into another school is never offered to the teacher but retain and remove are', () => {
   assert.deepEqual(availableActions({ admin_only_promotion: true }), ['retain', 'remove']);
+  assert.deepEqual(availableActions({ admin_only_promotion: true, can_demote: true }), ['retain', 'demote', 'remove']);
   assert.match(ADMIN_ONLY_PROMOTION_NOTE, /administrator/);
 });
 
