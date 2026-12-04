@@ -291,7 +291,7 @@ test('teacher and student PIN change revokes other sessions; this device stays s
   }
 });
 
-test('teacher reset issues a four-digit password; student and parent resets issue six-digit PINs and revoke sessions', async () => {
+test('teacher, student and parent resets issue six-digit PINs and revoke sessions', async () => {
   for (const role of ['teacher', 'student', 'parent'] as const) {
     const u = await makePinUser(role, '564738');
     const studentRecord = await makeStudentRecord(role === 'student' ? u.id : null);
@@ -333,15 +333,14 @@ test('existing valid accounts still sign in without being forced to change anyth
     assert.equal(l.json.pin_setup_required, false, u.username);
     assert.equal((await get('/protected', l.json.access_token)).status, 200);
   }
-  // A legacy four-digit teacher password remains valid and is not sent through PIN setup.
-  const oldCode = await makePinUser('teacher', '4821', { legacy: true, mustSetPin: true });
+  // A legacy non-six-digit teacher credential may authenticate only to the mandatory PIN-setup gate.
+  const oldCode = await makePinUser('teacher', '4821', { legacy: true, mustSetPin: false });
   const l = await post('/auth/login', { username: oldCode.username, password: '4821' }, { 'x-device-id': device() });
   assert.equal(l.status, 200);
-  assert.equal(l.json.pin_setup_required, false);
-  assert.equal((await get('/protected', l.json.access_token)).status, 200);
-  const { rows: migrated } = await query('SELECT must_set_pin,must_change_pw FROM users WHERE id=$1', [oldCode.id]);
-  assert.equal(migrated[0].must_set_pin, false);
-  assert.equal(migrated[0].must_change_pw, false);
+  assert.equal(l.json.pin_setup_required, true);
+  assert.equal((await get('/protected', l.json.access_token)).status, 403);
+  const { rows: migrated } = await query('SELECT must_set_pin FROM users WHERE id=$1', [oldCode.id]);
+  assert.equal(migrated[0].must_set_pin, true);
 });
 
 test('teachers and students cannot use the administrator password-change route', async () => {
