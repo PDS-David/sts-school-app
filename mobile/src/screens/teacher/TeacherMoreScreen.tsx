@@ -13,6 +13,7 @@ export default function TeacherMoreScreen({ navigation }: any) {
     { icon: 'megaphone-outline', label: 'Announcements', sub: 'Read school and class notices in full, including older ones', onPress: () => navigation.navigate('TeacherAnnouncements') },
     { icon: 'document-text-outline', label: 'Review Questions', sub: 'Approve or reject questions for your assigned subjects', onPress: () => navigation.navigate('TeacherQuestionReview') },
     { icon: 'settings-outline', label: 'Change PIN', sub: 'Change your six-digit PIN', onPress: () => navigation.navigate('ChangePin', { voluntary: true }) },
+    { icon: 'lock-closed-outline', label: 'Close / Open My Class', sub: 'Temporarily block or restore reporting changes for your assigned class', onPress: () => navigation.navigate('ClassLock') },
   ];
 
   return (
