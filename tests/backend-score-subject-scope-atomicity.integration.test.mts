@@ -253,8 +253,33 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     const subjectTeacherCorrectPair = await post('/', score(studentIds[1], subjectIds[1], termIds[0]), subjectTeacher.token);
     assert.equal(subjectTeacherCorrectPair.status, 200, 'the same teacher may have a different subject grant in Primary 5');
 
+    // Prove the progression prerequisite is present for this exact student and current
+    // school academic year before testing the real authenticated score-write route.
+    const { rows: savedProgression } = await query(
+      `SELECT details->>'decision' AS decision, details->>'academic_year' AS academic_year
+         FROM report_roster_membership_events
+        WHERE student_id=$1 AND details->>'academic_year'=$2
+        ORDER BY id DESC LIMIT 1`,
+      [studentIds[0], progressionAcademicYear],
+    );
+    assert.equal(savedProgression[0]?.decision, 'retain', 'progression decision was saved before score entry');
+    assert.equal(savedProgression[0]?.academic_year, progressionAcademicYear,
+      'saved progression decision matches the backend current-year gate');
+
+    // This teacher has only an approved class_teacher assignment for Primary 4;
+    // Subject B is deliberately not separately allocated to this teacher.
     const classTeacherSubject = await post('/', score(studentIds[0], subjectIds[1], termIds[0]), classTeacher.token);
-    assert.equal(classTeacherSubject.status, 200, 'class teachers can enter marks for any report subject in their assigned class');
+    assert.equal(classTeacherSubject.status, 200,
+      'authorized class teacher score POST returns HTTP 200 after saved progression, for a report subject they do not separately teach');
+    const { rows: classTeacherSavedScore } = await query(
+      `SELECT entered_by, class_name, ca1, ca2, exam, total
+         FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3`,
+      [studentIds[0], subjectIds[1], termIds[0]],
+    );
+    assert.equal(classTeacherSavedScore.length, 1, 'class-teacher score row is persisted');
+    assert.equal(classTeacherSavedScore[0].entered_by, classTeacher.id, 'score is attributed to the authenticated class teacher');
+    assert.equal(classTeacherSavedScore[0].class_name, 'Primary 4', 'score is recorded against the assigned physical class');
+    assert.equal(Number(classTeacherSavedScore[0].total), 50, 'server-calculated score total is persisted');
     const multiClassTeacherSubject = await post('/', score(studentIds[1], subjectIds[1], termIds[0]), multiClassTeacher.token);
     assert.equal(multiClassTeacherSubject.status, 200, 'a class teacher can enter marks in an additional assigned class');
     const multiClassTeacherScores = await fetch(
