@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { query, withTransaction } from '../db/pool.js';
 import { AttendanceTermLimitError } from '../utils/attendanceWrites.js';
+import { CLASS_PROGRESSION_REQUIRED_MESSAGE, hasSavedClassProgression } from '../utils/classProgressionGate.js';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { hasPerm } from '../utils/rbac.js';
 import { auditContextFromRequest, auditInTransaction } from '../utils/audit.js';
@@ -71,6 +72,9 @@ router.put('/', requireRole('admin', 'teacher'), async (req, res) => {
     const outcome = await withTransaction(async client => {
       const violation = await checkTransactionalStudentWriteScope(client, req.user!, student_id, 'attendance.write', term_id);
       if (violation) throw Object.assign(new Error(violation.error), { statusCode: violation.status });
+      if (req.user!.role === 'teacher' && !(await hasSavedClassProgression(client, student_id, req.user!.school_code))) {
+        throw Object.assign(new Error(CLASS_PROGRESSION_REQUIRED_MESSAGE), { statusCode: 409 });
+      }
       const claim = await claimAttendanceIdempotency(client, req.user!.id, key, requestHash);
       if (claim.kind === 'replay') return { kind: 'response' as const, body: claim.response };
       if (claim.kind === 'mismatch') return { kind: 'mismatch' as const };
@@ -176,6 +180,9 @@ router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
       for (const sid of uniqueStudentIds) {
         const violation = await checkTransactionalStudentWriteScope(client, req.user!, sid, 'attendance.write', term_id);
         if (violation) throw Object.assign(new Error(violation.error), { statusCode: violation.status });
+        if (req.user!.role === 'teacher' && !(await hasSavedClassProgression(client, sid, req.user!.school_code))) {
+          throw Object.assign(new Error(CLASS_PROGRESSION_REQUIRED_MESSAGE), { statusCode: 409 });
+        }
       }
       const claim = await claimAttendanceIdempotency(client, req.user!.id, key, requestHash);
       if (claim.kind === 'replay') return { kind: 'response' as const, body: claim.response };
@@ -336,6 +343,9 @@ router.put('/class-records', requirePerm('classRecord.write'), async (req, res) 
   const outcome = await withTransaction(async client => {
     const violation = await checkTransactionalStudentWriteScope(client, req.user!, student_id, 'report_remarks.write', term_id);
     if (violation) return { ok: false as const, violation };
+    if (req.user!.role === 'teacher' && !(await hasSavedClassProgression(client, student_id, req.user!.school_code))) {
+      return { ok: false as const, violation: { status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE } };
+    }
     const { rows } = await client.query(
       `INSERT INTO class_records(student_id,term_id,class_teacher_remark,admin_remark,updated_at)
        VALUES($1,$2,$3,$4,now())
