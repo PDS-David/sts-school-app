@@ -112,6 +112,7 @@ test('class-term report generation is administrator-controlled, checks active st
     const missingAttendanceBody = await missingAttendance.json() as any;
     assert.equal(missingAttendanceBody.summary.attendance_required, true);
     assert.equal(missingAttendanceBody.summary.attendance_incomplete_students, 1);
+    assert.equal(missingAttendanceBody.summary.incomplete_students, 2, 'partial marks and missing required attendance both make the class incomplete');
     assert.equal(missingAttendanceBody.students.find((item: any) => item.student_id === studentIds[1]).attendance_missing, true);
     assert.equal(missingAttendanceBody.students.find((item: any) => item.student_id === studentIds[1]).incomplete_subject_count, 0);
     const attendanceBlocked = await call('POST', '/admin/class-term-reports/generate', {
