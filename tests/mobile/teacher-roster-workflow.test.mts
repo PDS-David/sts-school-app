@@ -45,7 +45,8 @@ test('dashboard and Reports use the shared approved roster and individual studen
   assert.match(dashboard, /<Modal/);
   assert.match(dashboard, /<TeacherStudentRecordScreen/);
   assert.match(dashboard, /setSelectedStudentId\(student\.id\)/);
-  assert.doesNotMatch(navigation, /TeacherRecordsHomeScreen|TeacherStudentRecordScreen/);
+  assert.match(navigation, /name="TeacherStudentRecord" component={TeacherStudentRecordScreen}/);
+  assert.match(navigation, /TeacherStudentRecordScreen from/);
 });
 
 test('student record exposes existing record-entry workflows and confirmed progression actions', () => {
@@ -56,4 +57,18 @@ test('student record exposes existing record-entry workflows and confirmed progr
   for (const action of ['promote', 'demote', 'retain']) assert.ok(detail.includes(action));
   assert.match(detail, /expected_class_name: progression\.current_class/);
   assert.match(detail, /ConfirmDialog/);
+  const scoreEntry = readFileSync('mobile/src/screens/ScoreEntryScreen.tsx', 'utf8');
+  const attendance = readFileSync('mobile/src/screens/AttendanceScreen.tsx', 'utf8');
+  const subjectRemarks = readFileSync('mobile/src/screens/teacher/SubjectRemarksScreen.tsx', 'utf8');
+  const reportRemarks = readFileSync('mobile/src/screens/teacher/ReportRemarksScreen.tsx', 'utf8');
+  const students = readFileSync('mobile/src/screens/StudentsScreen.tsx', 'utf8');
+  assert.match(students, /navigate\('TeacherStudentRecord', \{ studentId: s\.id \}\)/);
+  for (const source of [scoreEntry, attendance, subjectRemarks, reportRemarks]) {
+    assert.match(source, /route\?\.params\?\.studentId/);
+    assert.match(source, /route\?\.params\?\.className/);
+  }
+  assert.match(scoreEntry, /scopedStudents\.map/);
+  assert.match(subjectRemarks, /row\.student_id === selectedStudentId/);
+  assert.match(attendance, /s\.id === selectedStudentId/);
+  assert.match(reportRemarks, /requestedStudentId/);
 });
