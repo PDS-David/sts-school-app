@@ -7,6 +7,8 @@ on:
     branches: [master, 'agent/**']
     paths:
       - "backend/src/routes/admin.ts"
+      - "backend/src/routes/reportSubmissions.ts"
+      - "tests/backend-teacher-report-submissions.integration.test.mts"
       - "backend/services/reportCompleteness.ts"
       - "backend/src/services/reportCompleteness.ts"
       - "backend/migrations/0030_class_term_report_generation.sql"
@@ -72,6 +74,6 @@ jobs:
       - name: Run admin user school-scope and registration-decision regressions
         run: node --import tsx --test tests/backend-admin-user-school-scope.integration.test.mts tests/backend-admin-registration-decisions.integration.test.mts tests/backend-registration-verification.integration.test.mts tests/backend-student-self-claim-pending.integration.test.mts
       - name: Run consolidated class-term report completeness and idempotency regressions
-        run: node --import tsx --test tests/backend-class-term-reports.integration.test.mts
+        run: node --import tsx --test tests/backend-class-term-reports.integration.test.mts tests/backend-teacher-report-submissions.integration.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
