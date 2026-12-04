@@ -815,6 +815,12 @@ router.post('/users/:id/assignments/:assignmentId/approve', async (req, res) => 
     );
     const assignment = assignments[0];
     if (!assignment) return { status: 404 as const, error: 'Assignment not found' };
+    const conflictingRole = assignment.role === 'class_teacher' ? 'subject_teacher' : 'class_teacher';
+    const { rows: otherRoleGrants } = await client.query(
+      "SELECT 1 FROM teacher_assignments WHERE user_id=$1 AND role=$2 AND status='approved' LIMIT 1",
+      [user.id, conflictingRole],
+    );
+    if (otherRoleGrants.length) return { status: 409 as const, error: 'A teacher account cannot hold class-teacher and subject-teacher assignments at the same time.' };
     if (!['pending', 'review_required'].includes(assignment.status)) return { status: 409 as const, error: 'Only a pending or review-required assignment can be approved.' };
     const { rows: classes } = await client.query('SELECT id FROM classes WHERE id=$1 AND school_code=$2', [assignment.class_id, user.school_code]);
     if (!classes[0]) return { status: 400 as const, error: 'The assignment class does not belong to the teacher school.' };
