@@ -116,7 +116,7 @@ export default function StudentsScreen({ navigation }: any) {
               style={styles.row}
               onPress={() => {
                 const destination = teacherStudentReportDestination(user?.role);
-                if (destination === 'TeacherReport') navigation.navigate('TeacherReport', { studentId: s.id });
+                if (destination === 'TeacherReport') navigation.navigate('TeacherStudentRecord', { studentId: s.id });
                 else navigation.navigate('StudentDetail', { studentId: s.id });
               }}
               activeOpacity={0.7}
