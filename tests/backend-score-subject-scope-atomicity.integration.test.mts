@@ -224,6 +224,10 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       `${started.baseUrl}${path}`,
       { method: 'POST', headers: headers(token), body: JSON.stringify(body) },
     );
+    const get = (path: string, token: string) => fetch(
+      `${started.baseUrl}${path}`,
+      { method: 'GET', headers: headers(token) },
+    );
     const score = (studentId: string, subjectId: number, termId: number) => ({
       student_id: studentId, subject_id: subjectId, term_id: termId, ca1: 10, ca2: 10, exam: 30,
     });
@@ -292,6 +296,15 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     assert.equal(classTeacherSavedScore[0].entered_by, classTeacher.id, 'score is attributed to the authenticated class teacher');
     assert.equal(classTeacherSavedScore[0].class_name, 'Primary 4', 'score is recorded against the assigned physical class');
     assert.equal(Number(classTeacherSavedScore[0].total), 50, 'server-calculated score total is persisted');
+
+    const completeness = await get('/teacher/overview?class_name=Primary%204', classTeacher.token);
+    assert.equal(completeness.status, 200, 'class teacher can review class reporting completeness');
+    const completenessBody = await completeness.json() as any;
+    assert.ok(Array.isArray(completenessBody.pending_students));
+    const pendingStudent = completenessBody.pending_students.find((row: any) => row.student_id === studentIds[0]);
+    const pendingSubjectName = String((await query('SELECT name FROM subjects WHERE id=$1', [subjectIds[0]])).rows[0].name);
+    assert.ok(pendingStudent?.pending_subjects?.includes(pendingSubjectName),
+      'class teacher sees the exact outstanding subject for a student in the approved class');
 
     const subjectTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
     assert.equal(subjectTeacherBeforeProgression.status, 409,
