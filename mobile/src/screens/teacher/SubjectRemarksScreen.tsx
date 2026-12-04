@@ -11,7 +11,9 @@ import {
 } from '../../utils/subjectRemarks';
 import { startTeacherSubjectsLoad } from '../../utils/teacherSubjectLoading';
 
-export default function SubjectRemarksScreen() {
+export default function SubjectRemarksScreen({ route }: any) {
+  const selectedStudentId = typeof route?.params?.studentId === 'string' ? route.params.studentId : null;
+  const requestedClassName = typeof route?.params?.className === 'string' ? route.params.className : null;
   const [classes, setClasses] = useState<string[]>([]);
   const [subjects, setSubjects] = useState<any[]>([]);
   const [terms, setTerms] = useState<any[]>([]);
@@ -39,7 +41,7 @@ export default function SubjectRemarksScreen() {
         if (cancelled) return;
         const names: string[] = [...new Set<string>((c.data.classes ?? []).map((x: any) => String(x.name)))].sort();
         setClasses(names);
-        setSelClass(names[0] ?? '');
+        setSelClass(requestedClassName && names.includes(requestedClassName) ? requestedClassName : (names[0] ?? ''));
         setTerms(t.data.terms ?? []);
         const cur = (t.data.terms ?? []).find((x: any) => x.is_current) ?? (t.data.terms ?? [])[0];
         setSelTerm(cur?.id ?? '');
@@ -47,7 +49,7 @@ export default function SubjectRemarksScreen() {
       .catch(() => { if (!cancelled) setSetupError('Could not load your classes and terms. Check your connection and try again.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [retry]);
+  }, [retry, requestedClassName]);
 
   // Subject loading has its own error and retry path; it never reloads setup data.
   useEffect(() => {
@@ -80,11 +82,15 @@ export default function SubjectRemarksScreen() {
     setRowsError('');
     setRows([]);
     api.get('/scores/remarks', { params: { class_name: selClass, subject_id: selSub, term_id: selTerm } })
-      .then(({ data }) => { if (!cancelled) setRows(buildRemarkRows(data.scores ?? [])); })
+      .then(({ data }) => {
+        if (cancelled) return;
+        const loadedRows = buildRemarkRows(data.scores ?? []);
+        setRows(selectedStudentId ? loadedRows.filter(row => row.student_id === selectedStudentId) : loadedRows);
+      })
       .catch((e: any) => { if (!cancelled) setRowsError(e?.response?.data?.error ?? 'Could not load saved remarks. Retry before editing.'); })
       .finally(() => { if (!cancelled) setRowsLoading(false); });
     return () => { cancelled = true; };
-  }, [selClass, selSub, selTerm, rowsRetry]);
+  }, [selClass, selSub, selTerm, rowsRetry, selectedStudentId]);
 
   const save = async (row: RemarkRow) => {
     if (savingId || !selSub || !selTerm || !isRemarkDirty(row)) return;
