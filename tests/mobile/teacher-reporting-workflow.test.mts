@@ -113,6 +113,8 @@ test('teachers prepare report snapshots offline and upload them into an administ
   assert.match(tabs, /name="TeacherReportSubmission"/);
   assert.match(screen, /Prepare offline report data/);
   assert.match(screen, /Generate PDF offline/);
+  assert.match(screen, /Teachers can view student reports.*Only administrators can download and print submitted PDFs/s);
+  assert.doesNotMatch(screen, /Sharing\.shareAsync|Print\.printAsync|shareGeneratedReportPdf/);
   assert.match(screen, /Submit report online/);
   assert.match(screen, /FileSystem\.documentDirectory/);
   assert.match(screen, /pendingReportWrites/);
