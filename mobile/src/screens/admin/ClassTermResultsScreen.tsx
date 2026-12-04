@@ -7,7 +7,7 @@ import { useAdminSchool } from '../../api/AdminSchoolContext';
 import { Card, Btn, Loader, Empty } from '../../components/UI';
 import { Colors, Spacing, Fonts } from '../../theme';
 import { AppHeader } from '../../components/AppHeader';
-import { buildClassTermReportPdf, exportReportHtml, printReportHtml } from '../../utils/reportPdf';
+import { buildClassTermReportPdf, exportReportHtml, printReportHtml, shareGeneratedReportPdf } from '../../utils/reportPdf';
 
 type ClassOption = { id: number; name: string };
 type TermOption = { id: number; name: string; academic_year: string; is_current?: boolean };
@@ -33,6 +33,7 @@ export default function ClassTermResultsScreen() {
   const [students, setStudents] = useState<StudentCompleteness[]>([]);
   const [summary, setSummary] = useState<any>(null);
   const [document, setDocument] = useState<Document | null>(null);
+  const [generatedPdfUri, setGeneratedPdfUri] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState('');
@@ -109,6 +110,7 @@ export default function ClassTermResultsScreen() {
         return data;
       }));
       const built = await buildClassTermReportPdf(reports, null, user?.role);
+      setGeneratedPdfUri(built.uri);
       const { data } = await api.post('/admin/class-term-reports/generate', {
         school_code: selectedSchoolCode,
         class_name: className,
@@ -148,7 +150,8 @@ export default function ClassTermResultsScreen() {
       const html = data?.document?.report_html;
       if (typeof html !== 'string' || !html) throw new Error('The saved consolidated report is unavailable.');
       const filename = 'STS-' + className.replace(/[^a-z0-9]+/gi, '-') + '-' + termId;
-      if (mode === 'download') await exportReportHtml(html, filename, user?.role);
+      if (mode === 'download' && generatedPdfUri) await shareGeneratedReportPdf(generatedPdfUri, filename, user?.role);
+      else if (mode === 'download') await exportReportHtml(html, filename, user?.role);
       else await printReportHtml(html, user?.role);
     } catch (e: any) {
       Alert.alert('Report unavailable', e?.response?.data?.error ?? e?.message ?? 'Could not open the consolidated report.');
@@ -187,7 +190,10 @@ export default function ClassTermResultsScreen() {
         {loading && <Loader />}
         {!!summary && <>
           <Card style={{ marginBottom: Spacing.md }}>
-            <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800' }}>Reporting completeness</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800' }}>Reporting completeness</Text>
+              <Btn label="Refresh" size="sm" variant="outline" onPress={() => { void loadCompleteness(); }} />
+            </View>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginTop: Spacing.xs }}>
               {summary.complete_students} of {summary.student_count} active students complete · {summary.incomplete_subject_assessments} incomplete entered assessments
             </Text>
