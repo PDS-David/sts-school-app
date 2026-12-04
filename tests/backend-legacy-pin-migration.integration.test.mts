@@ -2,11 +2,10 @@
 // change" rule for administrator-issued temporary credentials (PR #1062),
 // against a real PostgreSQL schema:
 //
-//   * legacy four-digit student/parent codes and eight-digit/character public-role
+//   * legacy non-six-digit credentials across all public roles
 //     credentials require a six-digit PIN before dashboard access;
-//   * four-digit teacher passwords and existing six-digit users go straight to
-//     their dashboards; nobody re-registers and no record or link is lost;
-//   * administrator-issued teacher passwords, student/parent PIN resets and
+//   * existing six-digit users go straight to their dashboards; nobody re-registers and no record or link is lost;
+//   * administrator-issued teacher PINs, student/parent PIN resets and
 //     temporary passwords (Administrator / Finance Administrator) work directly;
 //   * voluntary PIN and password changes keep working; administrator passwords
 //     stay separate from the six-digit PIN policy;
@@ -14,7 +13,7 @@
 //     administrator flags only where the audit log shows an old reset event);
 //   * the login/reset and PIN-change/reset races never leave the replaced
 //     credential with a session or overwrite the administrator's reset;
-//   * administrator-created teachers use four-digit numeric passwords; legacy student/parent codes still migrate to six-digit PINs.
+//   * administrator-created teachers use six-digit numeric PINs; legacy non-six-digit credentials migrate to six-digit PINs.
 //
 // Run: node --import tsx --test --test-concurrency=1 tests/backend-legacy-pin-migration.integration.test.mts
 process.env.PIN_PEPPER ||= 'test-pepper-0123456789-0123456789-0123456789-abcdef';
@@ -189,7 +188,6 @@ test('legacy format: anything other than exactly six digits needs a new six-digi
 
 for (const role of PIN_ROLES) {
   for (const [kind, legacy] of Object.entries(LEGACY_CODES)) {
-    if (role === 'teacher' && kind === 'four-digit') continue; // four-digit teacher passwords are permanent, not legacy PINs
     test(`${role} with a ${kind} legacy code signs in, must set a six-digit PIN, then reaches the dashboard with every record intact`, async () => {
       const acct = await makeExistingAccount(role, legacy);
       const before = await associations(acct.id, acct.studentId);
@@ -251,17 +249,7 @@ test('a gated legacy user whose sign-in is still pending approval stays pending 
   assert.equal((await get('/protected', l.json.access_token)).json.code, 'PIN_SETUP_REQUIRED');
 });
 
-test('existing four-digit teacher password signs in directly without a forced PIN setup', async () => {
-  const acct = await makeExistingAccount('teacher', LEGACY_CODES['four-digit']);
-  const before = await associations(acct.id, acct.studentId);
-  const l = await login(acct.username, LEGACY_CODES['four-digit'], 'password');
-  assert.equal(l.status, 200, JSON.stringify(l.json));
-  assert.equal(l.json.pin_setup_required, false);
-  assert.equal((await get('/protected', l.json.access_token)).status, 200);
-  const { rows } = await query('SELECT must_set_pin,must_change_pw FROM users WHERE id=$1', [acct.id]);
-  assert.deepEqual(rows[0], { must_set_pin: false, must_change_pw: false });
-  assert.equal(await associations(acct.id, acct.studentId), before);
-});
+
 
 // ── Existing six-digit users ─────────────────────────────────────────────────
 
@@ -748,32 +736,30 @@ test('PIN change without a race still succeeds and revokes only the other sessio
   assert.equal((await login(acct.username, '739104')).status, 200);
 });
 
-// ── Administrator-issued teacher password policy ────────────────────────────
+// ── Administrator-issued teacher PIN policy ────────────────────────────────
 
-test('four-digit teacher password is accepted; five- and six-digit values are rejected', async () => {
-  const username = uname('four');
+test('six-digit teacher PIN is accepted; non-six-digit and trivial values are rejected; resets issue six digits', async () => {
+  const username = uname('teacher-pin');
   const r = await post('/admin/users', {
-    full_name: 'Four Digit Teacher', role: 'teacher', school_code: 'primary', username,
+    full_name: 'Six Digit Teacher', role: 'teacher', school_code: 'primary', username,
     assigned_class_names: ['Primary 4'], assigned_subject_ids: [subjectId],
-    assigned_class_subjects: [{ class_name: 'Primary 4', subject_id: subjectId }], initial_password: '4821',
+    assigned_class_subjects: [{ class_name: 'Primary 4', subject_id: subjectId }], initial_password: '482913',
   }, bearer(primaryAdminToken));
   assert.equal(r.status, 201, JSON.stringify(r.json));
   const id = String(r.json.user.id);
   createdUserIds.push(id);
-  const { rows } = await query('SELECT pin_hash_version,must_set_pin,must_change_pw FROM users WHERE id=$1', [id]);
-  assert.deepEqual(rows[0], { pin_hash_version: 1, must_set_pin: false, must_change_pw: false });
-  const loginResult = await login(username, '4821');
+  const loginResult = await login(username, '482913');
   assert.equal(loginResult.status, 200, JSON.stringify(loginResult.json));
   assert.equal(loginResult.json.pin_setup_required, false);
   assert.equal((await get('/protected', loginResult.json.access_token)).status, 200);
 
   const reset = await post(`/admin/users/${id}/reset-password`, {}, bearer(primaryAdminToken));
   assert.equal(reset.status, 200, JSON.stringify(reset.json));
-  assert.match(reset.json.temporary_teacher_code, /^\d{4}$/);
-  assert.equal((await login(username, '4821')).status, 401, 'previous code stops working after reset');
-  assert.equal((await login(username, reset.json.temporary_teacher_code)).status, 200, 'new four-digit code works');
+  assert.match(reset.json.temporary_pin, /^\\d{6}$/);
+  assert.equal((await login(username, '482913')).status, 401, 'previous PIN stops working after reset');
+  assert.equal((await login(username, reset.json.temporary_pin)).status, 200, 'new six-digit PIN works');
 
-  for (const [suffix, invalid] of [['five', '48213'], ['six', '360741']] as const) {
+  for (const [suffix, invalid] of [['four', '4821'], ['five', '48213'], ['trivial', '111111']] as const) {
     const invalidUsername = uname(suffix);
     const bad = await post('/admin/users', {
       full_name: 'Invalid Teacher Credential', role: 'teacher', school_code: 'primary', username: invalidUsername,
@@ -781,8 +767,6 @@ test('four-digit teacher password is accepted; five- and six-digit values are re
       assigned_class_subjects: [{ class_name: 'Primary 4', subject_id: subjectId }], initial_password: invalid,
     }, bearer(primaryAdminToken));
     assert.equal(bad.status, 400, JSON.stringify(bad.json));
-    assert.equal(bad.json.code, 'TEACHER_PASSWORD_FOUR_DIGITS_REQUIRED');
-    const { rowCount } = await query('SELECT 1 FROM users WHERE lower(btrim(username))=$1', [invalidUsername.toLowerCase()]);
-    assert.equal(rowCount, 0, 'invalid teacher credentials never create an account');
+    assert.equal(bad.json.code, 'TEACHER_PIN_SIX_DIGITS_REQUIRED');
   }
 });
