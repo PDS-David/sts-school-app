@@ -947,6 +947,136 @@ router.post('/log-email', requireGlobalAdmin, async (req, res) => {
 });
 
 // ══════════════════════════════════════════
+// CONSOLIDATED CLASS-TERM REPORTS
+// ══════════════════════════════════════════
+function classTermReportScope(req: Request, res: Response) {
+  const scope = resolveAdminSchoolScope(req.user!, req.query.school_code ?? req.body?.school_code);
+  if (!scope.ok) { res.status(scope.status).json({ error: scope.error }); return null; }
+  if (!scope.schoolCode) { res.status(400).json({ error: 'Select a school before accessing class-term reports.' }); return null; }
+  return scope.schoolCode;
+}
+
+router.get('/class-term-report-settings', async (req, res) => {
+  const schoolCode = classTermReportScope(req, res);
+  if (!schoolCode) return;
+  const { rows } = await query("SELECT auto_generate,updated_at,updated_by FROM class_term_report_settings WHERE school_code=$1", [schoolCode]);
+  return res.json({ school_code: schoolCode, auto_generate: rows[0]?.auto_generate ?? false, settings: rows[0] ?? null });
+});
+
+router.put('/class-term-report-settings', async (req, res) => {
+  const schoolCode = classTermReportScope(req, res);
+  if (!schoolCode) return;
+  if (typeof req.body?.auto_generate !== 'boolean') return res.status(400).json({ error: 'auto_generate must be a boolean.' });
+  const { rows } = await query(
+    "INSERT INTO class_term_report_settings(school_code,auto_generate,updated_by,updated_at) VALUES($1,$2,$3,clock_timestamp()) ON CONFLICT(school_code) DO UPDATE SET auto_generate=EXCLUDED.auto_generate,updated_by=EXCLUDED.updated_by,updated_at=clock_timestamp() RETURNING auto_generate,updated_at,updated_by",
+    [schoolCode, req.body.auto_generate, req.user!.id],
+  );
+  await auditStrict(req.user!, 'update_class_term_report_settings', 'class_term_report_settings', schoolCode,
+    'administrator changed automatic consolidated class-term report generation',
+    auditContextFromRequest(req, { schoolCode, metadata: { auto_generate: req.body.auto_generate } }));
+  return res.json({ school_code: schoolCode, settings: rows[0] });
+});
+
+router.get('/class-term-report-completeness', async (req, res) => {
+  const schoolCode = classTermReportScope(req, res);
+  if (!schoolCode) return;
+  const className = typeof req.query.class_name === 'string' ? req.query.class_name.trim() : '';
+  const termId = Number(req.query.term_id);
+  if (!className || !Number.isSafeInteger(termId) || termId <= 0) return res.status(400).json({ error: 'A class_name and valid term_id are required.' });
+  const [{ rows: classes }, { rows: terms }] = await Promise.all([
+    query('SELECT 1 FROM classes WHERE school_code=$1 AND name=$2', [schoolCode, className]),
+    query('SELECT id,name,academic_year FROM terms WHERE school_code=$1 AND id=$2', [schoolCode, termId]),
+  ]);
+  if (!classes[0] || !terms[0]) return res.status(404).json({ error: 'The selected class or reporting term does not belong to this school.' });
+  const students = await getStudentTermCompleteness({
+    schoolCode, termIds: [termId], className, onlyEnteredAssessments: true,
+    access: { role: 'admin', userId: req.user!.id },
+  });
+  const summary = {
+    student_count: students.length,
+    complete_students: students.filter(item => item.is_complete).length,
+    incomplete_students: students.filter(item => !item.is_complete).length,
+    expected_subject_assessments: students.reduce((sum, item) => sum + item.expected_subject_count, 0),
+    complete_subject_assessments: students.reduce((sum, item) => sum + item.complete_subject_count, 0),
+    incomplete_subject_assessments: students.reduce((sum, item) => sum + item.incomplete_subject_count, 0),
+    is_complete: students.length > 0 && students.every(item => item.is_complete),
+  };
+  const { rows: existing } = await query("SELECT id,generated_at,roster_student_count FROM class_term_report_documents WHERE school_code=$1 AND class_name=$2 AND term_id=$3", [schoolCode, className, termId]);
+  return res.json({ term: terms[0], class_name: className, summary, students, document: existing[0] ?? null });
+});
+
+router.post('/class-term-reports/generate', async (req, res) => {
+  const schoolCode = classTermReportScope(req, res);
+  if (!schoolCode) return;
+  const className = typeof req.body?.class_name === 'string' ? req.body.class_name.trim() : '';
+  const termId = Number(req.body?.term_id);
+  const html = req.body?.report_html;
+  if (!className || !Number.isSafeInteger(termId) || termId <= 0 || typeof html !== 'string' || !html.trim() || html.length > 10_000_000) {
+    return res.status(400).json({ error: 'Provide a class, valid term, and consolidated report HTML (maximum 10 MB).' });
+  }
+  const { rows: settings } = await query('SELECT auto_generate FROM class_term_report_settings WHERE school_code=$1', [schoolCode]);
+  if (settings[0]?.auto_generate !== true) return res.status(409).json({ error: 'Automatic consolidated report generation is disabled by the administrator.' });
+  const [{ rows: classes }, { rows: terms }] = await Promise.all([
+    query('SELECT 1 FROM classes WHERE school_code=$1 AND name=$2', [schoolCode, className]),
+    query('SELECT id,name,academic_year FROM terms WHERE school_code=$1 AND id=$2', [schoolCode, termId]),
+  ]);
+  if (!classes[0] || !terms[0]) return res.status(404).json({ error: 'The selected class or reporting term does not belong to this school.' });
+  const students = await getStudentTermCompleteness({
+    schoolCode, termIds: [termId], className, onlyEnteredAssessments: true,
+    access: { role: 'admin', userId: req.user!.id },
+  });
+  if (!students.length || students.some(item => !item.is_complete)) {
+    return res.status(409).json({
+      error: 'The consolidated class result cannot be generated while active students have incomplete entered assessments.',
+      incomplete_students: students.filter(item => !item.is_complete).map(item => ({
+        student_id: item.student_id, student_name: item.student_name,
+        incomplete_subject_count: item.incomplete_subject_count,
+        subjects: item.subjects.filter(subject => !subject.is_complete),
+      })),
+    });
+  }
+  const { rows: inserted } = await query(
+    "INSERT INTO class_term_report_documents(school_code,class_name,term_id,academic_year,roster_student_count,report_html,generated_by) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(school_code,class_name,term_id) DO NOTHING RETURNING id,school_code,class_name,term_id,academic_year,roster_student_count,generated_at",
+    [schoolCode, className, termId, terms[0].academic_year, students.length, html, req.user!.id],
+  );
+  if (inserted[0]) {
+    await auditStrict(req.user!, 'generate_consolidated_class_term_report', 'class_term_report_document', inserted[0].id,
+      'system generated an idempotent consolidated class-term report after completeness checks passed',
+      auditContextFromRequest(req, { schoolCode, metadata: { class_name: className, term_id: termId, roster_student_count: students.length } }));
+    return res.status(201).json({ created: true, document: inserted[0] });
+  }
+  const { rows: existing } = await query(
+    'SELECT id,school_code,class_name,term_id,academic_year,roster_student_count,generated_at FROM class_term_report_documents WHERE school_code=$1 AND class_name=$2 AND term_id=$3',
+    [schoolCode, className, termId],
+  );
+  return res.json({ created: false, document: existing[0] });
+});
+
+router.get('/class-term-reports', async (req, res) => {
+  const schoolCode = classTermReportScope(req, res);
+  if (!schoolCode) return;
+  const termId = req.query.term_id === undefined ? null : Number(req.query.term_id);
+  const className = typeof req.query.class_name === 'string' ? req.query.class_name.trim() : null;
+  if (termId !== null && (!Number.isSafeInteger(termId) || termId <= 0)) return res.status(400).json({ error: 'term_id must be a positive integer.' });
+  const { rows } = await query(
+    'SELECT id,school_code,class_name,term_id,academic_year,roster_student_count,generated_at FROM class_term_report_documents WHERE school_code=$1 AND ($2::int IS NULL OR term_id=$2) AND ($3::text IS NULL OR class_name=$3) ORDER BY generated_at DESC,class_name',
+    [schoolCode, termId, className],
+  );
+  return res.json({ documents: rows });
+});
+
+router.get('/class-term-reports/:id', async (req, res) => {
+  const schoolCode = classTermReportScope(req, res);
+  if (!schoolCode) return;
+  const { rows } = await query(
+    'SELECT id,school_code,class_name,term_id,academic_year,roster_student_count,report_html,generated_at FROM class_term_report_documents WHERE id=$1 AND school_code=$2',
+    [req.params.id, schoolCode],
+  );
+  if (!rows[0]) return res.status(404).json({ error: 'Consolidated class-term report not found.' });
+  return res.json({ document: rows[0] });
+});
+
+// ══════════════════════════════════════════
 // EXCEL EXPORT (mirrors STS export)
 // ══════════════════════════════════════════
 router.get('/export/excel', async (req, res) => {
