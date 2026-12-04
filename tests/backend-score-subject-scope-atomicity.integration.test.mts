@@ -293,7 +293,7 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     assert.equal(classTeacherSavedScore[0].class_name, 'Primary 4', 'score is recorded against the assigned physical class');
     assert.equal(Number(classTeacherSavedScore[0].total), 50, 'server-calculated score total is persisted');
 
-    const subjectTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[1], termIds[0]), subjectTeacher.token);
+    const subjectTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
     assert.equal(subjectTeacherBeforeProgression.status, 409,
       'a subject teacher must wait until the class teacher has saved the student progression decision');
     await query(
