@@ -16,7 +16,7 @@
 //     administrator flags only where the audit log shows an old reset event);
 //   * the login/reset and PIN-change/reset races never leave the replaced
 //     credential with a session or overwrite the administrator's reset;
-//   * a four-digit initial teacher PIN is rejected with an actionable message.
+//   * administrator-created teachers use four-digit numeric passwords; legacy student/parent codes still migrate to six-digit PINs.
 //
 // Run: node --import tsx --test --test-concurrency=1 tests/backend-legacy-pin-migration.integration.test.mts
 process.env.PIN_PEPPER ||= 'test-pepper-0123456789-0123456789-0123456789-abcdef';
