@@ -341,3 +341,99 @@ test('student self-registration can create an online-only profile without an adm
     if (userId) await query('DELETE FROM users WHERE id=$1', [userId]);
   }
 });
+
+
+test('teacher self-registration stores multiple requested class-teacher allocations as pending', async () => {
+  const username = `bsec8-teacher-class-${suffix()}`;
+  let userId: string | undefined;
+  try {
+    const { rows: classes } = await query(
+      "SELECT name FROM classes WHERE school_code='primary' ORDER BY id LIMIT 2",
+    );
+    assert.equal(classes.length, 2, 'fixture requires two primary-school classes');
+    const classNames = classes.map(row => String(row.name));
+    const result = await registerSelfServiceAccount({
+      role: 'teacher',
+      fullName: 'BSEC8 Class Teacher',
+      phone: phone(),
+      schoolCode: 'primary',
+      username,
+      passwordHash: 'test-password-hash',
+      teacherType: 'class_teacher',
+      teacherClassNames: classNames,
+      teacherSubjectIds: [],
+    });
+    assert.deepEqual(result, { kind: 'registered', username });
+    const { rows: users } = await query(
+      'SELECT id, pending_admin_review FROM users WHERE username=$1',
+      [username],
+    );
+    userId = String(users[0].id);
+    assert.equal(users[0].pending_admin_review, true);
+    const { rows: assignments } = await query(
+      'SELECT role,status,origin FROM teacher_assignments WHERE user_id=$1 ORDER BY id',
+      [userId],
+    );
+    assert.equal(assignments.length, 2);
+    assert.ok(assignments.every(row => row.role === 'class_teacher' && row.status === 'pending' && row.origin === 'self_registration'));
+  } finally {
+    if (userId) await query('DELETE FROM users WHERE id=$1', [userId]);
+    else await query('DELETE FROM users WHERE username=$1', [username]);
+  }
+});
+
+test('teacher self-registration stores subject-by-class choices as pending exact grants', async () => {
+  const username = `bsec8-teacher-subject-${suffix()}`;
+  let userId: string | undefined;
+  const classNames = [`BSEC8 Subject Class A ${suffix()}`, `BSEC8 Subject Class B ${suffix()}`];
+  try {
+    await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3)',
+      ['secondary', classNames[0], classNames[1]],
+    );
+    const { rows: subjects } = await query(
+      "SELECT id FROM subjects WHERE school_code='secondary' ORDER BY id LIMIT 2",
+    );
+    assert.equal(subjects.length, 2, 'migration 0024 supplies two canonical secondary-school subjects');
+    const subjectIds = subjects.map(row => Number(row.id));
+    await assert.rejects(
+      registerSelfServiceAccount({
+        role: 'teacher',
+        fullName: 'BSEC8 Subject Teacher',
+        phone: phone(),
+        schoolCode: 'secondary',
+        username,
+        passwordHash: 'test-password-hash',
+        teacherType: 'subject_teacher',
+        teacherClassNames: classNames,
+        teacherSubjectIds: [...subjectIds, subjectIds[0]],
+      }),
+      /Teaching subjects must be unique/,
+    );
+    const result = await registerSelfServiceAccount({
+      role: 'teacher',
+      fullName: 'BSEC8 Subject Teacher',
+      phone: phone(),
+      schoolCode: 'secondary',
+      username,
+      passwordHash: 'test-password-hash',
+      teacherType: 'subject_teacher',
+      teacherClassNames: classNames,
+      teacherSubjectIds: subjectIds,
+    });
+    assert.deepEqual(result, { kind: 'registered', username });
+    const { rows: users } = await query('SELECT id FROM users WHERE username=$1', [username]);
+    userId = String(users[0].id);
+    const { rows: assignments } = await query(
+      'SELECT role,status,origin,subject_id FROM teacher_assignments WHERE user_id=$1',
+      [userId],
+    );
+    assert.equal(assignments.length, 4);
+    assert.ok(assignments.every(row => row.role === 'subject_teacher' && row.status === 'pending' && row.origin === 'self_registration'));
+    assert.deepEqual(new Set(assignments.map(row => Number(row.subject_id))), new Set(subjectIds));
+  } finally {
+    if (userId) await query('DELETE FROM users WHERE id=$1', [userId]);
+    else await query('DELETE FROM users WHERE username=$1', [username]);
+    await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['secondary', classNames]);
+  }
+});

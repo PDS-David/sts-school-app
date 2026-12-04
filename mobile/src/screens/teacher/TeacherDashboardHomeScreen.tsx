@@ -1,77 +1,106 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { View, Text, ScrollView, RefreshControl, TouchableOpacity, Modal } from 'react-native';
 import api from '../../api/client';
 import { useAuth } from '../../api/AuthContext';
-import { Card, Loader } from '../../components/UI';
-import { PageContainer } from '../../components/layout';
+import { Card } from '../../components/UI';
+import TeacherRosterList from '../../components/TeacherRosterList';
 import { Colors, Spacing, Fonts } from '../../theme';
 import { AppHeader } from '../../components/AppHeader';
+import type { TeacherRosterStudent } from '../../utils/teacherRoster';
+import TeacherStudentRecordScreen from './TeacherStudentRecordScreen';
 
 export default function TeacherDashboardHomeScreen({ navigation }: any) {
   const { user } = useAuth();
-  const teacherClasses = [...new Set([user?.assigned_class, ...(user?.assigned_class_names ?? [])].filter(Boolean))];
   const [term, setTerm] = useState<any>(null);
-  const [studentCount, setStudentCount] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
+  const [termError, setTermError] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
-
-  const load = useCallback(async () => {
-    setLoadError('');
-    const errors: string[] = [];
-    try {
-      const { data } = await api.get('/academic/terms/current');
-      setTerm(data.term ?? null);
-    } catch {
-      errors.push('current term');
-    }
-    try {
-      const { data } = await api.get('/students');
-      setStudentCount((data.students ?? []).length);
-    } catch {
-      errors.push('assigned-class report roster');
-    }
-    if (errors.length) setLoadError(`Could not refresh ${errors.join(' and ')}. Pull down or retry.`);
-    setLoading(false);
-  }, [user?.id, user?.school_code, user?.assigned_class, user?.assigned_class_names?.join('|')]);
+  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
 
   useEffect(() => {
-    setTerm(null);
-    setStudentCount(null);
-    setLoading(true);
-    void load();
-  }, [load]);
+    let active = true;
+    setTermError('');
+    api.get('/academic/terms/current')
+      .then(({ data }) => { if (active) setTerm(data.term ?? null); })
+      .catch(() => { if (active) setTermError('Current term information could not be loaded.'); })
+      .finally(() => { if (active) setRefreshing(false); });
+    return () => { active = false; };
+  }, [user?.id, user?.school_code, refreshKey]);
 
-  if (loading) return <Loader />;
+  const openStudent = (student: TeacherRosterStudent) => setSelectedStudentId(student.id);
+  const closeStudentRecord = useCallback(() => {
+    setSelectedStudentId(null);
+    setRefreshKey(value => value + 1);
+  }, []);
+  // Reuse the existing Reports stack for record-entry screens while keeping the
+  // selected student's record in a dashboard modal. No duplicate navigation
+  // stack or teacher-reporting implementation is introduced.
+  const recordNavigation = useMemo(() => ({
+    addListener: () => () => {},
+    navigate: (screen: string, params?: any) => {
+      setSelectedStudentId(null);
+      navigation.getParent()?.navigate('ReportsTab', { screen, params });
+    },
+    goBack: closeStudentRecord,
+  }), [navigation, closeStudentRecord]);
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
       <AppHeader
         title={`Hi, ${user?.username ?? ''}`}
-        subtitle={[teacherClasses.length ? teacherClasses.join(', ') : null, term ? `${term.name} · ${term.academic_year}` : null].filter(Boolean).join(' · ') || undefined}
+        subtitle={term ? `${term.name} · ${term.academic_year}` : 'Your assigned teaching classes'}
       />
-      <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
-        <PageContainer style={{ padding: Spacing.md }}>
-          {!!loadError && (
-            <Card style={{ marginBottom: Spacing.sm }}>
-              <Text style={{ color: Colors.error, fontSize: Fonts.sizes.sm }}>{loadError}</Text>
-              <TouchableOpacity onPress={() => load()} style={{ marginTop: Spacing.sm }}>
-                <Text style={{ color: Colors.primary, fontWeight: '700' }}>Retry</Text>
-              </TouchableOpacity>
-            </Card>
-          )}
-          <Card>
-            <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>Active physical report roster</Text>
-            <Text style={{ color: Colors.text, fontSize: 30, fontWeight: '800' }}>{studentCount ?? '—'}</Text>
-            <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginTop: 6 }}>
-              You can generate term and session reports for students in your assigned physical class. Online learning accounts and classes are managed separately.
+      <ScrollView
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => {
+          setRefreshing(true);
+          setRefreshKey(value => value + 1);
+        }} />}
+      >
+        <View style={{ padding: Spacing.md }}>
+          {!!termError && <Card style={{ marginBottom: Spacing.sm }}>
+            <Text style={{ color: Colors.error, fontSize: Fonts.sizes.sm }}>{termError}</Text>
+            <TouchableOpacity onPress={() => setRefreshKey(value => value + 1)} style={{ marginTop: Spacing.sm }}>
+              <Text style={{ color: Colors.primary, fontWeight: '700' }}>Retry</Text>
+            </TouchableOpacity>
+          </Card>}
+          <Card style={{ marginBottom: Spacing.md }}>
+            <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>Your authorised physical-class roster</Text>
+            <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, marginTop: 6 }}>
+              Select a student below to view their academic record, enter reporting data and make permitted class-progression decisions.
             </Text>
-            <TouchableOpacity onPress={() => navigation.getParent()?.navigate('ReportsTab', { screen: 'Students' })} style={{ marginTop: Spacing.md }}>
-              <Text style={{ color: Colors.primary, fontWeight: '700' }}>Open student reports</Text>
+            <TouchableOpacity onPress={() => navigation.getParent()?.navigate('ReportsTab', { screen: 'ReportsHome' })} style={{ marginTop: Spacing.md }}>
+              <Text style={{ color: Colors.primary, fontWeight: '700' }}>Open Reports and record-entry tools</Text>
             </TouchableOpacity>
           </Card>
-        </PageContainer>
+          <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.sm }}>Assigned classes and students</Text>
+          <TeacherRosterList
+            navigation={navigation}
+            refreshKey={refreshKey}
+            onStudentPress={openStudent}
+          />
+        </View>
       </ScrollView>
+      <Modal
+        visible={!!selectedStudentId}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={closeStudentRecord}
+      >
+        <View style={{ flex: 1, backgroundColor: Colors.background }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: Colors.border }}>
+            <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800' }}>Student record</Text>
+            <TouchableOpacity onPress={closeStudentRecord} accessibilityRole="button" accessibilityLabel="Close student record">
+              <Text style={{ color: Colors.primary, fontWeight: '700' }}>Close</Text>
+            </TouchableOpacity>
+          </View>
+          {selectedStudentId && (
+            <TeacherStudentRecordScreen
+              route={{ params: { studentId: selectedStudentId } }}
+              navigation={recordNavigation}
+            />
+          )}
+        </View>
+      </Modal>
     </View>
   );
 }

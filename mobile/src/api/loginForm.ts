@@ -20,14 +20,43 @@ export function normalizeLoginSecret(mode: CredentialMode, raw: string): string 
  * (including trivial-PIN rejection) and on which role an account has.
  * Returns an error message, or null when the form may be submitted.
  */
-export function validateLoginInput(mode: CredentialMode, username: string, secret: string): string | null {
-  if (!username.trim()) return mode === 'pin' ? 'Enter your username and six-digit PIN.' : 'Enter your username and password.';
-  if (!secret) return mode === 'pin' ? 'Enter your username and six-digit PIN.' : 'Enter your username and password.';
-  if (mode === 'pin' && !new RegExp(`^\\d{${PIN_LENGTH}}$`).test(secret)) return 'Your PIN is exactly six digits.';
+export function validateLoginInput(mode: CredentialMode, username: string, secret: string, unified = false): string | null {
+  const missing = unified ? 'Enter your username and PIN or password.'
+    : mode === 'pin' ? 'Enter your username and six-digit PIN.' : 'Enter your username and password.';
+  if (!username.trim() || !secret) return missing;
+  // The unified sign-in field accepts either a PIN or an administrator password.
+  // The server verifies the secret against the account's actual role.
+  if (!unified && mode === 'pin' && !/^\d{6}$/.test(secret)) return 'Your PIN is exactly six digits.';
   return null;
 }
 
-export const GENERIC_LOGIN_FAILURE = 'Incorrect username or PIN.';
+export const GENERIC_LOGIN_FAILURE = 'Incorrect username or sign-in details.';
+/** Backend reply code when a username is shared by teachers at several schools and no school was chosen. */
+export const SCHOOL_REQUIRED_CODE = 'SCHOOL_REQUIRED';
+export const SCHOOL_REQUIRED_FALLBACK =
+  'More than one school uses this username. Select your school from the list and sign in again.';
+export const SCHOOL_LIST_FAILURE =
+  'Could not load the school list. Teachers need it to sign in; check your connection and tap Retry.';
+
+export interface LoginSchool { code: string; name: string }
+
+/**
+ * Validate GET /auth/login-schools. Anything that is not a well-formed
+ * { schools: [{ code, name }] } yields an empty list; the picker never invents schools.
+ */
+export function parseLoginSchools(data: unknown): LoginSchool[] {
+  const list = (data as { schools?: unknown } | null | undefined)?.schools;
+  if (!Array.isArray(list)) return [];
+  const seen = new Set<string>();
+  const out: LoginSchool[] = [];
+  for (const item of list) {
+    const code = typeof item?.code === 'string' ? item.code.trim() : '';
+    if (!code || seen.has(code)) continue;
+    seen.add(code);
+    out.push({ code, name: typeof item?.name === 'string' && item.name.trim() ? item.name.trim() : code });
+  }
+  return out;
+}
 export const NETWORK_FAILURE =
   'Could not reach the server — check your connection, or it may just be starting back up after a period of inactivity (can take up to a minute). The first login on a device needs this to succeed; once signed in, you can keep working offline.';
 
@@ -43,6 +72,9 @@ export function loginErrorMessage(e: any): string {
   const res = e?.response;
   if (!res) return NETWORK_FAILURE;
   if (res.status === 401) return GENERIC_LOGIN_FAILURE;
+  if (res.status === 409 && res.data?.code === SCHOOL_REQUIRED_CODE) {
+    return typeof res.data?.error === 'string' && res.data.error ? res.data.error : SCHOOL_REQUIRED_FALLBACK;
+  }
   const serverMessage = typeof res.data?.error === 'string' ? res.data.error : '';
   if (res.status === 403 || res.status === 429 || res.status === 503) {
     return serverMessage || GENERIC_LOGIN_FAILURE;

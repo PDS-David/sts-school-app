@@ -13,10 +13,12 @@ import { accountKeyFor } from '../utils/usernames.js';
 import { classUsernameFromName } from '../utils/usernamePolicy.js';
 import { clearAccountThrottle } from '../utils/loginThrottle.js';
 import { getBackupStatus, runBackup, BackupConfigError } from '../utils/backup.js';
-import { assertTeacherReadyForApproval, normalizeTeacherSubjectIds, TeacherAssignmentValidationError, validateTeacherAssignments } from '../utils/teacherAssignments.js';
+import { assertTeacherReadyForApproval, normalizeTeacherSubjectIds, synchronizeAdminTeacherAssignments, TeacherAssignmentValidationError, validateTeacherAssignments } from '../utils/teacherAssignments.js';
 import type { AuthUser } from '../types/index.js';
 import { approveRegistration, rejectRegistration } from '../utils/registrationDecisions.js';
 import { resolveLearningAccessPolicy } from '../utils/learningAccessPolicy.js';
+import { getStudentTermCompleteness, summarizeSessionCompleteness } from '../services/reportCompleteness.js';
+import { termRank } from '../utils/terms.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('admin'));
@@ -220,14 +222,8 @@ function blankToNull<T>(v: T): T | null {
   return v;
 }
 
-/**
- * Older admin app builds send the retired four-digit teacher code. It is
- * rejected, never stored, so a four-digit code cannot become a permanent
- * credential. The message tells the administrator exactly what to do.
- */
-export const TEACHER_FOUR_DIGIT_PIN_MESSAGE =
-  'A four-digit teacher code is no longer accepted. Teachers now sign in with a six-digit PIN. ' +
-  'Update the admin app to the latest version, then create the teacher again with a six-digit PIN.';
+/** Teacher PINs are exactly six numeric digits. */
+export const TEACHER_PIN_FORMAT_MESSAGE = 'Teacher PIN must be exactly six digits (numbers only).';
 
 router.post('/users', async (req, res) => {
   const { username, full_name, role, school_code, assigned_class, assigned_class_names, assigned_subject_ids, assigned_class_subjects, phone, email, access_expires_at, initial_password } = req.body ?? {};
@@ -265,29 +261,15 @@ router.post('/users', async (req, res) => {
   // is handing out for a limited time. Admin accounts never expire this way.
   const expiresAt = (role === 'teacher' || role === 'parent') ? (access_expires_at ?? null) : null;
 
-  // Teacher accounts: admin sets a temporary six-digit PIN directly,
-  // per explicit school-owner request — teachers sign in with the PIN
-  // the admin gave them and go straight to their dashboard (no forced
-  // first-sign-in change; they may change it voluntarily at any time),
+  // Teacher accounts: admin sets the initial six-digit PIN.
   // rather than self-activating via a one-time code. Deliberately scoped to
   // 'teacher' only; every other role still goes through the Task C
   // activation-code flow below unchanged.
   if (role === 'teacher') {
-    // Administrator-issued six-digit PIN (same rule as every student/parent/
-    // teacher PIN). It is stored as a normal PIN: must_set_pin and
-    // must_change_pw are both FALSE, so the teacher signs in with it and goes
-    // straight to the dashboard. No PIN-setup screen is forced; the teacher may
-    // change it any time from More. A four-digit code is never accepted as an
-    // initial credential, so it cannot become a permanent one.
-    const initialPinCheck = checkPin(initial_password);
-    if (!initialPinCheck.ok) {
-      if (typeof initial_password === 'string' && /^\d{4}$/.test(initial_password)) {
-        return res.status(400).json({
-          error: TEACHER_FOUR_DIGIT_PIN_MESSAGE,
-          code: 'TEACHER_PIN_SIX_DIGITS_REQUIRED',
-        });
-      }
-      return res.status(400).json({ error: `Teacher PIN: ${(initialPinCheck as { ok: false; message: string }).message}` });
+    // Administrator-issued six-digit teacher PIN, stored using the shared PIN hash.
+    const teacherPinCheck = checkPin(initial_password);
+    if (!teacherPinCheck.ok) {
+      return res.status(400).json({ error: teacherPinCheck.message, code: 'TEACHER_PIN_SIX_DIGITS_REQUIRED' });
     }
 
     let subjectIds: number[];
@@ -310,9 +292,7 @@ router.post('/users', async (req, res) => {
       return res.status(400).json({ error: 'assigned_class_names must be an array of unique class names.' });
     }
     const classNames = rawClassNames.filter(name => name !== assignedClassN);
-    const classSubjectGrants = Array.isArray(assigned_class_subjects)
-      ? assigned_class_subjects
-      : classNames.flatMap((class_name: string) => subjectIds.map(subject_id => ({ class_name, subject_id })));
+    const classSubjectGrants = Array.isArray(assigned_class_subjects) ? assigned_class_subjects : [];
     if (!Array.isArray(classSubjectGrants) || classSubjectGrants.some((grant: any) =>
       !grant || typeof grant.class_name !== 'string' || !grant.class_name.trim() ||
       !Number.isSafeInteger(grant.subject_id) || grant.subject_id <= 0 ||
@@ -321,12 +301,12 @@ router.post('/users', async (req, res) => {
       return res.status(400).json({ error: 'assigned_class_subjects must contain unique valid class/subject assignments within the selected classes and subjects.' });
     }
     if (!assignedClassN && (!classSubjectGrants.length || !subjectIds.length)) {
-      return res.status(400).json({ error: 'A subject teacher must have at least one assigned class and one assigned subject.' });
+      return res.status(400).json({ error: 'A subject teacher must have explicit class/subject pairs, at least one assigned class and one assigned subject.' });
     }
 
     let hash: string;
     try {
-      hash = await hashPin(String(initial_password));
+      hash = await hashPin(initial_password);
     } catch (error) {
       if (error instanceof PinConfigError) {
         return res.status(503).json({ error: 'PIN service is not configured. Contact the system administrator.' });
@@ -342,12 +322,12 @@ router.post('/users', async (req, res) => {
           if (classRows.length !== classNames.length) throw new TeacherAssignmentValidationError('Every additional or subject-teacher class must belong to the selected school.');
         }
         if (isClassTeacher) {
-          const classesToAssign = [assignedClassN!, ...classNames];
+          const classesToAssign = [assignedClassN!];
           await client.query('SELECT id FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY name FOR UPDATE', [schoolCodeN, classesToAssign]);
           const { rows: conflicts } = await client.query(
             `SELECT assigned_class FROM users
              WHERE role='teacher' AND school_code=$1 AND assigned_class IS NOT NULL
-               AND (assigned_class=ANY($2::text[]) OR assigned_class_names && $2::text[])
+               AND assigned_class=ANY($2::text[])
              LIMIT 1`,
             [schoolCodeN, classesToAssign],
           );
@@ -373,9 +353,10 @@ router.post('/users', async (req, res) => {
             [rows[0].id, schoolCodeN, grant.subject_id, req.user!.id, grant.class_name.trim()],
           );
         }
+        await synchronizeAdminTeacherAssignments(client, rows[0].id, req.user!.id);
         await auditInTransaction(
           client, req.user!, 'add_user', 'user', rows[0].id,
-          'teacher account created with administrator-issued temporary six-digit PIN; no forced change at first sign-in',
+          'teacher account created with administrator-issued six-digit PIN',
           auditContextFromRequest(req, { schoolCode: schoolCodeN, metadata: { target_user_id: rows[0].id, assigned_subject_count: subjectIds.length } }),
         );
         return rows[0];
@@ -535,12 +516,6 @@ router.put('/users/:id', async (req, res) => {
             class_name: grant.class_name.trim(),
             subject_id: grant.subject_id,
           }));
-        } else if (!nextClass) {
-          // Compatibility for older clients: preserve their former
-          // subject-by-class Cartesian assignment until they use the matrix UI.
-          nextClassSubjectGrants = nextClassNames.flatMap(class_name =>
-            nextSubjectIds.map(subject_id => ({ class_name, subject_id })),
-          );
         }
         // Same minimum as POST: a subject teacher (no primary class) must end up
         // with at least one class, one subject and one class/subject grant. Only
@@ -550,15 +525,15 @@ router.put('/users/:id', async (req, res) => {
         const allocationsRewritten = current.role !== 'teacher' || hasClassNames || hasSubjectIds ||
           hasClassSubjectGrants || convertedType;
         if (!nextClass && allocationsRewritten && (!nextClassSubjectGrants.length || !nextSubjectIds.length)) {
-          throw new TeacherAssignmentValidationError('A subject teacher must have at least one assigned class and one assigned subject.');
+          throw new TeacherAssignmentValidationError('A subject teacher must have explicit class/subject pairs, at least one assigned class and one assigned subject.');
         }
         if (nextClass) {
-          const classesToAssign = [nextClass, ...nextClassNames];
+          const classesToAssign = [nextClass];
           await client.query('SELECT id FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) FOR UPDATE', [nextSchool, classesToAssign]);
           const { rows: conflicts } = await client.query(
             `SELECT id, assigned_class FROM users
              WHERE role='teacher' AND school_code=$1 AND id<>$3 AND assigned_class IS NOT NULL
-               AND (assigned_class=ANY($2::text[]) OR assigned_class_names && $2::text[])
+               AND assigned_class=ANY($2::text[])
              LIMIT 1`,
             [nextSchool, classesToAssign, req.params.id],
           );
@@ -586,7 +561,51 @@ router.put('/users/:id', async (req, res) => {
       );
       if (!rows[0]) return { user: null };
 
-       if (nextRole !== 'teacher' || hasClassNames || hasSubjectIds || hasClassSubjectGrants || nextClass || convertedType) {
+       if (nextRole !== 'teacher' || hasClassSubjectGrants || convertedType) {
+         const { rows: previousPairs } = await client.query(
+           `SELECT c.id AS class_id,tcs.subject_id FROM teacher_class_subjects tcs
+             JOIN classes c ON c.id=tcs.class_id WHERE tcs.user_id=$1 AND c.school_code=$2`,
+           [req.params.id, current.school_code],
+         );
+         const nextPairKeys = new Set(nextClassSubjectGrants.map(grant => `${grant.class_name}:${grant.subject_id}`));
+         for (const previous of previousPairs) {
+           const { rows: previousClass } = await client.query('SELECT name FROM classes WHERE id=$1', [previous.class_id]);
+           if (previousClass[0] && !nextPairKeys.has(`${previousClass[0].name}:${Number(previous.subject_id)}`)) {
+             await client.query(
+               `UPDATE teacher_assignments SET status='inactive',decided_by=$3,decided_at=clock_timestamp(),
+                       review_note='Revoked by explicit administrator allocation edit',updated_at=clock_timestamp()
+                 WHERE user_id=$1 AND school_code=$2 AND class_id=$4 AND role='subject_teacher'
+                   AND subject_id=$5 AND status='approved'`,
+               [req.params.id, current.school_code, req.user!.id, previous.class_id, previous.subject_id],
+             );
+           }
+         }
+         if (hasAssignedClass && current.assigned_class && current.assigned_class !== nextClass) {
+           await client.query(
+             `UPDATE teacher_assignments ta SET status='inactive',decided_by=$3,decided_at=clock_timestamp(),
+                     review_note='Revoked by explicit administrator class reassignment',updated_at=clock_timestamp()
+               FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id
+                 AND c.name=$4 AND ta.role='class_teacher' AND ta.status='approved'`,
+             [req.params.id, current.school_code, req.user!.id, current.assigned_class],
+           );
+         }
+         if (hasClassNames && current.assigned_class) {
+           await client.query(
+             `UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_ADDITIONAL_CLASS',
+                     updated_at=clock_timestamp()
+               FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id
+                 AND c.name=ANY($3::text[]) AND ta.role='class_teacher' AND ta.status='approved' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true'`,
+             [req.params.id, current.school_code, current.assigned_class_names ?? []],
+           );
+         }
+         if (nextRole !== 'teacher') {
+           await client.query(
+             `UPDATE teacher_assignments SET status='inactive',decided_by=$2,decided_at=clock_timestamp(),
+                     review_note='Teacher role removed by administrator',updated_at=clock_timestamp()
+               WHERE user_id=$1 AND status='approved'`,
+             [req.params.id, req.user!.id],
+           );
+         }
          await client.query('DELETE FROM teacher_class_subjects WHERE user_id=$1', [req.params.id]);
          for (const grant of nextClassSubjectGrants) {
            await client.query(
@@ -609,6 +628,10 @@ router.put('/users/:id', async (req, res) => {
           );
         }
       }
+      if (nextRole !== current.role || hasAssignedClass || hasClassNames || hasSubjectIds || hasClassSubjectGrants ||
+          nextSchool !== current.school_code) {
+        await synchronizeAdminTeacherAssignments(client, req.params.id, req.user!.id);
+      }
       await auditInTransaction(
         client, req.user!, 'edit_user', 'user', req.params.id,
         'user account and access assignments updated',
@@ -630,7 +653,7 @@ router.put('/users/:id', async (req, res) => {
 });
 
 router.post('/users/:id/reset-password', async (req, res) => {
-  let result: { password: string; isPin: boolean } | null;
+  let result: { credential: string; isPin: boolean } | null;
   try {
     result = await withTransaction(async (client) => {
       const { rows: existing } = await client.query(
@@ -639,13 +662,28 @@ router.post('/users/:id/reset-password', async (req, res) => {
       );
       if (!existing[0]) return null;
 
-      // Students, parents and teachers: administrator-verified recovery. The
-      // administrator issues a secure random temporary six-digit PIN, shown
-      // once in this response only. It works as a normal PIN: no forced
-      // change at next sign-in (the user may change it voluntarily). Every
-      // session is revoked, so the old PIN and sessions stop working, and any
-      // lockout is cleared.
-      if (['student', 'parent', 'teacher'].includes(existing[0].role)) {
+      // Teacher recovery issues a six-digit PIN and revokes all existing sessions.
+      if (existing[0].role === 'teacher') {
+        const code = generateTemporaryPin();
+        const hash = await hashPin(code);
+        await client.query(
+          `UPDATE users SET password_hash=$1, pin_hash_version=$2, pin_set_at=clock_timestamp(),
+                  must_set_pin=FALSE, must_change_pw=FALSE
+            WHERE id=$3`,
+          [hash, PIN_HASH_VERSION, req.params.id],
+        );
+        await revokeUserSessions(req.params.id, 'admin_teacher_password_reset', { client });
+        await clearAccountThrottle(accountKeyFor(existing[0].username), client);
+        await auditInTransaction(
+          client, req.user!, 'reset_teacher_password', 'user', req.params.id,
+          'administrator issued a new six-digit teacher PIN; all sessions revoked',
+          auditContextFromRequest(req, { schoolCode: existing[0].school_code, metadata: { target_user_id: req.params.id, credential_type: 'teacher_six_digit_pin', sessions_revoked: true } }),
+        );
+        return { credential: code, isPin: true };
+      }
+
+      // Students and parents continue to use secure six-digit PIN recovery.
+      if (['student', 'parent'].includes(existing[0].role)) {
         const pin = generateTemporaryPin();
         const hash = await hashPin(pin);
         await client.query(
@@ -661,7 +699,7 @@ router.post('/users/:id/reset-password', async (req, res) => {
           'administrator issued a temporary six-digit PIN; all sessions revoked; no forced change at next sign-in',
           auditContextFromRequest(req, { schoolCode: existing[0].school_code, metadata: { target_user_id: req.params.id, must_set_pin: false, sessions_revoked: true } }),
         );
-        return { password: pin, isPin: true };
+        return { credential: pin, isPin: true };
       }
 
       // Administrator / Finance Administrator accounts: a temporary password
@@ -679,7 +717,7 @@ router.post('/users/:id/reset-password', async (req, res) => {
         'administrator reset user password; temporary password issued; no forced change on next login',
         auditContextFromRequest(req, { schoolCode: existing[0].school_code, metadata: { target_user_id: req.params.id, must_change_password: false } }),
       );
-      return { password: pw, isPin: false };
+      return { credential: pw, isPin: false };
     });
   } catch (error) {
     if (error instanceof PinConfigError) {
@@ -691,8 +729,7 @@ router.post('/users/:id/reset-password', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   return res.json({
     ok: true,
-    temporary_password: result.password,
-    ...(result.isPin ? { temporary_pin: result.password } : {}),
+    ...(result.isPin ? { temporary_pin: result.credential } : { temporary_password: result.credential }),
   });
 });
 
@@ -710,6 +747,126 @@ router.post('/users/:id/approve', async (req, res) => {
 router.post('/users/:id/reject', async (req, res) => {
   const r = await rejectRegistration(req, req.params.id, { schoolCode: req.user!.school_code ?? null, roles: null });
   return res.status(r.status).json(r.body);
+});
+
+
+
+/** Create a new exact approved grant, including after a historical rejected/inactive row. */
+router.post('/users/:id/assignments', async (req, res) => {
+  const { class_id, role, subject_id } = req.body ?? {};
+  if (!Number.isSafeInteger(class_id) || class_id <= 0 || !['class_teacher', 'subject_teacher'].includes(role)) {
+    return res.status(400).json({ error: 'Provide a positive class_id and role class_teacher or subject_teacher.' });
+  }
+  if (role === 'class_teacher' && subject_id != null) return res.status(400).json({ error: 'A class-teacher assignment cannot include a subject_id.' });
+  if (role === 'subject_teacher' && (!Number.isSafeInteger(subject_id) || subject_id <= 0)) {
+    return res.status(400).json({ error: 'A subject-teacher assignment requires a positive subject_id.' });
+  }
+  const result = await withTransaction(async (client) => {
+    const { rows: users } = await client.query(
+      'SELECT id,role,school_code,assigned_class,is_active,pending_admin_review FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
+      [req.params.id, req.user!.school_code ?? null],
+    );
+    const user = users[0];
+    if (!user) return { status: 404 as const, error: 'Teacher not found' };
+    if (user.role !== 'teacher' || !user.is_active || user.pending_admin_review) return { status: 409 as const, error: 'The teacher account must be active and approved before a new assignment can be granted.' };
+    const { rows: classes } = await client.query('SELECT id FROM classes WHERE id=$1 AND school_code=$2', [class_id, user.school_code]);
+    if (!classes[0]) return { status: 400 as const, error: 'The selected class does not belong to the teacher school.' };
+    if (role === 'subject_teacher') {
+      const { rows: subjects } = await client.query('SELECT id FROM subjects WHERE id=$1 AND school_code=$2', [subject_id, user.school_code]);
+      if (!subjects[0]) return { status: 400 as const, error: 'The selected subject does not belong to the teacher school.' };
+      if (user.assigned_class) {
+        const { rows: anchor } = await client.query("SELECT c.id FROM classes c JOIN teacher_assignments ta ON ta.class_id=c.id WHERE c.school_code=$1 AND c.name=$2 AND ta.user_id=$3 AND ta.role='class_teacher' AND ta.status='approved'", [user.school_code, user.assigned_class, user.id]);
+        if (anchor[0] && Number(anchor[0].id) === class_id) return { status: 409 as const, error: 'The anchor class already has class-teacher authority; a duplicate subject grant is unnecessary.' };
+      }
+    }
+    const { rows: live } = await client.query(
+      "SELECT id,status FROM teacher_assignments WHERE user_id=$1 AND school_code=$2 AND class_id=$3 AND role=$4 AND subject_id IS NOT DISTINCT FROM $5::integer AND status IN ('pending','approved','review_required') FOR UPDATE",
+      [user.id, user.school_code, class_id, role, role === 'subject_teacher' ? subject_id : null],
+    );
+    if (live[0]) return { status: 409 as const, error: 'A live assignment already exists. Approve or review that exact assignment instead.' };
+    const { rows: created } = await client.query(
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,legacy_ref) VALUES($1,$2,$3,$4,$5,'approved','admin',$6::uuid,clock_timestamp(),jsonb_build_object('explicit_admin_approval',true,'source','explicit_admin_assignment','approved_by',($6::uuid)::text)) RETURNING *",
+      [user.id, user.school_code, class_id, role, role === 'subject_teacher' ? subject_id : null, req.user!.id],
+    );
+    await auditInTransaction(
+      client, req.user!, 'grant_teacher_assignment', 'teacher_assignment', created[0].id,
+      'administrator explicitly granted one teacher assignment',
+      auditContextFromRequest(req, { schoolCode: user.school_code, metadata: { target_user_id: user.id, assignment_id: created[0].id, class_id, role, subject_id: role === 'subject_teacher' ? subject_id : null } }),
+    );
+    return { status: 201 as const, assignment: created[0] };
+  });
+  if (result.status !== 201) return res.status(result.status).json({ error: result.error });
+  return res.status(201).json({ assignment: result.assignment });
+});
+
+/** Explicitly approve one exact pending/review-required teacher assignment. */
+router.post('/users/:id/assignments/:assignmentId/approve', async (req, res) => {
+  const result = await withTransaction(async (client) => {
+    const { rows: users } = await client.query(
+      'SELECT id,role,school_code,is_active,pending_admin_review FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
+      [req.params.id, req.user!.school_code ?? null],
+    );
+    const user = users[0];
+    if (!user) return { status: 404 as const, error: 'Teacher not found' };
+    if (user.role !== 'teacher' || !user.is_active || user.pending_admin_review) return { status: 409 as const, error: 'The teacher account must be active and approved before an assignment can be approved.' };
+    const { rows: assignments } = await client.query(
+      'SELECT * FROM teacher_assignments WHERE id=$1 AND user_id=$2 AND school_code=$3 FOR UPDATE',
+      [req.params.assignmentId, req.params.id, user.school_code],
+    );
+    const assignment = assignments[0];
+    if (!assignment) return { status: 404 as const, error: 'Assignment not found' };
+    if (!['pending', 'review_required'].includes(assignment.status)) return { status: 409 as const, error: 'Only a pending or review-required assignment can be approved.' };
+    const { rows: classes } = await client.query('SELECT id FROM classes WHERE id=$1 AND school_code=$2', [assignment.class_id, user.school_code]);
+    if (!classes[0]) return { status: 400 as const, error: 'The assignment class does not belong to the teacher school.' };
+    if (assignment.subject_id !== null) {
+      const { rows: subjects } = await client.query('SELECT id FROM subjects WHERE id=$1 AND school_code=$2', [assignment.subject_id, user.school_code]);
+      if (!subjects[0]) return { status: 400 as const, error: 'The assignment subject does not belong to the teacher school.' };
+    }
+    const { rows: updated } = await client.query(
+      "UPDATE teacher_assignments SET status='approved',decided_by=$2::uuid,decided_at=clock_timestamp(),review_note=NULL,legacy_ref=COALESCE(legacy_ref,'{}'::jsonb)||jsonb_build_object('explicit_admin_approval',true,'approved_by',($2::uuid)::text,'approved_at',clock_timestamp()),updated_at=clock_timestamp() WHERE id=$1 RETURNING *",
+      [assignment.id, req.user!.id],
+    );
+    await auditInTransaction(
+      client, req.user!, 'approve_teacher_assignment', 'teacher_assignment', assignment.id,
+      'administrator explicitly approved one teacher assignment',
+      auditContextFromRequest(req, { schoolCode: user.school_code, metadata: { target_user_id: user.id, assignment_id: assignment.id, class_id: assignment.class_id, role: assignment.role, subject_id: assignment.subject_id } }),
+    );
+    return { status: 200 as const, assignment: updated[0] };
+  });
+  if (result.status !== 200) return res.status(result.status).json({ error: result.error ?? 'Assignment not found' });
+  return res.json({ assignment: result.assignment });
+});
+
+/** Explicitly revoke one approved assignment while retaining its audit history. */
+router.post('/users/:id/assignments/:assignmentId/revoke', async (req, res) => {
+  const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+  if (reason.length < 3 || reason.length > 300) return res.status(400).json({ error: 'A revocation reason (3 to 300 characters) is required.' });
+  const result = await withTransaction(async (client) => {
+    const { rows: users } = await client.query(
+      'SELECT id,role,school_code FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
+      [req.params.id, req.user!.school_code ?? null],
+    );
+    const user = users[0];
+    if (!user) return { status: 404 as const };
+    const { rows: assignments } = await client.query(
+      "SELECT * FROM teacher_assignments WHERE id=$1 AND user_id=$2 AND school_code=$3 AND status='approved' FOR UPDATE",
+      [req.params.assignmentId, req.params.id, user.school_code],
+    );
+    if (!assignments[0]) return { status: 404 as const, error: 'Approved assignment not found' };
+    const assignment = assignments[0];
+    const { rows: updated } = await client.query(
+      "UPDATE teacher_assignments SET status='inactive',decided_by=$2,decided_at=clock_timestamp(),review_note=$3,updated_at=clock_timestamp() WHERE id=$1 RETURNING *",
+      [assignment.id, req.user!.id, reason],
+    );
+    await auditInTransaction(
+      client, req.user!, 'revoke_teacher_assignment', 'teacher_assignment', assignment.id,
+      'administrator explicitly revoked one teacher assignment',
+      auditContextFromRequest(req, { schoolCode: user.school_code, metadata: { target_user_id: user.id, assignment_id: assignment.id, class_id: assignment.class_id, role: assignment.role, subject_id: assignment.subject_id, reason } }),
+    );
+    return { status: 200 as const, assignment: updated[0] };
+  });
+  if (result.status !== 200) return res.status(404).json({ error: 'Approved assignment not found' });
+  return res.json({ assignment: result.assignment });
 });
 
 router.delete('/users/:id', async (req, res) => {
@@ -835,10 +992,26 @@ router.get('/export/excel', async (req, res) => {
   );
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(terms), 'Terms');
 
-  // Scores for current term
+  // Scores and completeness are both derived from the selected school's records.
   const { rows: currentTerm } = await query(
     'SELECT id,name FROM terms WHERE school_code=$1 AND is_current=TRUE LIMIT 1', [sc],
   );
+  const { rows: allTermRows } = await query(
+    'SELECT id,name,academic_year FROM terms WHERE school_code=$1 ORDER BY id', [sc],
+  );
+  const termIds = allTermRows.map((term: any) => Number(term.id));
+  // This is the accepted LTA3 roster/curriculum calculation. Do not reconstruct expected
+  // subjects from scores or duplicate its SQL here: it retains active roster members with
+  // no score rows and explicitly reports curriculum_unavailable.
+  const completeness = termIds.length
+    ? await getStudentTermCompleteness({
+        schoolCode: sc,
+        termIds,
+        access: { role: 'admin', userId: req.user!.id },
+      })
+    : [];
+  const termById = new Map<number, any>(allTermRows.map((term: any) => [Number(term.id), term]));
+
   if (currentTerm[0]) {
     const { rows: scores } = await query(
       `SELECT st.admission_number,st.full_name,st.class_name,
@@ -850,8 +1023,93 @@ router.get('/export/excel', async (req, res) => {
        ORDER BY st.class_name,st.full_name,sub.name`,
       [sc, currentTerm[0].id],
     );
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(scores), `Scores - ${currentTerm[0].name}`);
+    // pg returns NUMERIC as strings; written as-is they become TEXT cells ('18.00'), which
+    // Excel's SUM/AVERAGE skip, so teachers' totals silently treated real marks as zero.
+    // Convert entered marks to numbers. NULL (not entered) stays null, which json_to_sheet
+    // leaves as a blank cell - it must never be turned into 0.
+    const asNumber = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+    const scoreRows = scores.map(r => ({
+      ...r, ca1: asNumber(r.ca1), ca2: asNumber(r.ca2), exam: asNumber(r.exam), total: asNumber(r.total),
+    }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(scoreRows), `Scores - ${currentTerm[0].name}`);
+
+    // Roster-driven completeness is a separate sheet: never fabricate score rows or zeroes.
+    const currentCompleteness = completeness.filter(item => item.term_id === Number(currentTerm[0].id));
+    const termCompletenessRows = currentCompleteness.map(item => ({
+      admission_number: item.admission_number ?? '',
+      full_name: item.student_name,
+      class_name: item.class_name,
+      term: item.term_name,
+      expected_subject_count: item.expected_subject_count,
+      complete_subject_count: item.complete_subject_count,
+      incomplete_subject_count: item.incomplete_subject_count,
+      is_complete: item.is_complete,
+      status: item.status,
+      incomplete_subjects: item.subjects
+        .filter(subject => !subject.is_complete)
+        .map(subject => `${subject.subject_name} (${subject.status}: ${subject.missing_components.join(', ')})`)
+        .join('; '),
+    }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(termCompletenessRows), 'Term Completeness');
   }
+
+  // Aggregate only the typed service output. This follows LTA3's session contract and does not
+  // duplicate the curriculum lookup or completeness SQL.
+  const sessionGroups = new Map<string, { student: any; academicYear: string; entries: Array<{ term: any; item: any }> }>();
+  for (const item of completeness) {
+    const term = termById.get(item.term_id);
+    if (!term) continue;
+    const academicYear = String(term.academic_year);
+    const key = `${item.student_id}:${academicYear}`;
+    if (!sessionGroups.has(key)) {
+      sessionGroups.set(key, { student: item, academicYear, entries: [] });
+    }
+    sessionGroups.get(key)!.entries.push({ term, item });
+  }
+
+  const sessionCompletenessRows = [...sessionGroups.values()].map(group => {
+    const entries = [...group.entries].sort((a, b) => termRank(String(a.term.name)) - termRank(String(b.term.name)));
+    if (entries.length > 3) {
+      throw new Error(`Data integrity issue: ${entries.length} terms found for ${group.academicYear} — a session must have exactly 3.`);
+    }
+    const expectedSubjectCount = entries[0]?.item.expected_subject_count ?? 0;
+    const completeSessionSubjectCount = entries.length === 3
+      ? (entries[0]?.item.subjects ?? []).filter((subject: any) =>
+          entries.every(({ item }) => item.subjects.some((candidate: any) =>
+            candidate.subject_id === subject.subject_id && candidate.is_complete,
+          )),
+        ).length
+      : 0;
+    const session = summarizeSessionCompleteness({
+      terms: entries.map(({ term }) => ({ id: Number(term.id), name: String(term.name) })),
+      expectedSubjectCount,
+      completedSubjectCounts: entries.map(({ item }) => item.complete_subject_count),
+      completeSessionSubjectCount,
+    });
+    return {
+      admission_number: group.student.admission_number ?? '',
+      full_name: group.student.student_name,
+      class_name: group.student.class_name,
+      academic_year: group.academicYear,
+      terms_present: session.terms_present,
+      missing_term_count: session.missing_term_count,
+      expected_subject_count: session.expected_subject_count,
+      complete_subject_count: session.complete_subject_count,
+      incomplete_subject_count: session.incomplete_subject_count,
+      expected_assessments: session.expected_assessments,
+      completed_assessments: session.completed_assessments,
+      incomplete_assessments: session.incomplete_assessments,
+      missing_term_assessments: session.missing_term_assessments,
+      is_complete_session: session.is_complete_session,
+      session_status: session.session_status,
+      term_statuses: session.term_completeness.map(term => `${term.term_name}: ${term.status}`).join('; '),
+    };
+  }).sort((a,b) =>
+    a.academic_year.localeCompare(b.academic_year) ||
+    a.class_name.localeCompare(b.class_name) ||
+    a.full_name.localeCompare(b.full_name),
+  );
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sessionCompletenessRows), 'Session Completeness');
 
   const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
   res.setHeader('Content-Disposition', `attachment; filename="school-report-${sc}-${Date.now()}.xlsx"`);

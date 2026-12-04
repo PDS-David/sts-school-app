@@ -18,6 +18,7 @@ type Registration = {
   phone?: string | null;
   assigned_class?: string | null;
   assigned_class_names?: string[] | null;
+  requested_teacher_assignments?: Array<{ class_name: string; role: 'class_teacher' | 'subject_teacher'; subject_id: number | null; subject_name: string | null; status: string }>;
   created_at?: string;
 };
 
@@ -104,9 +105,23 @@ export default function RegistrationReviewScreen() {
               {item.school_code ? <Badge label={item.school_code} color={Colors.accent} /> : null}
             </View>
             {item.role === 'teacher' && (
-              <Text style={styles.meta}>
-                Classes: {[item.assigned_class, ...(item.assigned_class_names ?? [])].filter(Boolean).join(', ') || 'none assigned yet'}
-              </Text>
+              <>
+                {item.requested_teacher_assignments?.length ? (
+                  <View style={styles.assignmentBlock}>
+                    <Text style={styles.assignmentHeading}>Requested teaching allocation</Text>
+                    {item.requested_teacher_assignments.map((assignment, index) => (
+                      <Text key={`${assignment.class_name}-${assignment.subject_id ?? 'class'}-${index}`} style={styles.meta}>
+                        {assignment.class_name}: {assignment.role === 'class_teacher' ? 'Class teacher (all subjects)' : assignment.subject_name ?? 'Selected subject'}
+                      </Text>
+                    ))}
+                    <Text style={styles.pendingNote}>Pending your approval — no teaching access is active yet.</Text>
+                  </View>
+                ) : (
+                  <Text style={styles.meta}>
+                    Classes: {[item.assigned_class, ...(item.assigned_class_names ?? [])].filter(Boolean).join(', ') || 'No requested allocation found'}
+                  </Text>
+                )}
+              </>
             )}
             <View style={styles.actions}>
               <Btn label="Approve" onPress={() => setApproveTarget(item)} disabled={busy} style={{ flex: 1 }} />
@@ -157,5 +172,8 @@ const styles = StyleSheet.create({
   badges: { flexDirection: 'row', gap: Spacing.xs, marginTop: Spacing.xs, marginBottom: Spacing.xs },
   actions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
   error: { color: Colors.error, marginBottom: Spacing.sm },
+  assignmentBlock: { marginTop: Spacing.sm, padding: Spacing.sm, borderWidth: 1, borderColor: Colors.border, borderRadius: 8 },
+  assignmentHeading: { fontSize: Fonts.sizes.sm, fontWeight: '700', color: Colors.text, marginBottom: Spacing.xs },
+  pendingNote: { fontSize: Fonts.sizes.xs, color: Colors.textSub, marginTop: Spacing.xs },
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: Spacing.lg },
 });

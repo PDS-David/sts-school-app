@@ -1,15 +1,19 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '../../components/UI';
 import { Colors, Spacing, Fonts } from '../../theme';
 import { AppHeader } from '../../components/AppHeader';
 import { useAuth } from '../../api/AuthContext';
+import { useAttendanceAccess } from '../../components/AttendanceAccess';
+import api from '../../api/client';
+import { hasTeacherClassReportingAccess } from '../../utils/teacherReporting';
 
 const ITEMS: { icon: keyof typeof Ionicons.glyphMap; label: string; sub: string; screen: string; color: string }[] = [
   { icon: 'person-add-outline', label: 'Add Student', sub: 'Create a student record in your assigned physical class', screen: 'AddStudent', color: '#2E7D32' },
   { icon: 'people-outline', label: 'Student Reports', sub: 'Select a student in your assigned physical class and generate their report', screen: 'Students', color: '#1565C0' },
   { icon: 'create-outline', label: 'Enter / Edit Scores', sub: 'Record continuous assessment and examination scores', screen: 'ScoreEntry', color: '#C62828' },
+  { icon: 'chatbubble-outline', label: 'Subject Remarks', sub: 'Add or edit your subject remark for each student (marks are not changed)', screen: 'SubjectRemarks', color: '#AD1457' },
   { icon: 'calendar-outline', label: 'Attendance', sub: 'Record and correct students’ attendance', screen: 'Attendance', color: '#E65100' },
   { icon: 'chatbox-ellipses-outline', label: 'Report Remarks', sub: 'Edit the class-teacher remark and view the principal/head-teacher remark', screen: 'ReportRemarks', color: '#6A1B9A' },
   { icon: 'swap-vertical-outline', label: 'Promote / Retain / Remove', sub: 'Make the start- or end-of-session decision for each student in your assigned class (choose the class first if you have more than one)', screen: 'PromoteStudents', color: '#00695C' },
@@ -17,13 +21,42 @@ const ITEMS: { icon: keyof typeof Ionicons.glyphMap; label: string; sub: string;
 
 export default function TeacherClassesScreen({ navigation }: any) {
   const { user } = useAuth();
-  const subjectTeacher = !!user && user.role === 'teacher' && !user.assigned_class;
-  const visibleItems = subjectTeacher ? ITEMS.filter(item => item.screen === 'Students' || item.screen === 'ScoreEntry') : ITEMS;
+  const attendanceAccess = useAttendanceAccess();
+  useEffect(() => navigation.addListener?.('focus', attendanceAccess.refresh), [navigation, attendanceAccess.refresh]);
+  const [classTeacherClasses, setClassTeacherClasses] = useState<string[]>([]);
+  const [scopeLoaded, setScopeLoaded] = useState(user?.role !== 'teacher');
+
+  useEffect(() => {
+    let cancelled = false;
+    if (user?.role !== 'teacher') {
+      setClassTeacherClasses([]);
+      setScopeLoaded(true);
+      return;
+    }
+    setScopeLoaded(false);
+    api.get('/academic/classes', { params: { scope: 'attendance' } })
+      .then(({ data }) => {
+        if (!cancelled) setClassTeacherClasses((data.classes ?? []).map((item: any) => item.name));
+      })
+      .catch(() => {
+        if (!cancelled) setClassTeacherClasses([]);
+      })
+      .finally(() => { if (!cancelled) setScopeLoaded(true); });
+    return () => { cancelled = true; };
+  }, [user?.id, user?.role, user?.school_code]);
+
+  const hasClassTeacherAccess = hasTeacherClassReportingAccess(classTeacherClasses);
+  // Subject remarks is available to every approved subject teacher; class-level actions require class-teacher scope.
+  const visibleItems = user?.role === 'teacher' && !hasClassTeacherAccess
+    ? ITEMS.filter(item => item.screen === 'Students' || item.screen === 'ScoreEntry' || item.screen === 'SubjectRemarks')
+    : ITEMS;
+  const menuItems = ITEMS.filter(item => item.screen === 'Attendance' ? attendanceAccess.canTakeAttendance : visibleItems.includes(item));
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
       <AppHeader title="Student Reports" />
       <ScrollView contentContainerStyle={{ padding: Spacing.md }}>
-        {visibleItems.map((it) => (
+        {user?.role === 'teacher' && !scopeLoaded ? <Text style={styles.sub}>Loading approved reporting access…</Text> : null}
+        {menuItems.map((it) => (
           <TouchableOpacity key={it.label} onPress={() => navigation.navigate(it.screen)} activeOpacity={0.8}>
             <Card style={styles.row}>
               <View style={[styles.iconWrap, { backgroundColor: it.color + '20' }]}>

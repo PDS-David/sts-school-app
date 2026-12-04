@@ -1,43 +1,59 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { Picker } from '@react-native-picker/picker';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   KeyboardAvoidingView, Platform, Image,
 } from 'react-native';
 import { useAuth } from '../api/AuthContext';
+import api from '../api/client';
 import { Btn, Input } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
 import { SCHOOL_BRANDS } from '../schoolBranding';
 import {
-  CredentialMode, PIN_LENGTH, normalizeLoginSecret, validateLoginInput, loginErrorMessage,
+  LoginSchool, SCHOOL_LIST_FAILURE,
+  validateLoginInput, loginErrorMessage, parseLoginSchools,
 } from '../api/loginForm';
 
 export default function LoginScreen({ navigation }: any) {
   const { login } = useAuth();
   const [username, setUsername] = useState('');
   const [secret, setSecret] = useState('');
-  // 'pin' = six-digit PIN (permanent, or the temporary six-digit PIN issued by
-  // the school). 'password' is for administrator passwords, and still accepts
-  // an older credential (e.g. a legacy temporary code) so nobody is locked out.
-  // This is only an input mode: the server verifies the credential and decides role.
-  const [mode, setMode] = useState<CredentialMode>('pin');
   const [showSecret, setShowSecret] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  // Optional. Only used by the server to tell apart teachers who share a username across schools.
+  // School selection is hidden unless the same username exists at multiple schools.
   const [schoolCode, setSchoolCode] = useState('');
+  const [showSchoolPicker, setShowSchoolPicker] = useState(false);
+  const [schools, setSchools] = useState<LoginSchool[]>([]);
+  const [schoolsState, setSchoolsState] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle');
+  const loadSchools = useCallback(async () => {
+    setSchoolsState('loading');
+    try {
+      const { data } = await api.get('/auth/login-schools');
+      const list = parseLoginSchools(data);
+      setSchools(list);
+      // A previously chosen school that is no longer listed must not be sent.
+      setSchoolCode((current) => (list.some((s) => s.code === current) ? current : ''));
+      setSchoolsState('ready');
+    } catch {
+      setSchools([]);
+      setSchoolCode('');
+      setSchoolsState('failed');
+    }
+  }, []);
+  const toggleSchoolPicker = () => {
+    const next = !showSchoolPicker;
+    setShowSchoolPicker(next);
+    if (next && schoolsState !== 'ready') void loadSchools();
+  };
   const [error,    setError]    = useState('');
   const [loading,  setLoading]  = useState(false);
   // A ref (not state) so two taps in the same tick cannot both pass the guard.
   const submitting = useRef(false);
 
-  const switchMode = (next: CredentialMode) => {
-    setMode(next); setSecret(''); setShowSecret(false); setError('');
-  };
-
   const handleLogin = async () => {
     if (submitting.current) return;
     setError('');
-    const invalid = validateLoginInput(mode, username, secret);
+    const invalid = validateLoginInput('pin', username, secret, true);
     if (invalid) { setError(invalid); return; }
     submitting.current = true;
     setLoading(true);
@@ -45,8 +61,14 @@ export default function LoginScreen({ navigation }: any) {
       // RootNavigator branches on AuthContext state directly and handles any
       // forced flow — no imperative navigation call here (it used to race the
       // re-render login() triggers).
-      await login(username.trim(), secret, { mode, rememberMe, school_code: schoolCode || undefined });
+      // The backend accepts the unified `pin` field for all roles and verifies
+      // the secret against the actual account role. Admin passwords are not digit-limited.
+      await login(username.trim(), secret, { mode: 'pin', rememberMe, school_code: schoolCode || undefined });
     } catch (e: any) {
+      if (e?.response?.status === 409 && e?.response?.data?.code === 'SCHOOL_REQUIRED') {
+        setShowSchoolPicker(true);
+        if (schoolsState !== 'ready') void loadSchools();
+      }
       setError(loginErrorMessage(e));
     } finally {
       submitting.current = false;
@@ -76,31 +98,28 @@ export default function LoginScreen({ navigation }: any) {
         {/* Form */}
         <View style={styles.form}>
           <Text style={styles.title}>Sign In</Text>
-          <Text style={styles.modeHint}>Choose the credential you were given or have already set.</Text>
-          <View style={styles.modeSelector}>
-            <TouchableOpacity onPress={() => switchMode('pin')} disabled={loading}
-              style={[styles.modeButton, mode === 'pin' && styles.modeButtonActive]}
-              accessibilityRole="button" accessibilityLabel="Sign in with six-digit PIN"
-              accessibilityState={{ selected: mode === 'pin', disabled: loading }}>
-              <Text style={[styles.modeButtonText, mode === 'pin' && styles.modeButtonTextActive]}>PIN login</Text>
-              <Text style={[styles.modeButtonSubtext, mode === 'pin' && styles.modeButtonTextActive]}>Your saved six-digit PIN</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => switchMode('password')} disabled={loading}
-              style={[styles.modeButton, mode === 'password' && styles.modeButtonActive]}
-              accessibilityRole="button" accessibilityLabel="Sign in with password or temporary code"
-              accessibilityState={{ selected: mode === 'password', disabled: loading }}>
-              <Text style={[styles.modeButtonText, mode === 'password' && styles.modeButtonTextActive]}>Password</Text>
-              <Text style={[styles.modeButtonSubtext, mode === 'password' && styles.modeButtonTextActive]}>Older teacher code or Admin</Text>
-            </TouchableOpacity>
-          </View>
-          <Text style={styles.passwordLabel}>School (optional)</Text>
-          <View style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.md, marginBottom: Spacing.md }}>
-            <Picker selectedValue={schoolCode} onValueChange={setSchoolCode} enabled={!loading}>
-              <Picker.Item label="Select school..." value="" />
-              <Picker.Item label="Primary School" value="primary" />
-              <Picker.Item label="Secondary School" value="secondary" />
-            </Picker>
-          </View>
+          <Text style={styles.modeHint}>Enter your username and PIN or password.</Text>
+          <TouchableOpacity onPress={toggleSchoolPicker} disabled={loading}
+            accessibilityRole="button" accessibilityLabel="Choose school if your username is shared">
+            <Text style={[styles.forgotLinkText, { marginBottom: Spacing.sm }]}>
+              {schoolCode ? `School: ${schools.find(s => s.code === schoolCode)?.name ?? schoolCode}` : showSchoolPicker ? 'Hide school selection' : 'Choose school (only if your username is shared)'}
+            </Text>
+          </TouchableOpacity>
+          {showSchoolPicker && (
+            <>
+              <View style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.md, marginBottom: Spacing.md }}>
+                <Picker selectedValue={schoolCode} onValueChange={setSchoolCode} enabled={!loading && schoolsState === 'ready'}>
+                  <Picker.Item label={schoolsState === 'loading' ? 'Loading schools...' : 'Select school...'} value="" />
+                  {schools.map((s) => <Picker.Item key={s.code} label={s.name} value={s.code} />)}
+                </Picker>
+              </View>
+              {schoolsState === 'failed' && (
+                <TouchableOpacity onPress={() => void loadSchools()} accessibilityRole="button" accessibilityLabel="Retry loading schools">
+                  <Text style={{ color: Colors.error, marginBottom: Spacing.md }}>{SCHOOL_LIST_FAILURE}</Text>
+                </TouchableOpacity>
+              )}
+            </>
+          )}
           <Input
             label="Username"
             value={username}
@@ -110,12 +129,11 @@ export default function LoginScreen({ navigation }: any) {
             editable={!loading}
           />
           <Input
-            key={`credential-input-${mode}`}
-            label={mode === 'pin' ? `${PIN_LENGTH}-digit PIN` : 'Password'}
+            label="PIN or password"
             value={secret}
-            onChangeText={v => setSecret(normalizeLoginSecret(mode, v))}
-            placeholder={mode === 'pin' ? 'Enter your six-digit PIN' : 'Enter your password'}
-            keyboardType={mode === 'pin' ? 'numeric' : 'default'}
+            onChangeText={setSecret}
+            placeholder="Enter your PIN or password"
+            keyboardType="default"
             secureTextEntry={!showSecret}
             autoCapitalize="none"
             autoCorrect={false}
@@ -139,23 +157,19 @@ export default function LoginScreen({ navigation }: any) {
             <TouchableOpacity
               onPress={() => setShowSecret(v => !v)}
               accessibilityRole="button"
-              accessibilityLabel={showSecret ? (mode === 'pin' ? 'Hide PIN' : 'Hide password') : (mode === 'pin' ? 'Show PIN' : 'Show password')}
+              accessibilityLabel={showSecret ? 'Hide PIN or password' : 'Show PIN or password'}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
               <Text style={styles.showToggle}>{showSecret ? 'Hide' : 'Show'}</Text>
             </TouchableOpacity>
           </View>
 
-          {mode === 'password' ? (
-            <>
-              <Text style={[styles.forgotLinkText, { marginTop: Spacing.xs }]}>Administrators: enter your password. Students, parents and teachers: use the PIN tab — including a temporary six-digit PIN from the school. Only use this tab if you still have an older code or password from the school; you will then set your own six-digit PIN.</Text>
-              <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')} style={styles.forgotLink} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <Text style={styles.forgotLinkText}>Forgot password?</Text>
-              </TouchableOpacity>
-            </>
-          ) : (
-            <Text style={[styles.forgotLinkText, { alignSelf: 'flex-end', marginTop: Spacing.xs }]}>Forgot your PIN? Contact the school Admin.</Text>
-          )}
+          <View style={styles.recoveryLinks}>
+            <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+              <Text style={styles.forgotLinkText}>Forgot password?</Text>
+            </TouchableOpacity>
+            <Text style={styles.forgotLinkText}>Forgot PIN? Contact your school admin.</Text>
+          </View>
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <Btn label="Sign In" onPress={handleLogin} loading={loading} style={{ marginTop: Spacing.md, width: '100%' }} />
@@ -192,12 +206,7 @@ const styles = StyleSheet.create({
   title:      { fontSize: Fonts.sizes.xl, fontWeight: '700', color: Colors.text, marginBottom: Spacing.md },
   passwordLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   modeHint:         { fontSize: Fonts.sizes.xs, color: Colors.textSub, marginBottom: Spacing.xs },
-  modeSelector:     { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.md },
-  modeButton:       { flex: 1, minHeight: 62, borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.md, padding: Spacing.sm, justifyContent: 'center' },
-  modeButtonActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
-  modeButtonText:   { fontSize: Fonts.sizes.sm, fontWeight: '700', color: Colors.text, textAlign: 'center' },
-  modeButtonSubtext:{ fontSize: 10, color: Colors.textSub, textAlign: 'center', marginTop: 3 },
-  modeButtonTextActive: { color: Colors.white },
+  recoveryLinks:    { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm },
   passwordLabel:    { fontSize: Fonts.sizes.xs, fontWeight: '700', color: Colors.textSub },
   optionsRow:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.xs },
   checkRow:         { flexDirection: 'row', alignItems: 'center' },

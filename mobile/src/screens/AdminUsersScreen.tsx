@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import api from '../api/client';
-import { checkPin, sanitizePin } from '../api/pinSetup';
+
 import { teacherAccountCreatedMessage } from '../api/pinForms';
 import { isPinRole } from '../api/authPhase';
 import { Loader, Empty, Btn, Input, Badge, Card, SectionHeader } from '../components/UI';
@@ -122,7 +122,7 @@ function AdminUsersScreenContent() {
     assigned_subject_ids: [] as number[],
     assigned_class_names: [] as string[],
     assigned_class_subjects: [] as Array<{ class_name: string; subject_id: number }>,
-    initial_password: '', // teacher only — admin sets a temporary six-digit PIN (works as a normal PIN; the teacher may change it later)
+    initial_password: '', // teacher only — administrator-issued six-digit PIN
   });
 
   const fetchUsers = async () => {
@@ -229,8 +229,8 @@ function AdminUsersScreenContent() {
       setInfoDialog({ title: 'Teacher username required', message: 'Choose a class or subject from the teacher username dropdown.' });
       return;
     }
-    if (!editUser && form.role === 'teacher' && !checkPin(form.initial_password).ok) {
-      setInfoDialog({ title: 'Invalid PIN', message: (checkPin(form.initial_password) as { ok: false; message: string }).message + ' The teacher signs in with this PIN straight away and can change it later from More.' });
+    if (!editUser && form.role === 'teacher' && !/^\d{6}$/.test(form.initial_password)) {
+      setInfoDialog({ title: 'Invalid teacher PIN', message: 'Enter exactly six digits for the teacher PIN.' });
       return;
     }
     if (!editUser && form.role !== 'teacher' && !form.username.trim()) {
@@ -324,8 +324,8 @@ function AdminUsersScreenContent() {
 
   const handleResetPw = (u: User) => {
     setConfirmDialog({
-      title: isPinRole(u.role) ? 'Reset PIN' : 'Reset Password',
-      message: isPinRole(u.role) ? `Reset the PIN for ${u.username}? A temporary six-digit PIN will be generated and shown to you once. Their current PIN stops working and they are signed out on every device.` : `Reset password for ${u.username}? A new temporary password will be generated.`,
+      title: u.role === 'teacher' ? 'Reset Teacher PIN' : isPinRole(u.role) ? 'Reset PIN' : 'Reset Password',
+      message: u.role === 'teacher' ? `Reset the six-digit PIN for ${u.username}? A new numeric code will be generated and shown to you once. Their current PIN stops working and they are signed out on every device.` : isPinRole(u.role) ? `Reset the PIN for ${u.username}? A temporary six-digit PIN will be generated and shown to you once. Their current PIN stops working and they are signed out on every device.` : `Reset password for ${u.username}? A new temporary password will be generated.`,
       confirmLabel: 'Reset',
       destructive: true,
       onConfirm: async () => {
@@ -333,8 +333,8 @@ function AdminUsersScreenContent() {
         try {
           const { data } = await api.post(`/admin/users/${u.id}/reset-password`, {});
           setInfoDialog({
-            title: isPinRole(u.role) ? 'PIN Reset' : 'Password Reset',
-            message: isPinRole(u.role) ? `Temporary six-digit PIN: ${data?.temporary_pin ?? data?.temporary_password}\n\nShare this with them privately. They sign in with it straight away. It works as a normal PIN, and they can change it any time from Change PIN (teachers: More; students and parents: Profile).` : `New password: ${data?.temporary_password}\n\nShare this with them privately. They can sign in with it straight away and change it later from More → Change Password.`,
+            title: u.role === 'teacher' ? 'Teacher PIN Reset' : isPinRole(u.role) ? 'PIN Reset' : 'Password Reset',
+            message: u.role === 'teacher' ? `Six-digit teacher PIN: ${data?.temporary_pin ?? data?.temporary_password}\n\nShare this privately. The teacher signs in using the PIN field and this six-digit PIN.` : isPinRole(u.role) ? `Temporary six-digit PIN: ${data?.temporary_pin ?? data?.temporary_password}\n\nShare this with them privately. They sign in with it straight away. It works as a normal PIN, and they can change it any time from Change PIN (students and parents: Profile).` : `New password: ${data?.temporary_password}\n\nShare this with them privately. They can sign in with it straight away and change it later from More → Change Password.`,
           });
         } catch (e: any) {
           setInfoDialog({ title: 'Error', message: e?.response?.data?.error ?? 'Could not reset password' });
@@ -744,9 +744,9 @@ function AdminUsersScreenContent() {
 
           {!editUser && form.role === 'teacher' && (
             <Input
-              label="Temporary six-digit PIN"
+              label="Six-digit teacher PIN"
               value={form.initial_password}
-              onChangeText={v => setForm(f => ({ ...f, initial_password: sanitizePin(v) }))}
+              onChangeText={v => setForm(f => ({ ...f, initial_password: v.replace(/\D/g, '').slice(0, 6) }))}
               keyboardType="numeric"
               autoCapitalize="none"
               secureTextEntry
@@ -763,7 +763,7 @@ function AdminUsersScreenContent() {
 
               {isClassTeacher && (
                 <View style={{ marginTop: Spacing.sm }}>
-                  <Text style={styles.filterLabel}>Additional classes for this class teacher</Text>
+                  <Text style={styles.filterLabel}>Additional classes requiring class-teacher review</Text>
                   {availableClasses.filter(c => c.name !== form.assigned_class).map(c => {
                     const selected = form.assigned_class_names.includes(c.name);
                     return (
@@ -778,7 +778,7 @@ function AdminUsersScreenContent() {
                       </TouchableOpacity>
                     );
                   })}
-                  <Text style={styles.expiryHint}>Select every other class this teacher is responsible for. The teacher will be able to manage each selected class.</Text>
+                  <Text style={styles.expiryHint}>These additional classes are review-only until an administrator explicitly approves a separate class-teacher assignment. Selecting a class here does not grant reporting or class-management access.</Text>
                 </View>
               )}
               {!form.assigned_class && (

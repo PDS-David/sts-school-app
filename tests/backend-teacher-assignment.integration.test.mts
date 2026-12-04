@@ -7,8 +7,13 @@ import type { Server } from 'node:http';
 import express from 'express';
 import test, { after, before } from 'node:test';
 import adminRouter from '../backend/src/routes/admin.js';
-import { pool, query } from '../backend/src/db/pool.js';
+import authRouter from '../backend/src/routes/auth.js';
+import studentsRouter from '../backend/src/routes/students.js';
+import scoresRouter from '../backend/src/routes/scores.js';
+import academicRouter from '../backend/src/routes/academic.js';
+import { pool, query, withTransaction } from '../backend/src/db/pool.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
+import { synchronizeAdminTeacherAssignments } from '../backend/src/utils/teacherAssignments.js';
 
 const unique = () => randomInt(100_000_000, 999_999_999).toString();
 let server: Server;
@@ -37,6 +42,10 @@ before(async () => {
   const app = express();
   app.use(express.json());
   app.use('/admin', adminRouter);
+  app.use('/auth', authRouter);
+  app.use('/students', studentsRouter);
+  app.use('/scores', scoresRouter);
+  app.use('/academic', academicRouter);
   app.use((error: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
     if (res.headersSent) return next(error);
     return res.status(500).json({ error: 'Internal server error' });
@@ -115,7 +124,8 @@ test('teacher creation rejects a subject from another school before creating the
       school_code: 'primary',
       assigned_subject_ids: [foreignSubjectId],
       assigned_class_names: ['Primary 1'],
-      initial_password: '482913',
+      assigned_class_subjects: [{ class_name: 'Primary 1', subject_id: foreignSubjectId }],
+      initial_password: '4821',
     });
     assert.equal(response.status, 400);
     const { rows } = await query('SELECT id FROM users WHERE username=$1', [username]);
@@ -137,7 +147,7 @@ test('teacher creation rejects a class from another school', async () => {
       school_code: 'primary',
       assigned_class: 'JSS 1',
       assigned_subject_ids: [],
-      initial_password: '482913',
+      initial_password: '4821',
     });
     assert.equal(response.status, 400);
     const { rows } = await query('SELECT id FROM users WHERE username=$1', [username]);
@@ -161,7 +171,8 @@ test('teacher creation rolls back the user if subject insertion fails after the 
       school_code: 'primary',
       assigned_subject_ids: [subjectId],
       assigned_class_names: ['Primary 1'],
-      initial_password: '482913',
+      assigned_class_subjects: [{ class_name: 'Primary 1', subject_id: subjectId }],
+      initial_password: '4821',
     });
     assert.equal(response.status, 500);
 
@@ -226,10 +237,29 @@ test('subject-teacher assignments are stored and returned as exact class/subject
   const username = `bsec5-class-subject-${suffix}`;
   const classA = `BSEC5 Subject Class A ${suffix}`;
   const classB = `BSEC5 Subject Class B ${suffix}`;
-  const subjectA = await createSubject(`BSEC5 Subject A ${suffix}`, 'primary');
-  const subjectB = await createSubject(`BSEC5 Subject B ${suffix}`, 'primary');
+  const subjectAName = `BSEC5 Subject A ${suffix}`;
+  const subjectBName = `BSEC5 Subject B ${suffix}`;
+  const subjectA = await createSubject(subjectAName, 'primary');
+  const subjectB = await createSubject(subjectBName, 'primary');
   let teacherId = '';
+  let mixedTeacherId = '';
+  let studentId = '';
   await query('INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3)', ['primary', classA, classB]);
+  // The teacher subject catalogue is the ACTIVE curriculum union for each
+  // approved class. Seed packages so this test checks grant filtering.
+  for (const [className, subjectId, label] of [
+    [classA, subjectA, 'A'],
+    [classB, subjectB, 'B'],
+  ] as const) {
+    await query(
+      `INSERT INTO nerdc_curriculum_packages
+         (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
+       SELECT 'primary',$1,s.name,$2,'BSEC5 test curriculum fixture','test',
+              'https://example.invalid/bsec5/' || $3,repeat('b',64),1,'ACTIVE'
+         FROM subjects s WHERE s.id=$4`,
+      [className, `BSEC5-TEST-${suffix}-${label}`, label, subjectId],
+    );
+  }
 
   try {
     const created = await postUser({
@@ -243,7 +273,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
         { class_name: classA, subject_id: subjectA },
         { class_name: classB, subject_id: subjectB },
       ],
-      initial_password: '482913',
+      initial_password: '4821',
     });
     assert.equal(created.status, 201);
     const createdBody = await created.json() as { user: { id: string } };
@@ -262,6 +292,113 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       { class_name: classA, subject_id: subjectA },
       { class_name: classB, subject_id: subjectB },
     ]);
+    const central = await query(
+      `SELECT c.name AS class_name,ta.subject_id,ta.role,ta.status
+         FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id
+        WHERE ta.user_id=$1 ORDER BY c.name,ta.subject_id`,
+      [teacherId],
+    );
+    assert.deepEqual(central.rows.map((row: any) => ({
+      class_name: row.class_name, subject_id: Number(row.subject_id), role: row.role, status: row.status,
+    })), [
+      { class_name: classA, subject_id: subjectA, role: 'subject_teacher', status: 'approved' },
+      { class_name: classB, subject_id: subjectB, role: 'subject_teacher', status: 'approved' },
+    ], 'the real administrator POST route must provision approved central grants, not just legacy rows');
+
+    const mixed = await postUser({
+      full_name: 'Mixed Role Teacher',
+      role: 'teacher',
+      school_code: 'primary',
+      assigned_class: classA,
+      assigned_class_names: [classB],
+      assigned_subject_ids: [subjectA],
+      assigned_class_subjects: [{ class_name: classB, subject_id: subjectA }],
+      initial_password: '4821',
+    });
+    assert.equal(mixed.status, 201);
+    mixedTeacherId = ((await mixed.json()) as { user: { id: string } }).user.id;
+    const mixedGrants = await query(
+      `SELECT c.name AS class_name,ta.subject_id,ta.role,ta.status
+         FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id
+        WHERE ta.user_id=$1 ORDER BY c.name,ta.role`,
+      [mixedTeacherId],
+    );
+    assert.deepEqual(mixedGrants.rows.map((row: any) => ({
+      class_name: row.class_name, subject_id: row.subject_id == null ? null : Number(row.subject_id),
+      role: row.role, status: row.status,
+    })), [
+      { class_name: classA, subject_id: null, role: 'class_teacher', status: 'approved' },
+      { class_name: classB, subject_id: null, role: 'class_teacher', status: 'review_required' },
+      { class_name: classB, subject_id: subjectA, role: 'subject_teacher', status: 'approved' },
+    ], 'mixed-role provisioning must not widen an explicitly subject-scoped additional class');
+
+    // Complete the real provisioning -> PIN login -> physical roster -> score save path.
+    const { rows: termRows } = await query(
+      "SELECT id FROM terms WHERE school_code='primary' AND is_current=TRUE LIMIT 1",
+    );
+    assert.ok(termRows[0], 'the disposable database has a current primary-school term');
+    const student = await query(
+      'INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES($1,$2,$3,$4) RETURNING id',
+      ['BSEC5 Provisioned Subject Pupil', classA, 'primary', `BSEC5-${suffix}`],
+    );
+    studentId = String(student.rows[0].id);
+    await query(
+      "INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,$2,$2,'active')",
+      [studentId, classA],
+    );
+    const login = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-device-id': `bsec5-${suffix}` },
+      body: JSON.stringify({ username, pin: '4821' }),
+    });
+    assert.equal(login.status, 200);
+    const loginBody = await login.json() as { access_token: string };
+    assert.ok(loginBody.access_token);
+    const classesResponse = await fetch(`${baseUrl}/academic/classes`, {
+      headers: { authorization: `Bearer ${loginBody.access_token}` },
+    });
+    assert.equal(classesResponse.status, 200);
+    const classesBody = await classesResponse.json() as { classes: Array<{ name: string }> };
+    assert.deepEqual(classesBody.classes.map(row => row.name).sort(), [classA, classB].sort(),
+      'the signed-in subject teacher retrieves only classes in their approved grants');
+    const subjectAResponse = await fetch(`${baseUrl}/academic/subjects?class_name=${encodeURIComponent(classA)}`, {
+      headers: { authorization: `Bearer ${loginBody.access_token}` },
+    });
+    assert.equal(subjectAResponse.status, 200);
+    const subjectABody = await subjectAResponse.json() as { subjects: Array<{ id: number }> };
+    assert.deepEqual(subjectABody.subjects.map(row => Number(row.id)), [subjectA],
+      'the teacher retrieves only the exact subject granted in class A');
+    const subjectBResponse = await fetch(`${baseUrl}/academic/subjects?class_name=${encodeURIComponent(classB)}`, {
+      headers: { authorization: `Bearer ${loginBody.access_token}` },
+    });
+    assert.equal(subjectBResponse.status, 200);
+    const subjectBBody = await subjectBResponse.json() as { subjects: Array<{ id: number }> };
+    assert.deepEqual(subjectBBody.subjects.map(row => Number(row.id)), [subjectB],
+      'the teacher retrieves only the exact subject granted in class B');
+
+    const roster = await fetch(`${baseUrl}/students`, {
+      headers: { authorization: `Bearer ${loginBody.access_token}` },
+    });
+    assert.equal(roster.status, 200);
+    const rosterBody = await roster.json() as any;
+    const rosterStudents = Array.isArray(rosterBody) ? rosterBody : rosterBody.students ?? rosterBody.data ?? [];
+    assert.ok(rosterStudents.some((row: any) => String(row.id) === studentId),
+      'a subject teacher sees the active physical roster in the approved class');
+    const saved = await fetch(`${baseUrl.replace('/admin', '')}/scores`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${loginBody.access_token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        student_id: studentId, subject_id: subjectA, term_id: Number(termRows[0].id),
+        ca1: 12, ca2: 13, exam: 45,
+      }),
+    });
+    assert.equal(saved.status, 200, await saved.text());
+    const persisted = await query(
+      'SELECT ca1,ca2,exam,total FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3',
+      [studentId, subjectA, Number(termRows[0].id)],
+    );
+    assert.equal(persisted.rows.length, 1);
+    assert.equal(Number(persisted.rows[0].total), 70);
 
     const listed = await fetch(`${baseUrl}/admin/users?role=teacher`, {
       headers: { authorization: `Bearer ${adminToken}` },
@@ -292,8 +429,27 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       { class_name: classA, subject_id: subjectB },
       { class_name: classB, subject_id: subjectA },
     ]);
+    const updatedCentral = await query(
+      `SELECT c.name AS class_name,ta.subject_id,ta.status
+         FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id
+        WHERE ta.user_id=$1 ORDER BY c.name,ta.subject_id`,
+      [teacherId],
+    );
+    assert.deepEqual(updatedCentral.rows.map((row: any) => ({
+      class_name: row.class_name, subject_id: Number(row.subject_id), status: row.status,
+    })), [
+      { class_name: classA, subject_id: subjectA, status: 'inactive' },
+      { class_name: classA, subject_id: subjectB, status: 'approved' },
+      { class_name: classB, subject_id: subjectA, status: 'approved' },
+      { class_name: classB, subject_id: subjectB, status: 'inactive' },
+    ], 'only explicitly removed legacy-backed pairs are revoked; newly selected exact pairs are approved');
   } finally {
-    if (teacherId) await query('DELETE FROM users WHERE id=$1', [teacherId]);
+    if (studentId) {
+      await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [studentId]);
+      await query('DELETE FROM students WHERE id=$1', [studentId]);
+    }
+    if (teacherId || mixedTeacherId) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[teacherId, mixedTeacherId].filter(Boolean)]);
+    await query('DELETE FROM nerdc_curriculum_packages WHERE source_id=ANY($1::text[])', [[`BSEC5-TEST-${suffix}-A`, `BSEC5-TEST-${suffix}-B`]]);
     await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [[subjectA, subjectB]]);
     await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['primary', [classA, classB]]);
   }
@@ -315,7 +471,7 @@ test('one class teacher account can own multiple classes and overlapping class o
       assigned_class: classA,
       assigned_class_names: [classB],
       assigned_subject_ids: [],
-      initial_password: '482913',
+      initial_password: '4821',
     });
     assert.equal(created.status, 201);
     const createdBody = await created.json() as { user: { id: string } };
@@ -327,6 +483,15 @@ test('one class teacher account can own multiple classes and overlapping class o
     );
     assert.equal(rows[0].assigned_class, classA);
     assert.deepEqual(rows[0].assigned_class_names, [classB]);
+    const classTeacherGrants = await query(
+      `SELECT c.name,ta.role,ta.status FROM teacher_assignments ta
+         JOIN classes c ON c.id=ta.class_id WHERE ta.user_id=$1 ORDER BY c.name`,
+      [teacherId],
+    );
+    assert.deepEqual(classTeacherGrants.rows, [
+      { name: classA, role: 'class_teacher', status: 'approved' },
+      { name: classB, role: 'class_teacher', status: 'review_required' },
+    ], 'additional class names remain review-required rather than receiving class-teacher authority');
 
     const updated = await putUser(teacherId, { assigned_class_names: [classB, classC] });
     assert.equal(updated.status, 200);
@@ -336,17 +501,27 @@ test('one class teacher account can own multiple classes and overlapping class o
     ));
     assert.equal(rows[0].assigned_class, classA);
     assert.deepEqual(rows[0].assigned_class_names, [classB, classC]);
+    const multiClassGrants = await query(
+      `SELECT c.name,ta.role,ta.status FROM teacher_assignments ta
+         JOIN classes c ON c.id=ta.class_id WHERE ta.user_id=$1 ORDER BY c.name`,
+      [teacherId],
+    );
+    assert.deepEqual(multiClassGrants.rows, [
+      { name: classA, role: 'class_teacher', status: 'approved' },
+      { name: classB, role: 'class_teacher', status: 'review_required' },
+      { name: classC, role: 'class_teacher', status: 'review_required' },
+    ], 'additional class names are not automatically promoted to class-teacher authority');
 
     const conflict = await postUser({
       full_name: 'Duplicate Class Teacher',
       role: 'teacher',
       school_code: 'primary',
-      assigned_class: classC,
+      assigned_class: classA,
       assigned_class_names: [],
       assigned_subject_ids: [],
-      initial_password: '482913',
+      initial_password: '4821',
     });
-    assert.equal(conflict.status, 400);
+    assert.equal(conflict.status, 409);
   } finally {
     if (teacherId) await query('DELETE FROM users WHERE id=$1', [teacherId]);
     await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['primary', [classA, classB, classC]]);
@@ -403,7 +578,7 @@ async function createClassTeacher(f: AssignmentFixture, assignedClass: string, e
     assigned_class: assignedClass,
     assigned_class_names: extraClasses,
     assigned_subject_ids: [],
-    initial_password: '482913',
+    initial_password: '4821',
   });
   assert.equal(response.status, 201);
   const id = ((await response.json()) as { user: { id: string } }).user.id;
@@ -420,7 +595,7 @@ async function createSubjectTeacher(f: AssignmentFixture, grants: Pair[]): Promi
     assigned_class_names: [...new Set(grants.map(g => g.class_name))],
     assigned_subject_ids: [...new Set(grants.map(g => g.subject_id))],
     assigned_class_subjects: grants,
-    initial_password: '482913',
+    initial_password: '4821',
   });
   assert.equal(response.status, 201);
   const id = ((await response.json()) as { user: { id: string } }).user.id;
@@ -662,7 +837,7 @@ test('school-bound administrators can clear and convert in their school but not 
     try {
       const foreign = await postUser({
         full_name: 'Secondary Class Teacher', role: 'teacher', school_code: 'secondary',
-        assigned_class: foreignClass, assigned_class_names: [], assigned_subject_ids: [], initial_password: '482913',
+        assigned_class: foreignClass, assigned_class_names: [], assigned_subject_ids: [], initial_password: '4821',
       });
       assert.equal(foreign.status, 201);
       foreignTeacherId = ((await foreign.json()) as { user: { id: string } }).user.id;
@@ -908,16 +1083,11 @@ test('D2: a valid subject-teacher update is still saved and replaces grants', as
       pairs: [{ class_name: f.classB, subject_id: f.subject2 }],
     });
 
-    // Legacy clients that send classes and subjects but no matrix keep the Cartesian behaviour.
-    const legacy = await putUser(teacherId, {
-      assigned_class_names: [f.classA, f.classB],
-      assigned_subject_ids: [f.subject1],
-    });
-    assert.equal(legacy.status, 200);
-    assert.deepEqual((await readAssignment(teacherId)).pairs, [
-      { class_name: f.classA, subject_id: f.subject1 },
-      { class_name: f.classB, subject_id: f.subject1 },
-    ].sort((a, b) => a.class_name.localeCompare(b.class_name)));
+    // Legacy clients without an exact matrix are rejected; no Cartesian grant is inferred.
+    const beforeLegacy = await readAssignment(teacherId);
+    const legacy = await putUser(teacherId, { assigned_class_names: [f.classA, f.classB], assigned_subject_ids: [f.subject1] });
+    assert.equal(legacy.status, 400);
+    assert.deepEqual(await readAssignment(teacherId), beforeLegacy);
   });
 });
 
@@ -1240,5 +1410,295 @@ test('D3: school-scope checks on approval are preserved', async () => {
       await query('DELETE FROM subjects WHERE id=$1', [foreignSubject]);
       await query('DELETE FROM classes WHERE school_code=$1 AND name=$2', ['secondary', foreignClass]);
     }
+  });
+});
+
+
+test('profile edits preserve approved central-only grants and decision metadata', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createSubjectTeacher(f, [{ class_name: f.classA, subject_id: f.subject1 }]);
+    const { rows: inserted } = await query(
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,legacy_ref) SELECT $1,'primary',c.id,'subject_teacher',$2,'approved','admin',$3,'2026-12-01T10:00:00Z','{\"source\":\"central-only\"}'::jsonb FROM classes c WHERE c.school_code='primary' AND c.name=$4 RETURNING id",
+      [teacherId, f.subject2, adminId, f.classB],
+    );
+    const before = await query('SELECT * FROM teacher_assignments WHERE id=$1', [inserted[0].id]);
+    const legacyBefore = await query('SELECT class_id,subject_id,created_by FROM teacher_class_subjects WHERE user_id=$1 ORDER BY class_id,subject_id', [teacherId]);
+    assert.equal((await putUser(teacherId, { full_name: 'Profile-only edit' })).status, 200);
+    const after = await query('SELECT * FROM teacher_assignments WHERE id=$1', [inserted[0].id]);
+    const legacyAfter = await query('SELECT class_id,subject_id,created_by FROM teacher_class_subjects WHERE user_id=$1 ORDER BY class_id,subject_id', [teacherId]);
+    assert.deepEqual(after.rows[0], before.rows[0]);
+    assert.deepEqual(legacyAfter.rows, legacyBefore.rows, 'profile-only edits must not rewrite legacy allocation rows either');
+  });
+});
+
+test('NULL-created_by grants and additional classes remain review-required', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA, [f.classB]);
+    await query(
+      "INSERT INTO teacher_subjects(user_id,subject_id) VALUES($1,$2)",
+      [teacherId, f.subject2],
+    );
+    await query(
+      "INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) SELECT $1,c.id,$3,NULL FROM classes c WHERE c.school_code='primary' AND c.name=$2",
+      [teacherId, f.classB, f.subject2],
+    );
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    const { rows } = await query(
+      "SELECT c.name,ta.role,ta.status,ta.review_note FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id WHERE ta.user_id=$1 ORDER BY c.name,ta.role",
+      [teacherId],
+    );
+    assert.ok(rows.some((r: any) => r.name === f.classB && r.role === 'class_teacher' && r.status === 'review_required'));
+    assert.ok(rows.some((r: any) => r.name === f.classB && r.role === 'subject_teacher' && r.status === 'review_required' && r.review_note === 'LEGACY_UNVERIFIED_GRANT'));
+    assert.ok(!rows.some((r: any) => r.name === f.classB && r.role === 'class_teacher' && r.status === 'approved'));
+    assert.ok(!rows.some((r: any) => r.name === f.classB && r.role === 'subject_teacher' && r.status === 'approved'));
+  });
+});
+
+test('verified anchor-class subject rows are subsumed by class-teacher authority', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA);
+    await query("INSERT INTO teacher_subjects(user_id,subject_id) VALUES($1,$2)", [teacherId, f.subject1]);
+    await query(
+      "INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) SELECT $1,c.id,$3,$4 FROM classes c WHERE c.school_code='primary' AND c.name=$2",
+      [teacherId, f.classA, f.subject1, adminId],
+    );
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    const { rows } = await query("SELECT role,subject_id,status FROM teacher_assignments WHERE user_id=$1", [teacherId]);
+    assert.deepEqual(rows, [{ role: 'class_teacher', subject_id: null, status: 'approved' }]);
+  });
+});
+
+
+test('reconciliation demotes only provenance-marked unsafe legacy rows and preserves ambiguous central-only grants', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA, [f.classB]);
+    await query(
+      "UPDATE teacher_assignments SET status='approved',decided_by=$3,decided_at='2026-12-01T11:00:00Z' WHERE user_id=$1 AND class_id=(SELECT id FROM classes WHERE school_code='primary' AND name=$2) AND role='class_teacher'",
+      [teacherId, f.classB, adminId],
+    );
+    await query("INSERT INTO teacher_subjects(user_id,subject_id) VALUES($1,$2)", [teacherId, f.subject2]);
+    await query(
+      "INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) SELECT $1,c.id,$3,NULL FROM classes c WHERE c.school_code='primary' AND c.name=$2",
+      [teacherId, f.classB, f.subject2],
+    );
+    const { rows: oldSubject } = await query(
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,legacy_ref) SELECT $1,'primary',c.id,'subject_teacher',$3,'approved','admin',$4,'2026-12-01T12:00:00Z','{\"source\":\"teacher_class_subjects\"}'::jsonb FROM classes c WHERE c.school_code='primary' AND c.name=$2 RETURNING id",
+      [teacherId, f.classB, f.subject2, adminId],
+    );
+    const { rows: centralOnly } = await query(
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at) SELECT $1,'primary',c.id,'subject_teacher',$3,'approved','admin',$4,'2026-12-01T13:00:00Z' FROM classes c WHERE c.school_code='primary' AND c.name=$2 RETURNING id",
+      [teacherId, f.classB, f.subject1, adminId],
+    );
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    const { rows: classRow } = await query(
+      "SELECT status,decided_by,decided_at,review_note FROM teacher_assignments WHERE user_id=$1 AND role='class_teacher' AND class_id=(SELECT id FROM classes WHERE school_code='primary' AND name=$2)",
+      [teacherId, f.classB],
+    );
+    assert.equal(classRow[0].status, 'review_required');
+    assert.equal(String(classRow[0].decided_by), adminId);
+    assert.equal(new Date(classRow[0].decided_at).toISOString(), '2026-12-01T11:00:00.000Z');
+    assert.equal(classRow[0].review_note, 'LEGACY_ADDITIONAL_CLASS');
+    const { rows: subjectRow } = await query("SELECT status,decided_by,decided_at,review_note FROM teacher_assignments WHERE id=$1", [oldSubject[0].id]);
+    assert.equal(subjectRow[0].status, 'review_required');
+    assert.equal(String(subjectRow[0].decided_by), adminId);
+    assert.equal(new Date(subjectRow[0].decided_at).toISOString(), '2026-12-01T12:00:00.000Z');
+    assert.equal(subjectRow[0].review_note, 'LEGACY_UNVERIFIED_GRANT');
+    const { rows: centralRow } = await query("SELECT status,decided_by,decided_at,legacy_ref FROM teacher_assignments WHERE id=$1", [centralOnly[0].id]);
+    assert.equal(centralRow[0].status, 'approved');
+    assert.equal(String(centralRow[0].decided_by), adminId);
+    assert.equal(new Date(centralRow[0].decided_at).toISOString(), '2026-12-01T13:00:00.000Z');
+  });
+});
+
+
+test('an administrator must explicitly approve and revoke an exact additional class-teacher grant', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA, [f.classB]);
+    const { rows: reviewRows } = await query(
+      "SELECT id,status FROM teacher_assignments WHERE user_id=$1 AND role='class_teacher' AND class_id=(SELECT id FROM classes WHERE school_code='primary' AND name=$2)",
+      [teacherId, f.classB],
+    );
+    assert.equal(reviewRows[0].status, 'review_required');
+    const approve = await fetch(`${baseUrl}/admin/users/${teacherId}/assignments/${reviewRows[0].id}/approve`, {
+      method: 'POST', headers: { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' }, body: '{}',
+    });
+    assert.equal(approve.status, 200);
+    const approved = await query('SELECT status,decided_by,decided_at,legacy_ref FROM teacher_assignments WHERE id=$1', [reviewRows[0].id]);
+    assert.equal(approved.rows[0].status, 'approved');
+    assert.equal(String(approved.rows[0].decided_by), adminId);
+    assert.ok(approved.rows[0].decided_at);
+    assert.equal(approved.rows[0].legacy_ref.explicit_admin_approval, true);
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    const afterSync = await query('SELECT status FROM teacher_assignments WHERE id=$1', [reviewRows[0].id]);
+    assert.equal(afterSync.rows[0].status, 'approved', 'a subsequent sync must not undo an explicit administrator approval');
+    const revoke = await fetch(`${baseUrl}/admin/users/${teacherId}/assignments/${reviewRows[0].id}/revoke`, {
+      method: 'POST', headers: { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' }, body: JSON.stringify({ reason: 'Teacher reassigned by administrator' }),
+    });
+    assert.equal(revoke.status, 200);
+    const revoked = await query('SELECT status,decided_by,decided_at,review_note FROM teacher_assignments WHERE id=$1', [reviewRows[0].id]);
+    assert.equal(revoked.rows[0].status, 'inactive');
+    assert.equal(String(revoked.rows[0].decided_by), adminId);
+    assert.ok(revoked.rows[0].decided_at);
+    assert.equal(revoked.rows[0].review_note, 'Teacher reassigned by administrator');
+  });
+});
+
+
+test('explicit grant can reassign a revoked exact class-teacher identity without deleting history', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA);
+    const { rows: classRows } = await query('SELECT id FROM classes WHERE school_code=$1 AND name=$2', ['primary', f.classB]);
+    const first = await fetch(`${baseUrl}/admin/users/${teacherId}/assignments`, {
+      method: 'POST', headers: { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ class_id: Number(classRows[0].id), role: 'class_teacher' }),
+    });
+    assert.equal(first.status, 201);
+    const created = await first.json() as { assignment: { id: string; status: string } };
+    assert.equal(created.assignment.status, 'approved');
+    const revoke = await fetch(`${baseUrl}/admin/users/${teacherId}/assignments/${created.assignment.id}/revoke`, {
+      method: 'POST', headers: { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ reason: 'Class ownership changed' }),
+    });
+    assert.equal(revoke.status, 200);
+    const second = await fetch(`${baseUrl}/admin/users/${teacherId}/assignments`, {
+      method: 'POST', headers: { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ class_id: Number(classRows[0].id), role: 'class_teacher' }),
+    });
+    assert.equal(second.status, 201, 'a deliberate new grant creates a new row rather than reviving history');
+    const rows = await query("SELECT status FROM teacher_assignments WHERE user_id=$1 AND class_id=$2 AND role='class_teacher' ORDER BY created_at", [teacherId, classRows[0].id]);
+    assert.deepEqual(rows.rows.map((r: any) => r.status), ['inactive', 'approved']);
+  });
+});
+
+
+test('unlisted legacy class/subject pairs are held for review instead of becoming approved', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createSubjectTeacher(f, [{ class_name: f.classA, subject_id: f.subject1 }]);
+    await query(
+      "INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) SELECT $1,c.id,$3,$4 FROM classes c WHERE c.school_code='primary' AND c.name=$2",
+      [teacherId, f.classB, f.subject2, adminId],
+    );
+    await query(
+      "INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) SELECT $1,c.id,$3,$4 FROM classes c WHERE c.school_code='primary' AND c.name=$2",
+      [teacherId, f.classA, f.subject2, adminId],
+    );
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    const { rows } = await query(
+      "SELECT c.name,ta.subject_id,ta.status,ta.review_note FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id WHERE ta.user_id=$1 AND ta.role='subject_teacher' ORDER BY c.name,ta.subject_id",
+      [teacherId],
+    );
+    assert.ok(rows.some((r: any) => r.name === f.classB && Number(r.subject_id) === f.subject2 && r.status === 'review_required' && r.review_note === 'LEGACY_UNASSIGNED_CLASS_GRANT'));
+    assert.ok(rows.some((r: any) => r.name === f.classA && Number(r.subject_id) === f.subject2 && r.status === 'review_required' && r.review_note === 'LEGACY_UNASSIGNED_SUBJECT_GRANT'));
+    assert.ok(rows.some((r: any) => r.name === f.classA && Number(r.subject_id) === f.subject1 && r.status === 'approved'));
+  });
+});
+
+
+
+test('repeated reconciliation is idempotent and does not rewrite decision metadata', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA, [f.classB]);
+    const before = await query(
+      'SELECT * FROM teacher_assignments WHERE user_id=$1 ORDER BY id',
+      [teacherId],
+    );
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    const after = await query(
+      'SELECT * FROM teacher_assignments WHERE user_id=$1 ORDER BY id',
+      [teacherId],
+    );
+    assert.deepEqual(after.rows, before.rows);
+  });
+});
+
+test('an exact subject allocation edit leaves unrelated central-only grants unchanged', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createSubjectTeacher(f, [{ class_name: f.classA, subject_id: f.subject1 }]);
+    const { rows: inserted } = await query(
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,legacy_ref) SELECT $1,'primary',c.id,'subject_teacher',$3,'approved','admin',$4,'2026-12-01T14:00:00Z','{\"source\":\"central-only\"}'::jsonb FROM classes c WHERE c.school_code='primary' AND c.name=$2 RETURNING id",
+      [teacherId, f.classC, f.subject2, adminId],
+    );
+    const before = await query('SELECT * FROM teacher_assignments WHERE id=$1', [inserted[0].id]);
+    const response = await putUser(teacherId, {
+      assigned_class_names: [f.classB],
+      assigned_subject_ids: [f.subject2],
+      assigned_class_subjects: [{ class_name: f.classB, subject_id: f.subject2 }],
+    });
+    assert.equal(response.status, 200);
+    const after = await query('SELECT * FROM teacher_assignments WHERE id=$1', [inserted[0].id]);
+    assert.deepEqual(after.rows[0], before.rows[0]);
+  });
+});
+
+
+test('teacher_subjects catalogue rows alone never create reporting grants', async () => {
+  await withAssignmentFixture(async (f) => {
+    const { rows } = await query(
+      `INSERT INTO users(username,password_hash,role,full_name,school_code,assigned_class_names,is_active,pending_admin_review)
+       VALUES($1,'test-hash','teacher','Catalogue Only Teacher','primary',$2::text[],TRUE,FALSE) RETURNING id`,
+      [`catalogue-only-${unique()}`, [f.classA]],
+    );
+    const teacherId = String(rows[0].id);
+    f.teachers.push(teacherId);
+    await query('INSERT INTO teacher_subjects(user_id,subject_id) VALUES($1,$2)', [teacherId, f.subject1]);
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    const assignments = await query('SELECT id,status,role,subject_id FROM teacher_assignments WHERE user_id=$1', [teacherId]);
+    assert.deepEqual(assignments.rows, [], 'a subject catalogue association without a verified class/subject pair is not authorization');
+  });
+});
+
+test('synchronization preserves pending, review-required, rejected and inactive assignment history', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA, [f.classB]);
+    const { rows: anchor } = await query(
+      "UPDATE teacher_assignments SET status='pending',decided_by=$3,decided_at='2026-12-01T09:00:00Z',review_note='pending history' WHERE user_id=$1 AND role='class_teacher' AND class_id=(SELECT id FROM classes WHERE school_code='primary' AND name=$2) RETURNING id",
+      [teacherId, f.classA, adminId],
+    );
+    const { rows: extra } = await query(
+      "UPDATE teacher_assignments SET review_note='manual additional-class review',decided_by=$3,decided_at='2026-12-01T09:01:00Z' WHERE user_id=$1 AND role='class_teacher' AND class_id=(SELECT id FROM classes WHERE school_code='primary' AND name=$2) RETURNING id",
+      [teacherId, f.classB, adminId],
+    );
+    const rejected = await query(
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,review_note,legacy_ref) SELECT $1,'primary',c.id,'subject_teacher',$3,'rejected','admin',$4,'2026-12-01T09:02:00Z','rejected history','{\"history\":\"rejected\"}'::jsonb FROM classes c WHERE c.school_code='primary' AND c.name=$2 RETURNING id",
+      [teacherId, f.classB, f.subject1, adminId],
+    );
+    const inactive = await query(
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,review_note,legacy_ref) SELECT $1,'primary',c.id,'subject_teacher',$3,'inactive','admin',$4,'2026-12-01T09:03:00Z','inactive history','{\"history\":\"inactive\"}'::jsonb FROM classes c WHERE c.school_code='primary' AND c.name=$2 RETURNING id",
+      [teacherId, f.classC, f.subject1, adminId],
+    );
+    const ids = [anchor[0].id, extra[0].id, rejected.rows[0].id, inactive.rows[0].id];
+    const before = await query('SELECT * FROM teacher_assignments WHERE id=ANY($1::uuid[]) ORDER BY id', [ids]);
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    const after = await query('SELECT * FROM teacher_assignments WHERE id=ANY($1::uuid[]) ORDER BY id', [ids]);
+    assert.deepEqual(after.rows, before.rows);
+  });
+});
+
+
+
+test('administrator allocation edits can regrant a previously revoked exact subject allocation', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createSubjectTeacher(f, [{ class_name: f.classA, subject_id: f.subject1 }]);
+    const edit = (className: string, subjectId: number) => putUser(teacherId, {
+      assigned_class_names: [className],
+      assigned_subject_ids: [subjectId],
+      assigned_class_subjects: [{ class_name: className, subject_id: subjectId }],
+    });
+    assert.equal((await edit(f.classB, f.subject2)).status, 200);
+    assert.equal((await edit(f.classA, f.subject1)).status, 200);
+    assert.equal((await edit(f.classB, f.subject2)).status, 200);
+    const { rows } = await query(
+      `SELECT c.name,ta.status FROM teacher_assignments ta
+         JOIN classes c ON c.id=ta.class_id
+        WHERE ta.user_id=$1 AND ta.role='subject_teacher'
+          AND ((c.name=$2 AND ta.subject_id=$3) OR (c.name=$4 AND ta.subject_id=$5))
+        ORDER BY c.name,ta.created_at,ta.id`,
+      [teacherId, f.classA, f.subject1, f.classB, f.subject2],
+    );
+    assert.deepEqual(rows.map((row: any) => [row.name, row.status]), [
+      [f.classA, 'inactive'], [f.classA, 'inactive'],
+      [f.classB, 'inactive'], [f.classB, 'approved'],
+    ]);
   });
 });

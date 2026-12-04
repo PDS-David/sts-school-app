@@ -236,9 +236,11 @@ CREATE TABLE IF NOT EXISTS scores (
   student_id     UUID REFERENCES students(id) ON DELETE CASCADE,
   subject_id     INT  REFERENCES subjects(id) ON DELETE CASCADE,
   term_id        INT  REFERENCES terms(id) ON DELETE CASCADE,
-  ca1            NUMERIC(5,2) DEFAULT 0,
-  ca2            NUMERIC(5,2) DEFAULT 0,
-  exam           NUMERIC(5,2) DEFAULT 0,
+  -- T-007 (migration 0027): no DEFAULT 0. NULL means "not entered"; 0 means "scored zero".
+  -- total is NULL until all three components are recorded, so a blank mark is never graded.
+  ca1            NUMERIC(5,2),
+  ca2            NUMERIC(5,2),
+  exam           NUMERIC(5,2),
   total          NUMERIC(5,2) GENERATED ALWAYS AS (ca1 + ca2 + exam) STORED,
   grade          TEXT,
   teacher_remark TEXT,
@@ -261,8 +263,21 @@ CREATE TABLE IF NOT EXISTS attendance (
   student_id   UUID REFERENCES students(id) ON DELETE CASCADE,
   term_id      INT  REFERENCES terms(id) ON DELETE CASCADE,
   days_present INT DEFAULT 0,
+  version INTEGER NOT NULL DEFAULT 1 CONSTRAINT attendance_version_positive CHECK (version >= 1),
   UNIQUE(student_id, term_id)
 );
+
+CREATE TABLE IF NOT EXISTS attendance_idempotency_keys (
+  actor_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  idempotency_key TEXT NOT NULL,
+  request_hash TEXT NOT NULL,
+  response_body JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY(actor_id,idempotency_key),
+  CONSTRAINT attendance_idempotency_key_length CHECK (length(idempotency_key) BETWEEN 8 AND 200),
+  CONSTRAINT attendance_idempotency_hash_shape CHECK (request_hash ~ '^[0-9a-f]{64}$')
+);
+CREATE INDEX IF NOT EXISTS attendance_idempotency_created_at_idx ON attendance_idempotency_keys(created_at);
 
 -- ── Class Records (remarks) ───────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS class_records (
@@ -675,7 +690,7 @@ ALTER TABLE students ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
 ALTER TABLE students ADD COLUMN IF NOT EXISTS deleted_by UUID REFERENCES users(id) ON DELETE SET NULL;
 CREATE INDEX IF NOT EXISTS idx_students_deleted_at ON students(deleted_at);
 
- 
+
 -- ── Physical-class report roster (independent of online student identity) ──
 -- A student can have an online account, a physical report-roster membership,
 -- both, or neither. Moving/removing a student from this roster never changes
@@ -1577,7 +1592,7 @@ CREATE TABLE IF NOT EXISTS teacher_assignments (
   CONSTRAINT teacher_assignments_status_check
     CHECK (status IN ('pending', 'approved', 'review_required', 'rejected', 'inactive')),
   CONSTRAINT teacher_assignments_origin_check
-    CHECK (origin IN ('admin', 'legacy_backfill')),
+    CHECK (origin IN ('admin', 'legacy_backfill', 'self_registration')),
   CONSTRAINT teacher_assignments_review_note_required
     CHECK (status <> 'review_required' OR review_note IS NOT NULL)
 );

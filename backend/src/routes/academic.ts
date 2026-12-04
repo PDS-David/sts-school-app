@@ -321,41 +321,44 @@ router.get('/subjects', async (req, res) => {
     }
   }
   if (user.role === 'teacher') {
+    if (requested !== undefined && requested !== sc) {
+      return res.status(403).json({ error: "You can't view subjects outside your school" });
+    }
     if (!sc) return res.json({ subjects: [] });
     const grants = await loadTeacherGrants({ query }, user.id, sc);
     const requestedClass = typeof req.query.class_name === 'string' ? req.query.class_name.trim() : '';
     const classes = accessibleClasses(grants);
-    if (requestedClass) {
-      if (!classes.includes(requestedClass)) {
-        return res.status(403).json({ error: 'You can only load subjects for classes covered by your approved assignments.' });
-      }
-      const scope = subjectScopeForClass(grants, requestedClass);
-      if (scope === null) {
-        const { rows } = await query('SELECT * FROM subjects WHERE school_code=$1 ORDER BY name', [sc]);
-        return res.json({ subjects: rows });
-      }
-      if (!scope.length) return res.json({ subjects: [] });
-      const { rows } = await query(
-        'SELECT * FROM subjects WHERE school_code=$1 AND id=ANY($2::int[]) ORDER BY name',
-        [sc, scope],
-      );
-      return res.json({ subjects: rows });
+    if (requestedClass && !classes.includes(requestedClass)) {
+      return res.status(403).json({ error: 'You can only load subjects for classes covered by your approved assignments.' });
     }
 
-    // Without a selected class, expose only the union of subjects the teacher can
-    // actually use: all school subjects if at least one approved class-teacher
-    // grant exists, otherwise only explicitly approved subject grants.
-    if (grants.classTeacherClasses.length) {
-      const { rows } = await query('SELECT * FROM subjects WHERE school_code=$1 ORDER BY name', [sc]);
-      return res.json({ subjects: rows });
-    }
-    const ids = [...new Set(Object.values(grants.subjectGrants).flat())];
-    if (!ids.length) return res.json({ subjects: [] });
-    const { rows } = await query(
-      'SELECT * FROM subjects WHERE school_code=$1 AND id=ANY($2::int[]) ORDER BY name',
-      [sc, ids],
+    // A teacher's subject catalogue is the ACTIVE curriculum union for their
+    // approved classes, never the school's entire subject table. Subject-only
+    // grants are applied per class/subject pair so a subject granted in one
+    // class cannot leak into another class's curriculum.
+    const scopedClasses = requestedClass ? [requestedClass] : classes;
+    if (!scopedClasses.length) return res.json({ subjects: [] });
+    const { rows: curriculumRows } = await query(
+      `SELECT DISTINCT p.class_name AS curriculum_class_name, s.*
+         FROM nerdc_curriculum_packages p
+         JOIN subjects s ON s.school_code=p.school_code
+                       AND lower(s.name)=lower(p.subject_name)
+        WHERE p.school_code=$1 AND p.class_name=ANY($2::text[])
+          AND p.status='ACTIVE'
+        ORDER BY s.name, p.class_name`,
+      [sc, scopedClasses],
     );
-    return res.json({ subjects: rows });
+    const seenSubjectIds = new Set<number>();
+    const subjects = curriculumRows
+      .filter((subject: { id: number; curriculum_class_name: string }) => {
+        const allowedForClass = grants.classTeacherClasses.includes(subject.curriculum_class_name) ||
+          (grants.subjectGrants[subject.curriculum_class_name] ?? []).includes(Number(subject.id));
+        if (!allowedForClass || seenSubjectIds.has(Number(subject.id))) return false;
+        seenSubjectIds.add(Number(subject.id));
+        return true;
+      })
+      .map(({ curriculum_class_name: _className, ...subject }: Record<string, unknown>) => subject);
+    return res.json({ subjects });
   }
   const { rows } = await query(
     'SELECT * FROM subjects WHERE school_code=$1 ORDER BY name', [sc],
@@ -419,6 +422,9 @@ router.get('/classes', async (req, res) => {
     }
   }
   if (user.role === 'teacher') {
+    if (requested !== undefined && requested !== sc) {
+      return res.status(403).json({ error: "You can't view classes outside your school" });
+    }
     if (!sc) return res.json({ classes: [] });
     const grants = await loadTeacherGrants({ query }, user.id, sc);
     // Attendance requires class-teacher authority; other class pickers (for example

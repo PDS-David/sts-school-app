@@ -96,16 +96,16 @@ test('reserved: role word plus digits is reserved, role word plus anything else 
   }
 });
 
-test('reserved: legacy pry/grade aliases are one or two digits only', () => {
+test('reserved: legacy PRY/Primary/Grade class aliases are one or two digits only', () => {
   const none = new Set<string>();
-  for (const raw of ['pry1', 'pry6', 'pry12', 'grade1', 'grade10', 'pry.1', 'grade-3']) assert.equal(isReservedUsername(raw, none), true, raw);
-  for (const raw of ['pry123', 'grade100', 'pry', 'grade', 'pryx', 'gradeA']) assert.equal(isReservedUsername(raw, none), false, raw);
+  for (const raw of ['pry1', 'pry6', 'pry12', 'primary1', 'primary6', 'grade1', 'grade10', 'pry.1', 'grade-3']) assert.equal(isReservedUsername(raw, none), true, raw);
+  for (const raw of ['pry123', 'primary7', 'grade100', 'pry', 'grade', 'pryx', 'gradeA']) assert.equal(isReservedUsername(raw, none), false, raw);
 });
 
 test('reserved: class-derived names match with or without separators, across any school\'s class list', () => {
   const classes = ['JSS 1', 'Primary 4', 'Pre-Nursery', 'SS 2', 'Nursery 1', 'PRY 3'];
   const reserved = reservedUsernamesFromClassNames(classes);
-  assert.deepEqual([...reserved].sort(), ['jss1', 'nursery1', 'prenursery', 'primary4', 'pry3', 'ss2']);
+  assert.deepEqual([...reserved].sort(), ['jss1', 'nursery1', 'prenursery', 'primary4', 'pry3', 'pry4', 'ss2']);
   for (const raw of ['jss1', 'jss.1', 'jss-1', 'jss_1', 'pre.nursery', 'pre_nursery', 'primary.4', 'ss-2', 'nursery.1']) {
     assert.equal(isReservedUsername(raw, reserved), true, raw);
   }
@@ -122,7 +122,7 @@ test('reservedUsernamesFromClassNames: ignores empty/odd names and de-duplicates
 test('classUsernameFromName: exact derivation used by the admin console', () => {
   assert.equal(classUsernameFromName('JSS 1'), 'jss1');
   assert.equal(classUsernameFromName('Pre-Nursery'), 'prenursery');
-  assert.equal(classUsernameFromName('  Primary   4 '), 'primary4');
+  assert.equal(classUsernameFromName('  Primary   4 '), 'pry4');
   assert.equal(classUsernameFromName('---'), '');
 });
 

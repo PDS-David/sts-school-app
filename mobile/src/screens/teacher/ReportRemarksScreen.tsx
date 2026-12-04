@@ -2,12 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, ScrollView, StyleSheet } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import api from '../../api/client';
+import { useAuth } from '../../api/AuthContext';
 import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../../offline/writeStatus';
 import { Card, Btn, Loader, Empty } from '../../components/UI';
 import { PageContainer } from '../../components/layout';
 import { Colors, Spacing, Fonts, Radius } from '../../theme';
 
-export default function ReportRemarksScreen() {
+export default function ReportRemarksScreen({ route }: any) {
+  const requestedStudentId = typeof route?.params?.studentId === 'string' ? route.params.studentId : null;
+  const requestedClassName = typeof route?.params?.className === 'string' ? route.params.className : null;
+  const { user } = useAuth();
   const [students, setStudents] = useState<any[]>([]);
   const [terms, setTerms] = useState<any[]>([]);
   const [selectedClass, setSelectedClass] = useState('');
@@ -26,15 +30,33 @@ export default function ReportRemarksScreen() {
   useEffect(() => {
     let cancelled = false;
     setError('');
-    Promise.all([api.get('/students'), api.get('/academic/terms')])
-      .then(([s, t]) => {
+    Promise.all([
+      api.get('/students'),
+      api.get('/academic/terms'),
+      api.get('/academic/classes', { params: { scope: 'attendance' } }),
+    ])
+      .then(([s, t, c]) => {
         if (cancelled) return;
-        const roster = s.data.students ?? [];
+        const allStudents = s.data.students ?? [];
+        const classTeacherClasses = new Set((c.data.classes ?? []).map((item: any) => item.name));
+        // Subject-only classes cannot receive class-level remarks. A mixed-role
+        // teacher must see only the students in their approved class-teacher classes.
+        const roster = user?.role === 'teacher'
+          ? allStudents.filter((student: any) => classTeacherClasses.has(student.class_name))
+          : allStudents;
         const availableTerms = t.data.terms ?? [];
         setStudents(roster);
         const rosterClasses: string[] = [...new Set<string>(roster.map((student: any) => String(student.class_name ?? '')).filter((className: string) => !!className))].sort();
-        setSelectedClass(rosterClasses[0] ?? '');
-        setStudentId(roster.find((student: any) => student.class_name === rosterClasses[0])?.id ?? '');
+        const initialClass = requestedClassName && rosterClasses.includes(requestedClassName) ? requestedClassName : (rosterClasses[0] ?? '');
+        setSelectedClass(initialClass);
+        const initialClassStudents = roster.filter((student: any) => student.class_name === initialClass);
+        const requestedStudent = initialClassStudents.find((student: any) => student.id === requestedStudentId);
+        if (requestedStudentId && !requestedStudent) {
+          setStudentId('');
+          setError('The selected student is no longer in your approved class roster. Refresh the student record before saving.');
+        } else {
+          setStudentId(requestedStudent?.id ?? initialClassStudents[0]?.id ?? '');
+        }
         setTerms(availableTerms);
         const current = availableTerms.find((x: any) => x.is_current) ?? availableTerms[0];
         setTermId(current?.id ?? '');
@@ -42,7 +64,7 @@ export default function ReportRemarksScreen() {
       .catch((e: any) => { if (!cancelled) setError(e?.response?.data?.error ?? 'Could not load your class roster and terms.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [setupRetry]);
+  }, [setupRetry, user?.id, user?.role, user?.school_code, requestedClassName, requestedStudentId]);
 
   const classStudents = students.filter(student => !selectedClass || student.class_name === selectedClass);
 

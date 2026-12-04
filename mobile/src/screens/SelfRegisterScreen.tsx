@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { PENDING_APPROVAL_MESSAGE } from '../constants/authMessages';
 import api from '../api/client';
@@ -34,6 +34,15 @@ export default function SelfRegisterScreen({ navigation }: any) {
   const [classes, setClasses] = useState<string[]>([]);
   const [loadingClasses, setLoadingClasses] = useState(false);
   const [classError, setClassError] = useState('');
+  const [teacherType, setTeacherType] = useState<'class_teacher' | 'subject_teacher'>('class_teacher');
+  const [teacherClasses, setTeacherClasses] = useState<string[]>([]);
+  const [teacherSubjects, setTeacherSubjects] = useState<{ id: number; name: string }[]>([]);
+  const [selectedTeacherClasses, setSelectedTeacherClasses] = useState<string[]>([]);
+  const [multipleClasses, setMultipleClasses] = useState(false);
+  const [selectedTeacherSubjects, setSelectedTeacherSubjects] = useState<number[]>([]);
+  const [loadingTeacherOptions, setLoadingTeacherOptions] = useState(false);
+  const [teacherOptionsError, setTeacherOptionsError] = useState('');
+  const [teacherOptionsRetry, setTeacherOptionsRetry] = useState(0);
   const [wardAdmissionNumber, setWardAdmissionNumber] = useState(''); // parent
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -86,12 +95,46 @@ export default function SelfRegisterScreen({ navigation }: any) {
     return () => { active = false; };
   }, [role, schoolCode]);
 
+  useEffect(() => {
+    let active = true;
+    setTeacherClasses([]);
+    setTeacherSubjects([]);
+    setSelectedTeacherClasses([]);
+    setSelectedTeacherSubjects([]);
+    setTeacherOptionsError('');
+    if (role !== 'teacher' || !schoolCode) {
+      setLoadingTeacherOptions(false);
+      return () => { active = false; };
+    }
+    setLoadingTeacherOptions(true);
+    Promise.all([
+      api.get('/auth/self-claim/classes', { params: { school_code: schoolCode } }),
+      api.get('/auth/self-claim/subjects', { params: { school_code: schoolCode } }),
+    ]).then(([classResponse, subjectResponse]) => {
+      if (!active) return;
+      setTeacherClasses(Array.isArray(classResponse.data.classes) ? classResponse.data.classes : []);
+      setTeacherSubjects(Array.isArray(subjectResponse.data.subjects) ? subjectResponse.data.subjects : []);
+    }).catch(() => {
+      if (active) setTeacherOptionsError("Could not load this school's classes and subjects. Please reselect the school and retry.");
+    }).finally(() => { if (active) setLoadingTeacherOptions(false); });
+    return () => { active = false; };
+  }, [role, schoolCode, teacherOptionsRetry]);
+
+  const toggleTeacherClass = (name: string) => {
+    setSelectedTeacherClasses(current => current.includes(name) ? current.filter(item => item !== name) : multipleClasses ? [...current, name] : [name]);
+  };
+  const toggleTeacherSubject = (id: number) => {
+    setSelectedTeacherSubjects(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
+  };
+
   const handleSubmit = async () => {
     setError('');
     if (!schoolCode)             { setError('Select your school'); return; }
     if (!fullName.trim())        { setError('Full name is required'); return; }
     if (!phone.trim())           { setError('Phone number is required'); return; }
     if (role === 'student' && !className) { setError('Select your learning class'); return; }
+    if (role === 'teacher' && !selectedTeacherClasses.length) { setError('Select at least one teaching class'); return; }
+    if (role === 'teacher' && teacherType === 'subject_teacher' && !selectedTeacherSubjects.length) { setError('Select at least one teaching subject'); return; }
     if (role === 'parent' && !wardAdmissionNumber.trim()) { setError("Your ward's admission number is required"); return; }
     if (!username.trim())        { setError('Choose a username'); return; }
     const invalidPin = validateNewPinPair(password, confirm);
@@ -108,6 +151,7 @@ export default function SelfRegisterScreen({ navigation }: any) {
         pin: password,
         ...(role === 'student' ? { class_name: className } : {}),
         ...(role === 'parent' ? { ward_admission_number: wardAdmissionNumber.trim() } : {}),
+        ...(role === 'teacher' ? { teacher_type: teacherType, teacher_class_names: selectedTeacherClasses, teacher_subject_ids: teacherType === 'subject_teacher' ? selectedTeacherSubjects : [] } : {}),
       });
       setDone({ username: data.username, approvalRequired: Boolean(data.approval_required) });
     } catch (e: any) {
@@ -183,6 +227,81 @@ export default function SelfRegisterScreen({ navigation }: any) {
               {classError ? <Text style={styles.error}>{classError}</Text> : null}
             </>
           )}
+          {role === 'teacher' && (
+            <>
+              <Text style={styles.label}>Teaching Role</Text>
+              <Picker selectedValue={teacherType} onValueChange={(value) => {
+                setTeacherType(value as 'class_teacher' | 'subject_teacher');
+                setSelectedTeacherSubjects([]);
+                setError('');
+              }} style={styles.picker}>
+                <Picker.Item label="Class Teacher" value="class_teacher" />
+                <Picker.Item label="Subject Teacher" value="subject_teacher" />
+              </Picker>
+              <Text style={styles.helper}>
+                {teacherType === 'class_teacher'
+                  ? 'A class teacher is responsible for the selected class(es) and has class-teacher duties.'
+                  : 'A subject teacher is assigned only the selected subject(s) in the selected class(es).'}
+              </Text>
+              <Text style={styles.label}>Are you responsible for multiple classes?</Text>
+              <Picker selectedValue={multipleClasses ? 'yes' : 'no'} onValueChange={value => {
+                const enabled = value === 'yes';
+                setMultipleClasses(enabled);
+                if (!enabled) setSelectedTeacherClasses(current => current.slice(0, 1));
+              }} style={styles.picker}>
+                <Picker.Item label="No — one class" value="no" />
+                <Picker.Item label="Yes — multiple classes" value="yes" />
+              </Picker>
+              <Text style={styles.label}>{multipleClasses ? 'Select your teaching classes' : 'Select your class'}</Text>
+              {loadingTeacherOptions ? <Loader /> : teacherOptionsError ? (
+                <>
+                  <Text style={styles.error}>{teacherOptionsError}</Text>
+                  <Btn label="Retry loading teaching classes and subjects" variant="outline" onPress={() => setTeacherOptionsRetry(value => value + 1)} />
+                </>
+              ) : teacherClasses.length ? (
+                <View style={styles.choiceList}>
+                  {teacherClasses.map(name => (
+                    <Pressable
+                      key={name}
+                      onPress={() => toggleTeacherClass(name)}
+                      accessibilityRole="checkbox"
+                      accessibilityLabel={`Teaching class ${name}`}
+                      accessibilityState={{ checked: selectedTeacherClasses.includes(name) }}
+                      style={[styles.choice, selectedTeacherClasses.includes(name) && styles.choiceSelected]}
+                    >
+                      <Text style={[styles.choiceText, selectedTeacherClasses.includes(name) && styles.choiceTextSelected]}>
+                        {selectedTeacherClasses.includes(name) ? '✓  ' : '○  '}{name}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : <Text style={styles.error}>No classes are configured for this school.</Text>}
+              {teacherType === 'subject_teacher' && (
+                <>
+                  <Text style={styles.label}>Teaching Subject(s) — select one or more</Text>
+                  {teacherSubjects.length ? (
+                    <View style={styles.choiceList}>
+                      {teacherSubjects.map(subject => (
+                        <Pressable
+                          key={subject.id}
+                          onPress={() => toggleTeacherSubject(subject.id)}
+                          accessibilityRole="checkbox"
+                          accessibilityLabel={`Teaching subject ${subject.name}`}
+                          accessibilityState={{ checked: selectedTeacherSubjects.includes(subject.id) }}
+                          style={[styles.choice, selectedTeacherSubjects.includes(subject.id) && styles.choiceSelected]}
+                        >
+                          <Text style={[styles.choiceText, selectedTeacherSubjects.includes(subject.id) && styles.choiceTextSelected]}>
+                            {selectedTeacherSubjects.includes(subject.id) ? '✓  ' : '○  '}{subject.name}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  ) : <Text style={styles.error}>No subjects are configured for this school.</Text>}
+                </>
+              )}
+              <Text style={styles.helper}>Your selections are submitted for administrator review. They do not grant access until approved.</Text>
+            </>
+          )}
           {role === 'parent' && (
             <Input label="Your Ward's Admission Number" value={wardAdmissionNumber} onChangeText={setWardAdmissionNumber} placeholder="Your child's admission number" />
           )}
@@ -193,7 +312,7 @@ export default function SelfRegisterScreen({ navigation }: any) {
           <Text style={styles.helper}>Any six digits except the same digit six times (such as 000000). You will sign in with this PIN.</Text>
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
-          <Btn label="Create My Account" onPress={handleSubmit} loading={loading} disabled={loadingSchools || loadingClasses || schools.length === 0 || !schoolCode || (role === 'student' && !className)} style={{ marginTop: Spacing.md }} />
+          <Btn label="Create My Account" onPress={handleSubmit} loading={loading} disabled={loadingSchools || loadingClasses || loadingTeacherOptions || schools.length === 0 || !schoolCode || (role === 'student' && !className) || (role === 'teacher' && (!selectedTeacherClasses.length || (teacherType === 'subject_teacher' && !selectedTeacherSubjects.length)))} style={{ marginTop: Spacing.md }} />
         </Card>
 
         <Btn label="Back to Sign In" variant="outline" onPress={() => navigation.replace('Login')} style={{ marginTop: Spacing.md }} />
@@ -210,4 +329,9 @@ const styles = StyleSheet.create({
   helper:    { fontSize: Fonts.sizes.sm, color: Colors.textSub, marginBottom: Spacing.md },
   username:  { fontSize: Fonts.sizes.xl, fontWeight: '800', color: Colors.primary, marginBottom: Spacing.sm },
   error:     { color: Colors.error, fontSize: Fonts.sizes.sm, marginTop: Spacing.sm, marginBottom: Spacing.sm },
+  choiceList: { marginBottom: Spacing.sm },
+  choice: { paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: Colors.border, borderRadius: 8, marginTop: Spacing.xs },
+  choiceSelected: { borderColor: Colors.primary, backgroundColor: Colors.card },
+  choiceText: { color: Colors.text, fontSize: Fonts.sizes.sm },
+  choiceTextSelected: { color: Colors.primary, fontWeight: '700' },
 });

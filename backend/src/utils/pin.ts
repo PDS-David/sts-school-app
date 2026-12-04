@@ -2,7 +2,7 @@ import { createHmac, randomInt } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 
 /**
- * Six-digit PIN handling.
+ * Numeric credential handling for public-role accounts: six-digit PINs for teachers, students and parents.
  *
  * A six-digit PIN has only 1,000,000 possibilities, so a leaked database of
  * plain bcrypt hashes would let anyone recover every PIN offline in seconds.
@@ -90,9 +90,11 @@ export async function hashPin(pin: string, env: NodeJS.ProcessEnv = process.env)
   return bcrypt.hash(pepperedInput(pin, env), BCRYPT_COST);
 }
 
+/** Hash a validated six-digit teacher PIN with the server-only pepper. */
+
 /**
  * Verify a typed credential against a stored hash.
- *  - version 1: six-digit PIN, peppered.
+ *  - version 1: peppered six-digit PIN.
  *  - null/other: legacy credential of any format (plain bcrypt) — kept so
  *    existing accounts, including administrators, keep working unchanged.
  */
@@ -125,3 +127,4 @@ export function generateTemporaryPin(): string {
     if (!isTrivialPin(pin)) return pin;
   }
 }
+

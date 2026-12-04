@@ -31,6 +31,7 @@ mock.module('@react-native-async-storage/async-storage', {
       kv.set(k, v);
     },
     removeItem: async (k: string) => { kv.delete(k); },
+    getAllKeys: async () => [...kv.keys()],
   },
 });
 mock.module('expo-secure-store', {
@@ -547,4 +548,82 @@ test('double-tapping Retry on one failed write queues it exactly once', async ()
 test('learning-material and student-particulars writes are labelled for the banner', () => {
   assert.equal(describeQueuedWrite('/learning/materials'), 'Learning material');
   assert.equal(describeQueuedWrite('/students/abc-123'), 'Student particulars');
+});
+
+
+test('T-007: NULL components survive offline persistence, replay and explicit retry unchanged', async () => {
+  await reset();
+  const missingMarkPayload = {
+    scores: [{ student_id: 's1', subject_id: 1, term_id: 1, ca1: null, ca2: 0, exam: null }],
+  };
+  net.mode = 'network';
+  const queuedResponse: any = await api.post('/scores/bulk', missingMarkPayload);
+  assert.equal(queuedResponse.queuedOffline, true);
+  const [queued] = await getOutbox();
+  assert.deepEqual(queued.data, missingMarkPayload, 'JSON persistence must retain null and deliberate zero separately');
+
+  net.mode = 503;
+  const transient = await flushOutbox();
+  assert.deepEqual(transient, { synced: 0, failed: 0, remaining: 1 });
+  assert.deepEqual(net.writes.at(-1)?.body, missingMarkPayload, 'first replay sends the exact nullable payload');
+
+  net.mode = 'ok';
+  const retried = await flushOutbox();
+  assert.deepEqual(retried, { synced: 1, failed: 0, remaining: 0 });
+  assert.deepEqual(net.writes.at(-1)?.body, missingMarkPayload, 'successful retry must not coerce NULL to zero');
+  assert.equal((await getOutbox()).length, 0);
+});
+
+
+test('T-007: explicit all-null clearing of a saved score survives queue, transient failure and retry unchanged', async () => {
+  await reset();
+  const savedScore = {
+    scores: [{
+      student_id: 'previously-saved-student',
+      subject_id: 17,
+      term_id: 4,
+      ca1: 15,
+      ca2: 12,
+      exam: 50,
+    }],
+  };
+  net.mode = 'ok';
+  const savedResponse: any = await api.post('/scores/bulk', savedScore);
+  assert.equal(savedResponse.status, 200, 'establish the previously saved score before clearing it');
+  assert.deepEqual(net.writes.at(-1)?.body, savedScore);
+
+  const clearSavedScore = {
+    scores: [{
+      student_id: 'previously-saved-student',
+      subject_id: 17,
+      term_id: 4,
+      ca1: null,
+      ca2: null,
+      exam: null,
+    }],
+  };
+  net.mode = 'network';
+  const queuedResponse: any = await api.post('/scores/bulk', clearSavedScore);
+  assert.equal(queuedResponse.queuedOffline, true);
+  const [queued] = await getOutbox();
+  assert.deepEqual(queued.data, clearSavedScore);
+  const queuedRow = queued.data.scores[0];
+  assert.equal(Object.hasOwn(queuedRow, 'ca1'), true);
+  assert.equal(Object.hasOwn(queuedRow, 'ca2'), true);
+  assert.equal(Object.hasOwn(queuedRow, 'exam'), true);
+  assert.equal(queuedRow.ca1, null);
+  assert.equal(queuedRow.ca2, null);
+  assert.equal(queuedRow.exam, null);
+
+  net.mode = 503;
+  assert.deepEqual(await flushOutbox(), { synced: 0, failed: 0, remaining: 1 });
+  assert.deepEqual(net.writes.at(-1)?.body, clearSavedScore,
+    'transient failure must not mutate an explicit all-null clearing payload');
+  assert.deepEqual((await getOutbox())[0].data, clearSavedScore);
+
+  net.mode = 'ok';
+  assert.deepEqual(await flushOutbox(), { synced: 1, failed: 0, remaining: 0 });
+  assert.deepEqual(net.writes.at(-1)?.body, clearSavedScore,
+    'successful retry must send all three nulls, never substitute zero');
+  assert.equal((await getOutbox()).length, 0);
 });

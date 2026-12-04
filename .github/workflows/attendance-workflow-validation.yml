@@ -1,0 +1,91 @@
+name: Attendance workflow validation
+
+on:
+  push:
+    branches:
+      - fix/mobile-attendance-workflow
+    paths:
+      - "backend/src/routes/attendance.ts"
+      - "backend/src/utils/teacherAuthorization.ts"
+      - "backend/src/utils/scope.ts"
+      - "backend/src/routes/academic.ts"
+      - "tests/helpers/approvedTeacherAssignments.mts"
+      - "mobile/**"
+      - "tests/mobile/**"
+      - "tests/backend-attendance-*.test.mts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/attendance-workflow-validation.yml"
+  pull_request:
+    paths:
+      - "backend/src/routes/attendance.ts"
+      - "backend/src/utils/teacherAuthorization.ts"
+      - "backend/src/utils/scope.ts"
+      - "backend/src/routes/academic.ts"
+      - "tests/helpers/approvedTeacherAssignments.mts"
+      - "mobile/**"
+      - "tests/mobile/**"
+      - "tests/backend-attendance-*.test.mts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/attendance-workflow-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: attendance-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  attendance:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'agent/teacher-dashboard-subject-recovery-20261203'
+    name: Attendance access, offline sync, types and JS bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sts_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sts_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/sts_test
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked workspace dependencies
+        run: npm ci --ignore-scripts
+      - name: Bootstrap disposable PostgreSQL schema
+        run: npm run db:bootstrap --workspace=backend
+      - name: Apply numbered migrations
+        run: npm run db:migrate --workspace=backend
+      - name: Verify server-side class-teacher authorization and school/class scope
+        run: node --import tsx --test tests/backend-attendance-remarks-teacher-authorization.integration.test.mts tests/backend-attendance-report-scope.integration.test.mts
+      - name: Verify attendance bulk-write atomicity
+        run: node --import tsx --test tests/backend-attendance-bulk.integration.test.mts
+      - name: Approved-assignment attendance access tests
+        run: npm run test:mobile:attendance-access
+      - name: Attendance workflow, ordering and offline replay tests
+        run: npm run test:mobile:offline
+      - name: Frontend navigation and recovery contract tests
+        run: npm run test:mobile:frontend-contracts
+      - name: Mobile TypeScript validation
+        run: npm run mobile:typecheck
+      - name: Export Android JavaScript bundle (no native build)
+        working-directory: mobile
+        env:
+          CI: "1"
+        run: npx expo export --platform android --output-dir ../artifacts/attendance-android

@@ -82,6 +82,24 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       );
       subjectIds.push(Number(rows[0].id));
     }
+
+    // The teacher subject catalogue is the ACTIVE curriculum union for each
+    // assigned class. Seed the two approved class/subject pairs so this test
+    // exercises assignment filtering rather than an empty curriculum catalogue.
+    for (const [className, subjectId, suffixLabel] of [
+      ['Primary 4', subjectIds[0], 'P4'],
+      ['Primary 5', subjectIds[1], 'P5'],
+    ] as const) {
+      await query(
+        `INSERT INTO nerdc_curriculum_packages
+           (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
+         SELECT 'primary',$1,s.name,$2,'BSEC20 test curriculum fixture','test',
+                'https://example.invalid/bsec20/' || $3,repeat('a',64),1,'ACTIVE'
+           FROM subjects s WHERE s.id=$4`,
+        [className, `BSEC20-${suffixLabel}-${suffix}`, suffix, subjectId],
+      );
+    }
+
     for (const school of ['primary', 'secondary']) {
       const { rows } = await query(
         `INSERT INTO terms(name,academic_year,school_code) VALUES('1st Term',$1,$2) RETURNING id`,
@@ -304,7 +322,16 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       ],
     }, admin.token);
     assert.equal(validBatch.status, 200, 'administrator may commit a valid batch');
-    assert.deepEqual(await validBatch.json(), { saved: 2 });
+    const validBatchPayload = await validBatch.json() as {
+      saved: number;
+      completeness: unknown[];
+      completeness_summary: Record<string, number>;
+    };
+    assert.equal(validBatchPayload.saved, 2, 'both valid score rows are saved');
+    assert.ok(Array.isArray(validBatchPayload.completeness), 'bulk response includes per-student completeness');
+    assert.ok(validBatchPayload.completeness_summary &&
+      typeof validBatchPayload.completeness_summary === 'object',
+      'bulk response includes the completeness summary');
     const { rows: validBatchRows } = await query(
       'SELECT id FROM scores WHERE student_id=ANY($1::uuid[]) AND subject_id=$2 AND term_id=$3',
       [[studentIds[0], studentIds[1]], subjectIds[0], termIds[0]],
@@ -446,6 +473,7 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     }
     await query('DELETE FROM teacher_subjects WHERE user_id=ANY($1::uuid[])', [[subjectTeacher.id, classTeacher.id, multiClassTeacher.id]]);
     if (termIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]);
+    await query('DELETE FROM nerdc_curriculum_packages WHERE source_id=ANY($1::text[])', [[`BSEC20-P4-${suffix}`, `BSEC20-P5-${suffix}`]]);
     if (subjectIds.length) await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [subjectIds]);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[subjectTeacher.id, classTeacher.id, multiClassTeacher.id, admin.id, studentUser.id]]);
   }

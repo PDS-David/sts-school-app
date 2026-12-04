@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { query, withTransaction } from '../db/pool.js';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { auditContextFromRequest, auditInTransaction, auditStrict } from '../utils/audit.js';
-import { checkTeacherRosterScope, checkTeacherStudentOperationScope, checkTeacherStudentScope } from '../utils/scope.js';
+import { checkTeacherRosterScope, checkTeacherStudentScope, checkTransactionalStudentWriteScope } from '../utils/scope.js';
 import { crossSchoolPromotionFrom, resolveStudentRosterScope } from '../utils/studentRosterScope.js';
 import { accessibleClasses, isClassTeacherFor, isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from '../utils/teacherAuthorization.js';
 import { activeDecision, currentRosterCycle, DECISION_LABEL, NO_CURRENT_YEAR, type RosterDecision } from '../utils/rosterDecisions.js';
@@ -243,6 +243,55 @@ router.get('/report-roster/my-removals', requireRole('teacher'), async (req, res
   return res.json({ students: rows });
 });
 
+// ── GET /students/:id/progression-options ─────────────────────────────────────
+// Returns the actual adjacent classes from this school's configured class order.
+// The client displays these destinations before confirmation; the write endpoint
+// independently revalidates the transition while holding the roster membership lock.
+router.get('/:id/progression-options', requireRole('admin', 'teacher'), async (req, res) => {
+  const user = req.user!;
+  const studentId = z.string().uuid().safeParse(req.params.id);
+  if (!studentId.success) return res.status(404).json({ error: 'Student not found.' });
+  const { rows } = await query(
+    `SELECT s.school_code, m.class_name
+       FROM students s
+       JOIN report_roster_memberships m ON m.student_id=s.id
+      WHERE s.id=$1 AND s.deleted_at IS NULL AND m.status='active'`,
+    [studentId.data],
+  );
+  const membership = rows[0];
+  if (!membership) return res.status(404).json({ error: 'Student not found in the active physical report roster.' });
+  if (user.school_code && user.school_code !== membership.school_code) {
+    return res.status(404).json({ error: 'Student not found.' });
+  }
+  if (user.role === 'teacher') {
+    if (!user.school_code || user.school_code !== membership.school_code) {
+      return res.status(404).json({ error: 'Student not found.' });
+    }
+    const grants = await teacherGrantsFor(user);
+    if (!isClassTeacherFor(grants, membership.class_name)) {
+      return res.status(404).json({ error: 'Student not found in your assigned class.' });
+    }
+  }
+  const { rows: classRows } = await query(
+    'SELECT name FROM classes WHERE school_code=$1 ORDER BY id ASC',
+    [membership.school_code],
+  );
+  const names = classRows.map((row: any) => String(row.name));
+  const index = names.indexOf(membership.class_name);
+  if (index < 0) return res.status(409).json({ error: 'The current class is not in the configured school progression.' });
+  const crossSchoolTarget = crossSchoolPromotionFrom(membership.school_code, membership.class_name);
+  const nextClass = crossSchoolTarget?.toClass ?? names[index + 1] ?? null;
+  return res.json({
+    current_class: membership.class_name,
+    previous_class: names[index - 1] ?? null,
+    next_class: nextClass,
+    promote_requires_admin: !!crossSchoolTarget,
+    can_promote: !!nextClass && !crossSchoolTarget,
+    can_demote: !!names[index - 1],
+    can_retain: true,
+  });
+});
+
 // ── GET /students/:id ─────────────────────────────────────────────────────────
 // Scoped the same way as GET /students: global admins see any student;
 // school-bound admins and teachers are restricted to their own school_code.
@@ -445,14 +494,13 @@ router.put('/:id', requirePerm('grades.write'), async (req, res) => {
   }).refine(d => Object.keys(d).length > 0, 'At least one student field must be supplied');
   const parsed = editSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
-  const scopeError = await checkTeacherStudentOperationScope(req.user!, req.params.id, 'students.edit');
-  if (scopeError) return res.status(scopeError.status).json({ error: scopeError.error });
-
   const { full_name, gender, date_of_birth, admission_number } = parsed.data;
   const class_name = req.user!.role === 'teacher' ? undefined : parsed.data.class_name;
-  // A teacher may edit a physical student record but can never move it: class_name is ignored for
-  // teachers above, so the record stays in the class they were just authorized for.
+  // Revalidate and hold the student's active roster membership and approved class-teacher
+  // assignment locks until the update and its audit event commit.
   const updated = await withTransaction(async (client) => {
+    const violation = await checkTransactionalStudentWriteScope(client, req.user!, req.params.id, 'students.edit');
+    if (violation) return { ok: false as const, denied: violation };
     const { rows } = await client.query(
       `UPDATE students SET full_name=COALESCE($1,full_name), class_name=COALESCE($2,class_name),
               gender=COALESCE($3,gender), date_of_birth=COALESCE($4,date_of_birth),
@@ -460,16 +508,17 @@ router.put('/:id', requirePerm('grades.write'), async (req, res) => {
        WHERE id=$6 AND deleted_at IS NULL AND ($7::text IS NULL OR school_code=$7) RETURNING *`,
       [full_name, class_name, gender, date_of_birth, admission_number, req.params.id, req.user!.school_code ?? null],
     );
-    if (!rows[0]) return null;
+    if (!rows[0]) return { ok: true as const, student: null };
     await auditInTransaction(
       client, req.user!, 'edit_student', 'student', rows[0].id, 'student record updated',
       auditContextFromRequest(req, { schoolCode: rows[0].school_code, metadata: { changed_fields: Object.keys(req.body ?? {}).filter(key => !/password|token|secret|pin/i.test(key)) } }),
     );
-    return rows[0];
+    return { ok: true as const, student: rows[0] };
   });
+  if (!updated.ok) return res.status(updated.denied.status).json({ error: updated.denied.error });
   // A soft-deleted record can't be edited until it's restored.
-  if (!updated) return res.status(404).json({ error: 'Student not found' });
-  return res.json({ student: updated });
+  if (!updated.student) return res.status(404).json({ error: 'Student not found' });
+  return res.json({ student: updated.student });
 });
 
 // ── POST /students/:id/promotion ──────────────────────────────────────────────

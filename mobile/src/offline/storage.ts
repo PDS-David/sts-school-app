@@ -1,5 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createOutboxStore } from './outboxStore';
+import { withoutSupersededAttendance, withoutStaleAttendance, attendanceIntentKey, intentOf, type AttendanceIntents } from './attendanceQueue';
+import { createSerialQueue } from './serialQueue';
+import { isAttendanceFailedWriteResolutionPending } from './attendanceConflicts';
 
 // ── Per-user namespace ──────────────────────────────────────────────────────
 // The cache and outbox below are prefixed with whichever user is currently
@@ -112,6 +115,8 @@ export interface QueuedRequest {
   /** Tenant context captured at enqueue time; never replay a write under a later school selection. */
   headers?: Record<string, string>;
   createdAt: number;
+  /** When the person chose this value (attendance). Kept across a rejection and a retry; see attendanceOrdering.ts. */
+  intentAt?: number;
 }
 
 function isQueuedRequest(value: unknown): value is QueuedRequest {
@@ -122,7 +127,8 @@ function isQueuedRequest(value: unknown): value is QueuedRequest {
     && ['post', 'put', 'patch', 'delete'].includes(item.method as string)
     && typeof item.url === 'string'
     && (item.headers === undefined || (typeof item.headers === 'object' && item.headers !== null && Object.values(item.headers as Record<string, unknown>).every(value => typeof value === 'string')))
-    && typeof item.createdAt === 'number';
+    && typeof item.createdAt === 'number'
+    && (item.intentAt === undefined || typeof item.intentAt === 'number');
 }
 
 const outbox = createOutboxStore<QueuedRequest>(
@@ -152,6 +158,52 @@ export function removeFromOutbox(id: string, userNamespace?: string): Promise<vo
   return outbox.remove(id, userNamespace);
 }
 
+/**
+ * Remove only accepted attendance requests covered by a durable resolution tombstone.
+ * This runs before the tombstone is deleted, so a restart cannot expose an already
+ * accepted request to a later background replay.
+ */
+export function removeAttendanceOutboxByIdempotencyKeys(keys: string[], userNamespace?: string): Promise<void> {
+  const acceptedKeys = new Set(keys.filter(key => typeof key === 'string' && key.length > 0));
+  if (acceptedKeys.size === 0) return Promise.resolve();
+  return outbox.update(items => items.filter(item => {
+    if (item.url !== '/attendance/bulk') return true;
+    const key = item.headers?.['Idempotency-Key'] ?? item.headers?.['idempotency-key'];
+    return !key || !acceptedKeys.has(key);
+  }), userNamespace);
+}
+
+export function supersedeQueuedAttendance(termId: number, studentIds: string[], userNamespace?: string): Promise<void> {
+  return outbox.update(items => withoutSupersededAttendance(items, termId, studentIds), userNamespace);
+}
+
+// ── Attendance intent ledger ──────────────────────────────────────────────────
+// The newest intentional save per student and term, per account. Replays and retries consult it so a
+// value the teacher has since replaced can never be delivered over the newer one.
+const INTENT_PREFIX = 'attendance_intent:';
+const intentMutations = createSerialQueue();
+
+export async function getAttendanceIntents(userNamespace: string = namespace): Promise<AttendanceIntents> {
+  try {
+    const raw = await AsyncStorage.getItem(`${INTENT_PREFIX}${userNamespace}`);
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as AttendanceIntents : {};
+  } catch {
+    return {};
+  }
+}
+
+export function recordAttendanceIntent(termId: number, studentIds: string[], intentAt: number, userNamespace: string = namespace): Promise<void> {
+  return intentMutations(async () => {
+    const next = { ...(await getAttendanceIntents(userNamespace)) };
+    for (const id of studentIds) {
+      const key = attendanceIntentKey(termId, id);
+      next[key] = Math.max(next[key] ?? 0, intentAt);
+    }
+    await AsyncStorage.setItem(`${INTENT_PREFIX}${userNamespace}`, JSON.stringify(next));
+  });
+}
+
 export function outboxCount(userNamespace?: string): Promise<number> {
   return outbox.count(userNamespace);
 }
@@ -166,13 +218,16 @@ export interface FailedRequest extends QueuedRequest {
   failedAt: number;
   status?: number;
   error: string;
+  /** Stable backend error code, when the server supplied one. */
+  code?: string;
 }
 
 function isFailedRequest(value: unknown): value is FailedRequest {
   if (!isQueuedRequest(value)) return false;
   const item = value as unknown as Record<string, unknown>;
   return typeof item.failedAt === 'number' && typeof item.error === 'string'
-    && (item.status === undefined || typeof item.status === 'number');
+    && (item.status === undefined || typeof item.status === 'number')
+    && (item.code === undefined || typeof item.code === 'string');
 }
 
 const failedOutbox = createOutboxStore<FailedRequest>(
@@ -192,7 +247,7 @@ export function failedWriteCount(userNamespace?: string): Promise<number> {
 
 export async function addFailedWrite(
   item: QueuedRequest,
-  failure: { status?: number; message: string },
+  failure: { status?: number; code?: string; message: string },
   userNamespace?: string,
 ): Promise<FailedRequest> {
   // Idempotent by id: if a previous quarantine succeeded but removing the
@@ -200,7 +255,7 @@ export async function addFailedWrite(
   const existing = (await failedOutbox.getAll(userNamespace)).find((f) => f.id === item.id);
   if (existing) return existing;
   return failedOutbox.enqueue(
-    { ...item, failedAt: Date.now(), status: failure.status, error: failure.message },
+    { ...item, failedAt: Date.now(), status: failure.status, code: failure.code, error: failure.message },
     userNamespace,
   );
 }
@@ -212,18 +267,43 @@ export function removeFailedWrite(id: string, userNamespace?: string): Promise<v
 // Concurrent retries of the same failed write (e.g. a double tap on "Retry") share one
 // operation. Without this both callers read the failed copy before either removed it and
 // each queued a copy, so the write would be sent twice.
-const requeueInFlight = new Map<string, Promise<void>>();
+const requeueInFlight = new Map<string, Promise<RequeueResult>>();
 
-/** Puts a failed write back in the outbox for another attempt (re-queue first, then drop the failed copy). */
-export function requeueFailedWrite(id: string, userNamespace?: string): Promise<void> {
+export interface RequeueResult {
+  /** The write went back in the outbox (possibly without the students a newer save replaced). */
+  requeued: boolean;
+  /** Students whose retried value was NOT re-sent because a newer intentional save replaced it. */
+  supersededStudentIds: string[];
+}
+
+/**
+ * Puts a failed write back in the outbox for another attempt (re-queue first, then drop the failed copy).
+ * The retry keeps the time the teacher chose the value, so it can never overwrite a newer one; anything a
+ * newer save replaced is reported back to the caller instead of being re-sent or silently lost.
+ */
+export function requeueFailedWrite(id: string, userNamespace?: string): Promise<RequeueResult> {
   const key = `${userNamespace ?? namespace}:${id}`;
   const existing = requeueInFlight.get(key);
   if (existing) return existing;
-  const run = (async () => {
+  const run = (async (): Promise<RequeueResult> => {
     const item = (await failedOutbox.getAll(userNamespace)).find((f) => f.id === id);
-    if (!item) return;
-    await enqueueRequest({ method: item.method, url: item.url, data: item.data, headers: item.headers }, userNamespace);
+    if (!item) return { requeued: false, supersededStudentIds: [] };
+    const idempotencyKey = item.headers?.['Idempotency-Key'] ?? item.headers?.['idempotency-key'];
+    if (item.url === '/attendance/bulk' && await isAttendanceFailedWriteResolutionPending(userNamespace ?? namespace, item.id, idempotencyKey)) {
+      return { requeued: false, supersededStudentIds: [] };
+    }
+    // An attendance 409 is a permanent server decision, not a transient retry.
+    // Keep the failed payload/key available for screen recovery; a new deliberate save gets a new key.
+    if (item.status === 409 && item.url === '/attendance/bulk') {
+      return { requeued: false, supersededStudentIds: [] };
+    }
+    const intentAt = intentOf(item);
+    const { item: fresh, dropped } = withoutStaleAttendance({ ...item, intentAt }, await getAttendanceIntents(userNamespace));
+    if (fresh) {
+      await enqueueRequest({ method: item.method, url: item.url, data: fresh.data, headers: item.headers, ...(item.url === '/attendance/bulk' ? { intentAt } : {}) }, userNamespace);
+    }
     await failedOutbox.remove(id, userNamespace);
+    return { requeued: !!fresh, supersededStudentIds: dropped };
   })();
   requeueInFlight.set(key, run);
   const done = () => { if (requeueInFlight.get(key) === run) requeueInFlight.delete(key); };

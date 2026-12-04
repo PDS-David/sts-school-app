@@ -6,9 +6,9 @@ import type { SchoolBrand } from '../schoolBranding';
 import { renderSessionReportHtml, renderTermReportHtml } from './reportTemplate';
 import { assertCanPrintOrExportReports } from './reportAccess';
 
-// Print and export are role-gated (see ./reportAccess): administrators, finance
-// administrators and parents only. Teachers and students may view reports but
-// never print or export them. printReportHtml and exportReportHtml re-check the
+// Print and export are role-gated (see ./reportAccess): Operations Admins
+// ('admin') and Parents ('parent') only. Finance Admins, teachers and students
+// may view reports but never print or export them. printReportHtml and exportReportHtml re-check the
 // caller's role themselves, so a screen that forgets to hide its buttons still
 // cannot print or export for a disallowed role. Building the HTML for on-screen
 // viewing is not gated.
@@ -30,6 +30,54 @@ async function logoDataUri(brand: SchoolBrand | null): Promise<string> {
 export async function buildTermReportHtml(report: any, brand: SchoolBrand | null): Promise<string> {
   const logo = await logoDataUri(brand);
   return renderTermReportHtml(report, brand, logo);
+}
+
+/** Build one printable A4 document containing every student's term report. */
+export async function buildClassTermReportHtml(reports: any[], brand: SchoolBrand | null): Promise<string> {
+  const logo = await logoDataUri(brand);
+  const documents = reports.map(report => renderTermReportHtml(report, brand, logo));
+  if (!documents.length) throw new Error('There are no student reports to include.');
+  const styles = documents[0].match(/<style>([\s\S]*?)<\/style>/i)?.[1] ?? '';
+  const pages = documents.map((document, index) => {
+    const body = document.match(/<body>([\s\S]*?)<\/body>/i)?.[1] ?? '';
+    return `<section class="class-report-page">${body}</section>`;
+  }).join('');
+  return `<!DOCTYPE html><html><head><meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>${styles}
+      @page { size: A4 portrait; }
+      .class-report-page { page-break-after: always; break-after: page; }
+      .class-report-page:last-child { page-break-after: auto; break-after: auto; }
+    </style></head><body>${pages}</body></html>`;
+}
+
+/** Build the actual consolidated PDF automatically after the class gate is met. */
+export async function buildClassTermReportPdf(
+  reports: any[],
+  brand: SchoolBrand | null,
+  role: string | null | undefined,
+): Promise<{ html: string; uri: string | null }> {
+  assertCanPrintOrExportReports(role);
+  const html = await buildClassTermReportHtml(reports, brand);
+  if (Platform.OS === 'web') return { html, uri: null };
+  const { uri } = await Print.printToFileAsync({ html, base64: false });
+  return { html, uri };
+}
+
+/** Share/download the PDF file that was generated automatically for the class. */
+export async function shareGeneratedReportPdf(
+  uri: string,
+  filenameBase: string,
+  role: string | null | undefined,
+): Promise<void> {
+  assertCanPrintOrExportReports(role);
+  const canShare = await Sharing.isAvailableAsync();
+  if (!canShare) throw new Error('Sharing is not available on this device.');
+  await Sharing.shareAsync(uri, {
+    mimeType: 'application/pdf',
+    dialogTitle: `${filenameBase}.pdf`,
+    UTI: 'com.adobe.pdf',
+  });
 }
 
 // ── Session report uses the same pure, regression-tested renderer.

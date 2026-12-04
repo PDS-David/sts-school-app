@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import {
+  hasTeacherClassReportingAccess,
+  teacherStudentReportDestination,
+} from '../../mobile/src/utils/teacherReporting.ts';
+
+const read = (path: string) => readFileSync(path, 'utf8');
+
+test('teacher roster selections always open the scoped, read-only teacher report viewer', () => {
+  assert.equal(teacherStudentReportDestination('teacher'), 'TeacherReport');
+  assert.equal(teacherStudentReportDestination('admin'), 'StudentDetail');
+  assert.equal(teacherStudentReportDestination('student'), 'StudentDetail');
+});
+
+test('Add Student class picker uses approved class-teacher assignments, not legacy claims', () => {
+  const addStudent = read('mobile/src/screens/AddStudentScreen.tsx');
+  assert.match(addStudent, /scope: 'attendance'/);
+  assert.doesNotMatch(addStudent, /user\?\.(?:assigned_class|assigned_class_names)/);
+});
+
+test('class-teacher menu visibility follows server-returned approved assignments', () => {
+  assert.equal(hasTeacherClassReportingAccess([]), false);
+  assert.equal(hasTeacherClassReportingAccess(['Primary 4']), true);
+  assert.equal(hasTeacherClassReportingAccess(['Primary 4', 'Primary 6']), true);
+  const menu = read('mobile/src/screens/teacher/TeacherClassesScreen.tsx');
+  assert.match(menu, /scope: 'attendance'/);
+  assert.match(menu, /hasTeacherClassReportingAccess\(classTeacherClasses\)/);
+});
+
+test('teacher report navigation does not rely on legacy assignment claims', () => {
+  const helper = read('mobile/src/utils/teacherReporting.ts');
+  const roster = read('mobile/src/screens/StudentsScreen.tsx');
+  const tabs = read('mobile/src/navigation/TeacherTabs.tsx');
+  assert.doesNotMatch(helper, /assigned_class/);
+  assert.doesNotMatch(roster, /assigned_class/);
+  assert.doesNotMatch(tabs, /assigned_class|subjectTeacher/);
+  assert.match(roster, /Authorized Class/);
+  assert.match(roster, /selectedClass === 'all'/);
+  assert.match(roster, /selectedClass !== 'all' && !students\.some\(student => student\.class_name === selectedClass\)/);
+  assert.match(roster, /navigation\.navigate\('TeacherStudentRecord'/);
+  assert.doesNotMatch(roster, /classTeacherScope/);
+  assert.match(tabs, /name="TeacherReport" component=\{TeacherReportScreen\}/);
+  assert.match(tabs, /name="TeacherSessionReport" component=\{TeacherSessionReportScreen\}/);
+});
+
+test('mixed-role class remarks picker is limited to approved class-teacher classes', () => {
+  const remarks = read('mobile/src/screens/teacher/ReportRemarksScreen.tsx');
+  assert.match(remarks, /scope: 'attendance'/);
+  assert.match(remarks, /allStudents\.filter\(\(student: any\) => classTeacherClasses\.has\(student\.class_name\)\)/);
+});
+
+test('dedicated teacher term/session reports provide period selection and show subject remarks', () => {
+  const term = read('mobile/src/screens/teacher/TeacherReportScreen.tsx');
+  const session = read('mobile/src/screens/teacher/TeacherSessionReportScreen.tsx');
+  for (const src of [term, session]) {
+    assert.doesNotMatch(src, /printReportHtml|exportReportHtml|reportPdf/);
+    assert.doesNotMatch(src, /assigned_class/);
+  }
+  assert.match(term, /Reporting Term/);
+  assert.match(term, /term_id=\$\{termId\}/);
+  assert.match(term, /score\.teacher_remark/);
+  assert.match(term, /class_teacher_remark/);
+  assert.match(term, /attendance/);
+  assert.match(term, /report\.report_scope === 'class_teacher'/);
+  assert.match(term, /report\.report_scope === 'subject_only'/);
+  assert.match(term, /\{hasClassContext && \(/);
+  assert.match(term, /attendance\?\.days_opened/);
+  assert.match(session, /Reporting Session/);
+  assert.match(session, /academic_year=\$\{encodeURIComponent\(year\)\}/);
+  assert.match(session, /is_complete_session/);
+  assert.match(session, /report\.report_scope === 'class_teacher'/);
+  assert.match(session, /report\.report_scope === 'subject_only'/);
+});

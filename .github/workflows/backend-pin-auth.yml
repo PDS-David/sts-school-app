@@ -14,6 +14,9 @@ on:
       - "backend/src/utils/authSessions.ts"
       - "backend/src/utils/loginThrottle.ts"
       - "backend/src/utils/usernames.ts"
+      - "backend/src/utils/loginAccountResolution.ts"
+      - "tests/backend-login-account-resolution.test.mts"
+      - "tests/backend-teacher-school-login.integration.test.mts"
       - "backend/migrations/**"
       - "backend/schema.sql"
       - "tests/backend-pin-auth.integration.test.mts"
@@ -75,6 +78,6 @@ jobs:
       - name: Apply numbered migrations against the fresh baseline
         run: npm run db:migrate --workspace=backend
       - name: Run PIN authentication regressions
-        run: node --import tsx --test --test-concurrency=1 tests/backend-pin-auth.integration.test.mts tests/backend-credential-attempts.integration.test.mts tests/backend-admin-user-school-scope.integration.test.mts tests/backend-teacher-reporting-session-compat.integration.test.mts tests/backend-pin-startup-and-migrations.integration.test.mts
+        run: node --import tsx --test --test-concurrency=1 tests/backend-pin-auth.integration.test.mts tests/backend-credential-attempts.integration.test.mts tests/backend-admin-user-school-scope.integration.test.mts tests/backend-teacher-reporting-session-compat.integration.test.mts tests/backend-pin-startup-and-migrations.integration.test.mts tests/backend-login-account-resolution.test.mts tests/backend-teacher-school-login.integration.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json

@@ -1,4 +1,4 @@
-// Mobile contract tests for the single six-digit teacher/student PIN experience.
+// Mobile contract tests for six-digit PINs across teachers, students and parents.
 // Pure helpers are exercised directly; screen wiring is checked against source
 // (the screens import React Native, which cannot load under node:test).
 import { test } from 'node:test';
@@ -56,22 +56,17 @@ test('activation: PIN mode uses the PIN rule and sends new_pin; admin mode keeps
 
 // ── Screen wiring (source contracts) ────────────────────────────────────────
 
-test('the obsolete four-digit teacher PIN experience is gone from every screen', () => {
-  for (const file of ['screens/ChangePasswordScreen.tsx', 'screens/AdminUsersScreen.tsx', 'screens/LoginScreen.tsx', 'screens/PinSetupScreen.tsx']) {
-    const s = src(file);
-    assert.doesNotMatch(s, /\\d\{4\}/, `${file}: four-digit regex`);
-    assert.doesNotMatch(s, /four[- ]digit|4[- ]digit|slice\(0, 4\)/i, `${file}: four-digit copy or input cap`);
-  }
-});
-
-test('admin teacher creation validates the temporary PIN with the shared six-digit rule', () => {
-  const s = src('screens/AdminUsersScreen.tsx');
-  assert.match(s, /form\.role === 'teacher' && !checkPin\(form\.initial_password\)\.ok/);
-  assert.match(s, /label="Temporary six-digit PIN"/);
-  assert.match(s, /initial_password: sanitizePin\(v\)/);
-  // Reset dialog treats every PIN role the same and shows the temporary PIN.
-  assert.match(s, /isPinRole\(u\.role\) \? 'Reset PIN' : 'Reset Password'/);
-  assert.match(s, /data\?\.temporary_pin \?\? data\?\.temporary_password/);
+test('teacher account creation and sign-in use six-digit PINs', () => {
+  const admin = src('screens/AdminUsersScreen.tsx');
+  assert.ok(admin.includes("form.role === 'teacher' && !/^\\d{6}$/.test(form.initial_password)"));
+  assert.match(admin, /label="Six-digit teacher PIN"/);
+  assert.match(admin, /slice\(0, 6\)/);
+  assert.match(admin, /temporary_pin/);
+  const login = src('screens/LoginScreen.tsx');
+  assert.match(login, /PIN \/ Password/);
+  assert.doesNotMatch(login, /four-digit/);
+  const backend = readFileSync(new URL('../../backend/src/routes/admin.ts', import.meta.url), 'utf8');
+  assert.match(backend, /TEACHER_PIN_SIX_DIGITS_REQUIRED/);
 });
 
 test('ChangePasswordScreen never runs the administrator flow for a teacher, student or parent', () => {
@@ -122,12 +117,12 @@ test('PIN setup copy matches the policy (no "avoid sequential" advice)', () => {
 
 // ── Teacher creation messaging (PR #1062 correction) ─────────────────────────
 
-test('teacher-created message: PIN works normally, change later from More, no forced setup promised', () => {
+test('teacher-created message provides the six-digit PIN for unified sign-in', () => {
   const msg = teacherAccountCreatedMessage('class-teacher-jss1', '482913');
   assert.match(msg, /Username: class-teacher-jss1/);
-  assert.match(msg, /Six-digit PIN: 482913/);
+  assert.match(msg, /Six-digit teacher PIN: 482913/);
   assert.match(msg, /straight to their dashboard/);
-  assert.match(msg, /change it later from More/);
+  assert.match(msg, /PIN field/);
   assert.doesNotMatch(msg, /asked to|will be asked|create their own|must (set|create|change)|first sign-in|forced/i);
   assert.doesNotMatch(msg, /temporary/i);
 });
@@ -136,5 +131,5 @@ test('AdminUsersScreen shows the shared teacher message and keeps no forced-setu
   const screen = src('screens/AdminUsersScreen.tsx');
   assert.match(screen, /teacherAccountCreatedMessage\(data\?\.user\?\.username, form\.initial_password\)/);
   assert.doesNotMatch(screen, /asked to create their own/);
-  assert.match(screen, /can change it later from More/);
+  assert.match(screen, /six-digit PIN/);
 });

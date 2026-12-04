@@ -115,6 +115,11 @@ const decide = (actor: Actor, studentId: string, body: Record<string, unknown>) 
   method: 'POST', headers: actor.headers, body: JSON.stringify(body),
 });
 
+const progressionOptions = async (actor: Actor, studentId: string) => {
+  const response = await fetch(`${baseUrl}/${studentId}/progression-options`, { headers: actor.headers });
+  return { status: response.status, body: await response.json() as Record<string, any> };
+};
+
 const roster = async (actor: Actor, className?: string) => {
   const response = await fetch(className ? `${baseUrl}?class_name=${encodeURIComponent(className)}` : baseUrl, { headers: actor.headers });
   const body = await response.json() as { students?: Array<{ id: string; class_name: string }>; error?: string };
@@ -177,6 +182,14 @@ test('single-class teacher: sees only that class and can promote, retain and rem
     'a one-class teacher sees exactly their own class without choosing one');
   assert.ok(listed.students.every(s => s.class_name === 'Primary 2'));
 
+  const options = await progressionOptions(teacher, promoteId);
+  assert.equal(options.status, 200);
+  assert.deepEqual(options.body, {
+    current_class: 'Primary 2', previous_class: null, next_class: 'Primary 3',
+    promote_requires_admin: false, can_promote: true, can_demote: false, can_retain: true,
+  });
+  const destinationTeacher = await makeActor({ role: 'teacher', school, label: 'destination', suffix, assignedClass: 'Primary 3', approvedClasses: ['Primary 3'] });
+
   const promoted = await decide(teacher, promoteId, { action: 'promote', expected_class_name: 'Primary 2' });
   assert.equal(promoted.status, 200);
   const promotedBody = await promoted.json() as { from_class: string; to_class: string; online_account_unchanged: boolean };
@@ -185,6 +198,10 @@ test('single-class teacher: sees only that class and can promote, retain and rem
   assert.equal((await decide(teacher, removeId, { action: 'remove' })).status, 200);
 
   assert.deepEqual(await membership(promoteId), { class_name: 'Primary 3', status: 'active' });
+  const destinationRoster = await roster(destinationTeacher, 'Primary 3');
+  assert.equal(destinationRoster.status, 200);
+  assert.ok(destinationRoster.students.some(student => student.id === promoteId),
+    'destination class teacher sees the student on the next roster request');
   assert.deepEqual(await membership(retainId), { class_name: 'Primary 2', status: 'active' });
   assert.deepEqual(await membership(removeId), { class_name: 'Primary 2', status: 'removed' });
   assert.deepEqual(await membership(otherClassId), { class_name: 'Primary 4', status: 'active' }, 'a student outside the class is untouched');
@@ -313,6 +330,7 @@ test('subject-only, unassigned and legacy-only teachers cannot make roster decis
   const studentId = await makeStudent(school, 'Primary 2', `Subject Teacher Target ${suffix}`);
 
   for (const [name, actor] of [['subject-only', subjectOnly], ['no assignment', nothing], ['legacy-only', legacyOnly]] as const) {
+    assert.equal((await progressionOptions(actor, studentId)).status, 404, `${name} teacher cannot inspect class progression for an unassigned student`);
     for (const action of ['promote', 'retain', 'remove', 'demote', 'reinstate']) {
       const response = await decide(actor, studentId, { action });
       assert.equal(response.status, 403, `${name} teacher must not ${action}`);
@@ -326,6 +344,7 @@ test('class teacher demotes and reinstates only inside an approved class; undo-r
   const suffix = randomUUID();
   const school = await makeSchool(suffix, 'corrections');
   const teacher = await makeActor({ role: 'teacher', school, label: 'corrections', suffix, assignedClass: 'Primary 4', approvedClasses: ['Primary 4'] });
+  const destinationTeacher = await makeActor({ role: 'teacher', school, label: 'demotion-destination', suffix, assignedClass: 'Primary 3', approvedClasses: ['Primary 3'] });
   const admin = await makeActor({ role: 'admin', school, label: 'corrections-admin', suffix, assignedClass: null });
   const demoteTarget = await makeStudent(school, 'Primary 4', `Teacher Demote ${suffix}`);
   const removeThenReinstate = await makeStudent(school, 'Primary 4', `Teacher Reinstate ${suffix}`);
@@ -342,6 +361,13 @@ test('class teacher demotes and reinstates only inside an approved class; undo-r
   // Demotion inside the approved class.
   assert.equal((await decide(teacher, demoteTarget, { action: 'demote', expected_class_name: 'Primary 4' })).status, 200);
   assert.deepEqual(await membership(demoteTarget), { class_name: 'Primary 3', status: 'active' });
+  const destinationRoster = await roster(destinationTeacher, 'Primary 3');
+  assert.equal(destinationRoster.status, 200);
+  assert.ok(destinationRoster.students.some(student => student.id === demoteTarget),
+    'the destination class teacher sees the demoted student on the next roster request');
+  const sourceRoster = await roster(teacher, 'Primary 4');
+  assert.ok(!sourceRoster.students.some(student => student.id === demoteTarget),
+    'the source class teacher no longer sees the student after demotion');
   // The student left the teacher's class, so the teacher can no longer act on them.
   assert.equal((await decide(teacher, demoteTarget, { action: 'demote' })).status, 404, 'a demoted student is outside the teacher scope');
 
@@ -457,7 +483,21 @@ for (const transition of CROSS_SCHOOL_PROMOTIONS) {
     const admin = await makeActor({ role: 'admin', school: fromSchool, label: 'xs-admin', suffix, assignedClass: null });
 
     const fullName = `Cross School Guard ${suffix}`;
+    const { rows: orderedSourceClasses } = await query('SELECT name FROM classes WHERE school_code=$1 ORDER BY id ASC', [fromSchool]);
+    const sourceIndex = orderedSourceClasses.findIndex((row: any) => row.name === fromClass);
+    const previousClass = sourceIndex > 0 ? orderedSourceClasses[sourceIndex - 1].name : null;
     const sourceId = await makeStudent(fromSchool, fromClass, fullName);
+    const progression = await progressionOptions(classTeacher, sourceId);
+    assert.equal(progression.status, 200);
+    assert.deepEqual(progression.body, {
+      current_class: fromClass,
+      previous_class: previousClass,
+      next_class: toClass,
+      promote_requires_admin: true,
+      can_promote: false,
+      can_demote: true,
+      can_retain: true,
+    }, 'the teacher sees the proposed cross-school destination but cannot perform it');
     await withHistory(fromSchool, sourceId, suffix, true);
     const { rows: scoreRows } = await query('SELECT term_id FROM scores WHERE student_id=$1', [sourceId]);
     await query('INSERT INTO attendance(student_id,term_id,days_present) VALUES($1,$2,18)', [sourceId, scoreRows[0].term_id]);

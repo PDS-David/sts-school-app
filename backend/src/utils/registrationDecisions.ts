@@ -2,7 +2,7 @@ import type { Request } from 'express';
 import { withTransaction } from '../db/pool.js';
 import { auditContextFromRequest, auditInTransaction } from './audit.js';
 import { revokeUserSessions } from './authSessions.js';
-import { assertTeacherReadyForApproval, TeacherAssignmentValidationError } from './teacherAssignments.js';
+import { approvePendingTeacherAssignments, assertTeacherReadyForApproval, synchronizeAdminTeacherAssignments, TeacherAssignmentValidationError } from './teacherAssignments.js';
 
 /**
  * Shared approve / reject logic for self-registered accounts (DEF-006, DEF-009).
@@ -42,7 +42,20 @@ export async function approveRegistration(req: Request, id: string, opts: Opts):
       if (target.role === 'teacher') {
         await assertTeacherReadyForApproval(client, id, target.school_code, target.assigned_class, target.assigned_class_names);
       }
+      // Materialize missing eligible legacy allocations as pending rows while the
+      // account is still pending. Reconciliation is additive and cannot approve
+      // them; the following step promotes only pending, verified identities.
+      if (target.role === 'teacher') await synchronizeAdminTeacherAssignments(client, id, req.user!.id, 'registration_approval');
       await client.query('UPDATE users SET pending_admin_review=FALSE WHERE id=$1', [id]);
+      if (target.role === 'teacher') await approvePendingTeacherAssignments(client, id, req.user!.id);
+      // Promote self-registration grants too; they are already exact, pending central identities.
+      if (target.role === 'teacher') {
+        await client.query(
+          `UPDATE teacher_assignments SET status='approved', decided_by=$2, decided_at=clock_timestamp(), updated_at=clock_timestamp()
+            WHERE user_id=$1 AND origin='self_registration' AND status='pending'`,
+          [id, req.user!.id],
+        );
+      }
       await auditInTransaction(
         client, req.user!, 'approve_self_registered_user', 'user', id,
         'administrator approved self-registered account',

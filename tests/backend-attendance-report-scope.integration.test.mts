@@ -181,15 +181,15 @@ test('whole-class attendance and class-record reads enforce school and term owne
       classTeacher.token,
     );
     assert.equal(primaryAttendance.status, 200, 'assigned teachers can read their physical-class attendance');
-    const primaryAttendanceBody = await primaryAttendance.json() as { attendance: Array<{ student_id: string; days_present: number }> };
-    assert.deepEqual(primaryAttendanceBody.attendance, [{ student_id: studentIds[0], days_present: 12 }]);
+    const primaryAttendanceBody = await primaryAttendance.json() as { attendance: Array<{ student_id: string; days_present: number; version: number }> };
+    assert.deepEqual(primaryAttendanceBody.attendance, [{ student_id: studentIds[0], days_present: 12, version: 1 }]);
     const secondClassAttendance = await get(
       `?class_name=Second%20Class&term_id=${primaryTermId}`,
       classTeacher.token,
     );
     assert.equal(secondClassAttendance.status, 200, 'a class teacher can read attendance for an additional assigned class');
-    const secondClassAttendanceBody = await secondClassAttendance.json() as { attendance: Array<{ student_id: string; days_present: number }> };
-    assert.deepEqual(secondClassAttendanceBody.attendance, [{ student_id: studentIds[3], days_present: 11 }]);
+    const secondClassAttendanceBody = await secondClassAttendance.json() as { attendance: Array<{ student_id: string; days_present: number; version: number }> };
+    assert.deepEqual(secondClassAttendanceBody.attendance, [{ student_id: studentIds[3], days_present: 11, version: 1 }]);
 
     const primaryRecords = await get(
       `/class-records?class_name=Shared%20Class&term_id=${primaryTermId}`,
@@ -208,14 +208,14 @@ test('whole-class attendance and class-record reads enforce school and term owne
 
     const saveAttendance = await fetch(`${started.baseUrl}/bulk`, {
       method: 'PUT',
-      headers: { Authorization: `Bearer ${classTeacher.token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ term_id: primaryTermId, entries: [{ student_id: studentIds[0], days_present: 15 }] }),
+      headers: { Authorization: `Bearer ${classTeacher.token}`, 'Content-Type': 'application/json', 'Idempotency-Key': 'report-scope-save-0001' },
+      body: JSON.stringify({ term_id: primaryTermId, entries: [{ student_id: studentIds[0], days_present: 15, expected_version: 1 }] }),
     });
     assert.equal(saveAttendance.status, 200, 'assigned teachers can enter and correct physical-class attendance');
     const saveSecondClassAttendance = await fetch(`${started.baseUrl}/bulk`, {
       method: 'PUT',
-      headers: { Authorization: `Bearer ${classTeacher.token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ term_id: primaryTermId, entries: [{ student_id: studentIds[3], days_present: 16 }] }),
+      headers: { Authorization: `Bearer ${classTeacher.token}`, 'Content-Type': 'application/json', 'Idempotency-Key': 'report-scope-save-0002' },
+      body: JSON.stringify({ term_id: primaryTermId, entries: [{ student_id: studentIds[3], days_present: 16, expected_version: 1 }] }),
     });
     assert.equal(saveSecondClassAttendance.status, 200, 'a class teacher can enter attendance for an additional assigned class');
     const saveRemarks = await fetch(`${started.baseUrl}/class-records`, {

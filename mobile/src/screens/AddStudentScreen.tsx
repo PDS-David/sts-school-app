@@ -47,17 +47,14 @@ export default function AddStudentScreen({ navigation }: any) {
     setClassError('');
     setClasses([]);
     setClassName('');
-    api.get('/academic/classes', { params: { school_code: effectiveSchoolCode ?? undefined } })
+    api.get('/academic/classes', { params: { school_code: effectiveSchoolCode ?? undefined, scope: 'attendance' } })
       .then(({ data }) => {
         if (cancelled) return;
         const names = (data.classes ?? []).map((c: any) => c.name);
-        const teacherClasses = new Set(
-          [user?.assigned_class, ...(user?.assigned_class_names ?? [])]
-            .filter((name): name is string => typeof name === 'string' && !!name.trim()),
-        );
-        const scopedNames = user?.role === 'teacher'
-          ? names.filter((name: string) => teacherClasses.has(name))
-          : names;
+        // The backend's attendance scope returns only approved class-teacher classes.
+        // Do not narrow it again using legacy assignment claims: a teacher may hold
+        // approved class-teacher assignments in several classes, including mixed-role accounts.
+        const scopedNames = names;
         setClasses(scopedNames);
         if (scopedNames.length) setClassName(scopedNames[0]);
       })
@@ -66,7 +63,7 @@ export default function AddStudentScreen({ navigation }: any) {
       })
       .finally(() => { if (!cancelled) setClassLoading(false); });
     return () => { cancelled = true; };
-  }, [effectiveSchoolCode, classRetry, user?.role, user?.assigned_class, user?.assigned_class_names?.join('|')]);
+  }, [effectiveSchoolCode, classRetry, user?.role]);
 
   const validate = () => {
     const e: Record<string, string> = {};

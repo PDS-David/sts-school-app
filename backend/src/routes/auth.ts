@@ -16,6 +16,9 @@ import {
   REFRESH_PREFIX, createSession, findLegacySession, isKnownDevice, revokeSession, revokeUserSessions, rotateSession, sha256Hex,
 } from '../utils/authSessions.js';
 import { GENERIC_LOGIN_ERROR, PENDING_APPROVAL_MESSAGE } from '../utils/authMessages.js';
+import {
+  SCHOOL_REQUIRED_CODE, SCHOOL_REQUIRED_MESSAGE, normalizeLoginSchool, resolveLoginCandidates,
+} from '../utils/loginAccountResolution.js';
 import { claimStudentAccount, listUnclaimedStudentRoster, registerSelfServiceAccount } from '../utils/selfRegistration.js';
 import { normalizeAnswer, usernameBaseFromName } from '../utils/password.js';
 import { activateAccount, resetPasswordWithSecurityAnswer } from '../utils/credentialAttempts.js';
@@ -106,6 +109,7 @@ export function isLegacyPinFormat(typed: string): boolean {
  */
 async function syncLegacyPinRequirement(user: any, typed: string): Promise<boolean> {
   if (!PIN_ROLES.has(user.role) || !user.password_hash) return true;
+  // Every teacher, student and parent account uses a six-digit PIN.
   const required = isLegacyPinFormat(typed);
   const stale = required
     ? user.must_set_pin !== true
@@ -151,13 +155,22 @@ async function adoptCurrentCredential(user: any, typed: string): Promise<boolean
   }
 }
 
+// ── GET /auth/login-schools ───────────────────────────────────────────────────
+// Public (no session exists yet). Feeds the sign-in school picker, which
+// teachers use to say which school's account they mean when a username is
+// shared across schools. Code and display name only.
+router.get('/login-schools', async (_req, res) => {
+  const { rows } = await query('SELECT code, name FROM schools ORDER BY id');
+  return res.json({ schools: rows });
+});
+
 // ── POST /auth/login ──────────────────────────────────────────────────────────
 // One username field and one secret field for every account. The client never
 // says what kind of account it is and the server never trusts it if it did:
 // the verified role comes only from the database row.
 //
 // Response discipline:
-//   * unknown username and wrong PIN return the SAME generic error, with the
+//   * unknown username and wrong sign-in credential return the SAME generic error, with the
 //     same timing (a dummy bcrypt runs when there is no account);
 //   * only AFTER the credential is proven correct does the server reveal
 //     account state (deactivated, expired, pending approval).
@@ -169,7 +182,7 @@ router.post('/login', loginIpFailureLimiter, async (req, res) => {
   const secret = typeof body.pin === 'string' ? body.pin : body.password;
   if (typeof username !== 'string' || !username.trim() || username.length > 128 ||
       typeof secret !== 'string' || !secret || secret.length > 128) {
-    return res.status(400).json({ error: 'Enter your username and PIN.' });
+    return res.status(400).json({ error: 'Enter your username and PIN or password.' });
   }
   const rememberMe = body.remember_me === true;
   const deviceId = clientDeviceId(req);
@@ -184,12 +197,20 @@ router.post('/login', loginIpFailureLimiter, async (req, res) => {
        FROM users WHERE lower(btrim(username)) = $1`,
     [normalizeUsername(username)],
   );
-  // Older builds sent a school; honour it only to disambiguate teachers who
-  // share a username. Newer clients never send it.
-  const legacySchool = typeof body.school_code === 'string' ? body.school_code.trim() : '';
-  const candidates = found.length > 1 && legacySchool
-    ? found.filter((u: any) => u.role !== 'teacher' || u.school_code === legacySchool)
-    : found;
+  // School context (see utils/loginAccountResolution.ts). A selected school
+  // restricts which TEACHER accounts can be checked; a username that still
+  // matches several accounts is refused before any PIN is verified, so the
+  // server never walks through several schools' PINs looking for a match.
+  const resolution = resolveLoginCandidates(found, normalizeLoginSchool(body.school_code));
+  if (resolution.kind === 'school_required') {
+    return res.status(409).json({ code: SCHOOL_REQUIRED_CODE, error: SCHOOL_REQUIRED_MESSAGE });
+  }
+  if (resolution.kind === 'ambiguous') {
+    console.warn('[auth] ambiguous username: more than one account remains after school filtering; no credential was checked', { accounts: found.length });
+    await burnDummyVerification(secret);
+    return res.status(401).json({ error: GENERIC_LOGIN_ERROR });
+  }
+  const candidates = resolution.candidates;
 
   const throttleInput = {
     accountKey, deviceId, ip,
@@ -241,12 +262,9 @@ router.post('/login', loginIpFailureLimiter, async (req, res) => {
   // Legacy-credential migration (students, parents, teachers). Decided here,
   // from the credential that was just proven, because a stored hash does not
   // reveal how many digits it protects:
-  //   * not six digits (old four-digit teacher codes, eight-digit/character
-  //     temporary credentials, older 8+ character passwords) → the account
-  //     must establish a six-digit PIN before anything else;
-  //   * six digits (existing PIN holders, administrator-issued temporary
-  //     PINs) → straight to the dashboard; any stale forced-change flag is
-  //     cleared.
+  //   * public-role accounts with non-six-digit legacy credentials must establish a PIN;
+  //   * six-digit PINs for all public roles → straight to the dashboard; any
+  //     stale forced-change flag is cleared.
   // Only the flags move; the account, its records and links are untouched.
   // If the credential was replaced between verification and this step (for
   // example an administrator reset), refuse: no session may be created for the
@@ -671,6 +689,15 @@ router.get('/self-claim/classes', async (req, res) => {
   return res.json({ classes: rows.map((r) => r.name) });
 });
 
+// Public, read-only subject catalogue for teacher self-registration. The
+// selected allocations remain pending and grant no access until admin approval.
+router.get('/self-claim/subjects', async (req, res) => {
+  const schoolCode = String(req.query.school_code ?? '').trim();
+  if (!schoolCode) return res.status(400).json({ error: 'school_code is required' });
+  const { rows } = await query('SELECT id, name FROM subjects WHERE school_code=$1 ORDER BY name', [schoolCode]);
+  return res.json({ subjects: rows });
+});
+
 // Verify the class code before any unclaimed student names or identifiers are
 // returned. POST keeps the code out of URLs; no-store prevents caching.
 router.post('/self-claim/roster', async (req, res) => {
@@ -760,9 +787,9 @@ router.post('/self-claim', async (req, res) => {
 // section first — this is now the third time this specific tradeoff has
 // been discussed and decided.
 router.post('/self-register', async (req, res) => {
-  const { role, full_name, phone, school_code, username, class_name, admission_number, ward_admission_number } = req.body as {
+  const { role, full_name, phone, school_code, username, class_name, admission_number, ward_admission_number, teacher_type, teacher_class_names, teacher_subject_ids } = req.body as {
     role?: string; full_name?: string; phone?: string; school_code?: string;
-    username?: string; pin?: string; password?: string; class_name?: string; admission_number?: string; ward_admission_number?: string;
+    username?: string; pin?: string; password?: string; class_name?: string; admission_number?: string; ward_admission_number?: string; teacher_type?: string; teacher_class_names?: unknown; teacher_subject_ids?: unknown;
   };
   // Every self-registering role (student, parent, teacher) signs in with a
   // six-digit PIN. `pin` is the field; `password` is accepted from older builds.
@@ -778,6 +805,14 @@ router.post('/self-register', async (req, res) => {
   if (!pinCheck.ok) return res.status(400).json({ error: pinCheck.message });
   if (role === 'student' && !class_name?.trim() && !admission_number?.trim()) {
     return res.status(400).json({ error: 'class_name is required for independent online student registration' });
+  }
+  if (role === 'teacher') {
+    if (typeof teacher_type !== 'string' || !['class_teacher', 'subject_teacher'].includes(teacher_type)) return res.status(400).json({ error: 'Select class teacher or subject teacher.' });
+    if (!Array.isArray(teacher_class_names) || !teacher_class_names.length || teacher_class_names.some((v: unknown) => typeof v !== 'string' || !v.trim())) return res.status(400).json({ error: 'Select at least one teaching class.' });
+    if (new Set((teacher_class_names as string[]).map(name => name.trim())).size !== teacher_class_names.length) return res.status(400).json({ error: 'Select each teaching class only once.' });
+    if (teacher_type === 'subject_teacher' && (!Array.isArray(teacher_subject_ids) || !teacher_subject_ids.length || teacher_subject_ids.some((v: unknown) => !Number.isSafeInteger(v) || Number(v) <= 0))) return res.status(400).json({ error: 'Select at least one teaching subject.' });
+    if (teacher_type === 'subject_teacher' && new Set(teacher_subject_ids as number[]).size !== (teacher_subject_ids as number[]).length) return res.status(400).json({ error: 'Select each teaching subject only once.' });
+    if (teacher_type === 'class_teacher' && Array.isArray(teacher_subject_ids) && teacher_subject_ids.length) return res.status(400).json({ error: 'Class teachers do not need to select individual subjects.' });
   }
   if (role === 'parent') {
     if (!ward_admission_number?.trim()) {
@@ -820,6 +855,9 @@ router.post('/self-register', async (req, res) => {
     className: role === 'student' ? class_name?.trim() : undefined,
     admissionNumber: role === 'student' ? admission_number?.trim() : undefined,
     wardAdmissionNumber: role === 'parent' ? ward_admission_number?.trim() : undefined,
+    teacherType: role === 'teacher' ? teacher_type as 'class_teacher' | 'subject_teacher' : undefined,
+    teacherClassNames: role === 'teacher' ? (teacher_class_names as string[]).map(name => name.trim()) : undefined,
+    teacherSubjectIds: role === 'teacher' && teacher_type === 'subject_teacher' ? teacher_subject_ids as number[] : undefined,
   });
 
   if (result.kind === 'username_reserved') {
@@ -832,7 +870,10 @@ router.post('/self-register', async (req, res) => {
     return res.status(404).json({ error: 'The selected school was not found.' });
   }
   if (result.kind === 'class_not_found') {
-    return res.status(404).json({ error: 'The selected learning class was not found for this school.' });
+    return res.status(404).json({ error: 'One or more selected classes were not found for this school.' });
+  }
+  if (result.kind === 'subject_not_found') {
+    return res.status(404).json({ error: 'One or more selected subjects were not found for this school.' });
   }
   if (result.kind === 'student_not_found') {
     return res.status(404).json({

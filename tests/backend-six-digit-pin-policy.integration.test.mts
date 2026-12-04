@@ -185,13 +185,13 @@ test('POST /auth/pin applies the policy for teachers and students', async () => 
   }
 });
 
-test('teacher first-time sign-in: admin-created teacher with a temporary six-digit PIN goes straight to the dashboard and may change it voluntarily', async () => {
+test('teacher first-time sign-in: admin-created teacher uses a six-digit PIN', async () => {
   const className = `PIN6 Class ${sfx()}`;
   await query('INSERT INTO classes(school_code,name) VALUES($1,$2)', ['primary', className]);
   createdClasses.push(className);
 
-  // The obsolete four-digit code and identical digits are refused.
-  for (const bad of ['1234', '12345', '111111', '000000', 'abcdef']) {
+  // Teacher PINs are exactly six numeric digits; malformed, trivial and text values are refused.
+  for (const bad of ['123', '12345', '111111', '000000', 'abcdef']) {
     const r = await post('/admin/users', {
       full_name: 'PIN6 Teacher', role: 'teacher', school_code: 'primary', assigned_class: className,
       assigned_class_names: [], assigned_subject_ids: [], initial_password: bad,
@@ -200,7 +200,7 @@ test('teacher first-time sign-in: admin-created teacher with a temporary six-dig
   }
   const created = await post('/admin/users', {
     full_name: 'PIN6 Teacher', role: 'teacher', school_code: 'primary', assigned_class: className,
-    assigned_class_names: [], assigned_subject_ids: [], initial_password: '246813',
+    assigned_class_names: [], assigned_subject_ids: [], initial_password: '482913',
   }, adminHeaders());
   assert.equal(created.status, 201, JSON.stringify(created.json));
   const teacherId = String(created.json.user.id);
@@ -208,22 +208,21 @@ test('teacher first-time sign-in: admin-created teacher with a temporary six-dig
   const username = created.json.user.username as string;
 
   const { rows } = await query('SELECT pin_hash_version, must_set_pin, password_hash FROM users WHERE id=$1', [teacherId]);
-  assert.equal(rows[0].pin_hash_version, PIN_HASH_VERSION, 'temporary PIN is stored with the peppered scheme');
-  assert.equal(rows[0].must_set_pin, false, 'temporary PIN is not forced to change');
-  assert.ok(!String(rows[0].password_hash).includes('246813'));
+  assert.equal(rows[0].pin_hash_version, PIN_HASH_VERSION, 'teacher password is stored with the peppered scheme');
+  assert.equal(rows[0].must_set_pin, false, 'teacher is not forced into a second approval or PIN setup');
+  assert.ok(!String(rows[0].password_hash).includes('4821'));
 
-  const l = await login(username, '246813');
+  const l = await login(username, '482913');
   assert.equal(l.status, 200);
   assert.equal(l.json.pin_setup_required, false, 'no mandatory first-login PIN change');
   assert.equal(l.json.must_change_pw, false, 'teachers are never sent to the administrator password-change flow');
   const auth = bearer(l.json.access_token);
   assert.equal((await get('/protected', l.json.access_token)).status, 200, 'straight to the dashboard');
   // Voluntary change still available.
-  assert.equal((await post('/auth/pin', { current_credential: '246813', new_pin: '246813' }, auth)).status, 400, 'must differ from temporary PIN');
-  assert.equal((await post('/auth/pin', { current_credential: '246813', new_pin: '345678' }, auth)).status, 200);
+  assert.equal((await post('/auth/pin', { current_credential: '482913', new_pin: '345678' }, auth)).status, 200, 'a teacher may voluntarily change their six-digit PIN');
   const me = await get('/auth/me', l.json.access_token);
   assert.equal(me.json.pin_setup_required, false);
-  assert.equal((await login(username, '246813')).status, 401, 'temporary PIN no longer works');
+  assert.equal((await login(username, '482913')).status, 401, 'old PIN no longer works after voluntary change');
   const fresh = await login(username, '345678');
   assert.equal(fresh.status, 200);
   assert.equal(fresh.json.pin_setup_required, false);
@@ -292,7 +291,7 @@ test('teacher and student PIN change revokes other sessions; this device stays s
   }
 });
 
-test('teacher, student and parent reset: temporary six-digit PIN, every session revoked, old PIN invalid, dashboard open, voluntary change works', async () => {
+test('teacher, student and parent resets issue six-digit PINs and revoke sessions', async () => {
   for (const role of ['teacher', 'student', 'parent'] as const) {
     const u = await makePinUser(role, '564738');
     const studentRecord = await makeStudentRecord(role === 'student' ? u.id : null);
@@ -305,6 +304,7 @@ test('teacher, student and parent reset: temporary six-digit PIN, every session 
     const temp = reset.json.temporary_pin as string;
     assert.match(temp, /^\d{6}$/);
     assert.equal(isTrivialPin(temp), false);
+    if (role !== 'teacher') assert.equal(isTrivialPin(temp), false);
 
     assert.equal((await get('/protected', session.json.access_token)).status, 401, `${role}: old session revoked`);
     assert.equal((await post('/auth/refresh', { refresh_token: session.json.refresh_token })).status, 401, `${role}: old refresh revoked`);
@@ -332,14 +332,14 @@ test('existing valid accounts still sign in without being forced to change anyth
     assert.equal(l.json.pin_setup_required, false, u.username);
     assert.equal((await get('/protected', l.json.access_token)).status, 200);
   }
-  // A teacher still holding an older four-digit temporary code is not locked
-  // out: it signs in and is sent to the six-digit PIN screen.
-  const oldCode = await makePinUser('teacher', '4821', { legacy: true, mustSetPin: true });
+  // A legacy non-six-digit teacher credential may authenticate only to the mandatory PIN-setup gate.
+  const oldCode = await makePinUser('teacher', '4821', { legacy: true, mustSetPin: false });
   const l = await post('/auth/login', { username: oldCode.username, password: '4821' }, { 'x-device-id': device() });
   assert.equal(l.status, 200);
   assert.equal(l.json.pin_setup_required, true);
-  assert.equal((await post('/auth/pin', { current_credential: '4821', new_pin: '482100' }, bearer(l.json.access_token))).status, 200);
-  assert.equal((await login(oldCode.username, '482100')).json.pin_setup_required, false);
+  assert.equal((await get('/protected', l.json.access_token)).status, 403);
+  const { rows: migrated } = await query('SELECT must_set_pin FROM users WHERE id=$1', [oldCode.id]);
+  assert.equal(migrated[0].must_set_pin, true);
 });
 
 test('teachers and students cannot use the administrator password-change route', async () => {

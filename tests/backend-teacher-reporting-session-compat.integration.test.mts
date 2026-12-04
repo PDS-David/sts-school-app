@@ -249,12 +249,19 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
     await query('UPDATE users SET pending_admin_review=FALSE WHERE id=$1', [pendingTeacher.id]);
     assert.equal((await call(base, 'GET', '/students', pt.access_token)).status, 200, 'approval takes effect on the next request');
 
-    // ── Teacher still owing a six-digit PIN (legacy four-digit code) ─────────
+    // ── Legacy credential can authenticate only to the six-digit PIN setup gate ──
     const pg = await loginAs(base, pinGated.username, '4821');
+    const blocked = await call(base, 'GET', '/students', pg.access_token);
+    assert.equal(blocked.status, 403, 'legacy credential cannot open the roster before PIN setup');
+    assert.equal(blocked.json.code, 'PIN_SETUP_REQUIRED');
+    const pinSetup = await call(base, 'POST', '/auth/pin', pg.access_token, {
+      current_credential: '4821', new_pin: '493021',
+    }, device());
+    assert.equal(pinSetup.status, 200, JSON.stringify(pinSetup.json));
     const gated = await call(base, 'GET', '/students', pg.access_token);
-    assert.equal(gated.status, 403);
-    assert.equal(gated.json?.code, 'PIN_SETUP_REQUIRED');
-    assert.equal((await call(base, 'POST', '/scores', pg.access_token, score(p4, subjectIds[0], termIds[0]))).status, 403);
+    assert.equal(gated.status, 200, 'six-digit PIN setup releases the authorised roster');
+    assert.equal((await call(base, 'POST', '/scores', pg.access_token, score(p4, subjectIds[0], termIds[0], 13))).status, 200,
+      'teacher can report after establishing the six-digit PIN');
 
     // ── Session lifecycle does not break legitimate reporting requests ───────
     const refreshed = await call(base, 'POST', '/auth/refresh', undefined, { refresh_token: ct.refresh_token }, device());

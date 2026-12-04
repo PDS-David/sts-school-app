@@ -4,6 +4,7 @@ import { query, withTransaction } from '../db/pool.js';
 import type { PoolClient } from 'pg';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { getGrade } from '../utils/grades.js';
+import { firstComponentOverMax, normaliseComponent, scoreTotal } from '../utils/scoreComponents.js';
 import { audit } from '../utils/audit.js';
 import { termRank } from '../utils/terms.js';
 import { checkTeacherStudentScope, checkTermSchoolScope } from '../utils/scope.js';
@@ -14,6 +15,7 @@ import {
   subjectScopeForClass,
   type AuthorizationDecision, type Queryable, type TeacherGrants,
 } from '../utils/teacherAuthorization.js';
+import { getExpectedCurriculumSubjects, getStudentTermCompleteness, summarizeCompleteness, summarizeSessionCompleteness } from '../services/reportCompleteness.js';
 
 const router = Router();
 // Teachers may enter and correct physical-class report scores. Every write
@@ -50,11 +52,25 @@ const scoreEntrySchema = z.object({
   student_id:     z.string().uuid(),
   subject_id:     z.number().int().positive(),
   term_id:        z.number().int().positive(),
-  ca1:            z.number().min(0),
-  ca2:            z.number().min(0),
-  exam:           z.number().min(0),
+  // T-007: null (or omitted) = "not entered"; a number, including 0, = "entered". The API never
+  // turns a blank into 0. Each row replaces the whole stored row, as before, so an omitted
+  // component clears a previously entered one.
+  ca1:            z.number().min(0).nullable().optional(),
+  ca2:            z.number().min(0).nullable().optional(),
+  exam:           z.number().min(0).nullable().optional(),
   teacher_remark: z.string().optional(),
 });
+
+/** Parsed entry with the three components normalised to number | null. */
+function componentsOf(d: { ca1?: number | null; ca2?: number | null; exam?: number | null }) {
+  return { ca1: normaliseComponent(d.ca1), ca2: normaliseComponent(d.ca2), exam: normaliseComponent(d.exam) };
+}
+
+/** Grade only a complete score; a blank or partly entered row has no grade yet. */
+function gradeOf(c: ReturnType<typeof componentsOf>): string | null {
+  const total = scoreTotal(c);
+  return total === null ? null : getGrade(total);
+}
 
 /**
  * Validate and lock all three school-owned references for a score write.
@@ -165,7 +181,9 @@ async function validateScoreWriteScope(
 }
 
 // ── GET /scores/teacher/overview — aggregate-only marking and class analytics ──
-// A missing score row represents an unentered subject/term mark. This endpoint
+// A missing score row, or a row whose total is still NULL (a component not entered yet,
+// T-007), represents an unentered subject/term mark and is counted as pending, never as a
+// zero. This endpoint
 // returns counts and aggregates only; it never returns student names, answer
 // content, or AI essay marks. It follows the same class-vs-subject boundary as
 // GET /scores and ScoreEntryScreen.
@@ -176,7 +194,8 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   // parameters may narrow that scope, but must never widen or replace it.
   const requestedSchoolCode = typeof req.query.school_code === 'string' ? req.query.school_code : null;
   const schoolCode = user.school_code;
-  if (user.role === 'admin' && requestedSchoolCode && requestedSchoolCode !== schoolCode) {
+  if ((user.role === 'admin' || user.role === 'teacher') &&
+      requestedSchoolCode && requestedSchoolCode !== schoolCode) {
     return res.status(403).json({ error: "You can't view reporting data outside your selected school." });
   }
   if (!schoolCode) return res.status(400).json({ error: 'Select a school before viewing reporting data.' });
@@ -204,6 +223,35 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
     classLevelAllowed = isClassTeacherFor(grants, className);
   }
 
+  // Physical report-roster membership is the source of class size and student
+  // retrieval. It must not depend on whether curriculum packages are configured.
+  const rosterParams = [schoolCode, className];
+  const { rows: rosterRows } = await query(
+    `SELECT id, full_name, admission_number, class_name
+       FROM (
+         SELECT DISTINCT ON (st.id) st.id, st.full_name, st.admission_number, rrm.class_name
+           FROM students st
+           JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
+          WHERE st.school_code=$1 AND st.deleted_at IS NULL
+            AND ($2::text IS NULL OR rrm.class_name=$2)
+          ORDER BY st.id, rrm.class_name
+       ) roster
+      ORDER BY full_name, id`,
+    rosterParams,
+  );
+
+  // Availability is measured from the scoped active catalogue, not from
+  // whether this class currently has roster members or score rows.
+  const { rows: curriculumRows } = await query(
+    `SELECT COUNT(DISTINCT su.id)::int AS subject_count
+       FROM nerdc_curriculum_packages p
+       JOIN subjects su ON su.school_code=p.school_code AND lower(su.name)=lower(p.subject_name)
+      WHERE p.school_code=$1 AND p.status='ACTIVE'
+        AND ($2::text IS NULL OR p.class_name=$2)
+        AND ($3::int[] IS NULL OR su.id=ANY($3))`,
+    [schoolCode, className, subjectIds],
+  );
+
   const { rows: terms } = await query(
     'SELECT id, name, academic_year, days_opened FROM terms WHERE school_code=$1 AND is_current=TRUE LIMIT 1',
     [schoolCode],
@@ -212,7 +260,18 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   if (!term) {
     return res.json({
       term: null,
-      summary: { student_count: 0, expected_score_entries: 0, marked_score_entries: 0, pending_score_entries: 0, average_score: null, pass_rate: null, attendance_rate: null, attendance_records: 0, weekly_effort_entries: 0 },
+      students: rosterRows,
+      curriculum: {
+        status: Number(curriculumRows[0]?.subject_count ?? 0) > 0 ? 'available' : 'curriculum_unavailable',
+        subject_count: Number(curriculumRows[0]?.subject_count ?? 0),
+        expected_score_entries: 0,
+      },
+      summary: {
+        student_count: rosterRows.length,
+        expected_score_entries: 0, marked_score_entries: 0, pending_score_entries: 0,
+        average_score: null, pass_rate: null, attendance_rate: null,
+        attendance_records: 0, weekly_effort_entries: 0,
+      },
       subjects: [],
     });
   }
@@ -221,19 +280,27 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   const scopeWhere = `st.school_code=$1 AND su.school_code=$1 AND st.deleted_at IS NULL
     AND ($2::text IS NULL OR rrm.class_name=$2)
     AND ($3::int[] IS NULL OR su.id=ANY($3))`;
+  // Curriculum determines expected assessment rows only. It never determines
+  // whether an active physical-roster student exists or is returned.
+  const expectedSubjectJoin = `JOIN LATERAL (
+       SELECT DISTINCT s2.id
+         FROM nerdc_curriculum_packages p
+         JOIN subjects s2 ON s2.school_code=p.school_code AND lower(s2.name)=lower(p.subject_name)
+        WHERE p.school_code=st.school_code AND p.class_name=rrm.class_name AND p.status='ACTIVE'
+     ) expected ON TRUE
+     JOIN subjects su ON su.id=expected.id AND su.school_code=st.school_code`;
 
   const { rows: aggregateRows } = await query(
-    `SELECT COUNT(DISTINCT st.id)::int AS student_count,
-            COUNT(*)::int AS expected_score_entries,
-            COUNT(sc.id)::int AS marked_score_entries,
-            (COUNT(*) - COUNT(sc.id))::int AS pending_score_entries,
+    `SELECT COUNT(*)::int AS expected_score_entries,
+            COUNT(sc.total)::int AS marked_score_entries,
+            (COUNT(*) - COUNT(sc.total))::int AS pending_score_entries,
             ROUND(AVG(sc.total), 1) AS average_score,
-            CASE WHEN COUNT(sc.id)=0 THEN NULL
-              ELSE ROUND(COUNT(sc.id) FILTER (WHERE sc.total >= 40) * 100.0 / COUNT(sc.id), 1)
+            CASE WHEN COUNT(sc.total)=0 THEN NULL
+              ELSE ROUND(COUNT(sc.total) FILTER (WHERE sc.total >= 40) * 100.0 / COUNT(sc.total), 1)
             END AS pass_rate
        FROM students st
        JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
-       CROSS JOIN subjects su
+       ${expectedSubjectJoin}
        LEFT JOIN scores sc ON sc.student_id=st.id AND sc.subject_id=su.id AND sc.term_id=$4
       WHERE ${scopeWhere}`,
     scopeParams,
@@ -242,12 +309,12 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   const { rows: subjectRows } = await query(
     `SELECT su.id AS subject_id, su.name AS subject_name,
             COUNT(*)::int AS expected_score_entries,
-            COUNT(sc.id)::int AS marked_score_entries,
-            (COUNT(*) - COUNT(sc.id))::int AS pending_score_entries,
+            COUNT(sc.total)::int AS marked_score_entries,
+            (COUNT(*) - COUNT(sc.total))::int AS pending_score_entries,
             ROUND(AVG(sc.total), 1) AS average_score
        FROM students st
-       LEFT JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
-       CROSS JOIN subjects su
+       JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
+       ${expectedSubjectJoin}
        LEFT JOIN scores sc ON sc.student_id=st.id AND sc.subject_id=su.id AND sc.term_id=$4
       WHERE ${scopeWhere}
       GROUP BY su.id, su.name
@@ -288,12 +355,20 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   }
 
   const summary = aggregateRows[0] ?? {};
+  const curriculumSubjectCount = Number(curriculumRows[0]?.subject_count ?? 0);
+  const curriculumAvailable = curriculumSubjectCount > 0;
   return res.json({
     term,
+    students: rosterRows,
+    curriculum: {
+      status: curriculumAvailable ? 'available' : 'curriculum_unavailable',
+      subject_count: curriculumSubjectCount,
+      expected_score_entries: Number(summary.expected_score_entries ?? 0),
+    },
     summary: {
       ...summary,
-      // Class size is class-level information: only admins and the class teacher see it.
-      student_count: classLevelAllowed ? summary.student_count : null,
+      // The count is derived only from the exact same active-roster list returned above.
+      student_count: classLevelAllowed ? rosterRows.length : null,
       average_score: summary.average_score == null ? null : Number(summary.average_score),
       pass_rate: summary.pass_rate == null ? null : Number(summary.pass_rate),
       attendance_rate: attendanceRate,
@@ -306,48 +381,54 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
 
 // ── GET /scores?term_id=&class_name=&subject_id=&school_code= ─────────────────
 router.get('/', requirePerm('grades.read'), async (req, res) => {
-  const { term_id, class_name, subject_id, student_id, school_code } = req.query as Record<string, string>;
+  const { term_id, class_name, subject_id, student_id, school_code, pdf_gate } = req.query as Record<string, string>;
   const user = req.user!;
-
+  let teacherGrants: TeacherGrants | null = null;
   let sql = `SELECT sc.id, sc.ca1, sc.ca2, sc.exam, sc.total, sc.grade, sc.teacher_remark,
                     s.id AS student_id, s.full_name, COALESCE(rrm.class_name,s.class_name) AS class_name, s.admission_number,
                     sub.id AS subject_id, sub.name AS subject_name,
                     t.id AS term_id, t.name AS term_name
              FROM scores sc
-             JOIN students s   ON s.id = sc.student_id
+             JOIN students s ON s.id=sc.student_id
              LEFT JOIN report_roster_memberships rrm ON rrm.student_id=s.id AND rrm.status='active'
-             JOIN subjects sub ON sub.id = sc.subject_id AND sub.school_code = s.school_code
-             JOIN terms t      ON t.id  = sc.term_id AND t.school_code = s.school_code
+             JOIN subjects sub ON sub.id=sc.subject_id AND sub.school_code=s.school_code
+             JOIN terms t ON t.id=sc.term_id AND t.school_code=s.school_code
              WHERE 1=1`;
   const params: unknown[] = [];
-
-  if (term_id)    { params.push(term_id);    sql += ` AND sc.term_id=$${params.length}`; }
+  if (term_id) { params.push(term_id); sql += ` AND sc.term_id=$${params.length}`; }
   if (class_name) { params.push(class_name); sql += ` AND COALESCE(rrm.class_name,s.class_name)=$${params.length}`; }
   if (subject_id) { params.push(subject_id); sql += ` AND sc.subject_id=$${params.length}`; }
   if (student_id) { params.push(student_id); sql += ` AND sc.student_id=$${params.length}`; }
-  // Teachers see only their school, and only the (class, subject) pairs of their approved assignments.
   if (user.role === 'teacher') {
     if (!user.school_code) return res.status(403).json({ error: 'Your teacher account is not assigned to a school.' });
-    params.push(user.school_code); sql += ` AND s.school_code=$${params.length}`;
-    const grants = await loadTeacherGrants(poolDb, user.id, user.school_code);
-    if (!accessibleClasses(grants).length) return res.json({ scores: [] });
-    sql += ` AND rrm.status='active' AND ${teacherScoreScopeSql(grants, 'rrm.class_name', 'sc.subject_id', params)}`;
-  } else if (user.role === 'admin') {
-    // Admin reporting is school-scoped by requireAuth. A caller-supplied
-    // school_code may only repeat that trusted selected/assigned school.
-    if (!user.school_code) {
-      return res.status(400).json({ error: 'Select a school before viewing scores.' });
-    }
     if (school_code && school_code !== user.school_code) {
-      return res.status(403).json({ error: "You can't view scores outside your selected school." });
+      return res.status(403).json({ error: "You can't view scores outside your school." });
     }
-    params.push(user.school_code); sql += ' AND s.school_code=' + String.fromCharCode(36) + String(params.length);
+    params.push(user.school_code); sql += ' AND s.school_code=$' + params.length;
+    teacherGrants = await loadTeacherGrants(poolDb, user.id, user.school_code);
+    if (!accessibleClasses(teacherGrants).length) {
+      return res.json({ scores: [], completeness: [], completeness_summary: summarizeCompleteness([]), completeness_scope: term_id ? 'term' : 'term_required' });
+    }
+    sql += ` AND rrm.status='active' AND ${teacherScoreScopeSql(teacherGrants, 'rrm.class_name', 'sc.subject_id', params)}`;
+  } else if (user.role === 'admin') {
+    if (!user.school_code) return res.status(400).json({ error: 'Select a school before viewing scores.' });
+    if (school_code && school_code !== user.school_code) return res.status(403).json({ error: "You can't view scores outside your selected school." });
+    params.push(user.school_code); sql += ` AND s.school_code=$${params.length}`;
   }
-
   if (user.role !== 'admin') sql += ' AND s.deleted_at IS NULL';
   sql += ' ORDER BY COALESCE(rrm.class_name,s.class_name), s.full_name, sub.name';
   const { rows } = await query(sql, params);
-  return res.json({ scores: rows });
+  const completeness = term_id && user.school_code && (user.role === 'teacher' || user.role === 'admin')
+    ? await getStudentTermCompleteness({
+        schoolCode: user.school_code,
+        termIds: [Number(term_id)],
+        studentIds: student_id ? [student_id] : null,
+        className: class_name || null,
+        onlyEnteredAssessments: pdf_gate === 'true',
+        access: { role: user.role, userId: user.id },
+      })
+    : [];
+  return res.json({ scores: rows, completeness, completeness_summary: summarizeCompleteness(completeness), completeness_scope: term_id ? 'term' : 'term_required' });
 });
 
 // ── POST /scores  (upsert) ────────────────────────────────────────────────────
@@ -365,7 +446,8 @@ router.post('/', requireRole('admin', 'teacher'), async (req, res) => {
       [scope.schoolCode],
     );
     const cfg = schRows[0] ?? { ca1_max: 20, ca2_max: 20, exam_max: 60 };
-    if (d.ca1 > Number(cfg.ca1_max) || d.ca2 > Number(cfg.ca2_max) || d.exam > Number(cfg.exam_max)) {
+    const comps = componentsOf(d);
+    if (firstComponentOverMax(comps, cfg)) {
       return {
         ok: false as const,
         status: 400,
@@ -373,7 +455,7 @@ router.post('/', requireRole('admin', 'teacher'), async (req, res) => {
       };
     }
 
-    const grade = getGrade(d.ca1 + d.ca2 + d.exam);
+    const grade = gradeOf(comps);
     const { rows } = await client.query(
       `INSERT INTO scores(student_id,subject_id,term_id,ca1,ca2,exam,grade,teacher_remark,entered_by,updated_at,class_name)
        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,now(),(SELECT COALESCE((SELECT class_name FROM report_roster_memberships WHERE student_id=$1 AND status='active' ORDER BY joined_at DESC LIMIT 1), class_name) FROM students WHERE id=$1))
@@ -381,7 +463,7 @@ router.post('/', requireRole('admin', 'teacher'), async (req, res) => {
        DO UPDATE SET ca1=$4,ca2=$5,exam=$6,grade=$7,teacher_remark=$8,entered_by=$9,updated_at=now(),
                      class_name=COALESCE(scores.class_name, EXCLUDED.class_name)
        RETURNING *`,
-      [d.student_id, d.subject_id, d.term_id, d.ca1, d.ca2, d.exam,
+      [d.student_id, d.subject_id, d.term_id, comps.ca1, comps.ca2, comps.exam,
        grade, d.teacher_remark ?? null, req.user!.id],
     );
     return { ok: true as const, score: rows[0] };
@@ -419,7 +501,7 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
         [scope.schoolCode],
       );
       const cfg = schRows[0] ?? { ca1_max: 20, ca2_max: 20, exam_max: 60 };
-      if (score.ca1 > Number(cfg.ca1_max) || score.ca2 > Number(cfg.ca2_max) || score.exam > Number(cfg.exam_max)) {
+      if (firstComponentOverMax(componentsOf(score), cfg)) {
         return {
           ok: false as const,
           status: 400,
@@ -430,7 +512,8 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
 
     const saved = [];
     for (const score of scores) {
-      const grade = getGrade(score.ca1 + score.ca2 + score.exam);
+      const comps = componentsOf(score);
+      const grade = gradeOf(comps);
       const { rows } = await client.query(
         `INSERT INTO scores(student_id,subject_id,term_id,ca1,ca2,exam,grade,teacher_remark,entered_by,updated_at,class_name)
          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,now(),(SELECT COALESCE((SELECT class_name FROM report_roster_memberships WHERE student_id=$1 AND status='active' ORDER BY joined_at DESC LIMIT 1), class_name) FROM students WHERE id=$1))
@@ -438,7 +521,7 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
          DO UPDATE SET ca1=$4,ca2=$5,exam=$6,grade=$7,teacher_remark=$8,entered_by=$9,updated_at=now(),
                        class_name=COALESCE(scores.class_name, EXCLUDED.class_name)
          RETURNING *`,
-        [score.student_id, score.subject_id, score.term_id, score.ca1, score.ca2, score.exam,
+        [score.student_id, score.subject_id, score.term_id, comps.ca1, comps.ca2, comps.exam,
          grade, score.teacher_remark ?? null, req.user!.id],
       );
       saved.push(rows[0]);
@@ -461,12 +544,166 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
     `SELECT user_id FROM students WHERE id = ANY($1) AND user_id IS NOT NULL`, [studentIds],
   );
   Promise.all(studentUserRows.map(r => sendPushToUser(r.user_id, {
-    title: 'New score entered',
-    body: 'A new score has been recorded for you.',
-    data: { type: 'score' },
+    title: 'New score entered', body: 'A new score has been recorded for you.', data: { type: 'score' },
   }))).catch(err => console.error('Push send failed (scores bulk):', err));
 
-  return res.json({ saved: saved.length });
+  const completeness = req.user!.school_code
+    ? await getStudentTermCompleteness({
+        schoolCode: req.user!.school_code,
+        termIds,
+        studentIds,
+        access: { role: req.user!.role as 'admin' | 'teacher', userId: req.user!.id },
+      }) : [];
+  return res.json({ saved: saved.length, completeness, completeness_summary: summarizeCompleteness(completeness) });
+});
+
+// ── PUT /scores/remarks  (subject remark only — never touches marks) ─────────
+// A subject remark lives on the student's score row for (student, subject, term). This route edits
+// that one column and nothing else, so a remark can be corrected without resubmitting marks and
+// without the marks-entry overwrite policy. It never creates a score row (a remark cannot invent
+// marks): if no mark has been recorded yet it answers 404. Authority is the central service's
+// 'subject_remarks.write' operation against approved teacher_assignments, evaluated for the class
+// the score row belongs to (its snapshot class, or the student's report class for older rows), so
+// the subject teacher of that exact (class, subject) — or the class teacher of that class — can
+// write it; every other teacher, pending/inactive assignments and the legacy fields cannot.
+const subjectRemarkSchema = z.object({
+  student_id:     z.string().uuid(),
+  subject_id:     z.number().int().positive(),
+  term_id:        z.number().int().positive(),
+  teacher_remark: z.string().max(3000),
+});
+
+// ── GET /scores/remarks — read subject remarks using the same historical class scope as writes ──
+router.get('/remarks', requirePerm('grades.read'), async (req, res) => {
+  const { class_name, subject_id, term_id } = req.query as Record<string, string>;
+  const subjectId = Number(subject_id);
+  const termId = Number(term_id);
+  const className = typeof class_name === 'string' ? class_name.trim() : '';
+  if (!className || !Number.isSafeInteger(subjectId) || subjectId <= 0 || !Number.isSafeInteger(termId) || termId <= 0) {
+    return res.status(400).json({ error: 'A valid class, subject and term are required.' });
+  }
+
+  const user = req.user!;
+  const schoolCode = user.school_code;
+  if (!schoolCode) return res.status(400).json({ error: 'Select a school before viewing subject remarks.' });
+
+  const { rows: classRows } = await query(
+    'SELECT id FROM classes WHERE school_code=$1 AND name=$2 LIMIT 1',
+    [schoolCode, className],
+  );
+  if (!classRows[0]) return res.status(404).json({ error: 'Class not found.' });
+  const { rows: subjectRows } = await query(
+    'SELECT id FROM subjects WHERE id=$1 AND school_code=$2',
+    [subjectId, schoolCode],
+  );
+  if (!subjectRows[0]) return res.status(404).json({ error: 'Subject not found.' });
+  const { rows: termRows } = await query(
+    'SELECT id FROM terms WHERE id=$1 AND school_code=$2',
+    [termId, schoolCode],
+  );
+  if (!termRows[0]) return res.status(404).json({ error: 'Term not found.' });
+
+  if (user.role === 'teacher') {
+    const grants = await loadTeacherGrants(poolDb, user.id, schoolCode);
+    const subjectScope = subjectScopeForClass(grants, className);
+    if (!accessibleClasses(grants).includes(className) || (subjectScope !== null && !subjectScope.includes(subjectId))) {
+      return res.status(403).json({ error: 'You can only view remarks for your approved class and subject assignments.' });
+    }
+  } else if (user.role !== 'admin') {
+    return res.status(403).json({ error: 'Not authorized to view subject remarks.' });
+  }
+
+  // A non-null scores.class_name is the immutable class snapshot stamped when the mark was
+  // entered and must take precedence over the student's current roster class. The active roster
+  // join is retained because the write route requires an active physical-report-roster member.
+  // Legacy score rows with a null class snapshot necessarily fall back to the current roster.
+  const { rows } = await query(
+    `SELECT sc.id, sc.teacher_remark, s.id AS student_id, s.full_name
+       FROM scores sc
+       JOIN students s ON s.id=sc.student_id
+       JOIN subjects su ON su.id=sc.subject_id AND su.school_code=s.school_code
+       JOIN terms t ON t.id=sc.term_id AND t.school_code=s.school_code
+       JOIN report_roster_memberships rrm ON rrm.student_id=s.id AND rrm.status='active'
+      WHERE s.school_code=$1 AND s.deleted_at IS NULL
+        AND sc.subject_id=$2 AND sc.term_id=$3
+        AND COALESCE(sc.class_name, rrm.class_name, s.class_name)=$4
+      ORDER BY s.full_name`,
+    [schoolCode, subjectId, termId, className],
+  );
+  return res.json({ scores: rows });
+});
+
+router.put('/remarks', requireRole('admin', 'teacher'), async (req, res) => {
+  const parsed = subjectRemarkSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const d = parsed.data;
+  const user = req.user!;
+  const remark = d.teacher_remark.trim() === '' ? null : d.teacher_remark.trim();
+
+  const result = await withTransaction(async (client) => {
+    const { rows: studentRows } = await client.query(
+      'SELECT school_code, deleted_at FROM students WHERE id=$1 FOR SHARE', [d.student_id],
+    );
+    const student = studentRows[0];
+    if (!student || student.deleted_at) return { ok: false as const, status: 404, error: 'Student not found' };
+    if (user.role === 'admin' && user.school_code && student.school_code !== user.school_code) {
+      return { ok: false as const, status: 404, error: 'Student not found' };
+    }
+    const { rows: rosterRows } = await client.query(
+      `SELECT class_name FROM report_roster_memberships
+       WHERE student_id=$1 AND status='active' ORDER BY joined_at DESC LIMIT 1 FOR SHARE`,
+      [d.student_id],
+    );
+    if (!rosterRows[0]) return { ok: false as const, status: 404, error: 'Student is not in an active physical report roster.' };
+
+    const { rows: subjectRows } = await client.query('SELECT school_code FROM subjects WHERE id=$1', [d.subject_id]);
+    const { rows: termRows } = await client.query('SELECT school_code FROM terms WHERE id=$1', [d.term_id]);
+    if (!subjectRows[0]) return { ok: false as const, status: 400, error: 'Subject not found' };
+    if (!termRows[0]) return { ok: false as const, status: 404, error: 'Term not found' };
+    if (!student.school_code || subjectRows[0].school_code !== student.school_code || termRows[0].school_code !== student.school_code) {
+      return { ok: false as const, status: 400, error: 'Student, subject and term must all belong to the same school.' };
+    }
+
+    const { rows: scoreRows } = await client.query(
+      `SELECT id, class_name FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3 FOR UPDATE`,
+      [d.student_id, d.subject_id, d.term_id],
+    );
+    const classForRecord: string = scoreRows[0]?.class_name ?? rosterRows[0].class_name;
+
+    if (user.role === 'teacher') {
+      const notAssigned = { ok: false as const, status: 403, error: 'You can only write remarks for your assigned classes and subjects.' };
+      if (!user.school_code || user.school_code !== student.school_code) return notAssigned;
+      const { rows: classRows } = await client.query(
+        'SELECT id FROM classes WHERE school_code=$1 AND name=$2 LIMIT 1', [student.school_code, classForRecord],
+      );
+      if (!classRows[0]) return notAssigned;
+      const decision = await authorizeTeacherOperation(
+        client,
+        { id: user.id, role: user.role, school_code: user.school_code },
+        { operation: 'subject_remarks.write', classId: Number(classRows[0].id), subjectId: d.subject_id },
+      );
+      if (!decision.allowed) return notAssigned;
+      const { rows: locks } = await client.query(
+        'SELECT 1 FROM class_locks WHERE school_code=$1 AND class_name=$2 AND term_id=$3 FOR SHARE',
+        [student.school_code, classForRecord, d.term_id],
+      );
+      if (locks[0]) return { ok: false as const, status: 403, error: 'This class is locked for the selected term. Ask an administrator to unlock it.' };
+    }
+
+    if (!scoreRows[0]) {
+      return { ok: false as const, status: 404, error: 'No mark has been recorded for this student, subject and term yet. Enter the mark first.' };
+    }
+    const { rows } = await client.query(
+      `UPDATE scores SET teacher_remark=$1, updated_at=now() WHERE id=$2
+       RETURNING id, student_id, subject_id, term_id, teacher_remark`,
+      [remark, scoreRows[0].id],
+    );
+    return { ok: true as const, score: rows[0] };
+  });
+
+  if (!result.ok) return res.status(result.status).json({ error: result.error });
+  await audit(user, 'save_subject_remark', 'score', String(result.score.id));
+  return res.json({ score: result.score });
 });
 
 // ── Report read authorisation (shared by /report and /session-report) ────────
@@ -562,7 +799,8 @@ async function authoriseReportAccess(
 
 // ── GET /scores/report/:student_id  (full term report) ───────────────────────
 router.get('/report/:student_id', async (req, res) => {
-  const { term_id } = req.query as { term_id?: string };
+  const { term_id, pdf_gate } = req.query as { term_id?: string; pdf_gate?: string };
+  const pdfGate = pdf_gate === 'true';
   const user = req.user!;
 
   // Fetch student
@@ -629,12 +867,15 @@ router.get('/report/:student_id', async (req, res) => {
             -- "Position" column in the report format the school actually
             -- uses (see reportPdf.ts) — added in the same pass that
             -- rebuilt the template to match it.
+            -- T-007: a row whose total is still NULL (a component not entered) has no position;
+            -- without this guard COUNT(*)+1 would hand it position 1.
+            CASE WHEN sc.total IS NULL THEN NULL ELSE
             (SELECT COUNT(*)+1 FROM scores s2 JOIN students st2 ON st2.id=s2.student_id
              LEFT JOIN report_roster_memberships rrm2 ON rrm2.student_id=st2.id AND rrm2.status='active'
              WHERE s2.subject_id=sc.subject_id AND s2.term_id=sc.term_id
                AND st2.school_code=$4 AND st2.deleted_at IS NULL
                AND COALESCE(s2.class_name, rrm2.class_name, st2.class_name)=COALESCE(sc.class_name, $1)
-               AND s2.total > sc.total) AS subject_position
+               AND s2.total > sc.total) END AS subject_position
      FROM scores sc
      JOIN subjects sub ON sub.id=sc.subject_id AND sub.school_code=$4
      WHERE sc.student_id=$2 AND sc.term_id=$3${teacherScopeSql}
@@ -654,42 +895,91 @@ router.get('/report/:student_id', async (req, res) => {
     [student.id, resolvedTermId],
   );
 
-  const totalScore = scoreRows.reduce((s, r) => s + Number(r.total), 0);
-  const n = scoreRows.length;
-
-  // Overall class position (rank by each student's own summed total across
-  // whatever subjects they have scores for this term) and class size — the
-  // "Overall Position X out of Y students" line in the report format.
-  // Deliberately a fresh query rather than reusing scoreRows/totalScore
-  // above: those are just this one student's rows, but ranking needs every
-  // student in the class summed the same way.
-  // DATA-03: rank within the class this student was recorded in for the term —
-  // the most common scores.class_name among their own rows (first seen wins a
-  // tie), or the live class when none of their rows carries a snapshot. Peers
-  // are matched on COALESCE(snapshot, live class) exactly as above.
+  // Determine the historical class first, then measure completeness against its ACTIVE curriculum.
   const snapshotCounts = new Map<string, number>();
-  for (const r of scoreRows) {
-    if (r.class_name) snapshotCounts.set(r.class_name, (snapshotCounts.get(r.class_name) ?? 0) + 1);
-  }
+  for (const r of scoreRows) if (r.class_name && [r.ca1, r.ca2, r.exam].some(value => value !== null && value !== undefined)) snapshotCounts.set(r.class_name, (snapshotCounts.get(r.class_name) ?? 0) + 1);
   let termClass: string = student.class_name;
   let bestCount = 0;
-  for (const [cn, count] of snapshotCounts) {
-    if (count > bestCount) { termClass = cn; bestCount = count; }
-  }
-  // Overall position and class size are class-level: only for the approved class teacher of the class
-  // the term's scores were recorded in.
-  const noClassRank = isSubjectTeacher || (!!teacherScope && !teacherScope.grants.classTeacherClasses.includes(termClass));
-  const { rows: classTotals } = noClassRank ? { rows: [] as Array<{ student_id: string; grand_total: number }> } : await query(
-    `SELECT s3.student_id, SUM(s3.total) AS grand_total
-     FROM scores s3
-     JOIN students st3 ON st3.id = s3.student_id
-     LEFT JOIN report_roster_memberships rrm3
-       ON rrm3.student_id=st3.id AND rrm3.status='active'
-     WHERE COALESCE(s3.class_name, rrm3.class_name, st3.class_name) = $1 AND s3.term_id = $2
-       AND st3.school_code=$3 AND st3.deleted_at IS NULL
-     GROUP BY s3.student_id`,
-    [termClass, resolvedTermId, student.school_code],
+  for (const [cn, count] of snapshotCounts) if (count > bestCount) { termClass = cn; bestCount = count; }
+
+  const expectedSubjects = await getExpectedCurriculumSubjects(
+    student.school_code, termClass, teacherScope?.subjectIds ?? null,
   );
+  const scoreBySubject = new Map<number, any>(scoreRows.map((row: any) => [Number(row.subject_id), row]));
+  // The consolidated class PDF uses the teacher-entered assessment set. Other
+  // term-report consumers retain the established full-curriculum completeness
+  // view. Explicit zero is entered; an absent/all-NULL row is not a PDF item.
+  const enteredScoreRows = scoreRows.filter((row: any) =>
+    [row.ca1, row.ca2, row.exam].some(value => value !== null && value !== undefined),
+  );
+  const reportScores = (pdfGate
+    ? enteredScoreRows
+    : [
+        ...scoreRows,
+        ...expectedSubjects.filter(subject => !scoreBySubject.has(subject.id)).map(subject => ({
+          id: null, student_id: student.id, subject_id: subject.id, subject_name: subject.name,
+          ca1: null, ca2: null, exam: null, total: null, grade: null,
+          teacher_remark: null, class_average: null, class_highest: null, subject_position: null,
+          class_name: termClass,
+        })),
+      ]).sort((a: any, b: any) => String(a.subject_name).localeCompare(String(b.subject_name)));
+  const completedExpectedRows = (pdfGate
+    ? enteredScoreRows
+    : expectedSubjects.map(subject => scoreBySubject.get(subject.id)).filter(Boolean))
+    .filter((row: any) => row.ca1 != null && row.ca2 != null && row.exam != null && row.total != null);
+  const expectedSubjectCount = pdfGate ? enteredScoreRows.length : expectedSubjects.length;
+  const completedSubjectCount = completedExpectedRows.length;
+  const incompleteSubjectCount = Math.max(0, expectedSubjectCount - completedSubjectCount);
+  const assessmentStatus = expectedSubjectCount === 0
+    ? (pdfGate ? 'complete' : 'curriculum_unavailable')
+    : incompleteSubjectCount === 0 ? 'complete' : 'incomplete';
+  const totalScore = completedExpectedRows.reduce((sum: number, row: any) => sum + Number(row.total), 0);
+  const n = completedSubjectCount;
+
+  // Class ranking uses each student's own teacher-entered assessments. Blank
+  // curriculum subjects do not add zeroes or block an otherwise complete result.
+  const noClassRank = isSubjectTeacher || (!!teacherScope && !teacherScope.grants.classTeacherClasses.includes(termClass));
+  const { rows: classTotals } = noClassRank
+    ? { rows: [] as Array<{ student_id: string; grand_total: number; grand_average: number; expected_subject_count: number; completed_subject_count: number }> }
+    : await query(
+      `WITH cohort AS (
+         SELECT DISTINCT st3.id AS student_id
+           FROM students st3
+           LEFT JOIN report_roster_memberships rrm3
+             ON rrm3.student_id=st3.id AND rrm3.status='active'
+          WHERE st3.school_code=$3 AND st3.deleted_at IS NULL
+            AND (
+              rrm3.class_name=$1
+              OR EXISTS (SELECT 1 FROM scores sx WHERE sx.student_id=st3.id AND sx.term_id=$2 AND sx.class_name=$1)
+            )
+       )
+       SELECT c.student_id,
+              COUNT(DISTINCT sc.subject_id) FILTER (
+                WHERE sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL
+              )::int AS expected_subject_count,
+              COUNT(DISTINCT sc.subject_id) FILTER (WHERE sc.total IS NOT NULL)::int AS completed_subject_count,
+              COALESCE(SUM(sc.total) FILTER (WHERE sc.total IS NOT NULL),0) AS grand_total,
+              CASE WHEN COUNT(DISTINCT sc.subject_id) FILTER (WHERE sc.total IS NOT NULL)=0 THEN NULL
+                   ELSE ROUND((SUM(sc.total) FILTER (WHERE sc.total IS NOT NULL) /
+                     COUNT(DISTINCT sc.subject_id) FILTER (WHERE sc.total IS NOT NULL))::numeric,2)
+              END AS grand_average
+         FROM cohort c
+         JOIN students st3 ON st3.id=c.student_id
+         LEFT JOIN report_roster_memberships rrm3
+           ON rrm3.student_id=st3.id AND rrm3.status='active'
+         LEFT JOIN scores sc
+           ON sc.student_id=c.student_id AND sc.term_id=$2
+          AND COALESCE(sc.class_name,rrm3.class_name,st3.class_name)=$1
+        GROUP BY c.student_id
+       HAVING COUNT(DISTINCT sc.subject_id) FILTER (
+                WHERE sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL
+              )>0
+          AND COUNT(DISTINCT sc.subject_id) FILTER (WHERE sc.total IS NOT NULL)=
+              COUNT(DISTINCT sc.subject_id) FILTER (
+                WHERE sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL
+              )`,
+      [termClass, resolvedTermId, student.school_code],
+    );
   // Class size is the physical report roster plus students whose score
   // snapshots place them in this class for the requested historical term.
   // This includes roster members who have not yet received a score, excludes
@@ -712,9 +1002,9 @@ router.get('/report/:student_id', async (req, res) => {
     [termClass, student.school_code, resolvedTermId],
   );
   const classSize = noClassRank ? null : Number(classSizeRows[0]?.class_size ?? 0);
-  const myTotal = classTotals.find((r) => r.student_id === student.id)?.grand_total;
-  const overallPosition = myTotal !== undefined
-    ? classTotals.filter((r) => Number(r.grand_total) > Number(myTotal)).length + 1
+  const myRankRow = classTotals.find((r) => r.student_id === student.id);
+  const overallPosition = assessmentStatus === 'complete' && myRankRow
+    ? classTotals.filter((r) => Number(r.grand_average) > Number(myRankRow.grand_average)).length + 1
     : null;
 
   const reportStudent = user.role === 'teacher'
@@ -723,14 +1013,25 @@ router.get('/report/:student_id', async (req, res) => {
 
   return res.json({
     student: reportStudent,
+    report_scope: teacherScope ? (teacherScope.classTeacher ? 'class_teacher' : 'subject_only') : null,
     term,
-    scores: scoreRows,
+    scores: reportScores,
     attendance: { days_present: attRows[0]?.days_present ?? null, days_opened: term?.days_opened ?? 0 },
     class_record: recRows[0] ?? {},
+    completeness: {
+      expected_subject_count: expectedSubjectCount,
+      completed_subject_count: completedSubjectCount,
+      incomplete_subject_count: incompleteSubjectCount,
+      status: assessmentStatus,
+    },
     summary: {
       total_score: n ? totalScore : null,
       average: n ? +(totalScore / n).toFixed(2) : null,
       subject_count: n,
+      expected_subject_count: expectedSubjectCount,
+      completed_subject_count: completedSubjectCount,
+      incomplete_subject_count: incompleteSubjectCount,
+      assessment_status: assessmentStatus,
       overall_position: noClassRank ? null : overallPosition,
       class_size: classSize,
     },
@@ -784,15 +1085,16 @@ router.get('/session-report/:student_id', async (req, res) => {
 
   // A teacher only gets the subjects (and score rows recorded in the classes) of their approved scope.
   const assignedSubjectIds = teacherScope ? teacherScope.subjectIds : null;
-  const sessionParams: unknown[] = [student.id, termIds, student.school_code, assignedSubjectIds, student.class_name];
+  // $5 (the class used by the teacher scope predicate) is only bound for teachers: PostgreSQL
+  // rejects a bind message that supplies more parameters than the statement references, which
+  // made this report fail with a 500 for admin, student and parent viewers.
+  const sessionParams: unknown[] = [student.id, termIds, student.school_code, assignedSubjectIds];
+  if (teacherScope) sessionParams.push(student.class_name);
   const sessionScopeSql = teacherScope
     ? ` AND ${teacherScoreScopeSql(teacherScope.grants, 'COALESCE(sc.class_name, $5)', 'sc.subject_id', sessionParams)}`
     : '';
-  const { rows: expectedSubjectRows } = await query(
-    `SELECT id, name FROM subjects
-     WHERE school_code=$1 AND ($2::int[] IS NULL OR id=ANY($2::int[]))
-     ORDER BY name`,
-    [student.school_code, assignedSubjectIds],
+  const expectedSubjectRows = await getExpectedCurriculumSubjects(
+    student.school_code, student.class_name, assignedSubjectIds,
   );
   const { rows: scoreRows } = await query(
     `SELECT sc.*, sub.name AS subject_name
@@ -803,34 +1105,56 @@ router.get('/session-report/:student_id', async (req, res) => {
     sessionParams,
   );
 
-  // Build the report from the school's expected subject list, not only from
-  // subjects that already have a score row. Otherwise a subject with no marks
-  // in any term disappears and can make an incomplete session look complete.
-  const bySubject = new Map<number, Record<number, number>>();
-  for (const row of scoreRows) {
-    if (!bySubject.has(Number(row.subject_id))) bySubject.set(Number(row.subject_id), {});
-    bySubject.get(Number(row.subject_id))![Number(row.term_id)] = Number(row.total);
-  }
-
-  const subjects = expectedSubjectRows.map((subject) => {
-    const subjectTerms = bySubject.get(Number(subject.id)) ?? {};
-    const recorded = terms.map(t => subjectTerms[t.id]).filter((v): v is number => v !== undefined);
-    const session_total = recorded.length ? recorded.reduce((a, b) => a + b, 0) : null;
-    const session_average = recorded.length
-      ? +(recorded.reduce((a, b) => a + b, 0) / recorded.length).toFixed(2)
-      : null;
+  // Every subject is taken from the ACTIVE class curriculum, including subjects with no score row.
+  const scoreBySubjectTerm = new Map<string, any>();
+  for (const row of scoreRows) scoreBySubjectTerm.set(`${Number(row.subject_id)}:${Number(row.term_id)}`, row);
+  const subjects = expectedSubjectRows.map(subject => {
+    const term_scores = terms.map(term => {
+      const row = scoreBySubjectTerm.get(`${Number(subject.id)}:${Number(term.id)}`);
+      const missing_components = !row
+        ? ['ca1', 'ca2', 'exam']
+        : (['ca1', 'ca2', 'exam'] as const).filter(key => row[key] == null);
+      const complete = !!row && missing_components.length === 0 && row.total != null;
+      return {
+        term_id: Number(term.id), term_name: term.name,
+        total: complete ? Number(row.total) : null,
+        status: complete ? 'complete' : row ? 'partial' : 'missing_assessment',
+        missing_components,
+      };
+    });
+    const recorded = term_scores.filter(item => item.status === 'complete').map(item => item.total as number);
+    const session_total = recorded.length ? recorded.reduce((a,b) => a+b,0) : null;
+    const session_average = recorded.length ? +(session_total! / recorded.length).toFixed(2) : null;
     return {
-      subject_id: Number(subject.id),
-      subject_name: subject.name,
-      term_scores: terms.map(t => ({ term_id: t.id, term_name: t.name, total: subjectTerms[t.id] ?? null })),
-      terms_recorded: recorded.length,
-      session_total,
-      session_average,
+      subject_id: Number(subject.id), subject_name: subject.name,
+      term_scores, terms_recorded: recorded.length, terms_expected: 3,
+      incomplete_term_count: terms.length - recorded.length,
+      session_total, session_average,
       session_grade: session_average === null ? null : getGrade(session_average),
+      is_complete_session_subject: recorded.length === 3,
     };
   });
   const scoredSubjects = subjects.filter(subject => subject.terms_recorded > 0);
-  const termsPresent = new Set(scoreRows.map(row => Number(row.term_id))).size;
+  const sessionCompleteness = summarizeSessionCompleteness({
+    terms: terms.map(term => ({ id: Number(term.id), name: String(term.name) })),
+    expectedSubjectCount: expectedSubjectRows.length,
+    completedSubjectCounts: terms.map(term => subjects.filter(subject =>
+      subject.term_scores.find(score => score.term_id === Number(term.id))?.status === 'complete').length),
+    completeSessionSubjectCount: subjects.filter(subject => subject.is_complete_session_subject).length,
+  });
+  const {
+    terms_present: termsPresent,
+    missing_term_count: missingTermCount,
+    expected_assessments: expectedAssessments,
+    completed_assessments: completedAssessments,
+    incomplete_assessments: incompleteAssessments,
+    missing_term_assessments: missingTermAssessments,
+    complete_subject_count: completeSubjectCount,
+    incomplete_subject_count: incompleteSubjectCount,
+    is_complete_session: sessionComplete,
+    session_status: sessionStatus,
+    term_completeness: termCompleteness,
+  } = sessionCompleteness;
 
   const sessionSubjectOnly = !!teacherScope && !teacherScope.classTeacher;
   const { rows: attRows } = sessionSubjectOnly ? { rows: [] as Array<{ days_present: number | null }> } : await query(
@@ -854,10 +1178,24 @@ router.get('/session-report/:student_id', async (req, res) => {
     : student;
   return res.json({
     student: reportStudent,
+    report_scope: teacherScope ? (teacherScope.classTeacher ? 'class_teacher' : 'subject_only') : null,
     academic_year: year,
     terms: terms.map(t => ({ id: t.id, name: t.name, is_current: t.is_current })),
     terms_present: termsPresent,
-    is_complete_session: terms.length === 3 && subjects.length > 0 && subjects.every(s => s.terms_recorded === 3),
+    is_complete_session: sessionComplete,
+    session_status: sessionStatus,
+    missing_term_count: missingTermCount,
+    term_completeness: termCompleteness,
+    assessment_completeness: {
+      expected_assessments: expectedAssessments,
+      completed_assessments: completedAssessments,
+      incomplete_assessments: incompleteAssessments,
+      missing_term_assessments: missingTermAssessments,
+      expected_subject_count: expectedSubjectRows.length,
+      complete_subject_count: completeSubjectCount,
+      incomplete_subject_count: incompleteSubjectCount,
+      status: sessionStatus,
+    },
     subjects,
     attendance: sessionSubjectOnly
       ? { days_present: null, days_opened: null, terms_recorded: null, terms_expected: null }
@@ -866,7 +1204,9 @@ router.get('/session-report/:student_id', async (req, res) => {
       grand_total,
       grand_average,
       subject_count: scoredSubjects.length,
-      expected_subject_count: subjects.length,
+      expected_subject_count: expectedSubjectRows.length,
+      complete_subject_count: completeSubjectCount,
+      incomplete_subject_count: incompleteSubjectCount,
     },
   });
 });

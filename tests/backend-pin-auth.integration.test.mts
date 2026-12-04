@@ -452,7 +452,7 @@ test('existing user without a usable credential keeps the activation flow (login
     await query(`INSERT INTO users(username,password_hash,role,full_name,school_code,activation_code) VALUES($1,NULL,'teacher','T','primary','code-1')`, [name]);
     const r = await login(base, name, 'anything');
     assert.equal(r.status, 401);
-    assert.equal(r.json.error, 'Incorrect username or PIN.');
+    assert.equal(r.json.error, 'Incorrect username or sign-in details.');
   } finally { await stop(server); }
 });
 
@@ -1214,10 +1214,11 @@ test('rehash: a database failure during the upgrade never fails the sign-in and 
 test('rehash: never applies to administrator-issued temporary credentials or to administrator roles', async () => {
   const { server, base } = await startServer();
   try {
-    // Legacy four-digit temporary code awaiting PIN setup (must_set_pin).
+    // Legacy eight-digit temporary credential awaiting PIN setup (must_set_pin).
+    // Four-digit teacher passwords are permanent under the school-owner policy.
     const tmp = uname('rh-tmp');
-    await makeUser(tmp, { secret: '6152', mustSetPin: true });
-    const t1 = await login(base, tmp, '6152');
+    await makeUser(tmp, { secret: '61528491', mustSetPin: true });
+    const t1 = await login(base, tmp, '61528491');
     assert.equal(t1.status, 200);
     assert.equal(t1.json.must_set_pin, true, 'still must establish a permanent six-digit PIN');
     assert.equal((await get(base, '/protected', t1.json.access_token)).status, 403, 'still blocked from the dashboard');
@@ -1524,18 +1525,16 @@ test('administrator and finance administrator are untouched: must_change_pw is n
   } finally { await stop(server); }
 });
 
-test('a legacy four-digit code gates only via must_set_pin (never must_change_pw) and releases on PIN setup', async () => {
+test('a legacy four-digit teacher credential requires six-digit PIN setup before dashboard access', async () => {
   const { server, base } = await startServer();
   try {
-    const name = uname('legacy-gate');
+    const name = uname('teacher-legacy');
     await makeUser(name, { role: 'teacher', secret: '4821' });
     const l = await login(base, name, '4821');
+    assert.equal(l.status, 200);
     assert.equal(l.json.pin_setup_required, true);
     assert.equal(l.json.must_set_pin, true);
     assert.equal(l.json.must_change_pw, false);
-    const auth = { authorization: `Bearer ${l.json.access_token}` };
-    assert.equal((await get(base, '/protected', l.json.access_token)).json.code, 'PIN_SETUP_REQUIRED');
-    assert.equal((await post(base, '/auth/pin', { current_credential: '4821', new_pin: GOOD_PIN }, auth)).status, 200);
-    assert.equal((await get(base, '/protected', l.json.access_token)).status, 200);
+    assert.equal((await get(base, '/protected', l.json.access_token)).status, 403);
   } finally { await stop(server); }
 });
