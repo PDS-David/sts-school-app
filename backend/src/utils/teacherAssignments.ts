@@ -83,7 +83,7 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
          FROM classes c
         WHERE c.school_code=$2 AND c.name=$4
           AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta
-                           WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher' AND ta.status IN ('pending','approved','review_required'))`,
+                           WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher')`,
       [userId, schoolCode, baseStatus, anchor, mode, decidedBy],
     );
   }
@@ -132,7 +132,7 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
               jsonb_build_object('source','teacher_class_subjects','class_id',$3,'subject_id',$4,
                                  'created_by',$7::uuid,'created_at',$8::timestamptz)
          WHERE NOT EXISTS (SELECT 1 FROM teacher_assignments ta
-                            WHERE ta.user_id=$1 AND ta.class_id=$3 AND ta.role='subject_teacher' AND ta.subject_id=$4 AND ta.status IN ('pending','approved','review_required'))`,
+                            WHERE ta.user_id=$1 AND ta.class_id=$3 AND ta.role='subject_teacher' AND ta.subject_id=$4)`,
       [userId, schoolCode, grant.class_id, grant.subject_id, status, note, grant.created_by, grant.created_at],
     );
   }
