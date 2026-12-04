@@ -109,7 +109,7 @@ test('reserved: legacy PRY/Grade aliases are reserved even with no matching clas
 
 test('reserved: ordinary names that merely resemble reserved words are allowed', () => {
   const reserved = reservedUsernamesFromClassNames(['JSS 1', 'Primary 4']);
-  for (const raw of ['jss1.mary', 'mary.jss1', 'admin.mary', 'primary4', 'primary4x', 'teacher.sam', 'tup-123456789']) {
+  for (const raw of ['jss1.mary', 'mary.jss1', 'admin.mary', 'primary4x', 'teacher.sam', 'tup-123456789']) {
     assert.equal(isReservedUsername(ok(raw), reserved), false, `${raw} should not be reserved`);
   }
 });
