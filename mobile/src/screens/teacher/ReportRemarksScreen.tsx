@@ -50,9 +50,13 @@ export default function ReportRemarksScreen({ route }: any) {
         const initialClass = requestedClassName && rosterClasses.includes(requestedClassName) ? requestedClassName : (rosterClasses[0] ?? '');
         setSelectedClass(initialClass);
         const initialClassStudents = roster.filter((student: any) => student.class_name === initialClass);
-        setStudentId(initialClassStudents.some((student: any) => student.id === requestedStudentId)
-          ? requestedStudentId
-          : (initialClassStudents[0]?.id ?? ''));
+        const requestedStudent = initialClassStudents.find((student: any) => student.id === requestedStudentId);
+        if (requestedStudentId && !requestedStudent) {
+          setStudentId('');
+          setError('The selected student is no longer in your approved class roster. Refresh the student record before saving.');
+        } else {
+          setStudentId(requestedStudent?.id ?? initialClassStudents[0]?.id ?? '');
+        }
         setTerms(availableTerms);
         const current = availableTerms.find((x: any) => x.is_current) ?? availableTerms[0];
         setTermId(current?.id ?? '');
