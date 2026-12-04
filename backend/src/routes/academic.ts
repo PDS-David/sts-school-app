@@ -4,7 +4,7 @@ import { requireAuth, requireRole } from '../middleware/auth.js';
 import { SESSION_TERM_NAMES, isValidSessionTermName } from '../utils/terms.js';
 import { audit, auditContextFromRequest, auditInTransaction } from '../utils/audit.js';
 import { checkTermSchoolScope } from '../utils/scope.js';
-import { accessibleClasses, hasApprovedAssignments, loadTeacherGrants, subjectScopeForClass } from '../utils/teacherAuthorization.js';
+import { accessibleClasses, hasApprovedAssignments, isClassTeacherFor, loadTeacherGrants, subjectScopeForClass } from '../utils/teacherAuthorization.js';
 import { normalizeNextTermBegins, validateDaysOpenedValue } from '../utils/termSettings.js';
 
 const router = Router();
@@ -472,7 +472,7 @@ router.get('/classes', async (req, res) => {
 // actually enforced; these two routes just manage the class_locks row.
 //
 // GET  /academic/class-locks?class_name=&term_id=&school_code=
-router.get('/class-locks', requireRole('admin'), async (req, res) => {
+router.get('/class-locks', async (req, res) => {
   const { class_name, term_id, school_code } = req.query as Record<string, string>;
   if (typeof class_name !== 'string' || !class_name.trim() || class_name.trim().length > 100 || !term_id) {
     return res.status(400).json({ error: 'A valid class_name and term_id are required' });
@@ -499,6 +499,14 @@ router.get('/class-locks', requireRole('admin'), async (req, res) => {
     [schoolCode, class_name.trim()],
   );
   if (!classRows[0]) return res.status(400).json({ error: 'Unknown class for this school' });
+  if (user.role === 'teacher') {
+    const grants = await loadTeacherGrants({ query }, user.id, schoolCode);
+    if (!isClassTeacherFor(grants, class_name.trim())) {
+      return res.status(403).json({ error: 'Only the approved class teacher can view this class lock.' });
+    }
+  } else if (user.role !== 'admin') {
+    return res.status(403).json({ error: 'Only administrators and approved class teachers can view class locks.' });
+  }
 
   const { rows } = await query(
     `SELECT cl.*, u.full_name AS locked_by_name
@@ -510,7 +518,7 @@ router.get('/class-locks', requireRole('admin'), async (req, res) => {
 });
 
 // PUT  /academic/class-locks   body: { class_name, term_id, school_code?, locked }
-router.put('/class-locks', requireRole('admin'), async (req, res) => {
+router.put('/class-locks', async (req, res) => {
   const { class_name, term_id, school_code, locked } = req.body as {
     class_name?: string; term_id?: number; school_code?: string; locked?: boolean;
   };
@@ -536,6 +544,14 @@ router.put('/class-locks', requireRole('admin'), async (req, res) => {
     [sc, className],
   );
   if (!classRows[0]) return res.status(400).json({ error: 'Unknown class for this school' });
+  if (user.role === 'teacher') {
+    const grants = await loadTeacherGrants({ query }, user.id, sc);
+    if (!isClassTeacherFor(grants, className)) {
+      return res.status(403).json({ error: 'Only the approved class teacher can change this class lock.' });
+    }
+  } else if (user.role !== 'admin') {
+    return res.status(403).json({ error: 'Only administrators and approved class teachers can change class locks.' });
+  }
 
   if (locked) {
     const { rows } = await query(
