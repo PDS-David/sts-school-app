@@ -198,7 +198,10 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1',
       ['primary'],
     );
-    const progressionAcademicYear = String(currentYearRows[0]?.academic_year ?? '(no current term)');
+    if (!currentYearRows[0]) {
+      await query('UPDATE terms SET is_current=TRUE WHERE id=$1', [termIds[0]]);
+    }
+    const progressionAcademicYear = String(currentYearRows[0]?.academic_year ?? year);
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
        VALUES
