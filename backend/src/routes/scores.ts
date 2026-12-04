@@ -434,6 +434,8 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
     },
     subjects: subjectRows,
     pending_students: pendingStudentRows,
+    // Flat alias retained for clients that consume attendance gaps independently of summary metrics.
+    pending_attendance_students: pendingAttendanceStudents,
   });
 });
 
