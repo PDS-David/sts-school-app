@@ -221,3 +221,12 @@ test('admin class-teacher creation does not offer incompatible subject-only gran
   assert.ok(classTeacherForm.includes("const isClassTeacher = form.role === 'teacher' && !!form.assigned_class;"));
   assert.ok(!screen.includes('<Text style={styles.filterLabel}>Assigned Subjects</Text>'), 'class teachers receive all subjects through their approved class-teacher assignment');
 });
+
+
+test('rejected teachers are restored to review and cannot be approved from the generic Users action', () => {
+  const screen = read('mobile/src/screens/AdminUsersScreen.tsx');
+  assert.ok(screen.includes("actionsUser?.role === 'teacher' && actionsUser?.pending_admin_review && !actionsUser?.is_active"), 'rejected teachers have a dedicated restore action');
+  assert.ok(screen.includes("api.post(`/admin/users/${u.id}/restore-registration`, {})"), 'restore calls the audited recovery endpoint');
+  assert.ok(screen.includes("actionsUser?.role !== 'teacher'"), 'generic approval is not offered for teacher registrations');
+  assert.ok(screen.includes('Recorded reason:'), 'the administrator can inspect the recorded rejection reason');
+});
