@@ -320,6 +320,12 @@ test('scores routes authorise teachers only through approved teacher_assignments
       const st = await call('GET', '/teacher/overview', st4A);
       assert.equal(st.status, 200); assert.deepEqual(st.json.subjects.map((r: any) => Number(r.subject_id)), [subA]);
       assert.equal(st.json.summary.student_count, null); assert.equal(st.json.summary.attendance_records, 0);
+      assert.ok(Array.isArray(st.json.pending_students), 'teacher overview exposes student-level outstanding marks');
+      const subjectAName = String((await query('SELECT name FROM subjects WHERE id=$1', [subA])).rows[0].name);
+      assert.ok(st.json.pending_students.length > 0, 'fixture includes students whose assigned subject mark is outstanding');
+      assert.ok(st.json.pending_students.every((student: any) =>
+        Array.isArray(student.pending_subjects) && student.pending_subjects.every((name: string) => name === subjectAName)),
+      'subject-only teacher sees only the outstanding subject in their approved class/subject scope');
       assert.equal((await call('GET', `/teacher/overview?class_name=${encodeURIComponent('Primary 5')}`, st4A)).status, 403);
 
       // Route-level score-entry picker contracts.
