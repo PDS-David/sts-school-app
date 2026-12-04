@@ -204,3 +204,12 @@ test('admin Users and logout routes fail visibly and use cross-platform confirma
     assert.ok(screen.includes('void logout()'));
   }
 });
+
+
+test('administrator subject-teacher allocation cannot submit pairs from unselected classes', () => {
+  const screen = read('mobile/src/screens/admin/TeacherAllocationReview.tsx');
+  assert.ok(screen.includes('const selectedSubjectPairs = selectedPairs.filter(pair => classIds.includes(Number(pair.split(\':\')[0])));'));
+  assert.ok(screen.includes("if (role === 'subject_teacher' && !selectedSubjectPairs.length)"), 'save rejects a subject teacher with no selected class/subject pair');
+  assert.ok(screen.includes('classes.filter(cls => classIds.includes(cls.id)).map(cls =>'), 'subject choices are shown only for classes selected for allocation');
+  assert.ok(screen.includes("role === 'subject_teacher' && !selectedSubjectPairs.length"), 'the save button uses the same filtered pairs as the request');
+});
