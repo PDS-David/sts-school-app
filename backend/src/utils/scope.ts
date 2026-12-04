@@ -219,6 +219,14 @@ export async function checkTransactionalStudentWriteScope(
   if (user.role === 'admin') return null;
   if (user.role !== 'teacher') return { status: 403, error: 'Not authorized to write records for this student' };
 
+  const { rows: approvedRoles } = await client.query(
+    "SELECT DISTINCT role FROM teacher_assignments WHERE user_id=$1 AND school_code=$2 AND status='approved'",
+    [user.id, user.school_code],
+  );
+  if (approvedRoles.length !== 1 || approvedRoles[0].role !== 'class_teacher') {
+    return { status: 403, error: 'This action requires a single approved class-teacher role.' };
+  }
+
   const { rows: assignments } = await client.query(
     `SELECT ta.id FROM teacher_assignments ta
       WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=$3
