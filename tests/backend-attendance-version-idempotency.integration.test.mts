@@ -224,8 +224,10 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
   } finally {
     await stop();
     await query('DELETE FROM audit_log WHERE actor_id=$1', [actorId]).catch(() => undefined);
+    await query('DELETE FROM attendance_idempotency_keys WHERE actor_id=$1', [actorId]).catch(() => undefined);
+    await query('DELETE FROM attendance WHERE student_id=ANY($1::uuid[])', [[studentA, studentB]]).catch(() => undefined);
     await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [[studentA, studentB]]).catch(() => undefined);
-    await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [[studentA, studentB]]).catch(() => undefined);
+    await query('UPDATE students SET deleted_at=COALESCE(deleted_at,now()),user_id=NULL WHERE id=ANY($1::uuid[])', [[studentA, studentB]]).catch(() => undefined);
     await query('DELETE FROM teacher_assignments WHERE id=$1', [assignments[0].id]).catch(() => undefined);
     await query('DELETE FROM users WHERE id=$1', [actorId]).catch(() => undefined);
     await query('DELETE FROM terms WHERE id=$1', [termId]).catch(() => undefined);
