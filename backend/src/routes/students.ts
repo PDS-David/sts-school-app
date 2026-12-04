@@ -249,12 +249,14 @@ router.get('/report-roster/my-removals', requireRole('teacher'), async (req, res
 // independently revalidates the transition while holding the roster membership lock.
 router.get('/:id/progression-options', requireRole('admin', 'teacher'), async (req, res) => {
   const user = req.user!;
+  const studentId = z.string().uuid().safeParse(req.params.id);
+  if (!studentId.success) return res.status(404).json({ error: 'Student not found.' });
   const { rows } = await query(
     `SELECT s.school_code, m.class_name
        FROM students s
        JOIN report_roster_memberships m ON m.student_id=s.id
       WHERE s.id=$1 AND s.deleted_at IS NULL AND m.status='active'`,
-    [req.params.id],
+    [studentId.data],
   );
   const membership = rows[0];
   if (!membership) return res.status(404).json({ error: 'Student not found in the active physical report roster.' });
