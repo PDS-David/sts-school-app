@@ -454,7 +454,7 @@ router.put('/users/:id', async (req, res) => {
   try {
     result = await withTransaction(async (client) => {
       const { rows: currentRows } = await client.query(
-        'SELECT role,school_code,assigned_class,assigned_class_names,is_active,pending_admin_review,revocation_reason FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
+        'SELECT role,username,school_code,assigned_class,assigned_class_names,is_active,pending_admin_review,revocation_reason FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
         [req.params.id, req.user!.school_code ?? null],
       );
       if (!currentRows[0]) return { user: null };
@@ -475,6 +475,19 @@ router.put('/users/:id', async (req, res) => {
       // authority, so nothing that belonged to the old role may be inherited.
       const convertedType = current.role === 'teacher' && nextRole === 'teacher' &&
         Boolean(current.assigned_class) !== Boolean(nextClass);
+      const nextClassUsername = current.role === 'teacher' && nextRole === 'teacher' &&
+        Boolean(current.assigned_class) && Boolean(nextClass) && current.assigned_class !== nextClass
+          ? classUsernameFromName(nextClass)
+          : null;
+      if (nextClassUsername && nextClassUsername !== current.username) {
+        const { rows: usernameConflicts } = await client.query(
+          'SELECT id FROM users WHERE username=$1 AND id<>$2 LIMIT 1',
+          [nextClassUsername, req.params.id],
+        );
+        if (usernameConflicts.length) {
+          return { user: null, conflict: 'The new class login is already in use. Resolve that account before reassigning this teacher.' };
+        }
+      }
 
       if (req.user!.school_code &&
           (nextRole === 'finance_admin' || nextSchool !== req.user!.school_code)) {
@@ -546,7 +559,7 @@ router.put('/users/:id', async (req, res) => {
       }
 
       const { rows } = await client.query(
-        `UPDATE users SET full_name=COALESCE($1,full_name), role=COALESCE($2,role),
+        `UPDATE users SET full_name=COALESCE($1,full_name), username=COALESCE($16,username), role=COALESCE($2,role),
            can_manage_all_schools=CASE WHEN COALESCE($2,role)='admin' THEN can_manage_all_schools ELSE FALSE END,
            school_code=COALESCE($3,school_code),
            assigned_class=CASE WHEN COALESCE($2,role) IN ('admin','finance_admin') THEN NULL
@@ -561,7 +574,7 @@ router.put('/users/:id', async (req, res) => {
          WHERE id=$10 RETURNING id,username,role,is_active,access_expires_at,revocation_reason`,
         [full_name, role, schoolCodeN, assignedClassN, is_active, phoneN, emailN,
          access_expires_at ?? null, (!!clear_expiry || reactivating), req.params.id, reactivating, revocation_reason ?? null,
-         hasClassNames || convertedType, nextClassNames, teacherClassExplicit],
+         hasClassNames || convertedType, nextClassNames, teacherClassExplicit, nextClassUsername],
       );
       if (!rows[0]) return { user: null };
 
