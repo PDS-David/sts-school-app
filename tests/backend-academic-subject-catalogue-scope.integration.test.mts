@@ -164,13 +164,14 @@ test('GET /academic/subjects returns only deduplicated active curriculum subject
     assert.deepEqual(ids(multi.body), [subjects.mathematics, subjects.english, subjects.science].sort((a, b) => a - b));
     assert.equal(multi.body.subjects?.length, 3, 'shared subjects must occur only once in the union');
 
-    // Mixed-role access is evaluated per class: full curriculum in A, only Science in B.
+    // A legacy mixed-role account has no subject catalogue access until converted to one role.
     const mixedA = await getSubjects(teachers.mixed.token, `/subjects?class_name=${encodeURIComponent(classA)}`);
     const mixedB = await getSubjects(teachers.mixed.token, `/subjects?class_name=${encodeURIComponent(classB)}`);
-    assert.equal(mixedA.status, 200);
-    assert.equal(mixedB.status, 200);
-    assert.deepEqual(ids(mixedA.body), [subjects.mathematics, subjects.english].sort((a, b) => a - b));
-    assert.deepEqual(ids(mixedB.body), [subjects.science]);
+    assert.equal(mixedA.status, 403);
+    assert.equal(mixedB.status, 403);
+    const mixedUnion = await getSubjects(teachers.mixed.token);
+    assert.equal(mixedUnion.status, 200);
+    assert.deepEqual(ids(mixedUnion.body), []);
 
     // Subject-only grants are exact class/subject pairs, not a school-wide subject union.
     const subjectOnlyUnion = await getSubjects(teachers.subjectOnly.token);
