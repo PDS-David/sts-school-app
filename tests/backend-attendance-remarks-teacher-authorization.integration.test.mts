@@ -222,7 +222,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       "SELECT details->>'academic_year' AS academic_year,details->>'decision' AS decision,details->>'action' AS action FROM report_roster_membership_events WHERE student_id=$1 ORDER BY id DESC LIMIT 1",
       [studentIds[3]],
     );
-    assert.deepEqual(demotionEvent.rows[0], { academic_year: primaryProgressionYear, decision: null, action: 'demote' });
+    assert.deepEqual(demotionEvent.rows[0], { academic_year: primaryProgressionYear, decision: 'demote', action: 'demote' });
     assert.equal(await hasSavedClassProgression({ query }, studentIds[3], 'primary'), true,
       'the shared gate recognizes the saved demotion for the current school year');
     const demotedAttendance = await put('/', classTeacher.token, { student_id: studentIds[3], term_id: termId, days_present: 8, expected_version: 0 });
