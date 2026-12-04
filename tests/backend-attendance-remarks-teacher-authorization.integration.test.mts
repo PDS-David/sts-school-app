@@ -217,8 +217,14 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
        VALUES($1,'class_changed',$2,$2,$3,jsonb_build_object('academic_year',$4::text,'decision','demote','action','demote','actor_role','teacher'))`,
       [studentIds[3], className, classTeacher.id, primaryProgressionYear],
     );
-    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[3], term_id: termId, days_present: 8, expected_version: 0 })).status, 200,
-      'a saved demotion is a valid progression decision for attendance');
+    const demotionEvent = await query(
+      "SELECT details->>'academic_year' AS academic_year,details->>'decision' AS decision,details->>'action' AS action FROM report_roster_membership_events WHERE student_id=$1 ORDER BY id DESC LIMIT 1",
+      [studentIds[3]],
+    );
+    assert.deepEqual(demotionEvent.rows[0], { academic_year: primaryProgressionYear, decision: 'demote', action: 'demote' });
+    const demotedAttendance = await put('/', classTeacher.token, { student_id: studentIds[3], term_id: termId, days_present: 8, expected_version: 0 });
+    const demotedAttendanceBody = await demotedAttendance.text();
+    assert.equal(demotedAttendance.status, 200, demotedAttendanceBody);
     assert.equal((await put('/class-records', classTeacher.token, { student_id: studentIds[3], term_id: termId, class_teacher_remark: 'Ready after demotion' })).status, 200,
       'class-teacher remarks proceed after a saved demotion');
     assert.equal((await put('/', classTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 12, expected_version: 0 })).status, 200,
