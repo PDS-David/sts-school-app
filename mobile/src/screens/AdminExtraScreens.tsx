@@ -117,7 +117,7 @@ export function ClassSummaryScreen({ navigation }: any) {
       for (let i = 0; i < completeness.length; i += 5) {
         const batch = completeness.slice(i, i + 5);
         const results = await Promise.all(batch.map(async item => {
-          const { data } = await api.get(`/scores/report/${item.student_id}`, { params: { term_id: selTerm } });
+          const { data } = await api.get(`/scores/report/${item.student_id}`, { params: { term_id: selTerm, pdf_gate: true } });
           return data;
         }));
         reports.push(...results);
