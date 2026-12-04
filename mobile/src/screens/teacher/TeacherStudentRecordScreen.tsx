@@ -27,6 +27,7 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
   const [terms, setTerms] = useState<any[]>([]);
   const [termId, setTermId] = useState<number | ''>('');
   const [progression, setProgression] = useState<Progression | null>(null);
+  const [progressionError, setProgressionError] = useState('');
   const [rosterDecision, setRosterDecision] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -71,6 +72,8 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
         setTerms([]);
       }
       setProgression(progressionResult.status === 'fulfilled' ? progressionResult.value.data : null);
+      setProgressionError(progressionResult.status === 'rejected' && reportResponse.data.report_scope === 'class_teacher'
+        ? 'Could not load the configured progression destinations. Retry before making a decision.' : '');
       if (rosterResult.status === 'fulfilled') {
         const row = (rosterResult.value.data.students ?? []).find((item: any) => item.id === studentId);
         setRosterDecision(row?.roster_decision ?? null);
@@ -92,6 +95,7 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
 
   const selectTerm = async (value: number) => {
     setTermId(value);
+    setError('');
     try {
       await fetchReport(value);
     } catch (e: any) {
@@ -99,9 +103,7 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
     }
   };
 
-  const classTeacherScope = user?.role === 'teacher' &&
-    report?.report_scope === 'class_teacher' &&
-    progression?.current_class === student?.class_name;
+  const classTeacherScope = user?.role === 'teacher' && report?.report_scope === 'class_teacher';
   const subjectScope = user?.role === 'teacher' && report?.report_scope === 'subject_only';
 
   const confirmText = (action: RosterAction) => {
@@ -207,12 +209,16 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
           </> : <Text style={{ color: Colors.textSub }}>No report data is available.</Text>}
         </Card>
 
-        {classTeacherScope && progression && (
+        {classTeacherScope && (
           <Card style={{ marginBottom: Spacing.md }}>
             <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.xs }}>Class progression</Text>
+            {progressionError ? <>
+              <Text style={{ color: Colors.error, fontSize: Fonts.sizes.sm, marginBottom: Spacing.sm }}>{progressionError}</Text>
+              <Btn label="Retry progression preview" variant="outline" onPress={() => setRetry(value => value + 1)} />
+            </> : progression ? <>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginBottom: Spacing.sm }}>Current class: {progression.current_class}</Text>
             {!!rosterDecision && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Decision already recorded this academic year: {rosterDecision}. Promotion or retention cannot be repeated; demotion is available as a correction where permitted.</Text>}
-            {progression.can_promote && progression.next_class && (
+            {progression.can_promote && !rosterDecision && progression.next_class && (
               <Btn label={`Promote to ${progression.next_class}`} onPress={() => setConfirmAction('promote')} style={{ marginBottom: Spacing.xs }} />
             )}
             {progression.promote_requires_admin && progression.next_class && (
@@ -227,6 +233,7 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
             {!progression.can_promote && !progression.can_demote && !progression.promote_requires_admin && (
               <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>No adjacent class transition is configured for this class.</Text>
             )}
+            </> : <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>Progression options are unavailable for this student.</Text>}
           </Card>
         )}
       </ScrollView>
