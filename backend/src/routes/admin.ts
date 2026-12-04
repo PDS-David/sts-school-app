@@ -228,6 +228,12 @@ export const TEACHER_PIN_FORMAT_MESSAGE = 'Teacher PIN must be exactly six digit
 
 router.post('/users', async (req, res) => {
   const { username, full_name, role, school_code, assigned_class, assigned_class_names, assigned_subject_ids, assigned_class_subjects, phone, email, access_expires_at, initial_password } = req.body ?? {};
+  if (!['teacher', 'parent', 'student', 'admin', 'finance_admin'].includes(role)) {
+    return res.status(400).json({ error: 'role must be teacher, parent, student, admin, or finance_admin.' });
+  }
+  if (!(role === 'teacher' && assigned_class) && (typeof username !== 'string' || !username.trim())) {
+    return res.status(400).json({ error: 'A non-empty username is required for this account.' });
+  }
   const scope = resolveAdminSchoolScope(req.user!, school_code);
   if (!scope.ok) return res.status(scope.status).json({ error: scope.error });
   if (req.user!.school_code && role === 'finance_admin') {
@@ -460,6 +466,10 @@ router.put('/users/:id', async (req, res) => {
       if (!currentRows[0]) return { user: null };
 
       const current = currentRows[0];
+      if (req.params.id === req.user!.id &&
+          (is_active === false || (role !== undefined && role !== current.role))) {
+        return { user: null, conflict: 'You cannot deactivate or change the role of your own administrator account.' };
+      }
       if (reactivating && current.role === 'teacher' && current.pending_admin_review && !current.is_active && current.revocation_reason) {
         return { user: null, conflict: 'Rejected teacher registrations must be restored to review, not reactivated as ordinary accounts.' };
       }
