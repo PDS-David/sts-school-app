@@ -324,7 +324,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
 
     // Complete the real provisioning -> PIN login -> physical roster -> score save path.
     const { rows: termRows } = await query(
-      "SELECT id,academic_year FROM terms WHERE school_code='primary' AND is_current=TRUE LIMIT 1",
+      "SELECT id,academic_year FROM terms WHERE school_code='primary' AND is_current=TRUE ORDER BY id DESC LIMIT 1",
     );
     assert.ok(termRows[0], 'the disposable database has a current primary-school term');
     const student = await query(
