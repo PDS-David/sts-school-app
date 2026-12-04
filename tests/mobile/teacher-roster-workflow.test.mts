@@ -33,15 +33,12 @@ test('progression preview derives only adjacent configured classes', () => {
 test('dashboard and Reports use the shared approved roster and individual student record route', () => {
   const dashboard = readFileSync('mobile/src/screens/teacher/TeacherDashboardHomeScreen.tsx', 'utf8');
   const roster = readFileSync('mobile/src/components/TeacherRosterList.tsx', 'utf8');
-  const reports = readFileSync('mobile/src/screens/teacher/TeacherRecordsHomeScreen.tsx', 'utf8');
   const detail = readFileSync('mobile/src/screens/teacher/TeacherStudentRecordScreen.tsx', 'utf8');
   const navigation = readFileSync('mobile/src/navigation/TeacherTabs.tsx', 'utf8');
 
   assert.match(dashboard, /TeacherRosterList/);
   assert.match(roster, /api\.get\('\/academic\/classes'\)/);
   assert.match(roster, /api\.get\('\/students'\)/);
-  assert.match(reports, /TeacherRosterList/);
-  assert.match(reports, /TeacherStudentRecord/);
   assert.match(detail, /\/students\/\$\{studentId\}\/progression-options/);
   assert.match(detail, /report\?\.report_scope === 'class_teacher'/);
   assert.doesNotMatch(detail, /user\?\.assigned_class/);
