@@ -76,6 +76,7 @@ export default function ClassTermResultsScreen() {
     }
     setLoading(true);
     setError('');
+    setGeneratedPdfUri(null);
     try {
       const { data } = await api.get('/admin/class-term-report-completeness', {
         params: { school_code: selectedSchoolCode, class_name: className, term_id: Number(termId) },
