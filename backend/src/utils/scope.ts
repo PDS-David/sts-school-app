@@ -167,6 +167,7 @@ export async function checkTransactionalStudentWriteScope(
   studentId: string,
   operation: 'attendance.write' | 'report_remarks.write' | 'students.edit',
   termId?: number,
+  options: { deferProgression?: boolean } = {},
 ): Promise<{ status: number; error: string } | null> {
   const { rows: studentRows } = await client.query(
     'SELECT id, school_code, deleted_at FROM students WHERE id=$1 FOR UPDATE',
