@@ -207,7 +207,7 @@ export default function PromoteStudentsScreen() {
       {noClassAssigned ? (
         <PageContainer style={{ padding: Spacing.md }}>
           <Card>
-            <Text style={styles.explainer}>You aren't assigned to a physical class, so there is no roster here to process. Ask an administrator if this looks wrong.</Text>
+            <Text style={styles.explainer}>You don't have an approved class-teacher assignment. Progression decisions are class-teacher only; subject teachers should use their approved subject reporting tools.</Text>
           </Card>
         </PageContainer>
       ) : (
