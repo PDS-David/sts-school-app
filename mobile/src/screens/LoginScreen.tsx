@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { Picker } from '@react-native-picker/picker';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
@@ -20,11 +20,11 @@ export default function LoginScreen({ navigation }: any) {
   const [secret, setSecret] = useState('');
   const [showSecret, setShowSecret] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  // Teachers pick their school here; the server uses it to tell apart teachers who share a
-  // username across schools. Other roles can leave it empty. The list comes from the backend.
+  // School selection is hidden unless the same username exists at multiple schools.
   const [schoolCode, setSchoolCode] = useState('');
+  const [showSchoolPicker, setShowSchoolPicker] = useState(false);
   const [schools, setSchools] = useState<LoginSchool[]>([]);
-  const [schoolsState, setSchoolsState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [schoolsState, setSchoolsState] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle');
   const loadSchools = useCallback(async () => {
     setSchoolsState('loading');
     try {
@@ -40,7 +40,11 @@ export default function LoginScreen({ navigation }: any) {
       setSchoolsState('failed');
     }
   }, []);
-  useEffect(() => { void loadSchools(); }, [loadSchools]);
+  const toggleSchoolPicker = () => {
+    const next = !showSchoolPicker;
+    setShowSchoolPicker(next);
+    if (next && schoolsState !== 'ready') void loadSchools();
+  };
   const [error,    setError]    = useState('');
   const [loading,  setLoading]  = useState(false);
   // A ref (not state) so two taps in the same tick cannot both pass the guard.
@@ -61,6 +65,10 @@ export default function LoginScreen({ navigation }: any) {
       // the secret against the actual account role. Admin passwords are not digit-limited.
       await login(username.trim(), secret, { mode: 'pin', rememberMe, school_code: schoolCode || undefined });
     } catch (e: any) {
+      if (e?.response?.status === 409 && e?.response?.data?.code === 'SCHOOL_REQUIRED') {
+        setShowSchoolPicker(true);
+        if (schoolsState !== 'ready') void loadSchools();
+      }
       setError(loginErrorMessage(e));
     } finally {
       submitting.current = false;
@@ -91,17 +99,26 @@ export default function LoginScreen({ navigation }: any) {
         <View style={styles.form}>
           <Text style={styles.title}>Sign In</Text>
           <Text style={styles.modeHint}>Enter your username and PIN or password.</Text>
-          <Text style={styles.passwordLabel}>School (if your username is shared)</Text>
-          <View style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.md, marginBottom: Spacing.md }}>
-            <Picker selectedValue={schoolCode} onValueChange={setSchoolCode} enabled={!loading && schoolsState === 'ready'}>
-              <Picker.Item label={schoolsState === 'loading' ? 'Loading schools...' : 'Select school...'} value="" />
-              {schools.map((s) => <Picker.Item key={s.code} label={s.name} value={s.code} />)}
-            </Picker>
-          </View>
-          {schoolsState === 'failed' && (
-            <TouchableOpacity onPress={() => void loadSchools()} accessibilityRole="button" accessibilityLabel="Retry loading schools">
-              <Text style={{ color: Colors.error, marginBottom: Spacing.md }}>{SCHOOL_LIST_FAILURE}</Text>
-            </TouchableOpacity>
+          <TouchableOpacity onPress={toggleSchoolPicker} disabled={loading}
+            accessibilityRole="button" accessibilityLabel="Choose school if your username is shared">
+            <Text style={[styles.forgotLinkText, { marginBottom: Spacing.sm }]}>
+              {schoolCode ? `School: ${schools.find(s => s.code === schoolCode)?.name ?? schoolCode}` : showSchoolPicker ? 'Hide school selection' : 'Choose school (only if your username is shared)'}
+            </Text>
+          </TouchableOpacity>
+          {showSchoolPicker && (
+            <>
+              <View style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.md, marginBottom: Spacing.md }}>
+                <Picker selectedValue={schoolCode} onValueChange={setSchoolCode} enabled={!loading && schoolsState === 'ready'}>
+                  <Picker.Item label={schoolsState === 'loading' ? 'Loading schools...' : 'Select school...'} value="" />
+                  {schools.map((s) => <Picker.Item key={s.code} label={s.name} value={s.code} />)}
+                </Picker>
+              </View>
+              {schoolsState === 'failed' && (
+                <TouchableOpacity onPress={() => void loadSchools()} accessibilityRole="button" accessibilityLabel="Retry loading schools">
+                  <Text style={{ color: Colors.error, marginBottom: Spacing.md }}>{SCHOOL_LIST_FAILURE}</Text>
+                </TouchableOpacity>
+              )}
+            </>
           )}
           <Input
             label="Username"
@@ -112,7 +129,7 @@ export default function LoginScreen({ navigation }: any) {
             editable={!loading}
           />
           <Input
-            label="PIN / Password"
+            label="PIN or password"
             value={secret}
             onChangeText={setSecret}
             placeholder="Enter your PIN or password"
