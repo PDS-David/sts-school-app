@@ -146,7 +146,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
 
   const classStudents = students.filter(s => s.class_name === selClass && (!selectedStudentId || s.id === selectedStudentId));
   const rosterReady = rosterKey === attendanceSelectionKey(effectiveSchoolCode, selClass, '');
-  const selectionKey = attendanceSelectionKey(effectiveSchoolCode, selClass, selTerm);
+  const selectionKey = `${attendanceSelectionKey(effectiveSchoolCode, selClass, selTerm)}:${selectedStudentId ?? 'all-students'}`;
   const formReady = loadedKey === selectionKey;
 
   // Pre-fill existing attendance
@@ -294,7 +294,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
       .finally(() => { if (!cancelled) setAttendanceLoading(false); });
 
     return () => { cancelled = true; setAttendanceLoading(false); };
-  }, [selectionKey, rosterReady, students, rosterError, user?.id, attendanceRetry]);
+  }, [selectionKey, rosterReady, students, rosterError, user?.id, attendanceRetry, selectedStudentId]);
 
   // Term metadata is only ever sent when the teacher deliberately edited the
   // field. The form is prefilled from the term as it was when this screen
