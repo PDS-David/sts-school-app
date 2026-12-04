@@ -91,7 +91,7 @@ export default function LoginScreen({ navigation }: any) {
         <View style={styles.form}>
           <Text style={styles.title}>Sign In</Text>
           <Text style={styles.modeHint}>Enter your username and PIN or password.</Text>
-          <Text style={styles.passwordLabel}>School (select only if asked)</Text>
+          <Text style={styles.passwordLabel}>School (if your username is shared)</Text>
           <View style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.md, marginBottom: Spacing.md }}>
             <Picker selectedValue={schoolCode} onValueChange={setSchoolCode} enabled={!loading && schoolsState === 'ready'}>
               <Picker.Item label={schoolsState === 'loading' ? 'Loading schools...' : 'Select school...'} value="" />
