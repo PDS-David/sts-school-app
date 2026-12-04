@@ -117,6 +117,7 @@ test('teachers prepare report snapshots offline and upload them into an administ
   assert.match(screen, /FileSystem\.documentDirectory/);
   assert.match(pdf, /buildTeacherSubmissionReportPdf/);
   assert.match(client, /url\.startsWith\('\/report-submissions'\)/);
+  assert.match(client, /responseType === 'arraybuffer' \|\| res\.config\.responseType === 'blob'/);
   assert.match(backend, /router\.post\(/);
   assert.match(backend, /requireRole\('teacher'\)/);
   assert.match(backend, /router\.patch\('\/:id\/review'/);

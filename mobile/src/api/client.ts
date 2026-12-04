@@ -152,6 +152,8 @@ api.interceptors.response.use(
   async (res) => {
     const method = (res.config.method ?? 'get').toLowerCase();
     if (method === 'get') {
+      // Binary report downloads are files, not JSON offline-cache entries.
+      if (res.config.responseType === 'arraybuffer' || res.config.responseType === 'blob') return res;
       await cacheSet(buildOfflineCacheUrl(res.config.url ?? '', res.config.params as any, ((res.config.headers as any)?.get?.('x-school-code') ?? (res.config.headers as any)?.['x-school-code'] ?? (api.defaults.headers.common as any)?.['x-school-code']) as string | undefined), res.data, (res.config as any)._cacheNamespace ?? getCacheNamespace());
     } else {
       // Real, server-confirmed write — safe to drop stale cached reads for

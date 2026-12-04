@@ -121,9 +121,12 @@ export default function TeacherReportSubmissionScreen() {
             (report.attendance?.days_present === null || report.attendance?.days_present === undefined)) {
           throw new Error(student.full_name + ' has no attendance record for this term.');
         }
-        reports.push(report);
+        reports.push({ ...report, student: { ...report.student, school_code: user.school_code } });
       }
       const scope = reports[0]?.report_scope;
+      if (!reports.some(report => Array.isArray(report.scores) && report.scores.length > 0)) {
+        throw new Error('No subject marks have been entered for this class and term yet. Enter and save the records before generating reports.');
+      }
       if (!['class_teacher', 'subject_only'].includes(scope) || reports.some(report => report.report_scope !== scope)) {
         throw new Error('The report scope is inconsistent. Check your approved teacher allocation.');
       }
