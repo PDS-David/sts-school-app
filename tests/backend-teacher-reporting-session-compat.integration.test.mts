@@ -249,12 +249,12 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
     await query('UPDATE users SET pending_admin_review=FALSE WHERE id=$1', [pendingTeacher.id]);
     assert.equal((await call(base, 'GET', '/students', pt.access_token)).status, 200, 'approval takes effect on the next request');
 
-    // ── Teacher still owing a six-digit PIN (legacy four-digit code) ─────────
+    // ── Legacy four-digit teacher password remains valid; no repeat PIN setup ─
     const pg = await loginAs(base, pinGated.username, '4821');
     const gated = await call(base, 'GET', '/students', pg.access_token);
-    assert.equal(gated.status, 403);
-    assert.equal(gated.json?.code, 'PIN_SETUP_REQUIRED');
-    assert.equal((await call(base, 'POST', '/scores', pg.access_token, score(p4, subjectIds[0], termIds[0]))).status, 403);
+    assert.equal(gated.status, 200, 'four-digit teacher password opens the authorised roster');
+    assert.equal((await call(base, 'POST', '/scores', pg.access_token, score(p4, subjectIds[0], termIds[0], 13))).status, 200,
+      'teacher can report immediately without another approval or forced PIN setup');
 
     // ── Session lifecycle does not break legitimate reporting requests ───────
     const refreshed = await call(base, 'POST', '/auth/refresh', undefined, { refresh_token: ct.refresh_token }, device());
