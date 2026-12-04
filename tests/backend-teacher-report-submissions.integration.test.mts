@@ -128,6 +128,11 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     assert.equal(inboxRows.length, 1);
     assert.equal(inboxRows[0].teacher_name, 'Report Submission class');
 
+    const teacherDownload = await fetch(base + '/report-submissions/' + submissionId + '/file', {
+      headers: { Authorization: 'Bearer ' + classToken },
+    });
+    assert.equal(teacherDownload.status, 403, 'teachers can view report records but cannot download submitted PDFs');
+
     const download = await fetch(base + '/report-submissions/' + submissionId + '/file', {
       headers: { Authorization: 'Bearer ' + adminToken },
     });
