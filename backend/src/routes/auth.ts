@@ -109,7 +109,10 @@ export function isLegacyPinFormat(typed: string): boolean {
  */
 async function syncLegacyPinRequirement(user: any, typed: string): Promise<boolean> {
   if (!PIN_ROLES.has(user.role) || !user.password_hash) return true;
-  const required = isLegacyPinFormat(typed);
+  // Teacher accounts use the owner's four-digit password convention. Existing six-digit teacher PINs remain valid for compatibility; other legacy teacher credentials still require PIN setup.
+  const required = user.role === 'teacher'
+    ? !(/^\d{4}$|^\d{6}$/.test(typed))
+    : isLegacyPinFormat(typed);
   const stale = required
     ? user.must_set_pin !== true
     : user.must_set_pin === true || user.must_change_pw === true;
