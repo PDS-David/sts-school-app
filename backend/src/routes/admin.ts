@@ -634,6 +634,24 @@ router.put('/users/:id', async (req, res) => {
              [req.params.id, current.school_code, current.assigned_class_names ?? []],
            );
          }
+         if (hasClassNames && !convertedType) {
+           // Removed additional classes lose their approved grant immediately,
+           // including grants previously approved explicitly by an administrator.
+           await client.query(
+             `UPDATE teacher_assignments ta SET status='inactive',decided_by=$4,decided_at=clock_timestamp(),
+                     review_note='Removed from administrator class allocation',updated_at=clock_timestamp()
+               FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id
+                 AND c.name=ANY($3::text[]) AND NOT (c.name=ANY($5::text[]))
+                 AND c.name<>COALESCE($6,'') AND ta.role='class_teacher' AND ta.status='approved'`,
+             [req.params.id, current.school_code, current.assigned_class_names ?? [], req.user!.id, nextClassNames, current.assigned_class],
+           );
+           await client.query(
+             `DELETE FROM teacher_class_subjects tcs USING classes c
+               WHERE tcs.user_id=$1 AND tcs.class_id=c.id AND c.school_code=$2
+                 AND c.name=ANY($3::text[]) AND NOT (c.name=ANY($4::text[]))`,
+             [req.params.id, current.school_code, current.assigned_class_names ?? [], nextClassNames],
+           );
+         }
          if (nextRole !== 'teacher') {
            await client.query(
              `UPDATE teacher_assignments SET status='inactive',decided_by=$2,decided_at=clock_timestamp(),
