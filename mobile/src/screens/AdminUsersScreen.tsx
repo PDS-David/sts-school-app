@@ -560,7 +560,7 @@ function AdminUsersScreenContent() {
               <Text style={styles.sheetMeta}>Recorded reason: {actionsUser.revocation_reason}</Text>
             )}
 
-            {actionsUser?.pending_admin_review && actionsUser?.is_active && (
+            {actionsUser?.pending_admin_review && actionsUser?.is_active && actionsUser?.role !== 'teacher' && (
               <TouchableOpacity
                 style={styles.sheetRow}
                 onPress={() => { const u = actionsUser!; setActionsUser(null); handleApprove(u); }}
@@ -568,6 +568,9 @@ function AdminUsersScreenContent() {
                 <Ionicons name="checkmark-circle" size={20} color={Colors.success} />
                 <Text style={[styles.sheetRowText, { color: Colors.success }]}>Approve Access</Text>
               </TouchableOpacity>
+            )}
+            {actionsUser?.role === 'teacher' && actionsUser?.pending_admin_review && actionsUser?.is_active && (
+              <Text style={styles.sheetMeta}>Use Registrations → Review & allocate to make a fresh teacher approval. This account has no teacher dashboard or class access until then.</Text>
             )}
 
             {actionsUser?.pending_admin_review && actionsUser?.is_active && (
