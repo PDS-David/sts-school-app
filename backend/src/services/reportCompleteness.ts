@@ -297,7 +297,8 @@ export function summarizeSessionCompleteness(input: SessionTermCompletenessInput
   const completedAssessments = termCompleteness.reduce((sum, term) => sum + term.completed_subject_count, 0);
   const incompleteAssessments = termCompleteness.reduce((sum, term) => sum + term.incomplete_subject_count, 0);
   const sessionStatus = expectedSubjectCount === 0 ? 'curriculum_unavailable'
-    : terms.length < 3 ? 'missing_terms'
+    : terms.length > 3 ? 'invalid_term_count'
+      : terms.length < 3 ? 'missing_terms'
       : incompleteAssessments > 0 ? 'incomplete_assessments' : 'complete';
   return {
     terms_present: terms.length,
