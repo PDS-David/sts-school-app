@@ -9,7 +9,7 @@ import { AppHeader } from '../../components/AppHeader';
 import { Btn, Card, Empty, Loader } from '../../components/UI';
 import { Colors, Fonts, Spacing } from '../../theme';
 import { buildTeacherSubmissionReportPdf } from '../../utils/reportPdf';
-import { outboxCount } from '../../offline';
+import { getOutbox } from '../../offline';
 
 type ClassOption = { id: number; name: string };
 type TermOption = { id: number; name: string; academic_year: string; is_current?: boolean };
@@ -32,6 +32,15 @@ const preparedPath = (userId: string, className: string, termId: number) =>
   (FileSystem.documentDirectory ?? '') + 'teacher-report-prepared-' + userId + '-' +
   encodeURIComponent(className) + '-' + termId + '.json';
 const safeName = (value: string) => value.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
+const pendingReportWrites = async (userId: string) => {
+  const queued = await getOutbox(userId);
+  return queued.filter(item => {
+    const path = item.url.replace(/^https?:\\/\\/[^/]+/, '').split('?')[0];
+    return path === '/scores' || path.startsWith('/scores/') ||
+      path === '/attendance' || path.startsWith('/attendance/') ||
+      path === '/students' || path.startsWith('/students/');
+  }).length;
+};
 
 export default function TeacherReportSubmissionScreen() {
   const { user } = useAuth();
@@ -102,8 +111,8 @@ export default function TeacherReportSubmissionScreen() {
     setPreparing(true);
     setError('');
     try {
-      const pendingWrites = await outboxCount(user.id);
-      if (pendingWrites > 0) throw new Error('There are ' + pendingWrites + ' unsynced record changes on this device. Reconnect and let them sync before preparing the report snapshot.');
+      const pendingWrites = await pendingReportWrites(user.id);
+      if (pendingWrites > 0) throw new Error('There are ' + pendingWrites + ' unsynced marks, attendance or student-record changes on this device. Reconnect and let them sync before preparing the report snapshot.');
       const { data } = await api.get('/students', { params: { class_name: className } });
       const roster = (Array.isArray(data?.students) ? data.students : [])
         .filter((student: any) => student.class_name === className);
@@ -154,7 +163,7 @@ export default function TeacherReportSubmissionScreen() {
     setError('');
     try {
       const pendingWrites = await outboxCount(user.id);
-      if (pendingWrites > 0) throw new Error('There are unsynced record changes on this device. Reconnect, let them sync, then prepare the report data again before generating a PDF.');
+      if (pendingWrites > 0) throw new Error('There are unsynced marks, attendance or student-record changes on this device. Reconnect, let them sync, then prepare the report data again before generating a PDF.');
       const path = preparedPath(user.id, className, Number(termId));
       const info = await FileSystem.getInfoAsync(path);
       if (!info.exists) throw new Error('Prepare the report data while connected before generating the offline PDF.');
