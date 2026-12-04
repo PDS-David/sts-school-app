@@ -257,6 +257,15 @@ router.put('/terms/:id', requireRole('admin'), async (req, res) => {
       }
     }
 
+    if (is_current === false && term.is_current === true) {
+      const { rows: otherCurrent } = await client.query(
+        'SELECT id FROM terms WHERE school_code=$1 AND is_current=TRUE AND id<>$2 LIMIT 1',
+        [term.school_code, termId],
+      );
+      if (!otherCurrent.length) {
+        return { ok: false as const, status: 409, error: 'A school must always have a current academic term. Set another term as current first.' };
+      }
+    }
     if (is_current === true) {
       await client.query(
         'UPDATE terms SET is_current=FALSE WHERE school_code=$1 AND id<>$2',
