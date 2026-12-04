@@ -1172,6 +1172,29 @@ router.get('/class-term-report-completeness', async (req, res) => {
   return res.json({ term: terms[0], class_name: className, summary, students, attendance_missing_students, document: existing[0] ?? null });
 });
 
+// Reports are client-rendered, but stored HTML is untrusted. Keep only structural
+// document tags and strip every attribute (including event handlers, URLs and
+// inline CSS) before persistence. Text remains readable; active content cannot run.
+function sanitizeConsolidatedReportHtml(input: string): string {
+  const allowed = new Set([
+    'html','body','h1','h2','h3','h4','p','div','span','strong','b','em','i','u',
+    'br','hr','table','thead','tbody','tfoot','tr','th','td','caption',
+    'ul','ol','li','blockquote','small','sup','sub',
+  ]);
+  const voidTags = new Set(['br','hr']);
+  return input.replace(/<!--[\\s\\S]*?-->|<\\/?[a-zA-Z][^>]*>|</g, (token) => {
+    if (token.startsWith('<!--')) return '';
+    if (token === '<') return '&lt;';
+    const match = token.match(/^<(\\/)?([a-zA-Z][a-zA-Z0-9]*)\\b[^>]*>$/);
+    if (!match) return '&lt;';
+    const closing = Boolean(match[1]);
+    const tag = match[2].toLowerCase();
+    if (!allowed.has(tag)) return '';
+    if (closing) return voidTags.has(tag) ? '' : `</${tag}>`;
+    return `<${tag}>`;
+  });
+}
+
 router.post('/class-term-reports/generate', async (req, res) => {
   const schoolCode = classTermReportScope(req, res);
   if (!schoolCode) return;
@@ -1204,13 +1227,14 @@ router.post('/class-term-reports/generate', async (req, res) => {
       attendance_missing_students,
     });
   }
+  const safeHtml = sanitizeConsolidatedReportHtml(html);
   const { rows: inserted } = await query(
     "INSERT INTO class_term_report_documents(school_code,class_name,term_id,academic_year,roster_student_count,report_html,generated_by) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(school_code,class_name,term_id) DO NOTHING RETURNING id,school_code,class_name,term_id,academic_year,roster_student_count,generated_at",
-    [schoolCode, className, termId, terms[0].academic_year, students.length, html, req.user!.id],
+    [schoolCode, className, termId, terms[0].academic_year, students.length, safeHtml, req.user!.id],
   );
   if (inserted[0]) {
-    await auditStrict(req.user!, 'generate_consolidated_class_term_report', 'class_term_report_document', inserted[0].id,
-      'system generated an idempotent consolidated class-term report after completeness checks passed',
+    await auditStrict(req.user!, 'store_consolidated_class_term_report', 'class_term_report_document', inserted[0].id,
+      'administrator-supplied consolidated class-term report passed completeness checks and was stored after HTML sanitization',
       auditContextFromRequest(req, { schoolCode, metadata: { class_name: className, term_id: termId, roster_student_count: students.length } }));
     return res.status(201).json({ created: true, document: inserted[0] });
   }
