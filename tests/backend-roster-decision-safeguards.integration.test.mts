@@ -253,7 +253,7 @@ test('class locks never block authorized class teachers or administrators from p
   assert.ok(evs[0].details.academic_year);
   assert.ok((await auditActions(promote)).length >= 1);
   const demotionEvents = await events(demote);
-  assert.equal(demotionEvents.at(-1)?.details.decision, 'demote', 'teacher demotion is a saved annual progression decision');
+  assert.equal(demotionEvents.at(-1)?.details.decision, null, 'teacher demotion is a saved movement event, not a standing annual decision');
   assert.equal(demotionEvents.at(-1)?.details.action, 'demote');
 
   // Duplicate-decision protection still applies under a lock.
