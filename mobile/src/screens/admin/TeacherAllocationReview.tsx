@@ -16,6 +16,7 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
   const [subjects, setSubjects] = useState<Option[]>([]);
   const [classIds, setClassIds] = useState<number[]>([]);
   const [subjectIds, setSubjectIds] = useState<number[]>([]);
+  const [selectedPairs, setSelectedPairs] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -29,6 +30,7 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
     setSubjects([]);
     setClassIds([]);
     setSubjectIds([]);
+    setSelectedPairs([]);
     setRole(teacher.requested_teacher_assignments?.[0]?.role ?? 'class_teacher');
     api.get('/registrations/teacher-allocation-options', { params: { school_code: teacher.school_code } })
       .then(({ data }) => {
@@ -43,6 +45,10 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
           const requestedNames = [...new Set(requested.map(item => item.class_name))];
           setClassIds(classOptions.filter(item => requestedNames.includes(item.name)).map(item => item.id));
           setSubjectIds([...new Set(requested.filter(item => item.subject_id != null).map(item => Number(item.subject_id)))]);
+          setSelectedPairs(requested.filter(item => item.subject_id != null).flatMap(item => {
+            const cls = classOptions.find(option => option.name === item.class_name);
+            return cls ? [String(cls.id) + ':' + String(item.subject_id)] : [];
+          }));
         }
         if (!classOptions.length) setError('No classes are configured for this school.');
       })
@@ -60,10 +66,13 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
   const save = async () => {
     if (!teacher || saving) return;
     if (!classIds.length) { setError('Allocate at least one class.'); return; }
-    if (role === 'subject_teacher' && !subjectIds.length) { setError('Allocate at least one subject.'); return; }
+    if (role === 'subject_teacher' && !selectedPairs.length) { setError('Allocate at least one class-and-subject pair.'); return; }
     const assignments = role === 'class_teacher'
       ? classIds.map(class_id => ({ class_id, role, subject_id: null }))
-      : classIds.flatMap(class_id => subjectIds.map(subject_id => ({ class_id, role, subject_id })));
+      : selectedPairs.map(pair => {
+          const parts = pair.split(':');
+          return { class_id: Number(parts[0]), role, subject_id: Number(parts[1]) };
+        });
     setSaving(true);
     setError('');
     try {
@@ -87,7 +96,7 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
             <Text style={styles.label}>Teacher category</Text>
             <Picker selectedValue={role} onValueChange={value => {
               setRole(value as Role);
-              if (value === 'class_teacher') setSubjectIds([]);
+              if (value === 'class_teacher') { setSubjectIds([]); setSelectedPairs([]); }
               setError('');
             }}>
               <Picker.Item label="Class Teacher" value="class_teacher" />
@@ -102,19 +111,24 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
             ))}
             {role === 'subject_teacher' && <>
               <Text style={styles.label}>Approved subjects (select one or more)</Text>
-              {subjects.map(item => (
-                <Pressable key={item.id} onPress={() => toggle(subjectIds, setSubjectIds, item.id)} style={styles.option}
-                  accessibilityRole="checkbox" accessibilityState={{ checked: subjectIds.includes(item.id) }}>
-                  <Text style={styles.optionText}>{subjectIds.includes(item.id) ? '☑' : '□'}  {item.name}</Text>
-                </Pressable>
-              ))}
-              <Text style={styles.meta}>Each selected subject will be allocated in each selected class.</Text>
+              {classes.map(cls => <View key={cls.id}>
+                <Text style={styles.pairHeading}>{cls.name}</Text>
+                {subjects.map(subject => {
+                  const key = String(cls.id) + ':' + String(subject.id);
+                  const checked = selectedPairs.includes(key);
+                  return <Pressable key={key} onPress={() => setSelectedPairs(current => checked ? current.filter(value => value !== key) : [...current, key])} style={styles.option}
+                    accessibilityRole="checkbox" accessibilityState={{ checked }}>
+                    <Text style={styles.optionText}>{checked ? '☑' : '□'}  {subject.name}</Text>
+                  </Pressable>;
+                })}
+              </View>)}
+              <Text style={styles.meta}>Select the exact class-and-subject pairs the school is approving.</Text>
             </>}
             {!!error && <Text style={styles.error}>{error}</Text>}
             <View style={styles.actions}>
               <Btn label="Cancel" variant="outline" onPress={onClose} disabled={saving} style={{ flex: 1 }} />
               <Btn label="Allocate & approve" onPress={() => { void save(); }} loading={saving}
-                disabled={saving || loading || !classIds.length || (role === 'subject_teacher' && !subjectIds.length)}
+                disabled={saving || loading || (role === 'class_teacher' ? !classIds.length : !selectedPairs.length)}
                 style={{ flex: 1 }} />
             </View>
           </Card>
@@ -132,6 +146,7 @@ const styles = StyleSheet.create({
   label: { fontSize: Fonts.sizes.sm, fontWeight: '700', color: Colors.text, marginTop: Spacing.md },
   option: { paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: Colors.border },
   optionText: { fontSize: Fonts.sizes.sm, color: Colors.text },
+  pairHeading: { fontSize: Fonts.sizes.sm, fontWeight: '700', color: Colors.text, marginTop: Spacing.sm },
   actions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.md },
   error: { color: Colors.error, marginTop: Spacing.md },
 });
