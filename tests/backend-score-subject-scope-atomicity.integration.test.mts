@@ -474,12 +474,14 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     }
     const allStudentIds = [...studentIds, ...rollbackIds];
     if (allStudentIds.length) {
+      // Progression events are append-only and reference students with
+      // ON DELETE RESTRICT. Preserve the event history and its student anchors;
+      // soft-delete the fixture students after removing their operational data.
       await query('DELETE FROM scores WHERE student_id=ANY($1::uuid[])', [allStudentIds]);
       await query('DELETE FROM attendance WHERE student_id=ANY($1::uuid[])', [allStudentIds]);
       await query('DELETE FROM class_records WHERE student_id=ANY($1::uuid[])', [allStudentIds]);
-      await query('DELETE FROM report_roster_membership_events WHERE student_id=ANY($1::uuid[])', [allStudentIds]);
       await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [allStudentIds]);
-      await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [allStudentIds]);
+      await query('UPDATE students SET deleted_at=COALESCE(deleted_at,now()), user_id=NULL WHERE id=ANY($1::uuid[])', [allStudentIds]);
     }
     await query('DELETE FROM teacher_subjects WHERE user_id=ANY($1::uuid[])', [[subjectTeacher.id, classTeacher.id, multiClassTeacher.id]]);
     if (termIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]);

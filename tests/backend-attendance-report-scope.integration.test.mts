@@ -329,11 +329,13 @@ test('whole-class attendance and class-record reads enforce school and term owne
       await new Promise<void>(resolve => server!.close(() => resolve()));
     }
     if (studentIds.length) {
-      await query('DELETE FROM report_roster_membership_events WHERE student_id=ANY($1::uuid[])', [studentIds]);
+      // Progression events are an append-only audit trail with ON DELETE RESTRICT
+      // student references. Keep their student anchors in the disposable test DB;
+      // removing the event or deleting the student would corrupt valid history.
       await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [studentIds]);
       await query('DELETE FROM attendance WHERE student_id=ANY($1::uuid[])', [studentIds]);
       await query('DELETE FROM class_records WHERE student_id=ANY($1::uuid[])', [studentIds]);
-      await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]);
+      await query('UPDATE students SET deleted_at=COALESCE(deleted_at,now()) WHERE id=ANY($1::uuid[])', [studentIds]);
     }
     if (primaryTermId) await query('DELETE FROM terms WHERE id=$1', [primaryTermId]);
     if (secondaryTermId) await query('DELETE FROM terms WHERE id=$1', [secondaryTermId]);
