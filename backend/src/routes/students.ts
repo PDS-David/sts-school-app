@@ -634,7 +634,7 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
   //
   // Class locks are deliberately NOT consulted here. A class lock protects
   // attendance, marks and other academic activity; it never stops an
-  // authorized class teacher or administrator from promoting, retaining or
+  // authorized class teacher or administrator from promoting, retaining, demoting or
   // removing a student, or a class teacher from undoing their own removal.
   const gate = async (client: PoolClient, kind: 'decide' | 'correct') => {
     const { rows } = await client.query(
@@ -662,7 +662,7 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
     // corrected by its own inverse (demote, reinstate, undo_remove) first.
     const supersedesRetain = user.role === 'admin' && existing?.decision === 'retain' && action !== 'retain';
     if (kind === 'decide' && existing && !supersedesRetain) {
-      return { ok: false as const, status: 409, error: `${membership.full_name} has already been ${DECISION_LABEL[existing.decision]} for ${cycle.academicYear}. Only one promote, retain or remove decision is allowed per academic year; an administrator can correct a mistaken one.` };
+      return { ok: false as const, status: 409, error: `${membership.full_name} has already been ${DECISION_LABEL[existing.decision]} for ${cycle.academicYear}. Only one promote, retain, demote or remove decision is allowed per academic year; a class teacher can correct a placement by demoting to the previous class.` };
     }
     return { ok: true as const, cycle, existing };
   };
