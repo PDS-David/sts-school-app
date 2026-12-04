@@ -32,6 +32,25 @@ export async function buildTermReportHtml(report: any, brand: SchoolBrand | null
   return renderTermReportHtml(report, brand, logo);
 }
 
+/** Build one printable A4 document containing every student's term report. */
+export async function buildClassTermReportHtml(reports: any[], brand: SchoolBrand | null): Promise<string> {
+  const logo = await logoDataUri(brand);
+  const documents = reports.map(report => renderTermReportHtml(report, brand, logo));
+  if (!documents.length) throw new Error('There are no student reports to include.');
+  const styles = documents[0].match(/<style>([\\s\\S]*?)<\\/style>/i)?.[1] ?? '';
+  const pages = documents.map((document, index) => {
+    const body = document.match(/<body>([\\s\\S]*?)<\\/body>/i)?.[1] ?? '';
+    return `<section class="class-report-page">${body}</section>`;
+  }).join('');
+  return `<!DOCTYPE html><html><head><meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>${styles}
+      @page { size: A4 portrait; }
+      .class-report-page { page-break-after: always; break-after: page; }
+      .class-report-page:last-child { page-break-after: auto; break-after: auto; }
+    </style></head><body>${pages}</body></html>`;
+}
+
 // ── Session report uses the same pure, regression-tested renderer.
 export async function buildSessionReportHtml(report: any, brand: SchoolBrand | null): Promise<string> {
   const logo = await logoDataUri(brand);
