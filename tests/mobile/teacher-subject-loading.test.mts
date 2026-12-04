@@ -35,7 +35,7 @@ test('subject failure retries only the subject endpoint and clears the error aft
   assert.deepEqual(calls, ['/academic/subjects', '/academic/subjects']);
   const screen = readFileSync('mobile/src/screens/teacher/SubjectRemarksScreen.tsx', 'utf8');
   assert.match(screen, /\[selClass, subjectRetry\]/);
-  assert.match(screen, /\[retry\]/);
+  assert.match(screen, /\[retry,\s*requestedClassName\]/);
   assert.match(screen, /Retry subjects/);
   assert.match(screen, /setSelTerm\(cur\?\.id \?\? ''\)/);
 });
