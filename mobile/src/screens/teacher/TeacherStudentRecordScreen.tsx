@@ -163,6 +163,35 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
           {subjectScope && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.sm }}>Subject-teacher access: only records for your approved subjects are shown or editable.</Text>}
         </Card>
 
+        {classTeacherScope && (
+          <Card style={{ marginBottom: Spacing.md }}>
+            <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.xs }}>Class progression</Text>
+            {progressionError ? <>
+              <Text style={{ color: Colors.error, fontSize: Fonts.sizes.sm, marginBottom: Spacing.sm }}>{progressionError}</Text>
+              <Btn label="Retry progression preview" variant="outline" onPress={() => setRetry(value => value + 1)} />
+            </> : progression ? <>
+            <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginBottom: Spacing.sm }}>Current class: {progression.current_class}</Text>
+            {!!rosterDecision && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Decision already recorded this academic year: {rosterDecision}. Promotion or retention cannot be repeated; demotion is available as a correction where permitted.</Text>}
+            {progression.can_promote && !rosterDecision && progression.next_class && (
+              <Btn label={`Promote to ${progression.next_class}`} onPress={() => setConfirmAction('promote')} style={{ marginBottom: Spacing.xs }} />
+            )}
+            {progression.promote_requires_admin && progression.next_class && (
+              <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Proposed next class: {progression.next_class}. This transition crosses the school boundary and must be completed by an administrator.</Text>
+            )}
+            {progression.can_demote && progression.previous_class && (
+              <Btn label={`Demote to ${progression.previous_class}`} variant="outline" onPress={() => setConfirmAction('demote')} style={{ marginBottom: Spacing.xs }} />
+            )}
+            {progression.can_retain && !rosterDecision && (
+              <Btn label={`Retain in ${progression.current_class}`} variant="outline" onPress={() => setConfirmAction('retain')} />
+            )}
+            {!progression.can_promote && !progression.can_demote && !progression.promote_requires_admin && (
+              <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>No adjacent class transition is configured for this class.</Text>
+            )}
+            </> : <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>Progression options are unavailable for this student.</Text>}
+          </Card>
+        )}
+
+        {(!classTeacherScope || !!rosterDecision) && <>
         <Card style={{ marginBottom: Spacing.md }}>
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.sm }}>Enter or correct this student's records</Text>
           <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, lineHeight: 18, marginBottom: Spacing.sm }}>
@@ -213,33 +242,8 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
           </> : <Text style={{ color: Colors.textSub }}>No report data is available.</Text>}
         </Card>
 
-        {classTeacherScope && (
-          <Card style={{ marginBottom: Spacing.md }}>
-            <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.xs }}>Class progression</Text>
-            {progressionError ? <>
-              <Text style={{ color: Colors.error, fontSize: Fonts.sizes.sm, marginBottom: Spacing.sm }}>{progressionError}</Text>
-              <Btn label="Retry progression preview" variant="outline" onPress={() => setRetry(value => value + 1)} />
-            </> : progression ? <>
-            <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginBottom: Spacing.sm }}>Current class: {progression.current_class}</Text>
-            {!!rosterDecision && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Decision already recorded this academic year: {rosterDecision}. Promotion or retention cannot be repeated; demotion is available as a correction where permitted.</Text>}
-            {progression.can_promote && !rosterDecision && progression.next_class && (
-              <Btn label={`Promote to ${progression.next_class}`} onPress={() => setConfirmAction('promote')} style={{ marginBottom: Spacing.xs }} />
-            )}
-            {progression.promote_requires_admin && progression.next_class && (
-              <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Proposed next class: {progression.next_class}. This transition crosses the school boundary and must be completed by an administrator.</Text>
-            )}
-            {progression.can_demote && progression.previous_class && (
-              <Btn label={`Demote to ${progression.previous_class}`} variant="outline" onPress={() => setConfirmAction('demote')} style={{ marginBottom: Spacing.xs }} />
-            )}
-            {progression.can_retain && !rosterDecision && (
-              <Btn label={`Retain in ${progression.current_class}`} variant="outline" onPress={() => setConfirmAction('retain')} />
-            )}
-            {!progression.can_promote && !progression.can_demote && !progression.promote_requires_admin && (
-              <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>No adjacent class transition is configured for this class.</Text>
-            )}
-            </> : <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>Progression options are unavailable for this student.</Text>}
-          </Card>
-        )}
+
+        </>}
       </ScrollView>
 
       {confirmAction && progression && (
