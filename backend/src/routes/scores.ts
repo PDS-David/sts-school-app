@@ -418,7 +418,7 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
       status: curriculumAvailable ? 'available' : 'curriculum_unavailable',
       subject_count: curriculumSubjectCount,
       // Backward-compatible API name used by the teacher marking overview.
-      expected_score_entries: Number(summary.expected_score_entries ?? 0),
+      expected_score_entries: curriculumSubjectCount * rosterRows.length,
       started_score_entries: Number(summary.expected_score_entries ?? 0),
     },
     summary: {
