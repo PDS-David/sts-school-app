@@ -14,6 +14,7 @@ interface StudentRow {
   class_name: string;
   roster_decision?: string | null;
   admin_only_promotion?: boolean;
+  can_demote?: boolean;
 }
 
 interface RemovedRow {
@@ -23,13 +24,13 @@ interface RemovedRow {
   class_name: string;
 }
 
-type PlacementAction = 'promote' | 'retain' | 'remove';
+type PlacementAction = 'promote' | 'retain' | 'demote' | 'remove';
 
 // Start- and end-of-session physical report-roster decisions for the teacher's
 // own assigned classes. A teacher with several classes picks one class at a time;
 // only that class's students are listed and every decision names that class so
 // the server can refuse it if the student has since moved. Teachers may promote,
-// retain or remove; demotion and reinstatement remain administrator-only. Each
+// retain or demote; remove remains a separate report-roster action. Each
 // student gets one decision per academic year, so a decided student shows their
 // decision instead of buttons. A teacher can undo a removal they made themselves
 // (not an administrator's), listed under the roster. These actions never change
@@ -145,6 +146,11 @@ export default function PromoteStudentsScreen() {
           title: 'Removed from report roster',
           message: `${student.full_name} was removed from the active physical report roster. Their online account and academic history remain unchanged. If this was a mistake, use Undo removal below the class list; after that only an administrator can restore the student.`,
         });
+      } else if (action === 'demote') {
+        setInfo({
+          title: 'Demoted',
+          message: `${student.full_name} moved from ${data.from_class} to ${data.to_class} in the physical report roster only. The demotion is saved as this academic year's progression decision.`,
+        });
       } else {
         setInfo({
           title: 'Promoted',
@@ -193,7 +199,7 @@ export default function PromoteStudentsScreen() {
       <PageContainer style={{ padding: Spacing.md, paddingBottom: 0 }}>
         <Card style={{ marginBottom: Spacing.sm }}>
           <Text style={styles.explainer}>
-            For each student in your assigned physical classes, choose whether to promote them to the next class, retain them, or remove them from the active physical report roster. These decisions affect report-roster placement only; online accounts and academic history remain unchanged.
+            For each student in your assigned physical classes, choose whether to promote them to the next class, retain them, demote them to the previous class, or remove them from the active physical report roster. These decisions affect report-roster placement only; online accounts and academic history remain unchanged.
           </Text>
         </Card>
       </PageContainer>
@@ -285,6 +291,10 @@ export default function PromoteStudentsScreen() {
                                 <Btn label='Promote' variant='primary' loading={busyId === student.id} disabled={busyId !== null}
                                   onPress={() => setConfirm({ student, action: 'promote' })} style={styles.actionBtn} />
                               )}
+                              {actions.includes('demote') && (
+                                <Btn label='Demote' variant='outline' loading={busyId === student.id} disabled={busyId !== null}
+                                  onPress={() => setConfirm({ student, action: 'demote' })} style={styles.actionBtn} />
+                              )}
                               {actions.includes('remove') && (
                                 <Btn label='Remove' variant='outline' loading={busyId === student.id} disabled={busyId !== null}
                                   onPress={() => setConfirm({ student, action: 'remove' })} style={styles.actionBtn} />
@@ -305,13 +315,13 @@ export default function PromoteStudentsScreen() {
       {confirm && (
         <ConfirmDialog
           visible
-          title={confirm.action === 'promote' ? 'Promote this student?' : confirm.action === 'remove' ? 'Remove this student from the report roster?' : 'Retain this student?'}
+          title={confirm.action === 'promote' ? 'Promote this student?' : confirm.action === 'demote' ? 'Demote this student?' : confirm.action === 'remove' ? 'Remove this student from the report roster?' : 'Retain this student?'}
           message={confirm.action === 'retain'
             ? `Keep ${confirm.student.full_name} in ${confirm.student.class_name} for the next reporting period?`
             : confirm.action === 'remove'
               ? `Remove ${confirm.student.full_name} from the active physical report roster? Their online account and academic history will remain unchanged.`
               : `Promote ${confirm.student.full_name} to the next class in the physical report roster only? Their online account and academic history will remain unchanged.`}
-          confirmLabel={confirm.action === 'promote' ? 'Promote' : confirm.action === 'remove' ? 'Remove' : 'Retain'}
+          confirmLabel={confirm.action === 'promote' ? 'Promote' : confirm.action === 'demote' ? 'Demote' : confirm.action === 'remove' ? 'Remove' : 'Retain'}
           destructive={confirm.action === 'remove'}
           onConfirm={() => runAction(confirm.student, confirm.action)}
           onCancel={() => setConfirm(null)}
@@ -322,7 +332,7 @@ export default function PromoteStudentsScreen() {
         <ConfirmDialog
           visible
           title='Undo this removal?'
-          message={`Put ${confirmUndo.full_name} back in ${confirmUndo.class_name}? You can then retain, promote or remove them again.`}
+          message={`Put ${confirmUndo.full_name} back in ${confirmUndo.class_name}? You can then retain, promote, demote or remove them again.`}
           confirmLabel='Undo removal'
           onConfirm={() => runUndo(confirmUndo)}
           onCancel={() => setConfirmUndo(null)}
