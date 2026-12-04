@@ -123,6 +123,7 @@ test('recursive mobile source scan: direct print/PDF/share/download APIs are all
     'mobile/src/screens/MyResultsScreen.tsx',
     'mobile/src/screens/SessionReportScreen.tsx',
     'mobile/src/screens/AdminExtraScreens.tsx',
+    'mobile/src/screens/admin/ClassTermResultsScreen.tsx',
   ]);
   const approved = new Set(['mobile/src/utils/reportPdf.ts', ...approvedUnrelatedExports, ...approvedReportCallers]);
   const unexpected = directUseFiles.filter(path => !approved.has(path));
