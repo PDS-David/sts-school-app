@@ -25,7 +25,7 @@ import { normalizeUsername } from './usernames.js';
  *   - every username the admin console derives for a class teacher
  *     (classUsernameFromName) for a class in ANY school, so 'JSS 1' reserves
  *     'jss1';
- *   - legacy class aliases pry<N> and grade<N>.
+ *   - legacy class aliases pry<N>, primary<N> and grade<N>.
  *
  * Duplicate detection is NOT done here (it needs the database); see
  * registerSelfServiceAccount().
