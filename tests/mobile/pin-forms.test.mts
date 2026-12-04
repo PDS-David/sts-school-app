@@ -58,7 +58,7 @@ test('activation: PIN mode uses the PIN rule and sends new_pin; admin mode keeps
 
 test('four-digit teacher passwords are supported without changing six-digit student/parent PIN policy', () => {
   const admin = src('screens/AdminUsersScreen.tsx');
-  assert.match(admin, /form\.role === 'teacher' && !\/\^\d\{4\}\$\//);
+  assert.ok(admin.includes("form.role === 'teacher' && !/^\\d{4}$/.test(form.initial_password)"));
   assert.match(admin, /label="Four-digit teacher password"/);
   assert.match(admin, /slice\(0, 4\)/);
   assert.match(admin, /temporary_teacher_code/);
