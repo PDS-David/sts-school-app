@@ -65,7 +65,7 @@ function ReportsStackNavigator() {
       <ReportsStack.Screen name="SubjectRemarks" component={SubjectRemarksScreen} options={{ headerShown: true, title: 'Subject Remarks', ...opts }} />
       {canTakeAttendance && <ReportsStack.Screen name="Attendance" component={AttendanceScreen} options={{ headerShown: true, title: 'Attendance', ...opts }} />}
       <ReportsStack.Screen name="ReportRemarks" component={ReportRemarksScreen} options={{ headerShown: true, title: 'Report Remarks', ...opts }} />
-      <ReportsStack.Screen name="PromoteStudents" component={PromoteStudentsScreen} options={{ headerShown: true, title: 'Promote / Retain / Remove', ...opts }} />
+      <ReportsStack.Screen name="PromoteStudents" component={PromoteStudentsScreen} options={{ headerShown: true, title: 'Progression Decisions', ...opts }} />
     </ReportsStack.Navigator>
   );
 }
