@@ -176,7 +176,7 @@ export default function ClassTermResultsScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Spacing.sm }}>
             <View style={{ flex: 1, paddingRight: Spacing.sm }}>
               <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '700' }}>{autoGenerate ? 'Enabled' : 'Disabled'}</Text>
-              <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>When enabled, the app generates one consolidated report after all active students pass the entered-assessment completeness check.</Text>
+              <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>When enabled, the app generates one consolidated report after all active students have complete started assessments and required attendance records.</Text>
             </View>
             <Switch value={autoGenerate} onValueChange={changeAutoGenerate} disabled={!selectedSchoolCode} />
           </View>
@@ -206,6 +206,9 @@ export default function ClassTermResultsScreen() {
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginTop: Spacing.xs }}>
               {summary.complete_students} of {summary.student_count} active students complete · {summary.incomplete_subject_assessments} incomplete entered assessments
             </Text>
+            {summary.attendance_required && <Text style={{ color: summary.attendance_incomplete_students ? Colors.error : Colors.success, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>
+              {summary.attendance_complete_students} of {summary.student_count} attendance records complete · {summary.attendance_incomplete_students} missing
+            </Text>}
             <Text style={{ color: summary.is_complete ? Colors.success : Colors.error, fontSize: Fonts.sizes.sm, fontWeight: '700', marginTop: Spacing.xs }}>
               {summary.is_complete ? 'All active students meet the current completeness rules.' : 'Incomplete reporting records remain.'}
             </Text>
@@ -216,6 +219,7 @@ export default function ClassTermResultsScreen() {
               <Text style={{ color: student.is_complete ? Colors.success : Colors.error, fontSize: Fonts.sizes.xs }}>
                 {student.is_complete ? 'Complete' : 'Incomplete'} · {student.incomplete_subject_count} outstanding entered assessments
               </Text>
+              {student.attendance_missing && <Text style={{ color: Colors.error, fontSize: Fonts.sizes.xs }}>Attendance record missing</Text>}
               {student.subjects.filter(subject => !subject.is_complete).map(subject => (
                 <Text key={subject.subject_name} style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>
                   {subject.subject_name}: missing {subject.missing_components.join(', ')}
