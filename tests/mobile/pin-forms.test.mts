@@ -61,7 +61,7 @@ test('teacher account creation and sign-in use six-digit PINs', () => {
   assert.ok(admin.includes("form.role === 'teacher' && !/^\\d{6}$/.test(form.initial_password)"));
   assert.match(admin, /label="Six-digit teacher PIN"/);
   assert.match(admin, /slice\(0, 6\)/);
-  assert.match(admin, /temporary_teacher_code/);
+  assert.match(admin, /temporary_pin/);
   const login = src('screens/LoginScreen.tsx');
   assert.match(login, /PIN \/ Password/);
   assert.doesNotMatch(login, /four-digit/);
@@ -118,9 +118,9 @@ test('PIN setup copy matches the policy (no "avoid sequential" advice)', () => {
 // ── Teacher creation messaging (PR #1062 correction) ─────────────────────────
 
 test('teacher-created message provides the six-digit PIN for unified sign-in', () => {
-  const msg = teacherAccountCreatedMessage('class-teacher-jss1', '4821');
+  const msg = teacherAccountCreatedMessage('class-teacher-jss1', '482913');
   assert.match(msg, /Username: class-teacher-jss1/);
-  assert.match(msg, /Six-digit teacher PIN: 4821/);
+  assert.match(msg, /Six-digit teacher PIN: 482913/);
   assert.match(msg, /straight to their dashboard/);
   assert.match(msg, /PIN field/);
   assert.doesNotMatch(msg, /asked to|will be asked|create their own|must (set|create|change)|first sign-in|forced/i);
