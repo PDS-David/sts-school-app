@@ -53,6 +53,14 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
   if (anchor && Number(subjectAllocationCount.rows[0]?.n ?? 0) > 0) {
     throw new TeacherAssignmentValidationError('A class teacher cannot also hold subject-teacher allocations on the same account.');
   }
+  const existingRoles = await client.query(
+    "SELECT DISTINCT role FROM teacher_assignments WHERE user_id=$1 AND status IN ('pending','approved','review_required')",
+    [userId],
+  );
+  const desiredRole = anchor ? 'class_teacher' : subjectAllocationCount.rows[0]?.n ? 'subject_teacher' : null;
+  if (existingRoles.rows.length > 1 || (desiredRole && existingRoles.rows.some((row: any) => row.role !== desiredRole))) {
+    throw new TeacherAssignmentValidationError('A teacher account must be either a class teacher or a subject teacher, never both.');
+  }
   if (!anchor && names.length && !invalidSubjects.rows.length) {
     const subjectCount = await client.query('SELECT count(*)::int AS n FROM teacher_subjects WHERE user_id=$1', [userId]);
     if (Number(subjectCount.rows[0]?.n ?? 0) === 0) throw new TeacherAssignmentValidationError('A subject teacher must have at least one subject and class allocation.');
