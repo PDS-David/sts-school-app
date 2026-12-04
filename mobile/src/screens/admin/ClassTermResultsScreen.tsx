@@ -129,6 +129,14 @@ export default function ClassTermResultsScreen() {
 
   useEffect(() => { void createConsolidatedReport(); }, [createConsolidatedReport]);
 
+  useEffect(() => {
+    if (!autoGenerate || document || !selectedSchoolCode || !className || !termId) return;
+    const interval = setInterval(() => { void loadCompleteness(); }, 30000);
+    return () => clearInterval(interval);
+  }, [autoGenerate, document, selectedSchoolCode, className, termId, loadCompleteness]);
+
+
+
   const changeAutoGenerate = async (value: boolean) => {
     if (!selectedSchoolCode) return;
     const previous = autoGenerate;
