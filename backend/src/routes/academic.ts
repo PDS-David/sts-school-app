@@ -147,11 +147,16 @@ router.post('/terms', requireRole('admin'), async (req, res) => {
       return { ok: false as const, status: 409, error: `${name} already exists for ${academicYear}.` };
     }
 
+    const { rows: currentTerms } = await client.query(
+      'SELECT id FROM terms WHERE school_code=$1 AND is_current=TRUE LIMIT 1 FOR UPDATE',
+      [schoolCode],
+    );
+    const makeCurrent = currentTerms.length === 0;
     const { rows } = await client.query(
-      `INSERT INTO terms(name,academic_year,school_code,start_date,end_date,days_opened,next_term_begins)
-       VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
+      `INSERT INTO terms(name,academic_year,school_code,start_date,end_date,days_opened,next_term_begins,is_current)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
       [name, academicYear, schoolCode, start_date ?? null, end_date ?? null,
-       days_opened ?? 0, createNextTerm.value],
+       days_opened ?? 0, createNextTerm.value, makeCurrent],
     );
     return { ok: true as const, term: rows[0] };
   });
