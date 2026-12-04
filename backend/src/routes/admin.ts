@@ -7,7 +7,7 @@ import { auditContextFromRequest, auditInTransaction, auditStrict, verifyAuditLo
 import { sendAdminLogEmail } from '../utils/email.js';
 import * as XLSX from 'xlsx';
 import { generateTempPassword, generateNumericPin } from '../utils/password.js';
-import { PIN_HASH_VERSION, PinConfigError, generateTemporaryPin, hashPin } from '../utils/pin.js';
+import { PIN_HASH_VERSION, PinConfigError, checkPin, generateTemporaryPin, hashPin } from '../utils/pin.js';
 import { revokeUserSessions } from '../utils/authSessions.js';
 import { accountKeyFor } from '../utils/usernames.js';
 import { classUsernameFromName } from '../utils/usernamePolicy.js';
@@ -267,8 +267,9 @@ router.post('/users', async (req, res) => {
   // activation-code flow below unchanged.
   if (role === 'teacher') {
     // Administrator-issued six-digit teacher PIN, stored using the shared PIN hash.
-    if (typeof initial_password !== 'string' || !/^\d{6}$/.test(initial_password)) {
-      return res.status(400).json({ error: TEACHER_PIN_FORMAT_MESSAGE, code: 'TEACHER_PIN_SIX_DIGITS_REQUIRED' });
+    const teacherPinCheck = checkPin(initial_password);
+    if (!teacherPinCheck.ok) {
+      return res.status(400).json({ error: teacherPinCheck.message, code: 'TEACHER_PIN_SIX_DIGITS_REQUIRED' });
     }
 
     let subjectIds: number[];
