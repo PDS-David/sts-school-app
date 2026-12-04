@@ -13,6 +13,7 @@ import TeacherDashboardHomeScreen from '../screens/teacher/TeacherDashboardHomeS
 import TeacherStudentRecordScreen from '../screens/teacher/TeacherStudentRecordScreen';
 import TeacherClassesScreen from '../screens/teacher/TeacherClassesScreen';
 import TeacherAnalyticsScreen from '../screens/teacher/TeacherAnalyticsScreen';
+import TeacherReportSubmissionScreen from '../screens/teacher/TeacherReportSubmissionScreen';
 import TeacherMoreScreen from '../screens/teacher/TeacherMoreScreen';
 import TeacherQuestionReviewScreen from '../screens/teacher/TeacherQuestionReviewScreen';
 import TeacherAnnouncementsScreen from '../screens/teacher/TeacherAnnouncementsScreen';
@@ -56,6 +57,7 @@ function ReportsStackNavigator() {
     <ReportsStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
       <ReportsStack.Screen name="ReportsHome" component={TeacherClassesScreen} />
       <ReportsStack.Screen name="TeacherAnalytics" component={TeacherAnalyticsScreen} options={{ headerShown: false }} />
+      <ReportsStack.Screen name="TeacherReportSubmission" component={TeacherReportSubmissionScreen} options={{ headerShown: true, title: "Report Submission", ...opts }} />
       <ReportsStack.Screen name="Students" component={StudentsScreen} options={{ headerShown: true, title: 'Report Roster', ...opts }} />
       <ReportsStack.Screen name="TeacherStudentRecord" component={TeacherStudentRecordScreen} options={{ headerShown: true, title: 'Student Record', ...opts }} />
       <ReportsStack.Screen name="TeacherReport" component={TeacherReportScreen} options={{ headerShown: true, title: 'Student Term Report', ...opts }} />

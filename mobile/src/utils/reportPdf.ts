@@ -64,6 +64,17 @@ export async function buildClassTermReportPdf(
   return { html, uri };
 }
 
+/**
+ * Teacher report PDFs are generated locally from prepared report snapshots.
+ * This is a submission artifact, not a general report export permission.
+ */
+export async function buildTeacherSubmissionReportPdf(reports: any[]): Promise<{ html: string; uri: string }> {
+  if (Platform.OS === 'web') throw new Error('Offline teacher PDF generation is available in the Android/iOS app.');
+  const html = await buildClassTermReportHtml(reports, null);
+  const { uri } = await Print.printToFileAsync({ html, base64: false });
+  return { html, uri };
+}
+
 /** Share/download the PDF file that was generated automatically for the class. */
 export async function shareGeneratedReportPdf(
   uri: string,
