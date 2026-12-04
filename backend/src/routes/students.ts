@@ -629,8 +629,9 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
   // membership row FOR UPDATE so concurrent requests for one student are
   // serialised and re-validates what was read above, and (2) for a
   // promote/retain/demote/remove, refuses a second standing decision for the same
-  // academic year. A teacher demotion is saved as the replacement decision; an
-  // administrator demotion remains a correction event, as does reinstate/undo_remove.
+  // academic year. Demotion is a saved class-movement event (action='demote'), not
+  // a standing promote/retain decision; this allows multi-class teachers to demote
+  // through successive approved classes while the reporting gate recognises the event.
   //
   // Class locks are deliberately NOT consulted here. A class lock protects
   // attendance, marks and other academic activity; it never stops an
@@ -654,9 +655,6 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
     }
     const cycle = await currentRosterCycle(client, membership.school_code);
     const existing = await activeDecision(client, membership.id, cycle.academicYear);
-    if (action === 'demote' && user.role === 'teacher' && existing?.decision === 'demote') {
-      return { ok: false as const, status: 409, error: `${membership.full_name} has already been demoted for ${cycle.academicYear}.` };
-    }
     // A retain changes nothing and has no inverse, so an administrator may supersede
     // a standing retain with a different decision. Every other standing decision is
     // corrected by its own inverse (demote, reinstate, undo_remove) first.
@@ -964,7 +962,7 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
       `INSERT INTO report_roster_membership_events
          (student_id,event_type,from_class_name,to_class_name,actor_id,details)
        VALUES($1,'class_changed',$2,$3,$4,$5::jsonb)`,
-      [membership.id, fromClass, toClass, user.id, JSON.stringify(decisionDetails(gated.cycle.academicYear, action === 'promote' ? 'promote' : user.role === 'teacher' ? 'demote' : null, { action }))],
+      [membership.id, fromClass, toClass, user.id, JSON.stringify(decisionDetails(gated.cycle.academicYear, action === 'promote' ? 'promote' : null, { action }))],
     );
     await auditInTransaction(client, user, action === 'promote' ? 'promote_report_roster_student' : 'demote_report_roster_student',
       'student', membership.id, 'physical report-roster class placement changed',
