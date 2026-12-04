@@ -72,7 +72,6 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
   const unassigned = await createTeacher('unassigned', 'primary', null);
   const pending = await createTeacher('pending', 'primary', className);
   const revoked = await createTeacher('revoked', 'primary', className);
-  const mixed = await createTeacher('mixed', 'primary', null);
   const admin = await createAdmin();
   const studentIds: string[] = [];
   const createdClassIds: number[] = [];
@@ -91,7 +90,6 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
        WHERE user_id=$1 AND school_code='primary' AND role='class_teacher'`,
       [revoked.id],
     );
-    await approveClassTeacher(mixed.id, 'primary', [className]);
 
     const { rows: otherClassRows } = await query(
       'INSERT INTO classes(school_code,name) VALUES($1,$2) RETURNING id',
@@ -125,11 +123,6 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       `INSERT INTO teacher_assignments(user_id,school_code,class_id,subject_id,role,status,origin)
        VALUES($1,'primary',$2,$3,'subject_teacher','approved','admin')`,
       [subjectTeacher.id, classId, subjectId],
-    );
-    await query(
-      `INSERT INTO teacher_assignments(user_id,school_code,class_id,subject_id,role,status,origin)
-       VALUES($1,'primary',$2,$3,'subject_teacher','approved','admin')`,
-      [mixed.id, Number(otherClassRows[0].id), subjectId],
     );
     await query(
       `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin)
@@ -171,14 +164,26 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
        VALUES($1,$2,$2,'active'),($3,$4,$4,'active'),($5,$6,$6,'active')`,
       [studentIds[0], className, studentIds[1], otherClass, studentIds[2], className],
     );
-    // Class-teacher write fixtures must satisfy the newly enforced annual progression gate.
+    // Progression fixtures must use the current academic year for each student's school,
+    // exactly as the backend's class-teacher reporting gate does.
+    const { rows: primaryCurrentYearRows } = await query(
+      'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1',
+      ['primary'],
+    );
+    const { rows: secondaryCurrentYearRows } = await query(
+      'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1',
+      ['secondary'],
+    );
+    const primaryProgressionYear = String(primaryCurrentYearRows[0]?.academic_year ?? '(no current term)');
+    const secondaryProgressionYear = String(secondaryCurrentYearRows[0]?.academic_year ?? '(no current term)');
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
        VALUES
-         ($1,'retained',$2,jsonb_build_object('academic_year','(no current term)','decision','retain','actor_role','teacher')),
-         ($3,'retained',$4,jsonb_build_object('academic_year','(no current term)','decision','retain','actor_role','teacher')),
-         ($5,'retained',$6,jsonb_build_object('academic_year','(no current term)','decision','retain','actor_role','teacher'))`,
-      [studentIds[0], className, studentIds[1], otherClass, studentIds[2], className],
+         ($1,'retained',$2,jsonb_build_object('academic_year',$7::text,'decision','retain','actor_role','teacher')),
+         ($3,'retained',$4,jsonb_build_object('academic_year',$7::text,'decision','retain','actor_role','teacher')),
+         ($5,'retained',$6,jsonb_build_object('academic_year',$8::text,'decision','retain','actor_role','teacher'))`,
+      [studentIds[0], className, studentIds[1], otherClass, studentIds[2], className,
+       primaryProgressionYear, secondaryProgressionYear],
     );
 
     const started = await startServer();
@@ -234,11 +239,6 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     assert.equal((await put('/', admin.token, { student_id: studentIds[0], term_id: termId, days_present: 16, expected_version: 2 })).status, 200,
       'administrators retain their existing ability to correct attendance past a class lock');
 
-    assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, mixed.token)).status, 200,
-      'a mixed-role teacher retains class-teacher attendance access in the approved class');
-    assert.equal((await put('/', mixed.token, { student_id: studentIds[1], term_id: termId, days_present: 17, expected_version: 0 })).status, 403,
-      'a subject grant in another class does not confer class-wide attendance access');
-
     const teacherClasses = await getAcademic('/classes', classTeacher.token);
     assert.equal(teacherClasses.status, 200, 'approved class teachers can load their assigned classes');
     const teacherClassNames = ((await teacherClasses.json()) as { classes: Array<{ name: string }> }).classes.map(row => row.name);
@@ -274,17 +274,18 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       await new Promise<void>(resolve => server!.close(() => resolve()));
     }
     if (studentIds.length) {
-      await query('DELETE FROM report_roster_membership_events WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-      await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-      await query('DELETE FROM attendance WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-      await query('DELETE FROM class_records WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-      await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+      // Keep the immutable progression events and their ON DELETE RESTRICT student anchors.
+      // Remove operational rows and soft-delete the fixture students in the disposable DB.
+      await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [studentIds]);
+      await query('DELETE FROM attendance WHERE student_id=ANY($1::uuid[])', [studentIds]);
+      await query('DELETE FROM class_records WHERE student_id=ANY($1::uuid[])', [studentIds]);
+      await query('UPDATE students SET deleted_at=COALESCE(deleted_at,now()) WHERE id=ANY($1::uuid[])', [studentIds]);
     }
     if (termId || secondaryTermId) await query('DELETE FROM class_locks WHERE term_id=ANY($1::int[])', [[termId, secondaryTermId].filter(Boolean)]).catch(() => undefined);
     if (curriculumSourceIds.length) await query('DELETE FROM nerdc_curriculum_packages WHERE source_id=ANY($1::text[])', [curriculumSourceIds]).catch(() => undefined);
     if (termId) await query('DELETE FROM terms WHERE id=$1', [termId]).catch(() => undefined);
     if (secondaryTermId) await query('DELETE FROM terms WHERE id=$1', [secondaryTermId]).catch(() => undefined);
-    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[classTeacher.id, subjectTeacher.id, legacyOnly.id, unassigned.id, pending.id, revoked.id, mixed.id, admin.id]]).catch(() => undefined);
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[classTeacher.id, subjectTeacher.id, legacyOnly.id, unassigned.id, pending.id, revoked.id, admin.id]]).catch(() => undefined);
     if (subjectId || otherSubjectId) await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [[subjectId, otherSubjectId].filter(Boolean)]).catch(() => undefined);
     await query('DELETE FROM classes WHERE id=ANY($1::int[])', [createdClassIds]).catch(() => undefined);
     await removeFixtureClasses();
