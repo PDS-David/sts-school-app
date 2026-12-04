@@ -758,7 +758,7 @@ test('four-digit teacher password is accepted; five- and six-digit values are re
 
   const reset = await post(`/admin/users/${id}/reset-password`, {}, bearer(primaryAdminToken));
   assert.equal(reset.status, 200, JSON.stringify(reset.json));
-  assert.match(reset.json.temporary_teacher_code, /^\\d{4}$/);
+  assert.match(reset.json.temporary_teacher_code, /^\d{4}$/);
   assert.equal((await login(username, '4821')).status, 401, 'previous code stops working after reset');
   assert.equal((await login(username, reset.json.temporary_teacher_code)).status, 200, 'new four-digit code works');
 
