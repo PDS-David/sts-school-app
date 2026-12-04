@@ -253,7 +253,7 @@ test('class locks never block authorized class teachers or administrators from p
   assert.ok(evs[0].details.academic_year);
   assert.ok((await auditActions(promote)).length >= 1);
   const demotionEvents = await events(demote);
-  assert.equal(demotionEvents.at(-1)?.details.decision, null, 'teacher demotion is a saved movement event, not a standing annual promote/retain decision');
+  assert.equal(demotionEvents.at(-1)?.details.decision, 'demote', 'teacher demotion is a saved annual progression decision');
   assert.equal(demotionEvents.at(-1)?.details.action, 'demote');
 
   // Duplicate-decision protection still applies under a lock.
@@ -272,8 +272,8 @@ test('class locks never block authorized class teachers or administrators from p
   // adminOwn was promoted into Primary 4, which this teacher also holds, so it can be demoted back.
   assert.equal((await decide(f.multi, adminOwn, { action: 'demote' })).status, 200, 'class-teacher demote under a lock');
   assert.equal((await membership(adminOwn)).class_name, 'Primary 3');
-  const demotionEvents = await events(adminOwn);
-  assert.equal(demotionEvents.at(-1)?.details.decision, 'demote', 'teacher demotion is saved as a standing annual decision');
+  const adminDemotionEvents = await events(adminOwn);
+  assert.equal(adminDemotionEvents.at(-1)?.details.decision, 'demote', 'teacher demotion is saved as a standing annual decision');
   assert.equal((await listClass(f.multi, 'Primary 3')).find(r => r.id === adminOwn)?.roster_decision, 'demote');
   assert.equal((await decide(f.multi, adminOwn, { action: 'demote' })).status, 409, 'a saved demotion cannot be repeated in the same year');
   const toReinstate = await mk('teacher-reinstate');
