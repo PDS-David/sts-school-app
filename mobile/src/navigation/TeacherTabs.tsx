@@ -10,6 +10,7 @@ import { useIsWide } from '../components/layout';
 import { AttendanceAccessProvider, useAttendanceAccess } from '../components/AttendanceAccess';
 
 import TeacherDashboardHomeScreen from '../screens/teacher/TeacherDashboardHomeScreen';
+import TeacherStudentRecordScreen from '../screens/teacher/TeacherStudentRecordScreen';
 import TeacherClassesScreen from '../screens/teacher/TeacherClassesScreen';
 import TeacherMoreScreen from '../screens/teacher/TeacherMoreScreen';
 import TeacherQuestionReviewScreen from '../screens/teacher/TeacherQuestionReviewScreen';
@@ -54,6 +55,7 @@ function ReportsStackNavigator() {
     <ReportsStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
       <ReportsStack.Screen name="ReportsHome" component={TeacherClassesScreen} />
       <ReportsStack.Screen name="Students" component={StudentsScreen} options={{ headerShown: true, title: 'Report Roster', ...opts }} />
+      <ReportsStack.Screen name="TeacherStudentRecord" component={TeacherStudentRecordScreen} options={{ headerShown: true, title: 'Student Record', ...opts }} />
       <ReportsStack.Screen name="TeacherReport" component={TeacherReportScreen} options={{ headerShown: true, title: 'Student Term Report', ...opts }} />
       <ReportsStack.Screen name="TeacherSessionReport" component={TeacherSessionReportScreen} options={{ headerShown: true, title: 'Student Session Report', ...opts }} />
       <ReportsStack.Screen name="MyResults" component={MyResultsScreen} options={{ headerShown: true, title: 'Term Report', ...opts }} />
