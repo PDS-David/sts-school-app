@@ -9,6 +9,7 @@ import { AppHeader } from '../../components/AppHeader';
 import { Btn, Card, Empty, Loader } from '../../components/UI';
 import { Colors, Fonts, Spacing } from '../../theme';
 import { buildTeacherSubmissionReportPdf } from '../../utils/reportPdf';
+import { outboxCount } from '../../offline';
 
 type ClassOption = { id: number; name: string };
 type TermOption = { id: number; name: string; academic_year: string; is_current?: boolean };
@@ -101,6 +102,8 @@ export default function TeacherReportSubmissionScreen() {
     setPreparing(true);
     setError('');
     try {
+      const pendingWrites = await outboxCount(user.id);
+      if (pendingWrites > 0) throw new Error('There are ' + pendingWrites + ' unsynced record changes on this device. Reconnect and let them sync before preparing the report snapshot.');
       const { data } = await api.get('/students', { params: { class_name: className } });
       const roster = (Array.isArray(data?.students) ? data.students : [])
         .filter((student: any) => student.class_name === className);
@@ -150,6 +153,8 @@ export default function TeacherReportSubmissionScreen() {
     setGenerating(true);
     setError('');
     try {
+      const pendingWrites = await outboxCount(user.id);
+      if (pendingWrites > 0) throw new Error('There are unsynced record changes on this device. Reconnect, let them sync, then prepare the report data again before generating a PDF.');
       const path = preparedPath(user.id, className, Number(termId));
       const info = await FileSystem.getInfoAsync(path);
       if (!info.exists) throw new Error('Prepare the report data while connected before generating the offline PDF.');
@@ -223,7 +228,7 @@ export default function TeacherReportSubmissionScreen() {
       <ScrollView contentContainerStyle={{ padding: Spacing.md }}>
         <Card style={{ marginBottom: Spacing.md }}>
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, lineHeight: 20 }}>
-            Prepare student report data while connected. The app keeps those records on this device so you can create the PDF offline. When internet returns, submit the saved PDF to your administrator.
+            Prepare student report data while connected and let all pending record changes sync first. The app keeps the snapshot on this device so you can create the PDF offline. When internet returns, submit the saved PDF to your administrator.
           </Text>
           <Text style={{ color: Colors.text, fontWeight: '700', marginTop: Spacing.md }}>Approved class</Text>
           <Picker selectedValue={className} onValueChange={setClassName}>
