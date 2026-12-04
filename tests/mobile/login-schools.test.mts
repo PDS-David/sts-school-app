@@ -37,4 +37,7 @@ test('LoginScreen loads schools from the backend and no longer hardcodes school 
   assert.match(src, /api\.get\('\/auth\/login-schools'\)/);
   assert.doesNotMatch(src, /Picker\.Item[^\n]*value="(primary|secondary)"/);
   assert.match(src, /school_code: schoolCode \|\| undefined/);
+  assert.match(src, /showSchoolPicker/);
+  assert.match(src, /SCHOOL_REQUIRED/);
+  assert.doesNotMatch(src, /useEffect/);
 });
