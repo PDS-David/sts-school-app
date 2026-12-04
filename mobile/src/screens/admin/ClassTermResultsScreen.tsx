@@ -16,6 +16,8 @@ type StudentCompleteness = {
   student_name: string;
   admission_number: string | null;
   is_complete: boolean;
+  attendance_recorded: boolean;
+  attendance_missing: boolean;
   expected_subject_count: number;
   incomplete_subject_count: number;
   subjects: Array<{ subject_name: string; missing_components: string[]; is_complete: boolean }>;
