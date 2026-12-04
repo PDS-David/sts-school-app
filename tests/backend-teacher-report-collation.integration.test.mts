@@ -133,6 +133,11 @@ test('teacher report collation is per-student and follows approved class/subject
          VALUES($1,$2,$2,'active')`,
         [id, className],
       );
+      await query(
+        `INSERT INTO report_roster_membership_events(student_id,event_type,from_class_name,to_class_name,actor_id,details)
+         VALUES($1,'progression_decision',NULL,NULL,$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+        [id, multiClassTeacher.id, year],
+      );
       return id;
     }
 
