@@ -22,7 +22,7 @@ export async function hasSavedClassProgression(
   );
   const decision = String(events[0]?.decision ?? '');
   const action = String(events[0]?.action ?? '');
-  // Teacher demotion is saved with decision='demote'; an administrator's corrective
-  // demotion may have decision=null but still records action='demote'. Both are saved.
+  // Demotion is recorded as a class movement with action='demote' (and may have no
+  // standing decision field). The event still satisfies the reporting prerequisite.
   return ['promote', 'retain', 'demote', 'promoted_in'].includes(decision) || action === 'demote';
 }
