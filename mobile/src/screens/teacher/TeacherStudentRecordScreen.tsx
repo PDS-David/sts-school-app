@@ -115,14 +115,16 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
 
   const runProgression = async () => {
     if (!confirmAction || !progression || busy) return;
+    const action = confirmAction;
+    // Close the confirmation immediately so a rapid second tap cannot submit
+    // another progression request before React has rendered the busy state.
+    setConfirmAction(null);
     setBusy(true);
     try {
       const { data } = await api.post(`/students/${studentId}/promotion`, {
-        action: confirmAction,
+        action,
         expected_class_name: progression.current_class,
       });
-      const action = confirmAction;
-      setConfirmAction(null);
       setNotice({
         title: action === 'promote' ? 'Student promoted' : action === 'demote' ? 'Student demoted' : 'Student retained',
         message: action === 'retain'
