@@ -30,6 +30,8 @@ test('unified sign-in accepts six-digit PINs and unrestricted administrator pass
   assert.equal(validateLoginInput('pin', 'teacher1', '482913', true), null);
   assert.equal(validateLoginInput('pin', 'admin', 'Some-Existing#Password1', true), null);
   assert.ok(validateLoginInput('pin', 'admin', '', true));
+  assert.equal(validateLoginInput('pin', '', '', true), 'Enter your username and PIN or password.');
+  assert.equal(GENERIC_LOGIN_FAILURE, 'Incorrect username or sign-in details.');
   assert.equal(validateLoginInput('password', 'admin', 'Some-Existing#Password1'), null);
   assert.equal(validateLoginInput('password', 'admin', '1234'), null);
   assert.ok(validateLoginInput('password', 'admin', ''));
