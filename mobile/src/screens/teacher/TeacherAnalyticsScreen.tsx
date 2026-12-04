@@ -75,7 +75,8 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
             { label: 'Students', value: summary.student_count ?? '—' },
             { label: 'Marks pending', value: summary.pending_score_entries ?? 0 },
             { label: 'Marks entered', value: summary.marked_score_entries ?? 0 },
-            { label: 'Assessments started', value: summary.expected_score_entries ?? 0 },
+            { label: 'Assessments expected', value: summary.expected_score_entries ?? 0 },
+            { label: 'Assessments started', value: summary.started_score_entries ?? 0 },
             { label: 'Attendance pending', value: summary.pending_attendance_records ?? '—' },
           ].map(item => (
             <Card key={item.label} style={{ flexGrow: 1, minWidth: '44%' }}>
@@ -128,10 +129,10 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
           <Card key={subject.subject_id} style={{ marginBottom: Spacing.xs }}>
             <Text style={{ color: Colors.text, fontWeight: '700', fontSize: Fonts.sizes.md }}>{subject.subject_name}</Text>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: 4 }}>
-              {subject.marked_score_entries} complete · {subject.pending_score_entries} pending · {subject.expected_score_entries} started
+              {subject.marked_score_entries} complete · {subject.pending_score_entries} partial · {subject.started_score_entries} started / {subject.expected_score_entries} expected
             </Text>
             <View style={{ height: 7, backgroundColor: Colors.border, borderRadius: 4, overflow: 'hidden', marginTop: 8 }}>
-              <View style={{ height: 7, width: `${subject.expected_score_entries ? Math.min(100, subject.marked_score_entries / subject.expected_score_entries * 100) : 0}%`, backgroundColor: Colors.success }} />
+              <View style={{ height: 7, width: `${subject.expected_score_entries ? Math.min(100, subject.started_score_entries / subject.expected_score_entries * 100) : 0}%`, backgroundColor: Colors.primary }} />
             </View>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: 5 }}>Average: {subject.average_score ?? 'Not available'}</Text>
           </Card>
