@@ -900,30 +900,20 @@ router.get('/report/:student_id', async (req, res) => {
   let bestCount = 0;
   for (const [cn, count] of snapshotCounts) if (count > bestCount) { termClass = cn; bestCount = count; }
 
-  const expectedSubjects = await getExpectedCurriculumSubjects(
-    student.school_code, termClass, teacherScope?.subjectIds ?? null,
-  );
-  const scoreBySubject = new Map<number, any>(scoreRows.map((row: any) => [Number(row.subject_id), row]));
-  const completedExpectedRows = expectedSubjects
-    .map(subject => scoreBySubject.get(subject.id))
-    .filter((row: any) => row && row.ca1 != null && row.ca2 != null && row.exam != null && row.total != null);
-  const expectedSubjectCount = expectedSubjects.length;
+  // Only subjects with at least one explicitly entered component count as
+  // assessments for this student. Zero is an entered score; an absent row or
+  // an all-NULL row is not. Once started, all three components are required.
+  const reportScores = scoreRows
+    .filter((row: any) => [row.ca1, row.ca2, row.exam].some(value => value !== null && value !== undefined))
+    .sort((a: any, b: any) => String(a.subject_name).localeCompare(String(b.subject_name)));
+  const completedExpectedRows = reportScores
+    .filter((row: any) => row.ca1 != null && row.ca2 != null && row.exam != null && row.total != null);
+  const expectedSubjectCount = reportScores.length;
   const completedSubjectCount = completedExpectedRows.length;
   const incompleteSubjectCount = Math.max(0, expectedSubjectCount - completedSubjectCount);
-  const assessmentStatus = expectedSubjectCount === 0
-    ? 'curriculum_unavailable'
-    : incompleteSubjectCount === 0 ? 'complete' : 'incomplete';
+  const assessmentStatus = incompleteSubjectCount === 0 ? 'complete' : 'incomplete';
   const totalScore = completedExpectedRows.reduce((sum: number, row: any) => sum + Number(row.total), 0);
   const n = completedSubjectCount;
-  const reportScores = [
-    ...scoreRows,
-    ...expectedSubjects.filter(subject => !scoreBySubject.has(subject.id)).map(subject => ({
-      id: null, student_id: student.id, subject_id: subject.id, subject_name: subject.name,
-      ca1: null, ca2: null, exam: null, total: null, grade: null,
-      teacher_remark: null, class_average: null, class_highest: null, subject_position: null,
-      class_name: termClass,
-    })),
-  ].sort((a: any, b: any) => String(a.subject_name).localeCompare(String(b.subject_name)));
 
   // Overall class position is calculated only over students with a complete score for every
   // subject in the class's ACTIVE curriculum. Partial and missing assessments never enter ranking.
