@@ -297,8 +297,8 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     assert.equal(subjectTeacherBeforeProgression.status, 409,
       'a subject teacher must wait until the class teacher has saved the student progression decision');
     await query(
-      `INSERT INTO report_roster_membership_events(student_id,event_type,from_class_name,to_class_name,actor_id,details)
-       VALUES($1,'progression_decision',NULL,NULL,$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
+       VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
       [subjectGateStudentId, classTeacher.id, progressionAcademicYear],
     );
     const subjectTeacherAfterProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
