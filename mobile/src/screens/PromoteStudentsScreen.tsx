@@ -279,7 +279,7 @@ export default function PromoteStudentsScreen() {
                       const actions = availableActions(student);
                       return (
                         <>
-                          {!!decided && <Text style={styles.decided}>{decided}. Only one decision is allowed per academic year; ask an administrator to correct a mistake.</Text>}
+                          {!!decided && <Text style={styles.decided}>{decided}. {actions.includes('demote') ? 'You can demote this student to the previous class if the placement needs correction.' : 'Only one decision is allowed per academic year.'}</Text>}
                           {!decided && student.admin_only_promotion && <Text style={styles.sub}>{ADMIN_ONLY_PROMOTION_NOTE}</Text>}
                           {actions.length > 0 && (
                             <View style={styles.actions}>
