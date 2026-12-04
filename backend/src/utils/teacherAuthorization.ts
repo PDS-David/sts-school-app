@@ -303,6 +303,9 @@ export async function listTeacherAccess(db: Queryable, userId: string, schoolCod
       ORDER BY c.name, ta.subject_id NULLS FIRST`,
     [userId, schoolCode],
   );
+  // Mixed-role legacy/corrupt accounts are denied all teacher access until
+  // an administrator converts the account to one category.
+  if (new Set(rows.map((row: any) => row.role)).size > 1) return [];
   const byClass = new Map<number, TeacherClassAccess>();
   for (const r of rows) {
     const id = Number(r.class_id);
