@@ -1522,7 +1522,7 @@ router.post('/backups/run', requireGlobalAdmin, async (req, res) => {
 router.post('/users/:id/restore-registration', async (req, res) => {
   const result = await withTransaction(async (client) => {
     const { rows } = await client.query(
-      `SELECT id,role,school_code,is_active,pending_admin_review,revocation_reason
+      `SELECT id,username,role,school_code,is_active,pending_admin_review,revocation_reason
          FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE`,
       [req.params.id, req.user!.school_code ?? null],
     );
@@ -1538,6 +1538,7 @@ router.post('/users/:id/restore-registration', async (req, res) => {
         WHERE id=$1 AND pending_admin_review=TRUE`,
       [target.id],
     );
+    await clearAccountThrottle(accountKeyFor(target.username), client);
     await auditInTransaction(
       client, req.user!, 'restore_rejected_teacher_registration_for_review', 'user', target.id,
       'administrator restored rejected teacher registration to fresh review; account remains unapproved and requested allocations remain unchanged',
@@ -1548,6 +1549,7 @@ router.post('/users/:id/restore-registration', async (req, res) => {
           previous_rejection_reason: target.revocation_reason,
           pending_admin_review_retained: true,
           teacher_assignments_changed: false,
+          login_throttle_cleared: true,
         },
       }),
     );
