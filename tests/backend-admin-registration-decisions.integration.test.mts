@@ -387,3 +387,102 @@ test('Finance Admin registration approval provisions the central reporting grant
     await query('DELETE FROM classes WHERE school_code=$1 AND name=$2', ['primary', className]);
   }
 });
+
+
+test('teacher registration requires administrator-selected allocations before access is approved', async () => {
+  const suffix = randomUUID();
+  const admin = await createUser('allocation-admin', 'admin', 'primary');
+  const teacher = await createUser('allocation-teacher', 'teacher', 'primary', { pending: true });
+  const classA = 'DEF006 Allocation A ' + suffix;
+  const classB = 'DEF006 Allocation B ' + suffix;
+  let subjectId = 0;
+  let classIds: number[] = [];
+  let server: Server | undefined;
+  try {
+    const classRows = await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3) RETURNING id,name',
+      ['primary', classA, classB],
+    );
+    classIds = classRows.rows.map(row => Number(row.id));
+    const subject = await query(
+      'INSERT INTO subjects(school_code,name) VALUES($1,$2) RETURNING id',
+      ['primary', 'DEF006 Allocation Mathematics ' + suffix],
+    );
+    subjectId = Number(subject.rows[0].id);
+
+    // The teacher requested both pairs. They are explicitly pending and must
+    // not become authority merely because an administrator presses Approve.
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+       VALUES($1,'primary',$2,'subject_teacher',$4,'pending','self_registration'),
+             ($1,'primary',$3,'subject_teacher',$4,'pending','self_registration')`,
+      [teacher.id, classIds[0], classIds[1], subjectId],
+    );
+
+    const started = await startServer();
+    server = started.server;
+    const call = (method: string, token: string, path: string, body?: Record<string, unknown>) => fetch(started.baseUrl + path, {
+      method,
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+
+    const genericApproval = await call('POST', admin.token, '/registrations/' + teacher.id + '/approve', {});
+    assert.equal(genericApproval.status, 409, 'generic approval must not promote teacher requests');
+
+    const allocated = await call('POST', admin.token, '/registrations/' + teacher.id + '/allocate', {
+      assignments: [
+        { class_id: classIds[0], role: 'subject_teacher', subject_id: subjectId },
+        { class_id: classIds[1], role: 'subject_teacher', subject_id: subjectId },
+      ],
+    });
+    assert.equal(allocated.status, 200);
+    const body = await allocated.json() as { assignments: Array<{ class_name: string; role: string; subject_id: number; status: string }> };
+    assert.deepEqual(body.assignments.map(item => [item.class_name, item.role, Number(item.subject_id), item.status]).sort(),
+      [[classA, 'subject_teacher', subjectId, 'approved'], [classB, 'subject_teacher', subjectId, 'approved']].sort());
+
+    const { rows: account } = await query(
+      'SELECT pending_admin_review,is_active,assigned_class,assigned_class_names FROM users WHERE id=$1',
+      [teacher.id],
+    );
+    assert.equal(account[0].pending_admin_review, false);
+    assert.equal(account[0].is_active, true);
+    assert.equal(account[0].assigned_class, null);
+    assert.deepEqual(account[0].assigned_class_names.sort(), [classA, classB].sort());
+
+    const { rows: requests } = await query(
+      `SELECT status FROM teacher_assignments
+        WHERE user_id=$1 AND origin='self_registration'`,
+      [teacher.id],
+    );
+    assert.equal(requests.length, 2);
+    assert.ok(requests.every(row => row.status === 'inactive'), 'original requests remain historical but inactive');
+
+    const { rows: approved } = await query(
+      `SELECT count(*)::int AS n FROM teacher_assignments
+        WHERE user_id=$1 AND origin='admin' AND status='approved'
+          AND legacy_ref->>'source'='administrator_registration_allocation'`,
+      [teacher.id],
+    );
+    assert.equal(approved[0].n, 2);
+
+    const grants = await loadTeacherGrants({ query }, teacher.id, 'primary');
+    assert.deepEqual(grants.classTeacherClasses, []);
+    assert.deepEqual(grants.subjectGrants[classA], [subjectId]);
+    assert.deepEqual(grants.subjectGrants[classB], [subjectId]);
+
+    const mixedRole = await call('POST', admin.token, '/registrations/' + teacher.id + '/allocate', {
+      assignments: [
+        { class_id: classIds[0], role: 'class_teacher', subject_id: null },
+        { class_id: classIds[1], role: 'subject_teacher', subject_id: subjectId },
+      ],
+    });
+    assert.equal(mixedRole.status, 400, 'one teacher account cannot receive both teacher categories');
+  } finally {
+    if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
+    await query('DELETE FROM users WHERE id=$1', [teacher.id]);
+    await query('DELETE FROM users WHERE id=$1', [admin.id]);
+    if (classIds.length) await query('DELETE FROM classes WHERE id=ANY($1::int[])', [classIds]);
+    if (subjectId) await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
+  }
+});
