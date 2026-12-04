@@ -136,7 +136,7 @@ router.get('/users', async (req, res) => {
   const scope = resolveAdminSchoolScope(req.user!, school_code);
   if (!scope.ok) return res.status(scope.status).json({ error: scope.error });
   let sql = `SELECT u.id,u.username,u.full_name,u.role,u.school_code,u.assigned_class,u.assigned_class_names,
-                    u.is_active,u.must_change_pw,u.access_expires_at,u.created_at,
+                    u.is_active,u.must_change_pw,u.access_expires_at,u.created_at,u.revocation_reason,
                     u.phone,u.email,
                     (u.password_hash IS NULL) AS pending_activation,
                     u.pending_admin_review,
@@ -450,16 +450,19 @@ router.put('/users/:id', async (req, res) => {
     return res.status(403).json({ error: "You can't move an account outside your school" });
   }
 
-  let result: { user: any | null; forbidden?: boolean };
+  let result: { user: any | null; forbidden?: boolean; conflict?: string };
   try {
     result = await withTransaction(async (client) => {
       const { rows: currentRows } = await client.query(
-        'SELECT role,school_code,assigned_class,assigned_class_names FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
+        'SELECT role,school_code,assigned_class,assigned_class_names,is_active,pending_admin_review,revocation_reason FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
         [req.params.id, req.user!.school_code ?? null],
       );
       if (!currentRows[0]) return { user: null };
 
       const current = currentRows[0];
+      if (reactivating && current.role === 'teacher' && current.pending_admin_review && !current.is_active && current.revocation_reason) {
+        return { user: null, conflict: 'Rejected teacher registrations must be restored to review, not reactivated as ordinary accounts.' };
+      }
       const nextRole = role ?? current.role;
       const nextSchool = schoolCodeN ?? current.school_code;
       const teacherClassExplicit = nextRole === 'teacher' && hasAssignedClass;
@@ -658,6 +661,7 @@ router.put('/users/:id', async (req, res) => {
   }
 
   if (result.forbidden) return res.status(403).json({ error: "You can't change an account outside your school or create a global finance administrator" });
+  if (result.conflict) return res.status(409).json({ error: result.conflict });
   if (!result.user) return res.status(404).json({ error: 'User not found' });
   return res.json({ user: result.user });
 });
@@ -1505,6 +1509,52 @@ router.post('/backups/run', requireGlobalAdmin, async (req, res) => {
   } finally {
     backupRunning = false;
   }
+});
+
+
+/**
+ * Restore a rejected teacher registration to a fresh administrator review.
+ * This deliberately does NOT approve the account or alter any requested
+ * teacher_assignments. The pending_admin_review gate remains in place, so
+ * login and teaching access stay blocked until a separate allocation/approval.
+ */
+router.post('/users/:id/restore-registration', async (req, res) => {
+  const result = await withTransaction(async (client) => {
+    const { rows } = await client.query(
+      `SELECT id,role,school_code,is_active,pending_admin_review,revocation_reason
+         FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE`,
+      [req.params.id, req.user!.school_code ?? null],
+    );
+    const target = rows[0];
+    if (!target) return { status: 404 as const, error: 'User not found.' };
+    if (target.role !== 'teacher') return { status: 409 as const, error: 'Only rejected teacher registrations can be restored through this action.' };
+    if (target.is_active || !target.pending_admin_review || !target.revocation_reason) {
+      return { status: 409 as const, error: 'Only a rejected, inactive teacher registration awaiting review can be restored.' };
+    }
+
+    await client.query(
+      `UPDATE users SET is_active=TRUE,revocation_reason=NULL
+        WHERE id=$1 AND pending_admin_review=TRUE`,
+      [target.id],
+    );
+    await auditInTransaction(
+      client, req.user!, 'restore_rejected_teacher_registration_for_review', 'user', target.id,
+      'administrator restored rejected teacher registration to fresh review; account remains unapproved and requested allocations remain unchanged',
+      auditContextFromRequest(req, {
+        schoolCode: target.school_code,
+        metadata: {
+          target_user_id: target.id,
+          previous_rejection_reason: target.revocation_reason,
+          pending_admin_review_retained: true,
+          teacher_assignments_changed: false,
+        },
+      }),
+    );
+    return { status: 200 as const };
+  });
+
+  if (result.status !== 200) return res.status(result.status).json({ error: result.error });
+  return res.json({ ok: true, pending_admin_review: true, access_granted: false });
 });
 
 export default router;
