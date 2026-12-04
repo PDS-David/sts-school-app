@@ -1205,10 +1205,10 @@ function sanitizeConsolidatedReportHtml(input: string): string {
     'ul','ol','li','blockquote','small','sup','sub',
   ]);
   const voidTags = new Set(['br','hr']);
-  return input.replace(/<!--[\\s\\S]*?-->|<\\/?[a-zA-Z][^>]*>|</g, (token) => {
+  return input.replace(/<!--[\s\S]*?-->|<\/?[a-zA-Z][^>]*>|</g, (token) => {
     if (token.startsWith('<!--')) return '';
     if (token === '<') return '&lt;';
-    const match = token.match(/^<(\\/)?([a-zA-Z][a-zA-Z0-9]*)\\b[^>]*>$/);
+    const match = token.match(/^<(\/)?([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>$/);
     if (!match) return '&lt;';
     const closing = Boolean(match[1]);
     const tag = match[2].toLowerCase();
