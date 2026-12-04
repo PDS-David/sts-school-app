@@ -51,6 +51,35 @@ export async function buildClassTermReportHtml(reports: any[], brand: SchoolBran
     </style></head><body>${pages}</body></html>`;
 }
 
+/** Build the actual consolidated PDF automatically after the class gate is met. */
+export async function buildClassTermReportPdf(
+  reports: any[],
+  brand: SchoolBrand | null,
+  role: string | null | undefined,
+): Promise<{ html: string; uri: string | null }> {
+  assertCanPrintOrExportReports(role);
+  const html = await buildClassTermReportHtml(reports, brand);
+  if (Platform.OS === 'web') return { html, uri: null };
+  const { uri } = await Print.printToFileAsync({ html, base64: false });
+  return { html, uri };
+}
+
+/** Share/download the PDF file that was generated automatically for the class. */
+export async function shareGeneratedReportPdf(
+  uri: string,
+  filenameBase: string,
+  role: string | null | undefined,
+): Promise<void> {
+  assertCanPrintOrExportReports(role);
+  const canShare = await Sharing.isAvailableAsync();
+  if (!canShare) throw new Error('Sharing is not available on this device.');
+  await Sharing.shareAsync(uri, {
+    mimeType: 'application/pdf',
+    dialogTitle: `${filenameBase}.pdf`,
+    UTI: 'com.adobe.pdf',
+  });
+}
+
 // ── Session report uses the same pure, regression-tested renderer.
 export async function buildSessionReportHtml(report: any, brand: SchoolBrand | null): Promise<string> {
   const logo = await logoDataUri(brand);
