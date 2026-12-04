@@ -31,6 +31,7 @@ import ReportRemarksScreen from '../screens/teacher/ReportRemarksScreen';
 import SubjectRemarksScreen from '../screens/teacher/SubjectRemarksScreen';
 import PromoteStudentsScreen from '../screens/PromoteStudentsScreen';
 import PinSetupScreen from '../screens/PinSetupScreen';
+import ClassLockScreen from '../screens/ClassLockScreen';
 
 const Tab = createBottomTabNavigator();
 const DashStack = createNativeStackNavigator();
@@ -90,6 +91,7 @@ function MoreStackNavigator() {
       <MoreStack.Screen name="TeacherQuestionReview" component={TeacherQuestionReviewScreen} options={{ headerShown: false }} />
       <MoreStack.Screen name="ChangePin" component={PinSetupScreen} options={{ headerShown: true, title: 'Change PIN', ...opts }} />
       <MoreStack.Screen name="TeacherAnnouncements" component={TeacherAnnouncementsScreen} options={{ headerShown: false }} />
+      <MoreStack.Screen name="ClassLock" component={ClassLockScreen} options={{ headerShown: true, title: 'Close / Open My Class', ...opts }} />
     </MoreStack.Navigator>
   );
 }
