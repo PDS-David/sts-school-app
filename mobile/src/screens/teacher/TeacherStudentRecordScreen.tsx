@@ -128,7 +128,7 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
       setNotice({
         title: action === 'promote' ? 'Student promoted' : action === 'demote' ? 'Student demoted' : 'Student retained',
         message: action === 'retain'
-          ? `${student.full_name} remains in ${data.to_class}.`
+          ? `${student.full_name} remains in ${data.class_name ?? progression.current_class}.`
           : `${student.full_name} moved from ${data.from_class} to ${data.to_class}. The destination class roster will include the student on its next refresh.`,
         goBack: action !== 'retain',
       });
