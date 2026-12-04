@@ -10,6 +10,7 @@ import attendanceRouter from '../backend/src/routes/attendance.js';
 import academicRouter from '../backend/src/routes/academic.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
 import { approveClassTeacher, removeFixtureClasses } from './helpers/approvedTeacherAssignments.mjs';
+import { hasSavedClassProgression } from '../backend/src/utils/classProgressionGate.js';
 
 after(async () => {
   await pool.end();
@@ -222,6 +223,8 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       [studentIds[3]],
     );
     assert.deepEqual(demotionEvent.rows[0], { academic_year: primaryProgressionYear, decision: 'demote', action: 'demote' });
+    assert.equal(await hasSavedClassProgression({ query }, studentIds[3], 'primary'), true,
+      'the shared gate recognizes the saved demotion for the current school year');
     const demotedAttendance = await put('/', classTeacher.token, { student_id: studentIds[3], term_id: termId, days_present: 8, expected_version: 0 });
     const demotedAttendanceBody = await demotedAttendance.text();
     assert.equal(demotedAttendance.status, 200, demotedAttendanceBody);
