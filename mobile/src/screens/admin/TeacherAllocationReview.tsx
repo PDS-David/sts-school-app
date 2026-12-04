@@ -66,7 +66,7 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
     if (role === 'subject_teacher' && !selectedPairs.length) { setError('Allocate at least one class-and-subject pair.'); return; }
     const assignments = role === 'class_teacher'
       ? classIds.map(class_id => ({ class_id, role, subject_id: null }))
-      : selectedPairs.map(pair => {
+      : selectedPairs.filter(pair => classIds.includes(Number(pair.split(':')[0]))).map(pair => {
           const parts = pair.split(':');
           return { class_id: Number(parts[0]), role, subject_id: Number(parts[1]) };
         });
@@ -101,7 +101,11 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
             </Picker>
             <Text style={styles.label}>Approved classes (select one or more)</Text>
             {loading ? <Loader /> : classes.map(item => (
-              <Pressable key={item.id} onPress={() => toggle(classIds, setClassIds, item.id)} style={styles.option}
+              <Pressable key={item.id} onPress={() => {
+                const selected = classIds.includes(item.id);
+                setClassIds(current => selected ? current.filter(value => value !== item.id) : [...current, item.id]);
+                if (selected) setSelectedPairs(current => current.filter(pair => Number(pair.split(':')[0]) !== item.id));
+              }} style={styles.option}
                 accessibilityRole="checkbox" accessibilityState={{ checked: classIds.includes(item.id) }}>
                 <Text style={styles.optionText}>{classIds.includes(item.id) ? '☑' : '□'}  {item.name}</Text>
               </Pressable>
