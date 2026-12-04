@@ -91,10 +91,6 @@ export async function hashPin(pin: string, env: NodeJS.ProcessEnv = process.env)
 }
 
 /** Hash a validated six-digit teacher PIN with the server-only pepper. */
-export async function hashTeacherCode(code: string, env: NodeJS.ProcessEnv = process.env): Promise<string> {
-  if (!/^\d{4}$/.test(code)) throw new Error('Teacher password must be exactly six digits.');
-  return bcrypt.hash(pepperedInput(code, env), BCRYPT_COST);
-}
 
 /**
  * Verify a typed credential against a stored hash.
@@ -109,7 +105,7 @@ export async function verifyCredential(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<boolean> {
   if (version === PIN_HASH_VERSION) {
-    if (!/^(?:\d{4}|\d{6})$/.test(typed)) return false;
+    if (!/^\d{6}$/.test(typed)) return false;
     return bcrypt.compare(pepperedInput(typed, env), hash);
   }
   return bcrypt.compare(typed, hash);
