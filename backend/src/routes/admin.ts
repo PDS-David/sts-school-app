@@ -1515,8 +1515,9 @@ router.post('/backups/run', requireGlobalAdmin, async (req, res) => {
 /**
  * Restore a rejected teacher registration to a fresh administrator review.
  * This deliberately does NOT approve the account or alter any requested
- * teacher_assignments. The pending_admin_review gate remains in place, so
- * login and teaching access stay blocked until a separate allocation/approval.
+ * teacher_assignments. The pending_admin_review gate remains in place:
+ * sign-in reaches only the pending-review experience, and teaching access
+ * stays blocked until a separate allocation/approval.
  */
 router.post('/users/:id/restore-registration', async (req, res) => {
   const result = await withTransaction(async (client) => {
