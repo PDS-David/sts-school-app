@@ -214,7 +214,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       'class-level remarks are also blocked until progression is saved');
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,from_class_name,to_class_name,actor_id,details)
-       VALUES($1,'class_changed',$2,$2,$3,jsonb_build_object('academic_year',$4::text,'decision',NULL,'action','demote','actor_role','teacher'))`,
+       VALUES($1,'class_changed',$2,$2,$3,jsonb_build_object('academic_year',$4::text,'decision','demote','action','demote','actor_role','teacher'))`,
       [studentIds[3], className, classTeacher.id, primaryProgressionYear],
     );
     assert.equal((await put('/', classTeacher.token, { student_id: studentIds[3], term_id: termId, days_present: 8, expected_version: 0 })).status, 200,
