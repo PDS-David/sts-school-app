@@ -45,8 +45,8 @@ test('dashboard and Reports use the shared approved roster and individual studen
   assert.match(detail, /\/students\/\$\{studentId\}\/progression-options/);
   assert.match(detail, /report\?\.report_scope === 'class_teacher'/);
   assert.doesNotMatch(detail, /user\?\.assigned_class/);
-  assert.match(navigation, /initialRouteName="TeacherRecordsHome"/);
-  assert.match(navigation, /name="TeacherStudentRecord"/);
+  assert.match(navigation, /name="TeacherReport" component={TeacherReportScreen}/);
+  assert.doesNotMatch(navigation, /TeacherRecordsHomeScreen|TeacherStudentRecordScreen/);
 });
 
 test('student record exposes existing record-entry workflows and confirmed progression actions', () => {
