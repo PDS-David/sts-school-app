@@ -289,8 +289,13 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
        SELECT $1,'primary',c.id,'class_teacher','approved','admin' FROM classes c WHERE c.school_code='primary' AND c.name='Primary 5'`,
       [classTeacher.id],
     );
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
+       VALUES($1,'retained','Primary 5',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+      [p5, classTeacher.id, year],
+    );
     assert.equal((await call(base, 'POST', '/scores', newToken, score(p4, subjectIds[0], termIds[0]))).status, 403, 'reassigned teacher loses the old class immediately');
-    assert.equal((await call(base, 'POST', '/scores', newToken, score(p5, subjectIds[0], termIds[0]))).status, 200, 'and gains the new class immediately');
+    assert.equal((await call(base, 'POST', '/scores', newToken, score(p5, subjectIds[0], termIds[0]))).status, 200, 'and gains the new class immediately after its progression is saved');
 
     // Logout revokes the session at once.
     assert.equal((await call(base, 'POST', '/auth/logout', newToken)).status, 200);
