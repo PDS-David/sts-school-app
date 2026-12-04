@@ -254,13 +254,6 @@ function AdminUsersScreenContent() {
     // means "no expiry" — for edits that has to be sent explicitly (clear_expiry)
     // since the backend otherwise leaves an existing expiry untouched.
     const showsExpiry = EXPIRY_ROLES.includes(form.role);
-    // Treat an admin-selected expiry date as inclusive through the end of that
-    // calendar day in the device's local timezone; never serialize it as
-    // midnight UTC, which prematurely expires access in many timezones.
-    if (showsExpiry && /^\\d{4}-\\d{2}-\\d{2}$/.test(form.access_expires_at)) {
-      const [year, month, day] = form.access_expires_at.split('-').map(Number);
-      payload.access_expires_at = new Date(year, month - 1, day, 23, 59, 59, 999).toISOString();
-    }
     // The selected class/subject name is also the teacher's display name.
     const payload: any = {
       ...form,
@@ -289,10 +282,14 @@ function AdminUsersScreenContent() {
     // The form keeps these as strings, but an empty value means "none": send null
     // instead of '' so the server never stores an empty string for them.
     payload.school_code = form.school_code || null;
-    // An empty primary class is sent as an explicit null, which the server treats
-    // as "clear it" for teachers (an omitted field would leave it unchanged).
     payload.assigned_class = form.assigned_class || null;
     payload.assigned_class_names = form.assigned_class_names;
+    // Date-only inputs are inclusive through the end of that local calendar
+    // day; serializing midnight UTC would expire access prematurely.
+    if (showsExpiry && /^\\d{4}-\\d{2}-\\d{2}$/.test(form.access_expires_at)) {
+      const [year, month, day] = form.access_expires_at.split('-').map(Number);
+      payload.access_expires_at = new Date(year, month - 1, day, 23, 59, 59, 999).toISOString();
+    }
     if (!showsExpiry || !form.access_expires_at) {
       delete payload.access_expires_at;
       if (editUser && showsExpiry) payload.clear_expiry = true;
