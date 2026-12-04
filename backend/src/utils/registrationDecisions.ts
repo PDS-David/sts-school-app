@@ -38,14 +38,23 @@ export async function approveRegistration(req: Request, id: string, opts: Opts):
       // Only a genuinely pending, still-active registration can be approved.
       if (!target.pending_admin_review) return { conflict: 'This account is not awaiting approval.' };
       if (!target.is_active) return { conflict: 'This registration was rejected or the account is deactivated. Reactivate it before approving.' };
-      // A pending teacher is only approved with a valid role-appropriate allocation.
+      // A teacher's self-selected registration requests are never permissions.
+      // Those registrations must use the explicit allocate-and-approve transaction
+      // in /registrations/:id/allocate; a generic approval button may not promote
+      // requested rows into real assignments.
       if (target.role === 'teacher') {
+        const { rows: requests } = await client.query(
+          `SELECT 1 FROM teacher_assignments
+            WHERE user_id=$1 AND origin='self_registration'
+              AND status IN ('pending','approved','review_required') LIMIT 1`,
+          [id],
+        );
+        if (requests.length) {
+          return { conflict: 'Teacher registrations require an explicit administrator allocation. Use the allocate action.' };
+        }
         await assertTeacherReadyForApproval(client, id, target.school_code, target.assigned_class, target.assigned_class_names);
+        await synchronizeAdminTeacherAssignments(client, id, req.user!.id, 'registration_approval');
       }
-      // Materialize missing eligible legacy allocations as pending rows while the
-      // account is still pending. Reconciliation is additive and cannot approve
-      // them; the following step promotes only pending, verified identities.
-      if (target.role === 'teacher') await synchronizeAdminTeacherAssignments(client, id, req.user!.id, 'registration_approval');
       await client.query('UPDATE users SET pending_admin_review=FALSE WHERE id=$1', [id]);
       if (target.role === 'teacher') await approvePendingTeacherAssignments(client, id, req.user!.id);
       // Promote self-registration grants too; they are already exact, pending central identities.
