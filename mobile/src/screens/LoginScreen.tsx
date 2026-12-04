@@ -18,9 +18,8 @@ export default function LoginScreen({ navigation }: any) {
   const { login } = useAuth();
   const [username, setUsername] = useState('');
   const [secret, setSecret] = useState('');
-  // 'pin' = six-digit PIN (permanent, or the temporary six-digit PIN issued by
-  // the school). 'password' is for administrator passwords, and still accepts
-  // an older credential (e.g. a legacy temporary code) so nobody is locked out.
+  // 'pin' is for student/parent six-digit PINs. 'password' is for administrator
+  // passwords and the four-digit numeric passwords issued to teachers.
   // This is only an input mode: the server verifies the credential and decides role.
   const [mode, setMode] = useState<CredentialMode>('pin');
   const [showSecret, setShowSecret] = useState(false);
@@ -111,7 +110,7 @@ export default function LoginScreen({ navigation }: any) {
               accessibilityRole="button" accessibilityLabel="Sign in with password or temporary code"
               accessibilityState={{ selected: mode === 'password', disabled: loading }}>
               <Text style={[styles.modeButtonText, mode === 'password' && styles.modeButtonTextActive]}>Password</Text>
-              <Text style={[styles.modeButtonSubtext, mode === 'password' && styles.modeButtonTextActive]}>Older teacher code or Admin</Text>
+              <Text style={[styles.modeButtonSubtext, mode === 'password' && styles.modeButtonTextActive]}>Teacher 4-digit code or Admin</Text>
             </TouchableOpacity>
           </View>
           <Text style={styles.passwordLabel}>School (teachers: select yours)</Text>
@@ -173,7 +172,7 @@ export default function LoginScreen({ navigation }: any) {
 
           {mode === 'password' ? (
             <>
-              <Text style={[styles.forgotLinkText, { marginTop: Spacing.xs }]}>Administrators: enter your password. Students, parents and teachers: use the PIN tab — including a temporary six-digit PIN from the school. Only use this tab if you still have an older code or password from the school; you will then set your own six-digit PIN.</Text>
+              <Text style={[styles.forgotLinkText, { marginTop: Spacing.xs }]}>Teachers: enter the four-digit numeric password issued by the school. Administrators: enter your password. Students and parents: use the six-digit PIN tab.</Text>
               <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')} style={styles.forgotLink} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                 <Text style={styles.forgotLinkText}>Forgot password?</Text>
               </TouchableOpacity>
