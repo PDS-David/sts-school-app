@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, RefreshControl, TouchableOpacity, Modal } from 'react-native';
 import api from '../../api/client';
 import { useAuth } from '../../api/AuthContext';
@@ -28,10 +28,10 @@ export default function TeacherDashboardHomeScreen({ navigation }: any) {
   }, [user?.id, user?.school_code, refreshKey]);
 
   const openStudent = (student: TeacherRosterStudent) => setSelectedStudentId(student.id);
-  const closeStudentRecord = () => {
+  const closeStudentRecord = useCallback(() => {
     setSelectedStudentId(null);
     setRefreshKey(value => value + 1);
-  };
+  }, []);
   // Reuse the existing Reports stack for record-entry screens while keeping the
   // selected student's record in a dashboard modal. No duplicate navigation
   // stack or teacher-reporting implementation is introduced.
@@ -42,7 +42,7 @@ export default function TeacherDashboardHomeScreen({ navigation }: any) {
       navigation.getParent()?.navigate('ReportsTab', { screen, params });
     },
     goBack: closeStudentRecord,
-  }), [navigation]);
+  }), [navigation, closeStudentRecord]);
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
