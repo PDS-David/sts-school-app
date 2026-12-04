@@ -1392,9 +1392,7 @@ router.get('/export/excel', async (req, res) => {
 
   const sessionCompletenessRows = [...sessionGroups.values()].map(group => {
     const entries = [...group.entries].sort((a, b) => termRank(String(a.term.name)) - termRank(String(b.term.name)));
-    if (entries.length > 3) {
-      throw new Error(`Data integrity issue: ${entries.length} terms found for ${group.academicYear} — a session must have exactly 3.`);
-    }
+    // Preserve malformed/legacy sessions in the export as an explicit status; do not fail the entire workbook.
     const expectedSubjectCount = entries[0]?.item.expected_subject_count ?? 0;
     const completeSessionSubjectCount = entries.length === 3
       ? (entries[0]?.item.subjects ?? []).filter((subject: any) =>
