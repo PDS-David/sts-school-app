@@ -118,6 +118,22 @@ async function withFixture(
     const studentB = await makeStudent('primary', CLASS_B);
     const deletedStudentB = await makeStudent('primary', CLASS_B, { deleted: true });
     students.push(studentA, studentB, deletedStudentB);
+    const { rows: currentTerms } = await query(
+      'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1',
+      ['primary'],
+    );
+    const progressionYear = String(currentTerms[0]?.academic_year ?? '(no current term)');
+    for (const [studentId, className, actorId] of [
+      [studentA, CLASS_A, teacherA.id],
+      [studentB, CLASS_B, teacherB.id],
+      [deletedStudentB, CLASS_B, teacherB.id],
+    ] as const) {
+      await query(
+        `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
+         VALUES($1,'retained',$2,$3,jsonb_build_object('academic_year',$4::text,'decision','retain','actor_role','teacher'))`,
+        [studentId, className, actorId, progressionYear],
+      );
+    }
 
     const app = express();
     app.use(express.json());
@@ -159,11 +175,12 @@ async function withFixture(
     });
   } finally {
     if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
-    if (termIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]);
     if (students.length) {
+      await query('DELETE FROM attendance WHERE student_id=ANY($1::uuid[])', [students]).catch(() => undefined);
       await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [students]);
-      await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [students]);
+      await query('UPDATE students SET deleted_at=COALESCE(deleted_at,now()),user_id=NULL WHERE id=ANY($1::uuid[])', [students]);
     }
+    if (termIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]);
     if (actors.length) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [actors.map(a => a.id)]);
     await removeFixtureClasses();
   }
