@@ -258,10 +258,24 @@ function AdminUsersScreenContent() {
     // The selected class/subject name is also the teacher's display name.
     const payload: any = {
       ...form,
-      full_name: form.role === 'teacher'
-        ? (selectedTeacherDisplayName || form.username)
-        : form.username,
+      // Editing account identity must never replace the person's real name
+      // with the login/role label. New teacher accounts retain the legacy
+      // class/subject display-name convention.
+      full_name: editUser
+        ? editUser.full_name
+        : form.role === 'teacher'
+          ? (selectedTeacherDisplayName || form.username)
+          : form.username,
     };
+    // Allocation is an explicit administrator action, not a side effect of
+    // editing contact details or account status. Keep existing grants intact;
+    // use the dedicated allocation/review workflow to change them.
+    if (editUser) {
+      delete payload.assigned_class;
+      delete payload.assigned_class_names;
+      delete payload.assigned_subject_ids;
+      delete payload.assigned_class_subjects;
+    }
     // The form keeps these as strings, but an empty value means "none": send null
     // instead of '' so the server never stores an empty string for them.
     payload.school_code = form.school_code || null;
