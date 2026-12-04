@@ -165,9 +165,9 @@ export default function LoginScreen({ navigation }: any) {
 
           <View style={styles.recoveryLinks}>
             <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Text style={styles.forgotLinkText}>Forgot password?</Text>
+              <Text style={styles.forgotLinkText}>Forgot admin password?</Text>
             </TouchableOpacity>
-            <Text style={styles.forgotLinkText}>Forgot PIN? Contact your school admin.</Text>
+            <Text style={styles.forgotLinkText}>Forgot PIN? Contact your school administrator.</Text>
           </View>
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
