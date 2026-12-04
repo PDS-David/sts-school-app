@@ -1554,7 +1554,7 @@ router.post('/users/:id/restore-registration', async (req, res) => {
   });
 
   if (result.status !== 200) return res.status(result.status).json({ error: result.error });
-  return res.json({ ok: true, pending_admin_review: true, access_granted: false });
+  return res.json({ ok: true, pending_admin_review: true, login_allowed: true, teacher_dashboard_access_granted: false });
 });
 
 export default router;
