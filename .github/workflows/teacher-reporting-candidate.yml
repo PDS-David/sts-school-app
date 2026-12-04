@@ -1,10 +1,11 @@
-name: LTA5 combined teacher-reporting candidate
+name: STS combined teacher workflow validation
 
 on:
   push:
     branches:
       - integration/teacher-reporting-candidate-20261203
       - integration/teacher-allocation-reporting-combined-20261203
+      - feat/teacher-dashboard-student-workflow-20261204
   pull_request:
     branches: [master]
     paths:
@@ -27,7 +28,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: lta5-teacher-reporting-candidate-${{ github.event.pull_request.number || github.ref }}
+  group: sts-teacher-workflow-validation-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -72,6 +73,7 @@ jobs:
         run: >-
           node --import tsx --test --test-concurrency=1
           tests/backend-pin-auth.integration.test.mts
+          tests/backend-six-digit-pin-policy.integration.test.mts
           tests/backend-credential-attempts.integration.test.mts
           tests/backend-admin-user-school-scope.integration.test.mts
           tests/backend-teacher-reporting-session-compat.integration.test.mts
@@ -142,6 +144,8 @@ jobs:
           tests/mobile/score-null-not-zero.test.mts
           tests/mobile/score-entry-screen.test.mts
           tests/mobile/teacher-reporting-workflow.test.mts
+          tests/mobile/teacher-roster-workflow.test.mts
+          tests/mobile/teacher-dashboard-home-screen.test.mts
       - name: Run report template regressions
         run: node --import tsx --test tests/mobile/report-template.test.mts tests/mobile/session-report-template.test.mts
       - name: Typecheck backend
