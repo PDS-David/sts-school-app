@@ -225,3 +225,104 @@ test('DEF-009 Finance Admin rejection: audited with reason, sessions revoked, re
     await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [all.map(u => u.id)]);
   }
 });
+
+
+test('Rejected teacher restoration returns the account to review without approving or changing its requested Primary 2 allocation', async () => {
+  const admin = await createUser('restore-ops', 'admin', 'primary');
+  const teacher = await createUser('restore-teacher', 'teacher', 'primary', true);
+  const className = 'Primary 2';
+  let classId = 0;
+  let createdClass = false;
+  let server: Server | undefined;
+  try {
+    const existingClass = await query(
+      'SELECT id FROM classes WHERE school_code=$1 AND name=$2 ORDER BY id LIMIT 1',
+      ['primary', className],
+    );
+    if (existingClass.rows[0]) {
+      classId = Number(existingClass.rows[0].id);
+    } else {
+      const created = await query(
+        'INSERT INTO classes(school_code,name) VALUES($1,$2) RETURNING id',
+        ['primary', className],
+      );
+      classId = Number(created.rows[0].id);
+      createdClass = true;
+    }
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin)
+       VALUES($1,'primary',$2,'class_teacher',NULL,'pending','self_registration')`,
+      [teacher.id, classId],
+    );
+    await query(
+      'UPDATE users SET is_active=FALSE,revocation_reason=$2 WHERE id=$1',
+      [teacher.id, 'Initial registration rejected; review requested again'],
+    );
+
+    const started = await startServer();
+    server = started.server;
+    const call = (method: string, token: string, path: string, body?: Record<string, unknown>) =>
+      fetch(`${started.baseUrl}${path}`, {
+        method,
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+
+    const before = await call('GET', admin.token, '/admin/users');
+    assert.equal(before.status, 200);
+    const beforeRows = (await before.json() as { users: Array<Record<string, unknown>> }).users;
+    const hiddenTeacher = beforeRows.find(row => row.id === teacher.id);
+    assert.ok(hiddenTeacher, 'inactive rejected teacher remains in the admin user register');
+    assert.equal(hiddenTeacher.is_active, false);
+    assert.equal(hiddenTeacher.pending_admin_review, true);
+    assert.equal(hiddenTeacher.revocation_reason, 'Initial registration rejected; review requested again');
+
+    // Ordinary reactivation is blocked for rejected teachers; the explicit,
+    // audited restore action is the only route back into the review queue.
+    const genericReactivate = await call('PUT', admin.token, `/admin/users/${teacher.id}`, { is_active: true });
+    assert.equal(genericReactivate.status, 409);
+
+    const restored = await call('POST', admin.token, `/admin/users/${teacher.id}/restore-registration`, {});
+    assert.equal(restored.status, 200);
+    assert.deepEqual(await restored.json(), { ok: true, pending_admin_review: true, access_granted: false });
+
+    const account = await state(teacher.id);
+    assert.deepEqual(
+      { active: account.is_active, pending: account.pending_admin_review, reason: account.revocation_reason },
+      { active: true, pending: true, reason: null },
+    );
+
+    const { rows: allocation } = await query(
+      `SELECT class_id,status,origin,role FROM teacher_assignments WHERE user_id=$1`,
+      [teacher.id],
+    );
+    assert.deepEqual(allocation.map(row => [Number(row.class_id), row.status, row.origin, row.role]),
+      [[classId, 'pending', 'self_registration', 'class_teacher']],
+      'the original Primary 2 request remains pending and unchanged',
+    );
+
+    const pendingResponse = await call('GET', admin.token, '/registrations/pending');
+    assert.equal(pendingResponse.status, 200);
+    const pendingRows = (await pendingResponse.json() as { registrations: Array<Record<string, unknown>> }).registrations;
+    const visibleAgain = pendingRows.find(row => row.id === teacher.id);
+    assert.ok(visibleAgain, 'restored teacher reappears in the registration review queue');
+    const requests = visibleAgain.requested_teacher_assignments as Array<Record<string, unknown>>;
+    assert.ok(requests.some(row => row.class_name === className && row.status === 'pending'));
+
+    const genericApproval = await call('POST', admin.token, `/registrations/${teacher.id}/approve`, {});
+    assert.equal(genericApproval.status, 409, 'teacher must receive a fresh explicit allocation before approval');
+
+    const { rows: audit } = await query(
+      `SELECT actor_role,detail FROM audit_log
+        WHERE entity_id=$1 AND action='restore_rejected_teacher_registration_for_review'`,
+      [teacher.id],
+    );
+    assert.equal(audit.length, 1);
+    assert.equal(audit[0].actor_role, 'admin');
+    assert.match(audit[0].detail, /fresh review/i);
+  } finally {
+    if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
+    await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [[admin.id, teacher.id]]);
+    if (createdClass && classId) await query('DELETE FROM classes WHERE id=$1', [classId]);
+  }
+});
