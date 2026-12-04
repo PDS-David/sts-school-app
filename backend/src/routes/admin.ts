@@ -228,6 +228,33 @@ function blankToNull<T>(v: T): T | null {
   return v;
 }
 
+/**
+ * Normalize administrator-entered access expiry values. Date-only values are
+ * inclusive calendar dates: access remains valid through the end of that UTC
+ * date. Timestamp values retain their supplied instant. Invalid calendar
+ * dates and invalid timestamps are rejected instead of being stored.
+ */
+function normalizeAccessExpiry(value: unknown): { ok: true; value: string | null } | { ok: false } {
+  if (value === undefined || value === null || value === '') return { ok: true, value: null };
+  if (typeof value !== 'string') return { ok: false };
+  const input = value.trim();
+  if (!input) return { ok: false };
+  const dateOnly = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(input);
+  if (dateOnly) {
+    const year = Number(dateOnly[1]);
+    const month = Number(dateOnly[2]);
+    const day = Number(dateOnly[3]);
+    const start = new Date(Date.UTC(year, month - 1, day));
+    if (start.getUTCFullYear() !== year || start.getUTCMonth() !== month - 1 || start.getUTCDate() !== day) {
+      return { ok: false };
+    }
+    return { ok: true, value: new Date(start.getTime() + 86_400_000 - 1).toISOString() };
+  }
+  const timestamp = new Date(input);
+  if (!Number.isFinite(timestamp.getTime())) return { ok: false };
+  return { ok: true, value: timestamp.toISOString() };
+}
+
 /** Teacher PINs are exactly six numeric digits. */
 export const TEACHER_PIN_FORMAT_MESSAGE = 'Teacher PIN must be exactly six digits (numbers only).';
 
@@ -271,7 +298,9 @@ router.post('/users', async (req, res) => {
 
   // access_expires_at only makes sense for teacher/parent credentials the admin
   // is handing out for a limited time. Admin accounts never expire this way.
-  const expiresAt = (role === 'teacher' || role === 'parent') ? (access_expires_at ?? null) : null;
+  const expiry = normalizeAccessExpiry(access_expires_at);
+  if (!expiry.ok) return res.status(400).json({ error: 'access_expires_at must be a valid ISO timestamp or YYYY-MM-DD date.' });
+  const expiresAt = (role === 'teacher' || role === 'parent') ? expiry.value : null;
 
   // Teacher accounts: admin sets the initial six-digit PIN.
   // rather than self-activating via a one-time code. Deliberately scoped to
@@ -450,6 +479,10 @@ router.put('/users/:id', async (req, res) => {
   const phoneN = blankToNull(phone);
   const emailN = blankToNull(email);
   const reactivating = is_active === true;
+  const expiry = access_expires_at === undefined || access_expires_at === null
+    ? { ok: true as const, value: null }
+    : normalizeAccessExpiry(access_expires_at);
+  if (!expiry.ok) return res.status(400).json({ error: 'access_expires_at must be a valid ISO timestamp or YYYY-MM-DD date.' });
   const hasSubjectIds = assigned_subject_ids !== undefined;
   const hasClassNames = assigned_class_names !== undefined;
   const hasClassSubjectGrants = assigned_class_subjects !== undefined;
@@ -588,7 +621,7 @@ router.put('/users/:id', async (req, res) => {
            revocation_reason = CASE WHEN $11 THEN NULL ELSE COALESCE($12, revocation_reason) END
          WHERE id=$10 RETURNING id,username,role,is_active,access_expires_at,revocation_reason`,
         [full_name, role, schoolCodeN, assignedClassN, is_active, phoneN, emailN,
-         access_expires_at ?? null, (!!clear_expiry || reactivating), req.params.id, reactivating, revocation_reason ?? null,
+         expiry.value, (!!clear_expiry || reactivating), req.params.id, reactivating, revocation_reason ?? null,
          hasClassNames || convertedType, nextClassNames, teacherClassExplicit, nextClassUsername],
       );
       if (!rows[0]) return { user: null };
