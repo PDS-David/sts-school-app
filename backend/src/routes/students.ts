@@ -87,7 +87,8 @@ router.get('/', requirePerm('students.read'), async (req, res) => {
   // the school's current academic year (null when none or voided), so a retained
   // student stays visibly decided in later class lists. See utils/rosterDecisions.ts.
   const decisionJoin = ` LEFT JOIN LATERAL (
-      SELECT e.details->>'decision' AS roster_decision
+      SELECT e.details->>'decision' AS roster_decision,
+             COALESCE(e.details->>'decision' IN ('promote','retain','promoted_in') OR e.details->>'action'='demote',FALSE) AS roster_progression_saved
         FROM report_roster_membership_events e
        WHERE e.student_id=s.id
          AND e.details->>'academic_year' = COALESCE(
