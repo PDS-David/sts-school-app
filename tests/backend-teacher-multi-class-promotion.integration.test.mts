@@ -330,6 +330,7 @@ test('subject-only, unassigned and legacy-only teachers cannot make roster decis
   const studentId = await makeStudent(school, 'Primary 2', `Subject Teacher Target ${suffix}`);
 
   for (const [name, actor] of [['subject-only', subjectOnly], ['no assignment', nothing], ['legacy-only', legacyOnly]] as const) {
+    assert.equal((await progressionOptions(actor, studentId)).status, 404, `${name} teacher cannot inspect class progression for an unassigned student`);
     for (const action of ['promote', 'retain', 'remove', 'demote', 'reinstate']) {
       const response = await decide(actor, studentId, { action });
       assert.equal(response.status, 403, `${name} teacher must not ${action}`);
@@ -475,6 +476,17 @@ for (const transition of CROSS_SCHOOL_PROMOTIONS) {
 
     const fullName = `Cross School Guard ${suffix}`;
     const sourceId = await makeStudent(fromSchool, fromClass, fullName);
+    const progression = await progressionOptions(classTeacher, sourceId);
+    assert.equal(progression.status, 200);
+    assert.deepEqual(progression.body, {
+      current_class: fromClass,
+      previous_class: anchorClass,
+      next_class: toClass,
+      promote_requires_admin: true,
+      can_promote: false,
+      can_demote: true,
+      can_retain: true,
+    }, 'the teacher sees the proposed cross-school destination but cannot perform it');
     await withHistory(fromSchool, sourceId, suffix, true);
     const { rows: scoreRows } = await query('SELECT term_id FROM scores WHERE student_id=$1', [sourceId]);
     await query('INSERT INTO attendance(student_id,term_id,days_present) VALUES($1,$2,18)', [sourceId, scoreRows[0].term_id]);
