@@ -81,8 +81,9 @@ router.get('/', requirePerm('students.read'), async (req, res) => {
   // profiles never appear in the physical student-report roster.
   const reportRosterJoin = " JOIN report_roster_memberships rrm ON rrm.student_id=s.id AND rrm.status='active'";
   const teacherPersonalFields = user.role === 'teacher' ? '' : 's.gender,s.date_of_birth,';
-  const teacherProjection = user.role === 'teacher' ? 's.id,s.admission_number,s.full_name,rrm.class_name AS class_name' : `s.id,s.admission_number,s.full_name,rrm.class_name AS class_name,${teacherPersonalFields}s.school_code,s.created_at`;
-  // roster_decision: the student's standing promote/retain/promoted_in decision for
+  const canDemoteProjection = `EXISTS (SELECT 1 FROM classes current_class JOIN classes previous_class ON previous_class.school_code=current_class.school_code AND previous_class.id<current_class.id WHERE current_class.school_code=s.school_code AND current_class.name=rrm.class_name) AS can_demote`;
+  const teacherProjection = user.role === 'teacher' ? `s.id,s.admission_number,s.full_name,rrm.class_name AS class_name,${canDemoteProjection}` : `s.id,s.admission_number,s.full_name,rrm.class_name AS class_name,${teacherPersonalFields}s.school_code,s.created_at,${canDemoteProjection}`;
+  // roster_decision: the student's standing promote/retain/demote/promoted_in decision for
   // the school's current academic year (null when none or voided), so a retained
   // student stays visibly decided in later class lists. See utils/rosterDecisions.ts.
   const decisionJoin = ` LEFT JOIN LATERAL (
@@ -946,7 +947,7 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
   const toClass = names[targetIdx];
 
   const changed = await withTransaction(async (client) => {
-    const gated = await gate(client, action === 'promote' ? 'decide' : 'correct');
+    const gated = await gate(client, action === 'promote' || user.role === 'teacher' ? 'decide' : 'correct');
     if (!gated.ok) return gated;
     const updated = await client.query(
       `UPDATE report_roster_memberships
