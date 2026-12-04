@@ -617,7 +617,7 @@ router.put('/users/:id', async (req, res) => {
                                      WHEN $13 THEN $14::text[] ELSE assigned_class_names END,
            is_active=COALESCE($5,is_active),
            phone=COALESCE($6,phone), email=COALESCE($7,email),
-           access_expires_at = CASE WHEN $9 THEN NULL ELSE COALESCE($8, access_expires_at) END,
+           access_expires_at = CASE WHEN COALESCE($2,role) NOT IN ('teacher','parent') THEN NULL WHEN $9 THEN NULL ELSE COALESCE($8, access_expires_at) END,
            revocation_reason = CASE WHEN $11 THEN NULL ELSE COALESCE($12, revocation_reason) END
          WHERE id=$10 RETURNING id,username,role,is_active,access_expires_at,revocation_reason`,
         [full_name, role, schoolCodeN, assignedClassN, is_active, phoneN, emailN,
