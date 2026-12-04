@@ -1009,6 +1009,53 @@ function classTermReportScope(req: Request, res: Response) {
   return scope.schoolCode;
 }
 
+async function getClassTermCompleteness(
+  schoolCode: string,
+  className: string,
+  termId: number,
+  daysOpened: number,
+  userId: string,
+) {
+  const scoreStudents = await getStudentTermCompleteness({
+    schoolCode, termIds: [termId], className, onlyEnteredAssessments: true,
+    access: { role: 'admin', userId },
+  });
+  const attendanceRequired = Number(daysOpened) > 0;
+  const { rows: attendanceMissing } = attendanceRequired ? await query(
+    `SELECT st.id AS student_id, st.full_name AS student_name, st.admission_number
+       FROM students st
+       JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
+       LEFT JOIN attendance a ON a.student_id=st.id AND a.term_id=$3
+      WHERE st.school_code=$1 AND st.deleted_at IS NULL AND rrm.class_name=$2
+        AND a.id IS NULL
+      ORDER BY st.full_name, st.id`,
+    [schoolCode, className, termId],
+  ) : { rows: [] as any[] };
+  const missingAttendanceIds = new Set(attendanceMissing.map((row: any) => String(row.student_id)));
+  const students = scoreStudents.map((student: any) => {
+    const attendanceMissingForStudent = attendanceRequired && missingAttendanceIds.has(String(student.student_id));
+    return {
+      ...student,
+      attendance_recorded: !attendanceMissingForStudent,
+      attendance_missing: attendanceMissingForStudent,
+      is_complete: student.is_complete && !attendanceMissingForStudent,
+    };
+  });
+  const summary = {
+    student_count: students.length,
+    complete_students: students.filter((item: any) => item.is_complete).length,
+    incomplete_students: students.filter((item: any) => !item.is_complete).length,
+    expected_subject_assessments: students.reduce((sum: number, item: any) => sum + item.expected_subject_count, 0),
+    complete_subject_assessments: students.reduce((sum: number, item: any) => sum + item.complete_subject_count, 0),
+    incomplete_subject_assessments: students.reduce((sum: number, item: any) => sum + item.incomplete_subject_count, 0),
+    attendance_required: attendanceRequired,
+    attendance_complete_students: attendanceRequired ? students.length - attendanceMissing.length : null,
+    attendance_incomplete_students: attendanceRequired ? attendanceMissing.length : null,
+    is_complete: students.length > 0 && students.every((item: any) => item.is_complete),
+  };
+  return { students, summary, attendance_missing_students: attendanceMissing };
+}
+
 router.get('/class-term-report-settings', async (req, res) => {
   const schoolCode = classTermReportScope(req, res);
   if (!schoolCode) return;
@@ -1038,24 +1085,15 @@ router.get('/class-term-report-completeness', async (req, res) => {
   if (!className || !Number.isSafeInteger(termId) || termId <= 0) return res.status(400).json({ error: 'A class_name and valid term_id are required.' });
   const [{ rows: classes }, { rows: terms }] = await Promise.all([
     query('SELECT 1 FROM classes WHERE school_code=$1 AND name=$2', [schoolCode, className]),
-    query('SELECT id,name,academic_year FROM terms WHERE school_code=$1 AND id=$2', [schoolCode, termId]),
+    query('SELECT id,name,academic_year,days_opened FROM terms WHERE school_code=$1 AND id=$2', [schoolCode, termId]),
   ]);
   if (!classes[0] || !terms[0]) return res.status(404).json({ error: 'The selected class or reporting term does not belong to this school.' });
-  const students = await getStudentTermCompleteness({
-    schoolCode, termIds: [termId], className, onlyEnteredAssessments: true,
-    access: { role: 'admin', userId: req.user!.id },
-  });
-  const summary = {
-    student_count: students.length,
-    complete_students: students.filter(item => item.is_complete).length,
-    incomplete_students: students.filter(item => !item.is_complete).length,
-    expected_subject_assessments: students.reduce((sum, item) => sum + item.expected_subject_count, 0),
-    complete_subject_assessments: students.reduce((sum, item) => sum + item.complete_subject_count, 0),
-    incomplete_subject_assessments: students.reduce((sum, item) => sum + item.incomplete_subject_count, 0),
-    is_complete: students.length > 0 && students.every(item => item.is_complete),
-  };
+  const completeness = await getClassTermCompleteness(
+    schoolCode, className, termId, Number(terms[0].days_opened ?? 0), req.user!.id,
+  );
+  const { students, summary, attendance_missing_students } = completeness;
   const { rows: existing } = await query("SELECT id,generated_at,roster_student_count FROM class_term_report_documents WHERE school_code=$1 AND class_name=$2 AND term_id=$3", [schoolCode, className, termId]);
-  return res.json({ term: terms[0], class_name: className, summary, students, document: existing[0] ?? null });
+  return res.json({ term: terms[0], class_name: className, summary, students, attendance_missing_students, document: existing[0] ?? null });
 });
 
 router.post('/class-term-reports/generate', async (req, res) => {
@@ -1074,18 +1112,20 @@ router.post('/class-term-reports/generate', async (req, res) => {
     query('SELECT id,name,academic_year FROM terms WHERE school_code=$1 AND id=$2', [schoolCode, termId]),
   ]);
   if (!classes[0] || !terms[0]) return res.status(404).json({ error: 'The selected class or reporting term does not belong to this school.' });
-  const students = await getStudentTermCompleteness({
-    schoolCode, termIds: [termId], className, onlyEnteredAssessments: true,
-    access: { role: 'admin', userId: req.user!.id },
-  });
-  if (!students.length || students.some(item => !item.is_complete)) {
+  const completeness = await getClassTermCompleteness(
+    schoolCode, className, termId, Number(terms[0].days_opened ?? 0), req.user!.id,
+  );
+  const { students, summary, attendance_missing_students } = completeness;
+  if (!students.length || !summary.is_complete) {
     return res.status(409).json({
-      error: 'The consolidated class result cannot be generated while active students have incomplete entered assessments.',
+      error: 'The consolidated class result cannot be generated while active students have incomplete entered assessments or required attendance records.',
       incomplete_students: students.filter(item => !item.is_complete).map(item => ({
         student_id: item.student_id, student_name: item.student_name,
         incomplete_subject_count: item.incomplete_subject_count,
         subjects: item.subjects.filter(subject => !subject.is_complete),
+        attendance_missing: item.attendance_missing,
       })),
+      attendance_missing_students,
     });
   }
   const { rows: inserted } = await query(
