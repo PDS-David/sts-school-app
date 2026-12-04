@@ -96,10 +96,10 @@ test('reserved: role word plus digits is reserved, role word plus anything else 
   }
 });
 
-test('reserved: legacy pry/grade aliases are one or two digits only', () => {
+test('reserved: legacy PRY/Primary/Grade class aliases are one or two digits only', () => {
   const none = new Set<string>();
-  for (const raw of ['pry1', 'pry6', 'pry12', 'grade1', 'grade10', 'pry.1', 'grade-3']) assert.equal(isReservedUsername(raw, none), true, raw);
-  for (const raw of ['pry123', 'grade100', 'pry', 'grade', 'pryx', 'gradeA']) assert.equal(isReservedUsername(raw, none), false, raw);
+  for (const raw of ['pry1', 'pry6', 'pry12', 'primary1', 'primary6', 'grade1', 'grade10', 'pry.1', 'grade-3']) assert.equal(isReservedUsername(raw, none), true, raw);
+  for (const raw of ['pry123', 'primary7', 'grade100', 'pry', 'grade', 'pryx', 'gradeA']) assert.equal(isReservedUsername(raw, none), false, raw);
 });
 
 test('reserved: class-derived names match with or without separators, across any school\'s class list', () => {
