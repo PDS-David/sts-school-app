@@ -80,7 +80,7 @@ export function ClassSummaryScreen({ navigation }: any) {
       // pick up another school's same-named class too.
       const sc = selectedSchoolCode ?? undefined;
       const { data } = await api.get('/scores', {
-        params: { class_name: selClass, term_id: selTerm, school_code: sc },
+        params: { class_name: selClass, term_id: selTerm, school_code: sc, pdf_gate: true },
       });
       if (requestId === scoresRequestRef.current) {
         setCompleteness(data.completeness ?? []);
