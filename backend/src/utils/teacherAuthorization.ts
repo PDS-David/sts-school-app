@@ -41,6 +41,11 @@ export async function loadTeacherGrants(db: Queryable, userId: string, schoolCod
       WHERE ta.user_id = $1 AND ta.school_code = $2 AND ta.status = 'approved'`,
     [userId, schoolCode],
   );
+  const roles = new Set(rows.map((row: any) => row.role));
+  // Defence in depth for legacy or corrupted accounts: a teacher with both
+  // assignment categories receives neither authority until an administrator
+  // explicitly converts the account to one role.
+  if (roles.size > 1) return { schoolCode, classTeacherClasses: [], subjectGrants: {} };
   const classTeacher = new Set<string>();
   const subjectGrants: Record<string, Set<number>> = {};
   for (const r of rows) {
