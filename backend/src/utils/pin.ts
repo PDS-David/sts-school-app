@@ -109,7 +109,7 @@ export async function verifyCredential(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<boolean> {
   if (version === PIN_HASH_VERSION) {
-    if (!/^\d{4}$|^\d{6}$/.test(typed)) return false;
+    if (!/^(?:\d{4}|\d{6})$/.test(typed)) return false;
     return bcrypt.compare(pepperedInput(typed, env), hash);
   }
   return bcrypt.compare(typed, hash);
