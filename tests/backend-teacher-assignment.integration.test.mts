@@ -440,6 +440,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
     ], 'only explicitly removed legacy-backed pairs are revoked; newly selected exact pairs are approved');
   } finally {
     if (studentId) {
+      await query('DELETE FROM scores WHERE student_id=$1', [studentId]);
       await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [studentId]);
       await query('UPDATE students SET deleted_at=COALESCE(deleted_at,now()),user_id=NULL WHERE id=$1', [studentId]);
     }
