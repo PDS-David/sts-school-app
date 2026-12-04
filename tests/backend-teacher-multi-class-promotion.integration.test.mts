@@ -115,6 +115,11 @@ const decide = (actor: Actor, studentId: string, body: Record<string, unknown>) 
   method: 'POST', headers: actor.headers, body: JSON.stringify(body),
 });
 
+const progressionOptions = async (actor: Actor, studentId: string) => {
+  const response = await fetch(`${baseUrl}/${studentId}/progression-options`, { headers: actor.headers });
+  return { status: response.status, body: await response.json() as Record<string, any> };
+};
+
 const roster = async (actor: Actor, className?: string) => {
   const response = await fetch(className ? `${baseUrl}?class_name=${encodeURIComponent(className)}` : baseUrl, { headers: actor.headers });
   const body = await response.json() as { students?: Array<{ id: string; class_name: string }>; error?: string };
@@ -177,6 +182,14 @@ test('single-class teacher: sees only that class and can promote, retain and rem
     'a one-class teacher sees exactly their own class without choosing one');
   assert.ok(listed.students.every(s => s.class_name === 'Primary 2'));
 
+  const options = await progressionOptions(teacher, promoteId);
+  assert.equal(options.status, 200);
+  assert.deepEqual(options.body, {
+    current_class: 'Primary 2', previous_class: null, next_class: 'Primary 3',
+    promote_requires_admin: false, can_promote: true, can_demote: false, can_retain: true,
+  });
+  const destinationTeacher = await makeActor({ role: 'teacher', school, label: 'destination', suffix, assignedClass: 'Primary 3', approvedClasses: ['Primary 3'] });
+
   const promoted = await decide(teacher, promoteId, { action: 'promote', expected_class_name: 'Primary 2' });
   assert.equal(promoted.status, 200);
   const promotedBody = await promoted.json() as { from_class: string; to_class: string; online_account_unchanged: boolean };
@@ -185,6 +198,10 @@ test('single-class teacher: sees only that class and can promote, retain and rem
   assert.equal((await decide(teacher, removeId, { action: 'remove' })).status, 200);
 
   assert.deepEqual(await membership(promoteId), { class_name: 'Primary 3', status: 'active' });
+  const destinationRoster = await roster(destinationTeacher, 'Primary 3');
+  assert.equal(destinationRoster.status, 200);
+  assert.ok(destinationRoster.students.some(student => student.id === promoteId),
+    'destination class teacher sees the student on the next roster request');
   assert.deepEqual(await membership(retainId), { class_name: 'Primary 2', status: 'active' });
   assert.deepEqual(await membership(removeId), { class_name: 'Primary 2', status: 'removed' });
   assert.deepEqual(await membership(otherClassId), { class_name: 'Primary 4', status: 'active' }, 'a student outside the class is untouched');
