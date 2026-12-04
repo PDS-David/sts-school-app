@@ -10,6 +10,7 @@ import api from '../../api/client';
 import { hasTeacherClassReportingAccess } from '../../utils/teacherReporting';
 
 const ITEMS: { icon: keyof typeof Ionicons.glyphMap; label: string; sub: string; screen: string; color: string }[] = [
+  { icon: 'checkmark-done-circle-outline', label: 'Reporting Completeness', sub: 'See entered marks and identify outstanding student subject records for each approved class', screen: 'TeacherAnalytics', color: '#00838F' },
   { icon: 'person-add-outline', label: 'Add Student', sub: 'Create a student record in your assigned physical class', screen: 'AddStudent', color: '#2E7D32' },
   { icon: 'people-outline', label: 'Student Reports', sub: 'Select a student in your assigned physical class and generate their report', screen: 'Students', color: '#1565C0' },
   { icon: 'create-outline', label: 'Enter / Edit Scores', sub: 'Record continuous assessment and examination scores', screen: 'ScoreEntry', color: '#C62828' },
@@ -48,7 +49,7 @@ export default function TeacherClassesScreen({ navigation }: any) {
   const hasClassTeacherAccess = hasTeacherClassReportingAccess(classTeacherClasses);
   // Subject remarks is available to every approved subject teacher; class-level actions require class-teacher scope.
   const visibleItems = user?.role === 'teacher' && !hasClassTeacherAccess
-    ? ITEMS.filter(item => item.screen === 'Students' || item.screen === 'ScoreEntry' || item.screen === 'SubjectRemarks')
+    ? ITEMS.filter(item => item.screen === 'TeacherAnalytics' || item.screen === 'Students' || item.screen === 'ScoreEntry' || item.screen === 'SubjectRemarks')
     : ITEMS;
   const menuItems = ITEMS.filter(item => item.screen === 'Attendance' ? attendanceAccess.canTakeAttendance : visibleItems.includes(item));
   return (
