@@ -814,7 +814,7 @@ router.post('/users/:id/assignments', async (req, res) => {
     if (role === 'class_teacher') {
       if (user.assigned_class) {
         await client.query(
-          "UPDATE users SET assigned_class_names=(SELECT ARRAY(SELECT DISTINCT name FROM unnest(COALESCE(assigned_class_names,ARRAY[]::text[]) || ARRAY[$2::text]) AS name WHERE name<>$3 ORDER BY name)) WHERE id=$1",
+          "UPDATE users SET assigned_class_names=(SELECT ARRAY(SELECT DISTINCT value FROM unnest(COALESCE(assigned_class_names,ARRAY[]::text[]) || ARRAY[$2::text]) AS names(value) WHERE value<>$3 ORDER BY value)) WHERE id=$1",
           [user.id, classes[0].name, user.assigned_class],
         );
       } else {
@@ -824,7 +824,7 @@ router.post('/users/:id/assignments', async (req, res) => {
       await client.query('INSERT INTO teacher_subjects(user_id,subject_id) VALUES($1,$2) ON CONFLICT DO NOTHING', [user.id, subject_id]);
       await client.query('INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING', [user.id, class_id, subject_id, req.user!.id]);
       await client.query(
-        "UPDATE users SET assigned_class_names=(SELECT ARRAY(SELECT DISTINCT name FROM unnest(COALESCE(assigned_class_names,ARRAY[]::text[]) || ARRAY[$2::text]) AS name ORDER BY name)) WHERE id=$1",
+        "UPDATE users SET assigned_class_names=(SELECT ARRAY(SELECT DISTINCT value FROM unnest(COALESCE(assigned_class_names,ARRAY[]::text[]) || ARRAY[$2::text]) AS names(value) ORDER BY value)) WHERE id=$1",
         [user.id, classes[0].name],
       );
     }
@@ -861,6 +861,12 @@ router.post('/users/:id/assignments/:assignmentId/approve', async (req, res) => 
       [user.id, conflictingRole],
     );
     if (otherRoleGrants.length) return { status: 409 as const, error: 'A teacher account cannot hold class-teacher and subject-teacher assignments at the same time.' };
+    const { rows: legacySubjectRows } = await client.query('SELECT 1 FROM teacher_subjects WHERE user_id=$1 LIMIT 1', [user.id]);
+    const { rows: legacyPairRows } = await client.query('SELECT 1 FROM teacher_class_subjects WHERE user_id=$1 LIMIT 1', [user.id]);
+    if ((assignment.role === 'subject_teacher' && user.assigned_class) ||
+        (assignment.role === 'class_teacher' && (legacySubjectRows.length || legacyPairRows.length))) {
+      return { status: 409 as const, error: 'A teacher account must be either a class teacher or a subject teacher, never both.' };
+    }
     if (!['pending', 'review_required'].includes(assignment.status)) return { status: 409 as const, error: 'Only a pending or review-required assignment can be approved.' };
     const { rows: classes } = await client.query('SELECT id FROM classes WHERE id=$1 AND school_code=$2', [assignment.class_id, user.school_code]);
     if (!classes[0]) return { status: 400 as const, error: 'The assignment class does not belong to the teacher school.' };
