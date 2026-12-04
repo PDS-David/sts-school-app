@@ -1,11 +1,7 @@
 name: EAS teacher and production release
 
 on:
-  # A dedicated teacher-workflow branch push can build the signed APK without
-  # requiring a separate manual dispatch. The normal manual AAB/APK selector remains.
-  push:
-    branches:
-      - "master"
+  # Releases are deliberately manual: code pushes must never start a build.
   workflow_dispatch:
     inputs:
       build_target:
@@ -54,10 +50,10 @@ jobs:
         run: npx eas-cli@latest project:info
       - name: Prepare build receipt directory
         run: mkdir -p artifacts
-      - name: Build production-connected internal teacher APK
+      - name: Build staging-connected internal teacher APK
         if: env.BUILD_TARGET == 'teacher-apk'
         working-directory: mobile
-        run: npx eas-cli@latest build --platform android --profile preview --non-interactive --wait --json > ../artifacts/eas-teacher-apk.json
+        run: npx eas-cli@latest build --platform android --profile staging --non-interactive --wait --json > ../artifacts/eas-teacher-apk.json
       - name: Build production Android App Bundle
         if: env.BUILD_TARGET == 'production-aab'
         working-directory: mobile
