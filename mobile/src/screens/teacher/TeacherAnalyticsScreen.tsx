@@ -74,6 +74,7 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
             { label: 'Marks pending', value: summary.pending_score_entries ?? 0 },
             { label: 'Marks entered', value: summary.marked_score_entries ?? 0 },
             { label: 'Expected marks', value: summary.expected_score_entries ?? 0 },
+            { label: 'Attendance pending', value: summary.pending_attendance_records ?? '—' },
           ].map(item => (
             <Card key={item.label} style={{ flexGrow: 1, minWidth: '44%' }}>
               <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>{item.label}</Text>
