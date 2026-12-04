@@ -266,9 +266,8 @@ router.post('/login', loginIpFailureLimiter, async (req, res) => {
   // reveal how many digits it protects:
   //   * students/parents with non-six-digit legacy credentials, and teachers
   //     with non-four/non-six-digit legacy credentials, must establish a PIN;
-  //   * six digits (existing PIN holders, administrator-issued temporary
-  //     PINs) → straight to the dashboard; any stale forced-change flag is
-  //     cleared.
+  //   * six-digit PINs for all public roles, or four-digit teacher passwords
+  //     → straight to the dashboard; any stale forced-change flag is cleared.
   // Only the flags move; the account, its records and links are untouched.
   // If the credential was replaced between verification and this step (for
   // example an administrator reset), refuse: no session may be created for the
