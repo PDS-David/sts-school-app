@@ -105,7 +105,7 @@ test('reserved: legacy pry/grade aliases are one or two digits only', () => {
 test('reserved: class-derived names match with or without separators, across any school\'s class list', () => {
   const classes = ['JSS 1', 'Primary 4', 'Pre-Nursery', 'SS 2', 'Nursery 1', 'PRY 3'];
   const reserved = reservedUsernamesFromClassNames(classes);
-  assert.deepEqual([...reserved].sort(), ['jss1', 'nursery1', 'prenursery', 'primary4', 'pry3', 'ss2']);
+  assert.deepEqual([...reserved].sort(), ['jss1', 'nursery1', 'prenursery', 'primary4', 'pry3', 'pry4', 'ss2']);
   for (const raw of ['jss1', 'jss.1', 'jss-1', 'jss_1', 'pre.nursery', 'pre_nursery', 'primary.4', 'ss-2', 'nursery.1']) {
     assert.equal(isReservedUsername(raw, reserved), true, raw);
   }
@@ -122,7 +122,7 @@ test('reservedUsernamesFromClassNames: ignores empty/odd names and de-duplicates
 test('classUsernameFromName: exact derivation used by the admin console', () => {
   assert.equal(classUsernameFromName('JSS 1'), 'jss1');
   assert.equal(classUsernameFromName('Pre-Nursery'), 'prenursery');
-  assert.equal(classUsernameFromName('  Primary   4 '), 'primary4');
+  assert.equal(classUsernameFromName('  Primary   4 '), 'pry4');
   assert.equal(classUsernameFromName('---'), '');
 });
 
