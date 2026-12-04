@@ -4,6 +4,7 @@ import api from '../../api/client';
 import { Loader, Empty, Btn, Input, Badge, Card } from '../../components/UI';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Colors, Spacing, Fonts } from '../../theme';
+import TeacherAllocationReview from './TeacherAllocationReview';
 
 // DEF-009: Finance Admin (and Operations Admin) verify public registrations here. The server enforces who may
 // act and on which school; this screen only presents the three allowed operations: list, approve, reject
@@ -27,6 +28,7 @@ export default function RegistrationReviewScreen() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [approveTarget, setApproveTarget] = useState<Registration | null>(null);
+  const [allocationTarget, setAllocationTarget] = useState<Registration | null>(null);
   const [rejectTarget, setRejectTarget] = useState<Registration | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -124,11 +126,19 @@ export default function RegistrationReviewScreen() {
               </>
             )}
             <View style={styles.actions}>
-              <Btn label="Approve" onPress={() => setApproveTarget(item)} disabled={busy} style={{ flex: 1 }} />
+              {item.role === 'teacher'
+                ? <Btn label="Review & allocate" onPress={() => setAllocationTarget(item)} disabled={busy} style={{ flex: 1 }} />
+                : <Btn label="Approve" onPress={() => setApproveTarget(item)} disabled={busy} style={{ flex: 1 }} />}
               <Btn label="Reject" variant="danger" onPress={() => { setReason(''); setRejectTarget(item); }} disabled={busy} style={{ flex: 1 }} />
             </View>
           </Card>
         )}
+      />
+
+      <TeacherAllocationReview
+        teacher={allocationTarget}
+        onClose={() => setAllocationTarget(null)}
+        onComplete={(message) => { setAllocationTarget(null); setNotice({ title: 'Teacher allocated and approved', message }); void load(); }}
       />
 
       <ConfirmDialog
