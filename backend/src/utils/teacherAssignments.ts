@@ -11,6 +11,7 @@ export async function validateTeacherAssignments(client: PoolClient, schoolCode:
   if (schoolCode !== schoolCode.trim()) throw new TeacherAssignmentValidationError('The teacher school code must not contain surrounding whitespace.');
   if (assignedClass !== null && assignedClass !== undefined && typeof assignedClass !== 'string') throw new TeacherAssignmentValidationError('The assigned class must be text.');
   if (typeof assignedClass === 'string' && assignedClass !== assignedClass.trim()) throw new TeacherAssignmentValidationError('The assigned class must not contain surrounding whitespace.');
+  if (assignedClass?.trim() && subjectIds.length) throw new TeacherAssignmentValidationError('A teacher account must be either a class teacher or a subject teacher, never both.');
   const schools = await client.query('SELECT 1 FROM schools WHERE code=$1', [schoolCode]);
   if (!schools.rows.length) throw new TeacherAssignmentValidationError('The selected teacher school does not exist.');
   if (assignedClass?.trim()) {
@@ -45,6 +46,17 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
   if (invalidSubjects.rows.length) throw new TeacherAssignmentValidationError('A teacher subject allocation is missing or belongs to another school.');
   const invalid = await client.query("SELECT tcs.class_id,tcs.subject_id FROM teacher_class_subjects tcs LEFT JOIN classes c ON c.id=tcs.class_id LEFT JOIN subjects s ON s.id=tcs.subject_id WHERE tcs.user_id=$1 AND (c.id IS NULL OR s.id IS NULL OR c.school_code<>$2 OR s.school_code<>$2)", [userId, schoolCode]);
   if (invalid.rows.length) throw new TeacherAssignmentValidationError('A class/subject assignment is missing or belongs to another school.');
+  const subjectAllocationCount = await client.query(
+    'SELECT (SELECT count(*)::int FROM teacher_subjects WHERE user_id=$1) + (SELECT count(*)::int FROM teacher_class_subjects WHERE user_id=$1) AS n',
+    [userId],
+  );
+  if (anchor && Number(subjectAllocationCount.rows[0]?.n ?? 0) > 0) {
+    throw new TeacherAssignmentValidationError('A class teacher cannot also hold subject-teacher allocations on the same account.');
+  }
+  if (!anchor && names.length && !invalidSubjects.rows.length) {
+    const subjectCount = await client.query('SELECT count(*)::int AS n FROM teacher_subjects WHERE user_id=$1', [userId]);
+    if (Number(subjectCount.rows[0]?.n ?? 0) === 0) throw new TeacherAssignmentValidationError('A subject teacher must have at least one subject and class allocation.');
+  }
   if (anchor) {
     // The anchor class is the one class-teacher identity explicitly selected by
     // the administrator. Registration approval materializes it as pending;
@@ -180,6 +192,11 @@ export async function assertTeacherReadyForApproval(
   }
 
   if (assignedClass?.trim()) {
+    const { rows: subjectRows } = await client.query('SELECT 1 FROM teacher_subjects WHERE user_id=$1 LIMIT 1', [userId]);
+    const { rows: pairRows } = await client.query('SELECT 1 FROM teacher_class_subjects WHERE user_id=$1 LIMIT 1', [userId]);
+    if (subjectRows.length || pairRows.length) {
+      throw new TeacherAssignmentValidationError('A teacher account must be either a class teacher or a subject teacher, never both.');
+    }
     await validateTeacherAssignments(client, schoolCode, assignedClass, []);
     return;
   }
