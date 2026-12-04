@@ -17,10 +17,7 @@ export async function hasSavedClassProgression(
   );
   const academicYear = String(currentTerms[0]?.academic_year ?? '(no current term)');
   const { rows: events } = await db.query(
-    \`SELECT details->>'decision' AS decision, details->>'action' AS action
-       FROM report_roster_membership_events
-      WHERE student_id=$1 AND details->>'academic_year'=$2
-      ORDER BY id DESC LIMIT 1\`,
+    "SELECT details->>'decision' AS decision, details->>'action' AS action FROM report_roster_membership_events WHERE student_id=$1 AND details->>'academic_year'=$2 ORDER BY id DESC LIMIT 1",
     [studentId, academicYear],
   );
   const decision = String(events[0]?.decision ?? '');
