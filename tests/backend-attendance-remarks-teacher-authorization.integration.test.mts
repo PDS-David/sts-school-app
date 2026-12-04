@@ -171,6 +171,15 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
        VALUES($1,$2,$2,'active'),($3,$4,$4,'active'),($5,$6,$6,'active')`,
       [studentIds[0], className, studentIds[1], otherClass, studentIds[2], className],
     );
+    // Class-teacher write fixtures must satisfy the newly enforced annual progression gate.
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
+       VALUES
+         ($1,'retained',$2,jsonb_build_object('academic_year','(no current term)','decision','retain','actor_role','teacher')),
+         ($3,'retained',$4,jsonb_build_object('academic_year','(no current term)','decision','retain','actor_role','teacher')),
+         ($5,'retained',$6,jsonb_build_object('academic_year','(no current term)','decision','retain','actor_role','teacher'))`,
+      [studentIds[0], className, studentIds[1], otherClass, studentIds[2], className],
+    );
 
     const started = await startServer();
     server = started.server;
