@@ -556,6 +556,9 @@ function AdminUsersScreenContent() {
           <TouchableOpacity activeOpacity={1} style={styles.sheet} onPress={() => {}}>
             <Text style={styles.sheetName}>{actionsUser?.full_name || actionsUser?.username}</Text>
             <Text style={styles.sheetMeta}>@{actionsUser?.username} · {actionsUser?.role}</Text>
+            {!!actionsUser?.revocation_reason && (
+              <Text style={styles.sheetMeta}>Recorded reason: {actionsUser.revocation_reason}</Text>
+            )}
 
             {actionsUser?.pending_admin_review && actionsUser?.is_active && (
               <TouchableOpacity
