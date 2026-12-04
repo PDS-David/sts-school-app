@@ -337,7 +337,7 @@ function AdminUsersScreenContent() {
             message: u.role === 'teacher' ? `Six-digit teacher PIN: ${data?.temporary_pin ?? data?.temporary_password}\n\nShare this privately. The teacher signs in using the PIN field and this six-digit PIN.` : isPinRole(u.role) ? `Temporary six-digit PIN: ${data?.temporary_pin ?? data?.temporary_password}\n\nShare this with them privately. They sign in with it straight away. It works as a normal PIN, and they can change it any time from Change PIN (students and parents: Profile).` : `New password: ${data?.temporary_password}\n\nShare this with them privately. They can sign in with it straight away and change it later from More → Change Password.`,
           });
         } catch (e: any) {
-          setInfoDialog({ title: 'Error', message: e?.response?.data?.error ?? 'Could not reset password' });
+          setInfoDialog({ title: 'Error', message: e?.response?.data?.error ?? 'Could not reset sign-in details.' });
         }
       },
     });
