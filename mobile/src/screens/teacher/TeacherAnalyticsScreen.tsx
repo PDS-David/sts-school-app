@@ -117,7 +117,7 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
           </Card>
         ))}
 
-        <TouchableOpacity onPress={() => navigation.getParent()?.navigate('ClassesTab', { screen: 'ScoreEntry' })} style={{ backgroundColor: Colors.primary, padding: Spacing.md, borderRadius: 10, alignItems: 'center', marginTop: Spacing.md }}>
+        <TouchableOpacity onPress={() => navigation.getParent()?.navigate('ReportsTab', { screen: 'ScoreEntry' })} style={{ backgroundColor: Colors.primary, padding: Spacing.md, borderRadius: 10, alignItems: 'center', marginTop: Spacing.md }}>
           <Text style={{ color: Colors.white, fontWeight: '700' }}>Open score entry</Text>
         </TouchableOpacity>
       </ScrollView>
