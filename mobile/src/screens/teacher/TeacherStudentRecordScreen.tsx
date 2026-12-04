@@ -171,14 +171,14 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
               <Btn label="Retry progression preview" variant="outline" onPress={() => setRetry(value => value + 1)} />
             </> : progression ? <>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginBottom: Spacing.sm }}>Current class: {progression.current_class}</Text>
-            {!!rosterDecision && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Decision already recorded this academic year: {rosterDecision}. Promotion or retention cannot be repeated; demotion is available as a correction where permitted.</Text>}
+            {!!rosterDecision && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Decision already recorded this academic year: {rosterDecision}. {rosterDecision === 'demote' ? 'The demotion is final for this academic year.' : 'Demotion to the previous class is available if this placement needs correction.'}</Text>}
             {progression.can_promote && !rosterDecision && progression.next_class && (
               <Btn label={`Promote to ${progression.next_class}`} onPress={() => setConfirmAction('promote')} style={{ marginBottom: Spacing.xs }} />
             )}
             {progression.promote_requires_admin && progression.next_class && (
               <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Proposed next class: {progression.next_class}. This transition crosses the school boundary and must be completed by an administrator.</Text>
             )}
-            {progression.can_demote && progression.previous_class && (
+            {progression.can_demote && progression.previous_class && rosterDecision !== 'demote' && (
               <Btn label={`Demote to ${progression.previous_class}`} variant="outline" onPress={() => setConfirmAction('demote')} style={{ marginBottom: Spacing.xs }} />
             )}
             {progression.can_retain && !rosterDecision && (
