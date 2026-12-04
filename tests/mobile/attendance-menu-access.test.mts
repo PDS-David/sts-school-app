@@ -64,8 +64,8 @@ test('wiring: class-level menu entries use approved class-teacher scope while sc
   assert.ok(tabs.includes('canTakeAttendance &&'), 'attendance route is gated by approved class-teacher access');
   assert.ok(menu.includes("api.get('/academic/classes', { params: { scope: 'attendance' } })"));
   assert.ok(menu.includes('hasTeacherClassReportingAccess(classTeacherClasses)'));
-  const subjectOnly = menu.split('\n').find(line => line.includes("ITEMS.filter(item => item.screen === 'Students'"))!;
-  assert.ok(subjectOnly.includes("item.screen === 'ScoreEntry'") && subjectOnly.includes("item.screen === 'SubjectRemarks'"));
+  const subjectOnly = menu.split('\n').find(line => line.includes("ITEMS.filter(item => item.screen === 'TeacherAnalytics'"))!;
+  assert.ok(subjectOnly.includes("item.screen === 'TeacherAnalytics'") && subjectOnly.includes("item.screen === 'ScoreEntry'") && subjectOnly.includes("item.screen === 'SubjectRemarks'"));
   for (const hidden of ['PromoteStudents', 'ReportRemarks', 'AddStudent', 'Attendance']) assert.ok(!subjectOnly.includes(hidden));
   assert.ok(menu.includes("item.screen === 'Attendance' ? attendanceAccess.canTakeAttendance : visibleItems.includes(item)"));
   for (const route of ['ScoreEntry', 'SubjectRemarks', 'ReportRemarks', 'PromoteStudents']) {
