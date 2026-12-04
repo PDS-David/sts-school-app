@@ -229,8 +229,8 @@ function AdminUsersScreenContent() {
       setInfoDialog({ title: 'Teacher username required', message: 'Choose a class or subject from the teacher username dropdown.' });
       return;
     }
-    if (!editUser && form.role === 'teacher' && !/^\d{4}$/.test(form.initial_password)) {
-      setInfoDialog({ title: 'Invalid teacher password', message: 'Enter exactly four numbers for the teacher password.' });
+    if (!editUser && form.role === 'teacher' && !/^\d{6}$/.test(form.initial_password)) {
+      setInfoDialog({ title: 'Invalid teacher PIN', message: 'Enter exactly six digits for the teacher PIN.' });
       return;
     }
     if (!editUser && form.role !== 'teacher' && !form.username.trim()) {
@@ -325,7 +325,7 @@ function AdminUsersScreenContent() {
   const handleResetPw = (u: User) => {
     setConfirmDialog({
       title: u.role === 'teacher' ? 'Reset Teacher Password' : isPinRole(u.role) ? 'Reset PIN' : 'Reset Password',
-      message: u.role === 'teacher' ? `Reset the six-digit PIN for ${u.username}? A new numeric code will be generated and shown to you once. Their current password stops working and they are signed out on every device.` : isPinRole(u.role) ? `Reset the PIN for ${u.username}? A temporary six-digit PIN will be generated and shown to you once. Their current PIN stops working and they are signed out on every device.` : `Reset password for ${u.username}? A new temporary password will be generated.`,
+      message: u.role === 'teacher' ? `Reset the six-digit PIN for ${u.username}? A new numeric code will be generated and shown to you once. Their current PIN stops working and they are signed out on every device.` : isPinRole(u.role) ? `Reset the PIN for ${u.username}? A temporary six-digit PIN will be generated and shown to you once. Their current PIN stops working and they are signed out on every device.` : `Reset password for ${u.username}? A new temporary password will be generated.`,
       confirmLabel: 'Reset',
       destructive: true,
       onConfirm: async () => {
