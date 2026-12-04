@@ -83,7 +83,7 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
          FROM classes c
         WHERE c.school_code=$2 AND c.name=$4
           AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta
-                           WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher' AND ta.status IN ('pending','approved','review_required'))`,
+                           WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher')`,
       [userId, schoolCode, baseStatus, anchor, mode, decidedBy],
     );
   }
