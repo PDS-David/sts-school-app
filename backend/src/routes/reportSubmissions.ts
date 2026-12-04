@@ -1,0 +1,198 @@
+import { Router } from 'express';
+import multer from 'multer';
+import { createHash } from 'node:crypto';
+import { query } from '../db/pool.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { audit } from '../utils/audit.js';
+
+const router = Router();
+router.use(requireAuth);
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 12 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, callback) => {
+    if (file.mimetype !== 'application/pdf' && file.mimetype !== 'application/octet-stream') {
+      return callback(new Error('Only PDF report files can be submitted.'));
+    }
+    callback(null, true);
+  },
+});
+const parsePdfUpload = (req: any, res: any, next: any) => upload.single('report')(req, res, (error: any) => {
+  if (!error) return next();
+  return res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({
+    error: error.code === 'LIMIT_FILE_SIZE' ? 'The report PDF must be 12 MB or smaller.' : error.message,
+  });
+});
+
+function cleanFileName(value: unknown): string {
+  const raw = typeof value === 'string' ? value : 'STS-class-report.pdf';
+  const safe = raw.replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120);
+  return safe.toLowerCase().endsWith('.pdf') ? safe : (safe || 'STS-class-report') + '.pdf';
+}
+
+function adminSchool(req: any): string | null {
+  if (req.user?.role !== 'admin') return null;
+  const requested = typeof req.query.school_code === 'string' ? req.query.school_code.trim() : '';
+  if (req.user.school_code) return !requested || requested === req.user.school_code ? req.user.school_code : null;
+  return requested || null;
+}
+
+// A teacher may submit only for a class/term covered by a currently approved
+// assignment. The server derives the school and report scope; client metadata
+// never grants a class or subject permission.
+router.get('/mine', requireRole('teacher'), async (req, res) => {
+  const { rows } = await query(
+    `SELECT id, class_name, term_id, academic_year, report_scope, roster_student_count,
+            file_name, file_size, file_sha256, status, submitted_at, reviewed_at, review_note
+       FROM teacher_report_submissions
+      WHERE teacher_id=$1
+      ORDER BY submitted_at DESC LIMIT 100`,
+    [req.user!.id],
+  );
+  return res.json({ submissions: rows });
+});
+
+router.post('/', requireRole('teacher'), parsePdfUpload, async (req: any, res) => {
+  const user = req.user!;
+  const className = typeof req.body?.class_name === 'string' ? req.body.class_name.trim() : '';
+  const termId = Number(req.body?.term_id);
+  const academicYear = typeof req.body?.academic_year === 'string' ? req.body.academic_year.trim() : '';
+  const reportScope = req.body?.report_scope;
+  const rosterCount = Number(req.body?.roster_student_count);
+  const submissionKey = typeof req.body?.submission_key === 'string' ? req.body.submission_key.trim() : '';
+  const file = req.file;
+
+  if (!user.school_code) return res.status(403).json({ error: 'Your teacher account is not assigned to a school.' });
+  if (!className || className.length > 120 || !Number.isSafeInteger(termId) || termId <= 0 ||
+      !academicYear || academicYear.length > 40 || !Number.isSafeInteger(rosterCount) || rosterCount < 1 || rosterCount > 1000 ||
+      !submissionKey || submissionKey.length > 160) {
+    return res.status(400).json({ error: 'Class, term, academic year, roster count and submission key are required.' });
+  }
+  if (!file?.buffer || file.buffer.length < 8 || file.buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+    return res.status(400).json({ error: 'The uploaded file is not a valid PDF report.' });
+  }
+
+  const { rows: assignments } = await query(
+    `SELECT DISTINCT ta.role
+       FROM teacher_assignments ta
+       JOIN classes c ON c.id=ta.class_id AND c.school_code=ta.school_code
+      WHERE ta.user_id=$1 AND ta.school_code=$2 AND c.name=$3 AND ta.status='approved'`,
+    [user.id, user.school_code, className],
+  );
+  const roles = [...new Set(assignments.map((row: any) => row.role))];
+  if (roles.length !== 1 || !['class_teacher', 'subject_teacher'].includes(roles[0])) {
+    return res.status(403).json({ error: 'You do not have one valid approved teacher assignment for this class.' });
+  }
+  const expectedScope = roles[0] === 'class_teacher' ? 'class_teacher' : 'subject_only';
+  if (reportScope !== expectedScope) {
+    return res.status(403).json({ error: 'The report scope does not match your approved teacher role.' });
+  }
+
+  const { rows: terms } = await query(
+    'SELECT id, academic_year FROM terms WHERE id=$1 AND school_code=$2',
+    [termId, user.school_code],
+  );
+  if (!terms[0] || terms[0].academic_year !== academicYear) {
+    return res.status(400).json({ error: 'The selected term does not belong to this school and academic year.' });
+  }
+
+  const fileName = cleanFileName(file.originalname);
+  const digest = createHash('sha256').update(file.buffer).digest('hex');
+  const { rows } = await query(
+    `INSERT INTO teacher_report_submissions
+       (school_code, teacher_id, class_name, term_id, academic_year, report_scope,
+        roster_student_count, file_name, file_size, file_sha256, report_pdf, submission_key)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+     ON CONFLICT (submission_key) DO NOTHING
+     RETURNING id, class_name, term_id, academic_year, report_scope, roster_student_count,
+               file_name, file_size, file_sha256, status, submitted_at`,
+    [user.school_code, user.id, className, termId, academicYear, reportScope,
+     rosterCount, fileName, file.buffer.length, digest, file.buffer, submissionKey],
+  );
+  if (!rows[0]) {
+    const { rows: existing } = await query(
+      'SELECT id, teacher_id, status, submitted_at FROM teacher_report_submissions WHERE submission_key=$1',
+      [submissionKey],
+    );
+    if (!existing[0] || existing[0].teacher_id !== user.id) {
+      return res.status(409).json({ error: 'This submission key has already been used.' });
+    }
+    return res.status(200).json({ submission: existing[0], duplicate: true });
+  }
+
+  await audit(user, 'submit_teacher_report', 'teacher_report_submission', String(rows[0].id));
+  return res.status(201).json({ submission: rows[0] });
+});
+
+// Administrator inbox. A school-bound administrator cannot widen the tenant;
+// a global administrator must explicitly select a school.
+router.get('/', requireRole('admin'), async (req, res) => {
+  const schoolCode = adminSchool(req);
+  if (!schoolCode) return res.status(400).json({ error: 'Select a school before viewing report submissions.' });
+  const status = typeof req.query.status === 'string' ? req.query.status : '';
+  const allowedStatus = ['submitted', 'accepted', 'returned'];
+  if (status && !allowedStatus.includes(status)) return res.status(400).json({ error: 'Invalid submission status filter.' });
+  const params: unknown[] = [schoolCode];
+  let statusSql = '';
+  if (status) { params.push(status); statusSql = ' AND s.status=$2'; }
+  const { rows } = await query(
+    `SELECT s.id, s.teacher_id, u.full_name AS teacher_name, u.username AS teacher_username,
+            s.class_name, s.term_id, t.name AS term_name, s.academic_year, s.report_scope,
+            s.roster_student_count, s.file_name, s.file_size, s.file_sha256, s.status,
+            s.submitted_at, s.reviewed_at, s.review_note
+       FROM teacher_report_submissions s
+       JOIN users u ON u.id=s.teacher_id
+       JOIN terms t ON t.id=s.term_id AND t.school_code=s.school_code
+      WHERE s.school_code=$1${statusSql}
+      ORDER BY s.submitted_at DESC LIMIT 250`,
+    params,
+  );
+  return res.json({ submissions: rows });
+});
+
+router.get('/:id/file', async (req, res) => {
+  const user = req.user!;
+  const { rows } = await query(
+    'SELECT teacher_id, school_code, file_name, report_pdf FROM teacher_report_submissions WHERE id=$1',
+    [req.params.id],
+  );
+  const submission = rows[0];
+  if (!submission) return res.status(404).json({ error: 'Report submission not found.' });
+  if (user.role === 'admin') {
+    if (user.school_code && user.school_code !== submission.school_code) return res.status(404).json({ error: 'Report submission not found.' });
+  } else if (user.role !== 'teacher' || user.id !== submission.teacher_id) {
+    return res.status(403).json({ error: 'You cannot download this report submission.' });
+  }
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${cleanFileName(submission.file_name)}"`);
+  res.setHeader('Content-Length', String(submission.report_pdf.length));
+  return res.send(submission.report_pdf);
+});
+
+router.patch('/:id/review', requireRole('admin'), async (req, res) => {
+  const schoolCode = req.user!.school_code ??
+    (typeof req.body?.school_code === 'string' ? req.body.school_code.trim() : '');
+  if (!schoolCode) return res.status(400).json({ error: 'Select a school before reviewing report submissions.' });
+  if (req.user!.school_code && schoolCode !== req.user!.school_code) {
+    return res.status(403).json({ error: "You can't review another school's submissions." });
+  }
+  const status = req.body?.status;
+  const note = typeof req.body?.review_note === 'string' ? req.body.review_note.trim() : '';
+  if (!['accepted', 'returned'].includes(status)) return res.status(400).json({ error: 'Choose accepted or returned.' });
+  if (status === 'returned' && !note) return res.status(400).json({ error: 'A reason is required when returning a report.' });
+  if (note.length > 2000) return res.status(400).json({ error: 'The review note is too long.' });
+  const { rows } = await query(
+    `UPDATE teacher_report_submissions
+        SET status=$3, reviewed_by=$4, reviewed_at=clock_timestamp(), review_note=$5
+      WHERE id=$1 AND school_code=$2 AND status='submitted'
+      RETURNING id, status, reviewed_at, review_note`,
+    [req.params.id, schoolCode, status, req.user!.id, note || null],
+  );
+  if (!rows[0]) return res.status(409).json({ error: 'This submission has already been reviewed or is unavailable.' });
+  await audit(req.user!, status === 'accepted' ? 'accept_teacher_report' : 'return_teacher_report',
+    'teacher_report_submission', String(req.params.id));
+  return res.json({ submission: rows[0] });
+});
+
+export default router;

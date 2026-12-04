@@ -25,6 +25,7 @@ import healthRouter from './routes/health.js';
 import questionBankRouter from './routes/questionBank.js';
 import classPracticeRouter from './routes/classPractice.js';
 import onlineExamsRouter from './routes/onlineExams.js';
+import reportSubmissionsRouter from './routes/reportSubmissions.js';
 import { startBackupScheduler } from './utils/backup.js';
 import { pool } from './db/pool.js';
 import { installFatalProcessHandlers } from './utils/fatalProcessHandlers.js';
@@ -76,6 +77,7 @@ app.get('/', (_req, res) => res.json({
 app.use('/auth',           authRouter);
 app.use('/students',       studentsRouter);
 app.use('/scores',         scoresRouter);
+app.use('/report-submissions', reportSubmissionsRouter);
 app.use('/attendance',     attendanceRouter);
 app.use('/academic',       academicRouter);
 app.use('/messages',       messagesRouter);
