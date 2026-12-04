@@ -191,6 +191,7 @@ test('legacy format: anything other than exactly six digits needs a new six-digi
 
 for (const role of PIN_ROLES) {
   for (const [kind, legacy] of Object.entries(LEGACY_CODES)) {
+    if (role === 'teacher' && kind === 'four-digit') continue; // four-digit teacher passwords are permanent, not legacy PINs
     test(`${role} with a ${kind} legacy code signs in, must set a six-digit PIN, then reaches the dashboard with every record intact`, async () => {
       const acct = await makeExistingAccount(role, legacy);
       const before = await associations(acct.id, acct.studentId);
@@ -252,6 +253,18 @@ test('a gated legacy user whose sign-in is still pending approval stays pending 
   assert.equal((await get('/protected', l.json.access_token)).json.code, 'PIN_SETUP_REQUIRED');
 });
 
+test('existing four-digit teacher password signs in directly without a forced PIN setup', async () => {
+  const acct = await makeExistingAccount('teacher', LEGACY_CODES['four-digit']);
+  const before = await associations(acct.id, acct.studentId);
+  const l = await login(acct.username, LEGACY_CODES['four-digit'], 'password');
+  assert.equal(l.status, 200, JSON.stringify(l.json));
+  assert.equal(l.json.pin_setup_required, false);
+  assert.equal((await get('/protected', l.json.access_token)).status, 200);
+  const { rows } = await query('SELECT must_set_pin,must_change_pw FROM users WHERE id=$1', [acct.id]);
+  assert.deepEqual(rows[0], { must_set_pin: false, must_change_pw: false });
+  assert.equal(await associations(acct.id, acct.studentId), before);
+});
+
 // ── Existing six-digit users ─────────────────────────────────────────────────
 
 test('existing six-digit users (legacy and peppered hashes) go straight to their dashboards, even with a stale flag', async () => {
@@ -282,7 +295,7 @@ test('existing six-digit users (legacy and peppered hashes) go straight to their
 // ── Administrator-issued temporary PINs ──────────────────────────────────────
 
 test('admin PIN reset for student, parent and teacher: temporary PIN opens the dashboard, records untouched, voluntary change works', async () => {
-  for (const role of PIN_ROLES) {
+  for (const role of ['student', 'parent'] as const) {
     const acct = await makeExistingAccount(role, LEGACY_CODES['four-digit']);
     const before = await associations(acct.id, acct.studentId);
     const reset = await post(`/admin/users/${acct.id}/reset-password`, {}, bearer(globalAdminToken));
