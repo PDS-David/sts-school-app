@@ -313,16 +313,10 @@ test('scores routes authorise teachers only through approved teacher_assignments
     // 8 ───────────────────────────────────────────────────────────────────────
     await t_(async () => {
       await query('INSERT INTO attendance(student_id,term_id,days_present) VALUES($1,$2,15)', [s5a, tA]);
-      const p5 = await call('GET', `/teacher/overview?class_name=${encodeURIComponent('Primary 5')}`, mixed);
-      assert.equal(p5.status, 200);
-      assert.equal(typeof p5.json.summary.student_count, 'number'); assert.ok(p5.json.summary.attendance_records >= 1);
-      assert.deepEqual(p5.json.subjects.map((r: any) => Number(r.subject_id)).sort(), [subA, subB].sort());
-      const p4 = await call('GET', `/teacher/overview?class_name=${encodeURIComponent('Primary 4')}`, mixed);
-      assert.equal(p4.status, 200);
-      assert.deepEqual(p4.json.subjects.map((r: any) => Number(r.subject_id)), [subB], 'subject-only class: approved subject only');
-      assert.equal(p4.json.summary.student_count, null, 'class size is class-teacher only');
-      assert.equal(p4.json.summary.attendance_rate, null); assert.equal(p4.json.summary.attendance_records, 0);
-      assert.equal((await call('GET', '/teacher/overview', mixed)).json.subjects.length, 2, 'defaults to the class-teacher class');
+      assert.equal((await call('GET', `/teacher/overview?class_name=${encodeURIComponent('Primary 5')}`, mixed)).status, 403);
+      assert.equal((await call('GET', `/teacher/overview?class_name=${encodeURIComponent('Primary 4')}`, mixed)).status, 403);
+      assert.equal((await call('GET', '/teacher/overview', mixed)).status, 403,
+        'legacy mixed-role accounts receive no aggregate reporting overview');
       const st = await call('GET', '/teacher/overview', st4A);
       assert.equal(st.status, 200); assert.deepEqual(st.json.subjects.map((r: any) => Number(r.subject_id)), [subA]);
       assert.equal(st.json.summary.student_count, null); assert.equal(st.json.summary.attendance_records, 0);
@@ -334,7 +328,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
       assert.deepEqual(ctClasses.json.classes.map((r: any) => r.name), ['Primary 4']);
       const mixedClasses = await academicCall('/classes?scope=score_entry', mixed);
       assert.equal(mixedClasses.status, 200);
-      assert.deepEqual(mixedClasses.json.classes.map((r: any) => r.name).sort(), ['Primary 4', 'Primary 5']);
+      assert.deepEqual(mixedClasses.json.classes, [], 'mixed-role account receives no class picker options');
       const subjectClasses = await academicCall('/classes?scope=score_entry', st4A);
       assert.equal(subjectClasses.status, 200);
       assert.deepEqual(subjectClasses.json.classes.map((r: any) => r.name), ['Primary 4']);
@@ -348,13 +342,9 @@ test('scores routes authorise teachers only through approved teacher_assignments
       assert.deepEqual(subjectSubjects.json.subjects.map((r: any) => Number(r.id)), [subA],
         'subject teacher receives only approved subject');
       const mixedP5Subjects = await academicCall(`/subjects?class_name=${encodeURIComponent('Primary 5')}`, mixed);
-      assert.equal(mixedP5Subjects.status, 200);
-      assert.deepEqual(mixedP5Subjects.json.subjects.map((r: any) => Number(r.id)).sort(), [subA, subB].sort(),
-        'mixed teacher receives all subjects for class-teacher grant');
+      assert.equal(mixedP5Subjects.status, 403);
       const mixedP4Subjects = await academicCall(`/subjects?class_name=${encodeURIComponent('Primary 4')}`, mixed);
-      assert.equal(mixedP4Subjects.status, 200);
-      assert.deepEqual(mixedP4Subjects.json.subjects.map((r: any) => Number(r.id)), [subB],
-        'mixed teacher receives only subject grant in subject-only class');
+      assert.equal(mixedP4Subjects.status, 403);
       assert.equal((await academicCall(`/subjects?class_name=${encodeURIComponent('Primary 5')}`, st4A)).status, 403,
         'unauthorized class subject request rejected');
       assert.equal((await academicCall('/classes?scope=score_entry&school_code=' + encodeURIComponent(SB), ct4)).status, 403,
@@ -367,11 +357,9 @@ test('scores routes authorise teachers only through approved teacher_assignments
       const m = studentIds[studentIds.length - 1]; void m;
       const yr = encodeURIComponent(year);
       const sess4 = await call('GET', `/session-report/${s4a}?academic_year=${yr}`, mixed);
-      assert.equal(sess4.status, 200);
-      assert.deepEqual(sess4.json.subjects.map((r: any) => r.subject_id), [subB], 'P4 session report: approved subject only');
-      assert.equal(sess4.json.attendance.days_present, null);
+      assert.equal(sess4.status, 403, 'mixed-role account cannot read a subject session report');
       const sess5 = await call('GET', `/session-report/${s5a}?academic_year=${yr}`, mixed);
-      assert.equal(sess5.status, 200); assert.equal(sess5.json.subjects.length, 2); assert.equal(sess5.json.attendance.days_present, 15);
+      assert.equal(sess5.status, 403, 'mixed-role account cannot read a class-teacher session report');
       const ctSess = await call('GET', `/session-report/${s4a}?academic_year=${yr}`, ct4);
       assert.equal(ctSess.json.subjects.length, 2);
     });
