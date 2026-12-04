@@ -1538,6 +1538,7 @@ router.post('/users/:id/restore-registration', async (req, res) => {
         WHERE id=$1 AND pending_admin_review=TRUE`,
       [target.id],
     );
+    // Remove stale login lockouts without reviving any session revoked at rejection time.
     await clearAccountThrottle(accountKeyFor(target.username), client);
     await auditInTransaction(
       client, req.user!, 'restore_rejected_teacher_registration_for_review', 'user', target.id,
