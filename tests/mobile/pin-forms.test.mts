@@ -1,4 +1,4 @@
-// Mobile contract tests for the single six-digit teacher/student PIN experience.
+// Mobile contract tests for six-digit student/parent PINs and four-digit teacher passwords.
 // Pure helpers are exercised directly; screen wiring is checked against source
 // (the screens import React Native, which cannot load under node:test).
 import { test } from 'node:test';
