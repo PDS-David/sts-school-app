@@ -50,6 +50,11 @@ test('scores routes authorise teachers only through approved teacher_assignments
       [`AZ ${name}`, cls, school, `AZ-${randomUUID()}`]);
     const id = String(rows[0].id); studentIds.push(id);
     await query(`INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,$2,$2,'active')`, [id, cls]);
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
+       VALUES($1,'retained',$2,jsonb_build_object('academic_year',$3,'decision','retain','actor_role','teacher'))`,
+      [id, cls, year],
+    );
     return id;
   };
 
