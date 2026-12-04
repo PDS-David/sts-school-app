@@ -239,6 +239,9 @@ export default function TeacherReportSubmissionScreen() {
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, lineHeight: 20 }}>
             Prepare student report data while connected and let all pending record changes sync first. The app keeps the snapshot on this device so you can create the PDF offline. When internet returns, submit the saved PDF to your administrator.
           </Text>
+          <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, lineHeight: 18, marginTop: Spacing.sm }}>
+            Teachers can view student reports in My Results and Session Report, but cannot print or download submitted report PDFs. Only administrators can download and print submitted PDFs.
+          </Text>
           <Text style={{ color: Colors.text, fontWeight: '700', marginTop: Spacing.md }}>Approved class</Text>
           <Picker selectedValue={className} onValueChange={setClassName}>
             {classes.map(item => <Picker.Item key={item.id} label={item.name} value={item.name} />)}
