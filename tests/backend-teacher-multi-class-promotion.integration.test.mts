@@ -344,6 +344,7 @@ test('class teacher demotes and reinstates only inside an approved class; undo-r
   const suffix = randomUUID();
   const school = await makeSchool(suffix, 'corrections');
   const teacher = await makeActor({ role: 'teacher', school, label: 'corrections', suffix, assignedClass: 'Primary 4', approvedClasses: ['Primary 4'] });
+  const destinationTeacher = await makeActor({ role: 'teacher', school, label: 'demotion-destination', suffix, assignedClass: 'Primary 3', approvedClasses: ['Primary 3'] });
   const admin = await makeActor({ role: 'admin', school, label: 'corrections-admin', suffix, assignedClass: null });
   const demoteTarget = await makeStudent(school, 'Primary 4', `Teacher Demote ${suffix}`);
   const removeThenReinstate = await makeStudent(school, 'Primary 4', `Teacher Reinstate ${suffix}`);
@@ -360,6 +361,13 @@ test('class teacher demotes and reinstates only inside an approved class; undo-r
   // Demotion inside the approved class.
   assert.equal((await decide(teacher, demoteTarget, { action: 'demote', expected_class_name: 'Primary 4' })).status, 200);
   assert.deepEqual(await membership(demoteTarget), { class_name: 'Primary 3', status: 'active' });
+  const destinationRoster = await roster(destinationTeacher, 'Primary 3');
+  assert.equal(destinationRoster.status, 200);
+  assert.ok(destinationRoster.students.some(student => student.id === demoteTarget),
+    'the destination class teacher sees the demoted student on the next roster request');
+  const sourceRoster = await roster(teacher, 'Primary 4');
+  assert.ok(!sourceRoster.students.some(student => student.id === demoteTarget),
+    'the source class teacher no longer sees the student after demotion');
   // The student left the teacher's class, so the teacher can no longer act on them.
   assert.equal((await decide(teacher, demoteTarget, { action: 'demote' })).status, 404, 'a demoted student is outside the teacher scope');
 
