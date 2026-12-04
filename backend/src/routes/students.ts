@@ -628,9 +628,9 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
   // Shared gate, run INSIDE each action's transaction. It (1) takes the
   // membership row FOR UPDATE so concurrent requests for one student are
   // serialised and re-validates what was read above, and (2) for a
-  // promote/retain/remove, refuses a second decision for the same academic year
-  // (corrections are demote/reinstate by an administrator or undo_remove by the
-  // teacher who removed the student; each voids the standing decision).
+  // promote/retain/demote/remove, refuses a second standing decision for the same
+  // academic year. A teacher demotion is saved as the replacement decision; an
+  // administrator demotion remains a correction event, as does reinstate/undo_remove.
   //
   // Class locks are deliberately NOT consulted here. A class lock protects
   // attendance, marks and other academic activity; it never stops an
