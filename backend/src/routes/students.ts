@@ -88,7 +88,7 @@ router.get('/', requirePerm('students.read'), async (req, res) => {
   // student stays visibly decided in later class lists. See utils/rosterDecisions.ts.
   const decisionJoin = ` LEFT JOIN LATERAL (
       SELECT e.details->>'decision' AS roster_decision,
-             COALESCE(e.details->>'decision' IN ('promote','retain','promoted_in') OR e.details->>'action'='demote',FALSE) AS roster_progression_saved
+             COALESCE(e.details->>'decision' IN ('promote','retain','demote','promoted_in') OR e.details->>'action'='demote',FALSE) AS roster_progression_saved
         FROM report_roster_membership_events e
        WHERE e.student_id=s.id
          AND e.details->>'academic_year' = COALESCE(
