@@ -311,7 +311,7 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     assert.equal(subjectTeacherSavedScore.length, 1, 'subject-teacher score is persisted after progression');
     assert.equal(subjectTeacherSavedScore[0].entered_by, subjectTeacher.id);
     await query('DELETE FROM scores WHERE student_id=$1', [subjectGateStudentId]);
-    await query("UPDATE report_roster_memberships SET status='removed' WHERE student_id=$1", [subjectGateStudentId]);
+    await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [subjectGateStudentId]);
 
     const multiClassTeacherSubject = await post('/', score(studentIds[1], subjectIds[1], termIds[0]), multiClassTeacher.token);
     assert.equal(multiClassTeacherSubject.status, 200, 'a class teacher can enter marks in an additional assigned class');
