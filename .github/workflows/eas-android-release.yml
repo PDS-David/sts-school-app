@@ -62,6 +62,16 @@ jobs:
         if: env.BUILD_TARGET == 'production-aab'
         working-directory: mobile
         run: npx eas-cli@latest build --platform android --profile production --non-interactive --wait --json > ../artifacts/eas-production-aab.json
+      - name: Capture EAS build logs when cloud build fails
+        if: failure()
+        run: |
+          if [ "$BUILD_TARGET" = "teacher-apk" ]; then RECEIPT="artifacts/eas-teacher-apk.json"; else RECEIPT="artifacts/eas-production-aab.json"; fi
+          if [ -s "$RECEIPT" ]; then
+            LOG_URL="$(node --input-type=module -e "import { readFileSync } from 'node:fs'; const p=JSON.parse(readFileSync(process.argv[1],'utf8')); const b=Array.isArray(p)?p[0]:p; process.stdout.write(b?.logFiles?.[0] ?? '');" "$RECEIPT")"
+            if [ -n "$LOG_URL" ]; then
+              curl --fail --location --silent --show-error "$LOG_URL" --output artifacts/eas-build.log || echo "EAS build log download was unavailable."
+            fi
+          fi
       - name: Download completed teacher APK
         if: env.BUILD_TARGET == 'teacher-apk'
         run: |
@@ -84,6 +94,7 @@ jobs:
           name: sts-school-teacher-update-${{ env.BUILD_TARGET }}
           path: |
             artifacts/eas-*.json
+            artifacts/eas-*.log
             artifacts/sts-school-teacher-update.apk
           if-no-files-found: warn
           retention-days: 30
