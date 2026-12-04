@@ -135,6 +135,23 @@ router.post('/:id/allocate', async (req, res) => {
     if (validClasses.length !== classIds.length) {
       return { status: 400 as const, error: 'Every allocated class must belong to the teacher\'s school.' };
     }
+    if (role === 'class_teacher') {
+      const classNamesForAllocation = validClasses.map((row: any) => row.name);
+      const { rows: existingGrants } = await client.query(
+        `SELECT 1 FROM teacher_assignments
+          WHERE school_code=$1 AND class_id=ANY($2::int[]) AND role='class_teacher'
+            AND status='approved' AND user_id<>$3 LIMIT 1`,
+        [user.school_code, classIds, user.id],
+      );
+      const { rows: existingLegacy } = await client.query(
+        `SELECT 1 FROM users WHERE role='teacher' AND school_code=$1 AND id<>$2
+          AND assigned_class=ANY($3::text[]) LIMIT 1`,
+        [user.school_code, user.id, classNamesForAllocation],
+      );
+      if (existingGrants.length || existingLegacy.length) {
+        return { status: 409 as const, error: 'One or more selected classes already have a class teacher. Reassign the existing teacher first.' };
+      }
+    }
     const subjectIds = [...new Set(assignments.filter((a: any) => a.role === 'subject_teacher').map((a: any) => a.subject_id))];
     if (role === 'subject_teacher') {
       const { rows: validSubjects } = await client.query(
