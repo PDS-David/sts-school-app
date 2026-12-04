@@ -162,19 +162,16 @@ router.get('/', requireRole('admin'), async (req, res) => {
   return res.json({ submissions: rows });
 });
 
-router.get('/:id/file', async (req, res) => {
+router.get('/:id/file', requireRole('admin'), async (req, res) => {
   if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(404).json({ error: 'Report submission not found.' });
-  const user = req.user!;
   const { rows } = await query(
-    'SELECT teacher_id, school_code, file_name, report_pdf FROM teacher_report_submissions WHERE id=$1',
+    'SELECT school_code, file_name, report_pdf FROM teacher_report_submissions WHERE id=$1',
     [req.params.id],
   );
   const submission = rows[0];
   if (!submission) return res.status(404).json({ error: 'Report submission not found.' });
-  if (user.role === 'admin') {
-    if (user.school_code && user.school_code !== submission.school_code) return res.status(404).json({ error: 'Report submission not found.' });
-  } else if (user.role !== 'teacher' || user.id !== submission.teacher_id) {
-    return res.status(403).json({ error: 'You cannot download this report submission.' });
+  if (req.user!.school_code && req.user!.school_code !== submission.school_code) {
+    return res.status(404).json({ error: 'Report submission not found.' });
   }
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `attachment; filename="${cleanFileName(submission.file_name)}"`);
