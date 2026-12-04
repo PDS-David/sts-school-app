@@ -3,7 +3,7 @@ export interface ProgressionQueryable {
 }
 
 export const CLASS_PROGRESSION_REQUIRED_MESSAGE =
-  'Save a promote, retain or demote decision for this student before recording attendance or class-teacher reports.';
+  'The class teacher must first save a promote, retain or demote decision for this student before any teacher can record attendance or academic reports.';
 
 export async function hasSavedClassProgression(
   db: ProgressionQueryable,
