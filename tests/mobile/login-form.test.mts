@@ -69,6 +69,7 @@ test('sign-in screen has one unified credential field and no credential-mode sel
   assert.match(source, /label="PIN or password"/);
   assert.doesNotMatch(source, /PIN login|modeSelector|Teacher 4-digit/);
   assert.match(source, /PIN or password/);
+  assert.doesNotMatch(source, /Enter your username and PIN or password/);
 });
 
 test('admin can assign additional classes to an existing class teacher', () => {
