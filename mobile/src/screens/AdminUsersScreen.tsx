@@ -287,7 +287,7 @@ function AdminUsersScreenContent() {
     }
     // Date-only inputs are inclusive through the end of that local calendar
     // day; serializing midnight UTC would expire access prematurely.
-    if (showsExpiry && /^\\d{4}-\\d{2}-\\d{2}$/.test(form.access_expires_at)) {
+    if (showsExpiry && /^\d{4}-\d{2}-\d{2}$/.test(form.access_expires_at)) {
       const [year, month, day] = form.access_expires_at.split('-').map(Number);
       payload.access_expires_at = new Date(year, month - 1, day, 23, 59, 59, 999).toISOString();
     }
