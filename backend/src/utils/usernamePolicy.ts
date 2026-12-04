@@ -53,11 +53,14 @@ export function validateTeacherSelfRegistrationUsername(raw: unknown): TeacherUs
 
 /**
  * The username the admin console (routes/admin.ts classTeacherUsername())
- * derives for a class teacher: 'JSS 1' -> 'jss1', 'Pre-Nursery' -> 'prenursery'.
+ * derives for a class teacher: 'Primary 1' -> 'pry1', 'JSS 1' -> 'jss1',
+ * 'SS 3' -> 'ss3', and 'Pre-Nursery' -> 'prenursery'.
  * admin.ts imports this function (single source); a unit test fails if a second copy reappears.
  */
 export function classUsernameFromName(className: string): string {
-  return className.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const normalized = className.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const primaryMatch = normalized.match(/^(?:primary|pry)([1-6])$/);
+  return primaryMatch ? `pry${primaryMatch[1]}` : normalized;
 }
 
 export function reservedUsernamesFromClassNames(classNames: readonly string[]): Set<string> {
@@ -65,6 +68,10 @@ export function reservedUsernamesFromClassNames(classNames: readonly string[]): 
   for (const name of classNames) {
     const derived = classUsernameFromName(String(name));
     if (derived) reserved.add(derived);
+    // Reserve the old Primary<N> spelling as an alias as well, so no self-registered
+    // account can claim a username used by earlier admin builds.
+    const legacyPrimary = String(name).toLowerCase().replace(/[^a-z0-9]/g, '').match(/^primary([1-6])$/);
+    if (legacyPrimary) reserved.add(`primary${legacyPrimary[1]}`);
   }
   return reserved;
 }
@@ -76,7 +83,7 @@ const RESERVED_WORDS: ReadonlySet<string> = new Set([
   'davidadmin', 'api', 'null', 'undefined',
 ]);
 const RESERVED_WORD_WITH_DIGITS = /^(admin|administrator|teacher|student|parent|finance|principal)\d+$/;
-const LEGACY_CLASS_ALIAS = /^(pry|grade)\d{1,2}$/;
+const LEGACY_CLASS_ALIAS = /^(pry|grade)\d{1,2}$|^primary[1-6]$/;
 
 export function isReservedUsername(normalized: string, classReserved: ReadonlySet<string>): boolean {
   // Ignore separators so 'a.d.m.i.n' or 'jss.1' cannot dodge a reserved name.
