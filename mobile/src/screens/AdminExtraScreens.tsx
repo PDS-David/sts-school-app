@@ -9,6 +9,8 @@ import { Colors, Spacing, Fonts, Radius } from '../theme';
 import { useAdminSchool } from '../api/AdminSchoolContext';
 import { SchoolSwitcherBar } from '../components/SchoolSwitcherBar';
 import { PageContainer, useIsWide } from '../components/layout';
+import { getSchoolBrand } from '../schoolBranding';
+import { buildClassTermReportHtml, printReportHtml, exportReportHtml } from '../utils/reportPdf';
 
 export function ClassSummaryScreen({ navigation }: any) {
   const { selectedSchoolCode } = useAdminSchool();
@@ -24,6 +26,10 @@ export function ClassSummaryScreen({ navigation }: any) {
   const [scoresLoading, setScoresLoading] = useState(false);
   const [scoresError, setScoresError] = useState('');
   const [scoresRetry, setScoresRetry] = useState(0);
+  const [classPdfHtml, setClassPdfHtml] = useState('');
+  const [classPdfStatus, setClassPdfStatus] = useState<'idle' | 'checking' | 'ready' | 'incomplete' | 'error'>('idle');
+  const [classPdfMessage, setClassPdfMessage] = useState('');
+  const [pdfBusy, setPdfBusy] = useState<'print' | 'export' | null>(null);
   const [setupRetry, setSetupRetry] = useState(0);
   const [refreshing,setRefreshing]= useState(false);
   const scoresRequestRef = useRef(0);
@@ -85,6 +91,77 @@ export function ClassSummaryScreen({ navigation }: any) {
   }, [selClass, selTerm, selectedSchoolCode]);
   useEffect(() => { fetchScores(); }, [fetchScores, scoresRetry]);
 
+  // Prepare the consolidated class PDF automatically once every active roster
+  // student has completed every assessment they actually started and has an
+  // attendance record. Blank curriculum subjects do not block this gate.
+  useEffect(() => {
+    let cancelled = false;
+    setClassPdfHtml('');
+    setClassPdfMessage('');
+    if (!selClass || !selTerm || scoresLoading || !completeness.length) {
+      setClassPdfStatus('idle');
+      return () => { cancelled = true; };
+    }
+    const incomplete = completeness.filter(item => !item.is_complete);
+    if (incomplete.length) {
+      setClassPdfStatus('incomplete');
+      setClassPdfMessage(`${incomplete.length} student(s) still have incomplete teacher-entered assessments.`);
+      return () => { cancelled = true; };
+    }
+
+    setClassPdfStatus('checking');
+    setClassPdfMessage('Checking attendance records and preparing the class report…');
+    (async () => {
+      const reports: any[] = [];
+      // Keep the number of simultaneous requests modest for larger classes.
+      for (let i = 0; i < completeness.length; i += 5) {
+        const batch = completeness.slice(i, i + 5);
+        const results = await Promise.all(batch.map(async item => {
+          const { data } = await api.get(`/scores/report/${item.student_id}`, { params: { term_id: selTerm } });
+          return data;
+        }));
+        reports.push(...results);
+        if (cancelled) return;
+      }
+      const missingAttendance = reports.filter(report =>
+        report?.attendance?.days_present === null || report?.attendance?.days_present === undefined,
+      );
+      if (missingAttendance.length) {
+        if (cancelled) return;
+        setClassPdfStatus('incomplete');
+        setClassPdfMessage(`${missingAttendance.length} student(s) still need attendance records for this term.`);
+        return;
+      }
+      const html = await buildClassTermReportHtml(reports, getSchoolBrand(selectedSchoolCode ?? ''));
+      if (cancelled) return;
+      setClassPdfHtml(html);
+      setClassPdfStatus('ready');
+      setClassPdfMessage(`Consolidated report ready for ${reports.length} students.`);
+    })().catch((error: any) => {
+      if (cancelled) return;
+      setClassPdfStatus('error');
+      setClassPdfMessage(error?.response?.data?.error ?? error?.message ?? 'Could not prepare the consolidated class PDF.');
+    });
+    return () => { cancelled = true; };
+  }, [selClass, selTerm, selectedSchoolCode, completeness, scoresLoading]);
+
+  const printClassPdf = async () => {
+    if (!classPdfHtml || pdfBusy) return;
+    setPdfBusy('print');
+    try { await printReportHtml(classPdfHtml, 'admin'); }
+    catch (error: any) { setClassPdfMessage(error?.message ?? 'Could not open the print dialog.'); }
+    finally { setPdfBusy(null); }
+  };
+  const exportClassPdf = async () => {
+    if (!classPdfHtml || pdfBusy) return;
+    setPdfBusy('export');
+    try {
+      const base = `${selClass}-${terms.find(t => Number(t.id) === Number(selTerm))?.name ?? 'Term'}-Class-Reports`.replace(/[^a-z0-9_-]+/gi, '_');
+      await exportReportHtml(classPdfHtml, base, 'admin');
+    } catch (error: any) { setClassPdfMessage(error?.message ?? 'Could not export the class PDF.'); }
+    finally { setPdfBusy(null); }
+  };
+
   // Rank only students whose every expected class-curriculum subject is complete.
   const rankedBase = completeness
     .filter(item => item.status === 'complete' && item.expected_subject_count > 0)
@@ -140,6 +217,20 @@ export function ClassSummaryScreen({ navigation }: any) {
             </View>
           </View>
         </Card>}
+
+        <Card>
+          <SectionHeader title="Consolidated Class Report PDF" />
+          <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>{classPdfMessage || 'The class PDF is prepared automatically when all required scores and attendance records are complete.'}</Text>
+          {classPdfStatus === 'ready' && (
+            <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
+              <Btn label={pdfBusy === 'print' ? 'Opening…' : 'Print'} onPress={printClassPdf} variant="outline" style={{ flex: 1 }} disabled={pdfBusy !== null} />
+              <Btn label={pdfBusy === 'export' ? 'Preparing…' : 'Download / Share PDF'} onPress={exportClassPdf} style={{ flex: 1 }} disabled={pdfBusy !== null} />
+            </View>
+          )}
+          {classPdfStatus === 'checking' && <Text style={{ color: Colors.primary, fontSize: Fonts.sizes.xs }}>Checking each student's attendance and assembling the PDF…</Text>}
+          {classPdfStatus === 'incomplete' && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>The PDF gate is not yet met. It will be prepared automatically when the missing records are saved.</Text>}
+          {classPdfStatus === 'error' && <Btn label="Retry PDF preparation" variant="outline" onPress={() => setScoresRetry(v => v + 1)} />}
+        </Card>
 
         <Card>
           <SectionHeader title={`${selClass} Rankings`} />
