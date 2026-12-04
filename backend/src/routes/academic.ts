@@ -410,12 +410,29 @@ router.post('/subjects', requireRole('admin'), async (req, res) => {
 });
 
 router.delete('/subjects/:id', requireRole('admin'), async (req, res) => {
-  const { rows } = await query(
-    'DELETE FROM subjects WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) RETURNING id',
-    [req.params.id, req.user!.school_code ?? null],
-  );
-  if (!rows[0]) return res.status(404).json({ error: 'Subject not found' });
-  return res.json({ ok: true });
+  const subjectId = Number(req.params.id);
+  if (!Number.isSafeInteger(subjectId) || subjectId <= 0 || subjectId > 2_147_483_647) {
+    return res.status(404).json({ error: 'Subject not found' });
+  }
+
+  try {
+    const { rows } = await query(
+      'DELETE FROM subjects WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) RETURNING id',
+      [subjectId, req.user!.school_code ?? null],
+    );
+    if (!rows[0]) return res.status(404).json({ error: 'Subject not found' });
+    return res.json({ ok: true });
+  } catch (error: any) {
+    // Curriculum, teacher grants and historical assessment data may still
+    // reference a subject. Never cascade-delete those records or leak a raw
+    // PostgreSQL constraint error to the administrator.
+    if (error?.code === '23503') {
+      return res.status(409).json({
+        error: 'This subject is still in use by curriculum, teacher allocations, or school records. Remove or migrate those references before deleting it.',
+      });
+    }
+    throw error;
+  }
 });
 
 // ════════════════════════════════════════
