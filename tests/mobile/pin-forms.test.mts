@@ -118,9 +118,9 @@ test('PIN setup copy matches the policy (no "avoid sequential" advice)', () => {
 // ── Teacher creation messaging (PR #1062 correction) ─────────────────────────
 
 test('teacher-created message: four-digit password works normally with no forced setup', () => {
-  const msg = teacherAccountCreatedMessage('class-teacher-jss1', '482913');
+  const msg = teacherAccountCreatedMessage('class-teacher-jss1', '4821');
   assert.match(msg, /Username: class-teacher-jss1/);
-  assert.match(msg, /Four-digit password: 482913/);
+  assert.match(msg, /Four-digit password: 4821/);
   assert.match(msg, /straight to their dashboard/);
   assert.match(msg, /Password tab/);
   assert.doesNotMatch(msg, /asked to|will be asked|create their own|must (set|create|change)|first sign-in|forced/i);
