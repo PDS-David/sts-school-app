@@ -441,7 +441,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
   } finally {
     if (studentId) {
       await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [studentId]);
-      await query('DELETE FROM students WHERE id=$1', [studentId]);
+      await query('UPDATE students SET deleted_at=COALESCE(deleted_at,now()),user_id=NULL WHERE id=$1', [studentId]);
     }
     if (teacherId) await query('DELETE FROM users WHERE id=$1', [teacherId]);
     await query('DELETE FROM nerdc_curriculum_packages WHERE source_id=ANY($1::text[])', [[`BSEC5-TEST-${suffix}-A`, `BSEC5-TEST-${suffix}-B`]]);
