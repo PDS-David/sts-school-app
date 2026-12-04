@@ -324,7 +324,7 @@ function AdminUsersScreenContent() {
 
   const handleResetPw = (u: User) => {
     setConfirmDialog({
-      title: u.role === 'teacher' ? 'Reset Teacher Password' : isPinRole(u.role) ? 'Reset PIN' : 'Reset Password',
+      title: u.role === 'teacher' ? 'Reset Teacher PIN' : isPinRole(u.role) ? 'Reset PIN' : 'Reset Password',
       message: u.role === 'teacher' ? `Reset the six-digit PIN for ${u.username}? A new numeric code will be generated and shown to you once. Their current PIN stops working and they are signed out on every device.` : isPinRole(u.role) ? `Reset the PIN for ${u.username}? A temporary six-digit PIN will be generated and shown to you once. Their current PIN stops working and they are signed out on every device.` : `Reset password for ${u.username}? A new temporary password will be generated.`,
       confirmLabel: 'Reset',
       destructive: true,
@@ -333,7 +333,7 @@ function AdminUsersScreenContent() {
         try {
           const { data } = await api.post(`/admin/users/${u.id}/reset-password`, {});
           setInfoDialog({
-            title: u.role === 'teacher' ? 'Teacher Password Reset' : isPinRole(u.role) ? 'PIN Reset' : 'Password Reset',
+            title: u.role === 'teacher' ? 'Teacher PIN Reset' : isPinRole(u.role) ? 'PIN Reset' : 'Password Reset',
             message: u.role === 'teacher' ? `Six-digit teacher PIN: ${data?.temporary_pin ?? data?.temporary_password}\n\nShare this privately. The teacher signs in using the PIN field and this six-digit PIN.` : isPinRole(u.role) ? `Temporary six-digit PIN: ${data?.temporary_pin ?? data?.temporary_password}\n\nShare this with them privately. They sign in with it straight away. It works as a normal PIN, and they can change it any time from Change PIN (students and parents: Profile).` : `New password: ${data?.temporary_password}\n\nShare this with them privately. They can sign in with it straight away and change it later from More → Change Password.`,
           });
         } catch (e: any) {
@@ -577,7 +577,7 @@ function AdminUsersScreenContent() {
             >
               <Ionicons name={actionsUser?.pending_activation ? 'refresh-circle' : 'key'} size={20} color={Colors.accent} />
               <Text style={styles.sheetRowText}>
-                {actionsUser?.pending_activation ? 'Reissue Activation Code' : actionsUser?.role === 'teacher' ? 'Reset Teacher Password' : 'Reset Password'}
+                {actionsUser?.pending_activation ? 'Reissue Activation Code' : actionsUser?.role === 'teacher' ? 'Reset Teacher PIN' : 'Reset Password'}
               </Text>
             </TouchableOpacity>
 
