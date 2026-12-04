@@ -54,6 +54,7 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
   const summary = data?.summary ?? {};
   const subjects = data?.subjects ?? [];
   const pendingStudents = data?.pending_students ?? [];
+  const pendingAttendanceStudents = data?.pending_attendance_students ?? [];
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
@@ -91,6 +92,19 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
           <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginTop: 4 }}>Average attendance: {summary.attendance_rate == null ? 'Not available for this assignment scope' : `${summary.attendance_rate}%`}</Text>
         </Card>
 
+        {summary.pending_attendance_records != null && (
+          <>
+            <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '700', marginTop: Spacing.lg, marginBottom: Spacing.xs }}>Students with missing attendance records</Text>
+            {pendingAttendanceStudents.length === 0 ? (
+              <Card><Text style={{ color: Colors.success, fontSize: Fonts.sizes.sm }}>Attendance is recorded for every active student in this class.</Text></Card>
+            ) : pendingAttendanceStudents.map((student: any) => (
+              <Card key={student.student_id} style={{ marginBottom: Spacing.xs }}>
+                <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '700' }}>{student.full_name}</Text>
+                <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>Admission No: {student.admission_number || 'Not recorded'}</Text>
+              </Card>
+            ))}
+          </>
+        )}
         <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '700', marginTop: Spacing.lg, marginBottom: Spacing.xs }}>Students with outstanding marks</Text>
         <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.xs }}>Only started assessments with missing components are listed. A completely unentered assessment is not treated as an outstanding mark.</Text>
         {!data?.term ? (
