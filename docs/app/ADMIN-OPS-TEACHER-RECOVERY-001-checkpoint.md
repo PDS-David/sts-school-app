@@ -5,7 +5,7 @@
 **PR:** [#1177](https://github.com/PDS-David/sts-school-app/pull/1177)  
 **Branch:** `audit/admin-operations-teacher-availability-20261204`  
 **Base:** `master` at `d6e04b5135ec0e64aa8e003e1a44bfe0dcf47ec4`  
-**Latest implementation commit at checkpoint:** `c0a4cdee6cc10b16b606b58fb8cfbd3d57d07aae`
+**Latest implementation commit at checkpoint:** `7deefa0bf9a89fe3536e5c801de114eecfd38368`
 
 ## Verified production case
 
@@ -19,6 +19,7 @@ The teacher account `sow` was not deleted. The account exists under the Primary 
 - Added an Operations Admin-only, school-scoped, transactional and audited `POST /admin/users/:id/restore-registration` action.
 - The restore action only accepts rejected, inactive teacher registrations that are still pending review. It restores the account to active-but-pending review, clears the rejection reason, retains `pending_admin_review`, and does not modify teacher assignments.
 - Blocked ordinary user reactivation for rejected teachers awaiting review; the explicit restore action is required.
+- Cleared stale login throttles during the audited restore while keeping previously issued sessions revoked.
 - Added the admin UI action **Restore to Review**. It explains that sign-in is limited to the pending-review experience and that teacher dashboard/class access remains unavailable until a fresh allocation and approval.
 - Removed the generic **Approve Access** action for pending teachers in the Users screen; teachers must go through **Registrations → Review & allocate**.
 - Added a PostgreSQL integration regression covering user-register visibility, ordinary-reactivation rejection, preserved Primary 2 request, return to the review queue, generic teacher-approval rejection, and audit attribution.
