@@ -51,7 +51,10 @@ export function decisionLabel(decision: string | null | undefined): string | nul
  * year gets none (the server refuses a second one). Promotion into another school
  * (Primary 6 → JSS 1) is administrator-only, so it is never offered to the teacher. */
 export function availableActions(student: DecisionState): TeacherRosterAction[] {
-  if (decisionLabel(student.roster_decision)) return [];
+  if (decisionLabel(student.roster_decision)) {
+    return student.can_demote && student.roster_decision !== 'demote' && student.roster_decision !== 'remove'
+      ? ['demote'] : [];
+  }
   const actions: TeacherRosterAction[] = ['retain'];
   if (!student.admin_only_promotion) actions.push('promote');
   if (student.can_demote) actions.push('demote');
