@@ -315,7 +315,7 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     assert.ok(Array.isArray(completenessBody.pending_students));
     const subjectAName = String((await query('SELECT name FROM subjects WHERE id=$1', [subjectIds[0]])).rows[0].name);
     const subjectBName = String((await query('SELECT name FROM subjects WHERE id=$1', [subjectIds[1]])).rows[0].name);
-    const pendingStudent = completenessBody.pending_students.find((row: any) => row.student_id === studentIds[2]);
+    const pendingStudent = completenessBody.pending_students.find((row: any) => row.student_id === studentIds[0]);
     assert.deepEqual(pendingStudent?.pending_subjects, [subjectAName, subjectBName].sort(),
       'class teacher sees each partially entered subject for the student in the approved class');
     assert.ok(!completenessBody.pending_students.some((row: any) => row.student_id === subjectGateStudentId),
