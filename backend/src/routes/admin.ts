@@ -1122,7 +1122,7 @@ router.post('/class-term-reports/generate', async (req, res) => {
       incomplete_students: students.filter(item => !item.is_complete).map(item => ({
         student_id: item.student_id, student_name: item.student_name,
         incomplete_subject_count: item.incomplete_subject_count,
-        subjects: item.subjects.filter(subject => !subject.is_complete),
+        subjects: item.subjects.filter((subject: any) => !subject.is_complete),
         attendance_missing: item.attendance_missing,
       })),
       attendance_missing_students,
