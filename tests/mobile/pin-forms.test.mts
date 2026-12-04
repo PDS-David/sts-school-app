@@ -63,7 +63,7 @@ test('teacher account creation and sign-in use six-digit PINs', () => {
   assert.match(admin, /slice\(0, 6\)/);
   assert.match(admin, /temporary_pin/);
   const login = src('screens/LoginScreen.tsx');
-  assert.match(login, /PIN \/ Password/);
+  assert.match(login, /PIN or password/);
   assert.doesNotMatch(login, /four-digit/);
   const backend = readFileSync(new URL('../../backend/src/routes/admin.ts', import.meta.url), 'utf8');
   assert.match(backend, /TEACHER_PIN_SIX_DIGITS_REQUIRED/);
