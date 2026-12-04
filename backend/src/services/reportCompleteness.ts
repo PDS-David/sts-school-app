@@ -274,7 +274,7 @@ export interface SessionCompleteness {
   complete_subject_count: number;
   incomplete_subject_count: number;
   is_complete_session: boolean;
-  session_status: 'complete' | 'missing_terms' | 'incomplete_assessments' | 'curriculum_unavailable';
+  session_status: 'complete' | 'missing_terms' | 'incomplete_assessments' | 'curriculum_unavailable' | 'invalid_term_count';
   term_completeness: SessionTermCompleteness[];
 }
 
