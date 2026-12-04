@@ -265,6 +265,12 @@ function AdminUsersScreenContent() {
           ? (selectedTeacherDisplayName || form.username)
           : form.username,
     };
+
+    // The form keeps these as strings, but an empty value means "none": send null
+    // instead of '' so the server never stores an empty string for them.
+    payload.school_code = form.school_code || null;
+    payload.assigned_class = form.assigned_class || null;
+    payload.assigned_class_names = form.assigned_class_names;
     if (editUser) {
       // Allocation is a separate administrator-controlled operation. The
       // edit form is prefilled with current allocations, so only include an
@@ -279,11 +285,6 @@ function AdminUsersScreenContent() {
       if (sameArray(form.assigned_subject_ids ?? [], editUser.assigned_subject_ids ?? [])) delete payload.assigned_subject_ids;
       if (samePairs(form.assigned_class_subjects ?? [], editUser.assigned_class_subjects ?? [])) delete payload.assigned_class_subjects;
     }
-    // The form keeps these as strings, but an empty value means "none": send null
-    // instead of '' so the server never stores an empty string for them.
-    payload.school_code = form.school_code || null;
-    payload.assigned_class = form.assigned_class || null;
-    payload.assigned_class_names = form.assigned_class_names;
     // Date-only inputs are inclusive through the end of that local calendar
     // day; serializing midnight UTC would expire access prematurely.
     if (showsExpiry && /^\\d{4}-\\d{2}-\\d{2}$/.test(form.access_expires_at)) {
