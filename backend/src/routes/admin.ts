@@ -439,6 +439,7 @@ router.put('/users/:id', async (req, res) => {
   const phoneN = blankToNull(phone);
   const emailN = blankToNull(email);
   const reactivating = is_active === true;
+  const clearExpiry = clear_expiry === true || reactivating;
   const hasSubjectIds = assigned_subject_ids !== undefined;
   const hasClassNames = assigned_class_names !== undefined;
   const hasClassSubjectGrants = assigned_class_subjects !== undefined;
@@ -557,7 +558,7 @@ router.put('/users/:id', async (req, res) => {
            revocation_reason = CASE WHEN $11 THEN NULL ELSE COALESCE($12, revocation_reason) END
          WHERE id=$10 RETURNING id,username,role,is_active,access_expires_at,revocation_reason`,
         [full_name, role, schoolCodeN, assignedClassN, is_active, phoneN, emailN,
-         access_expires_at ?? null, !!clear_expiry, req.params.id, reactivating, revocation_reason ?? null,
+         access_expires_at ?? null, clearExpiry, req.params.id, reactivating, revocation_reason ?? null,
          hasClassNames || convertedType, nextClassNames, teacherClassExplicit],
       );
       if (!rows[0]) return { user: null };
@@ -793,8 +794,21 @@ router.post('/users/:id/assignments', async (req, res) => {
     if (role === 'subject_teacher' && user.assigned_class) {
       return { status: 409 as const, error: 'A class-teacher account must be converted explicitly before subject-teacher allocation.' };
     }
-    const { rows: classes } = await client.query('SELECT id,name FROM classes WHERE id=$1 AND school_code=$2', [class_id, user.school_code]);
+    const { rows: classes } = await client.query('SELECT id,name FROM classes WHERE id=$1 AND school_code=$2 FOR UPDATE', [class_id, user.school_code]);
     if (!classes[0]) return { status: 400 as const, error: 'The selected class does not belong to the teacher school.' };
+    if (role === 'class_teacher') {
+      const { rows: occupied } = await client.query(
+        `SELECT 1 FROM users u
+          WHERE u.id<>$1 AND u.role='teacher' AND u.school_code=$2 AND u.assigned_class=$3
+          UNION ALL
+          SELECT 1 FROM teacher_assignments ta
+          WHERE ta.user_id<>$1 AND ta.school_code=$2 AND ta.class_id=$4
+            AND ta.role='class_teacher' AND ta.status IN ('pending','approved','review_required')
+          LIMIT 1`,
+        [user.id, user.school_code, classes[0].name, class_id],
+      );
+      if (occupied.length) return { status: 409 as const, error: 'This class already has a class teacher. Revoke or reassign the existing allocation first.' };
+    }
     if (role === 'subject_teacher') {
       const { rows: subjects } = await client.query('SELECT id FROM subjects WHERE id=$1 AND school_code=$2', [subject_id, user.school_code]);
       if (!subjects[0]) return { status: 400 as const, error: 'The selected subject does not belong to the teacher school.' };
@@ -900,7 +914,7 @@ router.post('/users/:id/assignments/:assignmentId/revoke', async (req, res) => {
       [req.params.id, req.user!.school_code ?? null],
     );
     const user = users[0];
-    if (!user) return { status: 404 as const };
+    if (!user) return { status: 404 as const, error: 'Teacher not found' };
     const { rows: assignments } = await client.query(
       "SELECT * FROM teacher_assignments WHERE id=$1 AND user_id=$2 AND school_code=$3 AND status='approved' FOR UPDATE",
       [req.params.assignmentId, req.params.id, user.school_code],
@@ -918,7 +932,7 @@ router.post('/users/:id/assignments/:assignmentId/revoke', async (req, res) => {
     );
     return { status: 200 as const, assignment: updated[0] };
   });
-  if (result.status !== 200) return res.status(404).json({ error: 'Approved assignment not found' });
+  if (result.status !== 200) return res.status(result.status).json({ error: result.error ?? 'Approved assignment not found' });
   return res.json({ assignment: result.assignment });
 });
 
@@ -1377,6 +1391,9 @@ router.post('/term-pins', async (req, res) => {
        RETURNING *`,
       [student_id, term_label, pin, req.user!.id],
     );
+    await auditInTransaction(client, req.user!, 'issue_term_access_pin', 'term_access_pin', rows[0].id,
+      'administrator issued or reissued a student term-access PIN',
+      auditContextFromRequest(req, { schoolCode: req.user!.school_code, metadata: { student_id, term_label, reissued: Boolean(rows[0].created_at) } }));
     return { ok: true as const, termPin: rows[0] };
   });
   if (!result.ok) return res.status(404).json({ error: 'Student not found' });
@@ -1399,7 +1416,8 @@ router.get('/term-pins', async (req, res) => {
   if (term_label && !TERM_LABELS.includes(term_label)) {
     return res.status(400).json({ error: 'Invalid term_label' });
   }
-  let sql = `SELECT tp.*, st.full_name AS student_name, st.class_name
+  let sql = `SELECT tp.id,tp.student_id,tp.term_label,tp.redeemed_at,tp.created_at,tp.created_by,
+                    st.full_name AS student_name, st.class_name
              FROM term_access_pins tp JOIN students st ON st.id=tp.student_id WHERE 1=1`;
   const params: unknown[] = [];
   if (scope.schoolCode) { params.push(scope.schoolCode); sql += ` AND st.school_code=$${params.length}`; }
