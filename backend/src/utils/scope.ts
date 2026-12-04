@@ -108,12 +108,9 @@ export async function checkTeacherStudentScope(
   if (student.school_code !== user.school_code) {
     return { status: 403, error: "You can't write records for a student outside your school" };
   }
-  const allowedClasses = assignedTeacherClasses(user);
-  if (!user.assigned_class || !allowedClasses.length) {
-    return { status: 403, error: 'This action requires an assigned physical class.' };
-  }
-  if (!allowedClasses.includes(reportClassName)) {
-    return { status: 403, error: "You can't write report remarks outside your assigned physical classes" };
+  const grants = await loadTeacherGrants({ query }, user.id, user.school_code);
+  if (!grants.classTeacherClasses.includes(reportClassName)) {
+    return { status: 403, error: 'This action requires a single approved class-teacher assignment for the student\'s physical class.' };
   }
 
   if (termId !== undefined) {
