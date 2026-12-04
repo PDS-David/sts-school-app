@@ -135,6 +135,13 @@ test('recursive mobile source scan: direct print/PDF/share/download APIs are all
   assert.match(reportPdf, /assertCanPrintOrExportReports\(role\)/);
   assert.ok(reportPdf.indexOf('assertCanPrintOrExportReports(role)') < reportPdf.indexOf('window.open'));
   assert.ok(reportPdf.indexOf('assertCanPrintOrExportReports(role)') < reportPdf.indexOf('Print.printAsync'));
+  const classPdfBuilder = reportPdf.slice(
+    reportPdf.indexOf('export async function buildClassTermReportPdf'),
+    reportPdf.indexOf('export async function shareGeneratedReportPdf'),
+  );
+  assert.ok(classPdfBuilder.indexOf('assertCanPrintOrExportReports(role)') < classPdfBuilder.indexOf('Print.printToFileAsync'));
+  const classPdfShare = reportPdf.slice(reportPdf.indexOf('export async function shareGeneratedReportPdf'));
+  assert.ok(classPdfShare.indexOf('assertCanPrintOrExportReports(role)') < classPdfShare.indexOf('Sharing.shareAsync'));
   const exportFunction = reportPdf.slice(reportPdf.indexOf('export async function exportReportHtml'));
   assert.ok(exportFunction.indexOf('assertCanPrintOrExportReports(role)') < exportFunction.indexOf('Print.printToFileAsync'));
   assert.ok(exportFunction.indexOf('assertCanPrintOrExportReports(role)') < exportFunction.indexOf('Sharing.shareAsync'));
@@ -144,7 +151,7 @@ test('ClassSummaryScreen is admin-only and uses role-guarded class PDF helpers',
   const screen = read('mobile/src/screens/AdminExtraScreens.tsx');
   const adminTabs = read('mobile/src/navigation/AdminTabs.tsx');
   const financeTabs = read('mobile/src/navigation/FinanceAdminTabs.tsx');
-  assert.match(screen, /buildClassTermReportHtml/);
+  assert.match(screen, /buildClassTermReportPdf/);
   assert.ok(screen.includes("printReportHtml(classPdfHtml, 'admin')"));
   assert.ok(screen.includes("exportReportHtml(classPdfHtml, base, 'admin')"));
   assert.match(adminTabs, /ClassSummaryScreen/);
