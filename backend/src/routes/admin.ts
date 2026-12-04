@@ -268,8 +268,8 @@ router.post('/users', async (req, res) => {
   if (role === 'teacher') {
     // Administrator-issued four-digit numeric teacher password. It is peppered
     // and stored as a normal credential: no forced PIN setup at first sign-in.
-    if (typeof initial_password !== 'string' || !/^\d{4}$/.test(initial_password)) {
-      return res.status(400).json({ error: TEACHER_CODE_FORMAT_MESSAGE, code: 'TEACHER_PASSWORD_FOUR_DIGITS_REQUIRED' });
+    if (typeof initial_password !== 'string' || !/^\d{6}$/.test(initial_password)) {
+      return res.status(400).json({ error: TEACHER_PIN_FORMAT_MESSAGE, code: 'TEACHER_PIN_SIX_DIGITS_REQUIRED' });
     }
 
     let subjectIds: number[];
