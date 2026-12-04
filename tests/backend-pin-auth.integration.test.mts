@@ -452,7 +452,7 @@ test('existing user without a usable credential keeps the activation flow (login
     await query(`INSERT INTO users(username,password_hash,role,full_name,school_code,activation_code) VALUES($1,NULL,'teacher','T','primary','code-1')`, [name]);
     const r = await login(base, name, 'anything');
     assert.equal(r.status, 401);
-    assert.equal(r.json.error, 'Incorrect username or PIN.');
+    assert.equal(r.json.error, 'Incorrect username or sign-in details.');
   } finally { await stop(server); }
 });
 
