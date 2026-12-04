@@ -160,7 +160,9 @@ test('class-term report generation is administrator-controlled, checks active st
     const detail = await call('GET', '/admin/class-term-reports/' + createdBody.document.id + '?school_code=' + schoolCode);
     assert.equal(detail.status, 200);
     const detailBody = await detail.json() as any;
-    assert.equal(detailBody.document.report_html, html);
+    // The stored document deliberately omits the doctype while preserving
+    // the allowlisted structural HTML and stripping all attributes.
+    assert.equal(detailBody.document.report_html, html.replace(/^<!doctype html>/i, ''));
     const { rows: count } = await query(
       'SELECT count(*)::int AS n FROM class_term_report_documents WHERE school_code=$1 AND class_name=$2 AND term_id=$3',
       [schoolCode, className, termId],
