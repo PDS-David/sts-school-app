@@ -20,7 +20,8 @@ export default function TeacherDashboardHomeScreen({ navigation }: any) {
     setTermError('');
     api.get('/academic/terms/current')
       .then(({ data }) => { if (active) setTerm(data.term ?? null); })
-      .catch(() => { if (active) setTermError('Current term information could not be loaded.'); });
+      .catch(() => { if (active) setTermError('Current term information could not be loaded.'); })
+      .finally(() => { if (active) setRefreshing(false); });
     return () => { active = false; };
   }, [user?.id, user?.school_code, refreshKey]);
 
