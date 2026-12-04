@@ -27,6 +27,7 @@ test('class-teacher menu visibility follows server-returned approved assignments
   const menu = read('mobile/src/screens/teacher/TeacherClassesScreen.tsx');
   assert.match(menu, /scope: 'attendance'/);
   assert.match(menu, /hasTeacherClassReportingAccess\(classTeacherClasses\)/);
+  assert.match(menu, /label: 'Promote \/ Retain \/ Demote'/);
 });
 
 test('teacher report navigation does not rely on legacy assignment claims', () => {
