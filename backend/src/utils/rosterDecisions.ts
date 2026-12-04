@@ -3,14 +3,14 @@ import type { PoolClient } from 'pg';
 /**
  * One roster decision per student per academic year.
  *
- * A "decision" is a promote, retain or remove made through
+ * A "decision" is a promote, retain, demote or remove made through
  * POST /students/:id/promotion (or 'promoted_in' for the report-only identity a
  * cross-school promotion creates). It is stored in the append-only
  * report_roster_membership_events history, in the event's `details`:
  *
  *   details.academic_year  the academic year of the school's current term
- *   details.decision       'promote' | 'retain' | 'remove' | 'promoted_in',
- *                          or null on a correction event
+ *   details.decision       'promote' | 'retain' | 'demote' | 'remove' | 'promoted_in',
+ *                          or null on an administrator correction event
  *
  * A student's decision for a year is the LATEST event tagged with that year:
  * if it carries a decision, the student has already been decided this year; if
@@ -24,7 +24,7 @@ import type { PoolClient } from 'pg';
  * second sees the first.
  */
 
-export type RosterDecision = 'promote' | 'retain' | 'remove' | 'promoted_in';
+export type RosterDecision = 'promote' | 'retain' | 'demote' | 'remove' | 'promoted_in';
 
 /** Year key used when a school has no current term, so duplicate prevention still applies. */
 export const NO_CURRENT_YEAR = '(no current term)';
@@ -41,7 +41,7 @@ export interface ActiveDecision {
   actorRole: string | null;
 }
 
-const DECISIONS: readonly string[] = ['promote', 'retain', 'remove', 'promoted_in'];
+const DECISIONS: readonly string[] = ['promote', 'retain', 'demote', 'remove', 'promoted_in'];
 
 /** The school's current term and academic year (the decision cycle). */
 export async function currentRosterCycle(client: PoolClient, schoolCode: string): Promise<RosterCycle> {
@@ -80,6 +80,7 @@ export async function activeDecision(
 export const DECISION_LABEL: Record<RosterDecision, string> = {
   promote: 'promoted',
   retain: 'retained',
+  demote: 'demoted',
   remove: 'removed',
   promoted_in: 'promoted into this class',
 };
