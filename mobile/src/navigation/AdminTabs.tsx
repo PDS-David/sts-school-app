@@ -34,6 +34,8 @@ import AdminSchoolEventsScreen from '../screens/admin/AdminSchoolEventsScreen';
 import AdminTermPinsScreen from '../screens/admin/AdminTermPinsScreen';
 import AdminLearningAccessScreen from '../screens/admin/AdminLearningAccessScreen';
 import AdminClassCodesScreen from '../screens/admin/AdminClassCodesScreen';
+import RegistrationReviewScreen from '../screens/admin/RegistrationReviewScreen';
+import ClassTermResultsScreen from '../screens/admin/ClassTermResultsScreen';
 import MessagesScreen from '../screens/MessagesScreen';
 
 import MyResultsScreen from '../screens/MyResultsScreen';
@@ -123,6 +125,8 @@ function MoreStackNavigator() {
       <MoreStack.Screen name="SchoolEvents" component={AdminSchoolEventsScreen} options={{ headerShown: false }} />
       <MoreStack.Screen name="AdminAnnouncements" component={AdminAnnouncementsScreen} />
       <MoreStack.Screen name="AdminUsers" component={AdminUsersScreen} options={{ headerShown: true, title: 'Users', ...opts }} />
+      <MoreStack.Screen name="RegistrationReview" component={RegistrationReviewScreen} options={{ headerShown: true, title: 'Registration Review', ...opts }} />
+      <MoreStack.Screen name="ClassTermResults" component={ClassTermResultsScreen} options={{ headerShown: false }} />
       <MoreStack.Screen name="AdminTermPins" component={AdminTermPinsScreen} options={{ headerShown: true, title: 'Term PINs', ...opts }} />
       <MoreStack.Screen name="AdminLearningAccess" component={AdminLearningAccessScreen} options={{ headerShown: true, title: 'Learning Access', ...opts }} />
       <MoreStack.Screen name="AdminClassCodes" component={AdminClassCodesScreen} options={{ headerShown: true, title: 'Class Codes', ...opts }} />
