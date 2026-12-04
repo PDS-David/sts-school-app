@@ -2,7 +2,7 @@ import { createHmac, randomInt } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 
 /**
- * Six-digit PIN handling.
+ * Numeric credential handling for public-role accounts: six-digit PINs and four-digit teacher passwords.
  *
  * A six-digit PIN has only 1,000,000 possibilities, so a leaked database of
  * plain bcrypt hashes would let anyone recover every PIN offline in seconds.
@@ -90,9 +90,15 @@ export async function hashPin(pin: string, env: NodeJS.ProcessEnv = process.env)
   return bcrypt.hash(pepperedInput(pin, env), BCRYPT_COST);
 }
 
+/** Hash an administrator-issued four-digit teacher password with the server-only pepper. */
+export async function hashTeacherCode(code: string, env: NodeJS.ProcessEnv = process.env): Promise<string> {
+  if (!/^\\d{4}$/.test(code)) throw new Error('Teacher password must be exactly four digits.');
+  return bcrypt.hash(pepperedInput(code, env), BCRYPT_COST);
+}
+
 /**
  * Verify a typed credential against a stored hash.
- *  - version 1: six-digit PIN, peppered.
+ *  - version 1: peppered six-digit PIN or four-digit teacher password.
  *  - null/other: legacy credential of any format (plain bcrypt) — kept so
  *    existing accounts, including administrators, keep working unchanged.
  */
@@ -103,7 +109,7 @@ export async function verifyCredential(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<boolean> {
   if (version === PIN_HASH_VERSION) {
-    if (!/^\d{6}$/.test(typed)) return false;
+    if (!/^\d{4}$|^\d{6}$/.test(typed)) return false;
     return bcrypt.compare(pepperedInput(typed, env), hash);
   }
   return bcrypt.compare(typed, hash);
@@ -124,4 +130,9 @@ export function generateTemporaryPin(): string {
     const pin = String(randomInt(0, 1_000_000)).padStart(6, '0');
     if (!isTrivialPin(pin)) return pin;
   }
+}
+
+/** Cryptographically secure four-digit numeric teacher password. */
+export function generateTemporaryTeacherCode(): string {
+  return String(randomInt(0, 10_000)).padStart(4, '0');
 }
