@@ -166,7 +166,7 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
         <Card style={{ marginBottom: Spacing.md }}>
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.sm }}>Enter or correct this student's records</Text>
           <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, lineHeight: 18, marginBottom: Spacing.sm }}>
-            These open the existing reporting forms. The forms and APIs continue to enforce your approved class and subject permissions.
+            These open the existing reporting forms. Until selected-student preselection is coordinated with those screens, confirm this student in the form before saving. Server-side class and subject permissions remain enforced.
           </Text>
           <ActionRow label="CA and examination marks" icon="create-outline" onPress={() => navigation.navigate('ScoreEntry', { studentId, className: student.class_name })} />
           <ActionRow label="Subject remarks" icon="chatbubble-outline" onPress={() => navigation.navigate('SubjectRemarks', { studentId, className: student.class_name })} />
@@ -198,13 +198,15 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
                 <Text style={{ color: Colors.text, fontSize: Fonts.sizes.xs }}>CA1 {score.ca1 ?? '—'}</Text>
                 <Text style={{ color: Colors.text, fontSize: Fonts.sizes.xs }}>CA2 {score.ca2 ?? '—'}</Text>
                 <Text style={{ color: Colors.text, fontSize: Fonts.sizes.xs }}>Exam {score.exam ?? '—'}</Text>
-                <GradePill grade={score.grade} />
+                <Text style={{ color: Colors.text, fontSize: Fonts.sizes.xs, fontWeight: '700' }}>Total {score.total ?? '—'}</Text>
+                <GradePill grade={score.grade ?? '—'} />
               </View>
             )) : <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>No marks recorded for this term yet.</Text>}
             {classTeacherScope && <>
               <View style={{ borderTopWidth: 1, borderTopColor: Colors.border, marginTop: Spacing.sm, paddingTop: Spacing.sm }}>
                 <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>Attendance: {report.attendance?.days_present ?? 0} present out of {report.attendance?.days_opened ?? 0} days opened</Text>
                 <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: 5 }}>Class teacher remark: {report.class_record?.class_teacher_remark || 'Not entered'}</Text>
+                <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: 5 }}>Head / principal remark (view only): {report.class_record?.admin_remark || 'Not entered'}</Text>
               </View>
             </>}
             {report.summary && <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '700', marginTop: Spacing.sm }}>Average: {report.summary.average == null ? 'Not available' : `${report.summary.average}%`}</Text>}
