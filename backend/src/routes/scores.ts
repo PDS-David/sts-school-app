@@ -707,6 +707,27 @@ router.put('/remarks', requireRole('admin', 'teacher'), async (req, res) => {
         { operation: 'subject_remarks.write', classId: Number(classRows[0].id), subjectId: d.subject_id },
       );
       if (!decision.allowed) return notAssigned;
+      if (decision.via === 'class_teacher') {
+        const { rows: currentTerms } = await client.query(
+          'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1 FOR SHARE',
+          [student.school_code],
+        );
+        const academicYear = String(currentTerms[0]?.academic_year ?? '(no current term)');
+        const { rows: decisions } = await client.query(
+          `SELECT details->>'decision' AS decision
+             FROM report_roster_membership_events
+            WHERE student_id=$1 AND details->>'academic_year'=$2
+            ORDER BY id DESC LIMIT 1`,
+          [d.student_id, academicYear],
+        );
+        if (!['promote', 'retain', 'promoted_in'].includes(String(decisions[0]?.decision ?? ''))) {
+          return {
+            ok: false as const,
+            status: 409,
+            error: 'Class progression must be completed and saved for this student before subject remarks can be recorded by the class teacher.',
+          };
+        }
+      }
       const { rows: locks } = await client.query(
         'SELECT 1 FROM class_locks WHERE school_code=$1 AND class_name=$2 AND term_id=$3 FOR SHARE',
         [student.school_code, classForRecord, d.term_id],
