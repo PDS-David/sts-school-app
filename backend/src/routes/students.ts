@@ -654,6 +654,9 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
     }
     const cycle = await currentRosterCycle(client, membership.school_code);
     const existing = await activeDecision(client, membership.id, cycle.academicYear);
+    if (action === 'demote' && user.role === 'teacher' && existing?.decision === 'demote') {
+      return { ok: false as const, status: 409, error: `${membership.full_name} has already been demoted for ${cycle.academicYear}.` };
+    }
     // A retain changes nothing and has no inverse, so an administrator may supersede
     // a standing retain with a different decision. Every other standing decision is
     // corrected by its own inverse (demote, reinstate, undo_remove) first.
@@ -947,7 +950,7 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
   const toClass = names[targetIdx];
 
   const changed = await withTransaction(async (client) => {
-    const gated = await gate(client, action === 'promote' || user.role === 'teacher' ? 'decide' : 'correct');
+    const gated = await gate(client, action === 'promote' ? 'decide' : 'correct');
     if (!gated.ok) return gated;
     const updated = await client.query(
       `UPDATE report_roster_memberships
