@@ -12,7 +12,7 @@ test('sanitizePin keeps digits only and caps at six', () => {
   assert.equal(sanitizePin('abc'), '');
 });
 
-test('PIN input is sanitized but temporary teacher credentials and administrator passwords are preserved exactly', () => {
+test('PIN helper sanitizes six-digit PINs and password helper preserves admin passwords exactly', () => {
   assert.equal(normalizeLoginSecret('pin', '12a3-4 5678'), '123456');
   assert.equal(normalizeLoginSecret('password', 'AbC!@#-09_xY'), 'AbC!@#-09_xY');
   assert.equal(normalizeLoginSecret('password', '1234'), '1234');
@@ -26,7 +26,10 @@ test('PIN mode requires username and exactly six digits', () => {
   assert.equal(validateLoginInput('pin', 'ada', '493021'), null);
 });
 
-test('password mode accepts four-digit teacher codes and administrator passwords without a PIN-length rule', () => {
+test('unified sign-in accepts six-digit PINs and unrestricted administrator passwords', () => {
+  assert.equal(validateLoginInput('pin', 'teacher1', '482913', true), null);
+  assert.equal(validateLoginInput('pin', 'admin', 'Some-Existing#Password1', true), null);
+  assert.ok(validateLoginInput('pin', 'admin', '', true));
   assert.equal(validateLoginInput('password', 'admin', 'Some-Existing#Password1'), null);
   assert.equal(validateLoginInput('password', 'admin', '1234'), null);
   assert.ok(validateLoginInput('password', 'admin', ''));
@@ -59,11 +62,11 @@ test('generated device ids match the backend format and differ', () => {
   assert.equal(isValidDeviceId('has spaces in it, not valid!!'), false);
 });
 
-test('sign-in copy explains four-digit teacher passwords and six-digit student/parent PINs', () => {
+test('sign-in screen has one unified credential field and no credential-mode selector', () => {
   const source = readFileSync(resolve(process.cwd(), 'mobile/src/screens/LoginScreen.tsx'), 'utf8');
-  assert.match(source, /four-digit numeric password issued by the school/);
-  assert.match(source, /Students and parents: use the six-digit PIN tab/);
-  assert.match(source, /Administrators: enter your password/);
+  assert.match(source, /PIN \/ Password/);
+  assert.doesNotMatch(source, /PIN login|modeSelector|Teacher 4-digit/);
+  assert.match(source, /PIN or password/);
 });
 
 test('admin can assign additional classes to an existing class teacher', () => {
