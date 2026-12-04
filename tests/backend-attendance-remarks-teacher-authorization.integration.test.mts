@@ -144,7 +144,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     secondaryTermId = Number(secondaryTerms[0].id);
 
     const admissions = [
-      `T003A04-P-${suffix}`, `T003A04-O-${suffix}`, `T003A04-S-${suffix}`,
+      `T003A04-P-${suffix}`, `T003A04-O-${suffix}`, `T003A04-S-${suffix}`, `T003A04-NP-${suffix}`,
     ];
     const { rows: primaryStudent } = await query(
       'INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES($1,$2,$3,$4) RETURNING id',
