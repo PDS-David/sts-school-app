@@ -381,7 +381,7 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
 
 // ── GET /scores?term_id=&class_name=&subject_id=&school_code= ─────────────────
 router.get('/', requirePerm('grades.read'), async (req, res) => {
-  const { term_id, class_name, subject_id, student_id, school_code } = req.query as Record<string, string>;
+  const { term_id, class_name, subject_id, student_id, school_code, pdf_gate } = req.query as Record<string, string>;
   const user = req.user!;
   let teacherGrants: TeacherGrants | null = null;
   let sql = `SELECT sc.id, sc.ca1, sc.ca2, sc.exam, sc.total, sc.grade, sc.teacher_remark,
@@ -424,6 +424,7 @@ router.get('/', requirePerm('grades.read'), async (req, res) => {
         termIds: [Number(term_id)],
         studentIds: student_id ? [student_id] : null,
         className: class_name || null,
+        onlyEnteredAssessments: pdf_gate === 'true',
         access: { role: user.role, userId: user.id },
       })
     : [];
