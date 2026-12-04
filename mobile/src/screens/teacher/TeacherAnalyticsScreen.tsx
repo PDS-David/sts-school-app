@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
+import { Picker } from '@react-native-picker/picker';
 import api from '../../api/client';
 import { Card, Btn, Loader, Empty } from '../../components/UI';
 import { AppHeader } from '../../components/AppHeader';
@@ -11,20 +12,36 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const [classes, setClasses] = useState<Array<{ id: number; name: string }>>([]);
+  const [selectedClass, setSelectedClass] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    api.get('/academic/classes')
+      .then(({ data }) => {
+        if (!active) return;
+        const available = Array.isArray(data?.classes) ? data.classes : [];
+        setClasses(available);
+        setSelectedClass(current => available.some((item: any) => item.name === current) ? current : available[0]?.name ?? '');
+      })
+      .catch((e: any) => { if (active) setLoadError(e?.response?.data?.error ?? 'Could not load your approved reporting classes.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const load = useCallback(async () => {
     setLoadError('');
     try {
-      const response = await api.get('/scores/teacher/overview');
+      const response = await api.get('/scores/teacher/overview', { params: selectedClass ? { class_name: selectedClass } : undefined });
       setData(response.data);
     } catch (e: any) {
       setLoadError(e?.response?.data?.error ?? 'Could not load marking analytics. Check your connection and retry.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [selectedClass]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (selectedClass) void load(); }, [load, selectedClass]);
 
   if (loading && !data) return <Loader />;
   if (loadError && !data) return (
@@ -36,6 +53,7 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
 
   const summary = data?.summary ?? {};
   const subjects = data?.subjects ?? [];
+  const pendingStudents = data?.pending_students ?? [];
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
@@ -43,6 +61,12 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
       <ScrollView contentContainerStyle={{ padding: Spacing.md }} refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />
       }>
+        <Card style={{ marginBottom: Spacing.sm }}>
+          <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '700' }}>Approved reporting class</Text>
+          <Picker selectedValue={selectedClass} onValueChange={value => { setSelectedClass(String(value)); setLoading(true); }}>
+            {classes.map(item => <Picker.Item key={item.id} label={item.name} value={item.name} />)}
+          </Picker>
+        </Card>
         {!!loadError && <Card><Text style={{ color: Colors.error, fontSize: Fonts.sizes.sm }}>{loadError}</Text><Btn label="Retry analytics" variant="outline" onPress={() => load()} style={{ marginTop: Spacing.sm }} /></Card>}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
           {[
@@ -65,6 +89,17 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
           <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginTop: 4 }}>Average attendance: {summary.attendance_rate == null ? 'Not available for this assignment scope' : `${summary.attendance_rate}%`}</Text>
           <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginTop: 4 }}>Weekly effort records: {summary.weekly_effort_entries ?? 0}</Text>
         </Card>
+
+        <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '700', marginTop: Spacing.lg, marginBottom: Spacing.xs }}>Students with outstanding marks</Text>
+        {pendingStudents.length === 0 ? (
+          <Card><Text style={{ color: Colors.success, fontSize: Fonts.sizes.sm }}>No outstanding subject marks are recorded for this class and reporting term.</Text></Card>
+        ) : pendingStudents.map((student: any) => (
+          <Card key={student.student_id} style={{ marginBottom: Spacing.xs }}>
+            <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '700' }}>{student.full_name}</Text>
+            <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>Admission No: {student.admission_number || 'Not recorded'} · {student.marked_subject_count}/{student.expected_subject_count} subjects complete</Text>
+            <Text style={{ color: Colors.error, fontSize: Fonts.sizes.xs, marginTop: 4 }}>Outstanding: {(student.pending_subjects ?? []).join(', ')}</Text>
+          </Card>
+        ))}
 
         <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '700', marginTop: Spacing.lg, marginBottom: Spacing.xs }}>Marking by subject</Text>
         {subjects.length === 0 ? (
