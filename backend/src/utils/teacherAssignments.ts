@@ -88,14 +88,45 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
     );
   }
   if (anchor && extras.length) {
-    // Correct unsafe grants previously created by the old delete/rebuild helper.
-    // These rows have explicit legacy evidence as additional classes, so they
-    // are not central-only grants. Preserve their IDs and decision metadata.
-    await client.query(
-      "UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_ADDITIONAL_CLASS',updated_at=clock_timestamp() FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id AND c.name=ANY($3::text[]) AND ta.role='class_teacher' AND ta.status='approved' AND ta.legacy_ref->>'source'='users.assigned_class_names' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true'",
-      [userId, schoolCode, extras],
-    );
-    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,'review_required','legacy_backfill','LEGACY_ADDITIONAL_CLASS',jsonb_build_object('source','users.assigned_class_names','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=ANY($3::text[]) AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher')", [userId, schoolCode, extras]);
+    // An administrator who selects additional classes in create/edit is explicitly
+    // allocating them, so those classes follow the account state (approved when the
+    // account is active, pending while it awaits review). Legacy backfill and
+    // registration approval keep the safer review_required behaviour. Rows flagged
+    // DUPLICATE_CLASS_TEACHER_CLAIM by the migration are never auto-promoted.
+    const adminAllocated = mode === 'admin_allocation' && baseStatus !== 'inactive';
+    if (adminAllocated) {
+      await client.query(
+        `UPDATE teacher_assignments ta
+            SET status=$4,review_note=NULL,origin='admin',
+                decided_by=CASE WHEN $4='approved' THEN $5::uuid ELSE NULL END,
+                decided_at=CASE WHEN $4='approved' THEN clock_timestamp() ELSE NULL END,
+                updated_at=clock_timestamp()
+           FROM classes c
+          WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id AND c.name=ANY($3::text[])
+            AND ta.role='class_teacher' AND ta.status='review_required' AND ta.review_note='LEGACY_ADDITIONAL_CLASS'`,
+        [userId, schoolCode, extras, baseStatus, decidedBy],
+      );
+      await client.query(
+        `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,decided_by,decided_at,legacy_ref)
+         SELECT $1,$2,c.id,'class_teacher',NULL,$4,'admin',
+                CASE WHEN $4='approved' THEN $5::uuid ELSE NULL END,
+                CASE WHEN $4='approved' THEN clock_timestamp() ELSE NULL END,
+                jsonb_build_object('source','users.assigned_class_names','class_name',c.name)
+           FROM classes c
+          WHERE c.school_code=$2 AND c.name=ANY($3::text[])
+            AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher')`,
+        [userId, schoolCode, extras, baseStatus, decidedBy],
+      );
+    } else {
+      // Correct unsafe grants previously created by the old delete/rebuild helper.
+      // These rows have explicit legacy evidence as additional classes, so they
+      // are not central-only grants. Preserve their IDs and decision metadata.
+      await client.query(
+        "UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_ADDITIONAL_CLASS',updated_at=clock_timestamp() FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id AND c.name=ANY($3::text[]) AND ta.role='class_teacher' AND ta.status='approved' AND ta.legacy_ref->>'source'='users.assigned_class_names' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true'",
+        [userId, schoolCode, extras],
+      );
+      await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,'review_required','legacy_backfill','LEGACY_ADDITIONAL_CLASS',jsonb_build_object('source','users.assigned_class_names','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=ANY($3::text[]) AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher')", [userId, schoolCode, extras]);
+    }
   }
   // Demote old auto-approved rows backed by NULL-created_by legacy evidence.
   // Keep row identity and historical decision metadata; the review note explains
@@ -139,11 +170,13 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
 }
 /** Promote only pending rows that still match the teacher's current explicit, verified allocations. */
 export async function approvePendingTeacherAssignments(client: PoolClient, userId: string, decidedBy: string): Promise<void> {
-  const users = await client.query('SELECT role,school_code,assigned_class,is_active,pending_admin_review FROM users WHERE id=$1 FOR UPDATE', [userId]);
+  const users = await client.query('SELECT role,school_code,assigned_class,assigned_class_names,is_active,pending_admin_review FROM users WHERE id=$1 FOR UPDATE', [userId]);
   const user = users.rows[0];
   if (!user || user.role !== 'teacher') return;
   if (!user.is_active || user.pending_admin_review) throw new TeacherAssignmentValidationError('Teacher account must be active and approved before assignment grants can be promoted.');
   await client.query("UPDATE teacher_assignments ta SET status='approved',decided_by=$2,decided_at=clock_timestamp(),updated_at=clock_timestamp() FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$3 AND ta.status='pending' AND ta.role='class_teacher' AND ta.class_id=c.id AND c.school_code=ta.school_code AND c.name=$4", [userId, decidedBy, user.school_code, user.assigned_class]);
+  // Additional classes the administrator allocated while the account was pending.
+  await client.query("UPDATE teacher_assignments ta SET status='approved',decided_by=$2,decided_at=clock_timestamp(),updated_at=clock_timestamp() FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$3 AND ta.status='pending' AND ta.role='class_teacher' AND ta.origin='admin' AND ta.legacy_ref->>'source'='users.assigned_class_names' AND ta.class_id=c.id AND c.school_code=ta.school_code AND c.name=ANY($4::text[]) AND c.name IS DISTINCT FROM $5", [userId, decidedBy, user.school_code, user.assigned_class_names ?? [], user.assigned_class]);
   await client.query("UPDATE teacher_assignments ta SET status='approved',decided_by=$2,decided_at=clock_timestamp(),updated_at=clock_timestamp() FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id JOIN subjects s ON s.id=tcs.subject_id AND s.school_code=c.school_code WHERE ta.user_id=$1 AND ta.school_code=$3 AND ta.status='pending' AND ta.role='subject_teacher' AND ta.class_id=tcs.class_id AND ta.subject_id=tcs.subject_id AND tcs.user_id=ta.user_id AND tcs.created_by IS NOT NULL AND c.school_code=ta.school_code AND c.name=ANY(COALESCE((SELECT u.assigned_class_names FROM users u WHERE u.id=ta.user_id),ARRAY[]::text[])) AND EXISTS (SELECT 1 FROM teacher_subjects ts WHERE ts.user_id=tcs.user_id AND ts.subject_id=tcs.subject_id)", [userId, decidedBy, user.school_code]);
 }
 /**
