@@ -517,7 +517,7 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       server.closeAllConnections();
       await new Promise<void>(resolve => server!.close(() => resolve()));
     }
-    const allStudentIds = [...studentIds, ...rollbackIds];
+    const allStudentIds = [...studentIds, ...rollbackIds, subjectGateStudentId];
     if (allStudentIds.length) {
       // Progression events are append-only and reference students with
       // ON DELETE RESTRICT. Preserve the event history and its student anchors;
