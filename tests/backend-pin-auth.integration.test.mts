@@ -1525,16 +1525,16 @@ test('administrator and finance administrator are untouched: must_change_pw is n
   } finally { await stop(server); }
 });
 
-test('a four-digit teacher password is permanent and does not force six-digit PIN setup', async () => {
+test('a legacy four-digit teacher credential requires six-digit PIN setup before dashboard access', async () => {
   const { server, base } = await startServer();
   try {
-    const name = uname('teacher-four');
+    const name = uname('teacher-legacy');
     await makeUser(name, { role: 'teacher', secret: '4821' });
     const l = await login(base, name, '4821');
     assert.equal(l.status, 200);
-    assert.equal(l.json.pin_setup_required, false);
-    assert.equal(l.json.must_set_pin, false);
+    assert.equal(l.json.pin_setup_required, true);
+    assert.equal(l.json.must_set_pin, true);
     assert.equal(l.json.must_change_pw, false);
-    assert.equal((await get(base, '/protected', l.json.access_token)).status, 200);
+    assert.equal((await get(base, '/protected', l.json.access_token)).status, 403);
   } finally { await stop(server); }
 });
