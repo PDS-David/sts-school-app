@@ -27,5 +27,5 @@ export async function hasSavedClassProgression(
   const action = String(events[0]?.action ?? '');
   // A demotion is recorded as a corrective class_changed event with decision=null
   // and action='demote'. It is still a saved progression decision for reporting.
-  return ['promote', 'retain', 'promoted_in'].includes(decision) || action === 'demote';
+  return ['promote', 'retain', 'demote', 'promoted_in'].includes(decision) || action === 'demote';
 }
