@@ -1524,18 +1524,16 @@ test('administrator and finance administrator are untouched: must_change_pw is n
   } finally { await stop(server); }
 });
 
-test('a legacy four-digit code gates only via must_set_pin (never must_change_pw) and releases on PIN setup', async () => {
+test('a four-digit teacher password is permanent and does not force six-digit PIN setup', async () => {
   const { server, base } = await startServer();
   try {
-    const name = uname('legacy-gate');
+    const name = uname('teacher-four');
     await makeUser(name, { role: 'teacher', secret: '4821' });
     const l = await login(base, name, '4821');
-    assert.equal(l.json.pin_setup_required, true);
-    assert.equal(l.json.must_set_pin, true);
+    assert.equal(l.status, 200);
+    assert.equal(l.json.pin_setup_required, false);
+    assert.equal(l.json.must_set_pin, false);
     assert.equal(l.json.must_change_pw, false);
-    const auth = { authorization: `Bearer ${l.json.access_token}` };
-    assert.equal((await get(base, '/protected', l.json.access_token)).json.code, 'PIN_SETUP_REQUIRED');
-    assert.equal((await post(base, '/auth/pin', { current_credential: '4821', new_pin: GOOD_PIN }, auth)).status, 200);
     assert.equal((await get(base, '/protected', l.json.access_token)).status, 200);
   } finally { await stop(server); }
 });
