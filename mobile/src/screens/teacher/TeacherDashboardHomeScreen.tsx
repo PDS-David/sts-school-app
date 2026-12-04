@@ -27,7 +27,7 @@ export default function TeacherDashboardHomeScreen({ navigation }: any) {
 
   const openStudent = (student: TeacherRosterStudent) => {
     navigation.getParent()?.navigate('ReportsTab', {
-      screen: 'TeacherStudentRecord',
+      screen: 'TeacherReport',
       params: { studentId: student.id },
     });
   };
@@ -56,7 +56,7 @@ export default function TeacherDashboardHomeScreen({ navigation }: any) {
             <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, marginTop: 6 }}>
               Select a student below to view their academic record, enter reporting data and make permitted class-progression decisions.
             </Text>
-            <TouchableOpacity onPress={() => navigation.getParent()?.navigate('ReportsTab', { screen: 'TeacherRecordsHome' })} style={{ marginTop: Spacing.md }}>
+            <TouchableOpacity onPress={() => navigation.getParent()?.navigate('ReportsTab', { screen: 'ReportsHome' })} style={{ marginTop: Spacing.md }}>
               <Text style={{ color: Colors.primary, fontWeight: '700' }}>Open Reports and record-entry tools</Text>
             </TouchableOpacity>
           </Card>
