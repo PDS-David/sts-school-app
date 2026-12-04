@@ -158,6 +158,11 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
          VALUES('BSEC20 Rollback Two','Primary 5','primary',$1) RETURNING id`,
         [`BSEC20-R2-${suffix}`],
       ),
+      query(
+        `INSERT INTO students(full_name,class_name,school_code,admission_number)
+         VALUES('BSEC20 Progression Gated','Primary 4','primary',$1) RETURNING id`,
+        [`BSEC20-GATED-${suffix}`],
+      ),
     ]);
     studentIds.push(...studentRows.slice(0, 3).map(result => String(result.rows[0].id)));
     rollbackIds.push(...studentRows.slice(3).map(result => String(result.rows[0].id)));
