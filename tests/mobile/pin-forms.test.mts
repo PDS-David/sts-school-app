@@ -56,15 +56,18 @@ test('activation: PIN mode uses the PIN rule and sends new_pin; admin mode keeps
 
 // ── Screen wiring (source contracts) ────────────────────────────────────────
 
-test('the obsolete four-digit teacher PIN experience is gone from every screen', () => {
-  for (const file of ['screens/ChangePasswordScreen.tsx', 'screens/AdminUsersScreen.tsx', 'screens/LoginScreen.tsx', 'screens/PinSetupScreen.tsx']) {
-    const s = src(file);
-    assert.doesNotMatch(s, /\\d\{4\}/, `${file}: four-digit regex`);
-    assert.doesNotMatch(s, /four[- ]digit|4[- ]digit|slice\(0, 4\)/i, `${file}: four-digit copy or input cap`);
-  }
+test('four-digit teacher passwords are supported without changing six-digit student/parent PIN policy', () => {
+  const admin = src('screens/AdminUsersScreen.tsx');
+  assert.match(admin, /form\.role === 'teacher' && !\/\^\\d\{4\}\$\//);
+  assert.match(admin, /label="Four-digit teacher password"/);
+  assert.match(admin, /slice\(0, 4\)/);
+  assert.match(admin, /temporary_teacher_code/);
+  const login = src('screens/LoginScreen.tsx');
+  assert.match(login, /Teacher 4-digit code or Admin/);
+  assert.match(login, /Teachers: enter the four-digit numeric password/);
+  const backend = readFileSync(new URL('../../backend/src/routes/admin.ts', import.meta.url), 'utf8');
+  assert.match(backend, /TEACHER_PASSWORD_FOUR_DIGITS_REQUIRED/);
 });
-
-test('admin teacher creation validates the temporary PIN with the shared six-digit rule', () => {
   const s = src('screens/AdminUsersScreen.tsx');
   assert.match(s, /form\.role === 'teacher' && !checkPin\(form\.initial_password\)\.ok/);
   assert.match(s, /label="Temporary six-digit PIN"/);
@@ -122,12 +125,12 @@ test('PIN setup copy matches the policy (no "avoid sequential" advice)', () => {
 
 // ── Teacher creation messaging (PR #1062 correction) ─────────────────────────
 
-test('teacher-created message: PIN works normally, change later from More, no forced setup promised', () => {
+test('teacher-created message: four-digit password works normally with no forced setup', () => {
   const msg = teacherAccountCreatedMessage('class-teacher-jss1', '482913');
   assert.match(msg, /Username: class-teacher-jss1/);
-  assert.match(msg, /Six-digit PIN: 482913/);
+  assert.match(msg, /Four-digit password: 482913/);
   assert.match(msg, /straight to their dashboard/);
-  assert.match(msg, /change it later from More/);
+  assert.match(msg, /Password tab/);
   assert.doesNotMatch(msg, /asked to|will be asked|create their own|must (set|create|change)|first sign-in|forced/i);
   assert.doesNotMatch(msg, /temporary/i);
 });
@@ -136,5 +139,5 @@ test('AdminUsersScreen shows the shared teacher message and keeps no forced-setu
   const screen = src('screens/AdminUsersScreen.tsx');
   assert.match(screen, /teacherAccountCreatedMessage\(data\?\.user\?\.username, form\.initial_password\)/);
   assert.doesNotMatch(screen, /asked to create their own/);
-  assert.match(screen, /can change it later from More/);
+  assert.match(screen, /four-digit numeric password/);
 });
