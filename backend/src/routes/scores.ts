@@ -4,6 +4,7 @@ import { query, withTransaction } from '../db/pool.js';
 import type { PoolClient } from 'pg';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { getGrade } from '../utils/grades.js';
+import { CLASS_PROGRESSION_REQUIRED_MESSAGE, hasSavedClassProgression } from '../utils/classProgressionGate.js';
 import { firstComponentOverMax, normaliseComponent, scoreTotal } from '../utils/scoreComponents.js';
 import { audit } from '../utils/audit.js';
 import { termRank } from '../utils/terms.js';
@@ -149,28 +150,11 @@ async function validateScoreWriteScope(
     }
     if (!decision.allowed) return notAssigned;
 
-    // Class teachers must complete the student's annual roster decision before
-    // entering any physical-class score. Subject-only teachers are not responsible
-    // for progression and remain governed by their approved subject assignment.
-    if (decision.via === 'class_teacher') {
-      const { rows: currentTerms } = await client.query(
-        'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1 FOR SHARE',
-        [student.school_code],
-      );
-      const academicYear = String(currentTerms[0]?.academic_year ?? '(no current term)');
-      const { rows: decisions } = await client.query(
-        `SELECT details->>'decision' AS decision
-           FROM report_roster_membership_events
-          WHERE student_id=$1 AND details->>'academic_year'=$2
-          ORDER BY id DESC LIMIT 1`,
-        [score.student_id, academicYear],
-      );
-      if (!['promote', 'retain', 'promoted_in'].includes(String(decisions[0]?.decision ?? ''))) {
-        return {
-          status: 409,
-          error: 'Class progression must be completed and saved for this student before scores or class-teacher reporting can be recorded.',
-        };
-      }
+    // Class teachers must save progression before physical-class reporting.
+    // A saved demotion is represented as action='demote' with decision=null.
+    if (decision.via === 'class_teacher' &&
+        !(await hasSavedClassProgression(client, score.student_id, student.school_code))) {
+      return { status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
     }
 
     // Option A overwrite policy. Class teachers of this exact class (and admins) may overwrite any
@@ -707,26 +691,9 @@ router.put('/remarks', requireRole('admin', 'teacher'), async (req, res) => {
         { operation: 'subject_remarks.write', classId: Number(classRows[0].id), subjectId: d.subject_id },
       );
       if (!decision.allowed) return notAssigned;
-      if (decision.via === 'class_teacher') {
-        const { rows: currentTerms } = await client.query(
-          'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1 FOR SHARE',
-          [student.school_code],
-        );
-        const academicYear = String(currentTerms[0]?.academic_year ?? '(no current term)');
-        const { rows: decisions } = await client.query(
-          `SELECT details->>'decision' AS decision
-             FROM report_roster_membership_events
-            WHERE student_id=$1 AND details->>'academic_year'=$2
-            ORDER BY id DESC LIMIT 1`,
-          [d.student_id, academicYear],
-        );
-        if (!['promote', 'retain', 'promoted_in'].includes(String(decisions[0]?.decision ?? ''))) {
-          return {
-            ok: false as const,
-            status: 409,
-            error: 'Class progression must be completed and saved for this student before subject remarks can be recorded by the class teacher.',
-          };
-        }
+      if (decision.via === 'class_teacher' &&
+          !(await hasSavedClassProgression(client, d.student_id, student.school_code))) {
+        return { ok: false as const, status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
       }
       const { rows: locks } = await client.query(
         'SELECT 1 FROM class_locks WHERE school_code=$1 AND class_name=$2 AND term_id=$3 FOR SHARE',
