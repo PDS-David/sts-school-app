@@ -1,4 +1,4 @@
-// Mobile contract tests for six-digit student/parent PINs and four-digit teacher passwords.
+// Mobile contract tests for six-digit PINs across teachers, students and parents.
 // Pure helpers are exercised directly; screen wiring is checked against source
 // (the screens import React Native, which cannot load under node:test).
 import { test } from 'node:test';
@@ -56,17 +56,17 @@ test('activation: PIN mode uses the PIN rule and sends new_pin; admin mode keeps
 
 // ── Screen wiring (source contracts) ────────────────────────────────────────
 
-test('four-digit teacher passwords are supported without changing six-digit student/parent PIN policy', () => {
+test('teacher account creation and sign-in use six-digit PINs', () => {
   const admin = src('screens/AdminUsersScreen.tsx');
-  assert.ok(admin.includes("form.role === 'teacher' && !/^\\d{4}$/.test(form.initial_password)"));
-  assert.match(admin, /label="Four-digit teacher password"/);
-  assert.match(admin, /slice\(0, 4\)/);
+  assert.ok(admin.includes("form.role === 'teacher' && !/^\\d{6}$/.test(form.initial_password)"));
+  assert.match(admin, /label="Six-digit teacher PIN"/);
+  assert.match(admin, /slice\(0, 6\)/);
   assert.match(admin, /temporary_teacher_code/);
   const login = src('screens/LoginScreen.tsx');
-  assert.match(login, /Teacher 4-digit code or Admin/);
-  assert.match(login, /Teachers: enter the four-digit numeric password/);
+  assert.match(login, /PIN \/ Password/);
+  assert.doesNotMatch(login, /four-digit/);
   const backend = readFileSync(new URL('../../backend/src/routes/admin.ts', import.meta.url), 'utf8');
-  assert.match(backend, /TEACHER_PASSWORD_FOUR_DIGITS_REQUIRED/);
+  assert.match(backend, /TEACHER_PIN_SIX_DIGITS_REQUIRED/);
 });
 
 test('ChangePasswordScreen never runs the administrator flow for a teacher, student or parent', () => {
@@ -117,12 +117,12 @@ test('PIN setup copy matches the policy (no "avoid sequential" advice)', () => {
 
 // ── Teacher creation messaging (PR #1062 correction) ─────────────────────────
 
-test('teacher-created message: four-digit password works normally with no forced setup', () => {
+test('teacher-created message provides the six-digit PIN for unified sign-in', () => {
   const msg = teacherAccountCreatedMessage('class-teacher-jss1', '4821');
   assert.match(msg, /Username: class-teacher-jss1/);
-  assert.match(msg, /Four-digit password: 4821/);
+  assert.match(msg, /Six-digit teacher PIN: 4821/);
   assert.match(msg, /straight to their dashboard/);
-  assert.match(msg, /Password tab/);
+  assert.match(msg, /PIN field/);
   assert.doesNotMatch(msg, /asked to|will be asked|create their own|must (set|create|change)|first sign-in|forced/i);
   assert.doesNotMatch(msg, /temporary/i);
 });
@@ -131,5 +131,5 @@ test('AdminUsersScreen shows the shared teacher message and keeps no forced-setu
   const screen = src('screens/AdminUsersScreen.tsx');
   assert.match(screen, /teacherAccountCreatedMessage\(data\?\.user\?\.username, form\.initial_password\)/);
   assert.doesNotMatch(screen, /asked to create their own/);
-  assert.match(screen, /four-digit numeric password/);
+  assert.match(screen, /six-digit PIN/);
 });
