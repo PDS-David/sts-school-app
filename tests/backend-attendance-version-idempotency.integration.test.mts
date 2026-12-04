@@ -44,7 +44,7 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
     [actorId, classes[0].id],
   );
   const { rows: terms } = await query(
-    "INSERT INTO terms(name,academic_year,school_code,days_opened) VALUES('1st Term',$1,'primary',100) RETURNING id",
+    "INSERT INTO terms(name,academic_year,school_code,days_opened,is_current) VALUES('1st Term',$1,'primary',100,TRUE) RETURNING id,academic_year",
     ['AV/' + suffix.slice(0, 12)],
   );
   const termId = Number(terms[0].id);
@@ -61,6 +61,13 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
     "VALUES($1,'Primary 1','Primary 1','active',now(),$3),($2,'Primary 1','Primary 1','active',now(),$3)",
     [studentA, studentB, actorId],
   );
+  for (const studentId of [studentA, studentB]) {
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
+       VALUES($1,'retained','Primary 1',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+      [studentId, actorId, String(terms[0].academic_year)],
+    );
+  }
 
   const token = signAccess({
     id: actorId, username, role: 'teacher', school_code: 'primary',
