@@ -97,7 +97,7 @@ test('reserved: system and role names are rejected after normalisation', () => {
 test('reserved: usernames derived from class names are rejected, whatever the spacing', () => {
   const classes = ['JSS 1', 'Primary 4', 'Pre-Nursery', 'SS 2', 'KG 1'];
   const reserved = reservedUsernamesFromClassNames(classes);
-  for (const raw of ['jss1', 'JSS1', ' jss1 ', 'primary4', 'prenursery', 'ss2', 'kg1']) {
+  for (const raw of ['jss1', 'JSS1', ' jss1 ', 'pry4', 'primary4', 'prenursery', 'ss2', 'kg1']) {
     assert.equal(isReservedUsername(ok(raw), reserved), true, `${raw} should be reserved`);
   }
   assert.equal(isReservedUsername('jss4', reserved), false, 'a class that does not exist is not reserved by the class list');
@@ -109,7 +109,7 @@ test('reserved: legacy PRY/Grade aliases are reserved even with no matching clas
 
 test('reserved: ordinary names that merely resemble reserved words are allowed', () => {
   const reserved = reservedUsernamesFromClassNames(['JSS 1', 'Primary 4']);
-  for (const raw of ['jss1.mary', 'mary.jss1', 'admin.mary', 'primary4x', 'teacher.sam', 'tup-123456789']) {
+  for (const raw of ['jss1.mary', 'mary.jss1', 'admin.mary', 'primary4', 'primary4x', 'teacher.sam', 'tup-123456789']) {
     assert.equal(isReservedUsername(ok(raw), reserved), false, `${raw} should not be reserved`);
   }
 });
@@ -118,7 +118,7 @@ test('classUsernameFromName matches the admin console derivation exactly', () =>
   assert.equal(classUsernameFromName('JSS 1'), 'jss1');
   assert.equal(classUsernameFromName('PRY 1'), 'pry1');
   assert.equal(classUsernameFromName('Pre-Nursery'), 'prenursery');
-  assert.equal(classUsernameFromName('  Primary   4 '), 'primary4');
+  assert.equal(classUsernameFromName('  Primary   4 '), 'pry4');
   // Single source of truth (Task 5B Stage 1): admin.ts imports this derivation
   // instead of keeping a private copy, so the two can no longer drift apart.
   const adminSource = readFileSync(new URL('../backend/src/routes/admin.ts', import.meta.url), 'utf8');
