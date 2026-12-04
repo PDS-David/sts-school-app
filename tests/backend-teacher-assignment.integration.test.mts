@@ -125,7 +125,7 @@ test('teacher creation rejects a subject from another school before creating the
       assigned_subject_ids: [foreignSubjectId],
       assigned_class_names: ['Primary 1'],
       assigned_class_subjects: [{ class_name: 'Primary 1', subject_id: foreignSubjectId }],
-      initial_password: '482913',
+      initial_password: '4821',
     });
     assert.equal(response.status, 400);
     const { rows } = await query('SELECT id FROM users WHERE username=$1', [username]);
@@ -147,7 +147,7 @@ test('teacher creation rejects a class from another school', async () => {
       school_code: 'primary',
       assigned_class: 'JSS 1',
       assigned_subject_ids: [],
-      initial_password: '482913',
+      initial_password: '4821',
     });
     assert.equal(response.status, 400);
     const { rows } = await query('SELECT id FROM users WHERE username=$1', [username]);
@@ -172,7 +172,7 @@ test('teacher creation rolls back the user if subject insertion fails after the 
       assigned_subject_ids: [subjectId],
       assigned_class_names: ['Primary 1'],
       assigned_class_subjects: [{ class_name: 'Primary 1', subject_id: subjectId }],
-      initial_password: '482913',
+      initial_password: '4821',
     });
     assert.equal(response.status, 500);
 
@@ -273,7 +273,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
         { class_name: classA, subject_id: subjectA },
         { class_name: classB, subject_id: subjectB },
       ],
-      initial_password: '482913',
+      initial_password: '4821',
     });
     assert.equal(created.status, 201);
     const createdBody = await created.json() as { user: { id: string } };
@@ -313,7 +313,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       assigned_class_names: [classB],
       assigned_subject_ids: [subjectA],
       assigned_class_subjects: [{ class_name: classB, subject_id: subjectA }],
-      initial_password: '482913',
+      initial_password: '4821',
     });
     assert.equal(mixed.status, 201);
     mixedTeacherId = ((await mixed.json()) as { user: { id: string } }).user.id;
@@ -349,7 +349,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
     const login = await fetch(`${baseUrl}/auth/login`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-device-id': `bsec5-${suffix}` },
-      body: JSON.stringify({ username, pin: '482913' }),
+      body: JSON.stringify({ username, pin: '4821' }),
     });
     assert.equal(login.status, 200);
     const loginBody = await login.json() as { access_token: string };
@@ -471,7 +471,7 @@ test('one class teacher account can own multiple classes and overlapping class o
       assigned_class: classA,
       assigned_class_names: [classB],
       assigned_subject_ids: [],
-      initial_password: '482913',
+      initial_password: '4821',
     });
     assert.equal(created.status, 201);
     const createdBody = await created.json() as { user: { id: string } };
@@ -519,7 +519,7 @@ test('one class teacher account can own multiple classes and overlapping class o
       assigned_class: classA,
       assigned_class_names: [],
       assigned_subject_ids: [],
-      initial_password: '482913',
+      initial_password: '4821',
     });
     assert.equal(conflict.status, 409);
   } finally {
@@ -578,7 +578,7 @@ async function createClassTeacher(f: AssignmentFixture, assignedClass: string, e
     assigned_class: assignedClass,
     assigned_class_names: extraClasses,
     assigned_subject_ids: [],
-    initial_password: '482913',
+    initial_password: '4821',
   });
   assert.equal(response.status, 201);
   const id = ((await response.json()) as { user: { id: string } }).user.id;
@@ -595,7 +595,7 @@ async function createSubjectTeacher(f: AssignmentFixture, grants: Pair[]): Promi
     assigned_class_names: [...new Set(grants.map(g => g.class_name))],
     assigned_subject_ids: [...new Set(grants.map(g => g.subject_id))],
     assigned_class_subjects: grants,
-    initial_password: '482913',
+    initial_password: '4821',
   });
   assert.equal(response.status, 201);
   const id = ((await response.json()) as { user: { id: string } }).user.id;
@@ -837,7 +837,7 @@ test('school-bound administrators can clear and convert in their school but not 
     try {
       const foreign = await postUser({
         full_name: 'Secondary Class Teacher', role: 'teacher', school_code: 'secondary',
-        assigned_class: foreignClass, assigned_class_names: [], assigned_subject_ids: [], initial_password: '482913',
+        assigned_class: foreignClass, assigned_class_names: [], assigned_subject_ids: [], initial_password: '4821',
       });
       assert.equal(foreign.status, 201);
       foreignTeacherId = ((await foreign.json()) as { user: { id: string } }).user.id;
