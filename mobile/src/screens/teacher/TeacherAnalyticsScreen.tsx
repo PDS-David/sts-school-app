@@ -92,6 +92,7 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
         </Card>
 
         <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '700', marginTop: Spacing.lg, marginBottom: Spacing.xs }}>Students with outstanding marks</Text>
+        <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.xs }}>Only started assessments with missing components are listed. A completely unentered assessment is not treated as an outstanding mark.</Text>
         {!data?.term ? (
           <Card><Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>No current reporting term is configured. Completeness cannot be determined yet.</Text></Card>
         ) : data?.curriculum?.status !== 'available' ? (
