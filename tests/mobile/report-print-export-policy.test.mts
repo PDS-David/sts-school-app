@@ -145,8 +145,8 @@ test('ClassSummaryScreen is admin-only and uses role-guarded class PDF helpers',
   const adminTabs = read('mobile/src/navigation/AdminTabs.tsx');
   const financeTabs = read('mobile/src/navigation/FinanceAdminTabs.tsx');
   assert.match(screen, /buildClassTermReportHtml/);
-  assert.match(screen, /printReportHtml\(classPdfHtml, 'admin'\)/);
-  assert.match(screen, /exportReportHtml\(classPdfHtml, base, 'admin'\)/);
+  assert.ok(screen.includes("printReportHtml(classPdfHtml, 'admin')"));
+  assert.ok(screen.includes("exportReportHtml(classPdfHtml, base, 'admin')"));
   assert.match(adminTabs, /ClassSummaryScreen/);
   assert.doesNotMatch(financeTabs, /ClassSummaryScreen|ClassSummary/);
 });
