@@ -122,7 +122,7 @@ function AdminUsersScreenContent() {
     assigned_subject_ids: [] as number[],
     assigned_class_names: [] as string[],
     assigned_class_subjects: [] as Array<{ class_name: string; subject_id: number }>,
-    initial_password: '', // teacher only — administrator-issued four-digit numeric password
+    initial_password: '', // teacher only — administrator-issued six-digit PIN
   });
 
   const fetchUsers = async () => {
@@ -325,7 +325,7 @@ function AdminUsersScreenContent() {
   const handleResetPw = (u: User) => {
     setConfirmDialog({
       title: u.role === 'teacher' ? 'Reset Teacher Password' : isPinRole(u.role) ? 'Reset PIN' : 'Reset Password',
-      message: u.role === 'teacher' ? `Reset the four-digit password for ${u.username}? A new numeric code will be generated and shown to you once. Their current password stops working and they are signed out on every device.` : isPinRole(u.role) ? `Reset the PIN for ${u.username}? A temporary six-digit PIN will be generated and shown to you once. Their current PIN stops working and they are signed out on every device.` : `Reset password for ${u.username}? A new temporary password will be generated.`,
+      message: u.role === 'teacher' ? `Reset the six-digit PIN for ${u.username}? A new numeric code will be generated and shown to you once. Their current password stops working and they are signed out on every device.` : isPinRole(u.role) ? `Reset the PIN for ${u.username}? A temporary six-digit PIN will be generated and shown to you once. Their current PIN stops working and they are signed out on every device.` : `Reset password for ${u.username}? A new temporary password will be generated.`,
       confirmLabel: 'Reset',
       destructive: true,
       onConfirm: async () => {
@@ -334,7 +334,7 @@ function AdminUsersScreenContent() {
           const { data } = await api.post(`/admin/users/${u.id}/reset-password`, {});
           setInfoDialog({
             title: u.role === 'teacher' ? 'Teacher Password Reset' : isPinRole(u.role) ? 'PIN Reset' : 'Password Reset',
-            message: u.role === 'teacher' ? `Four-digit teacher password: ${data?.temporary_teacher_code ?? data?.temporary_password}\n\nShare this privately. The teacher signs in using the Password tab and this four-digit code.` : isPinRole(u.role) ? `Temporary six-digit PIN: ${data?.temporary_pin ?? data?.temporary_password}\n\nShare this with them privately. They sign in with it straight away. It works as a normal PIN, and they can change it any time from Change PIN (students and parents: Profile).` : `New password: ${data?.temporary_password}\n\nShare this with them privately. They can sign in with it straight away and change it later from More → Change Password.`,
+            message: u.role === 'teacher' ? `Six-digit teacher PIN: ${data?.temporary_pin ?? data?.temporary_password}\n\nShare this privately. The teacher signs in using the PIN field and this six-digit PIN.` : isPinRole(u.role) ? `Temporary six-digit PIN: ${data?.temporary_pin ?? data?.temporary_password}\n\nShare this with them privately. They sign in with it straight away. It works as a normal PIN, and they can change it any time from Change PIN (students and parents: Profile).` : `New password: ${data?.temporary_password}\n\nShare this with them privately. They can sign in with it straight away and change it later from More → Change Password.`,
           });
         } catch (e: any) {
           setInfoDialog({ title: 'Error', message: e?.response?.data?.error ?? 'Could not reset password' });
@@ -744,9 +744,9 @@ function AdminUsersScreenContent() {
 
           {!editUser && form.role === 'teacher' && (
             <Input
-              label="Four-digit teacher password"
+              label="Six-digit teacher PIN"
               value={form.initial_password}
-              onChangeText={v => setForm(f => ({ ...f, initial_password: v.replace(/\D/g, '').slice(0, 4) }))}
+              onChangeText={v => setForm(f => ({ ...f, initial_password: v.replace(/\D/g, '').slice(0, 6) }))}
               keyboardType="numeric"
               autoCapitalize="none"
               secureTextEntry
