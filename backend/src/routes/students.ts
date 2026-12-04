@@ -964,7 +964,7 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
       `INSERT INTO report_roster_membership_events
          (student_id,event_type,from_class_name,to_class_name,actor_id,details)
        VALUES($1,'class_changed',$2,$3,$4,$5::jsonb)`,
-      [membership.id, fromClass, toClass, user.id, JSON.stringify(decisionDetails(gated.cycle.academicYear, action === 'promote' ? 'promote' : null, { action }))],
+      [membership.id, fromClass, toClass, user.id, JSON.stringify(decisionDetails(gated.cycle.academicYear, action === 'promote' ? 'promote' : user.role === 'teacher' ? 'demote' : null, { action }))],
     );
     await auditInTransaction(client, user, action === 'promote' ? 'promote_report_roster_student' : 'demote_report_roster_student',
       'student', membership.id, 'physical report-roster class placement changed',
