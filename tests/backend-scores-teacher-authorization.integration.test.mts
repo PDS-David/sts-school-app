@@ -320,6 +320,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
       const st = await call('GET', '/teacher/overview', st4A);
       assert.equal(st.status, 200); assert.deepEqual(st.json.subjects.map((r: any) => Number(r.subject_id)), [subA]);
       assert.equal(st.json.summary.student_count, null); assert.equal(st.json.summary.attendance_records, 0);
+      assert.equal(st.json.summary.pending_attendance_records, null, 'subject teacher does not receive class attendance completeness');
       assert.ok(Array.isArray(st.json.pending_students), 'teacher overview exposes student-level outstanding marks');
       const subjectAName = String((await query('SELECT name FROM subjects WHERE id=$1', [subA])).rows[0].name);
       assert.ok(st.json.pending_students.length > 0, 'fixture includes students whose assigned subject mark is outstanding');
@@ -328,6 +329,8 @@ test('scores routes authorise teachers only through approved teacher_assignments
       'subject-only teacher sees only the outstanding subject in their approved class/subject scope');
       const ctOverview = await call('GET', '/teacher/overview', ct4);
       assert.equal(ctOverview.status, 200);
+      assert.equal(ctOverview.json.summary.pending_attendance_records, ctOverview.json.summary.student_count,
+        'class teacher sees the number of active students whose attendance record is outstanding');
       const classTeacherPendingSubjects = new Set<string>(
         (ctOverview.json.pending_students ?? []).flatMap((student: any) => student.pending_subjects ?? []),
       );
