@@ -21,15 +21,16 @@ export function normalizeLoginSecret(mode: CredentialMode, raw: string): string 
  * Returns an error message, or null when the form may be submitted.
  */
 export function validateLoginInput(mode: CredentialMode, username: string, secret: string, unified = false): string | null {
-  if (!username.trim()) return mode === 'pin' ? 'Enter your username and six-digit PIN.' : 'Enter your username and password.';
-  if (!secret) return mode === 'pin' ? 'Enter your username and six-digit PIN.' : 'Enter your username and password.';
+  const missing = unified ? 'Enter your username and PIN or password.'
+    : mode === 'pin' ? 'Enter your username and six-digit PIN.' : 'Enter your username and password.';
+  if (!username.trim() || !secret) return missing;
   // The unified sign-in field accepts either a PIN or an administrator password.
   // The server verifies the secret against the account's actual role.
   if (!unified && mode === 'pin' && !/^\d{6}$/.test(secret)) return 'Your PIN is exactly six digits.';
   return null;
 }
 
-export const GENERIC_LOGIN_FAILURE = 'Incorrect username or PIN.';
+export const GENERIC_LOGIN_FAILURE = 'Incorrect username or sign-in details.';
 /** Backend reply code when a username is shared by teachers at several schools and no school was chosen. */
 export const SCHOOL_REQUIRED_CODE = 'SCHOOL_REQUIRED';
 export const SCHOOL_REQUIRED_FALLBACK =
