@@ -1214,10 +1214,11 @@ test('rehash: a database failure during the upgrade never fails the sign-in and 
 test('rehash: never applies to administrator-issued temporary credentials or to administrator roles', async () => {
   const { server, base } = await startServer();
   try {
-    // Legacy four-digit temporary code awaiting PIN setup (must_set_pin).
+    // Legacy eight-digit temporary credential awaiting PIN setup (must_set_pin).
+    // Four-digit teacher passwords are permanent under the school-owner policy.
     const tmp = uname('rh-tmp');
-    await makeUser(tmp, { secret: '6152', mustSetPin: true });
-    const t1 = await login(base, tmp, '6152');
+    await makeUser(tmp, { secret: '61528491', mustSetPin: true });
+    const t1 = await login(base, tmp, '61528491');
     assert.equal(t1.status, 200);
     assert.equal(t1.json.must_set_pin, true, 'still must establish a permanent six-digit PIN');
     assert.equal((await get(base, '/protected', t1.json.access_token)).status, 403, 'still blocked from the dashboard');
