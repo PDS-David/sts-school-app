@@ -10,7 +10,7 @@ import { useAdminSchool } from '../api/AdminSchoolContext';
 import { SchoolSwitcherBar } from '../components/SchoolSwitcherBar';
 import { PageContainer, useIsWide } from '../components/layout';
 import { getSchoolBrand } from '../schoolBranding';
-import { buildClassTermReportHtml, printReportHtml, exportReportHtml } from '../utils/reportPdf';
+import { buildClassTermReportPdf, printReportHtml, exportReportHtml, shareGeneratedReportPdf } from '../utils/reportPdf';
 
 export function ClassSummaryScreen({ navigation }: any) {
   const { selectedSchoolCode } = useAdminSchool();
@@ -27,6 +27,7 @@ export function ClassSummaryScreen({ navigation }: any) {
   const [scoresError, setScoresError] = useState('');
   const [scoresRetry, setScoresRetry] = useState(0);
   const [classPdfHtml, setClassPdfHtml] = useState('');
+  const [classPdfUri, setClassPdfUri] = useState<string | null>(null);
   const [classPdfStatus, setClassPdfStatus] = useState<'idle' | 'checking' | 'ready' | 'incomplete' | 'error'>('idle');
   const [classPdfMessage, setClassPdfMessage] = useState('');
   const [pdfBusy, setPdfBusy] = useState<'print' | 'export' | null>(null);
@@ -97,6 +98,7 @@ export function ClassSummaryScreen({ navigation }: any) {
   useEffect(() => {
     let cancelled = false;
     setClassPdfHtml('');
+    setClassPdfUri(null);
     setClassPdfMessage('');
     if (!selClass || !selTerm || scoresLoading || !completeness.length) {
       setClassPdfStatus('idle');
@@ -132,9 +134,10 @@ export function ClassSummaryScreen({ navigation }: any) {
         setClassPdfMessage(`${missingAttendance.length} student(s) still need attendance records for this term.`);
         return;
       }
-      const html = await buildClassTermReportHtml(reports, getSchoolBrand(selectedSchoolCode ?? ''));
+      const pdf = await buildClassTermReportPdf(reports, getSchoolBrand(selectedSchoolCode ?? ''), 'admin');
       if (cancelled) return;
-      setClassPdfHtml(html);
+      setClassPdfHtml(pdf.html);
+      setClassPdfUri(pdf.uri);
       setClassPdfStatus('ready');
       setClassPdfMessage(`Consolidated report ready for ${reports.length} students.`);
     })().catch((error: any) => {
@@ -157,7 +160,8 @@ export function ClassSummaryScreen({ navigation }: any) {
     setPdfBusy('export');
     try {
       const base = `${selClass}-${terms.find(t => Number(t.id) === Number(selTerm))?.name ?? 'Term'}-Class-Reports`.replace(/[^a-z0-9_-]+/gi, '_');
-      await exportReportHtml(classPdfHtml, base, 'admin');
+      if (classPdfUri) await shareGeneratedReportPdf(classPdfUri, base, 'admin');
+      else await exportReportHtml(classPdfHtml, base, 'admin');
     } catch (error: any) { setClassPdfMessage(error?.message ?? 'Could not export the class PDF.'); }
     finally { setPdfBusy(null); }
   };
