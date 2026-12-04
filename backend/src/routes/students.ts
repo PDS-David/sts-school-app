@@ -94,7 +94,7 @@ router.get('/', requirePerm('students.read'), async (req, res) => {
                (SELECT t.academic_year FROM terms t WHERE t.school_code=s.school_code AND t.is_current=TRUE ORDER BY t.id DESC LIMIT 1),
                '${NO_CURRENT_YEAR}')
        ORDER BY e.id DESC LIMIT 1) d ON TRUE`;
-  let sql = `SELECT ${teacherProjection}, s.school_code AS roster_school, d.roster_decision
+  let sql = `SELECT ${teacherProjection}, s.school_code AS roster_school, d.roster_decision,d.roster_progression_saved
              FROM students s${reportRosterJoin}${decisionJoin}
              WHERE s.deleted_at IS NULL`;
   const params: unknown[] = [];
