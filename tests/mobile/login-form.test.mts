@@ -26,7 +26,7 @@ test('PIN mode requires username and exactly six digits', () => {
   assert.equal(validateLoginInput('pin', 'ada', '493021'), null);
 });
 
-test('password mode accepts teacher temporary codes and registration passwords without a PIN-length rule', () => {
+test('password mode accepts four-digit teacher codes and administrator passwords without a PIN-length rule', () => {
   assert.equal(validateLoginInput('password', 'admin', 'Some-Existing#Password1'), null);
   assert.equal(validateLoginInput('password', 'admin', '1234'), null);
   assert.ok(validateLoginInput('password', 'admin', ''));
@@ -59,12 +59,10 @@ test('generated device ids match the backend format and differ', () => {
   assert.equal(isValidDeviceId('has spaces in it, not valid!!'), false);
 });
 
-test('sign-in copy has no four-digit teacher code; temporary PINs are six digits on the PIN tab', () => {
+test('sign-in copy explains four-digit teacher passwords and six-digit student/parent PINs', () => {
   const source = readFileSync(resolve(process.cwd(), 'mobile/src/screens/LoginScreen.tsx'), 'utf8');
-  assert.doesNotMatch(source, /four-digit/i);
-  assert.match(source, /temporary six-digit PIN from the school/);
-  assert.match(source, /you will then set your own six-digit PIN/);
-  // The password tab still exists (administrators, and legacy credentials so nobody is locked out).
+  assert.match(source, /four-digit numeric password issued by the school/);
+  assert.match(source, /Students and parents: use the six-digit PIN tab/);
   assert.match(source, /Administrators: enter your password/);
 });
 
