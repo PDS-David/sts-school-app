@@ -86,6 +86,9 @@ test('class reporting completeness is reachable and lists the exact students and
   assert.match(dashboard, /Review reporting completeness and outstanding marks/);
   assert.match(analytics, /pending_students/);
   assert.match(analytics, /pending_subjects/);
+  assert.match(analytics, /pending_attendance_records/);
+  assert.match(analytics, /No active subject reporting configuration/);
+  assert.match(route, /pending_attendance_records:/);
   assert.match(analytics, /selectedClass \? \{ class_name: selectedClass \}/);
   assert.match(route, /pending_students: pendingStudentRows/);
   assert.match(route, /HAVING COUNT\(sc\.total\) < COUNT\(\*\)/);
