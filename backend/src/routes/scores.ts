@@ -150,9 +150,10 @@ async function validateScoreWriteScope(
     }
     if (!decision.allowed) return notAssigned;
 
-    // Class teachers must save progression before physical-class reporting.
-    // A saved demotion is represented as action='demote' with decision=null.
-    if (decision.via === 'class_teacher' &&
+    // The class teacher must save progression first; subject teachers may then
+    // enter only their exact approved class/subject pairs. A saved demotion is
+    // a valid progression decision for either teacher's reporting gate.
+    if (req.user!.role === 'teacher' &&
         !(await hasSavedClassProgression(client, score.student_id, student.school_code))) {
       return { status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
     }
@@ -691,7 +692,7 @@ router.put('/remarks', requireRole('admin', 'teacher'), async (req, res) => {
         { operation: 'subject_remarks.write', classId: Number(classRows[0].id), subjectId: d.subject_id },
       );
       if (!decision.allowed) return notAssigned;
-      if (decision.via === 'class_teacher' &&
+      if (req.user!.role === 'teacher' &&
           !(await hasSavedClassProgression(client, d.student_id, student.school_code))) {
         return { ok: false as const, status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
       }
