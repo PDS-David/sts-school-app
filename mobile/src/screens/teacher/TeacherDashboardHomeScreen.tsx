@@ -71,6 +71,9 @@ export default function TeacherDashboardHomeScreen({ navigation }: any) {
             <TouchableOpacity onPress={() => navigation.getParent()?.navigate('ReportsTab', { screen: 'ReportsHome' })} style={{ marginTop: Spacing.md }}>
               <Text style={{ color: Colors.primary, fontWeight: '700' }}>Open Reports and record-entry tools</Text>
             </TouchableOpacity>
+            <TouchableOpacity onPress={() => navigation.getParent()?.navigate('ReportsTab', { screen: 'TeacherAnalytics' })} style={{ marginTop: Spacing.sm }}>
+              <Text style={{ color: Colors.primary, fontWeight: '700' }}>Review reporting completeness and outstanding marks</Text>
+            </TouchableOpacity>
           </Card>
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.sm }}>Assigned classes and students</Text>
           <View style={{ marginBottom: Spacing.md }}>
