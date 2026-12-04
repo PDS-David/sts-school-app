@@ -89,8 +89,9 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     // assigned class. Seed the two approved class/subject pairs so this test
     // exercises assignment filtering rather than an empty curriculum catalogue.
     for (const [className, subjectId, suffixLabel] of [
-      ['Primary 4', subjectIds[0], 'P4'],
-      ['Primary 5', subjectIds[1], 'P5'],
+      ['Primary 4', subjectIds[0], 'P4-A'],
+      ['Primary 4', subjectIds[1], 'P4-B'],
+      ['Primary 5', subjectIds[1], 'P5-B'],
     ] as const) {
       await query(
         `INSERT INTO nerdc_curriculum_packages
