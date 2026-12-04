@@ -45,7 +45,9 @@ test('dashboard and Reports use the shared approved roster and individual studen
   assert.match(detail, /\/students\/\$\{studentId\}\/progression-options/);
   assert.match(detail, /report\?\.report_scope === 'class_teacher'/);
   assert.doesNotMatch(detail, /user\?\.assigned_class/);
-  assert.match(navigation, /name="TeacherReport" component={TeacherReportScreen}/);
+  assert.match(dashboard, /<Modal/);
+  assert.match(dashboard, /<TeacherStudentRecordScreen/);
+  assert.match(dashboard, /setSelectedStudentId\(student\.id\)/);
   assert.doesNotMatch(navigation, /TeacherRecordsHomeScreen|TeacherStudentRecordScreen/);
 });
 
