@@ -92,7 +92,7 @@ export async function hashPin(pin: string, env: NodeJS.ProcessEnv = process.env)
 
 /** Hash an administrator-issued four-digit teacher password with the server-only pepper. */
 export async function hashTeacherCode(code: string, env: NodeJS.ProcessEnv = process.env): Promise<string> {
-  if (!/^\\d{4}$/.test(code)) throw new Error('Teacher password must be exactly four digits.');
+  if (!/^\d{4}$/.test(code)) throw new Error('Teacher password must be exactly four digits.');
   return bcrypt.hash(pepperedInput(code, env), BCRYPT_COST);
 }
 
