@@ -15,6 +15,7 @@ import { classUsernameFromName } from '../utils/usernamePolicy.js';
 import { clearAccountThrottle } from '../utils/loginThrottle.js';
 import { getBackupStatus, runBackup, BackupConfigError } from '../utils/backup.js';
 import { assertTeacherReadyForApproval, normalizeTeacherSubjectIds, synchronizeAdminTeacherAssignments, TeacherAssignmentValidationError, validateTeacherAssignments } from '../utils/teacherAssignments.js';
+import { resolveAllocationChanges } from '../utils/teacherAllocationChanges.js';
 import type { AuthUser } from '../types/index.js';
 import { approveRegistration, rejectRegistration } from '../utils/registrationDecisions.js';
 import { resolveLearningAccessPolicy } from '../utils/learningAccessPolicy.js';
@@ -439,12 +440,15 @@ router.put('/users/:id', async (req, res) => {
   const phoneN = blankToNull(phone);
   const emailN = blankToNull(email);
   const reactivating = is_active === true;
-  const hasSubjectIds = assigned_subject_ids !== undefined;
-  const hasClassNames = assigned_class_names !== undefined;
-  const hasClassSubjectGrants = assigned_class_subjects !== undefined;
+  // What the request SENT. The effective flags (hasSubjectIds, hasClassNames, ...) are derived
+  // inside the transaction: an allocation field that is present but identical to what is stored
+  // is a no-op, because the mobile form re-sends the whole allocation on every save.
+  const sentSubjectIds = assigned_subject_ids !== undefined;
+  const sentClassNames = assigned_class_names !== undefined;
+  const sentClassSubjectGrants = assigned_class_subjects !== undefined;
   // A PRESENT assigned_class (null or '') is an explicit request to clear a
   // teacher's primary class; an OMITTED one leaves it untouched.
-  const hasAssignedClass = assigned_class !== undefined;
+  const sentAssignedClass = assigned_class !== undefined;
   if (req.user!.school_code && school_code != null && school_code !== '' &&
       (typeof school_code !== 'string' || school_code.trim() !== req.user!.school_code)) {
     return res.status(403).json({ error: "You can't move an account outside your school" });
@@ -462,6 +466,20 @@ router.put('/users/:id', async (req, res) => {
       const current = currentRows[0];
       const nextRole = role ?? current.role;
       const nextSchool = schoolCodeN ?? current.school_code;
+      // Only a teacher staying a teacher in the same school can have an unchanged allocation. A role
+      // change, a school move or a non-teacher edit keeps the request exactly as sent.
+      const allocationChanged = current.role === 'teacher' && nextRole === 'teacher' && nextSchool === current.school_code
+        ? await resolveAllocationChanges(client, req.params.id, current, {
+          assignedClass: sentAssignedClass ? assignedClassN : undefined,
+          classNames: sentClassNames ? assigned_class_names : undefined,
+          subjectIds: sentSubjectIds ? assigned_subject_ids : undefined,
+          classSubjectGrants: sentClassSubjectGrants ? assigned_class_subjects : undefined,
+        })
+        : { assignedClass: sentAssignedClass, classNames: sentClassNames, subjectIds: sentSubjectIds, classSubjectGrants: sentClassSubjectGrants };
+      const hasAssignedClass = allocationChanged.assignedClass;
+      const hasClassNames = allocationChanged.classNames;
+      const hasSubjectIds = allocationChanged.subjectIds;
+      const hasClassSubjectGrants = allocationChanged.classSubjectGrants;
       const teacherClassExplicit = nextRole === 'teacher' && hasAssignedClass;
       const nextClass = (nextRole === 'admin' || nextRole === 'finance_admin')
         ? null
@@ -528,7 +546,7 @@ router.put('/users/:id', async (req, res) => {
         if (!nextClass && allocationsRewritten && (!nextClassSubjectGrants.length || !nextSubjectIds.length)) {
           throw new TeacherAssignmentValidationError('A subject teacher must have explicit class/subject pairs, at least one assigned class and one assigned subject.');
         }
-        if (nextClass) {
+        if (nextClass && (hasAssignedClass || current.role !== 'teacher' || nextSchool !== current.school_code)) {
           const classesToAssign = [nextClass];
           await client.query('SELECT id FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) FOR UPDATE', [nextSchool, classesToAssign]);
           const { rows: conflicts } = await client.query(

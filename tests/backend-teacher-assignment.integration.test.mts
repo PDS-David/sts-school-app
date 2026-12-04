@@ -1711,3 +1711,140 @@ test('a teacher account cannot be created as both class teacher and subject teac
     await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
   }
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Edit User re-sends the WHOLE allocation on every save (mobile AdminUsersScreen spreads the form
+// into the PUT body). An allocation field that is present but identical to what is stored is a
+// no-op: it must not re-run the assignment sync, downgrade legacy grants, or rebuild grant rows.
+// ─────────────────────────────────────────────────────────────────────────────
+
+async function readCentralAssignments(teacherId: string) {
+  const { rows } = await query(
+    `SELECT ta.*, c.name AS class_name FROM teacher_assignments ta JOIN classes c ON c.id=ta.class_id
+      WHERE ta.user_id=$1 ORDER BY c.name, ta.role, ta.subject_id NULLS FIRST, ta.id`,
+    [teacherId],
+  );
+  return rows;
+}
+
+async function readLegacyGrantRows(teacherId: string) {
+  const { rows } = await query(
+    'SELECT * FROM teacher_class_subjects WHERE user_id=$1 ORDER BY class_id, subject_id',
+    [teacherId],
+  );
+  return rows;
+}
+
+test('Edit User with the allocation re-sent unchanged does not downgrade a legacy additional class', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA, [f.classB]);
+    // A legacy-backfilled additional class: approved, but never explicitly approved by an administrator.
+    await query(
+      `UPDATE teacher_assignments ta SET status='approved', review_note=NULL,
+              legacy_ref=jsonb_build_object('source','users.assigned_class_names','class_name',c.name)
+         FROM classes c
+        WHERE ta.user_id=$1 AND ta.class_id=c.id AND c.school_code='primary' AND c.name=$2 AND ta.role='class_teacher'`,
+      [teacherId, f.classB],
+    );
+    const before = await readCentralAssignments(teacherId);
+    assert.ok(before.some((r: any) => r.class_name === f.classB && r.status === 'approved'), 'fixture: extra class is approved');
+
+    const response = await putUser(teacherId, {
+      full_name: 'Conversion Class Teacher',
+      phone: '08031112222',
+      assigned_class: f.classA,
+      assigned_class_names: [f.classB],
+      assigned_subject_ids: [],
+      assigned_class_subjects: [],
+    });
+    assert.equal(response.status, 200);
+
+    assert.deepEqual(await readCentralAssignments(teacherId), before,
+      'an unchanged allocation must leave every teacher_assignments row untouched');
+    assert.equal((await readUserRow(teacherId)).phone, '08031112222', 'the profile change itself is still saved');
+  });
+});
+
+test('Edit User with the allocation re-sent unchanged does not rebuild a subject teacher\'s grant rows', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createSubjectTeacher(f, [
+      { class_name: f.classA, subject_id: f.subject1 },
+      { class_name: f.classB, subject_id: f.subject2 },
+    ]);
+    await query('SELECT pg_sleep(0.05)'); // so a rebuilt row would carry a different created_at
+    const centralBefore = await readCentralAssignments(teacherId);
+    const legacyBefore = await readLegacyGrantRows(teacherId);
+    const subjectsBefore = await readAssignment(teacherId);
+
+    const response = await putUser(teacherId, {
+      full_name: 'Renamed Subject Teacher',
+      assigned_class: null,
+      assigned_class_names: [f.classA, f.classB],
+      assigned_subject_ids: [f.subject1, f.subject2],
+      assigned_class_subjects: [
+        { class_name: f.classB, subject_id: f.subject2 },
+        { class_name: f.classA, subject_id: f.subject1 },
+      ],
+    });
+    assert.equal(response.status, 200);
+
+    assert.deepEqual(await readLegacyGrantRows(teacherId), legacyBefore, 'grant rows must not be deleted and recreated');
+    assert.deepEqual(await readCentralAssignments(teacherId), centralBefore);
+    assert.deepEqual(await readAssignment(teacherId), subjectsBefore);
+    assert.equal((await readUserRow(teacherId)).full_name, 'Renamed Subject Teacher');
+  });
+});
+
+test('Edit User still applies a real allocation change when the full payload is re-sent', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createSubjectTeacher(f, [{ class_name: f.classA, subject_id: f.subject1 }]);
+
+    const response = await putUser(teacherId, {
+      phone: '08039998888',
+      assigned_class: null,
+      assigned_class_names: [f.classA, f.classB],
+      assigned_subject_ids: [f.subject1, f.subject2],
+      assigned_class_subjects: [
+        { class_name: f.classA, subject_id: f.subject1 },
+        { class_name: f.classB, subject_id: f.subject2 },
+      ],
+    });
+    assert.equal(response.status, 200);
+
+    const rows = await readCentralAssignments(teacherId);
+    assert.ok(rows.some((r: any) => r.class_name === f.classB && r.subject_id === f.subject2 && r.status === 'approved'),
+      'the added class/subject pair is granted');
+    assert.ok(rows.some((r: any) => r.class_name === f.classA && r.subject_id === f.subject1 && r.status === 'approved'),
+      'the unchanged pair stays approved');
+
+    const removed = await putUser(teacherId, {
+      assigned_class: null,
+      assigned_class_names: [f.classB],
+      assigned_subject_ids: [f.subject2],
+      assigned_class_subjects: [{ class_name: f.classB, subject_id: f.subject2 }],
+    });
+    assert.equal(removed.status, 200);
+    const after = await readCentralAssignments(teacherId);
+    assert.ok(after.some((r: any) => r.class_name === f.classA && r.subject_id === f.subject1 && r.status === 'inactive'),
+      'the dropped pair is revoked');
+  });
+});
+
+test('Edit User still rejects a malformed allocation field even though presence alone is no longer a change', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createSubjectTeacher(f, [{ class_name: f.classA, subject_id: f.subject1 }]);
+    const before = await readAssignment(teacherId);
+    const central = await readCentralAssignments(teacherId);
+
+    for (const bad of [
+      { assigned_subject_ids: ['not-a-number'] },
+      { assigned_class_names: 'not-an-array' },
+      { assigned_class_subjects: [{ class_name: f.classA, subject_id: f.subject1 }, { class_name: f.classA, subject_id: f.subject1 }] },
+    ]) {
+      const response = await putUser(teacherId, { ...bad });
+      assert.equal(response.status, 400, `malformed ${Object.keys(bad)[0]} must still be rejected`);
+    }
+    assert.deepEqual(await readAssignment(teacherId), before);
+    assert.deepEqual(await readCentralAssignments(teacherId), central);
+  });
+});
