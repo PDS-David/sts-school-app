@@ -144,7 +144,7 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
     }
     for (const school of ['primary', 'secondary']) {
       const { rows } = await query(
-        `INSERT INTO terms(name,academic_year,school_code,is_current) VALUES('1st Term',$1,$2,TRUE) RETURNING id`, [year, school]);
+        `INSERT INTO terms(name,academic_year,school_code,is_current) VALUES('1st Term',$1,$2,$3) RETURNING id`, [year, school, school === 'primary']);
       termIds.push(Number(rows[0].id));
     }
     const mkStudent = async (name: string, cls: string, school: string) => {
