@@ -915,6 +915,39 @@ router.post('/users/:id/assignments/:assignmentId/revoke', async (req, res) => {
       "UPDATE teacher_assignments SET status='inactive',decided_by=$2,decided_at=clock_timestamp(),review_note=$3,updated_at=clock_timestamp() WHERE id=$1 RETURNING *",
       [assignment.id, req.user!.id, reason],
     );
+    // Keep compatibility columns synchronized with the authoritative grant:
+    // revoking an additional class must not leave it in the legacy list, and
+    // revoking a subject pair must not leave a stale pair that can be revived.
+    const { rows: classRow } = await client.query(
+      'SELECT name FROM classes WHERE id=$1 AND school_code=$2',
+      [assignment.class_id, user.school_code],
+    );
+    const revokedClassName = classRow[0]?.name;
+    if (assignment.role === 'class_teacher' && revokedClassName) {
+      await client.query(
+        `UPDATE users SET assigned_class_names=array_remove(COALESCE(assigned_class_names,'{}'::text[]),$2),
+                assigned_class=CASE WHEN assigned_class=$2 THEN NULL ELSE assigned_class END
+          WHERE id=$1`,
+        [user.id, revokedClassName],
+      );
+    }
+    if (assignment.role === 'subject_teacher') {
+      await client.query(
+        'DELETE FROM teacher_class_subjects WHERE user_id=$1 AND class_id=$2 AND subject_id=$3',
+        [user.id, assignment.class_id, assignment.subject_id],
+      );
+      const { rows: stillGranted } = await client.query(
+        `SELECT 1 FROM teacher_assignments WHERE user_id=$1 AND class_id=$2 AND subject_id=$3
+           AND role='subject_teacher' AND status='approved' LIMIT 1`,
+        [user.id, assignment.class_id, assignment.subject_id],
+      );
+      if (!stillGranted.length) {
+        await client.query(
+          'DELETE FROM teacher_subjects WHERE user_id=$1 AND subject_id=$2',
+          [user.id, assignment.subject_id],
+        );
+      }
+    }
     await auditInTransaction(
       client, req.user!, 'revoke_teacher_assignment', 'teacher_assignment', assignment.id,
       'administrator explicitly revoked one teacher assignment',
