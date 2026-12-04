@@ -98,7 +98,6 @@ export default function LoginScreen({ navigation }: any) {
         {/* Form */}
         <View style={styles.form}>
           <Text style={styles.title}>Sign In</Text>
-          <Text style={styles.modeHint}>Enter your username and PIN or password.</Text>
           <TouchableOpacity onPress={toggleSchoolPicker} disabled={loading}
             accessibilityRole="button" accessibilityLabel="Choose school if your username is shared">
             <Text style={[styles.forgotLinkText, { marginBottom: Spacing.sm }]}>
