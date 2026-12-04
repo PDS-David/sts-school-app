@@ -52,7 +52,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
     await query(`INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,$2,$2,'active')`, [id, cls]);
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
-       VALUES($1,'retained',$2,jsonb_build_object('academic_year',$3,'decision','retain','actor_role','teacher'))`,
+       VALUES($1,'retained',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
       [id, cls, year],
     );
     return id;
@@ -404,10 +404,11 @@ test('scores routes authorise teachers only through approved teacher_assignments
     });
   } finally {
     if (server) { server.closeAllConnections(); await new Promise<void>(r => server!.close(() => r())); }
+    // Preserve append-only progression events and their ON DELETE RESTRICT student anchors.
+    // Remove operational records and soft-delete fixture students in the disposable database.
     await query('DELETE FROM scores WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-    await query('DELETE FROM report_roster_membership_events WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
     await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-    await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+    await query('UPDATE students SET deleted_at=COALESCE(deleted_at,now()) WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
     await query('DELETE FROM teacher_class_subjects WHERE user_id=ANY($1::uuid[])', [userIds]).catch(() => undefined);
     await query('DELETE FROM teacher_subjects WHERE user_id=ANY($1::uuid[])', [userIds]).catch(() => undefined);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [userIds]).catch(() => undefined);

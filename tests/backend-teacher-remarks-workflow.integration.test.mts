@@ -89,10 +89,15 @@ test('class-teacher remark: approved class teacher only, correct student/term as
         [name, cls, school, `RMK-${name}-${s}`, user],
       );
       await query(`INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,$2,$2,'active')`, [rows[0].id, cls]);
+      const { rows: currentTerms } = await query(
+        'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1',
+        [school],
+      );
+      const progressionYear = String(currentTerms[0]?.academic_year ?? '(no current term)');
       await query(
         `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
-         VALUES($1,'retained',$2,jsonb_build_object('academic_year','(no current term)','decision','retain','actor_role','teacher'))`,
-        [rows[0].id, cls],
+         VALUES($1,'retained',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+        [rows[0].id, cls, progressionYear],
       );
       studentIds.push(String(rows[0].id));
       return String(rows[0].id);
@@ -178,10 +183,11 @@ test('class-teacher remark: approved class teacher only, correct student/term as
     if (server) { server.closeAllConnections(); await new Promise<void>(r => server!.close(() => r())); }
     if (termIds.length) await query('DELETE FROM class_locks WHERE term_id=ANY($1::int[])', [termIds]).catch(() => undefined);
     if (studentIds.length) {
+      // Retain immutable progression events and their student anchors; soft-delete fixtures.
       await query('DELETE FROM class_records WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-      await query('DELETE FROM report_roster_membership_events WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+      await query('DELETE FROM parent_wards WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
       await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-      await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+      await query('UPDATE students SET deleted_at=COALESCE(deleted_at,now()), user_id=NULL WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
     }
     if (termIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]).catch(() => undefined);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[classTeacher, otherClassTeacher, subjectOnly, legacyOnly, admin, studentA, studentA2, parentA, parentOther].map(u => u.id)]).catch(() => undefined);
@@ -245,6 +251,16 @@ test('subject remark (PUT /scores/remarks): exact approved subject/class only, n
         [name, cls, 'primary', `RMKS-${name}-${s}`, user],
       );
       await query(`INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,$2,$2,'active')`, [rows[0].id, cls]);
+      const { rows: currentTerms } = await query(
+        'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1',
+        ['primary'],
+      );
+      const progressionYear = String(currentTerms[0]?.academic_year ?? '(no current term)');
+      await query(
+        `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
+         VALUES($1,'retained',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+        [rows[0].id, cls, progressionYear],
+      );
       studentIds.push(String(rows[0].id));
       return String(rows[0].id);
     };
@@ -351,10 +367,11 @@ test('subject remark (PUT /scores/remarks): exact approved subject/class only, n
     if (server) { server.closeAllConnections(); await new Promise<void>(r => server!.close(() => r())); }
     if (termIds.length) await query('DELETE FROM class_locks WHERE term_id=ANY($1::int[])', [termIds]).catch(() => undefined);
     if (studentIds.length) {
+      // Retain immutable progression events and their student anchors; soft-delete fixtures.
       await query('DELETE FROM scores WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-      await query('DELETE FROM report_roster_membership_events WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+      await query('DELETE FROM parent_wards WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
       await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-      await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+      await query('UPDATE students SET deleted_at=COALESCE(deleted_at,now()), user_id=NULL WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
     }
     if (termIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]).catch(() => undefined);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[subjectTeacher, mathsAndOther, classTeacher, wrongClassSubject, pending, legacyOnly, otherSchoolTeacher, admin, studentUser, otherStudentUser, parent].map(u => u.id)]).catch(() => undefined);
