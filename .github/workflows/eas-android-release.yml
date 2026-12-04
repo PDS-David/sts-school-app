@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - "feat/teacher-dashboard-student-workflow-*"
+      - "master"
   workflow_dispatch:
     inputs:
       build_target:
@@ -22,7 +23,7 @@ permissions:
 
 concurrency:
   group: eas-android-release-${{ inputs.build_target || 'teacher-apk' }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   eas-build:
