@@ -185,12 +185,12 @@ test('POST /auth/pin applies the policy for teachers and students', async () => 
   }
 });
 
-test('teacher first-time sign-in: admin-created teacher with a four-digit password goes straight to the dashboard and may change it voluntarily', async () => {
+test('teacher first-time sign-in: admin-created teacher uses a six-digit PIN', async () => {
   const className = `PIN6 Class ${sfx()}`;
   await query('INSERT INTO classes(school_code,name) VALUES($1,$2)', ['primary', className]);
   createdClasses.push(className);
 
-  // Teacher passwords are exactly four numeric digits; short, long, six-digit PINs and text are refused.
+  // Teacher PINs are exactly six numeric digits; malformed, trivial and text values are refused.
   for (const bad of ['123', '12345', '111111', '000000', 'abcdef']) {
     const r = await post('/admin/users', {
       full_name: 'PIN6 Teacher', role: 'teacher', school_code: 'primary', assigned_class: className,
@@ -200,7 +200,7 @@ test('teacher first-time sign-in: admin-created teacher with a four-digit passwo
   }
   const created = await post('/admin/users', {
     full_name: 'PIN6 Teacher', role: 'teacher', school_code: 'primary', assigned_class: className,
-    assigned_class_names: [], assigned_subject_ids: [], initial_password: '4821',
+    assigned_class_names: [], assigned_subject_ids: [], initial_password: '482913',
   }, adminHeaders());
   assert.equal(created.status, 201, JSON.stringify(created.json));
   const teacherId = String(created.json.user.id);
@@ -212,17 +212,17 @@ test('teacher first-time sign-in: admin-created teacher with a four-digit passwo
   assert.equal(rows[0].must_set_pin, false, 'teacher is not forced into a second approval or PIN setup');
   assert.ok(!String(rows[0].password_hash).includes('4821'));
 
-  const l = await login(username, '4821');
+  const l = await login(username, '482913');
   assert.equal(l.status, 200);
   assert.equal(l.json.pin_setup_required, false, 'no mandatory first-login PIN change');
   assert.equal(l.json.must_change_pw, false, 'teachers are never sent to the administrator password-change flow');
   const auth = bearer(l.json.access_token);
   assert.equal((await get('/protected', l.json.access_token)).status, 200, 'straight to the dashboard');
   // Voluntary change still available.
-  assert.equal((await post('/auth/pin', { current_credential: '4821', new_pin: '345678' }, auth)).status, 200, 'a teacher may voluntarily switch to a six-digit PIN');
+  assert.equal((await post('/auth/pin', { current_credential: '482913', new_pin: '345678' }, auth)).status, 200, 'a teacher may voluntarily change their six-digit PIN');
   const me = await get('/auth/me', l.json.access_token);
   assert.equal(me.json.pin_setup_required, false);
-  assert.equal((await login(username, '4821')).status, 401, 'original four-digit password no longer works after voluntary change');
+  assert.equal((await login(username, '482913')).status, 401, 'old PIN no longer works after voluntary change');
   const fresh = await login(username, '345678');
   assert.equal(fresh.status, 200);
   assert.equal(fresh.json.pin_setup_required, false);
