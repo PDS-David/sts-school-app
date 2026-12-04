@@ -324,7 +324,7 @@ test('subject-teacher assignments are stored and returned as exact class/subject
 
     // Complete the real provisioning -> PIN login -> physical roster -> score save path.
     const { rows: termRows } = await query(
-      "SELECT id FROM terms WHERE school_code='primary' AND is_current=TRUE LIMIT 1",
+      "SELECT id,academic_year FROM terms WHERE school_code='primary' AND is_current=TRUE LIMIT 1",
     );
     assert.ok(termRows[0], 'the disposable database has a current primary-school term');
     const student = await query(
@@ -336,10 +336,15 @@ test('subject-teacher assignments are stored and returned as exact class/subject
       "INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,$2,$2,'active')",
       [studentId, classA],
     );
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,from_class_name,to_class_name,actor_id,details)
+       VALUES($1,'progression_decision',NULL,NULL,$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','admin'))`,
+      [studentId, adminId, String(termRows[0].academic_year)],
+    );
     const login = await fetch(`${baseUrl}/auth/login`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-device-id': `bsec5-${suffix}` },
-      body: JSON.stringify({ username, pin: '4821' }),
+      body: JSON.stringify({ username, pin: '482193' }),
     });
     assert.equal(login.status, 200);
     const loginBody = await login.json() as { access_token: string };
