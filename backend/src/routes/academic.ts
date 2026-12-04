@@ -494,11 +494,6 @@ router.get('/class-locks', async (req, res) => {
   const termScopeError = await checkTermSchoolScope(schoolCode, parsedTermId);
   if (termScopeError) return res.status(termScopeError.status).json({ error: termScopeError.error });
 
-  const { rows: classRows } = await query(
-    'SELECT 1 FROM classes WHERE school_code=$1 AND name=$2',
-    [schoolCode, class_name.trim()],
-  );
-  if (!classRows[0]) return res.status(400).json({ error: 'Unknown class for this school' });
   if (user.role === 'teacher') {
     const grants = await loadTeacherGrants({ query }, user.id, schoolCode);
     if (!isClassTeacherFor(grants, class_name.trim())) {
@@ -507,6 +502,11 @@ router.get('/class-locks', async (req, res) => {
   } else if (user.role !== 'admin') {
     return res.status(403).json({ error: 'Only administrators and approved class teachers can view class locks.' });
   }
+  const { rows: classRows } = await query(
+    'SELECT 1 FROM classes WHERE school_code=$1 AND name=$2',
+    [schoolCode, class_name.trim()],
+  );
+  if (!classRows[0]) return res.status(400).json({ error: 'Unknown class for this school' });
 
   const { rows } = await query(
     `SELECT cl.*, u.full_name AS locked_by_name
@@ -539,11 +539,6 @@ router.put('/class-locks', async (req, res) => {
   const termScopeError = await checkTermSchoolScope(sc, parsedTermId);
   if (termScopeError) return res.status(termScopeError.status).json({ error: termScopeError.error });
 
-  const { rows: classRows } = await query(
-    'SELECT 1 FROM classes WHERE school_code=$1 AND name=$2',
-    [sc, className],
-  );
-  if (!classRows[0]) return res.status(400).json({ error: 'Unknown class for this school' });
   if (user.role === 'teacher') {
     const grants = await loadTeacherGrants({ query }, user.id, sc);
     if (!isClassTeacherFor(grants, className)) {
@@ -552,6 +547,11 @@ router.put('/class-locks', async (req, res) => {
   } else if (user.role !== 'admin') {
     return res.status(403).json({ error: 'Only administrators and approved class teachers can change class locks.' });
   }
+  const { rows: classRows } = await query(
+    'SELECT 1 FROM classes WHERE school_code=$1 AND name=$2',
+    [sc, className],
+  );
+  if (!classRows[0]) return res.status(400).json({ error: 'Unknown class for this school' });
 
   if (locked) {
     const { rows } = await query(
