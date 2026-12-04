@@ -37,9 +37,9 @@ export async function buildClassTermReportHtml(reports: any[], brand: SchoolBran
   const logo = await logoDataUri(brand);
   const documents = reports.map(report => renderTermReportHtml(report, brand, logo));
   if (!documents.length) throw new Error('There are no student reports to include.');
-  const styles = documents[0].match(/<style>([\\s\\S]*?)<\\/style>/i)?.[1] ?? '';
+  const styles = documents[0].match(/<style>([\s\S]*?)<\/style>/i)?.[1] ?? '';
   const pages = documents.map((document, index) => {
-    const body = document.match(/<body>([\\s\\S]*?)<\\/body>/i)?.[1] ?? '';
+    const body = document.match(/<body>([\s\S]*?)<\/body>/i)?.[1] ?? '';
     return `<section class="class-report-page">${body}</section>`;
   }).join('');
   return `<!DOCTYPE html><html><head><meta charset="utf-8" />
