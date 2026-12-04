@@ -23,9 +23,11 @@ import { normalizeNextTermBegins, parseDaysOpenedInput } from '../utils/termSett
 
 interface Student { id: string; full_name: string; class_name: string; }
 
-export default function AttendanceScreen({ navigation }: any) {
+export default function AttendanceScreen({ navigation, route }: any) {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
+  const selectedStudentId = typeof route?.params?.studentId === 'string' ? route.params.studentId : null;
+  const requestedClassName = typeof route?.params?.className === 'string' ? route.params.className : null;
   const { selectedSchoolCode } = useAdminSchool();
   // Same pattern as ScoreEntryScreen: teachers already have their own
   // school_code; admin has none of their own and needs whichever one is
@@ -100,7 +102,7 @@ export default function AttendanceScreen({ navigation }: any) {
         if (cancelled) return;
         const cls = [...new Set((c.data.classes as any[]).map((x: any) => x.name))].sort();
         setClasses(cls);
-        setSelClass(cls[0] ?? '');
+        setSelClass(requestedClassName && cls.includes(requestedClassName) ? requestedClassName : (cls[0] ?? ''));
         setTerms(t.data.terms);
         const cur = t.data.terms.find((x: any) => x.is_current);
         if (cur) { setSelTerm(cur.id); setDaysOpened(String(cur.days_opened ?? '')); setNextTermBegins(cur.next_term_begins ?? ''); }
@@ -109,7 +111,7 @@ export default function AttendanceScreen({ navigation }: any) {
       .catch((e: any) => { if (!cancelled) setSetupError(e?.response?.data?.error ?? 'Could not load classes and terms. Check your connection and try again.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [effectiveSchoolCode, setupRetry]);
+  }, [effectiveSchoolCode, setupRetry, requestedClassName]);
 
   // Keep the editable term metadata in sync with the selected term.
   // Without this, switching terms leaves the previous term's days-opened and
@@ -142,7 +144,7 @@ export default function AttendanceScreen({ navigation }: any) {
     return () => { cancelled = true; };
   }, [selClass, effectiveSchoolCode, user?.id, rosterRetry]);
 
-  const classStudents = students.filter(s => s.class_name === selClass);
+  const classStudents = students.filter(s => s.class_name === selClass && (!selectedStudentId || s.id === selectedStudentId));
   const rosterReady = rosterKey === attendanceSelectionKey(effectiveSchoolCode, selClass, '');
   const selectionKey = attendanceSelectionKey(effectiveSchoolCode, selClass, selTerm);
   const formReady = loadedKey === selectionKey;
