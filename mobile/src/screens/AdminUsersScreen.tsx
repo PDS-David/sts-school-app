@@ -815,33 +815,6 @@ function AdminUsersScreenContent() {
               )}
 
 
-              {isNewClassTeacher && (
-              <>
-              <Text style={styles.filterLabel}>Assigned Subjects</Text>
-              <View style={styles.chipRow}>
-                {availableSubjects.length === 0 && (
-                  <Text style={styles.chipEmptyHint}>Select a school to see its subjects.</Text>
-                )}
-                {availableSubjects.map(sub => {
-                  const selected = form.assigned_subject_ids.includes(sub.id);
-                  return (
-                    <TouchableOpacity
-                      key={sub.id}
-                      onPress={() => setForm(f => ({
-                        ...f,
-                        assigned_subject_ids: selected
-                          ? f.assigned_subject_ids.filter(id => id !== sub.id)
-                          : [...f.assigned_subject_ids, sub.id],
-                      }))}
-                      style={[styles.chip, selected && styles.chipSelected]}
-                    >
-                      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{sub.name}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-              </>
-              )}
             </>
           )}
 
