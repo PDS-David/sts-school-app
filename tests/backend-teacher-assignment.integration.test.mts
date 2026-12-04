@@ -195,7 +195,7 @@ test('teacher update rolls back profile and assignment changes when a subject in
   try {
     const { rows } = await query(
       `INSERT INTO users(username,password_hash,role,full_name,school_code,assigned_class,is_active)
-       VALUES($1,'test-hash','teacher','Original Teacher','primary','Primary 1',TRUE)
+       VALUES($1,'test-hash','teacher','Original Teacher','primary',NULL,TRUE)
        RETURNING id`,
       [username],
     );
@@ -1701,4 +1701,30 @@ test('administrator allocation edits can regrant a previously revoked exact subj
       [f.classB, 'inactive'], [f.classB, 'approved'],
     ]);
   });
+});
+
+
+test('a teacher account cannot be created as both class teacher and subject teacher', async () => {
+  const suffix = unique();
+  const username = 'bsec5-mixed-role-' + suffix;
+  const subjectId = await createSubject('BSEC5 Mixed Role ' + suffix, 'primary');
+  try {
+    const response = await postUser({
+      username,
+      full_name: 'Mixed Role Teacher',
+      role: 'teacher',
+      school_code: 'primary',
+      assigned_class: 'Primary 1',
+      assigned_class_names: [],
+      assigned_subject_ids: [subjectId],
+      assigned_class_subjects: [{ class_name: 'Primary 1', subject_id: subjectId }],
+      initial_password: '482193',
+    });
+    assert.equal(response.status, 400);
+    const { rows } = await query('SELECT id FROM users WHERE username=$1', [username]);
+    assert.equal(rows.length, 0, 'a mixed-role account must not be created');
+  } finally {
+    await query('DELETE FROM users WHERE username=$1', [username]);
+    await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
+  }
 });
