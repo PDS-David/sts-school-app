@@ -90,6 +90,11 @@ test('class-term report generation is administrator-controlled, checks active st
     const queryParams = '?school_code=' + schoolCode + '&class_name=' + encodeURIComponent(className) + '&term_id=' + termId;
     const html = '<!doctype html><html><body><h1>Consolidated class report</h1></body></html>';
 
+    await query(
+      'INSERT INTO attendance(student_id,term_id,days_present,version) VALUES($1,$3,0,1),($2,$3,0,1)',
+      [studentIds[0], studentIds[1], termId],
+    );
+
     const defaultSetting = await call('GET', '/admin/class-term-report-settings?school_code=' + schoolCode);
     assert.equal(defaultSetting.status, 200);
     assert.equal((await defaultSetting.json() as any).auto_generate, false);
@@ -102,12 +107,26 @@ test('class-term report generation is administrator-controlled, checks active st
     const enabled = await call('PUT', '/admin/class-term-report-settings', { school_code: schoolCode, auto_generate: true });
     assert.equal(enabled.status, 200);
 
+    await query('DELETE FROM attendance WHERE student_id=$1 AND term_id=$2', [studentIds[1], termId]);
+    const missingAttendance = await call('GET', '/admin/class-term-report-completeness' + queryParams);
+    const missingAttendanceBody = await missingAttendance.json() as any;
+    assert.equal(missingAttendanceBody.summary.attendance_required, true);
+    assert.equal(missingAttendanceBody.summary.attendance_incomplete_students, 1);
+    assert.equal(missingAttendanceBody.students.find((item: any) => item.student_id === studentIds[1]).attendance_missing, true);
+    assert.equal(missingAttendanceBody.students.find((item: any) => item.student_id === studentIds[1]).incomplete_subject_count, 0);
+    const attendanceBlocked = await call('POST', '/admin/class-term-reports/generate', {
+      school_code: schoolCode, class_name: className, term_id: termId, report_html: html,
+    });
+    assert.equal(attendanceBlocked.status, 409, 'missing required attendance blocks the consolidated report');
+
+    await query('INSERT INTO attendance(student_id,term_id,days_present,version) VALUES($1,$2,0,1)', [studentIds[1], termId]);
     const incomplete = await call('GET', '/admin/class-term-report-completeness' + queryParams);
     assert.equal(incomplete.status, 200);
     const incompleteBody = await incomplete.json() as any;
     assert.equal(incompleteBody.summary.student_count, 2);
     assert.equal(incompleteBody.summary.incomplete_students, 1);
     assert.equal(incompleteBody.summary.complete_students, 1);
+    assert.equal(incompleteBody.summary.attendance_incomplete_students, 0);
     assert.equal(incompleteBody.students.find((item: any) => item.student_id === studentIds[1]).is_complete, true);
 
     const blocked = await call('POST', '/admin/class-term-reports/generate', {
@@ -152,6 +171,7 @@ test('class-term report generation is administrator-controlled, checks active st
     await query('DELETE FROM class_term_report_documents WHERE school_code=$1', [schoolCode]);
     await query('DELETE FROM class_term_report_settings WHERE school_code=$1', [schoolCode]);
     if (studentIds.length) {
+      await query('DELETE FROM attendance WHERE student_id=ANY($1::uuid[])', [studentIds]);
       await query('DELETE FROM scores WHERE student_id=ANY($1::uuid[])', [studentIds]);
       await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [studentIds]);
       await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]);
