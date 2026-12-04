@@ -81,19 +81,21 @@ router.get('/', requirePerm('students.read'), async (req, res) => {
   // profiles never appear in the physical student-report roster.
   const reportRosterJoin = " JOIN report_roster_memberships rrm ON rrm.student_id=s.id AND rrm.status='active'";
   const teacherPersonalFields = user.role === 'teacher' ? '' : 's.gender,s.date_of_birth,';
-  const teacherProjection = user.role === 'teacher' ? 's.id,s.admission_number,s.full_name,rrm.class_name AS class_name' : `s.id,s.admission_number,s.full_name,rrm.class_name AS class_name,${teacherPersonalFields}s.school_code,s.created_at`;
-  // roster_decision: the student's standing promote/retain/promoted_in decision for
+  const canDemoteProjection = `EXISTS (SELECT 1 FROM classes current_class JOIN classes previous_class ON previous_class.school_code=current_class.school_code AND previous_class.id<current_class.id WHERE current_class.school_code=s.school_code AND current_class.name=rrm.class_name) AS can_demote`;
+  const teacherProjection = user.role === 'teacher' ? `s.id,s.admission_number,s.full_name,rrm.class_name AS class_name,${canDemoteProjection}` : `s.id,s.admission_number,s.full_name,rrm.class_name AS class_name,${teacherPersonalFields}s.school_code,s.created_at,${canDemoteProjection}`;
+  // roster_decision: the student's standing promote/retain/demote/promoted_in decision for
   // the school's current academic year (null when none or voided), so a retained
   // student stays visibly decided in later class lists. See utils/rosterDecisions.ts.
   const decisionJoin = ` LEFT JOIN LATERAL (
-      SELECT e.details->>'decision' AS roster_decision
+      SELECT e.details->>'decision' AS roster_decision,
+             COALESCE(e.details->>'decision' IN ('promote','retain','demote','promoted_in') OR e.details->>'action'='demote',FALSE) AS roster_progression_saved
         FROM report_roster_membership_events e
        WHERE e.student_id=s.id
          AND e.details->>'academic_year' = COALESCE(
                (SELECT t.academic_year FROM terms t WHERE t.school_code=s.school_code AND t.is_current=TRUE ORDER BY t.id DESC LIMIT 1),
                '${NO_CURRENT_YEAR}')
        ORDER BY e.id DESC LIMIT 1) d ON TRUE`;
-  let sql = `SELECT ${teacherProjection}, s.school_code AS roster_school, d.roster_decision
+  let sql = `SELECT ${teacherProjection}, s.school_code AS roster_school, d.roster_decision,d.roster_progression_saved
              FROM students s${reportRosterJoin}${decisionJoin}
              WHERE s.deleted_at IS NULL`;
   const params: unknown[] = [];
@@ -627,13 +629,14 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
   // Shared gate, run INSIDE each action's transaction. It (1) takes the
   // membership row FOR UPDATE so concurrent requests for one student are
   // serialised and re-validates what was read above, and (2) for a
-  // promote/retain/remove, refuses a second decision for the same academic year
-  // (corrections are demote/reinstate by an administrator or undo_remove by the
-  // teacher who removed the student; each voids the standing decision).
+  // promote/retain/demote/remove, refuses a second standing decision for the same
+  // academic year. Demotion is a saved class-movement event (action='demote'), not
+  // a standing promote/retain decision; this allows multi-class teachers to demote
+  // through successive approved classes while the reporting gate recognises the event.
   //
   // Class locks are deliberately NOT consulted here. A class lock protects
   // attendance, marks and other academic activity; it never stops an
-  // authorized class teacher or administrator from promoting, retaining or
+  // authorized class teacher or administrator from promoting, retaining, demoting or
   // removing a student, or a class teacher from undoing their own removal.
   const gate = async (client: PoolClient, kind: 'decide' | 'correct') => {
     const { rows } = await client.query(
@@ -658,7 +661,7 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
     // corrected by its own inverse (demote, reinstate, undo_remove) first.
     const supersedesRetain = user.role === 'admin' && existing?.decision === 'retain' && action !== 'retain';
     if (kind === 'decide' && existing && !supersedesRetain) {
-      return { ok: false as const, status: 409, error: `${membership.full_name} has already been ${DECISION_LABEL[existing.decision]} for ${cycle.academicYear}. Only one promote, retain or remove decision is allowed per academic year; an administrator can correct a mistaken one.` };
+      return { ok: false as const, status: 409, error: `${membership.full_name} has already been ${DECISION_LABEL[existing.decision]} for ${cycle.academicYear}. Only one promote, retain, demote or remove decision is allowed per academic year; a class teacher can correct a placement by demoting to the previous class.` };
     }
     return { ok: true as const, cycle, existing };
   };

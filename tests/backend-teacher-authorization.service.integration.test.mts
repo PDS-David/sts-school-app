@@ -104,18 +104,15 @@ test('teacher authorisation service', async (t) => {
       assert.deepEqual(await listTeacherAccess(pool, u, 'primary'), [{ classId: p4, className: 'Primary 4', classTeacher: false, subjectIds: [sA] }]);
     });
 
-    await t.test('3. mixed-role teacher: union of approved rows, class-teacher authority never inferred', async () => {
+    await t.test('3. mixed-role teacher: all authority is denied until the account is converted to one role', async () => {
       const u = await user('mixed'); await assign(u, p4, 'class_teacher'); await assign(u, p5, 'subject_teacher', sA);
       const g = await loadTeacherGrants(pool, u, 'primary');
-      assert.ok(canWriteScore(g, 'Primary 4', sB), 'class teacher of P4: any subject');
-      assert.ok(canWriteScore(g, 'Primary 5', sA));
-      assert.ok(!canWriteScore(g, 'Primary 5', sB), 'a subject grant in P5 does not make them P5 class teacher');
-      assert.ok(!isTeacherAuthorized(g, 'attendance.write', 'Primary 5'));
-      assert.ok(isTeacherAuthorized(g, 'attendance.write', 'Primary 4'));
-      assert.ok(isSubjectOnlyFor(g, 'Primary 5') && !isSubjectOnlyFor(g, 'Primary 4'));
-      assert.deepEqual(accessibleClasses(g).sort(), ['Primary 4', 'Primary 5']);
-      const access = await listTeacherAccess(pool, u, 'primary');
-      assert.deepEqual(access.map((a) => [a.className, a.classTeacher, a.subjectIds]), [['Primary 4', true, null], ['Primary 5', false, [sA]]]);
+      assert.ok(!canWriteScore(g, 'Primary 4', sB));
+      assert.ok(!canWriteScore(g, 'Primary 5', sA));
+      assert.ok(!isTeacherAuthorized(g, 'attendance.write', 'Primary 4'));
+      assert.ok(!isTeacherAuthorized(g, 'subject_remarks.write', 'Primary 5', sA));
+      assert.deepEqual(accessibleClasses(g), []);
+      assert.deepEqual(await listTeacherAccess(pool, u, 'primary'), []);
     });
 
     await t.test('4. pending assignment grants no access', async () => {
@@ -315,22 +312,19 @@ test('teacher authorisation service', async (t) => {
       assert.equal((await decide(u, 'class.view', p5)).allowed, false);
     });
 
-    await t.test('B7. mixed-role teacher: union of the two scopes with no cross-class leakage (parents.contact stays class-teacher only)', async () => {
+    await t.test('B7. mixed-role teacher receives no class-teacher or subject-teacher authority', async () => {
       const u = await user('b7'); await assign(u, p4, 'class_teacher'); await assign(u, p5, 'subject_teacher', sA);
       for (const op of CLASS_TEACHER_OPS) {
-        assert.equal((await decide(u, op, p4)).allowed, true, `${op} in P4 (class teacher)`);
-        assert.equal((await decide(u, op, p5)).allowed, false, `${op} in P5 (subject grant must not leak class-teacher authority)`);
+        assert.equal((await decide(u, op, p4)).allowed, false, `${op} in P4`);
+        assert.equal((await decide(u, op, p5)).allowed, false, `${op} in P5`);
       }
       for (const op of SUBJECT_OPS) {
-        assert.equal((await decide(u, op, p4, sB)).allowed, true, `${op} P4 any subject`);
-        assert.equal((await decide(u, op, p5, sA)).allowed, true, `${op} P5 granted subject`);
-        assert.equal((await decide(u, op, p5, sB)).allowed, false, `${op} P5 other subject`);
+        assert.equal((await decide(u, op, p4, sB)).allowed, false, `${op} P4`);
+        assert.equal((await decide(u, op, p5, sA)).allowed, false, `${op} P5`);
       }
-      // a subject teacher in P4 plus class teacher in P5 is the mirror image
-      const m = await user('b7m'); await assign(m, p5, 'class_teacher'); await assign(m, p4, 'subject_teacher', sB);
-      assert.equal((await decide(m, 'students.promote', p4)).allowed, false);
-      assert.equal((await decide(m, 'students.promote', p5)).allowed, true);
-      assert.equal((await decide(m, 'subject_remarks.write', p4, sA)).allowed, false);
+      const mirror = await user('b7m'); await assign(mirror, p5, 'class_teacher'); await assign(mirror, p4, 'subject_teacher', sB);
+      assert.equal((await decide(mirror, 'students.promote', p5)).allowed, false);
+      assert.equal((await decide(mirror, 'subject_remarks.write', p4, sB)).allowed, false);
     });
 
     await t.test('B8. pending, inactive, review_required, rejected and unassigned grants give no access to any operation', async () => {

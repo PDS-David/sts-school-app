@@ -15,17 +15,11 @@ test('student writes reject a term belonging to another school for teachers and 
   const year = `BSEC9/${unique()}`;
   const admission = `BSEC9-STUDENT-${unique()}`;
   let studentId: string | undefined;
+  let teacherId: string | undefined;
   let primaryTermId: number | undefined;
   let secondaryTermId: number | undefined;
 
-  const teacher: AuthUser = {
-    id: 'bsec9-teacher',
-    username: 'bsec9-teacher',
-    role: 'teacher',
-    school_code: 'primary',
-    assigned_class: 'Primary 4',
-    assigned_subject_ids: [],
-  };
+  let teacher: AuthUser;
   const admin: AuthUser = {
     id: 'bsec9-admin',
     username: 'bsec9-admin',
@@ -36,6 +30,27 @@ test('student writes reject a term belonging to another school for teachers and 
   };
 
   try {
+    const { rows: teacherRows } = await query(
+      "INSERT INTO users(username,password_hash,role,full_name,school_code,assigned_class,is_active,pending_admin_review) VALUES('bsec9-teacher-'||$1,'test-hash','teacher','BSEC9 Teacher','primary','Primary 4',TRUE,FALSE) RETURNING id,username",
+      [unique()],
+    );
+    teacherId = String(teacherRows[0].id);
+    const { rows: classRows } = await query(
+      "SELECT id FROM classes WHERE school_code='primary' AND name='Primary 4' LIMIT 1",
+    );
+    assert.ok(classRows[0], 'seeded Primary 4 class exists');
+    await query(
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin) VALUES($1,'primary',$2,'class_teacher','approved','admin')",
+      [teacherId, classRows[0].id],
+    );
+    teacher = {
+      id: teacherId,
+      username: teacherRows[0].username,
+      role: 'teacher',
+      school_code: 'primary',
+      assigned_class: 'Primary 4',
+      assigned_subject_ids: [],
+    };
     const { rows: students } = await query(
       `INSERT INTO students(full_name,class_name,school_code,admission_number)
        VALUES($1,$2,'primary',$3) RETURNING id`,
@@ -86,6 +101,7 @@ test('student writes reject a term belonging to another school for teachers and 
       await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [studentId]);
       await query('DELETE FROM students WHERE id=$1', [studentId]);
     }
+    if (teacherId) await query('DELETE FROM users WHERE id=$1', [teacherId]);
     if (primaryTermId) await query('DELETE FROM terms WHERE id=$1', [primaryTermId]);
     if (secondaryTermId) await query('DELETE FROM terms WHERE id=$1', [secondaryTermId]);
   }

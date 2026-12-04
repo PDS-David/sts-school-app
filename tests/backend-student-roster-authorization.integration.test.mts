@@ -250,7 +250,7 @@ test('subject teacher: read-only roster of the approved (class, subject) scope; 
 });
 
 // ── 3. mixed role ───────────────────────────────────────────────────────────────────────────────
-test('mixed-role teacher: class-teacher authority in one class, read-only subject access in another, no leakage', async () => {
+test('mixed-role teacher: no roster, student or progression authority until the account is converted to one role', async () => {
   const sfx = randomUUID();
   const school = await makeSchool(sfx, 'mx');
   const maths = await makeSubject(school, `Maths ${sfx.slice(0, 6)}`);
@@ -261,30 +261,25 @@ test('mixed-role teacher: class-teacher authority in one class, read-only subjec
   const p5 = await makeStudent(school, 'Primary 5', `MX P5 ${sfx}`);
   const p2 = await makeStudent(school, 'Primary 2', `MX P2 ${sfx}`);
 
-  assert.deepEqual((await roster(teacher)).ids, [p4, p5].sort(), 'union of the two scopes, never Primary 2');
-  assert.equal((await roster(teacher, 'Primary 2')).status, 403);
-
-  const fullDetail = ((await (await get(teacher, `/${p4}`)).json()) as { student: Record<string, unknown> }).student;
-  const minimalDetail = ((await (await get(teacher, `/${p5}`)).json()) as { student: Record<string, unknown> }).student;
-  assert.equal(fullDetail.gender, 'F');
-  assert.equal(minimalDetail.gender, undefined, 'subject access in Primary 5 never reveals class-teacher fields');
+  assert.equal((await roster(teacher)).status, 403, 'mixed-role account receives no combined roster');
+  for (const cls of ['Primary 4', 'Primary 5', 'Primary 2']) {
+    assert.equal((await roster(teacher, cls)).status, 403, `no roster access to ${cls}`);
+  }
+  for (const id of [p4, p5, p2]) assert.equal((await get(teacher, `/${id}`)).status, 403);
 
   const mk = (cls: string, name: string) => fetch(baseUrl, { method: 'POST', headers: teacher.headers, body: JSON.stringify({ full_name: `${name} ${sfx}`, class_name: cls, school_code: school }) });
-  assert.equal((await mk('Primary 4', 'MX Create P4')).status, 201);
-  assert.equal((await mk('Primary 5', 'MX Create P5')).status, 403, 'a subject grant is not class-teacher authority');
-  assert.equal((await mk('Primary 2', 'MX Create P2')).status, 403);
-
-  assert.equal((await fetch(`${baseUrl}/${p5}`, { method: 'PUT', headers: teacher.headers, body: JSON.stringify({ full_name: 'Xx Denied' }) })).status, 403);
-  assert.equal((await fetch(`${baseUrl}/${p4}`, { method: 'PUT', headers: teacher.headers, body: JSON.stringify({ full_name: `MX Edited ${sfx}` }) })).status, 200);
-  for (const action of ['promote', 'retain', 'remove']) {
-    assert.equal((await decide(teacher, p5, { action })).status, 404, `${action} in the subject-only class`);
-    assert.equal((await decide(teacher, p2, { action })).status, 404, `${action} in an unassigned class`);
+  for (const cls of ['Primary 4', 'Primary 5', 'Primary 2']) assert.equal((await mk(cls, 'MX Create')).status, 403);
+  for (const id of [p4, p5, p2]) {
+    assert.equal((await fetch(`${baseUrl}/${id}`, { method: 'PUT', headers: teacher.headers, body: JSON.stringify({ full_name: 'Xx Denied' }) })).status, 403);
+    for (const action of ['promote', 'retain', 'demote', 'remove']) {
+      assert.equal((await decide(teacher, id, { action })).status, 403, `${action} denied for mixed-role account`);
+    }
   }
-  assert.equal((await decide(teacher, p4, { action: 'retain' })).status, 200);
+  assert.deepEqual(await membership(p4), { class_name: 'Primary 4', status: 'active' });
   assert.deepEqual(await membership(p5), { class_name: 'Primary 5', status: 'active' });
   assert.deepEqual(await membership(p2), { class_name: 'Primary 2', status: 'active' });
+  for (const id of [p4, p5, p2]) assert.deepEqual(await eventTypes(id), []);
 });
-
 // ── 4. inactive / pending / unassigned / legacy-only ───────────────────────────────────────────
 test('pending, inactive, review-required, rejected, unassigned and legacy-only teachers are denied everything', async () => {
   const sfx = randomUUID();

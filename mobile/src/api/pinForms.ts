@@ -51,5 +51,5 @@ export function activationBody(mode: ActivationMode, username: string, code: str
 
 /** Success dialog after an administrator creates a teacher. */
 export function teacherAccountCreatedMessage(username: string | undefined, pin: string): string {
-  return `Username: ${username}\nSix-digit teacher PIN: ${pin}\n\nShare this PIN with the teacher privately. They sign in with it on the PIN field.`;
+  return `Username: ${username}\nSix-digit teacher PIN: ${pin}\n\nShare this PIN with the teacher privately. They sign in with it on the PIN field and go straight to their dashboard once their assignment is approved.`;
 }

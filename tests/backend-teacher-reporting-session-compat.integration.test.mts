@@ -130,6 +130,7 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
   const year = `TCOMPAT/${suffix.slice(0, 8)}`;
   const subjectIds: number[] = [];
   const termIds: number[] = [];
+  const previousCurrentTermIds: number[] = [];
   const studentIds: string[] = [];
   const userIds: string[] = [];
   let server: Server | undefined;
@@ -142,9 +143,12 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
       );
       subjectIds.push(Number(rows[0].id));
     }
+    const { rows: previousCurrentTerms } = await query('SELECT id FROM terms WHERE is_current=TRUE');
+    previousCurrentTermIds.push(...previousCurrentTerms.map((row: any) => Number(row.id)));
+    await query('UPDATE terms SET is_current=FALSE WHERE is_current=TRUE');
     for (const school of ['primary', 'secondary']) {
       const { rows } = await query(
-        `INSERT INTO terms(name,academic_year,school_code) VALUES('1st Term',$1,$2) RETURNING id`, [year, school]);
+        `INSERT INTO terms(name,academic_year,school_code,is_current) VALUES('1st Term',$1,$2,$3) RETURNING id`, [year, school, school === 'primary']);
       termIds.push(Number(rows[0].id));
     }
     const mkStudent = async (name: string, cls: string, school: string) => {
@@ -163,6 +167,13 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
     studentIds.push(p4, p5, s4);
 
     const classTeacher = await makeTeacher('class', { assignedClass: 'Primary 4', classNames: ['Primary 4'] });
+    // A class-teacher progression decision must exist before either the class
+    // teacher or an approved subject teacher can enter academic records.
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
+       VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+      [p4, classTeacher.id, year],
+    );
     const subjTeacher = await makeTeacher('subject', { classNames: ['Primary 4'], subjectIds: [subjectIds[0]] });
     // Subject teacher whose DB row also holds a grant on a SECONDARY-school subject
     // (inserted directly, bypassing admin validation): visibility of an
@@ -278,8 +289,13 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
        SELECT $1,'primary',c.id,'class_teacher','approved','admin' FROM classes c WHERE c.school_code='primary' AND c.name='Primary 5'`,
       [classTeacher.id],
     );
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
+       VALUES($1,'retained','Primary 5',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+      [p5, classTeacher.id, year],
+    );
     assert.equal((await call(base, 'POST', '/scores', newToken, score(p4, subjectIds[0], termIds[0]))).status, 403, 'reassigned teacher loses the old class immediately');
-    assert.equal((await call(base, 'POST', '/scores', newToken, score(p5, subjectIds[0], termIds[0]))).status, 200, 'and gains the new class immediately');
+    assert.equal((await call(base, 'POST', '/scores', newToken, score(p5, subjectIds[0], termIds[0]))).status, 200, 'and gains the new class immediately after its progression is saved');
 
     // Logout revokes the session at once.
     assert.equal((await call(base, 'POST', '/auth/logout', newToken)).status, 200);
@@ -300,5 +316,6 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [userIds]).catch(() => undefined);
     await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [subjectIds]).catch(() => undefined);
     await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]).catch(() => undefined);
+    if (previousCurrentTermIds.length) await query('UPDATE terms SET is_current=TRUE WHERE id=ANY($1::int[])', [previousCurrentTermIds]).catch(() => undefined);
   }
 });

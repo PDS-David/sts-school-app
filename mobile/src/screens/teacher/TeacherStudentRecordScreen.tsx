@@ -29,6 +29,7 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
   const [progression, setProgression] = useState<Progression | null>(null);
   const [progressionError, setProgressionError] = useState('');
   const [rosterDecision, setRosterDecision] = useState<string | null>(null);
+  const [rosterProgressionSaved, setRosterProgressionSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -77,8 +78,10 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
       if (rosterResult.status === 'fulfilled') {
         const row = (rosterResult.value.data.students ?? []).find((item: any) => item.id === studentId);
         setRosterDecision(row?.roster_decision ?? null);
+        setRosterProgressionSaved(!!row?.roster_progression_saved || !!row?.roster_decision);
       } else {
         setRosterDecision(null);
+        setRosterProgressionSaved(false);
       }
     } catch (e: any) {
       setError(e?.response?.data?.error ?? 'Could not load this student record. Check your connection and retry.');
@@ -171,14 +174,15 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
               <Btn label="Retry progression preview" variant="outline" onPress={() => setRetry(value => value + 1)} />
             </> : progression ? <>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginBottom: Spacing.sm }}>Current class: {progression.current_class}</Text>
-            {!!rosterDecision && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Decision already recorded this academic year: {rosterDecision}. Promotion or retention cannot be repeated; demotion is available as a correction where permitted.</Text>}
+            {!!rosterDecision && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Decision already recorded this academic year: {rosterDecision}. {rosterDecision === 'demote' ? 'This demotion is already recorded; contact an administrator for any further correction.' : 'Demotion to the previous class remains available if this placement needs correction.'}</Text>}
+            {!rosterDecision && rosterProgressionSaved && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>A demotion movement has been saved. You may continue with another progression decision if this student needs further placement review.</Text>}
             {progression.can_promote && !rosterDecision && progression.next_class && (
               <Btn label={`Promote to ${progression.next_class}`} onPress={() => setConfirmAction('promote')} style={{ marginBottom: Spacing.xs }} />
             )}
             {progression.promote_requires_admin && progression.next_class && (
               <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Proposed next class: {progression.next_class}. This transition crosses the school boundary and must be completed by an administrator.</Text>
             )}
-            {progression.can_demote && progression.previous_class && (
+            {progression.can_demote && progression.previous_class && rosterDecision !== 'demote' && (
               <Btn label={`Demote to ${progression.previous_class}`} variant="outline" onPress={() => setConfirmAction('demote')} style={{ marginBottom: Spacing.xs }} />
             )}
             {progression.can_retain && !rosterDecision && (
@@ -191,7 +195,11 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
           </Card>
         )}
 
-        {(!classTeacherScope || !!rosterDecision) && <>
+        {user?.role === 'teacher' && !rosterProgressionSaved && <Card style={{ marginBottom: Spacing.md }}>
+          <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '700' }}>Waiting for class progression</Text>
+          <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>The class teacher must save this student's promote, retain or demote decision before any teacher can enter attendance, marks or remarks.</Text>
+        </Card>}
+        {(user?.role !== 'teacher' || rosterProgressionSaved) && <>
         <Card style={{ marginBottom: Spacing.md }}>
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.sm }}>Enter or correct this student's records</Text>
           <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, lineHeight: 18, marginBottom: Spacing.sm }}>

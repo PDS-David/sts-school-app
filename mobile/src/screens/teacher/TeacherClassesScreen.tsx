@@ -10,13 +10,15 @@ import api from '../../api/client';
 import { hasTeacherClassReportingAccess } from '../../utils/teacherReporting';
 
 const ITEMS: { icon: keyof typeof Ionicons.glyphMap; label: string; sub: string; screen: string; color: string }[] = [
+  { icon: 'checkmark-done-circle-outline', label: 'Reporting Completeness', sub: 'See entered marks and identify outstanding student subject records for each approved class', screen: 'TeacherAnalytics', color: '#00838F' },
+  { icon: 'cloud-upload-outline', label: 'Generate & Submit Reports', sub: 'Prepare report data for offline PDF generation, then upload the completed file to your administrator', screen: 'TeacherReportSubmission', color: '#5E35B1' },
   { icon: 'person-add-outline', label: 'Add Student', sub: 'Create a student record in your assigned physical class', screen: 'AddStudent', color: '#2E7D32' },
   { icon: 'people-outline', label: 'Student Reports', sub: 'Select a student in your assigned physical class and generate their report', screen: 'Students', color: '#1565C0' },
   { icon: 'create-outline', label: 'Enter / Edit Scores', sub: 'Record continuous assessment and examination scores', screen: 'ScoreEntry', color: '#C62828' },
   { icon: 'chatbubble-outline', label: 'Subject Remarks', sub: 'Add or edit your subject remark for each student (marks are not changed)', screen: 'SubjectRemarks', color: '#AD1457' },
   { icon: 'calendar-outline', label: 'Attendance', sub: 'Record and correct students’ attendance', screen: 'Attendance', color: '#E65100' },
   { icon: 'chatbox-ellipses-outline', label: 'Report Remarks', sub: 'Edit the class-teacher remark and view the principal/head-teacher remark', screen: 'ReportRemarks', color: '#6A1B9A' },
-  { icon: 'swap-vertical-outline', label: 'Promote / Retain / Remove', sub: 'Make the start- or end-of-session decision for each student in your assigned class (choose the class first if you have more than one)', screen: 'PromoteStudents', color: '#00695C' },
+  { icon: 'swap-vertical-outline', label: 'Promote / Retain / Demote', sub: 'Save each student’s progression decision before reporting (choose the class first if you have more than one)', screen: 'PromoteStudents', color: '#00695C' },
 ];
 
 export default function TeacherClassesScreen({ navigation }: any) {
@@ -48,7 +50,7 @@ export default function TeacherClassesScreen({ navigation }: any) {
   const hasClassTeacherAccess = hasTeacherClassReportingAccess(classTeacherClasses);
   // Subject remarks is available to every approved subject teacher; class-level actions require class-teacher scope.
   const visibleItems = user?.role === 'teacher' && !hasClassTeacherAccess
-    ? ITEMS.filter(item => item.screen === 'Students' || item.screen === 'ScoreEntry' || item.screen === 'SubjectRemarks')
+    ? ITEMS.filter(item => item.screen === 'TeacherAnalytics' || item.screen === 'TeacherReportSubmission' || item.screen === 'Students' || item.screen === 'ScoreEntry' || item.screen === 'SubjectRemarks')
     : ITEMS;
   const menuItems = ITEMS.filter(item => item.screen === 'Attendance' ? attendanceAccess.canTakeAttendance : visibleItems.includes(item));
   return (

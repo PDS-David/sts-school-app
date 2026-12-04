@@ -69,8 +69,10 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
   const studentUser = await createUser('student', 'student', 'primary');
   const subjectIds: number[] = [];
   const termIds: number[] = [];
+  const previousCurrentTermIds: number[] = [];
   const studentIds: string[] = [];
   const rollbackIds: string[] = [];
+  let subjectGateStudentId = '';
   let server: Server | undefined;
   let triggerCreated = false;
 
@@ -87,8 +89,9 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     // assigned class. Seed the two approved class/subject pairs so this test
     // exercises assignment filtering rather than an empty curriculum catalogue.
     for (const [className, subjectId, suffixLabel] of [
-      ['Primary 4', subjectIds[0], 'P4'],
-      ['Primary 5', subjectIds[1], 'P5'],
+      ['Primary 4', subjectIds[0], 'P4-A'],
+      ['Primary 4', subjectIds[1], 'P4-B'],
+      ['Primary 5', subjectIds[1], 'P5-B'],
     ] as const) {
       await query(
         `INSERT INTO nerdc_curriculum_packages
@@ -158,9 +161,15 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
          VALUES('BSEC20 Rollback Two','Primary 5','primary',$1) RETURNING id`,
         [`BSEC20-R2-${suffix}`],
       ),
+      query(
+        `INSERT INTO students(full_name,class_name,school_code,admission_number)
+         VALUES('BSEC20 Progression Gated','Primary 4','primary',$1) RETURNING id`,
+        [`BSEC20-GATED-${suffix}`],
+      ),
     ]);
     studentIds.push(...studentRows.slice(0, 3).map(result => String(result.rows[0].id)));
-    rollbackIds.push(...studentRows.slice(3).map(result => String(result.rows[0].id)));
+    rollbackIds.push(...studentRows.slice(3, 5).map(result => String(result.rows[0].id)));
+    subjectGateStudentId = String(studentRows[5].rows[0].id);
 
     for (const [index, className] of ['Primary 4', 'Primary 5', 'Primary 4'].entries()) {
       await query(
@@ -178,15 +187,23 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
         [studentId],
       );
     }
+    await query(
+      `INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status)
+       VALUES($1,'Primary 4','Primary 4','active')`,
+      [subjectGateStudentId],
+    );
 
     // Class teachers must have saved progression for the current school year
-    // before entering scores. Resolve the year from the same current-term source
-    // used by the backend; subject-only teachers remain exempt from this gate.
+    // before any teacher enters physical-class academic reports. Resolve the year from
+    // the same current-term source used by the backend.
     const { rows: currentYearRows } = await query(
-      'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1',
+      'SELECT id FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC',
       ['primary'],
     );
-    const progressionAcademicYear = String(currentYearRows[0]?.academic_year ?? '(no current term)');
+    previousCurrentTermIds.push(...currentYearRows.map((row: any) => Number(row.id)));
+    await query('UPDATE terms SET is_current=FALSE WHERE school_code=$1 AND is_current=TRUE', ['primary']);
+    await query('UPDATE terms SET is_current=TRUE WHERE id=$1', [termIds[0]]);
+    const progressionAcademicYear = year;
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
        VALUES
@@ -212,8 +229,15 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       `${started.baseUrl}${path}`,
       { method: 'POST', headers: headers(token), body: JSON.stringify(body) },
     );
+    const get = (path: string, token: string) => fetch(
+      `${started.baseUrl}${path}`,
+      { method: 'GET', headers: headers(token) },
+    );
     const score = (studentId: string, subjectId: number, termId: number) => ({
       student_id: studentId, subject_id: subjectId, term_id: termId, ca1: 10, ca2: 10, exam: 30,
+    });
+    const partialScore = (studentId: string, subjectId: number, termId: number) => ({
+      student_id: studentId, subject_id: subjectId, term_id: termId, ca1: 0, ca2: null, exam: null,
     });
 
     const academicBase = started.baseUrl.replace('/scores','/academic');
@@ -280,6 +304,52 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     assert.equal(classTeacherSavedScore[0].entered_by, classTeacher.id, 'score is attributed to the authenticated class teacher');
     assert.equal(classTeacherSavedScore[0].class_name, 'Primary 4', 'score is recorded against the assigned physical class');
     assert.equal(Number(classTeacherSavedScore[0].total), 50, 'server-calculated score total is persisted');
+
+    const partialSubjectA = await post('/', partialScore(studentIds[0], subjectIds[0], termIds[0]), subjectTeacher.token);
+    assert.equal(partialSubjectA.status, 200, 'subject teacher can save an explicitly partial mark in the approved subject');
+    const partialSubjectB = await post('/', partialScore(studentIds[0], subjectIds[1], termIds[0]), classTeacher.token);
+    assert.equal(partialSubjectB.status, 200, 'class teacher can save an explicitly partial mark in another report subject');
+
+    const completeness = await get('/teacher/overview?class_name=Primary%204', classTeacher.token);
+    assert.equal(completeness.status, 200, 'class teacher can review class reporting completeness');
+    const completenessBody = await completeness.json() as any;
+    assert.ok(Array.isArray(completenessBody.pending_students));
+    const subjectAName = String((await query('SELECT name FROM subjects WHERE id=$1', [subjectIds[0]])).rows[0].name);
+    const subjectBName = String((await query('SELECT name FROM subjects WHERE id=$1', [subjectIds[1]])).rows[0].name);
+    const pendingStudent = completenessBody.pending_students.find((row: any) => row.student_id === studentIds[0]);
+    assert.deepEqual(pendingStudent?.pending_subjects, [subjectAName, subjectBName].sort(),
+      'class teacher sees each partially entered subject for the student in the approved class');
+    assert.ok(!completenessBody.pending_students.some((row: any) => row.student_id === subjectGateStudentId),
+      'a completely unentered assessment is not marked outstanding merely because no score row exists');
+
+    const subjectCompleteness = await get('/teacher/overview?class_name=Primary%204', subjectTeacher.token);
+    assert.equal(subjectCompleteness.status, 200);
+    const subjectCompletenessBody = await subjectCompleteness.json() as any;
+    const subjectPendingStudent = subjectCompletenessBody.pending_students.find((row: any) => row.student_id === studentIds[0]);
+    assert.deepEqual(subjectPendingStudent?.pending_subjects, [subjectAName],
+      'subject teacher sees only the partial subject within their approved class/subject pair');
+
+    const subjectTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
+    assert.equal(subjectTeacherBeforeProgression.status, 409,
+      'a subject teacher cannot write before class progression is saved');
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
+       VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+      [subjectGateStudentId, classTeacher.id, progressionAcademicYear],
+    );
+    const subjectTeacherAfterProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
+    assert.equal(subjectTeacherAfterProgression.status, 200,
+      'the authorized subject teacher can enter the exact approved subject after progression is saved');
+    const { rows: subjectTeacherSavedScore } = await query(
+      'SELECT entered_by,total FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3',
+      [subjectGateStudentId, subjectIds[0], termIds[0]],
+    );
+    assert.equal(subjectTeacherSavedScore.length, 1, 'subject-teacher score is persisted after progression');
+    assert.equal(subjectTeacherSavedScore[0].entered_by, subjectTeacher.id);
+    await query('DELETE FROM scores WHERE student_id=$1', [subjectGateStudentId]);
+    await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [subjectGateStudentId]);
+
+
     const multiClassTeacherSubject = await post('/', score(studentIds[1], subjectIds[1], termIds[0]), multiClassTeacher.token);
     assert.equal(multiClassTeacherSubject.status, 200, 'a class teacher can enter marks in an additional assigned class');
     const multiClassTeacherScores = await fetch(
@@ -313,9 +383,9 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     assert.equal(subjectTeacherCannotOverride.status, 403, 'subject teachers cannot overwrite a class-teacher mark');
     const { rows: calculatedScore } = await query(
       'SELECT total,grade,class_name FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3',
-      [studentIds[0], subjectIds[1], termIds[0]],
+      [studentIds[0], subjectIds[0], termIds[0]],
     );
-    assert.equal(Number(calculatedScore[0]?.total), 50, 'database calculates total from CA1 + CA2 + exam');
+    assert.equal(Number(calculatedScore[0]?.total), 55, 'class-teacher overwrite recalculates total from CA1 + CA2 + exam');
     assert.ok(calculatedScore[0]?.grade, 'server calculates and stores the grade');
     assert.equal(calculatedScore[0]?.class_name, 'Primary 4', 'score snapshot uses the physical report-roster class');
 
@@ -503,7 +573,7 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       server.closeAllConnections();
       await new Promise<void>(resolve => server!.close(() => resolve()));
     }
-    const allStudentIds = [...studentIds, ...rollbackIds];
+    const allStudentIds = [...studentIds, ...rollbackIds, ...(subjectGateStudentId ? [subjectGateStudentId] : [])];
     if (allStudentIds.length) {
       // Progression events are append-only and reference students with
       // ON DELETE RESTRICT. Preserve the event history and its student anchors;
@@ -515,7 +585,11 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       await query('UPDATE students SET deleted_at=COALESCE(deleted_at,now()), user_id=NULL WHERE id=ANY($1::uuid[])', [allStudentIds]);
     }
     await query('DELETE FROM teacher_subjects WHERE user_id=ANY($1::uuid[])', [[subjectTeacher.id, classTeacher.id, multiClassTeacher.id]]);
-    if (termIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]);
+    if (termIds.length) {
+      await query('UPDATE terms SET is_current=FALSE WHERE id=ANY($1::int[])', [termIds]);
+      await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]);
+    }
+    if (previousCurrentTermIds.length) await query('UPDATE terms SET is_current=TRUE WHERE id=ANY($1::int[])', [previousCurrentTermIds]);
     await query('DELETE FROM nerdc_curriculum_packages WHERE source_id=ANY($1::text[])', [[`BSEC20-P4-${suffix}`, `BSEC20-P5-${suffix}`]]);
     if (subjectIds.length) await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [subjectIds]);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[subjectTeacher.id, classTeacher.id, multiClassTeacher.id, admin.id, studentUser.id]]);

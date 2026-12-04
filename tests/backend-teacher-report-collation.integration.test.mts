@@ -133,6 +133,11 @@ test('teacher report collation is per-student and follows approved class/subject
          VALUES($1,$2,$2,'active')`,
         [id, className],
       );
+      await query(
+        `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
+         VALUES($1,'retained',$4,$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+        [id, multiClassTeacher.id, year, className],
+      );
       return id;
     }
 
@@ -227,17 +232,10 @@ test('teacher report collation is per-student and follows approved class/subject
     assert.equal(subjectReport.body.summary.overall_position, null);
     assert.equal(subjectReport.body.summary.class_size, null);
 
-    const mixedClassTeacherReport = await report(studentA1, mixedRoleTeacher);
-    assert.equal(mixedClassTeacherReport.status, 200);
-    assert.equal(mixedClassTeacherReport.body.report_scope, 'class_teacher');
-    assert.equal(mixedClassTeacherReport.body.scores.length, 2);
-    assert.equal(mixedClassTeacherReport.body.attendance.days_present, 15);
-    const mixedSubjectReport = await report(studentB1, mixedRoleTeacher);
-    assert.equal(mixedSubjectReport.status, 200);
-    assert.equal(mixedSubjectReport.body.report_scope, 'subject_only');
-    assert.deepEqual(mixedSubjectReport.body.scores.map((row: any) => Number(row.subject_id)), [englishId]);
-    assert.equal(mixedSubjectReport.body.attendance.days_present, null);
-    assert.deepEqual(mixedSubjectReport.body.class_record, {});
+    assert.equal((await report(studentA1, mixedRoleTeacher)).status, 403,
+      'a legacy account holding both teacher categories receives no class-teacher reporting authority');
+    assert.equal((await report(studentB1, mixedRoleTeacher)).status, 403,
+      'a legacy account holding both teacher categories receives no subject-teacher reporting authority');
 
     const classTeacherSession = await sessionReport(studentA1, multiClassTeacher);
     assert.equal(classTeacherSession.status, 200);
@@ -265,15 +263,15 @@ test('teacher report collation is per-student and follows approved class/subject
       await query('DELETE FROM scores WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
       await query('DELETE FROM attendance WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
       await query('DELETE FROM class_records WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-      await query('DELETE FROM report_roster_membership_events WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+      // Progression events are append-only and retain their student anchors.
       await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-      await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+      await query('UPDATE students SET deleted_at=COALESCE(deleted_at,now()) WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
     }
     if (users.length) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [users.map(user => user.id)]).catch(() => undefined);
     if (termIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]).catch(() => undefined);
     if (packageIds.length) await query('DELETE FROM nerdc_curriculum_packages WHERE id=ANY($1::int[])', [packageIds]).catch(() => undefined);
     if (subjectIds.length) await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [subjectIds]).catch(() => undefined);
     if (classIds.length) await query('DELETE FROM classes WHERE id=ANY($1::int[])', [classIds]).catch(() => undefined);
-    await query('DELETE FROM schools WHERE code=ANY($1::text[])', [[schoolCode, foreignSchoolCode]]).catch(() => undefined);
+    // Keep fixture schools because append-only progression events retain student anchors.
   }
 });

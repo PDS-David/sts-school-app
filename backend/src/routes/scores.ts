@@ -1,9 +1,11 @@
+// Acceptance scope: all teacher score and subject-remark writes require saved class progression.
 import { Router } from 'express';
 import { z } from 'zod';
 import { query, withTransaction } from '../db/pool.js';
 import type { PoolClient } from 'pg';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { getGrade } from '../utils/grades.js';
+import { CLASS_PROGRESSION_REQUIRED_MESSAGE, hasSavedClassProgression } from '../utils/classProgressionGate.js';
 import { firstComponentOverMax, normaliseComponent, scoreTotal } from '../utils/scoreComponents.js';
 import { audit } from '../utils/audit.js';
 import { termRank } from '../utils/terms.js';
@@ -149,28 +151,12 @@ async function validateScoreWriteScope(
     }
     if (!decision.allowed) return notAssigned;
 
-    // Class teachers must complete the student's annual roster decision before
-    // entering any physical-class score. Subject-only teachers are not responsible
-    // for progression and remain governed by their approved subject assignment.
-    if (decision.via === 'class_teacher') {
-      const { rows: currentTerms } = await client.query(
-        'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1 FOR SHARE',
-        [student.school_code],
-      );
-      const academicYear = String(currentTerms[0]?.academic_year ?? '(no current term)');
-      const { rows: decisions } = await client.query(
-        `SELECT details->>'decision' AS decision
-           FROM report_roster_membership_events
-          WHERE student_id=$1 AND details->>'academic_year'=$2
-          ORDER BY id DESC LIMIT 1`,
-        [score.student_id, academicYear],
-      );
-      if (!['promote', 'retain', 'promoted_in'].includes(String(decisions[0]?.decision ?? ''))) {
-        return {
-          status: 409,
-          error: 'Class progression must be completed and saved for this student before scores or class-teacher reporting can be recorded.',
-        };
-      }
+    // The class teacher must save progression first; subject teachers may then
+    // enter only their exact approved class/subject pairs. A saved demotion is
+    // a valid progression decision for either teacher's reporting gate.
+    if (user.role === 'teacher' &&
+        !(await hasSavedClassProgression(client, score.student_id, student.school_code))) {
+      return { status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
     }
 
     // Option A overwrite policy. Class teachers of this exact class (and admins) may overwrite any
@@ -294,9 +280,10 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
         student_count: rosterRows.length,
         expected_score_entries: 0, marked_score_entries: 0, pending_score_entries: 0,
         average_score: null, pass_rate: null, attendance_rate: null,
-        attendance_records: 0, weekly_effort_entries: 0,
+        attendance_records: 0, pending_attendance_records: null, weekly_effort_entries: 0,
       },
       subjects: [],
+      pending_students: [],
     });
   }
 
@@ -316,8 +303,12 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
 
   const { rows: aggregateRows } = await query(
     `SELECT COUNT(*)::int AS expected_score_entries,
-            COUNT(sc.total)::int AS marked_score_entries,
-            (COUNT(*) - COUNT(sc.total))::int AS pending_score_entries,
+            COUNT(*) FILTER (WHERE sc.student_id IS NOT NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS started_score_entries,
+            COUNT(*) FILTER (WHERE sc.total IS NOT NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS marked_score_entries,
+            COUNT(*) FILTER (WHERE sc.student_id IS NOT NULL AND sc.total IS NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS pending_score_entries,
             ROUND(AVG(sc.total), 1) AS average_score,
             CASE WHEN COUNT(sc.total)=0 THEN NULL
               ELSE ROUND(COUNT(sc.total) FILTER (WHERE sc.total >= 40) * 100.0 / COUNT(sc.total), 1)
@@ -333,8 +324,12 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   const { rows: subjectRows } = await query(
     `SELECT su.id AS subject_id, su.name AS subject_name,
             COUNT(*)::int AS expected_score_entries,
-            COUNT(sc.total)::int AS marked_score_entries,
-            (COUNT(*) - COUNT(sc.total))::int AS pending_score_entries,
+            COUNT(*) FILTER (WHERE sc.student_id IS NOT NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS started_score_entries,
+            COUNT(*) FILTER (WHERE sc.total IS NOT NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS marked_score_entries,
+            COUNT(*) FILTER (WHERE sc.student_id IS NOT NULL AND sc.total IS NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS pending_score_entries,
             ROUND(AVG(sc.total), 1) AS average_score
        FROM students st
        JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
@@ -346,10 +341,33 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
     scopeParams,
   );
 
+  const { rows: pendingStudentRows } = await query(
+    `SELECT st.id AS student_id, st.full_name, st.admission_number, rrm.class_name,
+            COUNT(*) FILTER (WHERE sc.student_id IS NOT NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS expected_subject_count,
+            COUNT(*) FILTER (WHERE sc.total IS NOT NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS marked_subject_count,
+            ARRAY_AGG(su.name ORDER BY su.name) FILTER (
+              WHERE sc.student_id IS NOT NULL AND sc.total IS NULL
+                AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL)
+            ) AS pending_subjects
+       FROM students st
+       JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
+       ${expectedSubjectJoin}
+       LEFT JOIN scores sc ON sc.student_id=st.id AND sc.subject_id=su.id AND sc.term_id=$4
+      WHERE ${scopeWhere}
+      GROUP BY st.id, st.full_name, st.admission_number, rrm.class_name
+     HAVING COUNT(*) FILTER (WHERE sc.student_id IS NOT NULL AND sc.total IS NULL
+                AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL)) > 0
+      ORDER BY st.full_name, st.id`,
+    scopeParams,
+  );
+
   // Attendance aggregates use the active physical report roster. Weekly-effort
   // counts belong to online-learning activity and remain admin-only.
   let attendanceRate: number | null = null;
   let attendanceRecords = 0;
+  let pendingAttendanceStudents: any[] = [];
   let weeklyEffortEntries = 0;
   if (classLevelAllowed) {
     const classParams = [schoolCode, className, term.id, term.days_opened];
@@ -366,6 +384,20 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
     );
     attendanceRate = attendanceRows[0]?.attendance_rate == null ? null : Number(attendanceRows[0].attendance_rate);
     attendanceRecords = attendanceRows[0]?.attendance_records ?? 0;
+    if (Number(term.days_opened) > 0) {
+      const { rows } = await query(
+        `SELECT st.id AS student_id, st.full_name, st.admission_number, rrm.class_name
+           FROM students st
+           JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
+           LEFT JOIN attendance a ON a.student_id=st.id AND a.term_id=$3
+          WHERE st.school_code=$1 AND st.deleted_at IS NULL
+            AND ($2::text IS NULL OR rrm.class_name=$2)
+            AND a.id IS NULL
+          ORDER BY st.full_name, st.id`,
+        [schoolCode, className, term.id],
+      );
+      pendingAttendanceStudents = rows;
+    }
     if (user.role === 'admin') {
       const { rows: effortRows } = await query(
         `SELECT COUNT(*)::int AS weekly_effort_entries
@@ -387,19 +419,31 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
     curriculum: {
       status: curriculumAvailable ? 'available' : 'curriculum_unavailable',
       subject_count: curriculumSubjectCount,
+      // Backward-compatible API name used by the teacher marking overview.
       expected_score_entries: Number(summary.expected_score_entries ?? 0),
+      started_score_entries: Number(summary.started_score_entries ?? 0),
     },
     summary: {
       ...summary,
+      // Expected assessment rows are curriculum subjects × active physical-roster
+      // students. The aggregate query's original count is the number already started.
+      expected_score_entries: Number(summary.expected_score_entries ?? 0),
+      started_score_entries: Number(summary.started_score_entries ?? 0),
       // The count is derived only from the exact same active-roster list returned above.
       student_count: classLevelAllowed ? rosterRows.length : null,
       average_score: summary.average_score == null ? null : Number(summary.average_score),
       pass_rate: summary.pass_rate == null ? null : Number(summary.pass_rate),
       attendance_rate: attendanceRate,
       attendance_records: attendanceRecords,
+      pending_attendance_records: classLevelAllowed && Number(term.days_opened) > 0
+        ? pendingAttendanceStudents.length : null,
+      pending_attendance_students: classLevelAllowed ? pendingAttendanceStudents : [],
       weekly_effort_entries: weeklyEffortEntries,
     },
     subjects: subjectRows,
+    pending_students: pendingStudentRows,
+    // Flat alias retained for clients that consume attendance gaps independently of summary metrics.
+    pending_attendance_students: pendingAttendanceStudents,
   });
 });
 
@@ -707,26 +751,9 @@ router.put('/remarks', requireRole('admin', 'teacher'), async (req, res) => {
         { operation: 'subject_remarks.write', classId: Number(classRows[0].id), subjectId: d.subject_id },
       );
       if (!decision.allowed) return notAssigned;
-      if (decision.via === 'class_teacher') {
-        const { rows: currentTerms } = await client.query(
-          'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1 FOR SHARE',
-          [student.school_code],
-        );
-        const academicYear = String(currentTerms[0]?.academic_year ?? '(no current term)');
-        const { rows: decisions } = await client.query(
-          `SELECT details->>'decision' AS decision
-             FROM report_roster_membership_events
-            WHERE student_id=$1 AND details->>'academic_year'=$2
-            ORDER BY id DESC LIMIT 1`,
-          [d.student_id, academicYear],
-        );
-        if (!['promote', 'retain', 'promoted_in'].includes(String(decisions[0]?.decision ?? ''))) {
-          return {
-            ok: false as const,
-            status: 409,
-            error: 'Class progression must be completed and saved for this student before subject remarks can be recorded by the class teacher.',
-          };
-        }
+      if (req.user!.role === 'teacher' &&
+          !(await hasSavedClassProgression(client, d.student_id, student.school_code))) {
+        return { ok: false as const, status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
       }
       const { rows: locks } = await client.query(
         'SELECT 1 FROM class_locks WHERE school_code=$1 AND class_name=$2 AND term_id=$3 FOR SHARE',

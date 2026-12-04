@@ -227,21 +227,23 @@ test('a decision belongs to its academic year: the next year starts clean', asyn
 });
 
 // ── 2. Class locks ────────────────────────────────────────────────────────────
-test('class locks never block authorized class teachers or administrators from promote, retain or remove', async () => {
+test('class locks never block authorized class teachers or administrators from promote, retain, demote or remove', async () => {
   const f = await fixture('lock');
   await lockClass(f.school, 'Primary 3', f.termId, f.multi);
   const mk = (label: string) => makeStudent(f.school, 'Primary 3', `Lock ${label} ${f.suffix}`);
   // The class teacher acts in a class that is locked for the current term.
-  const [promote, retain, remove] = [await mk('promote'), await mk('retain'), await mk('remove')];
+  const [promote, retain, demote, remove] = [await mk('promote'), await mk('retain'), await mk('demote'), await mk('remove')];
   assert.equal((await decide(f.multi, promote, { action: 'promote' })).status, 200, 'teacher promote');
   assert.equal((await membership(promote)).class_name, 'Primary 4');
   assert.equal((await decide(f.multi, retain, { action: 'retain' })).status, 200, 'teacher retain');
+  assert.equal((await decide(f.multi, demote, { action: 'demote' })).status, 200, 'teacher demote');
+  assert.equal((await membership(demote)).class_name, 'Primary 2');
+  const p2Teacher = await makeActor({ role: 'teacher', school: f.school, label: 'demote-p2', suffix: f.suffix, assignedClass: 'Primary 2' });
   assert.equal((await decide(f.multi, remove, { action: 'remove' })).status, 200, 'teacher remove');
   assert.equal((await membership(remove)).status, 'removed');
   // Moving a student INTO a locked class is not blocked either.
   await lockClass(f.school, 'Primary 2', f.termId, f.admin);
   const into = await makeStudent(f.school, 'Primary 2', `Lock into ${f.suffix}`);
-  const p2Teacher = await makeActor({ role: 'teacher', school: f.school, label: 'lock-p2', suffix: f.suffix, assignedClass: 'Primary 2' });
   assert.equal((await decide(p2Teacher, into, { action: 'promote' })).status, 200, 'destination class is locked');
   assert.equal((await membership(into)).class_name, 'Primary 3');
   // Decisions made under a lock are fully recorded: one event, academic year, audit entry.
@@ -250,6 +252,10 @@ test('class locks never block authorized class teachers or administrators from p
   assert.equal(evs[0].details.decision, 'promote');
   assert.ok(evs[0].details.academic_year);
   assert.ok((await auditActions(promote)).length >= 1);
+  const demotionEvents = await events(demote);
+  assert.equal(demotionEvents.at(-1)?.details.decision, null, 'teacher demotion is a saved movement event, not a standing annual decision');
+  assert.equal(demotionEvents.at(-1)?.details.action, 'demote');
+
   // Duplicate-decision protection still applies under a lock.
   assert.equal((await decide(f.multi, promote, { action: 'retain' })).status, 409);
   assert.equal((await decide(f.multi, retain, { action: 'promote' })).status, 409);
@@ -262,10 +268,17 @@ test('class locks never block authorized class teachers or administrators from p
   const target = await mk('subject');
   assert.equal((await decide(subjectOnly, target, { action: 'remove' })).status, 403);
   assert.deepEqual(await membership(target), { class_name: 'Primary 3', status: 'active' });
-  // T-003A-03: a class teacher of the class may also demote and reinstate within it, lock or no lock.
+  // A class teacher can demote as a saved movement event and continue through
+  // successive approved classes; reporting remains unlocked after the first move.
   // adminOwn was promoted into Primary 4, which this teacher also holds, so it can be demoted back.
   assert.equal((await decide(f.multi, adminOwn, { action: 'demote' })).status, 200, 'class-teacher demote under a lock');
   assert.equal((await membership(adminOwn)).class_name, 'Primary 3');
+  const adminDemotionEvents = await events(adminOwn);
+  assert.equal(adminDemotionEvents.at(-1)?.details.decision, null, 'demotion is a movement event, not a standing annual decision');
+  assert.equal(adminDemotionEvents.at(-1)?.details.action, 'demote');
+  assert.equal((await listClass(f.multi, 'Primary 3')).find(r => r.id === adminOwn)?.roster_decision, null);
+  assert.equal((await decide(f.multi, adminOwn, { action: 'demote' })).status, 200, 'class teacher can continue a demotion through successive approved classes');
+  assert.equal((await membership(adminOwn)).class_name, 'Primary 2');
   const toReinstate = await mk('teacher-reinstate');
   assert.equal((await decide(f.multi, toReinstate, { action: 'remove' })).status, 200);
   assert.equal((await decide(f.multi, toReinstate, { action: 'reinstate' })).status, 200, 'class-teacher reinstate under a lock');

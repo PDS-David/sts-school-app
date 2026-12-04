@@ -12,6 +12,8 @@ import { AttendanceAccessProvider, useAttendanceAccess } from '../components/Att
 import TeacherDashboardHomeScreen from '../screens/teacher/TeacherDashboardHomeScreen';
 import TeacherStudentRecordScreen from '../screens/teacher/TeacherStudentRecordScreen';
 import TeacherClassesScreen from '../screens/teacher/TeacherClassesScreen';
+import TeacherAnalyticsScreen from '../screens/teacher/TeacherAnalyticsScreen';
+import TeacherReportSubmissionScreen from '../screens/teacher/TeacherReportSubmissionScreen';
 import TeacherMoreScreen from '../screens/teacher/TeacherMoreScreen';
 import TeacherQuestionReviewScreen from '../screens/teacher/TeacherQuestionReviewScreen';
 import TeacherAnnouncementsScreen from '../screens/teacher/TeacherAnnouncementsScreen';
@@ -54,6 +56,8 @@ function ReportsStackNavigator() {
   return (
     <ReportsStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
       <ReportsStack.Screen name="ReportsHome" component={TeacherClassesScreen} />
+      <ReportsStack.Screen name="TeacherAnalytics" component={TeacherAnalyticsScreen} options={{ headerShown: false }} />
+      <ReportsStack.Screen name="TeacherReportSubmission" component={TeacherReportSubmissionScreen} options={{ headerShown: true, title: "Report Submission", ...opts }} />
       <ReportsStack.Screen name="Students" component={StudentsScreen} options={{ headerShown: true, title: 'Report Roster', ...opts }} />
       <ReportsStack.Screen name="TeacherStudentRecord" component={TeacherStudentRecordScreen} options={{ headerShown: true, title: 'Student Record', ...opts }} />
       <ReportsStack.Screen name="TeacherReport" component={TeacherReportScreen} options={{ headerShown: true, title: 'Student Term Report', ...opts }} />
@@ -65,7 +69,7 @@ function ReportsStackNavigator() {
       <ReportsStack.Screen name="SubjectRemarks" component={SubjectRemarksScreen} options={{ headerShown: true, title: 'Subject Remarks', ...opts }} />
       {canTakeAttendance && <ReportsStack.Screen name="Attendance" component={AttendanceScreen} options={{ headerShown: true, title: 'Attendance', ...opts }} />}
       <ReportsStack.Screen name="ReportRemarks" component={ReportRemarksScreen} options={{ headerShown: true, title: 'Report Remarks', ...opts }} />
-      <ReportsStack.Screen name="PromoteStudents" component={PromoteStudentsScreen} options={{ headerShown: true, title: 'Promote / Retain / Remove', ...opts }} />
+      <ReportsStack.Screen name="PromoteStudents" component={PromoteStudentsScreen} options={{ headerShown: true, title: 'Progression Decisions', ...opts }} />
     </ReportsStack.Navigator>
   );
 }

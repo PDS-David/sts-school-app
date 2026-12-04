@@ -1,0 +1,22 @@
+name: Android teacher and administrator pilot APK
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - mobile/app.json
+      - mobile/eas.json
+      - mobile/app.config.js
+      - mobile/package.json
+      - mobile/package-lock.json
+      - mobile/src/**
+  workflow_dispatch:
+
+jobs:
+  build_android_pilot:
+    name: Build internal Android APK
+    type: build
+    params:
+      platform: android
+      profile: preview

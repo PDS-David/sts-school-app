@@ -43,8 +43,13 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
     "VALUES($1,'primary',$2,'class_teacher','approved','admin') RETURNING id",
     [actorId, classes[0].id],
   );
+  const { rows: currentTerms } = await query(
+    "SELECT academic_year FROM terms WHERE school_code='primary' AND is_current=TRUE ORDER BY id DESC LIMIT 1",
+  );
+  assert.ok(currentTerms[0], 'seeded current primary-school term exists');
+  const progressionYear = String(currentTerms[0].academic_year);
   const { rows: terms } = await query(
-    "INSERT INTO terms(name,academic_year,school_code,days_opened) VALUES('1st Term',$1,'primary',100) RETURNING id",
+    "INSERT INTO terms(name,academic_year,school_code,days_opened,is_current) VALUES('1st Term',$1,'primary',100,FALSE) RETURNING id,academic_year",
     ['AV/' + suffix.slice(0, 12)],
   );
   const termId = Number(terms[0].id);
@@ -61,6 +66,13 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
     "VALUES($1,'Primary 1','Primary 1','active',now(),$3),($2,'Primary 1','Primary 1','active',now(),$3)",
     [studentA, studentB, actorId],
   );
+  for (const studentId of [studentA, studentB]) {
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
+       VALUES($1,'retained','Primary 1',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+      [studentId, actorId, progressionYear],
+    );
+  }
 
   const token = signAccess({
     id: actorId, username, role: 'teacher', school_code: 'primary',
@@ -217,8 +229,10 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
   } finally {
     await stop();
     await query('DELETE FROM audit_log WHERE actor_id=$1', [actorId]).catch(() => undefined);
+    await query('DELETE FROM attendance_idempotency_keys WHERE actor_id=$1', [actorId]).catch(() => undefined);
+    await query('DELETE FROM attendance WHERE student_id=ANY($1::uuid[])', [[studentA, studentB]]).catch(() => undefined);
     await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [[studentA, studentB]]).catch(() => undefined);
-    await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [[studentA, studentB]]).catch(() => undefined);
+    await query('UPDATE students SET deleted_at=COALESCE(deleted_at,now()),user_id=NULL WHERE id=ANY($1::uuid[])', [[studentA, studentB]]).catch(() => undefined);
     await query('DELETE FROM teacher_assignments WHERE id=$1', [assignments[0].id]).catch(() => undefined);
     await query('DELETE FROM users WHERE id=$1', [actorId]).catch(() => undefined);
     await query('DELETE FROM terms WHERE id=$1', [termId]).catch(() => undefined);

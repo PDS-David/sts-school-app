@@ -1,0 +1,181 @@
+import 'express-async-errors';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import type { AddressInfo } from 'node:net';
+import type { Server } from 'node:http';
+import express from 'express';
+import test, { after } from 'node:test';
+import { pool, query } from '../backend/src/db/pool.js';
+import reportSubmissionsRouter from '../backend/src/routes/reportSubmissions.js';
+import { signAccess } from '../backend/src/utils/jwt.js';
+
+after(async () => { await pool.end(); });
+
+test('teacher report PDFs upload with assignment scope, persist offline-created files, and enter admin review', async () => {
+  const suffix = randomUUID();
+  const schoolCode = 'trsub_' + suffix.slice(0, 8);
+  const className = 'Report Submission ' + suffix.slice(0, 8);
+  const year = 'TRSUB-' + suffix.slice(0, 8);
+  const ids = { classId: 0, termId: 0, subjectId: 0, adminId: '', classTeacherId: '', subjectTeacherId: '', outsiderId: '' };
+  const studentIds: string[] = [];
+  let server: Server | undefined;
+  try {
+    await query('INSERT INTO schools(code,name) VALUES($1,$2)', [schoolCode, 'Teacher Report Submission Test ' + suffix]);
+    const { rows: classes } = await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2) RETURNING id', [schoolCode, className],
+    );
+    ids.classId = Number(classes[0].id);
+    const { rows: terms } = await query(
+      "INSERT INTO terms(name,academic_year,school_code,days_opened) VALUES('1st Term',$1,$2,20) RETURNING id",
+      [year, schoolCode],
+    );
+    ids.termId = Number(terms[0].id);
+    const { rows: subjects } = await query(
+      'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
+      [schoolCode, 'Report Submission Subject', 'TRSUB-' + suffix.slice(0, 8)],
+    );
+    ids.subjectId = Number(subjects[0].id);
+
+    const makeUser = async (label: string, role: string) => {
+      const { rows } = await query(
+        "INSERT INTO users(username,password_hash,role,full_name,school_code,is_active,pending_admin_review) VALUES($1,'test-hash',$2,$3,$4,TRUE,FALSE) RETURNING id,username",
+        ['trsub-' + label + '-' + suffix, role, 'Report Submission ' + label, schoolCode],
+      );
+      return { id: String(rows[0].id), username: String(rows[0].username) };
+    };
+    const admin = await makeUser('admin', 'admin'); ids.adminId = admin.id;
+    const classTeacher = await makeUser('class', 'teacher'); ids.classTeacherId = classTeacher.id;
+    const subjectTeacher = await makeUser('subject', 'teacher'); ids.subjectTeacherId = subjectTeacher.id;
+    const outsider = await makeUser('outsider', 'teacher'); ids.outsiderId = outsider.id;
+
+    await query(
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin) VALUES($1,$3,$4,'class_teacher',NULL,'approved','admin'),($2,$3,$4,'subject_teacher',$5,'approved','admin')",
+      [classTeacher.id, subjectTeacher.id, schoolCode, ids.classId, ids.subjectId],
+    );
+
+    const { rows: students } = await query(
+      'INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES($1,$2,$3,$4) RETURNING id',
+      ['Submission Test Student', className, schoolCode, 'TRSUB-' + suffix],
+    );
+    studentIds.push(String(students[0].id));
+    await query(
+      "INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,$2,$2,'active')",
+      [studentIds[0], className],
+    );
+
+    const tokenFor = (user: { id: string; username: string }, role: string) => signAccess({
+      id: user.id, username: user.username, role, school_code: schoolCode,
+      assigned_class: null, assigned_subject_ids: [],
+    });
+    const classToken = tokenFor(classTeacher, 'teacher');
+    const subjectToken = tokenFor(subjectTeacher, 'teacher');
+    const outsiderToken = tokenFor(outsider, 'teacher');
+    const adminToken = tokenFor(admin, 'admin');
+
+    const app = express();
+    app.use(express.json({ limit: '5mb' }));
+    app.use('/report-submissions', reportSubmissionsRouter);
+    app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) =>
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Internal server error' }));
+    server = app.listen(0, '127.0.0.1');
+    await new Promise<void>((resolve, reject) => {
+      server!.once('listening', resolve);
+      server!.once('error', reject);
+    });
+    const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
+    const pdf = Buffer.from('%PDF-1.4\nSTS teacher report submission test\n%%EOF\n', 'ascii');
+    const post = async (token: string, reportScope: string, key: string, bytes = pdf) => {
+      const form = new FormData();
+      form.set('class_name', className);
+      form.set('term_id', String(ids.termId));
+      form.set('academic_year', year);
+      form.set('report_scope', reportScope);
+      form.set('roster_student_count', '1');
+      form.set('submission_key', key);
+      form.set('report', new Blob([bytes.toString('ascii')], { type: 'application/pdf' }), 'class-report.pdf');
+      return fetch(base + '/report-submissions', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form,
+      });
+    };
+
+    assert.equal((await post(outsiderToken, 'class_teacher', 'outsider-' + suffix)).status, 403);
+    assert.equal((await post(classToken, 'subject_only', 'wrong-scope-' + suffix)).status, 403);
+    assert.equal((await post(classToken, 'class_teacher', 'invalid-pdf-' + suffix, Buffer.from('not a PDF'))).status, 400);
+
+    const submitted = await post(classToken, 'class_teacher', 'class-report-' + suffix);
+    assert.equal(submitted.status, 201);
+    const submittedBody = await submitted.json() as any;
+    assert.equal(submittedBody.submission.status, 'submitted');
+    assert.equal(submittedBody.submission.roster_student_count, 1);
+    const submissionId = String(submittedBody.submission.id);
+
+    const duplicate = await post(classToken, 'class_teacher', 'class-report-' + suffix);
+    assert.equal(duplicate.status, 200, 'same submission key is idempotent');
+    assert.equal((await duplicate.json() as any).submission.id, submissionId);
+
+    const teacherHistory = await fetch(base + '/report-submissions/mine', { headers: { Authorization: 'Bearer ' + classToken } });
+    assert.equal(teacherHistory.status, 200);
+    assert.equal(((await teacherHistory.json() as any).submissions).length, 1);
+    assert.equal((await fetch(base + '/report-submissions?school_code=' + schoolCode, {
+      headers: { Authorization: 'Bearer ' + classToken },
+    })).status, 403);
+
+    const inbox = await fetch(base + '/report-submissions?school_code=' + schoolCode, {
+      headers: { Authorization: 'Bearer ' + adminToken },
+    });
+    assert.equal(inbox.status, 200);
+    const inboxRows = (await inbox.json() as any).submissions;
+    assert.equal(inboxRows.length, 1);
+    assert.equal(inboxRows[0].teacher_name, 'Report Submission class');
+
+    const teacherDownload = await fetch(base + '/report-submissions/' + submissionId + '/file', {
+      headers: { Authorization: 'Bearer ' + classToken },
+    });
+    assert.equal(teacherDownload.status, 403, 'teachers can view report records but cannot download submitted PDFs');
+
+    const download = await fetch(base + '/report-submissions/' + submissionId + '/file', {
+      headers: { Authorization: 'Bearer ' + adminToken },
+    });
+    assert.equal(download.status, 200);
+    assert.equal(download.headers.get('content-type'), 'application/pdf');
+    assert.deepEqual(Buffer.from(await download.arrayBuffer()), pdf);
+
+    const returned = await fetch(base + '/report-submissions/' + submissionId + '/review', {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer ' + adminToken, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ school_code: schoolCode, status: 'returned', review_note: 'Please correct the class remarks.' }),
+    });
+    assert.equal(returned.status, 200);
+    assert.equal((await returned.json() as any).submission.status, 'returned');
+    const historyAfterReturn = await fetch(base + '/report-submissions/mine', { headers: { Authorization: 'Bearer ' + classToken } });
+    assert.equal(((await historyAfterReturn.json() as any).submissions)[0].review_note, 'Please correct the class remarks.');
+
+    assert.equal((await post(subjectToken, 'class_teacher', 'subject-wrong-' + suffix)).status, 403);
+    const subjectSubmitted = await post(subjectToken, 'subject_only', 'subject-report-' + suffix);
+    assert.equal(subjectSubmitted.status, 201, 'subject teachers can submit only their subject-scoped reports');
+    const subjectSubmissionId = String((await subjectSubmitted.json() as any).submission.id);
+    const accepted = await fetch(base + '/report-submissions/' + subjectSubmissionId + '/review', {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer ' + adminToken, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ school_code: schoolCode, status: 'accepted', review_note: 'Checked.' }),
+    });
+    assert.equal(accepted.status, 200);
+    assert.equal((await accepted.json() as any).submission.status, 'accepted');
+  } finally {
+    if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
+    await query('DELETE FROM teacher_report_submissions WHERE school_code=$1', [schoolCode]).catch(() => undefined);
+    const teacherIds = [ids.classTeacherId, ids.subjectTeacherId, ids.outsiderId].filter(Boolean);
+    if (teacherIds.length) await query('DELETE FROM teacher_assignments WHERE user_id=ANY($1::uuid[])', [teacherIds]).catch(() => undefined);
+    if (studentIds.length) {
+      await query('DELETE FROM report_roster_membership_events WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+      await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+      await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+    }
+    const userIds = [ids.adminId, ...teacherIds].filter(Boolean);
+    if (userIds.length) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [userIds]).catch(() => undefined);
+    if (ids.termId) await query('DELETE FROM terms WHERE id=$1', [ids.termId]).catch(() => undefined);
+    if (ids.subjectId) await query('DELETE FROM subjects WHERE id=$1', [ids.subjectId]).catch(() => undefined);
+    if (ids.classId) await query('DELETE FROM classes WHERE id=$1', [ids.classId]).catch(() => undefined);
+    await query('DELETE FROM schools WHERE code=$1', [schoolCode]).catch(() => undefined);
+  }
+});

@@ -2,6 +2,7 @@ import { query } from '../db/pool.js';
 import type { AuthUser } from '../types/index.js';
 import { assignedTeacherClasses, assignedTeacherSubjectsForClass } from './studentRosterScope.js';
 import { isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from './teacherAuthorization.js';
+import { CLASS_PROGRESSION_REQUIRED_MESSAGE, hasSavedClassProgression } from './classProgressionGate.js';
 
 /**
  * Every teacher-write endpoint (scores, attendance, class-records,
@@ -68,6 +69,7 @@ export async function checkTeacherStudentScope(
   user: AuthUser,
   studentId: string,
   termId?: number,
+  options: { deferProgression?: boolean } = {},
 ): Promise<{ status: number; error: string } | null> {
   const { rows } = await query(
     'SELECT school_code, class_name, deleted_at FROM students WHERE id=$1', [studentId],
@@ -107,12 +109,9 @@ export async function checkTeacherStudentScope(
   if (student.school_code !== user.school_code) {
     return { status: 403, error: "You can't write records for a student outside your school" };
   }
-  const allowedClasses = assignedTeacherClasses(user);
-  if (!user.assigned_class || !allowedClasses.length) {
-    return { status: 403, error: 'This action requires an assigned physical class.' };
-  }
-  if (!allowedClasses.includes(reportClassName)) {
-    return { status: 403, error: "You can't write report remarks outside your assigned physical classes" };
+  const grants = await loadTeacherGrants({ query }, user.id, user.school_code);
+  if (!grants.classTeacherClasses.includes(reportClassName)) {
+    return { status: 403, error: 'This action requires a single approved class-teacher assignment for the student\'s physical class.' };
   }
 
   if (termId !== undefined) {
@@ -168,6 +167,7 @@ export async function checkTransactionalStudentWriteScope(
   studentId: string,
   operation: 'attendance.write' | 'report_remarks.write' | 'students.edit',
   termId?: number,
+  options: { deferProgression?: boolean } = {},
 ): Promise<{ status: number; error: string } | null> {
   const { rows: studentRows } = await client.query(
     'SELECT id, school_code, deleted_at FROM students WHERE id=$1 FOR UPDATE',
@@ -218,6 +218,14 @@ export async function checkTransactionalStudentWriteScope(
   if (user.role === 'admin') return null;
   if (user.role !== 'teacher') return { status: 403, error: 'Not authorized to write records for this student' };
 
+  const { rows: approvedRoles } = await client.query(
+    "SELECT DISTINCT role FROM teacher_assignments WHERE user_id=$1 AND school_code=$2 AND status='approved'",
+    [user.id, user.school_code],
+  );
+  if (approvedRoles.length !== 1 || approvedRoles[0].role !== 'class_teacher') {
+    return { status: 403, error: 'This action requires a single approved class-teacher role.' };
+  }
+
   const { rows: assignments } = await client.query(
     `SELECT ta.id FROM teacher_assignments ta
       WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=$3
@@ -234,30 +242,11 @@ export async function checkTransactionalStudentWriteScope(
     return { status: 403, error: message };
   }
 
-  // Mandatory class-progression gate: a class teacher must record the student's
-  // promote/retain decision for the school's current academic year before any
-  // physical reporting write (attendance or class-teacher remarks). The check
-  // runs in the same transaction as the attempted write.
-  if (operation === 'attendance.write' || operation === 'report_remarks.write') {
-    const { rows: currentTerms } = await client.query(
-      'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1 FOR SHARE',
-      [student.school_code],
-    );
-    const academicYear = String(currentTerms[0]?.academic_year ?? '(no current term)');
-    const { rows: decisions } = await client.query(
-      `SELECT details->>'decision' AS decision
-         FROM report_roster_membership_events
-        WHERE student_id=$1 AND details->>'academic_year'=$2
-        ORDER BY id DESC LIMIT 1`,
-      [studentId, academicYear],
-    );
-    const decision = decisions[0]?.decision;
-    if (!['promote', 'retain', 'promoted_in'].includes(String(decision ?? ''))) {
-      return {
-        status: 409,
-        error: 'Class progression must be completed and saved for this student before attendance or class-teacher reporting can be recorded.',
-      };
-    }
+  // The class teacher must save progression before attendance or class remarks.
+  // This runs in the same transaction as the attempted write.
+  if (!options.deferProgression && (operation === 'attendance.write' || operation === 'report_remarks.write') &&
+      !(await hasSavedClassProgression(client, studentId, student.school_code))) {
+    return { status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
   }
 
   if (termId !== undefined && operation !== 'students.edit') {

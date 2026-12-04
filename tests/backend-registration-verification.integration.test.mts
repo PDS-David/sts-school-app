@@ -110,8 +110,8 @@ test('DEF-009 Finance Admin can verify registrations but nothing else in /admin'
     );
     assert.equal(audit.length, 1);
     assert.equal(audit[0].actor_role, 'finance_admin');
-    // Eligibility rules still apply: a teacher without a valid allocation is not approved.
-    assert.equal((await call('POST', finance.token, `/registrations/${pTeacher.id}/approve`, {})).status, 400);
+    // A teacher request cannot be approved until the administrator makes an actual allocation.
+    assert.equal((await call('POST', finance.token, `/registrations/${pTeacher.id}/approve`, {})).status, 409);
     assert.equal((await state(pTeacher.id)).pending_admin_review, true);
     // A pending student can be approved by Finance Admin (both admin types verify).
     assert.equal((await call('POST', finance.token, `/registrations/${pStudent.id}/approve`, {}, { 'x-school-code': 'secondary' })).status, 200);

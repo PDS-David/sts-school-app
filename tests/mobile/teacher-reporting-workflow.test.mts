@@ -27,6 +27,7 @@ test('class-teacher menu visibility follows server-returned approved assignments
   const menu = read('mobile/src/screens/teacher/TeacherClassesScreen.tsx');
   assert.match(menu, /scope: 'attendance'/);
   assert.match(menu, /hasTeacherClassReportingAccess\(classTeacherClasses\)/);
+  assert.match(menu, /label: 'Promote \/ Retain \/ Demote'/);
 });
 
 test('teacher report navigation does not rely on legacy assignment claims', () => {
@@ -72,4 +73,66 @@ test('dedicated teacher term/session reports provide period selection and show s
   assert.match(session, /is_complete_session/);
   assert.match(session, /report\.report_scope === 'class_teacher'/);
   assert.match(session, /report\.report_scope === 'subject_only'/);
+});
+test('class reporting completeness is reachable and lists the exact students and subjects still outstanding', () => {
+  const menu = read('mobile/src/screens/teacher/TeacherClassesScreen.tsx');
+  const tabs = read('mobile/src/navigation/TeacherTabs.tsx');
+  const dashboard = read('mobile/src/screens/teacher/TeacherDashboardHomeScreen.tsx');
+  const analytics = read('mobile/src/screens/teacher/TeacherAnalyticsScreen.tsx');
+  const route = read('backend/src/routes/scores.ts');
+  assert.match(menu, /label: 'Reporting Completeness'/);
+  assert.match(menu, /screen: 'TeacherAnalytics'/);
+  assert.match(tabs, /name="TeacherAnalytics" component=\{TeacherAnalyticsScreen\}/);
+  assert.match(dashboard, /Review reporting completeness and outstanding marks/);
+  assert.match(analytics, /pending_students/);
+  assert.match(analytics, /pending_subjects/);
+  assert.match(analytics, /pending_attendance_records/);
+  assert.match(analytics, /pending_attendance_students/);
+  assert.match(route, /pending_attendance_students:/);
+  assert.match(analytics, /No active subject reporting configuration/);
+  assert.match(analytics, /A completely unentered assessment is not treated as an outstanding mark/);
+  assert.match(route, /pending_attendance_records:/);
+  assert.match(analytics, /selectedClass \? \{ class_name: selectedClass \}/);
+  assert.match(route, /pending_students: pendingStudentRows/);
+  assert.match(route, /HAVING COUNT\(\*\) FILTER \(WHERE sc\.student_id IS NOT NULL AND sc\.total IS NULL/);
+});
+
+
+test('teachers prepare report snapshots offline and upload them into an administrator review queue', () => {
+  const menu = read('mobile/src/screens/teacher/TeacherClassesScreen.tsx');
+  const tabs = read('mobile/src/navigation/TeacherTabs.tsx');
+  const screen = read('mobile/src/screens/teacher/TeacherReportSubmissionScreen.tsx');
+  const pdf = read('mobile/src/utils/reportPdf.ts');
+  const client = read('mobile/src/api/client.ts');
+  const backend = read('backend/src/routes/reportSubmissions.ts');
+  const migration = read('backend/migrations/0031_teacher_report_submissions.sql');
+  const adminTabs = read('mobile/src/navigation/AdminTabs.tsx');
+  const adminMore = read('mobile/src/screens/admin/AdminMoreScreen.tsx');
+  const adminScreen = read('mobile/src/screens/admin/ReportSubmissionInboxScreen.tsx');
+  assert.match(menu, /Generate & Submit Reports/);
+  assert.match(tabs, /name="TeacherReportSubmission"/);
+  assert.match(screen, /Prepare offline report data/);
+  assert.match(screen, /Generate PDF offline/);
+  assert.match(screen, /Teachers can view student reports.*Only administrators can download and print submitted PDFs/s);
+  assert.doesNotMatch(screen, /Sharing\.shareAsync|Print\.printAsync|shareGeneratedReportPdf/);
+  assert.match(screen, /Submit report online/);
+  assert.match(screen, /FileSystem\.documentDirectory/);
+  assert.match(screen, /pendingReportWrites/);
+  assert.match(screen, /getOutbox/);
+  assert.match(pdf, /buildTeacherSubmissionReportPdf/);
+  assert.match(client, /url\.startsWith\('\/report-submissions'\)/);
+  assert.match(client, /responseType === 'arraybuffer' \|\| res\.config\.responseType === 'blob'/);
+  assert.match(backend, /router\.post\(/);
+  assert.match(backend, /requireRole\('teacher'\)/);
+  assert.match(backend, /router\.patch\('\/:id\/review'/);
+  assert.match(backend, /requireRole\('admin'\)/);
+  assert.match(backend, /file\.buffer\.subarray\(0, 5\)/);
+  assert.match(backend, /roster_count/);
+  assert.match(migration, /teacher_report_submissions/);
+  assert.match(migration, /report_pdf BYTEA/);
+  assert.match(adminTabs, /name="ReportSubmissionInbox"/);
+  assert.match(adminMore, /Teacher Report Submissions/);
+  assert.match(adminScreen, /Download \/ view PDF/);
+  assert.match(adminScreen, /Accept/);
+  assert.match(adminScreen, /Return/);
 });

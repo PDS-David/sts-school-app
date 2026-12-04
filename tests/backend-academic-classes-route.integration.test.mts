@@ -144,6 +144,8 @@ test('GET /academic/classes returns only the authenticated teacher school’s ap
     userIds.push(classTeacher.id);
     const subjectOnly = await createTeacher('subject-only');
     userIds.push(subjectOnly.id);
+    const mixedRole = await createTeacher('mixed-role');
+    userIds.push(mixedRole.id);
     const legacyOnly = await createTeacher('legacy-only', {
       assignedClass: classTeacherName,
       assignedClassNames: [classTeacherName, subjectTeacherName],
@@ -171,19 +173,19 @@ test('GET /academic/classes returns only the authenticated teacher school’s ap
     subjectIds.push(subjectA, subjectB);
 
     await assign(classTeacher, classTeacherClassId, 'class_teacher');
-    await assign(classTeacher, subjectTeacherClassId, 'subject_teacher', subjectA);
-    await assign(classTeacher, subjectTeacherClassId, 'subject_teacher', subjectB);
-    // Both approved roles point to this same class; the endpoint must return it once.
     await assign(classTeacher, overlapClassId, 'class_teacher');
-    await assign(classTeacher, overlapClassId, 'subject_teacher', subjectA);
+    // Subject-only teacher has multiple subject grants for one class; the class must appear once.
+    await assign(subjectOnly, subjectTeacherClassId, 'subject_teacher', subjectA);
+    await assign(subjectOnly, subjectTeacherClassId, 'subject_teacher', subjectB);
+    // A separate legacy mixed-role account must receive no reporting class access.
+    await assign(mixedRole, classTeacherClassId, 'class_teacher');
+    await assign(mixedRole, subjectTeacherClassId, 'subject_teacher', subjectA);
 
     await assign(classTeacher, pendingClassId, 'class_teacher', null, 'pending');
     await assign(classTeacher, rejectedClassId, 'subject_teacher', subjectA, 'rejected');
     await assign(classTeacher, inactiveClassId, 'class_teacher', null, 'inactive');
     await assign(classTeacher, reviewClassId, 'subject_teacher', subjectB, 'review_required');
 
-    // A separate subject-only teacher can see the class but must not gain class-teacher powers.
-    await assign(subjectOnly, subjectTeacherClassId, 'subject_teacher', subjectA);
 
     // Populate the old columns and legacy assignment tables without authoritative assignment rows.
     await query('INSERT INTO teacher_subjects(user_id,subject_id) VALUES($1,$2)', [legacyOnly.id, subjectA]);
@@ -208,15 +210,13 @@ test('GET /academic/classes returns only the authenticated teacher school’s ap
     const attendanceGet = (path: string, teacher: Teacher) =>
       getJson(`${started.attendanceUrl}${path}`, teacher.token);
 
-    await t.test('default request returns the union of approved class-teacher and subject-teacher classes, deduplicated', async () => {
+    await t.test('class teacher receives only their approved class-teacher classes', async () => {
       const response = await academicGet('/classes', classTeacher);
       assert.equal(response.status, 200, JSON.stringify(response.json));
       const classes = response.json.classes as Array<{ id: number; name: string; school_code: string }>;
       const names = classes.map((row) => row.name);
-      assert.deepEqual(names.sort(), [classTeacherName, subjectTeacherName, overlapName].sort());
-      assert.equal(names.filter((name) => name === overlapName).length, 1, 'class with both approved roles appears once');
-      assert.equal(classes.filter((row) => row.id === subjectTeacherClassId).length, 1,
-        'multiple approved subject grants for one class do not duplicate the class');
+      assert.deepEqual(names.sort(), [classTeacherName, overlapName].sort());
+      assert.ok(!names.includes(subjectTeacherName), 'subject-teacher-only class is not part of class-teacher access');
     });
 
     await t.test('scope=attendance returns only approved class-teacher classes', async () => {
@@ -241,6 +241,15 @@ test('GET /academic/classes returns only the authenticated teacher school’s ap
         'a teacher cannot request a different school explicitly');
     });
 
+    await t.test('legacy mixed-role accounts receive no class or attendance authority', async () => {
+      const all = await academicGet('/classes', mixedRole);
+      assert.equal(all.status, 200);
+      assert.deepEqual(all.json.classes, []);
+      const attendance = await academicGet('/classes?scope=attendance', mixedRole);
+      assert.equal(attendance.status, 200);
+      assert.deepEqual(attendance.json.classes, []);
+    });
+
     await t.test('legacy assignment columns and legacy grant tables alone do not grant access', async () => {
       const response = await academicGet('/classes', legacyOnly);
       assert.equal(response.status, 200, JSON.stringify(response.json));
@@ -251,7 +260,7 @@ test('GET /academic/classes returns only the authenticated teacher school’s ap
       const response = await academicGet('/classes', subjectOnly);
       assert.equal(response.status, 200, JSON.stringify(response.json));
       const names = (response.json.classes as Array<{ name: string }>).map((row) => row.name);
-      assert.deepEqual(names, [subjectTeacherName], 'approved subject-teacher class remains visible');
+      assert.deepEqual(names, [subjectTeacherName], 'approved subject-teacher class remains visible once despite multiple subject grants');
       const grants = await loadTeacherGrants({ query }, subjectOnly.id, 'primary');
       assert.equal(isTeacherAuthorized(grants, 'class.view', subjectTeacherName), true);
       assert.equal(isTeacherAuthorized(grants, 'attendance.read', subjectTeacherName), false);
