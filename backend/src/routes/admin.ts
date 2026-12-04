@@ -162,7 +162,7 @@ router.get('/students-without-login', async (req, res) => {
   const scope = resolveAdminSchoolScope(req.user!, school_code);
   if (!scope.ok) return res.status(scope.status).json({ error: scope.error });
   let sql = `SELECT id, full_name, class_name, school_code, admission_number
-             FROM students WHERE user_id IS NULL`;
+             FROM students WHERE deleted_at IS NULL AND user_id IS NULL`;
   const params: unknown[] = [];
   if (scope.schoolCode) { params.push(scope.schoolCode); sql += ` AND school_code=$${params.length}`; }
   if (class_name)       { params.push(class_name);        sql += ` AND class_name=$${params.length}`; }
@@ -1275,7 +1275,7 @@ router.get('/export/excel', async (req, res) => {
 
   // Students sheet
   const { rows: students } = await query(
-    'SELECT admission_number,full_name,class_name,gender,created_at FROM students WHERE school_code=$1 ORDER BY class_name,full_name', [sc],
+    'SELECT admission_number,full_name,class_name,gender,created_at FROM students WHERE school_code=$1 AND deleted_at IS NULL ORDER BY class_name,full_name', [sc],
   );
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(students), 'Students');
 
@@ -1318,7 +1318,7 @@ router.get('/export/excel', async (req, res) => {
        FROM scores sc
        JOIN students st ON st.id=sc.student_id
        JOIN subjects sub ON sub.id=sc.subject_id
-       WHERE st.school_code=$1 AND sc.term_id=$2
+       WHERE st.school_code=$1 AND st.deleted_at IS NULL AND sc.term_id=$2
        ORDER BY st.class_name,st.full_name,sub.name`,
       [sc, currentTerm[0].id],
     );
@@ -1531,8 +1531,8 @@ router.get('/class-codes', async (req, res) => {
     return res.status(400).json({ error: 'Invalid class_name' });
   }
   let sql = `SELECT cc.*,
-                    (SELECT COUNT(*) FROM students st WHERE st.school_code=cc.school_code AND st.class_name=cc.class_name AND st.user_id IS NOT NULL) AS claimed_count,
-                    (SELECT COUNT(*) FROM students st WHERE st.school_code=cc.school_code AND st.class_name=cc.class_name AND st.user_id IS NULL) AS unclaimed_count
+                    (SELECT COUNT(*) FROM students st WHERE st.deleted_at IS NULL AND st.school_code=cc.school_code AND st.class_name=cc.class_name AND st.user_id IS NOT NULL) AS claimed_count,
+                    (SELECT COUNT(*) FROM students st WHERE st.deleted_at IS NULL AND st.school_code=cc.school_code AND st.class_name=cc.class_name AND st.user_id IS NULL) AS unclaimed_count
              FROM class_access_codes cc WHERE 1=1`;
   const params: unknown[] = [];
   if (scope.schoolCode) { params.push(scope.schoolCode); sql += ` AND cc.school_code=$${params.length}`; }
