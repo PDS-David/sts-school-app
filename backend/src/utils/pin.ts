@@ -132,7 +132,3 @@ export function generateTemporaryPin(): string {
   }
 }
 
-/** Cryptographically secure six-digit teacher PIN. */
-export function generateTemporaryPin(): string {
-  return String(randomInt(0, 10_000)).padStart(4, '0');
-}
