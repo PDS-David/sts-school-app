@@ -365,6 +365,7 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   // counts belong to online-learning activity and remain admin-only.
   let attendanceRate: number | null = null;
   let attendanceRecords = 0;
+  let pendingAttendanceStudents: any[] = [];
   let weeklyEffortEntries = 0;
   if (classLevelAllowed) {
     const classParams = [schoolCode, className, term.id, term.days_opened];
@@ -381,6 +382,20 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
     );
     attendanceRate = attendanceRows[0]?.attendance_rate == null ? null : Number(attendanceRows[0].attendance_rate);
     attendanceRecords = attendanceRows[0]?.attendance_records ?? 0;
+    if (Number(term.days_opened) > 0) {
+      const { rows } = await query(
+        `SELECT st.id AS student_id, st.full_name, st.admission_number, rrm.class_name
+           FROM students st
+           JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
+           LEFT JOIN attendance a ON a.student_id=st.id AND a.term_id=$3
+          WHERE st.school_code=$1 AND st.deleted_at IS NULL
+            AND ($2::text IS NULL OR rrm.class_name=$2)
+            AND a.id IS NULL
+          ORDER BY st.full_name, st.id`,
+        [schoolCode, className, term.id],
+      );
+      pendingAttendanceStudents = rows;
+    }
     if (user.role === 'admin') {
       const { rows: effortRows } = await query(
         `SELECT COUNT(*)::int AS weekly_effort_entries
@@ -413,7 +428,8 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
       attendance_rate: attendanceRate,
       attendance_records: attendanceRecords,
       pending_attendance_records: classLevelAllowed && Number(term.days_opened) > 0
-        ? Math.max(0, rosterRows.length - attendanceRecords) : null,
+        ? pendingAttendanceStudents.length : null,
+      pending_attendance_students: classLevelAllowed ? pendingAttendanceStudents : [],
       weekly_effort_entries: weeklyEffortEntries,
     },
     subjects: subjectRows,
