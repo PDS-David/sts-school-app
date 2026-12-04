@@ -7,7 +7,7 @@ import { auditContextFromRequest, auditInTransaction, auditStrict, verifyAuditLo
 import { sendAdminLogEmail } from '../utils/email.js';
 import * as XLSX from 'xlsx';
 import { generateTempPassword, generateNumericPin } from '../utils/password.js';
-import { PIN_HASH_VERSION, PinConfigError, checkPin, generateTemporaryPin, hashPin } from '../utils/pin.js';
+import { PIN_HASH_VERSION, PinConfigError, generateTemporaryPin, generateTemporaryTeacherCode, hashPin, hashTeacherCode } from '../utils/pin.js';
 import { revokeUserSessions } from '../utils/authSessions.js';
 import { accountKeyFor } from '../utils/usernames.js';
 import { classUsernameFromName } from '../utils/usernamePolicy.js';
@@ -222,14 +222,8 @@ function blankToNull<T>(v: T): T | null {
   return v;
 }
 
-/**
- * Older admin app builds send the retired four-digit teacher code. It is
- * rejected, never stored, so a four-digit code cannot become a permanent
- * credential. The message tells the administrator exactly what to do.
- */
-export const TEACHER_FOUR_DIGIT_PIN_MESSAGE =
-  'A four-digit teacher code is no longer accepted. Teachers now sign in with a six-digit PIN. ' +
-  'Update the admin app to the latest version, then create the teacher again with a six-digit PIN.';
+/** Teacher passwords are exactly four numeric digits, per the school owner's teacher-login requirement. */
+export const TEACHER_CODE_FORMAT_MESSAGE = 'Teacher password must be exactly four digits (numbers only).';
 
 router.post('/users', async (req, res) => {
   const { username, full_name, role, school_code, assigned_class, assigned_class_names, assigned_subject_ids, assigned_class_subjects, phone, email, access_expires_at, initial_password } = req.body ?? {};
@@ -275,21 +269,10 @@ router.post('/users', async (req, res) => {
   // 'teacher' only; every other role still goes through the Task C
   // activation-code flow below unchanged.
   if (role === 'teacher') {
-    // Administrator-issued six-digit PIN (same rule as every student/parent/
-    // teacher PIN). It is stored as a normal PIN: must_set_pin and
-    // must_change_pw are both FALSE, so the teacher signs in with it and goes
-    // straight to the dashboard. No PIN-setup screen is forced; the teacher may
-    // change it any time from More. A four-digit code is never accepted as an
-    // initial credential, so it cannot become a permanent one.
-    const initialPinCheck = checkPin(initial_password);
-    if (!initialPinCheck.ok) {
-      if (typeof initial_password === 'string' && /^\d{4}$/.test(initial_password)) {
-        return res.status(400).json({
-          error: TEACHER_FOUR_DIGIT_PIN_MESSAGE,
-          code: 'TEACHER_PIN_SIX_DIGITS_REQUIRED',
-        });
-      }
-      return res.status(400).json({ error: `Teacher PIN: ${(initialPinCheck as { ok: false; message: string }).message}` });
+    // Administrator-issued four-digit numeric teacher password. It is peppered
+    // and stored as a normal credential: no forced PIN setup at first sign-in.
+    if (typeof initial_password !== 'string' || !/^\d{4}$/.test(initial_password)) {
+      return res.status(400).json({ error: TEACHER_CODE_FORMAT_MESSAGE, code: 'TEACHER_PASSWORD_FOUR_DIGITS_REQUIRED' });
     }
 
     let subjectIds: number[];
@@ -326,7 +309,7 @@ router.post('/users', async (req, res) => {
 
     let hash: string;
     try {
-      hash = await hashPin(String(initial_password));
+      hash = await hashTeacherCode(initial_password);
     } catch (error) {
       if (error instanceof PinConfigError) {
         return res.status(503).json({ error: 'PIN service is not configured. Contact the system administrator.' });
@@ -376,7 +359,7 @@ router.post('/users', async (req, res) => {
         await synchronizeAdminTeacherAssignments(client, rows[0].id, req.user!.id);
         await auditInTransaction(
           client, req.user!, 'add_user', 'user', rows[0].id,
-          'teacher account created with administrator-issued temporary six-digit PIN; no forced change at first sign-in',
+          'teacher account created with administrator-issued four-digit password; no forced change at first sign-in',
           auditContextFromRequest(req, { schoolCode: schoolCodeN, metadata: { target_user_id: rows[0].id, assigned_subject_count: subjectIds.length } }),
         );
         return rows[0];
@@ -673,7 +656,7 @@ router.put('/users/:id', async (req, res) => {
 });
 
 router.post('/users/:id/reset-password', async (req, res) => {
-  let result: { password: string; isPin: boolean } | null;
+  let result: { password: string; isPin: boolean; isTeacherCode?: boolean } | null;
   try {
     result = await withTransaction(async (client) => {
       const { rows: existing } = await client.query(
@@ -682,13 +665,29 @@ router.post('/users/:id/reset-password', async (req, res) => {
       );
       if (!existing[0]) return null;
 
-      // Students, parents and teachers: administrator-verified recovery. The
-      // administrator issues a secure random temporary six-digit PIN, shown
-      // once in this response only. It works as a normal PIN: no forced
-      // change at next sign-in (the user may change it voluntarily). Every
-      // session is revoked, so the old PIN and sessions stop working, and any
-      // lockout is cleared.
-      if (['student', 'parent', 'teacher'].includes(existing[0].role)) {
+      // Teacher recovery follows the school's four-digit numeric password policy.
+      // The new code is peppered, shown once, and all existing sessions are revoked.
+      if (existing[0].role === 'teacher') {
+        const code = generateTemporaryTeacherCode();
+        const hash = await hashTeacherCode(code);
+        await client.query(
+          `UPDATE users SET password_hash=$1, pin_hash_version=$2, pin_set_at=clock_timestamp(),
+                  must_set_pin=FALSE, must_change_pw=FALSE
+            WHERE id=$3`,
+          [hash, PIN_HASH_VERSION, req.params.id],
+        );
+        await revokeUserSessions(req.params.id, 'admin_teacher_password_reset', { client });
+        await clearAccountThrottle(accountKeyFor(existing[0].username), client);
+        await auditInTransaction(
+          client, req.user!, 'reset_teacher_password', 'user', req.params.id,
+          'administrator issued a new four-digit teacher password; all sessions revoked',
+          auditContextFromRequest(req, { schoolCode: existing[0].school_code, metadata: { target_user_id: req.params.id, credential_type: 'teacher_four_digit', sessions_revoked: true } }),
+        );
+        return { password: code, isPin: false, isTeacherCode: true };
+      }
+
+      // Students and parents continue to use secure six-digit PIN recovery.
+      if (['student', 'parent'].includes(existing[0].role)) {
         const pin = generateTemporaryPin();
         const hash = await hashPin(pin);
         await client.query(
@@ -735,7 +734,7 @@ router.post('/users/:id/reset-password', async (req, res) => {
   return res.json({
     ok: true,
     temporary_password: result.password,
-    ...(result.isPin ? { temporary_pin: result.password } : {}),
+    ...(result.isPin ? { temporary_pin: result.password } : result.isTeacherCode ? { temporary_teacher_code: result.password } : {}),
   });
 });
 
