@@ -112,14 +112,14 @@ test('term settings are admin-only: no teacher, however assigned, can change the
 
     // Reading the term list needs at least one approved assignment (class OR subject); legacy fields and
     // pending assignments grant nothing.
-    for (const label of ['classTeacher','subjectTeacher','mixedTeacher'] as const) {
+    for (const label of ['classTeacher','subjectTeacher'] as const) {
       const res = await get(teachers[label].token);
       assert.equal(res.status,200,`${label} may read the term list`);
       const terms = ((await res.json()) as {terms:Array<{school_code:string}>}).terms;
       assert.ok(terms.length > 0 && terms.every(t => t.school_code === 'primary'), 'only their own school terms');
     }
-    for (const label of ['legacyOnly','pendingTeacher'] as const) {
-      assert.equal((await get(teachers[label].token)).status,403,`${label} has no approved assignment and may not read terms`);
+    for (const label of ['mixedTeacher','legacyOnly','pendingTeacher'] as const) {
+      assert.equal((await get(teachers[label].token)).status,403,`${label} has no single approved teacher role and may not read terms`);
     }
     assert.equal((await get(admin.token)).status,200);
   } finally {
