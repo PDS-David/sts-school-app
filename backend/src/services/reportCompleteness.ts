@@ -186,9 +186,18 @@ export async function getStudentTermCompleteness(
       ? (grants.subjectGrants[row.class_name] ?? []) : null;
     if (allowedSubjects && !allowedSubjects.includes(Number(row.subject_id))) continue;
 
+    // A curriculum subject is not a required assessment until a teacher has
+    // explicitly entered at least one component for this student/term.
+    // Numeric zero is an entered value; a missing score row or an all-NULL
+    // score row is not. Once started, the assessment remains incomplete until
+    // every component (CA1, CA2 and exam) is present.
+    const hasEnteredValue = [row.ca1, row.ca2, row.exam]
+      .some(value => value !== null && value !== undefined);
+    if (row.score_id == null || !hasEnteredValue) continue;
+
     const missing = (['ca1', 'ca2', 'exam'] as const)
       .filter(keyName => row[keyName] === null || row[keyName] === undefined);
-    const complete = row.score_id != null && missing.length === 0;
+    const complete = missing.length === 0;
     const item = grouped.get(key)!;
     item.expected_subject_count += 1;
     if (complete) item.complete_subject_count += 1;
@@ -209,10 +218,8 @@ export async function getStudentTermCompleteness(
 
   return [...grouped.values()].map(item => {
     item.incomplete_subject_count = item.expected_subject_count - item.complete_subject_count;
-    item.is_complete = item.expected_subject_count > 0
-      && item.complete_subject_count === item.expected_subject_count;
-    item.status = item.expected_subject_count === 0
-      ? 'curriculum_unavailable' : item.is_complete ? 'complete' : 'incomplete';
+    item.is_complete = item.complete_subject_count === item.expected_subject_count;
+    item.status = item.is_complete ? 'complete' : 'incomplete';
     return item;
   });
 }
