@@ -1,3 +1,4 @@
+// Acceptance scope: class teachers can promote, retain and demote; subject teachers cannot progress students.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, FlatList } from 'react-native';
 import api from '../api/client';

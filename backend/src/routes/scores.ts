@@ -1,3 +1,4 @@
+// Acceptance scope: all teacher score and subject-remark writes require saved class progression.
 import { Router } from 'express';
 import { z } from 'zod';
 import { query, withTransaction } from '../db/pool.js';

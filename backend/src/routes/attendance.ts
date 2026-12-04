@@ -1,3 +1,4 @@
+// Acceptance scope: attendance and class remarks require saved progression for each student.
 import { Router } from 'express';
 import { z } from 'zod';
 import { query, withTransaction } from '../db/pool.js';
