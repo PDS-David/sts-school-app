@@ -170,7 +170,7 @@ router.get('/login-schools', async (_req, res) => {
 // the verified role comes only from the database row.
 //
 // Response discipline:
-//   * unknown username and wrong PIN return the SAME generic error, with the
+//   * unknown username and wrong sign-in credential return the SAME generic error, with the
 //     same timing (a dummy bcrypt runs when there is no account);
 //   * only AFTER the credential is proven correct does the server reveal
 //     account state (deactivated, expired, pending approval).
@@ -182,7 +182,7 @@ router.post('/login', loginIpFailureLimiter, async (req, res) => {
   const secret = typeof body.pin === 'string' ? body.pin : body.password;
   if (typeof username !== 'string' || !username.trim() || username.length > 128 ||
       typeof secret !== 'string' || !secret || secret.length > 128) {
-    return res.status(400).json({ error: 'Enter your username and PIN.' });
+    return res.status(400).json({ error: 'Enter your username and PIN or password.' });
   }
   const rememberMe = body.remember_me === true;
   const deviceId = clientDeviceId(req);
