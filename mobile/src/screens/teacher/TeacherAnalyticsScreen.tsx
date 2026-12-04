@@ -91,7 +91,11 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
         </Card>
 
         <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '700', marginTop: Spacing.lg, marginBottom: Spacing.xs }}>Students with outstanding marks</Text>
-        {pendingStudents.length === 0 ? (
+        {!data?.term ? (
+          <Card><Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>No current reporting term is configured. Completeness cannot be determined yet.</Text></Card>
+        ) : data?.curriculum?.status !== 'available' ? (
+          <Card><Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>No active subject reporting configuration is available for this class, so outstanding marks cannot be determined.</Text></Card>
+        ) : pendingStudents.length === 0 ? (
           <Card><Text style={{ color: Colors.success, fontSize: Fonts.sizes.sm }}>No outstanding subject marks are recorded for this class and reporting term.</Text></Card>
         ) : pendingStudents.map((student: any) => (
           <Card key={student.student_id} style={{ marginBottom: Spacing.xs }}>
