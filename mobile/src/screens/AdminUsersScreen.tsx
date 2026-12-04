@@ -257,10 +257,28 @@ function AdminUsersScreenContent() {
     // The selected class/subject name is also the teacher's display name.
     const payload: any = {
       ...form,
-      full_name: form.role === 'teacher'
-        ? (selectedTeacherDisplayName || form.username)
-        : form.username,
+      // Editing a user's login/display fields must never overwrite their real
+      // name with the username or the class/subject label.
+      full_name: editUser
+        ? editUser.full_name
+        : form.role === 'teacher'
+          ? (selectedTeacherDisplayName || form.username)
+          : form.username,
     };
+    if (editUser) {
+      // Allocation is a separate administrator-controlled operation. The
+      // edit form is prefilled with current allocations, so only include an
+      // allocation field when the administrator actually changed it.
+      const sameArray = (a: unknown[] = [], b: unknown[] = []) =>
+        JSON.stringify([...a].sort((x, y) => String(x).localeCompare(String(y)))) ===
+        JSON.stringify([...b].sort((x, y) => String(x).localeCompare(String(y))));
+      const samePairs = (a: Array<{class_name:string;subject_id:number}> = [], b: Array<{class_name:string;subject_id:number}> = []) =>
+        sameArray(a.map(x => `${x.class_name}:${x.subject_id}`), b.map(x => `${x.class_name}:${x.subject_id}`));
+      if ((form.assigned_class || null) === (editUser.assigned_class || null)) delete payload.assigned_class;
+      if (sameArray(form.assigned_class_names ?? [], editUser.assigned_class_names ?? [])) delete payload.assigned_class_names;
+      if (sameArray(form.assigned_subject_ids ?? [], editUser.assigned_subject_ids ?? [])) delete payload.assigned_subject_ids;
+      if (samePairs(form.assigned_class_subjects ?? [], editUser.assigned_class_subjects ?? [])) delete payload.assigned_class_subjects;
+    }
     // The form keeps these as strings, but an empty value means "none": send null
     // instead of '' so the server never stores an empty string for them.
     payload.school_code = form.school_code || null;
@@ -315,7 +333,7 @@ function AdminUsersScreenContent() {
 
   const handleToggle = async (u: User) => {
     try {
-      await api.put(`/admin/users/${u.id}`, { is_active: !u.is_active });
+      await api.put(`/admin/users/${u.id}`, { is_active: !u.is_active, ...(!u.is_active ? { clear_expiry: true } : {}) });
       fetchUsers();
     } catch (e: any) {
       setInfoDialog({ title: 'Error', message: e?.response?.data?.error ?? 'Could not update this user' });
