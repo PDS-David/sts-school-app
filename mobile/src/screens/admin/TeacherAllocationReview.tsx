@@ -25,6 +25,11 @@ export default function TeacherAllocationReview({ teacher, onClose, onComplete }
     if (!teacher?.school_code) return () => { active = false; };
     setLoading(true);
     setError('');
+    setClasses([]);
+    setSubjects([]);
+    setClassIds([]);
+    setSubjectIds([]);
+    setRole(teacher.requested_teacher_assignments?.[0]?.role ?? 'class_teacher');
     api.get('/registrations/teacher-allocation-options', { params: { school_code: teacher.school_code } })
       .then(({ data }) => {
         if (!active) return;
