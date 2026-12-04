@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { View, Text, ScrollView, RefreshControl, TouchableOpacity, Modal } from 'react-native';
 import api from '../../api/client';
 import { useAuth } from '../../api/AuthContext';
 import { Card } from '../../components/UI';
@@ -7,6 +7,7 @@ import TeacherRosterList from '../../components/TeacherRosterList';
 import { Colors, Spacing, Fonts } from '../../theme';
 import { AppHeader } from '../../components/AppHeader';
 import type { TeacherRosterStudent } from '../../utils/teacherRoster';
+import TeacherStudentRecordScreen from './TeacherStudentRecordScreen';
 
 export default function TeacherDashboardHomeScreen({ navigation }: any) {
   const { user } = useAuth();
@@ -14,6 +15,7 @@ export default function TeacherDashboardHomeScreen({ navigation }: any) {
   const [termError, setTermError] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -25,12 +27,22 @@ export default function TeacherDashboardHomeScreen({ navigation }: any) {
     return () => { active = false; };
   }, [user?.id, user?.school_code, refreshKey]);
 
-  const openStudent = (student: TeacherRosterStudent) => {
-    navigation.getParent()?.navigate('ReportsTab', {
-      screen: 'TeacherReport',
-      params: { studentId: student.id },
-    });
+  const openStudent = (student: TeacherRosterStudent) => setSelectedStudentId(student.id);
+  const closeStudentRecord = () => {
+    setSelectedStudentId(null);
+    setRefreshKey(value => value + 1);
   };
+  // Reuse the existing Reports stack for record-entry screens while keeping the
+  // selected student's record in a dashboard modal. No duplicate navigation
+  // stack or teacher-reporting implementation is introduced.
+  const recordNavigation = useMemo(() => ({
+    addListener: () => () => {},
+    navigate: (screen: string, params?: any) => {
+      setSelectedStudentId(null);
+      navigation.getParent()?.navigate('ReportsTab', { screen, params });
+    },
+    goBack: closeStudentRecord,
+  }), [navigation]);
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
@@ -68,6 +80,27 @@ export default function TeacherDashboardHomeScreen({ navigation }: any) {
           />
         </View>
       </ScrollView>
+      <Modal
+        visible={!!selectedStudentId}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={closeStudentRecord}
+      >
+        <View style={{ flex: 1, backgroundColor: Colors.background }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: Colors.border }}>
+            <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800' }}>Student record</Text>
+            <TouchableOpacity onPress={closeStudentRecord} accessibilityRole="button" accessibilityLabel="Close student record">
+              <Text style={{ color: Colors.primary, fontWeight: '700' }}>Close</Text>
+            </TouchableOpacity>
+          </View>
+          {selectedStudentId && (
+            <TeacherStudentRecordScreen
+              route={{ params: { studentId: selectedStudentId } }}
+              navigation={recordNavigation}
+            />
+          )}
+        </View>
+      </Modal>
     </View>
   );
 }
