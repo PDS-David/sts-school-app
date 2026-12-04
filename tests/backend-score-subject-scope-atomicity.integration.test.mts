@@ -280,6 +280,20 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     assert.equal(classTeacherSavedScore[0].entered_by, classTeacher.id, 'score is attributed to the authenticated class teacher');
     assert.equal(classTeacherSavedScore[0].class_name, 'Primary 4', 'score is recorded against the assigned physical class');
     assert.equal(Number(classTeacherSavedScore[0].total), 50, 'server-calculated score total is persisted');
+
+    const subjectTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[1], termIds[0]), subjectTeacher.token);
+    assert.equal(subjectTeacherBeforeProgression.status, 409,
+      'a subject teacher must wait until the class teacher has saved the student progression decision');
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,from_class_name,to_class_name,actor_id,details)
+       VALUES($1,'progression_decision',NULL,NULL,$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+      [subjectGateStudentId, classTeacher.id, progressionAcademicYear],
+    );
+    const subjectTeacherAfterProgression = await post('/', score(subjectGateStudentId, subjectIds[1], termIds[0]), subjectTeacher.token);
+    assert.equal(subjectTeacherAfterProgression.status, 200,
+      'the authorized subject teacher can enter the exact approved subject after progression is saved');
+    await query("UPDATE report_roster_memberships SET status='removed' WHERE student_id=$1", [subjectGateStudentId]);
+
     const multiClassTeacherSubject = await post('/', score(studentIds[1], subjectIds[1], termIds[0]), multiClassTeacher.token);
     assert.equal(multiClassTeacherSubject.status, 200, 'a class teacher can enter marks in an additional assigned class');
     const multiClassTeacherScores = await fetch(
