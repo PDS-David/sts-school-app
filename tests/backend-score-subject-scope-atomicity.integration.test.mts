@@ -179,6 +179,16 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       );
     }
 
+    // Class teachers must have saved progression before entering scores.
+    // Subject-only teachers remain exempt from this class-teacher prerequisite.
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
+       VALUES
+         ($1,'retained','Primary 4',jsonb_build_object('academic_year','(no current term)','decision','retain','actor_role','teacher')),
+         ($2,'retained','Primary 5',jsonb_build_object('academic_year','(no current term)','decision','retain','actor_role','teacher'))`,
+      [studentIds[0], studentIds[1]],
+    );
+
     const { rows: onlineOnlyRows } = await query(
       `INSERT INTO students(full_name,class_name,school_code,admission_number)
        VALUES('BSEC20 Online Only Learner','Primary 4','primary',$1) RETURNING id`,
