@@ -125,13 +125,27 @@ test('recursive mobile source scan: direct print/PDF/share/download APIs are all
     'mobile/src/screens/AdminExtraScreens.tsx',
     'mobile/src/screens/admin/ClassTermResultsScreen.tsx',
   ]);
-  const approved = new Set(['mobile/src/utils/reportPdf.ts', ...approvedUnrelatedExports, ...approvedReportCallers]);
+  // Submission PDFs are a narrowly-scoped exception: teachers may create a local
+  // submission artifact and admins may download an uploaded artifact. They do not
+  // expose the general print/export actions denied by reportAccess.ts.
+  const approvedReportSubmissionCallers = new Set([
+    'mobile/src/screens/teacher/TeacherReportSubmissionScreen.tsx',
+    'mobile/src/screens/admin/ReportSubmissionInboxScreen.tsx',
+  ]);
+  const approved = new Set(['mobile/src/utils/reportPdf.ts', ...approvedUnrelatedExports, ...approvedReportCallers, ...approvedReportSubmissionCallers]);
   const unexpected = directUseFiles.filter(path => !approved.has(path));
   assert.deepEqual(unexpected, [], 'new print/export/share entry points require explicit policy review');
 
   for (const path of approvedUnrelatedExports) {
     assert.ok(files.includes(path), `expected unrelated export/material path exists: ${path}`);
   }
+  const teacherSubmission = read('mobile/src/screens/teacher/TeacherReportSubmissionScreen.tsx');
+  const adminSubmissionInbox = read('mobile/src/screens/admin/ReportSubmissionInboxScreen.tsx');
+  assert.match(teacherSubmission, /buildTeacherSubmissionReportPdf/);
+  assert.doesNotMatch(teacherSubmission, /buildClassTermReportPdf|shareGeneratedReportPdf|exportReportHtml|printReportHtml/);
+  assert.match(adminSubmissionInbox, /report-submissions/);
+  assert.match(adminSubmissionInbox, /Sharing\.shareAsync/);
+
   const reportPdf = read('mobile/src/utils/reportPdf.ts');
   assert.match(reportPdf, /assertCanPrintOrExportReports\(role\)/);
   assert.ok(reportPdf.indexOf('assertCanPrintOrExportReports(role)') < reportPdf.indexOf('window.open'));
