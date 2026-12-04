@@ -321,14 +321,16 @@ test('scores routes authorise teachers only through approved teacher_assignments
       assert.equal(st.status, 200); assert.deepEqual(st.json.subjects.map((r: any) => Number(r.subject_id)), [subA]);
       assert.equal(st.json.summary.student_count, null); assert.equal(st.json.summary.attendance_records, 0);
       assert.equal(st.json.summary.pending_attendance_records, null, 'subject teacher does not receive class attendance completeness');
+      assert.deepEqual(st.json.pending_attendance_students, [], 'subject teacher does not receive class attendance gaps');
       assert.ok(Array.isArray(st.json.pending_students), 'teacher overview exposes student-level outstanding marks');
       assert.deepEqual(st.json.pending_students, [],
         'subject-only teacher is not shown a completely unentered assessment as outstanding');
       const ctOverview = await call('GET', '/teacher/overview', ct4);
       assert.equal(ctOverview.status, 200);
-      assert.equal(ctOverview.json.summary.pending_attendance_records,
-        Math.max(0, ctOverview.json.summary.student_count - ctOverview.json.summary.attendance_records),
+      assert.equal(ctOverview.json.summary.pending_attendance_records, ctOverview.json.pending_attendance_students.length,
         'class teacher sees the number of active students whose attendance record is outstanding');
+      assert.ok(ctOverview.json.pending_attendance_students.every((student: any) => student.class_name === 'Primary 4'),
+        'attendance gaps are limited to the selected approved class');
       assert.deepEqual(ctOverview.json.pending_students, [],
         'class teacher is not shown completely unentered assessments as outstanding marks');
       assert.equal((await call('GET', `/teacher/overview?class_name=${encodeURIComponent('Primary 5')}`, st4A)).status, 403);
