@@ -475,12 +475,15 @@ for (const transition of CROSS_SCHOOL_PROMOTIONS) {
     const admin = await makeActor({ role: 'admin', school: fromSchool, label: 'xs-admin', suffix, assignedClass: null });
 
     const fullName = `Cross School Guard ${suffix}`;
+    const { rows: orderedSourceClasses } = await query('SELECT name FROM classes WHERE school_code=$1 ORDER BY id ASC', [fromSchool]);
+    const sourceIndex = orderedSourceClasses.findIndex((row: any) => row.name === fromClass);
+    const previousClass = sourceIndex > 0 ? orderedSourceClasses[sourceIndex - 1].name : null;
     const sourceId = await makeStudent(fromSchool, fromClass, fullName);
     const progression = await progressionOptions(classTeacher, sourceId);
     assert.equal(progression.status, 200);
     assert.deepEqual(progression.body, {
       current_class: fromClass,
-      previous_class: anchorClass,
+      previous_class: previousClass,
       next_class: toClass,
       promote_requires_admin: true,
       can_promote: false,
