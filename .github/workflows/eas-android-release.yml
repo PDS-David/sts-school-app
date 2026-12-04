@@ -1,6 +1,11 @@
 name: EAS teacher and production release
 
 on:
+  # A dedicated teacher-workflow branch push can build the signed APK without
+  # requiring a separate manual dispatch. The normal manual AAB/APK selector remains.
+  push:
+    branches:
+      - "feat/teacher-dashboard-student-workflow-*"
   workflow_dispatch:
     inputs:
       build_target:
@@ -57,11 +62,28 @@ jobs:
         if: env.BUILD_TARGET == 'production-aab'
         working-directory: mobile
         run: npx eas-cli@latest build --platform android --profile production --non-interactive --wait --json > ../artifacts/eas-production-aab.json
-      - name: Upload EAS build receipt
+      - name: Download completed teacher APK
+        if: env.BUILD_TARGET == 'teacher-apk'
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const payload = JSON.parse(readFileSync('artifacts/eas-teacher-apk.json', 'utf8'));
+          const builds = Array.isArray(payload) ? payload : [payload];
+          const build = builds.find(item => item?.platform === 'ANDROID') ?? builds[0];
+          const url = build?.artifacts?.buildUrl ?? build?.artifacts?.build_url ?? build?.buildUrl;
+          if (typeof url !== 'string' || !/^https:\/\//.test(url)) {
+            throw new Error('EAS did not return a downloadable Android APK URL.');
+          }
+          execFileSync('curl', ['--fail', '--location', '--silent', '--show-error', url, '--output', 'artifacts/sts-school-teacher-update.apk'], { stdio: 'inherit' });
+          NODE
+      - name: Upload APK and EAS build receipt
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: eas-${{ env.BUILD_TARGET }}-receipt
-          path: artifacts/eas-*.json
+          name: sts-school-teacher-update-${{ env.BUILD_TARGET }}
+          path: |
+            artifacts/eas-*.json
+            artifacts/sts-school-teacher-update.apk
           if-no-files-found: warn
           retention-days: 30
