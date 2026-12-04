@@ -324,8 +324,8 @@ function AdminUsersScreenContent() {
 
   const handleResetPw = (u: User) => {
     setConfirmDialog({
-      title: isPinRole(u.role) ? 'Reset PIN' : 'Reset Password',
-      message: isPinRole(u.role) ? `Reset the PIN for ${u.username}? A temporary six-digit PIN will be generated and shown to you once. Their current PIN stops working and they are signed out on every device.` : `Reset password for ${u.username}? A new temporary password will be generated.`,
+      title: u.role === 'teacher' ? 'Reset Teacher Password' : isPinRole(u.role) ? 'Reset PIN' : 'Reset Password',
+      message: u.role === 'teacher' ? `Reset the four-digit password for ${u.username}? A new numeric code will be generated and shown to you once. Their current password stops working and they are signed out on every device.` : isPinRole(u.role) ? `Reset the PIN for ${u.username}? A temporary six-digit PIN will be generated and shown to you once. Their current PIN stops working and they are signed out on every device.` : `Reset password for ${u.username}? A new temporary password will be generated.`,
       confirmLabel: 'Reset',
       destructive: true,
       onConfirm: async () => {
@@ -333,8 +333,8 @@ function AdminUsersScreenContent() {
         try {
           const { data } = await api.post(`/admin/users/${u.id}/reset-password`, {});
           setInfoDialog({
-            title: isPinRole(u.role) ? 'PIN Reset' : 'Password Reset',
-            message: isPinRole(u.role) ? `Temporary six-digit PIN: ${data?.temporary_pin ?? data?.temporary_password}\n\nShare this with them privately. They sign in with it straight away. It works as a normal PIN, and they can change it any time from Change PIN (teachers: More; students and parents: Profile).` : `New password: ${data?.temporary_password}\n\nShare this with them privately. They can sign in with it straight away and change it later from More → Change Password.`,
+            title: u.role === 'teacher' ? 'Teacher Password Reset' : isPinRole(u.role) ? 'PIN Reset' : 'Password Reset',
+            message: u.role === 'teacher' ? `Four-digit teacher password: ${data?.temporary_teacher_code ?? data?.temporary_password}\n\nShare this privately. The teacher signs in using the Password tab and this four-digit code.` : isPinRole(u.role) ? `Temporary six-digit PIN: ${data?.temporary_pin ?? data?.temporary_password}\n\nShare this with them privately. They sign in with it straight away. It works as a normal PIN, and they can change it any time from Change PIN (students and parents: Profile).` : `New password: ${data?.temporary_password}\n\nShare this with them privately. They can sign in with it straight away and change it later from More → Change Password.`,
           });
         } catch (e: any) {
           setInfoDialog({ title: 'Error', message: e?.response?.data?.error ?? 'Could not reset password' });
