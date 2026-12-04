@@ -560,7 +560,7 @@ router.put('/users/:id', async (req, res) => {
            revocation_reason = CASE WHEN $11 THEN NULL ELSE COALESCE($12, revocation_reason) END
          WHERE id=$10 RETURNING id,username,role,is_active,access_expires_at,revocation_reason`,
         [full_name, role, schoolCodeN, assignedClassN, is_active, phoneN, emailN,
-         access_expires_at ?? null, !!clear_expiry, req.params.id, reactivating, revocation_reason ?? null,
+         access_expires_at ?? null, (!!clear_expiry || reactivating), req.params.id, reactivating, revocation_reason ?? null,
          hasClassNames || convertedType, nextClassNames, teacherClassExplicit],
       );
       if (!rows[0]) return { user: null };
