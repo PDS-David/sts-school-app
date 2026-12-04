@@ -895,7 +895,7 @@ router.get('/report/:student_id', async (req, res) => {
 
   // Determine the historical class first, then measure completeness against its ACTIVE curriculum.
   const snapshotCounts = new Map<string, number>();
-  for (const r of scoreRows) if (r.class_name) snapshotCounts.set(r.class_name, (snapshotCounts.get(r.class_name) ?? 0) + 1);
+  for (const r of scoreRows) if (r.class_name && [r.ca1, r.ca2, r.exam].some(value => value !== null && value !== undefined)) snapshotCounts.set(r.class_name, (snapshotCounts.get(r.class_name) ?? 0) + 1);
   let termClass: string = student.class_name;
   let bestCount = 0;
   for (const [cn, count] of snapshotCounts) if (count > bestCount) { termClass = cn; bestCount = count; }
@@ -915,19 +915,13 @@ router.get('/report/:student_id', async (req, res) => {
   const totalScore = completedExpectedRows.reduce((sum: number, row: any) => sum + Number(row.total), 0);
   const n = completedSubjectCount;
 
-  // Overall class position is calculated only over students with a complete score for every
-  // subject in the class's ACTIVE curriculum. Partial and missing assessments never enter ranking.
+  // Class ranking uses each student's own teacher-entered assessments. Blank
+  // curriculum subjects do not add zeroes or block an otherwise complete result.
   const noClassRank = isSubjectTeacher || (!!teacherScope && !teacherScope.grants.classTeacherClasses.includes(termClass));
-  const { rows: classTotals } = noClassRank || expectedSubjectCount === 0
-    ? { rows: [] as Array<{ student_id: string; grand_total: number; expected_subject_count: number; completed_subject_count: number }> }
+  const { rows: classTotals } = noClassRank
+    ? { rows: [] as Array<{ student_id: string; grand_total: number; grand_average: number; expected_subject_count: number; completed_subject_count: number }> }
     : await query(
-      `WITH expected_subjects AS (
-         SELECT DISTINCT s.id AS subject_id
-           FROM nerdc_curriculum_packages p
-           JOIN subjects s ON s.school_code=p.school_code AND lower(s.name)=lower(p.subject_name)
-          WHERE p.school_code=$3 AND p.class_name=$1 AND p.status='ACTIVE'
-       ),
-       cohort AS (
+      `WITH cohort AS (
          SELECT DISTINCT st3.id AS student_id
            FROM students st3
            LEFT JOIN report_roster_memberships rrm3
@@ -939,20 +933,30 @@ router.get('/report/:student_id', async (req, res) => {
             )
        )
        SELECT c.student_id,
-              COUNT(DISTINCT es.subject_id)::int AS expected_subject_count,
+              COUNT(DISTINCT sc.subject_id) FILTER (
+                WHERE sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL
+              )::int AS expected_subject_count,
               COUNT(DISTINCT sc.subject_id) FILTER (WHERE sc.total IS NOT NULL)::int AS completed_subject_count,
-              COALESCE(SUM(sc.total),0) AS grand_total
+              COALESCE(SUM(sc.total) FILTER (WHERE sc.total IS NOT NULL),0) AS grand_total,
+              CASE WHEN COUNT(DISTINCT sc.subject_id) FILTER (WHERE sc.total IS NOT NULL)=0 THEN NULL
+                   ELSE ROUND((SUM(sc.total) FILTER (WHERE sc.total IS NOT NULL) /
+                     COUNT(DISTINCT sc.subject_id) FILTER (WHERE sc.total IS NOT NULL))::numeric,2)
+              END AS grand_average
          FROM cohort c
-         CROSS JOIN expected_subjects es
          JOIN students st3 ON st3.id=c.student_id
          LEFT JOIN report_roster_memberships rrm3
            ON rrm3.student_id=st3.id AND rrm3.status='active'
          LEFT JOIN scores sc
-           ON sc.student_id=c.student_id AND sc.subject_id=es.subject_id AND sc.term_id=$2
+           ON sc.student_id=c.student_id AND sc.term_id=$2
           AND COALESCE(sc.class_name,rrm3.class_name,st3.class_name)=$1
         GROUP BY c.student_id
-       HAVING COUNT(DISTINCT es.subject_id)>0
-          AND COUNT(DISTINCT sc.subject_id) FILTER (WHERE sc.total IS NOT NULL)=COUNT(DISTINCT es.subject_id)`,
+       HAVING COUNT(DISTINCT sc.subject_id) FILTER (
+                WHERE sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL
+              )>0
+          AND COUNT(DISTINCT sc.subject_id) FILTER (WHERE sc.total IS NOT NULL)=
+              COUNT(DISTINCT sc.subject_id) FILTER (
+                WHERE sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL
+              )`,
       [termClass, resolvedTermId, student.school_code],
     );
   // Class size is the physical report roster plus students whose score
@@ -979,7 +983,7 @@ router.get('/report/:student_id', async (req, res) => {
   const classSize = noClassRank ? null : Number(classSizeRows[0]?.class_size ?? 0);
   const myRankRow = classTotals.find((r) => r.student_id === student.id);
   const overallPosition = assessmentStatus === 'complete' && myRankRow
-    ? classTotals.filter((r) => Number(r.grand_total) > Number(myRankRow.grand_total)).length + 1
+    ? classTotals.filter((r) => Number(r.grand_average) > Number(myRankRow.grand_average)).length + 1
     : null;
 
   const reportStudent = user.role === 'teacher'
