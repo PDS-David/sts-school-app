@@ -473,6 +473,10 @@ router.get('/classes', async (req, res) => {
 //
 // GET  /academic/class-locks?class_name=&term_id=&school_code=
 router.get('/class-locks', async (req, res) => {
+  const user = req.user!;
+  if (user.role !== 'admin' && user.role !== 'teacher') {
+    return res.status(403).json({ error: 'Only administrators and approved class teachers can view class locks.' });
+  }
   const { class_name, term_id, school_code } = req.query as Record<string, string>;
   if (typeof class_name !== 'string' || !class_name.trim() || class_name.trim().length > 100 || !term_id) {
     return res.status(400).json({ error: 'A valid class_name and term_id are required' });
@@ -482,7 +486,6 @@ router.get('/class-locks', async (req, res) => {
     return res.status(400).json({ error: 'A valid term_id is required' });
   }
 
-  const user = req.user!;
   const schoolCode = user.school_code ?? (typeof school_code === 'string' ? school_code.trim() : '');
   if (!schoolCode) {
     return res.status(400).json({ error: 'school_code is required for global administrators' });
@@ -520,6 +523,10 @@ router.get('/class-locks', async (req, res) => {
 
 // PUT  /academic/class-locks   body: { class_name, term_id, school_code?, locked }
 router.put('/class-locks', async (req, res) => {
+  const user = req.user!;
+  if (user.role !== 'admin' && user.role !== 'teacher') {
+    return res.status(403).json({ error: 'Only administrators and approved class teachers can change class locks.' });
+  }
   const { class_name, term_id, school_code, locked } = req.body as {
     class_name?: string; term_id?: number; school_code?: string; locked?: boolean;
   };
@@ -530,7 +537,6 @@ router.put('/class-locks', async (req, res) => {
     return res.status(400).json({ error: 'A valid class_name, positive term_id, and locked (boolean) are required' });
   }
   const className = class_name.trim();
-  const user = req.user!;
   let sc = user.school_code ?? (typeof school_code === 'string' ? school_code.trim() : '');
   if (!sc) return res.status(400).json({ error: 'school_code is required for global administrators' });
   if (user.school_code && school_code !== undefined && school_code !== user.school_code) {
