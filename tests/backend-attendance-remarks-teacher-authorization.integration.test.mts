@@ -158,11 +158,20 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       'INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES($1,$2,$3,$4) RETURNING id',
       ['T003A04 Secondary', className, 'secondary', admissions[2]],
     );
-    studentIds.push(String(primaryStudent[0].id), String(otherStudent[0].id), String(secondaryStudent[0].id));
+    const { rows: noProgressionStudent } = await query(
+      'INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES($1,$2,$3,$4) RETURNING id',
+      ['T003A04 No Progression', className, 'primary', admissions[3]],
+    );
+    studentIds.push(String(primaryStudent[0].id), String(otherStudent[0].id), String(secondaryStudent[0].id), String(noProgressionStudent[0].id));
     await query(
       `INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status)
        VALUES($1,$2,$2,'active'),($3,$4,$4,'active'),($5,$6,$6,'active')`,
       [studentIds[0], className, studentIds[1], otherClass, studentIds[2], className],
+    );
+    await query(
+      `INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status)
+       VALUES($1,$2,$2,'active')`,
+      [studentIds[3], className],
     );
     // Progression fixtures must use the current academic year for each student's school,
     // exactly as the backend's class-teacher reporting gate does.
@@ -197,6 +206,21 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
 
     assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, classTeacher.token)).status, 200,
       'approved class teachers can read attendance for their exact class');
+    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[3], term_id: termId, days_present: 8, expected_version: 0 })).status, 409,
+      'an assigned class teacher cannot enter attendance before saving progression');
+    assert.equal((await put('/bulk', classTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[3], days_present: 8, expected_version: 0 }] })).status, 409,
+      'bulk attendance is also blocked until progression is saved');
+    assert.equal((await put('/class-records', classTeacher.token, { student_id: studentIds[3], term_id: termId, class_teacher_remark: 'Too early' })).status, 409,
+      'class-level remarks are also blocked until progression is saved');
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,from_class_name,to_class_name,actor_id,details)
+       VALUES($1,'class_changed',$2,$2,$3,jsonb_build_object('academic_year',$4::text,'decision',NULL,'action','demote','actor_role','teacher'))`,
+      [studentIds[3], className, classTeacher.id, primaryProgressionYear],
+    );
+    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[3], term_id: termId, days_present: 8, expected_version: 0 })).status, 200,
+      'a saved demotion is a valid progression decision for attendance');
+    assert.equal((await put('/class-records', classTeacher.token, { student_id: studentIds[3], term_id: termId, class_teacher_remark: 'Ready after demotion' })).status, 200,
+      'class-teacher remarks proceed after a saved demotion');
     assert.equal((await put('/', classTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 12, expected_version: 0 })).status, 200,
       'approved class teachers can write one attendance record');
     assert.equal((await put('/bulk', classTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[0], days_present: 13, expected_version: 1 }] })).status, 200,
