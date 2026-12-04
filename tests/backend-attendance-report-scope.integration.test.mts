@@ -152,6 +152,17 @@ test('whole-class attendance and class-record reads enforce school and term owne
       [studentIds[3]],
     );
 
+    // Class-teacher reporting is permitted only after the student has a saved
+    // annual progression decision. These fixtures intentionally have no
+    // current term, so the scope check resolves the documented fallback year.
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
+       VALUES
+         ($1,'retained','Shared Class',jsonb_build_object('academic_year','(no current term)','decision','retain','actor_role','teacher')),
+         ($2,'retained','Second Class',jsonb_build_object('academic_year','(no current term)','decision','retain','actor_role','teacher'))`,
+      [studentIds[0], studentIds[3]],
+    );
+
     await query(
       'INSERT INTO attendance(student_id,term_id,days_present) VALUES($1,$2,12),($3,$4,8),($5,$2,3)',
       [studentIds[0], primaryTermId, studentIds[1], secondaryTermId, studentIds[2]],
