@@ -302,9 +302,12 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
      JOIN subjects su ON su.id=expected.id AND su.school_code=st.school_code`;
 
   const { rows: aggregateRows } = await query(
-    `SELECT COUNT(*)::int AS expected_score_entries,
-            COUNT(sc.total)::int AS marked_score_entries,
-            (COUNT(*) - COUNT(sc.total))::int AS pending_score_entries,
+    `SELECT COUNT(*) FILTER (WHERE sc.student_id IS NOT NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS expected_score_entries,
+            COUNT(*) FILTER (WHERE sc.total IS NOT NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS marked_score_entries,
+            COUNT(*) FILTER (WHERE sc.student_id IS NOT NULL AND sc.total IS NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS pending_score_entries,
             ROUND(AVG(sc.total), 1) AS average_score,
             CASE WHEN COUNT(sc.total)=0 THEN NULL
               ELSE ROUND(COUNT(sc.total) FILTER (WHERE sc.total >= 40) * 100.0 / COUNT(sc.total), 1)
@@ -319,9 +322,12 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
 
   const { rows: subjectRows } = await query(
     `SELECT su.id AS subject_id, su.name AS subject_name,
-            COUNT(*)::int AS expected_score_entries,
-            COUNT(sc.total)::int AS marked_score_entries,
-            (COUNT(*) - COUNT(sc.total))::int AS pending_score_entries,
+            COUNT(*) FILTER (WHERE sc.student_id IS NOT NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS expected_score_entries,
+            COUNT(*) FILTER (WHERE sc.total IS NOT NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS marked_score_entries,
+            COUNT(*) FILTER (WHERE sc.student_id IS NOT NULL AND sc.total IS NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS pending_score_entries,
             ROUND(AVG(sc.total), 1) AS average_score
        FROM students st
        JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
@@ -335,16 +341,22 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
 
   const { rows: pendingStudentRows } = await query(
     `SELECT st.id AS student_id, st.full_name, st.admission_number, rrm.class_name,
-            COUNT(*)::int AS expected_subject_count,
-            COUNT(sc.total)::int AS marked_subject_count,
-            ARRAY_AGG(su.name ORDER BY su.name) FILTER (WHERE sc.total IS NULL) AS pending_subjects
+            COUNT(*) FILTER (WHERE sc.student_id IS NOT NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS expected_subject_count,
+            COUNT(*) FILTER (WHERE sc.total IS NOT NULL
+                         AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS marked_subject_count,
+            ARRAY_AGG(su.name ORDER BY su.name) FILTER (
+              WHERE sc.student_id IS NOT NULL AND sc.total IS NULL
+                AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL)
+            ) AS pending_subjects
        FROM students st
        JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
        ${expectedSubjectJoin}
        LEFT JOIN scores sc ON sc.student_id=st.id AND sc.subject_id=su.id AND sc.term_id=$4
       WHERE ${scopeWhere}
       GROUP BY st.id, st.full_name, st.admission_number, rrm.class_name
-     HAVING COUNT(sc.total) < COUNT(*)
+     HAVING COUNT(*) FILTER (WHERE sc.student_id IS NOT NULL AND sc.total IS NULL
+                AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL)) > 0
       ORDER BY st.full_name, st.id`,
     scopeParams,
   );
