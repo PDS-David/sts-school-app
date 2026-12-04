@@ -23,32 +23,9 @@ export function normalizeLoginSecret(mode: CredentialMode, raw: string): string 
 export function validateLoginInput(mode: CredentialMode, username: string, secret: string, unified = false): string | null {
   if (!username.trim()) return mode === 'pin' ? 'Enter your username and six-digit PIN.' : 'Enter your username and password.';
   if (!secret) return mode === 'pin' ? 'Enter your username and six-digit PIN.' : 'Enter your username and password.';
-  if (!unified && mode === 'pin' && !new RegExp(`^\\d{${PIN_LENGTH}}// Pure login-form helpers (no React Native imports, so they are unit-testable).
-// Contract: backend POST /auth/login (Prompt 2A) — see docs/auth/PROMPT2_PIN_AUTH.md.
-
-export type CredentialMode = 'pin' | 'password';
-
-export const PIN_LENGTH = 6;
-
-/** Keep digits only and cap at six. Used while typing in PIN mode. */
-export function sanitizePin(raw: string): string {
-  return raw.replace(/\D/g, '').slice(0, PIN_LENGTH);
-}
-
-/** PINs are digits-only; administrator passwords must be preserved byte-for-byte. */
-export function normalizeLoginSecret(mode: CredentialMode, raw: string): string {
-  return mode === 'pin' ? sanitizePin(raw) : raw;
-}
-
-/**
- * Client-side shape check only. The server is the authority on PIN rules
- * (including trivial-PIN rejection) and on which role an account has.
- * Returns an error message, or null when the form may be submitted.
- */
-export function validateLoginInput(mode: CredentialMode, username: string, secret: string, unified = false): string | null {
-  if (!username.trim()) return mode === 'pin' ? 'Enter your username and six-digit PIN.' : 'Enter your username and password.';
-  if (!secret) return mode === 'pin' ? 'Enter your username and six-digit PIN.' : 'Enter your username and password.';
-).test(secret)) return 'Your PIN is exactly six digits.';
+  // The unified sign-in field accepts either a PIN or an administrator password.
+  // The server verifies the secret against the account's actual role.
+  if (!unified && mode === 'pin' && !new RegExp(`^\\\\d{\\${PIN_LENGTH}}$`).test(secret)) return 'Your PIN is exactly six digits.';
   return null;
 }
 
