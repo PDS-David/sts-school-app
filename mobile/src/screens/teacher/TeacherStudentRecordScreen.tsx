@@ -174,7 +174,7 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
               <Btn label="Retry progression preview" variant="outline" onPress={() => setRetry(value => value + 1)} />
             </> : progression ? <>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginBottom: Spacing.sm }}>Current class: {progression.current_class}</Text>
-            {!!rosterDecision && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Decision already recorded this academic year: {rosterDecision}. Demotion to the previous class remains available if this placement needs correction.</Text>}
+            {!!rosterDecision && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Decision already recorded this academic year: {rosterDecision}. {rosterDecision === 'demote' ? 'This demotion is already recorded; contact an administrator for any further correction.' : 'Demotion to the previous class remains available if this placement needs correction.'}</Text>}
             {!rosterDecision && rosterProgressionSaved && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>A demotion movement has been saved. You may continue with another progression decision if this student needs further placement review.</Text>}
             {progression.can_promote && !rosterDecision && progression.next_class && (
               <Btn label={`Promote to ${progression.next_class}`} onPress={() => setConfirmAction('promote')} style={{ marginBottom: Spacing.xs }} />
