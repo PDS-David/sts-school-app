@@ -332,6 +332,22 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
     scopeParams,
   );
 
+  const { rows: pendingStudentRows } = await query(
+    `SELECT st.id AS student_id, st.full_name, st.admission_number, rrm.class_name,
+            COUNT(*)::int AS expected_subject_count,
+            COUNT(sc.total)::int AS marked_subject_count,
+            ARRAY_AGG(su.name ORDER BY su.name) FILTER (WHERE sc.total IS NULL) AS pending_subjects
+       FROM students st
+       JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
+       ${expectedSubjectJoin}
+       LEFT JOIN scores sc ON sc.student_id=st.id AND sc.subject_id=su.id AND sc.term_id=$4
+      WHERE ${scopeWhere}
+      GROUP BY st.id, st.full_name, st.admission_number, rrm.class_name
+     HAVING COUNT(sc.total) < COUNT(*)
+      ORDER BY st.full_name, st.id`,
+    scopeParams,
+  );
+
   // Attendance aggregates use the active physical report roster. Weekly-effort
   // counts belong to online-learning activity and remain admin-only.
   let attendanceRate: number | null = null;
@@ -386,6 +402,7 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
       weekly_effort_entries: weeklyEffortEntries,
     },
     subjects: subjectRows,
+    pending_students: pendingStudentRows,
   });
 });
 
