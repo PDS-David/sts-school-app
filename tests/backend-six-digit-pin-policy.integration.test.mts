@@ -301,10 +301,9 @@ test('teacher, student and parent resets issue six-digit PINs and revoke session
 
     const reset = await post(`/admin/users/${u.id}/reset-password`, {}, adminHeaders());
     assert.equal(reset.status, 200);
-    const temp = role === 'teacher'
-      ? reset.json.temporary_teacher_code as string
-      : reset.json.temporary_pin as string;
-    assert.match(temp, role === 'teacher' ? /^\d{4}$/ : /^\d{6}$/);
+    const temp = reset.json.temporary_pin as string;
+    assert.match(temp, /^\d{6}$/);
+    assert.equal(isTrivialPin(temp), false);
     if (role !== 'teacher') assert.equal(isTrivialPin(temp), false);
 
     assert.equal((await get('/protected', session.json.access_token)).status, 401, `${role}: old session revoked`);
