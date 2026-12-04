@@ -144,7 +144,7 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
     }
     for (const school of ['primary', 'secondary']) {
       const { rows } = await query(
-        `INSERT INTO terms(name,academic_year,school_code) VALUES('1st Term',$1,$2) RETURNING id`, [year, school]);
+        `INSERT INTO terms(name,academic_year,school_code,is_current) VALUES('1st Term',$1,$2,TRUE) RETURNING id`, [year, school]);
       termIds.push(Number(rows[0].id));
     }
     const mkStudent = async (name: string, cls: string, school: string) => {
@@ -163,6 +163,13 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
     studentIds.push(p4, p5, s4);
 
     const classTeacher = await makeTeacher('class', { assignedClass: 'Primary 4', classNames: ['Primary 4'] });
+    // A class-teacher progression decision must exist before either the class
+    // teacher or an approved subject teacher can enter academic records.
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
+       VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+      [p4, classTeacher.id, year],
+    );
     const subjTeacher = await makeTeacher('subject', { classNames: ['Primary 4'], subjectIds: [subjectIds[0]] });
     // Subject teacher whose DB row also holds a grant on a SECONDARY-school subject
     // (inserted directly, bypassing admin validation): visibility of an
