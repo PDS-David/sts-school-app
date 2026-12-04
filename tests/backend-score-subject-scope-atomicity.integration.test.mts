@@ -71,6 +71,7 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
   const termIds: number[] = [];
   const studentIds: string[] = [];
   const rollbackIds: string[] = [];
+  let subjectGateStudentId = '';
   let server: Server | undefined;
   let triggerCreated = false;
 
@@ -166,7 +167,7 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     ]);
     studentIds.push(...studentRows.slice(0, 3).map(result => String(result.rows[0].id)));
     rollbackIds.push(...studentRows.slice(3, 5).map(result => String(result.rows[0].id)));
-    const subjectGateStudentId = String(studentRows[5].rows[0].id);
+    subjectGateStudentId = String(studentRows[5].rows[0].id);
 
     for (const [index, className] of ['Primary 4', 'Primary 5', 'Primary 4'].entries()) {
       await query(
