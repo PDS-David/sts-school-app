@@ -20,10 +20,12 @@ interface Subject { id: number; name: string; }
 interface Term    { id: number; name: string; academic_year: string; }
 interface ScoreRow { student_id: string; name: string; ca1: string; ca2: string; exam: string; teacher_remark: string; }
 
-export default function ScoreEntryScreen({ navigation }: any) {
+export default function ScoreEntryScreen({ navigation, route }: any) {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const isTeacher = user?.role === 'teacher';
+  const selectedStudentId = typeof route?.params?.studentId === 'string' ? route.params.studentId : null;
+  const requestedClassName = typeof route?.params?.className === 'string' ? route.params.className : null;
   const { selectedSchoolCode } = useAdminSchool();
   // Teachers already have their own school_code; admin has none of their own
   // and relies entirely on whichever one is picked in the switcher.
@@ -93,7 +95,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
       setTerms(t.data.terms);
       const cls = [...new Set((c.data.classes as any[]).map((x: any) => x.name))].sort();
       setClasses(cls);
-      setSelClass(cls[0] ?? '');
+      setSelClass(requestedClassName && cls.includes(requestedClassName) ? requestedClassName : (cls[0] ?? ''));
       const cur = t.data.terms.find((x: Term & { is_current: boolean }) => x.is_current);
       setSelTerm(cur ? cur.id : '');
       const schools = schoolsRes.data.schools ?? [];
@@ -108,7 +110,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
       }
     }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [effectiveSchoolCode, setupRetry, isTeacher]);
+  }, [effectiveSchoolCode, setupRetry, isTeacher, requestedClassName]);
 
   // Every teacher loads subjects for the selected class. The server returns
   // all school subjects for an approved class-teacher grant, or only exact
@@ -162,7 +164,8 @@ export default function ScoreEntryScreen({ navigation }: any) {
   useEffect(() => {
     if (!selClass || rosterLoading || rosterError) return;
     const classStudents = students.filter(s => s.class_name === selClass);
-    const blankRows = classStudents.map(s => ({ student_id: s.id, name: s.full_name, ca1: '', ca2: '', exam: '', teacher_remark: '' }));
+    const scopedStudents = selectedStudentId ? classStudents.filter(s => s.id === selectedStudentId) : classStudents;
+    const blankRows = scopedStudents.map(s => ({ student_id: s.id, name: s.full_name, ca1: '', ca2: '', exam: '', teacher_remark: '' }));
     setRows(blankRows);
     setSavedMarks({});
     if (!selSub || !selTerm) {
@@ -186,7 +189,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
           };
         });
         setSavedMarks(loadedSavedMarks);
-        setRows(classStudents.map(s => ({
+        setRows(scopedStudents.map(s => ({
           student_id: s.id, name: s.full_name,
           ca1: String(scoreMap[s.id]?.ca1 ?? ''),
           ca2: String(scoreMap[s.id]?.ca2 ?? ''),
@@ -199,7 +202,7 @@ export default function ScoreEntryScreen({ navigation }: any) {
       })
       .finally(() => { if (!cancelled) setScoresLoading(false); });
     return () => { cancelled = true; };
-  }, [selClass, selSub, selTerm, students, rosterLoading, rosterError, scoresRetry]);
+  }, [selClass, selSub, selTerm, students, rosterLoading, rosterError, scoresRetry, selectedStudentId]);
 
   const updateRow = (idx: number, field: 'ca1'|'ca2'|'exam'|'teacher_remark', val: string) => {
     setRows(prev => prev.map((r, i) => i === idx ? { ...r, [field]: val } : r));
