@@ -799,7 +799,8 @@ async function authoriseReportAccess(
 
 // ── GET /scores/report/:student_id  (full term report) ───────────────────────
 router.get('/report/:student_id', async (req, res) => {
-  const { term_id } = req.query as { term_id?: string };
+  const { term_id, pdf_gate } = req.query as { term_id?: string; pdf_gate?: string };
+  const pdfGate = pdf_gate === 'true';
   const user = req.user!;
 
   // Fetch student
@@ -901,18 +902,37 @@ router.get('/report/:student_id', async (req, res) => {
   let bestCount = 0;
   for (const [cn, count] of snapshotCounts) if (count > bestCount) { termClass = cn; bestCount = count; }
 
-  // Only subjects with at least one explicitly entered component count as
-  // assessments for this student. Zero is an entered score; an absent row or
-  // an all-NULL row is not. Once started, all three components are required.
-  const reportScores = scoreRows
-    .filter((row: any) => [row.ca1, row.ca2, row.exam].some(value => value !== null && value !== undefined))
-    .sort((a: any, b: any) => String(a.subject_name).localeCompare(String(b.subject_name)));
-  const completedExpectedRows = reportScores
+  const expectedSubjects = await getExpectedCurriculumSubjects(
+    student.school_code, termClass, teacherScope?.subjectIds ?? null,
+  );
+  const scoreBySubject = new Map<number, any>(scoreRows.map((row: any) => [Number(row.subject_id), row]));
+  // The consolidated class PDF uses the teacher-entered assessment set. Other
+  // term-report consumers retain the established full-curriculum completeness
+  // view. Explicit zero is entered; an absent/all-NULL row is not a PDF item.
+  const enteredScoreRows = scoreRows.filter((row: any) =>
+    [row.ca1, row.ca2, row.exam].some(value => value !== null && value !== undefined),
+  );
+  const reportScores = (pdfGate
+    ? enteredScoreRows
+    : [
+        ...scoreRows,
+        ...expectedSubjects.filter(subject => !scoreBySubject.has(subject.id)).map(subject => ({
+          id: null, student_id: student.id, subject_id: subject.id, subject_name: subject.name,
+          ca1: null, ca2: null, exam: null, total: null, grade: null,
+          teacher_remark: null, class_average: null, class_highest: null, subject_position: null,
+          class_name: termClass,
+        })),
+      ]).sort((a: any, b: any) => String(a.subject_name).localeCompare(String(b.subject_name)));
+  const completedExpectedRows = (pdfGate
+    ? enteredScoreRows
+    : expectedSubjects.map(subject => scoreBySubject.get(subject.id)).filter(Boolean))
     .filter((row: any) => row.ca1 != null && row.ca2 != null && row.exam != null && row.total != null);
-  const expectedSubjectCount = reportScores.length;
+  const expectedSubjectCount = pdfGate ? enteredScoreRows.length : expectedSubjects.length;
   const completedSubjectCount = completedExpectedRows.length;
   const incompleteSubjectCount = Math.max(0, expectedSubjectCount - completedSubjectCount);
-  const assessmentStatus = incompleteSubjectCount === 0 ? 'complete' : 'incomplete';
+  const assessmentStatus = expectedSubjectCount === 0
+    ? (pdfGate ? 'complete' : 'curriculum_unavailable')
+    : incompleteSubjectCount === 0 ? 'complete' : 'incomplete';
   const totalScore = completedExpectedRows.reduce((sum: number, row: any) => sum + Number(row.total), 0);
   const n = completedSubjectCount;
 
