@@ -304,15 +304,15 @@ test('admin PIN reset for student and parent: temporary PIN opens the dashboard,
   }
 });
 
-test('admin-created teacher: four-digit numeric password opens the dashboard with assignments in place', async () => {
+test('admin-created teacher: six-digit numeric PIN opens the dashboard with assignments in place', async () => {
   const created = await post('/admin/users', {
     full_name: 'Legacy PIN Subject Teacher', role: 'teacher', school_code: 'primary', username: uname('subj'),
-    assigned_class_names: ['Primary 4'], assigned_subject_ids: [subjectId], assigned_class_subjects: [{ class_name: 'Primary 4', subject_id: subjectId }], initial_password: '3607',
+    assigned_class_names: ['Primary 4'], assigned_subject_ids: [subjectId], assigned_class_subjects: [{ class_name: 'Primary 4', subject_id: subjectId }], initial_password: '360719',
   }, bearer(primaryAdminToken));
   assert.equal(created.status, 201, JSON.stringify(created.json));
   const id = String(created.json.user.id);
   createdUserIds.push(id);
-  const l = await login(created.json.user.username, '3607');
+  const l = await login(created.json.user.username, '360719');
   assert.equal(l.status, 200);
   assert.equal(l.json.pin_setup_required, false);
   assert.equal((await get('/protected', l.json.access_token)).status, 200);
@@ -755,7 +755,7 @@ test('six-digit teacher PIN is accepted; non-six-digit and trivial values are re
 
   const reset = await post(`/admin/users/${id}/reset-password`, {}, bearer(primaryAdminToken));
   assert.equal(reset.status, 200, JSON.stringify(reset.json));
-  assert.match(reset.json.temporary_pin, /^\\d{6}$/);
+  assert.match(reset.json.temporary_pin, /^\d{6}$/);
   assert.equal((await login(username, '482913')).status, 401, 'previous PIN stops working after reset');
   assert.equal((await login(username, reset.json.temporary_pin)).status, 200, 'new six-digit PIN works');
 
