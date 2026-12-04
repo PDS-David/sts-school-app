@@ -35,7 +35,7 @@ const safeName = (value: string) => value.replace(/[^a-z0-9]+/gi, '-').replace(/
 const pendingReportWrites = async (userId: string) => {
   const queued = await getOutbox(userId);
   return queued.filter(item => {
-    const path = item.url.replace(/^https?:\\/\\/[^/]+/, '').split('?')[0];
+    const path = item.url.replace(/^https?:\/\/[^/]+/, '').split('?')[0];
     return path === '/scores' || path.startsWith('/scores/') ||
       path === '/attendance' || path.startsWith('/attendance/') ||
       path === '/students' || path.startsWith('/students/');
@@ -162,7 +162,7 @@ export default function TeacherReportSubmissionScreen() {
     setGenerating(true);
     setError('');
     try {
-      const pendingWrites = await outboxCount(user.id);
+      const pendingWrites = await pendingReportWrites(user.id);
       if (pendingWrites > 0) throw new Error('There are unsynced marks, attendance or student-record changes on this device. Reconnect, let them sync, then prepare the report data again before generating a PDF.');
       const path = preparedPath(user.id, className, Number(termId));
       const info = await FileSystem.getInfoAsync(path);

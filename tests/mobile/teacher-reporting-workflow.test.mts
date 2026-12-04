@@ -115,6 +115,8 @@ test('teachers prepare report snapshots offline and upload them into an administ
   assert.match(screen, /Generate PDF offline/);
   assert.match(screen, /Submit report online/);
   assert.match(screen, /FileSystem\.documentDirectory/);
+  assert.match(screen, /pendingReportWrites/);
+  assert.match(screen, /getOutbox/);
   assert.match(pdf, /buildTeacherSubmissionReportPdf/);
   assert.match(client, /url\.startsWith\('\/report-submissions'\)/);
   assert.match(client, /responseType === 'arraybuffer' \|\| res\.config\.responseType === 'blob'/);
