@@ -8,7 +8,9 @@ import { Card, Btn, Loader, Empty } from '../../components/UI';
 import { PageContainer } from '../../components/layout';
 import { Colors, Spacing, Fonts, Radius } from '../../theme';
 
-export default function ReportRemarksScreen() {
+export default function ReportRemarksScreen({ route }: any) {
+  const requestedStudentId = typeof route?.params?.studentId === 'string' ? route.params.studentId : null;
+  const requestedClassName = typeof route?.params?.className === 'string' ? route.params.className : null;
   const { user } = useAuth();
   const [students, setStudents] = useState<any[]>([]);
   const [terms, setTerms] = useState<any[]>([]);
@@ -45,8 +47,12 @@ export default function ReportRemarksScreen() {
         const availableTerms = t.data.terms ?? [];
         setStudents(roster);
         const rosterClasses: string[] = [...new Set<string>(roster.map((student: any) => String(student.class_name ?? '')).filter((className: string) => !!className))].sort();
-        setSelectedClass(rosterClasses[0] ?? '');
-        setStudentId(roster.find((student: any) => student.class_name === rosterClasses[0])?.id ?? '');
+        const initialClass = requestedClassName && rosterClasses.includes(requestedClassName) ? requestedClassName : (rosterClasses[0] ?? '');
+        setSelectedClass(initialClass);
+        const initialClassStudents = roster.filter((student: any) => student.class_name === initialClass);
+        setStudentId(initialClassStudents.some((student: any) => student.id === requestedStudentId)
+          ? requestedStudentId
+          : (initialClassStudents[0]?.id ?? ''));
         setTerms(availableTerms);
         const current = availableTerms.find((x: any) => x.is_current) ?? availableTerms[0];
         setTermId(current?.id ?? '');
@@ -54,7 +60,7 @@ export default function ReportRemarksScreen() {
       .catch((e: any) => { if (!cancelled) setError(e?.response?.data?.error ?? 'Could not load your class roster and terms.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [setupRetry, user?.id, user?.role, user?.school_code]);
+  }, [setupRetry, user?.id, user?.role, user?.school_code, requestedClassName, requestedStudentId]);
 
   const classStudents = students.filter(student => !selectedClass || student.class_name === selectedClass);
 
