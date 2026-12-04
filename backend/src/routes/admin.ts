@@ -778,6 +778,12 @@ router.post('/users/:id/assignments', async (req, res) => {
     const user = users[0];
     if (!user) return { status: 404 as const, error: 'Teacher not found' };
     if (user.role !== 'teacher' || !user.is_active || user.pending_admin_review) return { status: 409 as const, error: 'The teacher account must be active and approved before a new assignment can be granted.' };
+    const conflictingRole = role === 'class_teacher' ? 'subject_teacher' : 'class_teacher';
+    const { rows: conflictingAssignments } = await client.query(
+      "SELECT 1 FROM teacher_assignments WHERE user_id=$1 AND role=$2 AND status IN ('pending','approved','review_required') LIMIT 1",
+      [user.id, conflictingRole],
+    );
+    if (conflictingAssignments.length) return { status: 409 as const, error: 'A teacher account must be either a class teacher or a subject teacher, never both.' };
     const { rows: classes } = await client.query('SELECT id FROM classes WHERE id=$1 AND school_code=$2', [class_id, user.school_code]);
     if (!classes[0]) return { status: 400 as const, error: 'The selected class does not belong to the teacher school.' };
     if (role === 'subject_teacher') {
@@ -826,7 +832,7 @@ router.post('/users/:id/assignments/:assignmentId/approve', async (req, res) => 
     if (!assignment) return { status: 404 as const, error: 'Assignment not found' };
     const conflictingRole = assignment.role === 'class_teacher' ? 'subject_teacher' : 'class_teacher';
     const { rows: otherRoleGrants } = await client.query(
-      "SELECT 1 FROM teacher_assignments WHERE user_id=$1 AND role=$2 AND status='approved' LIMIT 1",
+      "SELECT 1 FROM teacher_assignments WHERE user_id=$1 AND role=$2 AND status IN ('pending','approved','review_required') LIMIT 1",
       [user.id, conflictingRole],
     );
     if (otherRoleGrants.length) return { status: 409 as const, error: 'A teacher account cannot hold class-teacher and subject-teacher assignments at the same time.' };
