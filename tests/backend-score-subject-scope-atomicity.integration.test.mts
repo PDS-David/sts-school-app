@@ -383,9 +383,9 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     assert.equal(subjectTeacherCannotOverride.status, 403, 'subject teachers cannot overwrite a class-teacher mark');
     const { rows: calculatedScore } = await query(
       'SELECT total,grade,class_name FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3',
-      [studentIds[0], subjectIds[1], termIds[0]],
+      [studentIds[0], subjectIds[0], termIds[0]],
     );
-    assert.equal(Number(calculatedScore[0]?.total), 50, 'database calculates total from CA1 + CA2 + exam');
+    assert.equal(Number(calculatedScore[0]?.total), 55, 'class-teacher overwrite recalculates total from CA1 + CA2 + exam');
     assert.ok(calculatedScore[0]?.grade, 'server calculates and stores the grade');
     assert.equal(calculatedScore[0]?.class_name, 'Primary 4', 'score snapshot uses the physical report-roster class');
 
