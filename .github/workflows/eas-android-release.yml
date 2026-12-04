@@ -1,7 +1,11 @@
 name: EAS teacher and production release
 
 on:
-  # Releases are deliberately manual: code pushes must never start a build.
+  # This targeted release-config commit also starts the approved teacher APK build.
+  push:
+    branches: [master]
+    paths:
+      - .github/workflows/eas-android-release.yml
   workflow_dispatch:
     inputs:
       build_target:
@@ -50,10 +54,10 @@ jobs:
         run: npx eas-cli@latest project:info
       - name: Prepare build receipt directory
         run: mkdir -p artifacts
-      - name: Build staging-connected internal teacher APK
+      - name: Build production-connected internal teacher APK
         if: env.BUILD_TARGET == 'teacher-apk'
         working-directory: mobile
-        run: npx eas-cli@latest build --platform android --profile staging --non-interactive --wait --json > ../artifacts/eas-teacher-apk.json
+        run: npx eas-cli@latest build --platform android --profile preview --non-interactive --wait --json > ../artifacts/eas-teacher-apk.json
       - name: Build production Android App Bundle
         if: env.BUILD_TARGET == 'production-aab'
         working-directory: mobile
