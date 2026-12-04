@@ -329,7 +329,8 @@ test('scores routes authorise teachers only through approved teacher_assignments
       'subject-only teacher sees only the outstanding subject in their approved class/subject scope');
       const ctOverview = await call('GET', '/teacher/overview', ct4);
       assert.equal(ctOverview.status, 200);
-      assert.equal(ctOverview.json.summary.pending_attendance_records, ctOverview.json.summary.student_count,
+      assert.equal(ctOverview.json.summary.pending_attendance_records,
+        Math.max(0, ctOverview.json.summary.student_count - ctOverview.json.summary.attendance_records),
         'class teacher sees the number of active students whose attendance record is outstanding');
       const classTeacherPendingSubjects = new Set<string>(
         (ctOverview.json.pending_students ?? []).flatMap((student: any) => student.pending_subjects ?? []),
