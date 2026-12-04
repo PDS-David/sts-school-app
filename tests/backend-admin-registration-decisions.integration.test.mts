@@ -324,10 +324,10 @@ test('approval activates all pending self-registration teacher class/subject gra
     }
     const started = await startServer();
     server = started.server;
-    const response = await fetch(`${started.baseUrl}/admin/users/${teacher.id}/approve`, {
+    const response = await fetch(`${started.baseUrl}/registrations/${teacher.id}/allocate`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${admin.token}`, 'Content-Type': 'application/json' },
-      body: '{}',
+      body: JSON.stringify({ assignments: classes.flatMap(cls => subjects.map(subject => ({ class_id: Number(cls.id), role: 'subject_teacher', subject_id: Number(subject.id) }))) }),
     });
     assert.equal(response.status, 200, await response.text());
     const { rows: assignments } = await query(
@@ -335,7 +335,7 @@ test('approval activates all pending self-registration teacher class/subject gra
       [teacher.id],
     );
     assert.equal(assignments.length, 4);
-    assert.ok(assignments.every(row => row.status === 'approved' && row.origin === 'self_registration'));
+    assert.ok(assignments.every(row => row.status === 'approved' && row.origin === 'admin'));
     assert.ok(assignments.every(row => String(row.decided_by) === admin.id && row.decided_at));
     const grants = await loadTeacherGrants({ query }, teacher.id, 'secondary');
     assert.equal(grants.classTeacherClasses.length, 0);
@@ -361,10 +361,11 @@ test('Finance Admin registration approval provisions the central reporting grant
     await query('UPDATE users SET assigned_class=$1 WHERE id=$2', [className, teacher.id]);
     const started = await startServer();
     server = started.server;
-    const response = await fetch(`${started.baseUrl}/registrations/${teacher.id}/approve`, {
+    const { rows: classRows } = await query('SELECT id FROM classes WHERE school_code=$1 AND name=$2', ['primary', className]);
+    const response = await fetch(`${started.baseUrl}/registrations/${teacher.id}/allocate`, {
       method: 'POST',
       headers: { authorization: `Bearer ${financeAdmin.token}`, 'content-type': 'application/json' },
-      body: '{}',
+      body: JSON.stringify({ assignments: [{ class_id: Number(classRows[0].id), role: 'class_teacher', subject_id: null }] }),
     });
     assert.equal(response.status, 200, await response.text());
     const { rows } = await query(
