@@ -302,7 +302,8 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
      JOIN subjects su ON su.id=expected.id AND su.school_code=st.school_code`;
 
   const { rows: aggregateRows } = await query(
-    `SELECT COUNT(*) FILTER (WHERE sc.student_id IS NOT NULL
+    `SELECT COUNT(*)::int AS expected_score_entries,
+            COUNT(*) FILTER (WHERE sc.student_id IS NOT NULL
                          AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS started_score_entries,
             COUNT(*) FILTER (WHERE sc.total IS NOT NULL
                          AND (sc.ca1 IS NOT NULL OR sc.ca2 IS NOT NULL OR sc.exam IS NOT NULL))::int AS marked_score_entries,
@@ -419,14 +420,14 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
       status: curriculumAvailable ? 'available' : 'curriculum_unavailable',
       subject_count: curriculumSubjectCount,
       // Backward-compatible API name used by the teacher marking overview.
-      expected_score_entries: curriculumSubjectCount * rosterRows.length,
+      expected_score_entries: Number(summary.expected_score_entries ?? 0),
       started_score_entries: Number(summary.started_score_entries ?? 0),
     },
     summary: {
       ...summary,
       // Expected assessment rows are curriculum subjects × active physical-roster
       // students. The aggregate query's original count is the number already started.
-      expected_score_entries: curriculumSubjectCount * rosterRows.length,
+      expected_score_entries: Number(summary.expected_score_entries ?? 0),
       started_score_entries: Number(summary.started_score_entries ?? 0),
       // The count is derived only from the exact same active-roster list returned above.
       student_count: classLevelAllowed ? rosterRows.length : null,
