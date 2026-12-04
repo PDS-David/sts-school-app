@@ -261,10 +261,8 @@ router.post('/users', async (req, res) => {
   // is handing out for a limited time. Admin accounts never expire this way.
   const expiresAt = (role === 'teacher' || role === 'parent') ? (access_expires_at ?? null) : null;
 
-  // Teacher accounts: admin sets a temporary six-digit PIN directly,
-  // per explicit school-owner request — teachers sign in with the PIN
-  // the admin gave them and go straight to their dashboard (no forced
-  // first-sign-in change; they may change it voluntarily at any time),
+  // Teacher accounts: admin sets the four-digit numeric password directly.
+  // It works immediately at sign-in; no forced first-sign-in PIN setup is required.
   // rather than self-activating via a one-time code. Deliberately scoped to
   // 'teacher' only; every other role still goes through the Task C
   // activation-code flow below unchanged.
