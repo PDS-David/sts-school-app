@@ -423,6 +423,10 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
     },
     summary: {
       ...summary,
+      // Expected assessment rows are curriculum subjects × active physical-roster
+      // students. The aggregate query's original count is the number already started.
+      expected_score_entries: curriculumSubjectCount * rosterRows.length,
+      started_score_entries: Number(summary.expected_score_entries ?? 0),
       // The count is derived only from the exact same active-roster list returned above.
       student_count: classLevelAllowed ? rosterRows.length : null,
       average_score: summary.average_score == null ? null : Number(summary.average_score),
