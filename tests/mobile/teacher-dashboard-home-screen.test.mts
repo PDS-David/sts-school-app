@@ -22,9 +22,12 @@ test('dashboard class names come from approved API rows and are deduplicated wit
   assert.deepEqual(legacyUser, { assigned_class: '', assigned_class_names: [] });
   assert.deepEqual(names, ['Primary 4', 'Primary 5']);
   const screen = readFileSync('mobile/src/screens/teacher/TeacherDashboardHomeScreen.tsx', 'utf8');
-  assert.match(screen, /startTeacherDashboardClassesLoad/);
+  const roster = readFileSync('mobile/src/components/TeacherRosterList.tsx', 'utf8');
+  assert.match(screen, /TeacherRosterList/);
+  assert.match(roster, /api\.get\('\/academic\/classes'\)/);
+  assert.match(roster, /api\.get\('\/students'\)/);
   assert.doesNotMatch(screen, /user\?\.(?:assigned_class|assigned_class_names)/);
-  assert.doesNotMatch(screen, /scope:\s*['"]attendance['"]/);
+  assert.doesNotMatch(roster, /user\?\.(?:assigned_class|assigned_class_names)/);
 });
 
 test('dashboard class failure followed by retry returns approved classes', async () => {
