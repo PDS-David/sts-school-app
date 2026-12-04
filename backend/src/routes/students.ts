@@ -243,6 +243,53 @@ router.get('/report-roster/my-removals', requireRole('teacher'), async (req, res
   return res.json({ students: rows });
 });
 
+// ── GET /students/:id/progression-options ─────────────────────────────────────
+// Returns the actual adjacent classes from this school's configured class order.
+// The client displays these destinations before confirmation; the write endpoint
+// independently revalidates the transition while holding the roster membership lock.
+router.get('/:id/progression-options', requireRole('admin', 'teacher'), async (req, res) => {
+  const user = req.user!;
+  const { rows } = await query(
+    `SELECT s.school_code, m.class_name
+       FROM students s
+       JOIN report_roster_memberships m ON m.student_id=s.id
+      WHERE s.id=$1 AND s.deleted_at IS NULL AND m.status='active'`,
+    [req.params.id],
+  );
+  const membership = rows[0];
+  if (!membership) return res.status(404).json({ error: 'Student not found in the active physical report roster.' });
+  if (user.school_code && user.school_code !== membership.school_code) {
+    return res.status(404).json({ error: 'Student not found.' });
+  }
+  if (user.role === 'teacher') {
+    if (!user.school_code || user.school_code !== membership.school_code) {
+      return res.status(404).json({ error: 'Student not found.' });
+    }
+    const grants = await teacherGrantsFor(user);
+    if (!isClassTeacherFor(grants, membership.class_name)) {
+      return res.status(404).json({ error: 'Student not found in your assigned class.' });
+    }
+  }
+  const { rows: classRows } = await query(
+    'SELECT name FROM classes WHERE school_code=$1 ORDER BY id ASC',
+    [membership.school_code],
+  );
+  const names = classRows.map((row: any) => String(row.name));
+  const index = names.indexOf(membership.class_name);
+  if (index < 0) return res.status(409).json({ error: 'The current class is not in the configured school progression.' });
+  const crossSchoolTarget = crossSchoolPromotionFrom(membership.school_code, membership.class_name);
+  const nextClass = crossSchoolTarget?.toClass ?? names[index + 1] ?? null;
+  return res.json({
+    current_class: membership.class_name,
+    previous_class: names[index - 1] ?? null,
+    next_class: nextClass,
+    promote_requires_admin: !!crossSchoolTarget,
+    can_promote: !!nextClass && !crossSchoolTarget,
+    can_demote: !!names[index - 1],
+    can_retain: true,
+  });
+});
+
 // ── GET /students/:id ─────────────────────────────────────────────────────────
 // Scoped the same way as GET /students: global admins see any student;
 // school-bound admins and teachers are restricted to their own school_code.
