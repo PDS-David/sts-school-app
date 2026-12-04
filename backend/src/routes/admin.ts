@@ -266,8 +266,7 @@ router.post('/users', async (req, res) => {
   // 'teacher' only; every other role still goes through the Task C
   // activation-code flow below unchanged.
   if (role === 'teacher') {
-    // Administrator-issued four-digit numeric teacher password. It is peppered
-    // and stored as a normal credential: no forced PIN setup at first sign-in.
+    // Administrator-issued six-digit teacher PIN, stored using the shared PIN hash.
     if (typeof initial_password !== 'string' || !/^\d{6}$/.test(initial_password)) {
       return res.status(400).json({ error: TEACHER_PIN_FORMAT_MESSAGE, code: 'TEACHER_PIN_SIX_DIGITS_REQUIRED' });
     }
