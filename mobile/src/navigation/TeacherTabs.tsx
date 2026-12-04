@@ -12,6 +12,7 @@ import { AttendanceAccessProvider, useAttendanceAccess } from '../components/Att
 import TeacherDashboardHomeScreen from '../screens/teacher/TeacherDashboardHomeScreen';
 import TeacherStudentRecordScreen from '../screens/teacher/TeacherStudentRecordScreen';
 import TeacherClassesScreen from '../screens/teacher/TeacherClassesScreen';
+import TeacherAnalyticsScreen from '../screens/teacher/TeacherAnalyticsScreen';
 import TeacherMoreScreen from '../screens/teacher/TeacherMoreScreen';
 import TeacherQuestionReviewScreen from '../screens/teacher/TeacherQuestionReviewScreen';
 import TeacherAnnouncementsScreen from '../screens/teacher/TeacherAnnouncementsScreen';
@@ -54,6 +55,7 @@ function ReportsStackNavigator() {
   return (
     <ReportsStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
       <ReportsStack.Screen name="ReportsHome" component={TeacherClassesScreen} />
+      <ReportsStack.Screen name="TeacherAnalytics" component={TeacherAnalyticsScreen} options={{ headerShown: false }} />
       <ReportsStack.Screen name="Students" component={StudentsScreen} options={{ headerShown: true, title: 'Report Roster', ...opts }} />
       <ReportsStack.Screen name="TeacherStudentRecord" component={TeacherStudentRecordScreen} options={{ headerShown: true, title: 'Student Record', ...opts }} />
       <ReportsStack.Screen name="TeacherReport" component={TeacherReportScreen} options={{ headerShown: true, title: 'Student Term Report', ...opts }} />
