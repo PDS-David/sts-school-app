@@ -292,7 +292,7 @@ test('existing six-digit users (legacy and peppered hashes) go straight to their
 
 // ── Administrator-issued temporary PINs ──────────────────────────────────────
 
-test('admin PIN reset for student, parent and teacher: temporary PIN opens the dashboard, records untouched, voluntary change works', async () => {
+test('admin PIN reset for student and parent: temporary PIN opens the dashboard, records untouched, voluntary change works', async () => {
   for (const role of ['student', 'parent'] as const) {
     const acct = await makeExistingAccount(role, LEGACY_CODES['four-digit']);
     const before = await associations(acct.id, acct.studentId);
