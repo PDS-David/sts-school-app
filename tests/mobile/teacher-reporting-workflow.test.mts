@@ -73,3 +73,19 @@ test('dedicated teacher term/session reports provide period selection and show s
   assert.match(session, /report\.report_scope === 'class_teacher'/);
   assert.match(session, /report\.report_scope === 'subject_only'/);
 });
+test('class reporting completeness is reachable and lists the exact students and subjects still outstanding', () => {
+  const menu = read('mobile/src/screens/teacher/TeacherClassesScreen.tsx');
+  const tabs = read('mobile/src/navigation/TeacherTabs.tsx');
+  const dashboard = read('mobile/src/screens/teacher/TeacherDashboardHomeScreen.tsx');
+  const analytics = read('mobile/src/screens/teacher/TeacherAnalyticsScreen.tsx');
+  const route = read('backend/src/routes/scores.ts');
+  assert.match(menu, /label: 'Reporting Completeness'/);
+  assert.match(menu, /screen: 'TeacherAnalytics'/);
+  assert.match(tabs, /name="TeacherAnalytics" component=\{TeacherAnalyticsScreen\}/);
+  assert.match(dashboard, /Review reporting completeness and outstanding marks/);
+  assert.match(analytics, /pending_students/);
+  assert.match(analytics, /pending_subjects/);
+  assert.match(analytics, /selectedClass \? \{ class_name: selectedClass \}/);
+  assert.match(route, /pending_students: pendingStudentRows/);
+  assert.match(route, /HAVING COUNT\(sc\.total\) < COUNT\(\*\)/);
+});
