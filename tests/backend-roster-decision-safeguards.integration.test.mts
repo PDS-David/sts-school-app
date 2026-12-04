@@ -262,10 +262,14 @@ test('class locks never block authorized class teachers or administrators from p
   const target = await mk('subject');
   assert.equal((await decide(subjectOnly, target, { action: 'remove' })).status, 403);
   assert.deepEqual(await membership(target), { class_name: 'Primary 3', status: 'active' });
-  // T-003A-03: a class teacher of the class may also demote and reinstate within it, lock or no lock.
+  // A class teacher can demote a student as the saved annual decision, and can reinstate only their own removals.
   // adminOwn was promoted into Primary 4, which this teacher also holds, so it can be demoted back.
   assert.equal((await decide(f.multi, adminOwn, { action: 'demote' })).status, 200, 'class-teacher demote under a lock');
   assert.equal((await membership(adminOwn)).class_name, 'Primary 3');
+  const demotionEvents = await events(adminOwn);
+  assert.equal(demotionEvents.at(-1)?.details.decision, 'demote', 'teacher demotion is saved as a standing annual decision');
+  assert.equal((await listClass(f.multi, 'Primary 3')).find(r => r.id === adminOwn)?.roster_decision, 'demote');
+  assert.equal((await decide(f.multi, adminOwn, { action: 'demote' })).status, 409, 'a saved demotion cannot be repeated in the same year');
   const toReinstate = await mk('teacher-reinstate');
   assert.equal((await decide(f.multi, toReinstate, { action: 'remove' })).status, 200);
   assert.equal((await decide(f.multi, toReinstate, { action: 'reinstate' })).status, 200, 'class-teacher reinstate under a lock');
