@@ -87,6 +87,8 @@ test('class reporting completeness is reachable and lists the exact students and
   assert.match(analytics, /pending_students/);
   assert.match(analytics, /pending_subjects/);
   assert.match(analytics, /pending_attendance_records/);
+  assert.match(analytics, /pending_attendance_students/);
+  assert.match(route, /pending_attendance_students:/);
   assert.match(analytics, /No active subject reporting configuration/);
   assert.match(analytics, /A completely unentered assessment is not treated as an outstanding mark/);
   assert.match(route, /pending_attendance_records:/);
