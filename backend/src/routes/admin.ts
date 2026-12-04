@@ -589,7 +589,16 @@ router.put('/users/:id', async (req, res) => {
              [req.params.id, current.school_code, req.user!.id, current.assigned_class],
            );
          }
-         if (hasClassNames && current.assigned_class) {
+         if (convertedType) {
+           const previousRole = current.assigned_class ? 'class_teacher' : 'subject_teacher';
+           await client.query(
+             `UPDATE teacher_assignments SET status='inactive',decided_by=$2,decided_at=clock_timestamp(),
+                     review_note='Revoked on explicit class-teacher/subject-teacher role conversion',updated_at=clock_timestamp()
+               WHERE user_id=$1 AND role=$3 AND status IN ('pending','approved','review_required')`,
+             [req.params.id, req.user!.id, previousRole],
+           );
+         }
+         if (hasClassNames && current.assigned_class && !convertedType) {
            await client.query(
              `UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_ADDITIONAL_CLASS',
                      updated_at=clock_timestamp()
