@@ -1011,8 +1011,8 @@ router.post('/class-term-reports/generate', async (req, res) => {
   const className = typeof req.body?.class_name === 'string' ? req.body.class_name.trim() : '';
   const termId = Number(req.body?.term_id);
   const html = req.body?.report_html;
-  if (!className || !Number.isSafeInteger(termId) || termId <= 0 || typeof html !== 'string' || !html.trim() || html.length > 10_000_000) {
-    return res.status(400).json({ error: 'Provide a class, valid term, and consolidated report HTML (maximum 10 MB).' });
+  if (!className || !Number.isSafeInteger(termId) || termId <= 0 || typeof html !== 'string' || !html.trim() || html.length > 4_000_000) {
+    return res.status(400).json({ error: 'Provide a class, valid term, and consolidated report HTML (maximum 4 MB).' });
   }
   const { rows: settings } = await query('SELECT auto_generate FROM class_term_report_settings WHERE school_code=$1', [schoolCode]);
   if (settings[0]?.auto_generate !== true) return res.status(409).json({ error: 'Automatic consolidated report generation is disabled by the administrator.' });
