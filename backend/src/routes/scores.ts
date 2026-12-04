@@ -155,7 +155,7 @@ async function validateScoreWriteScope(
     // enter only their exact approved class/subject pairs. A saved demotion is
     // a valid progression decision for either teacher's reporting gate.
     if (user.role === 'teacher' &&
-        !(await hasSavedClassProgression(client, score.student_id, student.school_code)) {
+        !(await hasSavedClassProgression(client, score.student_id, student.school_code))) {
       return { status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
     }
 
