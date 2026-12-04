@@ -283,6 +283,7 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
         attendance_records: 0, weekly_effort_entries: 0,
       },
       subjects: [],
+      pending_students: [],
     });
   }
 
