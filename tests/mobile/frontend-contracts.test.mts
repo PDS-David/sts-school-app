@@ -70,13 +70,12 @@ test('teacher placement-decision screen is reachable and only offers teacher-per
   assert.ok(teacherTabs.includes('ReportsStack.Screen name="PromoteStudents"'));
   assert.ok(classesMenu.includes("screen: 'PromoteStudents'"));
   assert.ok(screen.includes('/promotion'));
-  // Backend (POST /students/:id/promotion) lets teachers promote/retain/remove only;
-  // demote, reinstate and the removed list are administrator-only.
+  // Class teachers can promote, retain and demote; reinstatement and the removed list remain restricted.
   assert.ok(
-    !screen.includes("'demote'") &&
+    screen.includes("'demote'") &&
     !screen.includes("'reinstate'") &&
     !screen.includes('report-roster/removed'),
-    'teacher screen must not call administrator-only roster actions'
+    'teacher screen exposes demotion but not administrator-only reinstatement or removed-list actions'
   );
 });
 
