@@ -152,8 +152,7 @@ router.post('/:id/allocate', async (req, res) => {
       `UPDATE teacher_assignments
           SET status='inactive',decided_by=$2,decided_at=clock_timestamp(),
               review_note='Superseded by explicit administrator allocation',updated_at=clock_timestamp()
-        WHERE user_id=$1 AND school_code=$3 AND origin='self_registration'
-          AND status IN ('pending','approved','review_required')`,
+        WHERE user_id=$1 AND school_code=$3 AND status IN ('pending','approved','review_required')`,
       [user.id, req.user!.id, user.school_code],
     );
 
