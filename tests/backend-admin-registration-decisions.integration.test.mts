@@ -334,9 +334,14 @@ test('approval activates all pending self-registration teacher class/subject gra
       'SELECT status,origin,decided_by,decided_at FROM teacher_assignments WHERE user_id=$1',
       [teacher.id],
     );
-    assert.equal(assignments.length, 4);
-    assert.ok(assignments.every(row => row.status === 'approved' && row.origin === 'admin'));
-    assert.ok(assignments.every(row => String(row.decided_by) === admin.id && row.decided_at));
+    assert.equal(assignments.length, 8, 'four historical requests and four actual administrator allocations are retained');
+    const historicalRequests = assignments.filter(row => row.origin === 'self_registration');
+    const actualGrants = assignments.filter(row => row.origin === 'admin');
+    assert.equal(historicalRequests.length, 4);
+    assert.ok(historicalRequests.every(row => row.status === 'inactive'));
+    assert.equal(actualGrants.length, 4);
+    assert.ok(actualGrants.every(row => row.status === 'approved'));
+    assert.ok(actualGrants.every(row => String(row.decided_by) === admin.id && row.decided_at));
     const grants = await loadTeacherGrants({ query }, teacher.id, 'secondary');
     assert.equal(grants.classTeacherClasses.length, 0);
     assert.deepEqual(Object.keys(grants.subjectGrants).sort(), classes.map(row => String(row.name)).sort());
