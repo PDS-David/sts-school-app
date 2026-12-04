@@ -10,8 +10,6 @@ import { useIsWide } from '../components/layout';
 import { AttendanceAccessProvider, useAttendanceAccess } from '../components/AttendanceAccess';
 
 import TeacherDashboardHomeScreen from '../screens/teacher/TeacherDashboardHomeScreen';
-import TeacherRecordsHomeScreen from '../screens/teacher/TeacherRecordsHomeScreen';
-import TeacherStudentRecordScreen from '../screens/teacher/TeacherStudentRecordScreen';
 import TeacherClassesScreen from '../screens/teacher/TeacherClassesScreen';
 import TeacherMoreScreen from '../screens/teacher/TeacherMoreScreen';
 import TeacherQuestionReviewScreen from '../screens/teacher/TeacherQuestionReviewScreen';
@@ -53,9 +51,7 @@ function DashStackNavigator() {
 function ReportsStackNavigator() {
   const { canTakeAttendance } = useAttendanceAccess();
   return (
-    <ReportsStack.Navigator id={undefined} initialRouteName="TeacherRecordsHome" screenOptions={{ headerShown: false }}>
-      <ReportsStack.Screen name="TeacherRecordsHome" component={TeacherRecordsHomeScreen} />
-      <ReportsStack.Screen name="TeacherStudentRecord" component={TeacherStudentRecordScreen} options={{ headerShown: true, title: 'Student Record', ...opts }} />
+    <ReportsStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
       <ReportsStack.Screen name="ReportsHome" component={TeacherClassesScreen} />
       <ReportsStack.Screen name="Students" component={StudentsScreen} options={{ headerShown: true, title: 'Report Roster', ...opts }} />
       <ReportsStack.Screen name="TeacherReport" component={TeacherReportScreen} options={{ headerShown: true, title: 'Student Term Report', ...opts }} />
