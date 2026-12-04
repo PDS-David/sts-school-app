@@ -16,6 +16,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 
 interface User {
+  teacher_assignments?: Array<{ id: string; class_name: string; role: string; subject_id: number | null; status: string; review_note?: string | null }>;
   id: string; username: string; full_name: string; role: string;
   school_code: string; assigned_class: string; is_active: boolean;
   access_expires_at: string | null;
@@ -405,6 +406,25 @@ function AdminUsersScreenContent() {
   };
 
 
+  const handleApproveTeacherAssignment = (u: User, assignment: NonNullable<User['teacher_assignments']>[number]) => {
+    setConfirmDialog({
+      title: 'Approve Teacher Class Access',
+      message: `Approve ${u.username} for ${assignment.class_name}${assignment.subject_id ? ` (subject ID ${assignment.subject_id})` : ''}? This grants access to this exact allocation.`,
+      confirmLabel: 'Approve Assignment',
+      destructive: false,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          await api.post(`/admin/users/${u.id}/assignments/${assignment.id}/approve`, {});
+          setInfoDialog({ title: 'Assignment Approved', message: `${assignment.class_name} is now an approved teacher assignment.` });
+          fetchUsers();
+        } catch (e: any) {
+          setInfoDialog({ title: 'Approval Failed', message: e?.response?.data?.error ?? 'Could not approve this teacher assignment.' });
+        }
+      },
+    });
+  };
+
   // Re-open a rejected teacher registration for a fresh decision. This does
   // not approve the account or change its pending class/subject requests.
   const handleRestoreRejectedTeacher = (u: User) => {
@@ -586,6 +606,16 @@ function AdminUsersScreenContent() {
             {actionsUser?.role === 'teacher' && actionsUser?.pending_admin_review && actionsUser?.is_active && (
               <Text style={styles.sheetMeta}>Use Registrations → Review & allocate to make a fresh teacher approval. This account has no teacher dashboard or class access until then.</Text>
             )}
+            {actionsUser?.role === 'teacher' && actionsUser?.teacher_assignments?.filter(a => a.status === 'review_required').map(assignment => (
+              <TouchableOpacity
+                key={assignment.id}
+                style={styles.sheetRow}
+                onPress={() => { const u = actionsUser!; handleApproveTeacherAssignment(u, assignment); }}
+              >
+                <Ionicons name="alert-circle" size={20} color={Colors.warning} />
+                <Text style={styles.sheetRowText}>Review & approve {assignment.class_name}{assignment.subject_id ? ` · Subject ${assignment.subject_id}` : ''}</Text>
+              </TouchableOpacity>
+            ))}
 
             {actionsUser?.pending_admin_review && actionsUser?.is_active && (
               <TouchableOpacity
