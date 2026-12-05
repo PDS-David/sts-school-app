@@ -24,6 +24,10 @@ import { termRank } from '../utils/terms.js';
 const router = Router();
 router.use(requireAuth, requireRole('admin'));
 
+class TeacherAssignmentConflictError extends Error {
+  constructor(message: string) { super(message); this.name = 'TeacherAssignmentConflictError'; }
+}
+
 type AdminSchoolScope =
   | { ok: true; schoolCode: string | null }
   | { ok: false; status: 400 | 403; error: string };
@@ -328,16 +332,33 @@ router.post('/users', async (req, res) => {
           if (classRows.length !== classNames.length) throw new TeacherAssignmentValidationError('Every additional or subject-teacher class must belong to the selected school.');
         }
         if (isClassTeacher) {
-          const classesToAssign = [assignedClassN!];
-          await client.query('SELECT id FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY name FOR UPDATE', [schoolCodeN, classesToAssign]);
-          const { rows: conflicts } = await client.query(
-            `SELECT assigned_class FROM users
-             WHERE role='teacher' AND school_code=$1 AND assigned_class IS NOT NULL
-               AND assigned_class=ANY($2::text[])
-             LIMIT 1`,
+          // Primary and additional classes all receive class-teacher authority.
+          // Lock their canonical rows in deterministic order before checking
+          // both modern grants and legacy primary-class ownership.
+          const classesToAssign = [assignedClassN!, ...classNames];
+          const { rows: lockedClasses } = await client.query(
+            'SELECT id FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY id FOR UPDATE',
             [schoolCodeN, classesToAssign],
           );
-          if (conflicts[0]) throw new TeacherAssignmentValidationError('One or more selected classes already have a class teacher. Edit the existing class teacher assignment instead.');
+          if (lockedClasses.length !== classesToAssign.length) {
+            throw new TeacherAssignmentValidationError('Every selected class must belong to the selected school.');
+          }
+          const classIds = lockedClasses.map((row: any) => row.id);
+          const { rows: grantConflicts } = await client.query(
+            `SELECT 1 FROM teacher_assignments
+              WHERE school_code=$1 AND class_id=ANY($2::int[])
+                AND role='class_teacher' AND status='approved' LIMIT 1`,
+            [schoolCodeN, classIds],
+          );
+          const { rows: legacyConflicts } = await client.query(
+            `SELECT 1 FROM users
+              WHERE role='teacher' AND school_code=$1
+                AND assigned_class=ANY($2::text[]) LIMIT 1`,
+            [schoolCodeN, classesToAssign],
+          );
+          if (grantConflicts.length || legacyConflicts.length) {
+            throw new TeacherAssignmentConflictError('One or more selected classes already have a class teacher. Edit the existing class teacher assignment instead.');
+          }
         }
         const { rows } = await client.query(
           `INSERT INTO users(username,password_hash,pin_hash_version,pin_set_at,role,full_name,school_code,assigned_class,assigned_class_names,
@@ -368,6 +389,9 @@ router.post('/users', async (req, res) => {
         return rows[0];
       });
     } catch (error) {
+      if (error instanceof TeacherAssignmentConflictError) {
+        return res.status(409).json({ error: error.message });
+      }
       if (error instanceof TeacherAssignmentValidationError) {
         return res.status(400).json({ error: error.message });
       }
@@ -537,16 +561,32 @@ router.put('/users/:id', async (req, res) => {
           throw new TeacherAssignmentValidationError('A subject teacher must have explicit class/subject pairs, at least one assigned class and one assigned subject.');
         }
         if (nextClass) {
-          const classesToAssign = [nextClass];
-          await client.query('SELECT id FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) FOR UPDATE', [nextSchool, classesToAssign]);
-          const { rows: conflicts } = await client.query(
-            `SELECT id, assigned_class FROM users
-             WHERE role='teacher' AND school_code=$1 AND id<>$3 AND assigned_class IS NOT NULL
-               AND assigned_class=ANY($2::text[])
-             LIMIT 1`,
+          const classesToAssign = [nextClass, ...nextClassNames];
+          // Lock every selected class before checking ownership. This serializes
+          // concurrent admin create/reassignment requests on the same class rows.
+          const { rows: lockedClasses } = await client.query(
+            'SELECT id FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY id FOR UPDATE',
+            [nextSchool, classesToAssign],
+          );
+          if (lockedClasses.length !== classesToAssign.length) {
+            throw new TeacherAssignmentValidationError('Every selected class must belong to the selected school.');
+          }
+          const classIds = lockedClasses.map((row: any) => row.id);
+          const { rows: grantConflicts } = await client.query(
+            `SELECT 1 FROM teacher_assignments
+              WHERE school_code=$1 AND class_id=ANY($2::int[])
+                AND role='class_teacher' AND status='approved' AND user_id<>$3 LIMIT 1`,
+            [nextSchool, classIds, req.params.id],
+          );
+          const { rows: legacyConflicts } = await client.query(
+            `SELECT 1 FROM users
+              WHERE role='teacher' AND school_code=$1 AND id<>$3
+                AND assigned_class=ANY($2::text[]) LIMIT 1`,
             [nextSchool, classesToAssign, req.params.id],
           );
-          if (conflicts[0]) throw new TeacherAssignmentValidationError('One or more selected classes already have a class teacher. Edit the existing class teacher assignment instead.');
+          if (grantConflicts.length || legacyConflicts.length) {
+            throw new TeacherAssignmentConflictError('One or more selected classes already have a class teacher. Edit the existing class teacher assignment instead.');
+          }
         }
       }
 
@@ -695,6 +735,9 @@ router.put('/users/:id', async (req, res) => {
       return { user: rows[0] };
     });
   } catch (error) {
+    if (error instanceof TeacherAssignmentConflictError) {
+      return res.status(409).json({ error: error.message });
+    }
     if (error instanceof TeacherAssignmentValidationError) {
       return res.status(400).json({ error: error.message });
     }
