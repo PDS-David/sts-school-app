@@ -1711,3 +1711,61 @@ test('a teacher account cannot be created as both class teacher and subject teac
     await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
   }
 });
+
+test('explicitly revoked subject grants stay revoked after assignment synchronization', async () => {
+  const suffix = unique();
+  const username = `bsec5-revoked-subject-${suffix}`;
+  const subjectId = await createSubject(`BSEC5 Revoked Subject ${suffix}`, 'primary');
+  let teacherId = '';
+  try {
+    const { rows: users } = await query(
+      `INSERT INTO users(username,password_hash,role,full_name,school_code,assigned_class,assigned_class_names,is_active)
+       VALUES($1,'test-hash','teacher','Revocation Regression Teacher','primary',NULL,$2::text[],TRUE)
+       RETURNING id`,
+      [username, ['Primary 1']],
+    );
+    teacherId = users[0].id;
+    const { rows: classes } = await query(
+      "SELECT id FROM classes WHERE school_code='primary' AND name='Primary 1' LIMIT 1",
+    );
+    assert.ok(classes[0], 'Primary 1 exists in the disposable test database');
+    await query('INSERT INTO teacher_subjects(user_id,subject_id) VALUES($1,$2)', [teacherId, subjectId]);
+    await query(
+      'INSERT INTO teacher_class_subjects(user_id,class_id,subject_id,created_by) VALUES($1,$2,$3,$4)',
+      [teacherId, classes[0].id, subjectId, adminId],
+    );
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+    const { rows: grants } = await query(
+      "SELECT id FROM teacher_assignments WHERE user_id=$1 AND role='subject_teacher' AND class_id=$2 AND subject_id=$3 AND status='approved'",
+      [teacherId, classes[0].id, subjectId],
+    );
+    assert.equal(grants.length, 1, 'the explicit legacy allocation is materialized as one approved grant');
+
+    const revoke = await fetch(
+      `${baseUrl}/admin/users/${teacherId}/assignments/${grants[0].id}/revoke`,
+      {
+        method: 'POST',
+        headers: { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ reason: 'School allocation withdrawn' }),
+      },
+    );
+    assert.equal(revoke.status, 200);
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId));
+
+    const { rows: history } = await query(
+      "SELECT status,legacy_ref->>'explicitly_revoked' AS explicitly_revoked FROM teacher_assignments WHERE user_id=$1 AND role='subject_teacher' AND class_id=$2 AND subject_id=$3 ORDER BY created_at",
+      [teacherId, classes[0].id, subjectId],
+    );
+    assert.equal(history.length, 1, 'synchronization must not create a replacement grant');
+    assert.equal(history[0].status, 'inactive');
+    assert.equal(history[0].explicitly_revoked, 'true');
+    const { rows: legacyPairs } = await query(
+      'SELECT 1 FROM teacher_class_subjects WHERE user_id=$1 AND class_id=$2 AND subject_id=$3',
+      [teacherId, classes[0].id, subjectId],
+    );
+    assert.equal(legacyPairs.length, 0, 'the revoked class/subject pair is removed from compatibility allocations');
+  } finally {
+    if (teacherId) await query('DELETE FROM users WHERE id=$1', [teacherId]);
+    await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
+  }
+});
