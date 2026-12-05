@@ -1,4 +1,5 @@
 name: EAS teacher and production release
+# Teacher APK release is triggered by an intentional workflow-only master update or manual dispatch.
 
 on:
   # This targeted release-config commit also starts the approved teacher APK build.
