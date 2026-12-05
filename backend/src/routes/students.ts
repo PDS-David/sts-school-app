@@ -358,7 +358,12 @@ router.get('/:id', requirePerm('students.read'), async (req, res) => {
        WHERE s.id=$1${schoolClause}${deletedClause} GROUP BY s.id, lu.username`;
   const { rows } = await query(teacherQuery, params);
   if (!rows[0]) return res.status(404).json({ error: 'Student not found' });
-  return res.json({ student: rows[0] });
+  // The detail screen must use the same live approved grant that authorized
+  // this read, not stale assigned_class fields retained in a login token.
+  const student = user.role === 'teacher'
+    ? { ...rows[0], can_manage_roster: teacherIsClassTeacher }
+    : rows[0];
+  return res.json({ student });
 });
 
 // ── POST /students ────────────────────────────────────────────────────────────
