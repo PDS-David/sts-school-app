@@ -6,13 +6,6 @@ import { audit } from '../utils/audit.js';
 
 const router = Router();
 router.use(requireAuth);
-router.use((req, res, next) => {
-  if (req.user?.role === 'teacher') {
-    return res.status(403).json({ error: 'Teacher accounts are limited to physical-class report workflows.' });
-  }
-  next();
-});
-
 const EVENT_COLUMNS = 'e.id, e.school_code, e.title, e.description, e.event_type, e.audience_role, e.class_name, e.start_at, e.end_at, e.created_at';
 const RANGE = "e.start_at >= now() - interval '30 days' AND e.start_at <= now() + interval '365 days'";
 
@@ -42,13 +35,28 @@ router.get('/', async (req, res) => {
     ));
   } else if (user.role === 'teacher') {
     if (user.school_code) {
+      // School-wide teacher events remain visible, while class-targeted events
+      // require a current approved assignment for that exact class.
       ({ rows } = await query(
         `SELECT ${EVENT_COLUMNS} FROM school_events e
           WHERE ${RANGE} AND e.school_code=$1
-            AND (e.audience_role IS NULL OR e.audience_role='teacher')
-            AND (e.class_name IS NULL OR e.class_name=$2::text)
+            AND (
+              (e.class_name IS NULL AND (e.audience_role IS NULL OR e.audience_role='teacher'))
+              OR (
+                (e.audience_role IS NULL OR e.audience_role='teacher')
+                AND EXISTS (
+                  SELECT 1
+                    FROM teacher_assignments ta
+                    JOIN classes c ON c.id = ta.class_id AND c.school_code = ta.school_code
+                   WHERE ta.user_id = $2
+                     AND ta.school_code = e.school_code
+                     AND ta.status = 'approved'
+                     AND c.name = e.class_name
+                )
+              )
+            )
           ORDER BY e.start_at ASC LIMIT 100`,
-        [user.school_code, user.assigned_class ?? null],
+        [user.school_code, user.id],
       ));
     }
   } else if (user.role === 'admin') {
