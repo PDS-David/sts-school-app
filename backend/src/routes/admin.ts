@@ -888,7 +888,7 @@ router.post('/users/:id/assignments', requireUuidParams('id'), async (req, res) 
     if (role === 'subject_teacher' && user.assigned_class) {
       return { status: 409 as const, error: 'A class-teacher account must be converted explicitly before subject-teacher allocation.' };
     }
-    const { rows: classes } = await client.query('SELECT id,name FROM classes WHERE id=$1 AND school_code=$2', [class_id, user.school_code]);
+    const { rows: classes } = await client.query('SELECT id,name FROM classes WHERE id=$1 AND school_code=$2 FOR UPDATE', [class_id, user.school_code]);
     if (!classes[0]) return { status: 400 as const, error: 'The selected class does not belong to the teacher school.' };
     if (role === 'class_teacher') {
       const { rows: existingClassTeacher } = await client.query(
@@ -980,8 +980,24 @@ router.post('/users/:id/assignments/:assignmentId/approve', requireUuidParams('i
       return { status: 409 as const, error: 'A teacher account must be either a class teacher or a subject teacher, never both.' };
     }
     if (!['pending', 'review_required'].includes(assignment.status)) return { status: 409 as const, error: 'Only a pending or review-required assignment can be approved.' };
-    const { rows: classes } = await client.query('SELECT id FROM classes WHERE id=$1 AND school_code=$2', [assignment.class_id, user.school_code]);
+    const { rows: classes } = await client.query('SELECT id FROM classes WHERE id=$1 AND school_code=$2 FOR UPDATE', [assignment.class_id, user.school_code]);
     if (!classes[0]) return { status: 400 as const, error: 'The assignment class does not belong to the teacher school.' };
+    if (assignment.role === 'class_teacher') {
+      const { rows: existingClassTeacher } = await client.query(
+        `SELECT 1 FROM teacher_assignments
+          WHERE school_code=$1 AND class_id=$2 AND role='class_teacher'
+            AND status='approved' AND user_id<>$3 LIMIT 1`,
+        [user.school_code, assignment.class_id, user.id],
+      );
+      const { rows: legacyClassTeacher } = await client.query(
+        `SELECT 1 FROM users WHERE role='teacher' AND school_code=$1 AND id<>$2
+          AND assigned_class=(SELECT name FROM classes WHERE id=$3) LIMIT 1`,
+        [user.school_code, user.id, assignment.class_id],
+      );
+      if (existingClassTeacher.length || legacyClassTeacher.length) {
+        return { status: 409 as const, error: 'This class already has an approved class teacher. Reassign or revoke the existing allocation first.' };
+      }
+    }
     if (assignment.subject_id !== null) {
       const { rows: subjects } = await client.query('SELECT id FROM subjects WHERE id=$1 AND school_code=$2', [assignment.subject_id, user.school_code]);
       if (!subjects[0]) return { status: 400 as const, error: 'The assignment subject does not belong to the teacher school.' };
