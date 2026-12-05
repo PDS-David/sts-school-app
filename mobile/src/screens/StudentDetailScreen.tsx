@@ -15,12 +15,12 @@ export default function StudentDetailScreen({ route, navigation }: any) {
   const { studentId } = route.params as { studentId: string };
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
+
+  const [student,   setStudent]   = useState<any>(null);
   // The server derives this flag from the live approved assignment for the
   // student's current roster class. Never trust cached legacy class fields.
   const isClassTeacher = user?.role === 'teacher' && student?.can_manage_roster === true;
   const isTeacher = isClassTeacher || isAdmin;
-
-  const [student,   setStudent]   = useState<any>(null);
   const [report,    setReport]    = useState<any>(null);
   const [loading,   setLoading]   = useState(true);
   const [refreshing,setRefreshing]= useState(false);
