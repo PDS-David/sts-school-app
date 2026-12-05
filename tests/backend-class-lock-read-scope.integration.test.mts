@@ -338,3 +338,5 @@ test('school-bound administrators cannot override academic school scope', async 
       [[globalAdmin.id, primaryAdmin.id]]);
   }
 });
+
+// CI validation marker: term creation fixtures provide explicit days_opened.
