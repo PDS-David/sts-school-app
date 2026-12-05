@@ -95,7 +95,7 @@ export default function ClassLockScreen({ navigation }: any) {
 
   const fetchLock = useCallback(async () => {
     const requestId = ++lockRequestRef.current;
-    if (!selClass || !selTerm) { setLock(null); setLockError(''); setLockLoading(false); return; }
+    if (!isAdmin || !selClass || !selTerm) { setLock(null); setLockError(''); setLockLoading(false); return; }
     setLockLoading(true);
     setLockError('');
     try {
@@ -153,11 +153,10 @@ export default function ClassLockScreen({ navigation }: any) {
       <PageContainer style={{ padding: Spacing.md }}>
         <Card style={{ marginBottom: Spacing.md }}>
           <Text style={styles.explainer}>
-            Locking a class stops any further changes to its scores, attendance,
-            remarks, and weekly efforts for the selected term — for every
-            teacher, including you. Use this once a term's records are final,
-            e.g. just before report cards are printed. You can unlock it again
-            any time to make a correction.
+            Locking a class stops teachers from changing its scores, attendance,
+            remarks, and weekly efforts for the selected term. Use this once a
+            term's records are final, for example before report cards are printed.
+            Only an administrator can unlock it for corrections.
           </Text>
         </Card>
 
@@ -166,22 +165,13 @@ export default function ClassLockScreen({ navigation }: any) {
             <Card style={{ marginBottom: Spacing.md }}>
               <View style={isWide ? styles.filterRow : undefined}>
                 <View style={isWide ? styles.filterCol : undefined}>
-                  {isAdmin ? (
-                    <>
-                      <Text style={styles.label}>Class</Text>
-                      <View style={styles.pickerWrap}>
-                        <Picker selectedValue={selClass} onValueChange={setSelClass}>
-                          <Picker.Item label="Select a class…" value="" />
-                          {classes.map(c => <Picker.Item key={c} label={c} value={c} />)}
-                        </Picker>
-                      </View>
-                    </>
-                  ) : (
-                    <>
-                      <Text style={styles.label}>Class</Text>
-                      <Text style={styles.readonlyValue}>{selClass}</Text>
-                    </>
-                  )}
+                  <Text style={styles.label}>Class</Text>
+                  <View style={styles.pickerWrap}>
+                    <Picker selectedValue={selClass} onValueChange={setSelClass}>
+                      <Picker.Item label="Select a class…" value="" />
+                      {classes.map(c => <Picker.Item key={c} label={c} value={c} />)}
+                    </Picker>
+                  </View>
                 </View>
 
                 <View style={isWide ? styles.filterCol : undefined}>
