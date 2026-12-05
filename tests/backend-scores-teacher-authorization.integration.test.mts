@@ -188,9 +188,10 @@ test('scores routes authorise teachers only through approved teacher_assignments
         'subject-teacher bulk marks entry follows the existing progression prerequisite');
       await query(
         `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
-         SELECT student_id,'retained','Primary 4',jsonb_build_object('academic_year',$2::text,'decision','retain','actor_role','teacher')
-           FROM unnest($1::uuid[]) AS student_id`,
-        [[noProgress, noProgressBulk], year],
+         VALUES
+           ($1,'retained','Primary 4',jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher')),
+           ($2,'retained','Primary 4',jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+        [noProgress, noProgressBulk, year],
       );
       assert.equal((await post(ct4, entry(noProgress, subB))).status, 200,
         'class teacher can enter marks after the progression decision is saved');
