@@ -1796,3 +1796,61 @@ test('explicitly revoked subject grants stay revoked after assignment synchroniz
     await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
   }
 });
+
+test('admin teacher creation rejects a class already held by an approved central grant', async () => {
+  await withAssignmentFixture(async (f) => {
+    const { rows: owners } = await query(
+      `INSERT INTO users(username,password_hash,role,full_name,school_code,is_active)
+       VALUES($1,'test-hash','teacher','Central Grant Owner','primary',TRUE) RETURNING id`,
+      [`central-create-owner-${unique()}`],
+    );
+    const ownerId = String(owners[0].id);
+    try {
+      await query(
+        `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin)
+         SELECT $1,'primary',id,'class_teacher','approved','admin'
+           FROM classes WHERE school_code='primary' AND name=$2`,
+        [ownerId, f.classA],
+      );
+      const response = await postUser({
+        full_name: 'Duplicate Central Class Teacher',
+        role: 'teacher',
+        school_code: 'primary',
+        assigned_class: f.classA,
+        assigned_class_names: [],
+        assigned_subject_ids: [],
+        initial_password: '482193',
+      });
+      assert.equal(response.status, 409, await response.text());
+    } finally {
+      await query('DELETE FROM users WHERE id=$1', [ownerId]);
+    }
+  });
+});
+
+test('admin teacher reassignment rejects a class held only by an approved central grant', async () => {
+  await withAssignmentFixture(async (f) => {
+    const movingTeacherId = await createClassTeacher(f, f.classA);
+    const { rows: owners } = await query(
+      `INSERT INTO users(username,password_hash,role,full_name,school_code,is_active)
+       VALUES($1,'test-hash','teacher','Central Grant Owner','primary',TRUE) RETURNING id`,
+      [`central-reassign-owner-${unique()}`],
+    );
+    const ownerId = String(owners[0].id);
+    try {
+      await query(
+        `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin)
+         SELECT $1,'primary',id,'class_teacher','approved','admin'
+           FROM classes WHERE school_code='primary' AND name=$2`,
+        [ownerId, f.classB],
+      );
+      const response = await putUser(movingTeacherId, { assigned_class: f.classB });
+      assert.equal(response.status, 409, await response.text());
+      const { rows: retained } = await query('SELECT assigned_class FROM users WHERE id=$1', [movingTeacherId]);
+      assert.equal(retained[0].assigned_class, f.classA,
+        'a rejected reassignment must leave the original teacher allocation unchanged');
+    } finally {
+      await query('DELETE FROM users WHERE id=$1', [ownerId]);
+    }
+  });
+});
