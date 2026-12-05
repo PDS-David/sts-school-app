@@ -161,6 +161,7 @@ test('class teacher: reads, creates, edits and decides only in an approved class
   assert.equal(detail.status, 200);
   const student = ((await detail.json()) as { student: Record<string, unknown> }).student;
   assert.equal(student.gender, 'F', 'a class teacher sees personal fields of their own class');
+  assert.equal(student.can_manage_roster, true, 'detail permissions reflect the live approved class-teacher grant');
   assert.equal((await get(teacher, `/${p5}`)).status, 404, 'a student outside the approved class is not found');
 
   // create: approved class yes, other class / other school no, parent linkage no
@@ -233,6 +234,7 @@ test('subject teacher: read-only roster of the approved (class, subject) scope; 
   assert.equal(detail.status, 200);
   const student = ((await detail.json()) as { student: Record<string, unknown> }).student;
   assert.equal(student.gender, undefined, 'subject-only teachers receive the minimal row');
+  assert.equal(student.can_manage_roster, false, 'subject-only teachers cannot manage physical roster decisions');
   assert.equal(student.date_of_birth, undefined);
   assert.equal((await get(teacher, `/${p5}`)).status, 404);
 
