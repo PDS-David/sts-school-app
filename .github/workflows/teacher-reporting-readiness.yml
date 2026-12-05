@@ -8,6 +8,13 @@ on:
       - "backend/src/routes/attendance.ts"
       - "backend/src/routes/academic.ts"
       - "backend/src/routes/students.ts"
+      - "backend/src/routes/reportSubmissions.ts"
+      - "backend/src/utils/consolidatedReportHtml.ts"
+      - "backend/migrations/0032_teacher_report_submission_resubmissions.sql"
+      - "mobile/src/screens/admin/ReportSubmissionInboxScreen.tsx"
+      - "mobile/src/screens/teacher/TeacherReportSubmissionScreen.tsx"
+      - "tests/backend-teacher-report-submissions.integration.test.mts"
+      - "tests/consolidated-report-html-sanitizer.test.mts"
       - "backend/src/utils/teacherAuthorization.ts"
       - "backend/src/utils/scope.ts"
       - "mobile/src/navigation/TeacherTabs.tsx"
@@ -42,6 +49,13 @@ on:
       - "backend/src/routes/attendance.ts"
       - "backend/src/routes/academic.ts"
       - "backend/src/routes/students.ts"
+      - "backend/src/routes/reportSubmissions.ts"
+      - "backend/src/utils/consolidatedReportHtml.ts"
+      - "backend/migrations/0032_teacher_report_submission_resubmissions.sql"
+      - "mobile/src/screens/admin/ReportSubmissionInboxScreen.tsx"
+      - "mobile/src/screens/teacher/TeacherReportSubmissionScreen.tsx"
+      - "tests/backend-teacher-report-submissions.integration.test.mts"
+      - "tests/consolidated-report-html-sanitizer.test.mts"
       - "backend/src/utils/teacherAuthorization.ts"
       - "backend/src/utils/scope.ts"
       - "mobile/src/navigation/TeacherTabs.tsx"
@@ -115,6 +129,8 @@ jobs:
           tests/backend-student-report-term-scope.integration.test.mts
           tests/backend-session-report-completeness.integration.test.mts
           tests/backend-attendance-remarks-teacher-authorization.integration.test.mts
+          tests/backend-teacher-report-submissions.integration.test.mts
+          tests/consolidated-report-html-sanitizer.test.mts
           tests/backend-teacher-remarks-workflow.integration.test.mts
       - name: Run mobile teacher reporting and print/export policy regressions
         run: >-
