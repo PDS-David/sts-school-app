@@ -1,3 +1,4 @@
+// CI validation only: exercise teacher access-expiry preservation against current master.
 import 'express-async-errors';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
