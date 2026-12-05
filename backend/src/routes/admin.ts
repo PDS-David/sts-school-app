@@ -881,8 +881,27 @@ router.post('/users/:id/assignments', async (req, res) => {
     if (role === 'subject_teacher' && user.assigned_class) {
       return { status: 409 as const, error: 'A class-teacher account must be converted explicitly before subject-teacher allocation.' };
     }
-    const { rows: classes } = await client.query('SELECT id,name FROM classes WHERE id=$1 AND school_code=$2', [class_id, user.school_code]);
+    const { rows: classes } = await client.query(
+      'SELECT id,name FROM classes WHERE id=$1 AND school_code=$2 FOR UPDATE',
+      [class_id, user.school_code],
+    );
     if (!classes[0]) return { status: 400 as const, error: 'The selected class does not belong to the teacher school.' };
+    if (role === 'class_teacher') {
+      const { rows: grantConflicts } = await client.query(
+        `SELECT 1 FROM teacher_assignments
+          WHERE school_code=$1 AND class_id=$2 AND role='class_teacher'
+            AND status='approved' AND user_id<>$3 LIMIT 1`,
+        [user.school_code, class_id, user.id],
+      );
+      const { rows: legacyConflicts } = await client.query(
+        `SELECT 1 FROM users
+          WHERE role='teacher' AND school_code=$1 AND id<>$2 AND assigned_class=$3 LIMIT 1`,
+        [user.school_code, user.id, classes[0].name],
+      );
+      if (grantConflicts.length || legacyConflicts.length) {
+        return { status: 409 as const, error: 'This class already has an approved class teacher.' };
+      }
+    }
     if (role === 'subject_teacher') {
       const { rows: subjects } = await client.query('SELECT id FROM subjects WHERE id=$1 AND school_code=$2', [subject_id, user.school_code]);
       if (!subjects[0]) return { status: 400 as const, error: 'The selected subject does not belong to the teacher school.' };
