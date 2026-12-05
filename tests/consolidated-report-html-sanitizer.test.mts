@@ -1,3 +1,4 @@
+// CI validation only: exercise the HTML allowlist and sanitizer regression suite on current master.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { sanitizeConsolidatedReportHtml } from '../backend/src/utils/consolidatedReportHtml.js';
