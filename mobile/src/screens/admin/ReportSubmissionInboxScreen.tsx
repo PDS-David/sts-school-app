@@ -1,84 +1,110 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, ScrollView, Text, TextInput, View } from 'react-native';
+import { Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
-import api from '../../api/client';
+import api, { BASE_URL, getAccessTokenForFileDownload } from '../../api/client';
 import { useAdminSchool } from '../../api/AdminSchoolContext';
 import { AppHeader } from '../../components/AppHeader';
 import { Btn, Card, Empty, Loader } from '../../components/UI';
 import { Colors, Fonts, Spacing } from '../../theme';
 
-function bytesToBase64(bytes: Uint8Array): string {
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-  let output = '';
-  for (let i = 0; i < bytes.length; i += 3) {
-    const a = bytes[i];
-    const hasB = i + 1 < bytes.length;
-    const hasC = i + 2 < bytes.length;
-    const b = hasB ? bytes[i + 1] : 0;
-    const c = hasC ? bytes[i + 2] : 0;
-    output += alphabet[a >> 2];
-    output += alphabet[((a & 3) << 4) | (b >> 4)];
-    output += hasB ? alphabet[((b & 15) << 2) | (c >> 6)] : '=';
-    output += hasC ? alphabet[c & 63] : '=';
-  }
-  return output;
-}
+type SubmissionStatus = 'submitted' | 'accepted' | 'returned';
+const FILTERS: Array<{ value: SubmissionStatus; label: string }> = [
+  { value: 'submitted', label: 'Outstanding' },
+  { value: 'returned', label: 'Returned' },
+  { value: 'accepted', label: 'Accepted' },
+];
+const safeFileName = (value: string) => value.replace(/[^a-z0-9._-]/gi, '-') || 'teacher-report.pdf';
 
 export default function ReportSubmissionInboxScreen() {
   const { selectedSchoolCode } = useAdminSchool();
   const [submissions, setSubmissions] = useState<any[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [statusFilter, setStatusFilter] = useState<SubmissionStatus>('submitted');
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   const load = useCallback(async () => {
     if (!selectedSchoolCode) { setSubmissions([]); setLoading(false); return; }
     setLoading(true);
     setError('');
     try {
-      const { data } = await api.get('/report-submissions', { params: { school_code: selectedSchoolCode } });
+      const { data } = await api.get('/report-submissions', {
+        params: { school_code: selectedSchoolCode, status: statusFilter },
+      });
       setSubmissions(Array.isArray(data?.submissions) ? data.submissions : []);
     } catch (e: any) {
       setError(e?.response?.data?.error ?? 'Could not load teacher report submissions.');
     } finally { setLoading(false); }
-  }, [selectedSchoolCode]);
+  }, [selectedSchoolCode, statusFilter]);
 
   useEffect(() => { void load(); }, [load]);
 
   const download = async (item: any) => {
     setWorking(item.id);
+    setError('');
+    setNotice('');
+    let partialUri = '';
     try {
-      const { data } = await api.get('/report-submissions/' + item.id + '/file', { responseType: 'arraybuffer' });
+      const fileName = safeFileName(item.file_name);
+      if (Platform.OS === 'web') {
+        const { data } = await api.get('/report-submissions/' + encodeURIComponent(item.id) + '/file', { responseType: 'blob' });
+        const objectUrl = URL.createObjectURL(data);
+        const anchor = document.createElement('a');
+        anchor.href = objectUrl;
+        anchor.download = fileName;
+        anchor.click();
+        URL.revokeObjectURL(objectUrl);
+        setNotice('The PDF download has started.');
+        return;
+      }
       if (!FileSystem.documentDirectory) throw new Error('Local document storage is unavailable.');
       const folder = FileSystem.documentDirectory + 'teacher-report-submissions/';
-      await FileSystem.makeDirectoryAsync(folder, { intermediates: true }).catch(() => undefined);
-      const uri = folder + item.file_name.replace(/[^a-z0-9._-]/gi, '-');
-      const bytes = new Uint8Array(data);
-      await FileSystem.writeAsStringAsync(uri, bytesToBase64(bytes), { encoding: FileSystem.EncodingType.Base64 });
-      if (!(await Sharing.isAvailableAsync())) throw new Error('File sharing is not available on this device.');
-      await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: item.file_name, UTI: 'com.adobe.pdf' });
+      await FileSystem.makeDirectoryAsync(folder, { intermediates: true });
+      partialUri = folder + item.id + '-' + fileName;
+      const token = await getAccessTokenForFileDownload();
+      if (!token) throw new Error('Your session has expired. Sign in again before downloading this report.');
+      const result = await FileSystem.downloadAsync(
+        BASE_URL + '/report-submissions/' + encodeURIComponent(item.id) + '/file',
+        partialUri,
+        { headers: { Authorization: 'Bearer ' + token } },
+      );
+      if (result.status !== 200) throw new Error(result.status === 401 ? 'Your session has expired. Sign in again and retry.' : 'The server could not complete this PDF download (HTTP ' + result.status + ').');
+      const info = await FileSystem.getInfoAsync(result.uri);
+      if (!info.exists || !info.size || info.size < 8) throw new Error('The downloaded PDF is incomplete. Retry the download.');
+      const expectedLength = Number(result.headers?.['content-length'] ?? 0);
+      if (expectedLength > 0 && info.size !== expectedLength) throw new Error('The PDF download was interrupted. Retry the download.');
+      const signature = await FileSystem.readAsStringAsync(result.uri, {
+        encoding: FileSystem.EncodingType.UTF8, position: 0, length: 5,
+      });
+      if (signature !== '%PDF-') throw new Error('The downloaded file is not a valid PDF.');
+      if (!(await Sharing.isAvailableAsync())) throw new Error('The PDF is saved on this device, but file sharing is unavailable.');
+      await Sharing.shareAsync(result.uri, { mimeType: 'application/pdf', dialogTitle: fileName, UTI: 'com.adobe.pdf' });
+      partialUri = '';
+      setNotice('The report PDF is ready to view or share.');
     } catch (e: any) {
-      Alert.alert('Download failed', e?.response?.data?.error ?? e?.message ?? 'Could not download this report.');
+      if (partialUri && Platform.OS !== 'web') await FileSystem.deleteAsync(partialUri, { idempotent: true }).catch(() => undefined);
+      setError(e?.response?.data?.error ?? e?.message ?? 'Could not download this report. Check the connection and retry.');
     } finally { setWorking(''); }
   };
 
   const review = async (item: any, status: 'accepted' | 'returned') => {
     const note = notes[item.id]?.trim() ?? '';
     if (status === 'returned' && !note) {
-      Alert.alert('Reason required', 'Enter a reason before returning this report to the teacher.');
+      setError('Enter a reason before returning this report to the teacher.');
       return;
     }
     setWorking(item.id);
     setError('');
+    setNotice('');
     try {
       await api.patch('/report-submissions/' + item.id + '/review', {
         school_code: selectedSchoolCode, status, review_note: note,
       });
       await load();
-      Alert.alert(status === 'accepted' ? 'Report accepted' : 'Report returned',
-        status === 'accepted' ? 'The submission has been accepted.' : 'The teacher can see the return reason and submit a corrected report.');
+      setNotice(status === 'accepted' ? 'The report was accepted.' : 'The report was returned. The teacher can submit a corrected version linked to this record.');
     } catch (e: any) {
       setError(e?.response?.data?.error ?? 'Could not update the submission.');
     } finally { setWorking(''); }
@@ -87,20 +113,26 @@ export default function ReportSubmissionInboxScreen() {
   if (loading) return <Loader />;
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
-      <AppHeader title="Teacher Report Submissions" subtitle="Administrator inbox · Review uploaded PDFs" />
+      <AppHeader title="Teacher Report Submissions" subtitle="Outstanding reports first · Review uploaded PDFs" />
       <ScrollView contentContainerStyle={{ padding: Spacing.md }}>
         {!selectedSchoolCode && <Empty message="Select a school to view its report submissions." />}
-        {!!error && <Card style={{ marginBottom: Spacing.sm }}><Text style={{ color: Colors.error }}>{error}</Text><Btn label="Retry" variant="outline" onPress={() => load()} /></Card>}
-        {selectedSchoolCode && submissions.length === 0 && <Empty message="No teacher reports have been submitted for this school." />}
+        {!!error && <Card style={{ marginBottom: Spacing.sm }}><Text accessibilityRole="alert" style={{ color: Colors.error }}>{error}</Text><Btn label="Retry" variant="outline" onPress={() => load()} /></Card>}
+        {!!notice && <Card style={{ marginBottom: Spacing.sm }}><Text style={{ color: Colors.success }}>{notice}</Text></Card>}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs, marginBottom: Spacing.md }}>
+          {FILTERS.map(filter => <Btn key={filter.value} label={filter.label} variant={statusFilter === filter.value ? 'primary' : 'outline'} onPress={() => setStatusFilter(filter.value)} />)}
+        </View>
+        {selectedSchoolCode && submissions.length === 0 && <Empty message={statusFilter === 'submitted' ? 'No outstanding report submissions. Returned and accepted history is available in the other filters.' : 'No ' + statusFilter + ' report records for this school.'} />}
         {submissions.map(item => (
           <Card key={item.id} style={{ marginBottom: Spacing.sm }}>
             <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800' }}>{item.class_name} · {item.term_name} · {item.academic_year}</Text>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginTop: 4 }}>{item.teacher_name} ({item.teacher_username})</Text>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: 3 }}>{item.file_name} · {item.roster_student_count} students · {(Number(item.file_size) / 1024).toFixed(1)} KB</Text>
-            <Text style={{ color: item.status === 'submitted' ? Colors.primary : Colors.error, fontWeight: '700', marginTop: Spacing.xs }}>Status: {item.status}</Text>
+            <Text style={{ color: item.status === 'submitted' ? Colors.primary : item.status === 'accepted' ? Colors.success : Colors.error, fontWeight: '700', marginTop: Spacing.xs }}>Status: {item.status}</Text>
+            {!!item.supersedes_submission_id && <Text style={{ color: Colors.primary, fontSize: Fonts.sizes.xs }}>Corrected resubmission · replaces {item.supersedes_submission_id}</Text>}
+            {!!item.superseded_by_submission_id && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>Earlier version · superseded by {item.superseded_by_submission_id}</Text>}
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>Submitted: {new Date(item.submitted_at).toLocaleString()}</Text>
             {!!item.review_note && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginTop: 5 }}>Review note: {item.review_note}</Text>}
-            <Btn label={working === item.id ? 'Working…' : 'Download / view PDF'} variant="outline" onPress={() => download(item)} disabled={!!working} style={{ marginTop: Spacing.sm }} />
+            <Btn label={working === item.id ? 'Downloading…' : 'Download / view PDF'} variant="outline" onPress={() => download(item)} disabled={!!working} style={{ marginTop: Spacing.sm }} />
             {item.status === 'submitted' && <>
               <TextInput
                 value={notes[item.id] ?? ''}

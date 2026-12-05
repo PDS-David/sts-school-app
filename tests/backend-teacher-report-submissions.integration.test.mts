@@ -84,7 +84,7 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     });
     const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
     const pdf = Buffer.from('%PDF-1.4\nSTS teacher report submission test\n%%EOF\n', 'ascii');
-    const post = async (token: string, reportScope: string, key: string, bytes = pdf) => {
+    const post = async (token: string, reportScope: string, key: string, bytes = pdf, supersedes?: string) => {
       const form = new FormData();
       form.set('class_name', className);
       form.set('term_id', String(ids.termId));
@@ -92,6 +92,7 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
       form.set('report_scope', reportScope);
       form.set('roster_student_count', '1');
       form.set('submission_key', key);
+      if (supersedes) form.set('supersedes_submission_id', supersedes);
       form.set('report', new Blob([bytes.toString('ascii')], { type: 'application/pdf' }), 'class-report.pdf');
       return fetch(base + '/report-submissions', {
         method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form,
@@ -127,6 +128,7 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     const inboxRows = (await inbox.json() as any).submissions;
     assert.equal(inboxRows.length, 1);
     assert.equal(inboxRows[0].teacher_name, 'Report Submission class');
+    assert.equal(inboxRows[0].status, 'submitted');
 
     const teacherDownload = await fetch(base + '/report-submissions/' + submissionId + '/file', {
       headers: { Authorization: 'Bearer ' + classToken },
@@ -147,8 +149,33 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     });
     assert.equal(returned.status, 200);
     assert.equal((await returned.json() as any).submission.status, 'returned');
+    const outstandingAfterReturn = await fetch(base + '/report-submissions?school_code=' + schoolCode, {
+      headers: { Authorization: 'Bearer ' + adminToken },
+    });
+    assert.equal(((await outstandingAfterReturn.json() as any).submissions).length, 0, 'returned versions do not clutter the outstanding inbox');
+    const returnedInbox = await fetch(base + '/report-submissions?school_code=' + schoolCode + '&status=returned', {
+      headers: { Authorization: 'Bearer ' + adminToken },
+    });
+    assert.equal(((await returnedInbox.json() as any).submissions).length, 1);
     const historyAfterReturn = await fetch(base + '/report-submissions/mine', { headers: { Authorization: 'Bearer ' + classToken } });
     assert.equal(((await historyAfterReturn.json() as any).submissions)[0].review_note, 'Please correct the class remarks.');
+
+    const corrected = await post(classToken, 'class_teacher', 'corrected-report-' + suffix, pdf, submissionId);
+    assert.equal(corrected.status, 201, 'a returned report can be corrected and resubmitted');
+    const correctedBody = await corrected.json() as any;
+    assert.equal(correctedBody.submission.supersedes_submission_id, submissionId);
+    const correctedInbox = await fetch(base + '/report-submissions?school_code=' + schoolCode, {
+      headers: { Authorization: 'Bearer ' + adminToken },
+    });
+    const correctedRows = (await correctedInbox.json() as any).submissions;
+    assert.equal(correctedRows.length, 1);
+    assert.equal(correctedRows[0].id, correctedBody.submission.id);
+    const historyWithCorrection = await fetch(base + '/report-submissions/mine', { headers: { Authorization: 'Bearer ' + classToken } });
+    const historyRows = (await historyWithCorrection.json() as any).submissions;
+    assert.equal(historyRows.length, 2);
+    assert.equal(historyRows.find((row: any) => row.id === submissionId).superseded_by_submission_id, correctedBody.submission.id);
+    assert.equal((await post(classToken, 'class_teacher', 'duplicate-correction-' + suffix, pdf, submissionId)).status, 409,
+      'one returned version cannot be corrected twice');
 
     assert.equal((await post(subjectToken, 'class_teacher', 'subject-wrong-' + suffix)).status, 403);
     const subjectSubmitted = await post(subjectToken, 'subject_only', 'subject-report-' + suffix);
@@ -161,6 +188,15 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     });
     assert.equal(accepted.status, 200);
     assert.equal((await accepted.json() as any).submission.status, 'accepted');
+
+    const largePdf = Buffer.concat([Buffer.from('%PDF-1.7\\n'), Buffer.alloc(8 * 1024 * 1024, 0x20), Buffer.from('\\n%%EOF')]);
+    const largeSubmission = await post(classToken, 'class_teacher', 'large-report-' + suffix, largePdf);
+    assert.equal(largeSubmission.status, 201, 'large valid PDFs below the configured 12 MB limit are accepted');
+    const largeId = String((await largeSubmission.json() as any).submission.id);
+    const largeDownload = await fetch(base + '/report-submissions/' + largeId + '/file', { headers: { Authorization: 'Bearer ' + adminToken } });
+    assert.equal(largeDownload.status, 200);
+    assert.equal(Number(largeDownload.headers.get('content-length')), largePdf.length);
+    assert.deepEqual(Buffer.from(await largeDownload.arrayBuffer()), largePdf);
   } finally {
     if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
     await query('DELETE FROM teacher_report_submissions WHERE school_code=$1', [schoolCode]).catch(() => undefined);

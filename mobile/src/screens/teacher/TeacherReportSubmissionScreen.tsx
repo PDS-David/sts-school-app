@@ -25,6 +25,7 @@ type LocalJob = {
   status: 'ready_to_submit' | 'submitted';
   server_submission_id?: string;
   submitted_at?: string;
+  supersedes_submission_id?: string;
 };
 
 const localKey = (userId: string) => 'sts.teacher-report-jobs.v1.' + userId;
@@ -56,6 +57,7 @@ export default function TeacherReportSubmissionScreen() {
   const [generating, setGenerating] = useState(false);
   const [uploadingKey, setUploadingKey] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   const persistJobs = useCallback(async (next: LocalJob[]) => {
     if (!user?.id) return;
@@ -145,7 +147,7 @@ export default function TeacherReportSubmissionScreen() {
       const path = preparedPath(user.id, className, Number(termId));
       await FileSystem.writeAsStringAsync(path, JSON.stringify(reports), { encoding: FileSystem.EncodingType.UTF8 });
       setPrepared(true);
-      Alert.alert('Offline data prepared', reports.length + ' student reports are saved on this device. You can now generate the PDF without internet access.');
+      setNotice(reports.length + ' student reports are saved on this device. You can now generate the PDF without internet access.');
     } catch (e: any) {
       setError(e?.response?.data?.error ?? e?.message ?? 'Could not prepare offline report data. Check your connection and reporting records.');
     } finally {
@@ -189,7 +191,7 @@ export default function TeacherReportSubmissionScreen() {
         status: 'ready_to_submit',
       };
       await persistJobs([job, ...jobs]);
-      Alert.alert('Report generated offline', fileName + ' is saved on this device. Upload it when you are connected.');
+      setNotice(fileName + ' is saved on this device. Upload it when you are connected.');
     } catch (e: any) {
       setError(e?.response?.data?.error ?? e?.message ?? 'Could not generate the report PDF.');
     } finally {
@@ -211,17 +213,24 @@ export default function TeacherReportSubmissionScreen() {
       form.append('report_scope', job.report_scope);
       form.append('roster_student_count', String(job.roster_student_count));
       form.append('submission_key', job.submission_key);
+      const priorReturned = serverSubmissions.find((item: any) =>
+        item.status === 'returned' && !item.superseded_by_submission_id &&
+        item.class_name === job.class_name && Number(item.term_id) === job.term_id &&
+        item.report_scope === job.report_scope,
+      );
+      if (priorReturned?.id) form.append('supersedes_submission_id', String(priorReturned.id));
       form.append('report', { uri: job.file_uri, name: job.file_name, type: 'application/pdf' } as any);
       const { data } = await api.post('/report-submissions', form);
       const updated: LocalJob = {
         ...job, status: 'submitted',
         server_submission_id: data?.submission?.id,
+        supersedes_submission_id: data?.submission?.supersedes_submission_id ?? priorReturned?.id,
         submitted_at: data?.submission?.submitted_at ?? new Date().toISOString(),
       };
       await persistJobs(jobs.map(item => item.submission_key === job.submission_key ? updated : item));
       const remote = await api.get('/report-submissions/mine').catch(() => null);
       if (remote) setServerSubmissions(remote.data?.submissions ?? []);
-      Alert.alert('Report submitted', 'The administrator has received your report file.');
+      setNotice(priorReturned ? 'Corrected report submitted and linked to the returned version.' : 'The administrator has received your report file.');
     } catch (e: any) {
       setError(e?.response?.data?.error ?? e?.message ?? 'Upload failed. Your PDF remains saved on this device for retry.');
     } finally {
@@ -256,6 +265,7 @@ export default function TeacherReportSubmissionScreen() {
           </Text>
           <Btn label={generating ? 'Generating PDF…' : 'Generate PDF offline'} variant="outline" onPress={generateOfflinePdf} disabled={!prepared || preparing || generating || !className || !termId} style={{ marginTop: Spacing.sm }} />
         </Card>
+        {!!notice && <Card style={{ marginBottom: Spacing.md }}><Text style={{ color: Colors.success, fontSize: Fonts.sizes.sm }}>{notice}</Text></Card>}
         {!!error && <Card style={{ marginBottom: Spacing.md }}><Text style={{ color: Colors.error, fontSize: Fonts.sizes.sm }}>{error}</Text><Btn label="Refresh" variant="outline" onPress={() => { void load(); }} style={{ marginTop: Spacing.sm }} /></Card>}
         <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.sm }}>Reports saved on this device</Text>
         {jobs.length === 0 ? <Empty message="No generated report files yet." /> : jobs.map(job => (
@@ -272,7 +282,7 @@ export default function TeacherReportSubmissionScreen() {
         {serverSubmissions.length === 0 ? <Empty message="No report submissions have reached the administrator yet." /> : serverSubmissions.map(item => (
           <Card key={item.id} style={{ marginBottom: Spacing.xs }}>
             <Text style={{ color: Colors.text, fontWeight: '700' }}>{item.class_name} · {item.academic_year}</Text>
-            <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>{item.file_name} · {item.status} · {new Date(item.submitted_at).toLocaleString()}</Text>
+            <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>{item.file_name} · {item.status} · {new Date(item.submitted_at).toLocaleString()}{item.supersedes_submission_id ? ' · corrected version' : ''}</Text>
             {!!item.review_note && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: 4 }}>Administrator: {item.review_note}</Text>}
           </Card>
         ))}

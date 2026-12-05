@@ -41,6 +41,13 @@ import { createBackendReadinessGate } from './backendReadiness';
 // SecureStore, without delaying app startup itself. See secureTokenStorage.ts.
 const tokenMigration = migrateLegacyTokens();
 
+/** Access token for authenticated native file transfers (the token remains in secure storage). */
+export async function getAccessTokenForFileDownload(): Promise<string | null> {
+  await tokenMigration;
+  return getSecureItem('access_token');
+}
+
+
 // ── API base URL ───────────────────────────────────────────────────────────────
 // Priority: EXPO_PUBLIC_API_URL (from an untracked mobile/.env, gitignored —
 // see mobile/.env.example) > app.json's expo.extra.apiUrl > the Android

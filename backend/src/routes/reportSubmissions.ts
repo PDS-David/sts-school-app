@@ -44,7 +44,9 @@ function adminSchool(req: any): string | null {
 router.get('/mine', requireRole('teacher'), async (req, res) => {
   const { rows } = await query(
     `SELECT id, class_name, term_id, academic_year, report_scope, roster_student_count,
-            file_name, file_size, file_sha256, status, submitted_at, reviewed_at, review_note
+            file_name, file_size, file_sha256, status, submitted_at, reviewed_at, review_note,
+            supersedes_submission_id,
+            (SELECT child.id FROM teacher_report_submissions child WHERE child.supersedes_submission_id=teacher_report_submissions.id LIMIT 1) AS superseded_by_submission_id
        FROM teacher_report_submissions
       WHERE teacher_id=$1
       ORDER BY submitted_at DESC LIMIT 100`,
@@ -61,12 +63,13 @@ router.post('/', requireRole('teacher'), parsePdfUpload, async (req: any, res) =
   const reportScope = req.body?.report_scope;
   const rosterCount = Number(req.body?.roster_student_count);
   const submissionKey = typeof req.body?.submission_key === 'string' ? req.body.submission_key.trim() : '';
+  const supersedesSubmissionId = typeof req.body?.supersedes_submission_id === 'string' ? req.body.supersedes_submission_id.trim() : '';
   const file = req.file;
 
   if (!user.school_code) return res.status(403).json({ error: 'Your teacher account is not assigned to a school.' });
   if (!className || className.length > 120 || !Number.isSafeInteger(termId) || termId <= 0 ||
       !academicYear || academicYear.length > 40 || !Number.isSafeInteger(rosterCount) || rosterCount < 1 || rosterCount > 1000 ||
-      !submissionKey || submissionKey.length > 160) {
+      !submissionKey || submissionKey.length > 160 || (supersedesSubmissionId && !/^[0-9a-f-]{36}$/i.test(supersedesSubmissionId))) {
     return res.status(400).json({ error: 'Class, term, academic year, roster count and submission key are required.' });
   }
   if (!file?.buffer || file.buffer.length < 8 || file.buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
@@ -108,19 +111,42 @@ router.post('/', requireRole('teacher'), parsePdfUpload, async (req: any, res) =
     return res.status(409).json({ error: 'The submitted report roster count no longer matches the active class roster. Prepare the report again.' });
   }
 
+  if (supersedesSubmissionId) {
+    const { rows: priorRows } = await query(
+      `SELECT id FROM teacher_report_submissions
+        WHERE id=$1 AND teacher_id=$2 AND school_code=$3 AND class_name=$4
+          AND term_id=$5 AND report_scope=$6 AND status='returned'
+          AND NOT EXISTS (
+            SELECT 1 FROM teacher_report_submissions child
+             WHERE child.supersedes_submission_id=teacher_report_submissions.id
+          )`,
+      [supersedesSubmissionId, user.id, user.school_code, className, termId, reportScope],
+    );
+    if (!priorRows[0]) return res.status(409).json({ error: 'The report selected for correction is no longer a returned, current submission for this class and term.' });
+  }
+
   const fileName = cleanFileName(file.originalname);
   const digest = createHash('sha256').update(file.buffer).digest('hex');
-  const { rows } = await query(
-    `INSERT INTO teacher_report_submissions
-       (school_code, teacher_id, class_name, term_id, academic_year, report_scope,
-        roster_student_count, file_name, file_size, file_sha256, report_pdf, submission_key)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
-     ON CONFLICT (submission_key) DO NOTHING
-     RETURNING id, class_name, term_id, academic_year, report_scope, roster_student_count,
-               file_name, file_size, file_sha256, status, submitted_at`,
-    [user.school_code, user.id, className, termId, academicYear, reportScope,
-     rosterCount, fileName, file.buffer.length, digest, file.buffer, submissionKey],
-  );
+  let rows: any[];
+  try {
+    const inserted = await query(
+      `INSERT INTO teacher_report_submissions
+         (school_code, teacher_id, class_name, term_id, academic_year, report_scope,
+          roster_student_count, file_name, file_size, file_sha256, report_pdf, submission_key, supersedes_submission_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+       ON CONFLICT (submission_key) DO NOTHING
+       RETURNING id, class_name, term_id, academic_year, report_scope, roster_student_count,
+                 file_name, file_size, file_sha256, status, submitted_at, supersedes_submission_id`,
+      [user.school_code, user.id, className, termId, academicYear, reportScope,
+       rosterCount, fileName, file.buffer.length, digest, file.buffer, submissionKey, supersedesSubmissionId || null],
+    );
+    rows = inserted.rows;
+  } catch (error: any) {
+    if (error?.code === '23505' && String(error?.constraint ?? '').includes('single_resubmission')) {
+      return res.status(409).json({ error: 'A corrected report has already been submitted for that returned version. Refresh your submission history.' });
+    }
+    throw error;
+  }
   if (!rows[0]) {
     const { rows: existing } = await query(
       'SELECT id, teacher_id, status, submitted_at FROM teacher_report_submissions WHERE submission_key=$1',
@@ -144,20 +170,25 @@ router.get('/', requireRole('admin'), async (req, res) => {
   const status = typeof req.query.status === 'string' ? req.query.status : '';
   const allowedStatus = ['submitted', 'accepted', 'returned'];
   if (status && !allowedStatus.includes(status)) return res.status(400).json({ error: 'Invalid submission status filter.' });
-  const params: unknown[] = [schoolCode];
-  let statusSql = '';
-  if (status) { params.push(status); statusSql = ' AND s.status=$2'; }
+  const requestedStatus = typeof req.query.status === 'string' ? req.query.status : '';
+  const status = requestedStatus || 'submitted';
+  const allowedStatus = ['submitted', 'accepted', 'returned'];
+  if (!allowedStatus.includes(status)) return res.status(400).json({ error: 'Invalid submission status filter.' });
   const { rows } = await query(
     `SELECT s.id, s.teacher_id, u.full_name AS teacher_name, u.username AS teacher_username,
             s.class_name, s.term_id, t.name AS term_name, s.academic_year, s.report_scope,
             s.roster_student_count, s.file_name, s.file_size, s.file_sha256, s.status,
-            s.submitted_at, s.reviewed_at, s.review_note
+            s.submitted_at, s.reviewed_at, s.review_note, s.supersedes_submission_id,
+            (SELECT child.id FROM teacher_report_submissions child WHERE child.supersedes_submission_id=s.id LIMIT 1) AS superseded_by_submission_id
        FROM teacher_report_submissions s
        JOIN users u ON u.id=s.teacher_id
        JOIN terms t ON t.id=s.term_id AND t.school_code=s.school_code
-      WHERE s.school_code=$1${statusSql}
+      WHERE s.school_code=$1 AND s.status=$2
+        AND ($2 <> 'submitted' OR NOT EXISTS (
+          SELECT 1 FROM teacher_report_submissions child WHERE child.supersedes_submission_id=s.id
+        ))
       ORDER BY s.submitted_at DESC LIMIT 250`,
-    params,
+    [schoolCode, status],
   );
   return res.json({ submissions: rows });
 });
