@@ -251,7 +251,7 @@ function normalizeAccessExpiry(value: unknown): { ok: true; value: string | null
   if (typeof value !== 'string') return { ok: false };
   const input = value.trim();
   if (!input) return { ok: false };
-  const dateOnly = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(input);
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(input);
   if (dateOnly) {
     const year = Number(dateOnly[1]);
     const month = Number(dateOnly[2]);
