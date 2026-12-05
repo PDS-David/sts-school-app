@@ -113,6 +113,9 @@ router.post('/terms', requireRole('admin'), async (req, res) => {
   if (!parsedEndDate.ok) return res.status(400).json({ error: parsedEndDate.error });
   const dateRangeError = validateTermDateOrder(parsedStartDate.value, parsedEndDate.value);
   if (dateRangeError) return res.status(400).json({ error: dateRangeError });
+  if (days_opened === undefined || days_opened === null) {
+    return res.status(400).json({ error: 'days_opened is required. Enter the actual number of school days opened for this term; attendance requires at least 1 day.' });
+  }
   const daysOpenedError = validateDaysOpened(days_opened);
   if (daysOpenedError) return res.status(400).json({ error: daysOpenedError });
   const createNextTerm = next_term_begins === undefined
@@ -168,13 +171,13 @@ router.post('/terms', requireRole('admin'), async (req, res) => {
           `INSERT INTO terms(name,academic_year,school_code,start_date,end_date,days_opened,next_term_begins)
            VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
           [name, academicYear, schoolCode, parsedStartDate.value, parsedEndDate.value,
-           days_opened ?? 0, createNextTerm.value],
+           days_opened, createNextTerm.value],
         )
       : await client.query(
           `INSERT INTO terms(name,academic_year,school_code,start_date,end_date,days_opened,next_term_begins,is_current)
            VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
           [name, academicYear, schoolCode, parsedStartDate.value, parsedEndDate.value,
-           days_opened ?? 0, createNextTerm.value, is_current],
+           days_opened, createNextTerm.value, is_current],
         );
     return { ok: true as const, term: rows[0] };
   });

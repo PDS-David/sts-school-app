@@ -91,7 +91,7 @@ test('term creation conflicts are deterministic and concurrent current-term swit
     const postTerm = (name: string) => fetch(`${started.baseUrl}/terms`, {
       method: 'POST',
       headers: headers(admin.token),
-      body: JSON.stringify({ name, academic_year: academicYear, school_code: 'primary' }),
+      body: JSON.stringify({ name, academic_year: academicYear, school_code: 'primary', days_opened: 0 }),
     });
     const putTerm = (id: number, body: unknown, token = admin.token) => fetch(
       `${started.baseUrl}/terms/${id}`,
@@ -249,6 +249,9 @@ test('term creation honors explicit current selection and validates calendar dat
     const { rows: afterSwitch } = await query('SELECT id FROM terms WHERE school_code=$1 AND is_current=TRUE', [schoolCode]);
     assert.deepEqual(afterSwitch.map(row => Number(row.id)), [firstId]);
     assert.ok(secondId > 0);
+
+    const missingDays = await post({ name: 'Missing Days', academic_year: academicYear, school_code: schoolCode });
+    assert.equal(missingDays.status, 400, 'term creation requires an explicit administrator days_opened value');
 
     const invalidInputs = [
       { name: 'Invalid A', start_date: 'not-a-date', end_date: '2026-12-01' },
