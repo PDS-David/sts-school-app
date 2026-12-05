@@ -1,3 +1,4 @@
+// CI validation only: verify administrator-only class lock read/write policy on current master.
 import 'express-async-errors';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
