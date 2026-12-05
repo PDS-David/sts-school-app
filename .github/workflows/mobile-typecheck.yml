@@ -1,3 +1,4 @@
+# CI validation only: run this readiness workflow against current master mobile code.
 name: Mobile TypeScript and API readiness
 
 on:
