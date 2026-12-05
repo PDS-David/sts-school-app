@@ -890,7 +890,7 @@ function AdminUsersScreenContent() {
                       </TouchableOpacity>
                     );
                   })}
-                  <Text style={styles.expiryHint}>These additional classes are review-only until an administrator explicitly approves a separate class-teacher assignment. Selecting a class here does not grant reporting or class-management access.</Text>
+                  <Text style={styles.expiryHint}>Additional classes selected here are administrator allocations. They become active for an approved teacher when you save; removing a class withdraws its access.</Text>
                 </View>
               )}
               {!form.assigned_class && (
