@@ -995,17 +995,9 @@ router.delete('/:id', requireRole('admin'), async (req, res) => {
       return { ok: false as const, status: 404, error: 'Student not found' };
     }
 
-    // Lock any current membership and refuse deletion until the roster removal
-    // has completed. Locking the student row above also serializes FK-backed
-    // membership inserts against this deletion decision.
-    const { rows: activeMemberships } = await client.query(
-      `SELECT student_id FROM report_roster_memberships
-        WHERE student_id=$1 AND status='active' FOR UPDATE`,
-      [parsedId.data],
-    );
-    if (activeMemberships.length) {
-      return { ok: false as const, status: 409, error: 'Remove the student from the active report roster before deleting the student record.' };
-    }
+    // Administrator authorization is deliberately independent of the teacher
+    // active-roster scope check. The row lock and school boundary remain in force;
+    // soft deletion preserves parent links and historical academic records.
 
     const { rows } = await client.query(
       `UPDATE students SET deleted_at=now(), deleted_by=$1

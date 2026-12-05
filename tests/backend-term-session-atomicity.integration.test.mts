@@ -225,7 +225,7 @@ test('term creation honors explicit current selection and validates calendar dat
     assert.equal(firstResponse.status, 201);
     const firstBody = await firstResponse.json() as { term: { id: number; is_current: boolean; start_date: string; end_date: string } };
     assert.equal(firstBody.term.is_current, true, 'first term response reflects its saved current state');
-    assert.equal(String(firstBody.term.start_date).slice(0, 10), '2026-09-01');
+    assert.equal(new Date(String(firstBody.term.start_date)).toISOString().slice(0, 10), '2026-09-01');
     const firstId = Number(firstBody.term.id);
 
     const secondResponse = await post({ ...common, name: '2nd Term', start_date: '2027-01-05T00:00:00.000Z', end_date: '2027-04-02' });
@@ -269,8 +269,8 @@ test('term creation honors explicit current selection and validates calendar dat
     assert.equal((await put(firstId, { end_date: '2026-08-31' })).status, 400, 'an update cannot create a reversed range');
     assert.equal((await put(firstId, { is_current: 'true' })).status, 400);
     const { rows: unchanged } = await query('SELECT start_date,end_date,is_current FROM terms WHERE id=$1', [firstId]);
-    assert.equal(String(unchanged[0].start_date).slice(0, 10), '2026-09-01');
-    assert.equal(String(unchanged[0].end_date).slice(0, 10), '2026-12-18');
+    assert.equal(new Date(String(unchanged[0].start_date)).toISOString().slice(0, 10), '2026-09-01');
+    assert.equal(new Date(String(unchanged[0].end_date)).toISOString().slice(0, 10), '2026-12-18');
     assert.equal(unchanged[0].is_current, true);
   } finally {
     if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }

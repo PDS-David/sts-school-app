@@ -169,13 +169,13 @@ test('scores routes authorise teachers only through approved teacher_assignments
     await t_(async () => {
       assert.equal((await post(ct4, entry(s4a, subA))).status, 200, 'class teacher: subject A after saved progression');
       assert.equal((await post(ct4, entry(s4a, subB))).status, 200, 'class teacher: subject B after saved progression');
-      assert.equal((await post(st4A, entry(noProgress, subA))).status, 200,
-        'subject teacher can enter marks before the class teacher records an unrelated progression decision');
+      assert.equal((await post(st4A, entry(noProgress, subA))).status, 409,
+        'the existing assessment policy requires the class progression decision before subject marks');
       const subjectRemarkBeforeProgression = await call('PUT', '/remarks', st4A, {
         student_id: noProgress, subject_id: subA, term_id: tA, teacher_remark: 'Subject assessment note',
       });
-      assert.equal(subjectRemarkBeforeProgression.status, 200,
-        'subject teacher can add a remark to their approved assessment before class progression');
+      assert.equal(subjectRemarkBeforeProgression.status, 409,
+        'subject-teacher remarks follow the existing progression prerequisite');
       const classRemarkBeforeProgression = await call('PUT', '/remarks', ct4, {
         student_id: noProgress, subject_id: subA, term_id: tA, teacher_remark: 'Class teacher note',
       });
@@ -184,15 +184,27 @@ test('scores routes authorise teachers only through approved teacher_assignments
       assert.equal((await post(ct4, entry(noProgress, subB))).status, 409,
         'class teacher remains blocked until a promote, retain or demote decision is saved');
       const subjectBulkBeforeProgression = await call('POST', '/bulk', st4A, { scores: [entry(noProgressBulk, subA)] });
-      assert.equal(subjectBulkBeforeProgression.status, 200,
-        'subject-teacher bulk marks entry does not depend on class progression');
+      assert.equal(subjectBulkBeforeProgression.status, 409,
+        'subject-teacher bulk marks entry follows the existing progression prerequisite');
       await query(
         `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
-         VALUES($1,'retained','Primary 4',jsonb_build_object('academic_year',$2::text,'decision','retain','actor_role','teacher'))`,
-        [noProgress, year],
+         SELECT student_id,'retained','Primary 4',jsonb_build_object('academic_year',$2::text,'decision','retain','actor_role','teacher')
+           FROM unnest($1::uuid[]) AS student_id`,
+        [[noProgress, noProgressBulk], year],
       );
       assert.equal((await post(ct4, entry(noProgress, subB))).status, 200,
         'class teacher can enter marks after the progression decision is saved');
+      assert.equal((await post(st4A, entry(noProgress, subA))).status, 200,
+        'subject teacher can enter the approved subject after class progression is saved');
+      const subjectRemarkAfterProgression = await call('PUT', '/remarks', st4A, {
+        student_id: noProgress, subject_id: subA, term_id: tA, teacher_remark: 'Subject assessment note',
+      });
+      assert.equal(subjectRemarkAfterProgression.status, 200);
+      const subjectBulkAfterProgression = await call('POST', '/bulk', st4A, {
+        scores: [entry(noProgressBulk, subA)],
+      });
+      assert.equal(subjectBulkAfterProgression.status, 200,
+        'subject teacher can bulk-enter marks after the class progression decision is saved');
       const s4b = await mkStudent('P4 b', 'Primary 4');
       const bulk = await call('POST', '/bulk', ct4, { scores: [entry(s4b, subA), entry(s4b, subB)] });
       assert.equal(bulk.status, 200); assert.equal(bulk.json.saved, 2); assert.ok(Array.isArray(bulk.json.completeness));

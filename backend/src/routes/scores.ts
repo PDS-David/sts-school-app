@@ -1,5 +1,4 @@
-// Class-teacher score and remark writes require saved progression; subject teachers may assess
-// their approved subject/class pairs independently of the class teacher's progression workflow.
+// Acceptance scope: all teacher score and subject-remark writes require saved class progression.
 import { Router } from 'express';
 import { z } from 'zod';
 import { query, withTransaction } from '../db/pool.js';
@@ -152,10 +151,10 @@ async function validateScoreWriteScope(
     }
     if (!decision.allowed) return notAssigned;
 
-    // Progression is a class-teacher decision, not a prerequisite for a subject
-    // teacher's independent assessment work. Class teachers retain the existing
-    // gate and must record promote/retain/demote before entering class-level marks.
-    if (decision.via === 'class_teacher' &&
+    // The class teacher must save progression first; subject teachers may then
+    // enter only their exact approved class/subject pairs. A saved demotion is
+    // a valid progression decision for either teacher's reporting gate.
+    if (user.role === 'teacher' &&
         !(await hasSavedClassProgression(client, score.student_id, student.school_code))) {
       return { status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
     }
@@ -752,7 +751,7 @@ router.put('/remarks', requireRole('admin', 'teacher'), async (req, res) => {
         { operation: 'subject_remarks.write', classId: Number(classRows[0].id), subjectId: d.subject_id },
       );
       if (!decision.allowed) return notAssigned;
-      if (decision.via === 'class_teacher' &&
+      if (req.user!.role === 'teacher' &&
           !(await hasSavedClassProgression(client, d.student_id, student.school_code))) {
         return { ok: false as const, status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
       }

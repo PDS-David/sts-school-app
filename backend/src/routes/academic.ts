@@ -104,6 +104,13 @@ router.post('/terms', requireRole('admin'), async (req, res) => {
   if (typeof school_code !== 'string' || !school_code.trim() || school_code.length > 50) {
     return res.status(400).json({ error: 'A valid school_code is required.' });
   }
+  const user = req.user!;
+  const schoolCode = school_code.trim();
+  if (user.school_code && user.school_code !== schoolCode) {
+    return res.status(403).json({ error: "You can't create a term for another school" });
+  }
+  const academicYear = academic_year.trim();
+
   if (is_current !== undefined && typeof is_current !== 'boolean') {
     return res.status(400).json({ error: 'is_current must be a boolean.' });
   }
@@ -122,13 +129,6 @@ router.post('/terms', requireRole('admin'), async (req, res) => {
     ? { ok: true as const, value: null }
     : normalizeNextTermBegins(next_term_begins);
   if (!createNextTerm.ok) return res.status(400).json({ error: createNextTerm.error });
-
-  const user = req.user!;
-  const schoolCode = school_code.trim();
-  if (user.school_code && user.school_code !== schoolCode) {
-    return res.status(403).json({ error: "You can't create a term for another school" });
-  }
-  const academicYear = academic_year.trim();
 
   // Serialize term mutations for this school. The schema's unique constraint
   // remains the final duplicate-name guard; this lock makes the read/check/
@@ -255,10 +255,8 @@ router.put('/terms/:id', requireRole('admin'), async (req, res) => {
     }
 
     if (start_date !== undefined || end_date !== undefined) {
-      const existingStart = term.start_date == null ? null : term.start_date instanceof Date
-        ? term.start_date.toISOString().slice(0, 10) : String(term.start_date).slice(0, 10);
-      const existingEnd = term.end_date == null ? null : term.end_date instanceof Date
-        ? term.end_date.toISOString().slice(0, 10) : String(term.end_date).slice(0, 10);
+      const existingStart = term.start_date == null ? null : new Date(String(term.start_date)).toISOString().slice(0, 10);
+      const existingEnd = term.end_date == null ? null : new Date(String(term.end_date)).toISOString().slice(0, 10);
       const dateRangeError = validateTermDateOrder(
         parsedStartDate.value ?? existingStart,
         parsedEndDate.value ?? existingEnd,
