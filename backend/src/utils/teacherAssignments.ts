@@ -111,6 +111,36 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
     "UPDATE teacher_assignments ta SET status='review_required',review_note=CASE WHEN tcs.created_by IS NULL THEN 'LEGACY_UNVERIFIED_GRANT' WHEN c.name<>COALESCE(u.assigned_class,'') AND NOT (c.name=ANY(COALESCE(u.assigned_class_names,ARRAY[]::text[]))) THEN 'LEGACY_UNASSIGNED_CLASS_GRANT' ELSE 'LEGACY_UNASSIGNED_SUBJECT_GRANT' END,updated_at=clock_timestamp() FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id JOIN users u ON u.id=tcs.user_id WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=tcs.class_id AND ta.subject_id=tcs.subject_id AND ta.role='subject_teacher' AND ta.status='approved' AND ta.legacy_ref->>'source'='teacher_class_subjects' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true' AND tcs.user_id=ta.user_id AND c.school_code=ta.school_code AND NOT (c.name=u.assigned_class AND tcs.created_by IS NOT NULL) AND (tcs.created_by IS NULL OR (c.name<>COALESCE(u.assigned_class,'') AND NOT (c.name=ANY(COALESCE(u.assigned_class_names,ARRAY[]::text[])))) OR NOT EXISTS (SELECT 1 FROM teacher_subjects ts WHERE ts.user_id=tcs.user_id AND ts.subject_id=tcs.subject_id))",
     [userId, schoolCode],
   );
+  // Reconcile authoritative subject grants against both compatibility tables.
+  // A removed class/subject pair or removed subject catalogue entry must never
+  // leave an older approved teacher_assignments row authorizing access.
+  // Keep self-registration requests intact for the administrator review flow.
+  await client.query(
+    `UPDATE teacher_assignments ta
+        SET status='inactive',
+            decided_by=COALESCE($2::uuid,ta.decided_by),
+            decided_at=clock_timestamp(),
+            review_note='Allocation removed from current teacher subject records',
+            updated_at=clock_timestamp()
+      WHERE ta.user_id=$1
+        AND ta.role='subject_teacher'
+        AND ta.status IN ('pending','approved','review_required')
+        AND ta.origin IS DISTINCT FROM 'self_registration'
+        AND (
+          NOT EXISTS (
+            SELECT 1 FROM teacher_class_subjects tcs
+             WHERE tcs.user_id=ta.user_id
+               AND tcs.class_id=ta.class_id
+               AND tcs.subject_id=ta.subject_id
+          )
+          OR NOT EXISTS (
+            SELECT 1 FROM teacher_subjects ts
+             WHERE ts.user_id=ta.user_id
+               AND ts.subject_id=ta.subject_id
+          )
+        )`,
+    [userId, decidedBy],
+  );
   const grants = await client.query("SELECT c.id AS class_id,c.name AS class_name,tcs.subject_id,tcs.created_by,tcs.created_at,EXISTS (SELECT 1 FROM teacher_subjects ts WHERE ts.user_id=tcs.user_id AND ts.subject_id=tcs.subject_id) AS subject_listed FROM teacher_class_subjects tcs JOIN classes c ON c.id=tcs.class_id JOIN subjects s ON s.id=tcs.subject_id AND s.school_code=c.school_code WHERE tcs.user_id=$1 AND c.school_code=$2 ORDER BY c.id,tcs.subject_id", [userId, schoolCode]);
   for (const grant of grants.rows) {
     const isAnchor = !!anchor && grant.class_name === anchor;
