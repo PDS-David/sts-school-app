@@ -177,6 +177,13 @@ test('school-bound administrators cannot manage accounts outside their school', 
     userIds.push(created.id);
     assert.equal(created.school_code, 'primary', 'omitted school_code is pinned to the admin school');
 
+    // Invalid role and account-status values must be rejected without mutating the account.
+    assert.equal((await put(primaryAdmin.token, `/users/${primaryParent.id}`, { role: 'superuser' })).status, 400);
+    assert.equal((await put(primaryAdmin.token, `/users/${primaryParent.id}`, { is_active: 'false' })).status, 400);
+    const { rows: roleRows } = await query('SELECT role,is_active FROM users WHERE id=$1', [primaryParent.id]);
+    assert.equal(roleRows[0].role, 'parent');
+    assert.equal(roleRows[0].is_active, true);
+
     // Access expiry accepts real calendar dates as inclusive UTC days and rejects impossible dates.
     assert.equal((await put(primaryAdmin.token, `/users/${primaryParent.id}`, {
       access_expires_at: '2026-02-30',
