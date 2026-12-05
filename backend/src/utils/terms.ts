@@ -26,7 +26,7 @@ export function isValidSessionTermName(name: string): name is SessionTermName {
 /** Academic years use a four-digit start/end pair with consecutive years. */
 export function isValidAcademicYear(value: unknown): value is string {
   if (typeof value !== 'string') return false;
-  const match = /^(\\d{4})\\/(\\d{4})$/.exec(value.trim());
+  const match = /^(\d{4})\/(\d{4})$/.exec(value.trim());
   if (!match) return false;
   const startYear = Number(match[1]);
   const endYear = Number(match[2]);
