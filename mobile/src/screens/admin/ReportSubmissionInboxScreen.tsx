@@ -55,15 +55,23 @@ export default function ReportSubmissionInboxScreen() {
         const anchor = document.createElement('a');
         anchor.href = objectUrl;
         anchor.download = fileName;
+        document.body.appendChild(anchor);
         anchor.click();
-        URL.revokeObjectURL(objectUrl);
+        anchor.remove();
+        // Let the browser finish consuming the object URL before releasing it.
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
         setNotice('The PDF download has started.');
         return;
       }
       if (!FileSystem.documentDirectory) throw new Error('Local document storage is unavailable.');
       const folder = FileSystem.documentDirectory + 'teacher-report-submissions/';
-      await FileSystem.makeDirectoryAsync(folder, { intermediates: true });
+      await FileSystem.makeDirectoryAsync(folder, { intermediates: true }).catch(() => undefined);
+      const directory = await FileSystem.getInfoAsync(folder);
+      if (!directory.exists) throw new Error('The report download folder could not be created.');
       partialUri = folder + item.id + '-' + fileName;
+      // Reuse the API client's readiness and refresh flow before handing the
+      // authenticated binary transfer to Expo FileSystem.
+      await api.get('/auth/me');
       const token = await getAccessTokenForFileDownload();
       if (!token) throw new Error('Your session has expired. Sign in again before downloading this report.');
       const result = await FileSystem.downloadAsync(
