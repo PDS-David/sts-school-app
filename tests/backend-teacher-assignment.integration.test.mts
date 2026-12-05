@@ -510,6 +510,8 @@ test('one class teacher account can own multiple classes and overlapping class o
 
     const reduced = await putUser(teacherId, { assigned_class_names: [classB] });
     assert.equal(reduced.status, 200);
+    const { rows: reducedUser } = await query('SELECT assigned_class_names FROM users WHERE id=$1', [teacherId]);
+    assert.deepEqual(reducedUser[0].assigned_class_names, [classB], 'the administrator allocation edit persists the reduced class list');
     const reducedGrants = await query(
       `SELECT c.name,ta.role,ta.status FROM teacher_assignments ta
          JOIN classes c ON c.id=ta.class_id WHERE ta.user_id=$1 ORDER BY c.name`,
@@ -1507,9 +1509,11 @@ test('reconciliation preserves subject-teacher provenance and central-only grant
   });
 });
 
-test('an administrator must explicitly approve and revoke an exact additional class-teacher grant', async () => {
+test('an administrator can explicitly approve and revoke a legacy review-required additional class-teacher grant', async () => {
   await withAssignmentFixture(async (f) => {
-    const teacherId = await createClassTeacher(f, f.classA, [f.classB]);
+    const teacherId = await createClassTeacher(f, f.classA);
+    await query('UPDATE users SET assigned_class_names=$2::text[] WHERE id=$1', [teacherId, [f.classB]]);
+    await withTransaction(client => synchronizeAdminTeacherAssignments(client, teacherId, adminId, 'legacy_backfill'));
     const { rows: reviewRows } = await query(
       "SELECT id,status FROM teacher_assignments WHERE user_id=$1 AND role='class_teacher' AND class_id=(SELECT id FROM classes WHERE school_code='primary' AND name=$2)",
       [teacherId, f.classB],
