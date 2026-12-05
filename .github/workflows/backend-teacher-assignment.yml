@@ -1,16 +1,32 @@
 name: Backend teacher assignment integrity
 
 on:
-  pull_request:
+  push:
     branches: [master]
     paths:
       - "backend/src/routes/admin.ts"
+      - "backend/src/routes/registrations.ts"
       - "backend/src/utils/teacherAssignments.ts"
       - "backend/src/utils/registrationDecisions.ts"
       - "backend/src/db/pool.ts"
       - "backend/schema.sql"
       - "tests/backend-teacher-assignment.integration.test.mts"
       - "tests/backend-admin-registration-decisions.integration.test.mts"
+      - "tests/backend-admin-user-school-scope.integration.test.mts"
+      - "tests/backend-student-roster-authorization.integration.test.mts"
+      - ".github/workflows/backend-teacher-assignment.yml"
+  pull_request:
+    branches: [master]
+    paths:
+      - "backend/src/routes/admin.ts"
+      - "backend/src/routes/registrations.ts"
+      - "backend/src/utils/teacherAssignments.ts"
+      - "backend/src/utils/registrationDecisions.ts"
+      - "backend/src/db/pool.ts"
+      - "backend/schema.sql"
+      - "tests/backend-teacher-assignment.integration.test.mts"
+      - "tests/backend-admin-registration-decisions.integration.test.mts"
+      - "tests/backend-admin-user-school-scope.integration.test.mts"
       - "tests/backend-student-roster-authorization.integration.test.mts"
       - ".github/workflows/backend-teacher-assignment.yml"
 
@@ -60,7 +76,7 @@ jobs:
       - name: Apply numbered migrations required by real authentication and reporting routes
         run: npm run db:migrate --workspace=backend
       - name: Run administrator teacher provisioning and assignment regressions
-        run: node --import tsx --test --test-concurrency=1 tests/backend-teacher-assignment.integration.test.mts tests/backend-admin-registration-decisions.integration.test.mts
+        run: node --import tsx --test --test-concurrency=1 tests/backend-teacher-assignment.integration.test.mts tests/backend-admin-registration-decisions.integration.test.mts tests/backend-admin-user-school-scope.integration.test.mts
       - name: Run live approved-assignment student detail and progression regressions
         run: node --import tsx --test tests/backend-student-roster-authorization.integration.test.mts
       - name: Typecheck backend
