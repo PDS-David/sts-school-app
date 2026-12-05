@@ -177,6 +177,22 @@ test('school-bound administrators cannot manage accounts outside their school', 
     userIds.push(created.id);
     assert.equal(created.school_code, 'primary', 'omitted school_code is pinned to the admin school');
 
+    // Access expiry accepts real calendar dates as inclusive UTC days and rejects impossible dates.
+    assert.equal((await put(primaryAdmin.token, `/users/${primaryParent.id}`, {
+      access_expires_at: '2026-02-30',
+    })).status, 400, 'impossible calendar dates must be rejected');
+    assert.equal((await put(primaryAdmin.token, `/users/${primaryParent.id}`, {
+      access_expires_at: '2026-12-31',
+    })).status, 200);
+    const { rows: expiryRows } = await query(
+      'SELECT access_expires_at FROM users WHERE id=$1',
+      [primaryParent.id],
+    );
+    assert.equal(new Date(expiryRows[0].access_expires_at).toISOString(), '2026-12-31T23:59:59.999Z',
+      'date-only expiry remains valid through the complete UTC calendar day');
+    assert.equal((await put(primaryAdmin.token, '/users/not-a-uuid', { full_name: 'Invalid ID' })).status, 404,
+      'malformed UUID route parameters must be rejected before reaching PostgreSQL');
+
     assert.equal((await post(primaryAdmin.token, `/users/${secondaryStudent.id}/reissue-activation-code`, {})).status, 404);
     assert.equal((await post(primaryAdmin.token, `/users/${primaryStudent.id}/reissue-activation-code`, {})).status, 200);
 
