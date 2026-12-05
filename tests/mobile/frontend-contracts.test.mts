@@ -62,6 +62,23 @@ test('attendance and score fields identify the learner and component', () => {
 });
 
 
+test('student detail progression controls use live approved assignments, not cached class fields', () => {
+  const screen = read('mobile/src/screens/StudentDetailScreen.tsx');
+  assert.ok(screen.includes('student?.can_manage_roster === true'));
+  assert.ok(!screen.includes('student.class_name === user?.assigned_class'));
+  assert.ok(!screen.includes('(user?.assigned_class_names ?? []).includes(student.class_name)'));
+});
+
+test('class lock administration is presented only to administrators', () => {
+  const screen = read('mobile/src/screens/ClassLockScreen.tsx');
+  const backend = read('backend/src/routes/academic.ts');
+  assert.ok(screen.includes("if (!isAdmin)"));
+  assert.ok(screen.includes('Only an administrator can view or change class locks.'));
+  assert.ok(!screen.includes("if (user?.assigned_class)"));
+  assert.ok(backend.includes("router.get('/class-locks', requireRole('admin')"));
+  assert.ok(backend.includes("router.put('/class-locks', requireRole('admin')"));
+});
+
 test('teacher placement-decision screen is reachable and only offers teacher-permitted actions', () => {
   const teacherTabs = read('mobile/src/navigation/TeacherTabs.tsx');
   const classesMenu = read('mobile/src/screens/teacher/TeacherClassesScreen.tsx');
