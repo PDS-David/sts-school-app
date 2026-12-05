@@ -209,3 +209,76 @@ test('GET /academic/subjects returns only deduplicated active curriculum subject
     await query('DELETE FROM classes WHERE school_code=$1 AND name=ANY($2::text[])', ['primary', createdClassNames]).catch(() => undefined);
   }
 });
+
+
+test('DELETE /academic/subjects refuses to cascade approved teacher assignment history', async () => {
+  const suffix = randomUUID();
+  const className = `Subject delete ${suffix}`;
+  const subjectName = `Protected subject ${suffix}`;
+  const adminUsername = `subject-delete-admin-${suffix}`;
+  const teacherUsername = `subject-delete-teacher-${suffix}`;
+  let adminId = '';
+  let teacherId = '';
+  let classId = 0;
+  let subjectId = 0;
+  let server: Server | undefined;
+
+  try {
+    const { rows: admins } = await query(
+      `INSERT INTO users(username,password_hash,role,full_name,school_code,is_active)
+       VALUES($1,'test-hash','admin','Subject Delete Admin','primary',TRUE) RETURNING id`,
+      [adminUsername],
+    );
+    adminId = String(admins[0].id);
+    const { rows: teachers } = await query(
+      `INSERT INTO users(username,password_hash,role,full_name,school_code,is_active)
+       VALUES($1,'test-hash','teacher','Subject Delete Teacher','primary',TRUE) RETURNING id`,
+      [teacherUsername],
+    );
+    teacherId = String(teachers[0].id);
+    const { rows: classes } = await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2) RETURNING id',
+      ['primary', className],
+    );
+    classId = Number(classes[0].id);
+    const { rows: subjects } = await query(
+      'INSERT INTO subjects(school_code,name) VALUES($1,$2) RETURNING id',
+      ['primary', subjectName],
+    );
+    subjectId = Number(subjects[0].id);
+    const { rows: assignments } = await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,subject_id,role,status,origin)
+       VALUES($1,'primary',$2,$3,'subject_teacher','approved','admin') RETURNING id`,
+      [teacherId, classId, subjectId],
+    );
+
+    const started = await startServer();
+    server = started.server;
+    const token = signAccess({
+      id: adminId, username: adminUsername, role: 'admin', school_code: 'primary',
+      assigned_class: null, assigned_class_names: [], assigned_subject_ids: [],
+    });
+    const response = await fetch(`${started.baseUrl}/subjects/${subjectId}`, {
+      method: 'DELETE',
+      headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(response.status, 409);
+    const { rows: retained } = await query(
+      'SELECT id,status FROM teacher_assignments WHERE id=$1',
+      [assignments[0].id],
+    );
+    assert.equal(retained.length, 1);
+    assert.equal(retained[0].status, 'approved');
+    const { rows: subjectRows } = await query('SELECT id FROM subjects WHERE id=$1', [subjectId]);
+    assert.equal(subjectRows.length, 1);
+  } finally {
+    if (server) {
+      server.closeAllConnections();
+      await new Promise<void>(resolve => server!.close(() => resolve()));
+    }
+    if (teacherId) await query('DELETE FROM users WHERE id=$1', [teacherId]).catch(() => undefined);
+    if (adminId) await query('DELETE FROM users WHERE id=$1', [adminId]).catch(() => undefined);
+    if (subjectId) await query('DELETE FROM subjects WHERE id=$1', [subjectId]).catch(() => undefined);
+    if (classId) await query('DELETE FROM classes WHERE id=$1', [classId]).catch(() => undefined);
+  }
+});
