@@ -15,7 +15,9 @@ export default function StudentDetailScreen({ route, navigation }: any) {
   const { studentId } = route.params as { studentId: string };
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
-  const isClassTeacher = user?.role === 'teacher' && !!user?.assigned_class;
+  // The server derives this flag from the live approved assignment for the
+  // student's current roster class. Never trust cached legacy class fields.
+  const isClassTeacher = user?.role === 'teacher' && student?.can_manage_roster === true;
   const isTeacher = isClassTeacher || isAdmin;
 
   const [student,   setStudent]   = useState<any>(null);
@@ -332,7 +334,7 @@ export default function StudentDetailScreen({ route, navigation }: any) {
         )}
       </View>
 
-      {isClassTeacher && (student.class_name === user?.assigned_class || (user?.assigned_class_names ?? []).includes(student.class_name)) && (
+      {isClassTeacher && (
         <Card style={{ margin: Spacing.md }}>
           <SectionHeader title="Student Placement Decision" />
           <Text style={styles.noLinkTxt}>
