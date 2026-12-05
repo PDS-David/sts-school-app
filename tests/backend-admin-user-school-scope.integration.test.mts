@@ -13,7 +13,7 @@ after(async () => {
   await pool.end();
 });
 
-async function createUser(label: string, role: 'admin' | 'student' | 'parent', schoolCode: string | null, passwordHash: string | null = null) {
+async function createUser(label: string, role: 'admin' | 'student' | 'parent' | 'teacher', schoolCode: string | null, passwordHash: string | null = null) {
   const username = `bsec28-${label}-${randomUUID()}`;
   const { rows } = await query(
     `INSERT INTO users(username,password_hash,role,full_name,school_code,is_active,pending_admin_review)
@@ -212,6 +212,51 @@ test('school-bound administrators cannot manage accounts outside their school', 
     if (studentIds.length) await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]);
     if (userIds.length) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [userIds]);
     if (createdUserId) await query('DELETE FROM users WHERE id=$1', [createdUserId]);
+  }
+});
+
+
+test('teacher access expiry survives profile edits and clears only on explicit administrator request', async () => {
+  const suffix = randomUUID();
+  const admin = await createUser('expiry-admin', 'admin', 'primary', 'test-hash');
+  const teacher = await createUser('expiry-teacher', 'teacher', 'primary');
+  const className = `BSEC28 Expiry ${suffix}`;
+  let classId = 0;
+  let server: Server | undefined;
+  try {
+    const { rows: classes } = await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2) RETURNING id',
+      ['primary', className],
+    );
+    classId = Number(classes[0].id);
+    await query(
+      'UPDATE users SET assigned_class=$2,access_expires_at=$3::date WHERE id=$1',
+      [teacher.id, className, '2027-01-15'],
+    );
+    const started = await startServer();
+    server = started.server;
+    const put = (body: Record<string, unknown>) => fetch(`${started.baseUrl}/users/${teacher.id}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${admin.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    assert.equal((await put({ full_name: 'Updated Teacher Profile' })).status, 200);
+    let expiry = await query('SELECT access_expires_at FROM users WHERE id=$1', [teacher.id]);
+    assert.equal(new Date(expiry.rows[0].access_expires_at).toISOString().slice(0, 10), '2027-01-15',
+      'an unrelated administrator edit must not silently remove a teacher expiry');
+
+    assert.equal((await put({ full_name: 'Teacher Without Expiry', clear_expiry: true })).status, 200);
+    expiry = await query('SELECT access_expires_at FROM users WHERE id=$1', [teacher.id]);
+    assert.equal(expiry.rows[0].access_expires_at, null,
+      'expiry is removed only when the administrator explicitly requests clear_expiry');
+  } finally {
+    if (server) {
+      server.closeAllConnections();
+      await new Promise<void>(resolve => server!.close(() => resolve()));
+    }
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[teacher.id, admin.id]]);
+    if (classId) await query('DELETE FROM classes WHERE id=$1', [classId]);
   }
 });
 
