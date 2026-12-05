@@ -236,7 +236,7 @@ function blankToNull<T>(v: T): T | null {
 /** Date-only admin expiries are inclusive through that UTC calendar day. */
 function normalizeAccessExpiry(value: unknown): string | null {
   if (value === undefined || value === null || value === '') return null;
-  if (typeof value !== 'string') throw new Error('Access expiry must be an ISO date or timestamp.');
+  if (typeof value !== 'string') throw new TeacherAssignmentValidationError('Access expiry must be an ISO date or timestamp.');
   const dateOnly = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value);
   if (dateOnly) {
     const year = Number(dateOnly[1]);
@@ -244,12 +244,12 @@ function normalizeAccessExpiry(value: unknown): string | null {
     const day = Number(dateOnly[3]);
     const date = new Date(Date.UTC(year, month - 1, day));
     if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
-      throw new Error('Access expiry must be a valid calendar date.');
+      throw new TeacherAssignmentValidationError('Access expiry must be a valid calendar date.');
     }
     return new Date(Date.UTC(year, month - 1, day + 1)).toISOString();
   }
   const timestamp = new Date(value);
-  if (Number.isNaN(timestamp.getTime())) throw new Error('Access expiry must be a valid ISO date or timestamp.');
+  if (Number.isNaN(timestamp.getTime())) throw new TeacherAssignmentValidationError('Access expiry must be a valid ISO date or timestamp.');
   return timestamp.toISOString();
 }
 
