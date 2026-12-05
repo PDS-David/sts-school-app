@@ -225,7 +225,10 @@ test('school-bound administrators cannot manage accounts outside their school', 
       server.closeAllConnections();
       await new Promise<void>(resolve => server!.close(() => resolve()));
     }
-    if (studentIds.length) await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]);
+    if (studentIds.length) {
+      await query('DELETE FROM report_roster_membership_events WHERE student_id=ANY($1::uuid[])', [studentIds]);
+      await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]);
+    }
     if (userIds.length) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [userIds]);
     if (createdUserId) await query('DELETE FROM users WHERE id=$1', [createdUserId]);
   }
