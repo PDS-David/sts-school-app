@@ -163,7 +163,7 @@ test('admin teacher edits only resynchronize allocations when the administrator 
   assert.ok(select.includes(': []'), 'a converted subject teacher must not inherit extra owned classes');
   // Clearing the primary class drops the hidden extra classes of the class-teacher role.
   const clear = picker.slice(picker.indexOf('// Clearing the primary class'));
-  assert.ok(/assigned_class: '',\\s+assigned_class_names: wasClassTeacher \\? \\[\\] : f\\.assigned_class_names,/.test(clear));
+  assert.ok(/assigned_class: '',\s+assigned_class_names: wasClassTeacher \? \[\] : f\.assigned_class_names,/.test(clear));
 });
 
 test('admin teacher edit form keeps the existing display-name derivation', () => {
