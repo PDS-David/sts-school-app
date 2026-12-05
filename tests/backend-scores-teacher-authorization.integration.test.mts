@@ -162,6 +162,16 @@ test('scores routes authorise teachers only through approved teacher_assignments
       assert.equal((await post(ct4, entry(s4a, subB))).status, 200, 'class teacher: subject B after saved progression');
       assert.equal((await post(st4A, entry(noProgress, subA))).status, 200,
         'subject teacher can enter marks before the class teacher records an unrelated progression decision');
+      const subjectRemarkBeforeProgression = await call('PUT', '/remarks', st4A, {
+        student_id: noProgress, subject_id: subA, term_id: tA, teacher_remark: 'Subject assessment note',
+      });
+      assert.equal(subjectRemarkBeforeProgression.status, 200,
+        'subject teacher can add a remark to their approved assessment before class progression');
+      const classRemarkBeforeProgression = await call('PUT', '/remarks', ct4, {
+        student_id: noProgress, subject_id: subA, term_id: tA, teacher_remark: 'Class teacher note',
+      });
+      assert.equal(classRemarkBeforeProgression.status, 409,
+        'class-teacher remarks remain gated until progression is recorded');
       assert.equal((await post(ct4, entry(noProgress, subB))).status, 409,
         'class teacher remains blocked until a promote, retain or demote decision is saved');
       const subjectBulkBeforeProgression = await call('POST', '/bulk', st4A, { scores: [entry(noProgressBulk, subA)] });

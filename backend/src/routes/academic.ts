@@ -255,8 +255,10 @@ router.put('/terms/:id', requireRole('admin'), async (req, res) => {
     }
 
     if (start_date !== undefined || end_date !== undefined) {
-      const existingStart = term.start_date == null ? null : String(term.start_date).slice(0, 10);
-      const existingEnd = term.end_date == null ? null : String(term.end_date).slice(0, 10);
+      const existingStart = term.start_date == null ? null : term.start_date instanceof Date
+        ? term.start_date.toISOString().slice(0, 10) : String(term.start_date).slice(0, 10);
+      const existingEnd = term.end_date == null ? null : term.end_date instanceof Date
+        ? term.end_date.toISOString().slice(0, 10) : String(term.end_date).slice(0, 10);
       const dateRangeError = validateTermDateOrder(
         parsedStartDate.value ?? existingStart,
         parsedEndDate.value ?? existingEnd,
