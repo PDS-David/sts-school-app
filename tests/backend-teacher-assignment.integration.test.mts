@@ -486,8 +486,8 @@ test('one class teacher account can own multiple classes and overlapping class o
     );
     assert.deepEqual(classTeacherGrants.rows, [
       { name: classA, role: 'class_teacher', status: 'approved' },
-      { name: classB, role: 'class_teacher', status: 'review_required' },
-    ], 'additional class names remain review-required rather than receiving class-teacher authority');
+      { name: classB, role: 'class_teacher', status: 'approved' },
+    ], 'additional classes explicitly allocated by an administrator are approved');
 
     const updated = await putUser(teacherId, { assigned_class_names: [classB, classC] });
     assert.equal(updated.status, 200);
@@ -504,9 +504,22 @@ test('one class teacher account can own multiple classes and overlapping class o
     );
     assert.deepEqual(multiClassGrants.rows, [
       { name: classA, role: 'class_teacher', status: 'approved' },
-      { name: classB, role: 'class_teacher', status: 'review_required' },
-      { name: classC, role: 'class_teacher', status: 'review_required' },
-    ], 'additional class names are not automatically promoted to class-teacher authority');
+      { name: classB, role: 'class_teacher', status: 'approved' },
+      { name: classC, role: 'class_teacher', status: 'approved' },
+    ], 'additional classes explicitly allocated by an administrator are approved on edit');
+
+    const reduced = await putUser(teacherId, { assigned_class_names: [classB] });
+    assert.equal(reduced.status, 200);
+    const reducedGrants = await query(
+      `SELECT c.name,ta.role,ta.status FROM teacher_assignments ta
+         JOIN classes c ON c.id=ta.class_id WHERE ta.user_id=$1 ORDER BY c.name`,
+      [teacherId],
+    );
+    assert.deepEqual(reducedGrants.rows, [
+      { name: classA, role: 'class_teacher', status: 'approved' },
+      { name: classB, role: 'class_teacher', status: 'approved' },
+      { name: classC, role: 'class_teacher', status: 'inactive' },
+    ], 'a class removed by the administrator no longer grants access');
 
     const conflict = await postUser({
       full_name: 'Duplicate Class Teacher',
