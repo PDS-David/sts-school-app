@@ -129,11 +129,30 @@ router.post('/:id/allocate', async (req, res) => {
 
     const classIds = [...new Set(assignments.map((a: any) => a.class_id))];
     const { rows: validClasses } = await client.query(
-      'SELECT id,name FROM classes WHERE school_code=$1 AND id=ANY($2::int[])',
+      'SELECT id,name FROM classes WHERE school_code=$1 AND id=ANY($2::int[]) ORDER BY id FOR UPDATE',
       [user.school_code, classIds],
     );
     if (validClasses.length !== classIds.length) {
       return { status: 400 as const, error: 'Every allocated class must belong to the teacher\'s school.' };
+    }
+    if (role === 'class_teacher') {
+      const classNames = validClasses.map((row: any) => row.name);
+      const { rows: grantConflicts } = await client.query(
+        `SELECT 1 FROM teacher_assignments
+          WHERE school_code=$1 AND class_id=ANY($2::int[])
+            AND role='class_teacher' AND status='approved' AND user_id<>$3
+          LIMIT 1`,
+        [user.school_code, classIds, user.id],
+      );
+      const { rows: legacyConflicts } = await client.query(
+        `SELECT 1 FROM users
+          WHERE role='teacher' AND school_code=$1 AND assigned_class=ANY($2::text[]) AND id<>$3
+          LIMIT 1`,
+        [user.school_code, classNames, user.id],
+      );
+      if (grantConflicts.length || legacyConflicts.length) {
+        return { status: 409 as const, error: 'One or more selected classes already have a class teacher. Reassign or revoke the existing class teacher first.' };
+      }
     }
     const subjectIds = [...new Set(assignments.filter((a: any) => a.role === 'subject_teacher').map((a: any) => a.subject_id))];
     if (role === 'subject_teacher') {

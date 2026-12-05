@@ -233,6 +233,26 @@ function blankToNull<T>(v: T): T | null {
   return v;
 }
 
+/** Date-only admin expiries are inclusive through that UTC calendar day. */
+function normalizeAccessExpiry(value: unknown): string | null {
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value !== 'string') throw new Error('Access expiry must be an ISO date or timestamp.');
+  const dateOnly = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value);
+  if (dateOnly) {
+    const year = Number(dateOnly[1]);
+    const month = Number(dateOnly[2]);
+    const day = Number(dateOnly[3]);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+      throw new Error('Access expiry must be a valid calendar date.');
+    }
+    return new Date(Date.UTC(year, month - 1, day + 1)).toISOString();
+  }
+  const timestamp = new Date(value);
+  if (Number.isNaN(timestamp.getTime())) throw new Error('Access expiry must be a valid ISO date or timestamp.');
+  return timestamp.toISOString();
+}
+
 /** Teacher PINs are exactly six numeric digits. */
 export const TEACHER_PIN_FORMAT_MESSAGE = 'Teacher PIN must be exactly six digits (numbers only).';
 
@@ -270,7 +290,11 @@ router.post('/users', async (req, res) => {
 
   // access_expires_at only makes sense for teacher/parent credentials the admin
   // is handing out for a limited time. Admin accounts never expire this way.
-  const expiresAt = (role === 'teacher' || role === 'parent') ? (access_expires_at ?? null) : null;
+  let expiresAt: string | null = null;
+  if (role === 'teacher' || role === 'parent') {
+    try { expiresAt = normalizeAccessExpiry(access_expires_at); }
+    catch (error: any) { return res.status(400).json({ error: error.message }); }
+  }
 
   // Teacher accounts: admin sets the initial six-digit PIN.
   // rather than self-activating via a one-time code. Deliberately scoped to
@@ -484,12 +508,15 @@ router.put('/users/:id', async (req, res) => {
   try {
     result = await withTransaction(async (client) => {
       const { rows: currentRows } = await client.query(
-        'SELECT role,school_code,assigned_class,assigned_class_names,is_active,pending_admin_review,revocation_reason FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
+        'SELECT username,role,school_code,assigned_class,assigned_class_names,is_active,pending_admin_review,revocation_reason,access_expires_at FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
         [req.params.id, req.user!.school_code ?? null],
       );
       if (!currentRows[0]) return { user: null };
 
       const current = currentRows[0];
+      const expiredAtReactivation = current.access_expires_at != null &&
+        new Date(current.access_expires_at).getTime() <= Date.now();
+      const shouldClearExpiry = !!clear_expiry || (reactivating && expiredAtReactivation);
       if (reactivating && current.role === 'teacher' && current.pending_admin_review && !current.is_active && current.revocation_reason) {
         return { user: null, conflict: 'Rejected teacher registrations must be restored to review, not reactivated as ordinary accounts.' };
       }
@@ -505,6 +532,19 @@ router.put('/users/:id', async (req, res) => {
       // authority, so nothing that belonged to the old role may be inherited.
       const convertedType = current.role === 'teacher' && nextRole === 'teacher' &&
         Boolean(current.assigned_class) !== Boolean(nextClass);
+      const nextUsername = current.role === 'teacher' && nextRole === 'teacher' &&
+        nextClass && nextClass !== current.assigned_class
+          ? classTeacherUsername(nextClass)
+          : null;
+      if (nextUsername) {
+        const { rows: usernameConflicts } = await client.query(
+          'SELECT 1 FROM users WHERE lower(btrim(username))=lower(btrim($1)) AND id<>$2 LIMIT 1',
+          [nextUsername, req.params.id],
+        );
+        if (usernameConflicts.length) {
+          throw new TeacherAssignmentConflictError('The class-derived username is already in use. Resolve that account conflict before reassigning this class teacher.');
+        }
+      }
 
       if (req.user!.school_code &&
           (nextRole === 'finance_admin' || nextSchool !== req.user!.school_code)) {
@@ -593,6 +633,7 @@ router.put('/users/:id', async (req, res) => {
 
       const { rows } = await client.query(
         `UPDATE users SET full_name=COALESCE($1,full_name), role=COALESCE($2,role),
+           username=COALESCE($16,username),
            can_manage_all_schools=CASE WHEN COALESCE($2,role)='admin' THEN can_manage_all_schools ELSE FALSE END,
            school_code=COALESCE($3,school_code),
            assigned_class=CASE WHEN COALESCE($2,role) IN ('admin','finance_admin') THEN NULL
@@ -606,10 +647,15 @@ router.put('/users/:id', async (req, res) => {
            revocation_reason = CASE WHEN $11 THEN NULL ELSE COALESCE($12, revocation_reason) END
          WHERE id=$10 RETURNING id,username,role,is_active,access_expires_at,revocation_reason`,
         [full_name, role, schoolCodeN, assignedClassN, is_active, phoneN, emailN,
-         access_expires_at ?? null, !!clear_expiry, req.params.id, reactivating, revocation_reason ?? null,
-         hasClassNames || convertedType, nextClassNames, teacherClassExplicit],
+         access_expires_at === undefined ? null : normalizeAccessExpiry(access_expires_at),
+         shouldClearExpiry, req.params.id, reactivating, revocation_reason ?? null,
+         hasClassNames || convertedType, nextClassNames, teacherClassExplicit, nextUsername],
       );
       if (!rows[0]) return { user: null };
+      if (nextUsername && nextUsername !== current.username) {
+        await clearAccountThrottle(accountKeyFor(current.username), client);
+        await clearAccountThrottle(accountKeyFor(nextUsername), client);
+      }
 
        if (nextRole !== 'teacher' || hasClassSubjectGrants || convertedType) {
          const { rows: previousPairs } = await client.query(
