@@ -14,12 +14,9 @@ import { PageContainer, useIsWide } from '../components/layout';
 interface Term { id: number; name: string; academic_year: string; }
 interface ClassLock { id: number; class_name: string; term_id: number; locked_by_name: string | null; locked_at: string; }
 
-// Added at the school owner's explicit request as a deliberately simpler
-// alternative to per-record conflict resolution: a class teacher can "close"
-// her own class's records for a term, blocking every score/attendance/
-// remark/weekly-effort write to that class — including her own — until it's
-// unlocked again. See backend/src/utils/scope.ts for where this is actually
-// enforced; this screen just manages the lock itself.
+// Class locks are administrator-controlled. The backend requires the admin
+// role on both read and write routes; this screen also fails closed for every
+// non-administrator so teachers cannot be offered an unlock control.
 export default function ClassLockScreen({ navigation }: any) {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
@@ -66,25 +63,18 @@ export default function ClassLockScreen({ navigation }: any) {
     setSelClass('');
     setSelTerm('');
     setLock(null);
-    if (isAdmin && !effectiveSchoolCode) {
+    if (!isAdmin) {
+      setSetupError('Only an administrator can view or change class locks.');
+      setLoading(false);
+      return;
+    }
+    if (!effectiveSchoolCode) {
       setSetupError('Select a school before managing class locks.');
       setLoading(false);
       return;
     }
-    const sc = effectiveSchoolCode ?? undefined;
-    if (!isAdmin) {
-      if (user?.assigned_class) setSelClass(user.assigned_class);
-      api.get('/academic/terms', { params: { school_code: sc } })
-        .then(({ data }) => {
-          if (!cancelled) {
-            setTerms(data.terms ?? []);
-            const current = (data.terms ?? []).find((term: any) => term.is_current);
-            if (current) setSelTerm(current.id);
-          }
-        })
-        .catch((e: any) => { if (!cancelled) setSetupError(e?.response?.data?.error ?? 'Could not load academic terms. Retry before changing a class lock.'); })
-        .finally(() => { if (!cancelled) setLoading(false); });
-    } else {
+    const sc = effectiveSchoolCode;
+    {
       Promise.all([
         api.get('/academic/classes', { params: { school_code: sc } }),
         api.get('/academic/terms',   { params: { school_code: sc } }),
@@ -124,7 +114,7 @@ export default function ClassLockScreen({ navigation }: any) {
   useEffect(() => { fetchLock(); }, [fetchLock]);
 
   const toggleLock = async (locked: boolean) => {
-    if (!selClass || !selTerm || busy || lockLoading || lockError) return;
+    if (!isAdmin || !selClass || !selTerm || busy || lockLoading || lockError) return;
     setBusy(true);
     const requestId = lockRequestRef.current;
     const className = selClass;
@@ -157,8 +147,6 @@ export default function ClassLockScreen({ navigation }: any) {
     </View>
   );
 
-  const noClassAssigned = !isAdmin && !user?.assigned_class;
-
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
       <ScrollView>
@@ -173,10 +161,7 @@ export default function ClassLockScreen({ navigation }: any) {
           </Text>
         </Card>
 
-        {noClassAssigned ? (
-          <Card><Text style={styles.explainer}>You aren't set as the class teacher for any class, so there's nothing here for you to lock. Ask an admin if this looks wrong.</Text></Card>
-        ) : (
-          <>
+        <>
             <SectionHeader title="Class & Term" />
             <Card style={{ marginBottom: Spacing.md }}>
               <View style={isWide ? styles.filterRow : undefined}>
@@ -230,7 +215,7 @@ export default function ClassLockScreen({ navigation }: any) {
                       <Text style={styles.statusTitle}>{lock ? 'Locked' : 'Open'}</Text>
                       {lock && (
                         <Text style={styles.statusSub}>
-                          Locked by {lock.locked_by_name ?? 'a class teacher'} on{' '}
+                          Locked by {lock.locked_by_name ?? 'an administrator'} on{' '}
                           {new Date(lock.locked_at).toLocaleDateString()}
                         </Text>
                       )}
@@ -248,7 +233,6 @@ export default function ClassLockScreen({ navigation }: any) {
               )
             )}
           </>
-        )}
       </PageContainer>
       </ScrollView>
       <ConfirmDialog
