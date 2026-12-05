@@ -1741,6 +1741,16 @@ test('explicitly revoked subject grants stay revoked after assignment synchroniz
     );
     assert.equal(grants.length, 1, 'the explicit legacy allocation is materialized as one approved grant');
 
+    const usersResponse = await fetch(`${baseUrl}/admin/users?school_code=primary&role=teacher`, {
+      headers: { authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(usersResponse.status, 200);
+    const usersBody = await usersResponse.json() as { users: Array<{ id: string; teacher_assignments?: Array<{ id: string; status: string }> }> };
+    const listedTeacher = usersBody.users.find(user => user.id === teacherId);
+    assert.ok(listedTeacher, 'the administrator user list includes the teacher');
+    assert.ok(listedTeacher.teacher_assignments?.some(assignment => assignment.id === grants[0].id && assignment.status === 'approved'),
+      'the administrator user list exposes the exact assignment status used by the review UI');
+
     const revoke = await fetch(
       `${baseUrl}/admin/users/${teacherId}/assignments/${grants[0].id}/revoke`,
       {
