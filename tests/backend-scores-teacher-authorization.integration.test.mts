@@ -57,6 +57,17 @@ test('scores routes authorise teachers only through approved teacher_assignments
     );
     return id;
   };
+  const mkStudentWithoutProgression = async (name: string, cls: string) => {
+    const { rows } = await query(
+      `INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES($1,$2,$3,$4) RETURNING id`,
+      [`AZ ${name}`, cls, SA, `AZ-NP-${randomUUID()}`]);
+    const id = String(rows[0].id); studentIds.push(id);
+    await query(
+      `INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status)
+       VALUES($1,$2,$2,'active')`, [id, cls],
+    );
+    return id;
+  };
 
   try {
     // ── schools, classes, subjects, terms ────────────────────────────────────
@@ -150,10 +161,8 @@ test('scores routes authorise teachers only through approved teacher_assignments
     const denied = (r: Resp, msg: string) => assert.ok([401, 403, 404].includes(r.status), `${msg} (got ${r.status})`);
 
     const s4a = await mkStudent('P4 a', 'Primary 4'); const s5a = await mkStudent('P5 a', 'Primary 5');
-    const noProgress = await mkStudent('P4 no progression', 'Primary 4');
-    await query('DELETE FROM report_roster_membership_events WHERE student_id=$1', [noProgress]);
-    const noProgressBulk = await mkStudent('P4 no progression bulk', 'Primary 4');
-    await query('DELETE FROM report_roster_membership_events WHERE student_id=$1', [noProgressBulk]);
+    const noProgress = await mkStudentWithoutProgression('P4 no progression', 'Primary 4');
+    const noProgressBulk = await mkStudentWithoutProgression('P4 no progression bulk', 'Primary 4');
     const sSec = await mkStudent('JSS1 a', 'JSS 1', SB);
 
     // 1 ───────────────────────────────────────────────────────────────────────
