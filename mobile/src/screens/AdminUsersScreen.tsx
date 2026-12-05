@@ -280,10 +280,13 @@ function AdminUsersScreenContent() {
     // The form keeps these as strings, but an empty value means "none": send null
     // instead of '' so the server never stores an empty string for them.
     payload.school_code = form.school_code || null;
-    // An empty primary class is sent as an explicit null, which the server treats
-    // as "clear it" for teachers (an omitted field would leave it unchanged).
-    payload.assigned_class = form.assigned_class || null;
-    payload.assigned_class_names = form.assigned_class_names;
+    // Assignment changes are deliberately excluded from Edit User. Only the
+    // dedicated administrator allocation/review flow may change teacher grants.
+    // For creation, send the selected class and subject allocation explicitly.
+    if (!editUser) {
+      payload.assigned_class = form.assigned_class || null;
+      payload.assigned_class_names = form.assigned_class_names;
+    }
     if (!showsExpiry || !form.access_expires_at) {
       delete payload.access_expires_at;
       if (editUser && showsExpiry) payload.clear_expiry = true;
