@@ -189,8 +189,10 @@ test('administrators execute all physical report-roster decisions and teachers a
     assert.equal(teacherProfile.status, 200);
     const teacherProfileBody = await teacherProfile.json() as { student: Record<string, unknown> };
     assert.deepEqual(Object.keys(teacherProfileBody.student).sort(),
-      ['admission_number', 'class_name', 'created_at', 'date_of_birth', 'full_name', 'gender', 'id', 'school_code'].sort(),
-      'teacher profile exposes report particulars teachers need to maintain, without online account or parent data');
+      ['admission_number', 'can_manage_roster', 'class_name', 'created_at', 'date_of_birth', 'full_name', 'gender', 'id', 'school_code'].sort(),
+      'teacher profile exposes report particulars and live roster permission, without online account or parent data');
+    assert.equal(teacherProfileBody.student.can_manage_roster, true,
+      'the detail permission comes from the current approved class-teacher grant');
     const updateTeacherProfile = await fetch(`${baseUrl}/${studentIds[1]}`, {
       method: 'PUT',
       headers: teacherHeaders,
