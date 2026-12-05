@@ -625,15 +625,32 @@ router.put('/users/:id', requireUuidParams('id'), async (req, res) => {
         }
         if (nextClass) {
           const classesToAssign = [nextClass];
-          await client.query('SELECT id FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) FOR UPDATE', [nextSchool, classesToAssign]);
-          const { rows: conflicts } = await client.query(
-            `SELECT id, assigned_class FROM users
-             WHERE role='teacher' AND school_code=$1 AND id<>$3 AND assigned_class IS NOT NULL
-               AND assigned_class=ANY($2::text[])
-             LIMIT 1`,
+          // Lock the canonical class row in deterministic order. Every class
+          // ownership writer uses the same row lock before checking grants,
+          // preventing concurrent admin edits from assigning duplicate owners.
+          const { rows: lockedClasses } = await client.query(
+            'SELECT id FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY id FOR UPDATE',
+            [nextSchool, classesToAssign],
+          );
+          if (lockedClasses.length !== classesToAssign.length) {
+            throw new TeacherAssignmentValidationError('The selected class does not belong to the selected school.');
+          }
+          const classIds = lockedClasses.map((row: any) => row.id);
+          const { rows: grantConflicts } = await client.query(
+            `SELECT 1 FROM teacher_assignments
+              WHERE school_code=$1 AND class_id=ANY($2::int[]) AND role='class_teacher'
+                AND status='approved' AND user_id<>$3 LIMIT 1`,
+            [nextSchool, classIds, req.params.id],
+          );
+          const { rows: legacyConflicts } = await client.query(
+            `SELECT 1 FROM users
+              WHERE role='teacher' AND school_code=$1 AND id<>$3
+                AND assigned_class=ANY($2::text[]) LIMIT 1`,
             [nextSchool, classesToAssign, req.params.id],
           );
-          if (conflicts[0]) throw new TeacherAssignmentValidationError('One or more selected classes already have a class teacher. Edit the existing class teacher assignment instead.');
+          if (grantConflicts.length || legacyConflicts.length) {
+            throw new TeacherAssignmentConflictError('One or more selected classes already have a class teacher. Edit the existing class teacher assignment instead.');
+          }
         }
       }
 
