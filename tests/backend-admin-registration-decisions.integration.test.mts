@@ -254,6 +254,43 @@ test('administrator approval creates and promotes a pending verified subject gra
 });
 
 
+test('registration allocation rejects a class already owned by another class teacher', async () => {
+  const admin = await createUser('duplicate-class-admin', 'admin', 'primary');
+  const existingTeacher = await createUser('duplicate-class-owner', 'teacher', 'primary');
+  const pendingTeacher = await createUser('duplicate-class-target', 'teacher', 'primary', { pending: true });
+  const className = `DEF006 Duplicate Class ${randomUUID()}`;
+  let server: Server | undefined;
+  try {
+    const { rows: classes } = await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2) RETURNING id',
+      ['primary', className],
+    );
+    const classId = Number(classes[0].id);
+    await query('UPDATE users SET assigned_class=$1 WHERE id=$2', [className, existingTeacher.id]);
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin,decided_by,decided_at)
+       VALUES($1,'primary',$2,'class_teacher','approved','admin',$3,clock_timestamp())`,
+      [existingTeacher.id, classId, admin.id],
+    );
+    const started = await startServer();
+    server = started.server;
+    const response = await fetch(`${started.baseUrl}/registrations/${pendingTeacher.id}/allocate`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${admin.token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ assignments: [{ class_id: classId, role: 'class_teacher', subject_id: null }] }),
+    });
+    assert.equal(response.status, 409, await response.text());
+    const { rows: account } = await query('SELECT pending_admin_review FROM users WHERE id=$1', [pendingTeacher.id]);
+    assert.equal(account[0].pending_admin_review, true, 'conflicting allocation must not approve the registration');
+    const { rows: grants } = await query('SELECT id FROM teacher_assignments WHERE user_id=$1', [pendingTeacher.id]);
+    assert.equal(grants.length, 0, 'no assignment may be granted on a class ownership conflict');
+  } finally {
+    if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[admin.id, existingTeacher.id, pendingTeacher.id]]);
+    await query('DELETE FROM classes WHERE school_code=$1 AND name=$2', ['primary', className]);
+  }
+});
+
 test('teacher approval promotes only eligible pending grants and retains review/rejected history', async () => {
   const admin = await createUser('teacher-state-admin', 'admin', 'primary');
   const teacher = await createUser('teacher-state-target', 'teacher', 'primary', { pending: true });

@@ -814,6 +814,9 @@ test('changing allocations replaces grants and leaves no obsolete permissions', 
     const afterMove = await readAssignment(classTeacherId);
     assert.equal(afterMove.assigned_class, f.classB);
     assert.deepEqual(afterMove.assigned_class_names, []);
+    const { rows: movedAccount } = await query('SELECT username FROM users WHERE id=$1', [classTeacherId]);
+    assert.equal(movedAccount[0].username, f.classB.toLowerCase().replace(/[^a-z0-9]/g, ''),
+      'a reassigned class teacher must receive the username derived from the new primary class');
 
     // The old class is released: no teacher keeps it as a primary class.
     const { rows: stillOwned } = await query(

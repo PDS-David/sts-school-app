@@ -242,7 +242,10 @@ test('teacher access expiry survives profile edits and clears only on explicit a
     });
 
     assert.equal((await put({ full_name: 'Updated Teacher Profile' })).status, 200);
+    assert.equal((await put({ access_expires_at: '2027-01-15' })).status, 200);
     let expiry = await query('SELECT access_expires_at FROM users WHERE id=$1', [teacher.id]);
+    assert.equal(new Date(expiry.rows[0].access_expires_at).toISOString(), '2027-01-16T00:00:00.000Z',
+      'a date-only expiry must remain valid through the selected UTC calendar day');
     assert.equal(new Date(expiry.rows[0].access_expires_at).toISOString().slice(0, 10), '2027-01-15',
       'an unrelated administrator edit must not silently remove a teacher expiry');
 
@@ -250,6 +253,13 @@ test('teacher access expiry survives profile edits and clears only on explicit a
     expiry = await query('SELECT access_expires_at FROM users WHERE id=$1', [teacher.id]);
     assert.equal(expiry.rows[0].access_expires_at, null,
       'expiry is removed only when the administrator explicitly requests clear_expiry');
+
+    await query("UPDATE users SET is_active=FALSE,access_expires_at=now()-interval '1 day' WHERE id=$1", [teacher.id]);
+    assert.equal((await put({ is_active: true })).status, 200,
+      'reactivating an expired teacher must clear the expired access window');
+    const reactivated = await query('SELECT is_active,access_expires_at FROM users WHERE id=$1', [teacher.id]);
+    assert.equal(reactivated.rows[0].is_active, true);
+    assert.equal(reactivated.rows[0].access_expires_at, null);
   } finally {
     if (server) {
       server.closeAllConnections();

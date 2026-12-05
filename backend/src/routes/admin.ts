@@ -237,7 +237,7 @@ function blankToNull<T>(v: T): T | null {
 function normalizeAccessExpiry(value: unknown): string | null {
   if (value === undefined || value === null || value === '') return null;
   if (typeof value !== 'string') throw new TeacherAssignmentValidationError('Access expiry must be an ISO date or timestamp.');
-  const dateOnly = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value);
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (dateOnly) {
     const year = Number(dateOnly[1]);
     const month = Number(dateOnly[2]);
