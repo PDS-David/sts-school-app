@@ -1157,7 +1157,6 @@ async function getClassTermCompleteness(
     `SELECT st.id AS student_id, st.full_name AS student_name, st.admission_number
        FROM students st
        JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
-      WHERE st.deleted_at IS NULL
        LEFT JOIN attendance a ON a.student_id=st.id AND a.term_id=$3
       WHERE st.school_code=$1 AND st.deleted_at IS NULL AND rrm.class_name=$2
         AND a.id IS NULL
