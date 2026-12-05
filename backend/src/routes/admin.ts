@@ -376,15 +376,29 @@ router.post('/users', async (req, res) => {
         }
         if (isClassTeacher) {
           const classesToAssign = [assignedClassN!];
-          await client.query('SELECT id FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY name FOR UPDATE', [schoolCodeN, classesToAssign]);
-          const { rows: conflicts } = await client.query(
-            `SELECT assigned_class FROM users
-             WHERE role='teacher' AND school_code=$1 AND assigned_class IS NOT NULL
-               AND assigned_class=ANY($2::text[])
+          const { rows: lockedClasses } = await client.query(
+            'SELECT id FROM classes WHERE school_code=$1 AND name=ANY($2::text[]) ORDER BY id FOR UPDATE',
+            [schoolCodeN, classesToAssign],
+          );
+          if (lockedClasses.length !== classesToAssign.length) {
+            throw new TeacherAssignmentValidationError('The selected class does not belong to the selected school.');
+          }
+          const classIds = lockedClasses.map((row: any) => row.id);
+          const { rows: grantConflicts } = await client.query(
+            `SELECT 1 FROM teacher_assignments
+             WHERE school_code=$1 AND class_id=ANY($2::int[]) AND role='class_teacher'
+               AND status='approved' LIMIT 1`,
+            [schoolCodeN, classIds],
+          );
+          const { rows: legacyConflicts } = await client.query(
+            `SELECT 1 FROM users
+             WHERE role='teacher' AND school_code=$1 AND assigned_class=ANY($2::text[])
              LIMIT 1`,
             [schoolCodeN, classesToAssign],
           );
-          if (conflicts[0]) throw new TeacherAssignmentValidationError('One or more selected classes already have a class teacher. Edit the existing class teacher assignment instead.');
+          if (grantConflicts.length || legacyConflicts.length) {
+            throw new TeacherAssignmentValidationError('One or more selected classes already have a class teacher. Edit the existing class teacher assignment instead.');
+          }
         }
         const { rows } = await client.query(
           `INSERT INTO users(username,password_hash,pin_hash_version,pin_set_at,role,full_name,school_code,assigned_class,assigned_class_names,
