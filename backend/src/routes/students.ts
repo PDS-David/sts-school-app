@@ -1333,3 +1333,5 @@ router.post('/:id/erasure', requireRole('admin'), async (req, res) => {
 });
 
 export default router;
+
+// CI validation marker: administrator deletion safeguards are on master.

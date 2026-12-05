@@ -717,3 +717,5 @@ const styles = StyleSheet.create({
 });
 
 // CI validation marker: term days-opened attendance setup is on master.
+
+// CI validation marker: term days-opened attendance setup is on master.
