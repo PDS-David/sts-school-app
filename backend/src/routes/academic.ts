@@ -416,19 +416,44 @@ router.delete('/subjects/:id', requireRole('admin'), async (req, res) => {
   }
 
   try {
-    const { rows } = await query(
-      'DELETE FROM subjects WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) RETURNING id',
-      [subjectId, req.user!.school_code ?? null],
-    );
-    if (!rows[0]) return res.status(404).json({ error: 'Subject not found' });
+    const result = await withTransaction(async client => {
+      const { rows: subjects } = await client.query(
+        'SELECT id FROM subjects WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
+        [subjectId, req.user!.school_code ?? null],
+      );
+      if (!subjects[0]) return { status: 404 as const };
+
+      // These compatibility and audit tables have ON DELETE CASCADE foreign
+      // keys. Check them explicitly so deleting a catalogue subject can never
+      // erase teacher allocations or their approval/revocation history.
+      const { rows: references } = await client.query(
+        `SELECT
+           EXISTS(SELECT 1 FROM teacher_assignments WHERE subject_id=$1) AS has_assignments,
+           EXISTS(SELECT 1 FROM teacher_subjects WHERE subject_id=$1) AS has_teacher_subjects,
+           EXISTS(SELECT 1 FROM teacher_class_subjects WHERE subject_id=$1) AS has_class_subjects`,
+        [subjectId],
+      );
+      if (references[0]?.has_assignments || references[0]?.has_teacher_subjects || references[0]?.has_class_subjects) {
+        return { status: 409 as const };
+      }
+
+      const { rows } = await client.query('DELETE FROM subjects WHERE id=$1 RETURNING id', [subjectId]);
+      return rows[0] ? { status: 200 as const } : { status: 404 as const };
+    });
+    if (result.status === 404) return res.status(404).json({ error: 'Subject not found' });
+    if (result.status === 409) {
+      return res.status(409).json({
+        error: 'This subject still has teacher allocations or approval history. Reassign or archive those records before deleting it.',
+      });
+    }
     return res.json({ ok: true });
   } catch (error: any) {
-    // Curriculum, teacher grants and historical assessment data may still
-    // reference a subject. Never cascade-delete those records or leak a raw
-    // PostgreSQL constraint error to the administrator.
+    // Curriculum and historical assessment tables also reference subjects.
+    // Their constraints are intentionally restrictive; never cascade-delete
+    // those records or leak a raw PostgreSQL constraint error.
     if (error?.code === '23503') {
       return res.status(409).json({
-        error: 'This subject is still in use by curriculum, teacher allocations, or school records. Remove or migrate those references before deleting it.',
+        error: 'This subject is still in use by curriculum or school records. Remove or migrate those references before deleting it.',
       });
     }
     throw error;
