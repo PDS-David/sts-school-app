@@ -781,6 +781,9 @@ router.put('/users/:id', requireUuidParams('id'), async (req, res) => {
       return { user: rows[0] };
     });
   } catch (error) {
+    if (error instanceof TeacherAssignmentConflictError) {
+      return res.status(409).json({ error: error.message });
+    }
     if (error instanceof TeacherAssignmentValidationError) {
       return res.status(400).json({ error: error.message });
     }
