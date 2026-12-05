@@ -16,6 +16,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 
 interface User {
+  teacher_assignments?: Array<{ id: string; class_name: string; role: string; subject_id: number | null; status: string; review_note?: string | null }>;
   id: string; username: string; full_name: string; role: string;
   school_code: string; assigned_class: string; is_active: boolean;
   access_expires_at: string | null;
@@ -74,6 +75,29 @@ function subjectTeacherUsername(subjectName: string): string {
 
 function isTeacherClass(className: string): boolean {
   return /^(primary|pry) [1-6]$|^primary[1-6]$|^pry[1-6]$|^jss ?[1-3]$|^ss ?[1-3]$/i.test(className.trim());
+}
+
+
+function teacherAllocationChanged(
+  current: User,
+  next: {
+    role: string;
+    assigned_class: string;
+    assigned_class_names: string[];
+    assigned_subject_ids: number[];
+    assigned_class_subjects: Array<{ class_name: string; subject_id: number }>;
+  },
+): boolean {
+  if (next.role !== 'teacher') return false;
+  if (current.role !== 'teacher') return true;
+  const sorted = <T,>(values: T[], key: (value: T) => string) => values.map(key).sort();
+  return (current.assigned_class ?? '') !== next.assigned_class ||
+    JSON.stringify(sorted(current.assigned_class_names ?? [], value => value)) !==
+      JSON.stringify(sorted(next.assigned_class_names, value => value)) ||
+    JSON.stringify(sorted(current.assigned_subject_ids ?? [], value => String(value))) !==
+      JSON.stringify(sorted(next.assigned_subject_ids, value => String(value))) ||
+    JSON.stringify(sorted(current.assigned_class_subjects ?? [], value => `${value.class_name}:${value.subject_id}`)) !==
+      JSON.stringify(sorted(next.assigned_class_subjects, value => `${value.class_name}:${value.subject_id}`));
 }
 
 function AdminUsersScreenContent() {
@@ -258,17 +282,31 @@ function AdminUsersScreenContent() {
     // The selected class/subject name is also the teacher's display name.
     const payload: any = {
       ...form,
-      full_name: form.role === 'teacher'
-        ? (selectedTeacherDisplayName || form.username)
-        : form.username,
+      // Preserve the real person's name when editing an existing account.
+      full_name: editUser
+        ? editUser.full_name
+        : form.role === 'teacher'
+          ? (selectedTeacherDisplayName || form.username)
+          : form.username,
     };
-    // The form keeps these as strings, but an empty value means "none": send null
+    // Routine profile edits must not re-sync unchanged allocations. Send the
+    // complete allocation only when the administrator deliberately changes it.
+    const allocationChanged = !!editUser && teacherAllocationChanged(editUser, form);
+    if (editUser && !allocationChanged) {
+      delete payload.assigned_class;
+      delete payload.assigned_class_names;
+      delete payload.assigned_subject_ids;
+      delete payload.assigned_class_subjects;
+    }
+    // The form keeps these as strings, but an empty value means "none"
     // instead of '' so the server never stores an empty string for them.
     payload.school_code = form.school_code || null;
-    // An empty primary class is sent as an explicit null, which the server treats
-    // as "clear it" for teachers (an omitted field would leave it unchanged).
-    payload.assigned_class = form.assigned_class || null;
-    payload.assigned_class_names = form.assigned_class_names;
+    if (!editUser || allocationChanged) {
+      payload.assigned_class = form.assigned_class || null;
+      payload.assigned_class_names = form.assigned_class_names;
+      payload.assigned_subject_ids = form.assigned_subject_ids;
+      payload.assigned_class_subjects = form.assigned_class_subjects;
+    }
     if (!showsExpiry || !form.access_expires_at) {
       delete payload.access_expires_at;
       if (editUser && showsExpiry) payload.clear_expiry = true;
@@ -390,6 +428,26 @@ function AdminUsersScreenContent() {
     });
   };
 
+
+
+  const handleApproveTeacherAssignment = (u: User, assignment: NonNullable<User['teacher_assignments']>[number]) => {
+    setConfirmDialog({
+      title: 'Approve Teacher Class Access',
+      message: `Approve ${u.username} for ${assignment.class_name}${assignment.subject_id ? ` (subject ID ${assignment.subject_id})` : ''}? This grants access to this exact allocation.`,
+      confirmLabel: 'Approve Assignment',
+      destructive: false,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          await api.post(`/admin/users/${u.id}/assignments/${assignment.id}/approve`, {});
+          setInfoDialog({ title: 'Assignment Approved', message: `${assignment.class_name} is now an approved teacher assignment.` });
+          fetchUsers();
+        } catch (e: any) {
+          setInfoDialog({ title: 'Approval Failed', message: e?.response?.data?.error ?? 'Could not approve this teacher assignment.' });
+        }
+      },
+    });
+  };
 
   // Re-open a rejected teacher registration for a fresh decision. This does
   // not approve the account or change its pending class/subject requests.
@@ -572,6 +630,16 @@ function AdminUsersScreenContent() {
             {actionsUser?.role === 'teacher' && actionsUser?.pending_admin_review && actionsUser?.is_active && (
               <Text style={styles.sheetMeta}>Use Registrations → Review & allocate to make a fresh teacher approval. This account has no teacher dashboard or class access until then.</Text>
             )}
+            {actionsUser?.role === 'teacher' && actionsUser?.teacher_assignments?.filter(a => a.status === 'review_required').map(assignment => (
+              <TouchableOpacity
+                key={assignment.id}
+                style={styles.sheetRow}
+                onPress={() => { const u = actionsUser!; handleApproveTeacherAssignment(u, assignment); }}
+              >
+                <Ionicons name="alert-circle" size={20} color={Colors.warning} />
+                <Text style={styles.sheetRowText}>Review & approve {assignment.class_name}{assignment.subject_id ? ` · Subject ${assignment.subject_id}` : ''}</Text>
+              </TouchableOpacity>
+            ))}
 
             {actionsUser?.pending_admin_review && actionsUser?.is_active && (
               <TouchableOpacity
