@@ -1,3 +1,4 @@
+// CI validation only: verify report inbox and teacher submission web/native UI contracts on current master.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
