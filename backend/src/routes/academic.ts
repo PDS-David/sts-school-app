@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { query, withTransaction } from '../db/pool.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
-import { SESSION_TERM_NAMES, isValidSessionTermName } from '../utils/terms.js';
+import { SESSION_TERM_NAMES, isValidAcademicYear, isValidSessionTermName } from '../utils/terms.js';
 import { audit, auditContextFromRequest, auditInTransaction } from '../utils/audit.js';
 import { checkTermSchoolScope } from '../utils/scope.js';
 import { accessibleClasses, hasApprovedAssignments, isClassTeacherFor, loadTeacherGrants, subjectScopeForClass } from '../utils/teacherAuthorization.js';
@@ -97,8 +97,8 @@ router.post('/terms', requireRole('admin'), async (req, res) => {
       error: `Term name must be one of: ${SESSION_TERM_NAMES.join(', ')}`,
     });
   }
-  if (typeof academic_year !== 'string' || !academic_year.trim() || academic_year.length > 20) {
-    return res.status(400).json({ error: 'A valid academic_year is required (maximum 20 characters).' });
+  if (!isValidAcademicYear(academic_year)) {
+    return res.status(400).json({ error: 'academic_year must use the consecutive YYYY/YYYY format (for example, 2026/2027).' });
   }
   if (typeof school_code !== 'string' || !school_code.trim() || school_code.length > 50) {
     return res.status(400).json({ error: 'A valid school_code is required.' });
@@ -192,9 +192,8 @@ router.put('/terms/:id', requireRole('admin'), async (req, res) => {
       error: `Term name must be one of: ${SESSION_TERM_NAMES.join(', ')}`,
     });
   }
-  if (academic_year !== undefined &&
-      (typeof academic_year !== 'string' || !academic_year.trim() || academic_year.length > 20)) {
-    return res.status(400).json({ error: 'academic_year must be a non-empty string of at most 20 characters.' });
+  if (academic_year !== undefined && !isValidAcademicYear(academic_year)) {
+    return res.status(400).json({ error: 'academic_year must use the consecutive YYYY/YYYY format (for example, 2026/2027).' });
   }
   if (is_current !== undefined && typeof is_current !== 'boolean') {
     return res.status(400).json({ error: 'is_current must be a boolean.' });
