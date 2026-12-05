@@ -1,3 +1,4 @@
+// CI validation only: run the new report inbox cross-platform feedback and history contracts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
