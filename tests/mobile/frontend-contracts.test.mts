@@ -1,3 +1,4 @@
+// CI validation only: verify admin-only class lock UI and live teacher progression permission gates.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
