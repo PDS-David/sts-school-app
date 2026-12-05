@@ -611,6 +611,23 @@ router.put('/users/:id', async (req, res) => {
              [req.params.id, current.school_code, current.assigned_class_names ?? []],
            );
          }
+         if (hasClassNames && !convertedType) {
+           // Withdrawn additional-class requests must not remain reviewable.
+           // Keep their rows as history, but make them permanently non-granting.
+           await client.query(
+             `UPDATE teacher_assignments ta
+                 SET status='inactive', decided_by=$2, decided_at=clock_timestamp(),
+                     review_note='Teacher additional-class request withdrawn by administrator',
+                     updated_at=clock_timestamp()
+                FROM classes c
+               WHERE ta.user_id=$1 AND ta.school_code=$3 AND ta.class_id=c.id
+                 AND ta.role='class_teacher'
+                 AND ta.status IN ('pending','review_required')
+                 AND c.name <> ALL($4::text[])
+                 AND ($5::text IS NULL OR c.name <> $5::text)`,
+             [req.params.id, req.user!.id, current.school_code, nextClassNames, nextClass],
+           );
+         }
          if (nextRole !== 'teacher') {
            await client.query(
              `UPDATE teacher_assignments SET status='inactive',decided_by=$2,decided_at=clock_timestamp(),
@@ -848,7 +865,7 @@ router.post('/users/:id/assignments', async (req, res) => {
 router.post('/users/:id/assignments/:assignmentId/approve', async (req, res) => {
   const result = await withTransaction(async (client) => {
     const { rows: users } = await client.query(
-      'SELECT id,role,school_code,is_active,pending_admin_review FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
+      'SELECT id,role,school_code,is_active,pending_admin_review,assigned_class,assigned_class_names FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
       [req.params.id, req.user!.school_code ?? null],
     );
     const user = users[0];
@@ -873,11 +890,26 @@ router.post('/users/:id/assignments/:assignmentId/approve', async (req, res) => 
       return { status: 409 as const, error: 'A teacher account must be either a class teacher or a subject teacher, never both.' };
     }
     if (!['pending', 'review_required'].includes(assignment.status)) return { status: 409 as const, error: 'Only a pending or review-required assignment can be approved.' };
-    const { rows: classes } = await client.query('SELECT id FROM classes WHERE id=$1 AND school_code=$2', [assignment.class_id, user.school_code]);
+    const { rows: classes } = await client.query('SELECT id,name FROM classes WHERE id=$1 AND school_code=$2', [assignment.class_id, user.school_code]);
     if (!classes[0]) return { status: 400 as const, error: 'The assignment class does not belong to the teacher school.' };
+    if (assignment.role === 'class_teacher') {
+      const stillRequested = user.assigned_class === classes[0].name ||
+        (Array.isArray(user.assigned_class_names) && user.assigned_class_names.includes(classes[0].name));
+      if (!stillRequested) return { status: 409 as const, error: 'This class is no longer in the teacher\'s current requested allocation. Refresh the allocation before approving.' };
+    }
     if (assignment.subject_id !== null) {
       const { rows: subjects } = await client.query('SELECT id FROM subjects WHERE id=$1 AND school_code=$2', [assignment.subject_id, user.school_code]);
       if (!subjects[0]) return { status: 400 as const, error: 'The assignment subject does not belong to the teacher school.' };
+      const { rows: requestedPairs } = await client.query(
+        `SELECT 1
+           FROM teacher_class_subjects tcs
+           JOIN classes c ON c.id=tcs.class_id AND c.school_code=$3
+           JOIN teacher_subjects ts ON ts.user_id=tcs.user_id AND ts.subject_id=tcs.subject_id
+          WHERE tcs.user_id=$1 AND tcs.class_id=$2 AND tcs.subject_id=$4
+          LIMIT 1`,
+        [user.id, assignment.class_id, user.school_code, assignment.subject_id],
+      );
+      if (!requestedPairs[0]) return { status: 409 as const, error: 'This class/subject pair is no longer in the teacher\'s current requested allocation. Refresh the allocation before approving.' };
     }
     const { rows: updated } = await client.query(
       "UPDATE teacher_assignments SET status='approved',decided_by=$2::uuid,decided_at=clock_timestamp(),review_note=NULL,legacy_ref=COALESCE(legacy_ref,'{}'::jsonb)||jsonb_build_object('explicit_admin_approval',true,'approved_by',($2::uuid)::text,'approved_at',clock_timestamp()),updated_at=clock_timestamp() WHERE id=$1 RETURNING *",
