@@ -627,7 +627,7 @@ router.put('/users/:id', async (req, res) => {
                 FROM classes c
                WHERE ta.user_id=$1 AND ta.school_code=$3 AND ta.class_id=c.id
                  AND ta.role='class_teacher'
-                 AND ta.status IN ('pending','review_required')
+                 AND ta.status IN ('pending','approved','review_required')
                  AND c.name <> ALL($4::text[])
                  AND ($5::text IS NULL OR c.name <> $5::text)`,
              [req.params.id, req.user!.id, current.school_code, nextClassNames, nextClass],
