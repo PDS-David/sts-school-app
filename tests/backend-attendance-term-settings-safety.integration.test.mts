@@ -633,6 +633,16 @@ test('attendance requires administrator-configured positive days_opened and enfo
       term_id: ctx.termId, entries: [{ student_id: ctx.studentA, days_present: 1 }],
     });
     assert.equal(accepted.status, 200, 'attendance is accepted within the configured limit');
+    await assert.rejects(
+      () => saveAttendanceBulk([{ student_id: ctx.studentA, days_present: -1 }], ctx.termId),
+      /days_present must be a non-negative whole number/,
+      'the persistence helper also rejects negative attendance values',
+    );
+    await assert.rejects(
+      () => saveAttendanceBulk([{ student_id: ctx.studentA, days_present: 2 }], ctx.termId),
+      /cannot exceed the term's days_opened/,
+      'the persistence helper rechecks the days-opened ceiling',
+    );
 
     const overLimit = await ctx.bulk(ctx.teacherA, {
       term_id: ctx.termId, entries: [{ student_id: ctx.studentA, days_present: 2 }],

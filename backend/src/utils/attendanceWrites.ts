@@ -40,6 +40,9 @@ async function assertWithinCurrentDaysOpened(
     );
   }
   for (const entry of entries) {
+    if (!Number.isSafeInteger(entry.days_present) || entry.days_present < 0) {
+      throw new AttendanceTermLimitError('days_present must be a non-negative whole number');
+    }
     if (entry.days_present > daysOpened) {
       throw new AttendanceTermLimitError(
         `days_present (${entry.days_present}) cannot exceed the term's days_opened (${daysOpened}) (student ${entry.student_id})`,
