@@ -298,7 +298,7 @@ test('school-bound administrators cannot override academic school scope', async 
     assert.equal(deniedTermCreate.status, 403);
 
     const ownTermCreate = await postAcademic(primaryAdmin.token, '/terms', {
-      name: '2nd Term', academic_year: `B27-${suffix}`, school_code: 'primary',
+      name: '2nd Term', academic_year: `B27-${suffix}`, school_code: 'primary', days_opened: 0,
     });
     assert.equal(ownTermCreate.status, 201);
     const createdTerm = (await ownTermCreate.json() as { term: { id: number; school_code: string } }).term;
