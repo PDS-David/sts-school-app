@@ -167,9 +167,6 @@ router.post('/', requireRole('teacher'), parsePdfUpload, async (req: any, res) =
 router.get('/', requireRole('admin'), async (req, res) => {
   const schoolCode = adminSchool(req);
   if (!schoolCode) return res.status(400).json({ error: 'Select a school before viewing report submissions.' });
-  const status = typeof req.query.status === 'string' ? req.query.status : '';
-  const allowedStatus = ['submitted', 'accepted', 'returned'];
-  if (status && !allowedStatus.includes(status)) return res.status(400).json({ error: 'Invalid submission status filter.' });
   const requestedStatus = typeof req.query.status === 'string' ? req.query.status : '';
   const status = requestedStatus || 'submitted';
   const allowedStatus = ['submitted', 'accepted', 'returned'];
