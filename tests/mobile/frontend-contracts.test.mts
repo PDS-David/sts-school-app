@@ -143,13 +143,17 @@ test('attendance saves send term metadata only when the teacher deliberately edi
   assert.ok(attendance.includes('serverTerm?.days_opened'));
 });
 
-test('admin teacher edit form sends an explicit clear and resets role-specific state when converting', () => {
+test('admin teacher edits only resynchronize allocations when the administrator changes them', () => {
   const screen = read('mobile/src/screens/AdminUsersScreen.tsx');
-  // The empty primary class is sent as null (a present field clears; an omitted one does not).
+  assert.ok(screen.includes('function teacherAllocationChanged('));
+  assert.ok(screen.includes('const allocationChanged = !!editUser && teacherAllocationChanged(editUser, form);'));
+  assert.ok(screen.includes('if (editUser && !allocationChanged)'));
+  assert.ok(screen.includes('delete payload.assigned_class;'));
+  assert.ok(screen.includes('if (!editUser || allocationChanged)'));
   assert.ok(screen.includes('payload.assigned_class = form.assigned_class || null;'));
-  // Any teacher can be edited into a class teacher: the picker is not hidden for subject teachers.
-  assert.ok(screen.includes("{editUser && form.role === 'teacher' && ("));
-  assert.ok(!screen.includes("form.role === 'teacher' && form.assigned_subject_ids.length === 0 && ("));
+  assert.ok(screen.includes('payload.assigned_subject_ids = form.assigned_subject_ids;'));
+  assert.ok(screen.includes('payload.assigned_class_subjects = form.assigned_class_subjects;'));
+
   // Choosing a primary class drops subject-only grants and subject-teacher classes.
   const picker = screen.slice(screen.indexOf('Primary class for this class teacher'));
   const select = picker.slice(picker.indexOf('if (selected) {'), picker.indexOf('// Clearing the primary class'));
@@ -159,7 +163,7 @@ test('admin teacher edit form sends an explicit clear and resets role-specific s
   assert.ok(select.includes(': []'), 'a converted subject teacher must not inherit extra owned classes');
   // Clearing the primary class drops the hidden extra classes of the class-teacher role.
   const clear = picker.slice(picker.indexOf('// Clearing the primary class'));
-  assert.ok(/assigned_class: '',\s+assigned_class_names: wasClassTeacher \? \[\] : f\.assigned_class_names,/.test(clear));
+  assert.ok(/assigned_class: '',\\s+assigned_class_names: wasClassTeacher \\? \\[\\] : f\\.assigned_class_names,/.test(clear));
 });
 
 test('admin teacher edit form keeps the existing display-name derivation', () => {
