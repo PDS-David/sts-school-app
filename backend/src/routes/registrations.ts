@@ -129,7 +129,7 @@ router.post('/:id/allocate', async (req, res) => {
 
     const classIds = [...new Set(assignments.map((a: any) => a.class_id))];
     const { rows: validClasses } = await client.query(
-      'SELECT id,name FROM classes WHERE school_code=$1 AND id=ANY($2::int[])',
+      'SELECT id,name FROM classes WHERE school_code=$1 AND id=ANY($2::int[]) ORDER BY id FOR UPDATE',
       [user.school_code, classIds],
     );
     if (validClasses.length !== classIds.length) {
