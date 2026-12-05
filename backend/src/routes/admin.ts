@@ -24,6 +24,8 @@ import { termRank } from '../utils/terms.js';
 const router = Router();
 router.use(requireAuth, requireRole('admin'));
 
+class TeacherAssignmentConflictError extends Error {}
+
 const UUID_PARAM_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function requireUuidParams(...names: string[]) {
   return (req: Request, res: Response, next: NextFunction) => {
@@ -397,7 +399,7 @@ router.post('/users', async (req, res) => {
             [schoolCodeN, classesToAssign],
           );
           if (grantConflicts.length || legacyConflicts.length) {
-            throw new TeacherAssignmentValidationError('One or more selected classes already have a class teacher. Edit the existing class teacher assignment instead.');
+            throw new TeacherAssignmentConflictError('One or more selected classes already have a class teacher. Edit the existing class teacher assignment instead.');
           }
         }
         const { rows } = await client.query(
@@ -429,6 +431,9 @@ router.post('/users', async (req, res) => {
         return rows[0];
       });
     } catch (error) {
+      if (error instanceof TeacherAssignmentConflictError) {
+        return res.status(409).json({ error: error.message });
+      }
       if (error instanceof TeacherAssignmentValidationError) {
         return res.status(400).json({ error: error.message });
       }
