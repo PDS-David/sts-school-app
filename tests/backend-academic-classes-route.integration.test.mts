@@ -195,7 +195,8 @@ test('GET /academic/classes returns only the authenticated teacher school’s ap
       [legacyOnly.id, classTeacherClassId, subjectA, adminId],
     );
 
-    const academicYear = `AC-ROUTE-${suffix}`;
+    const startYear = 2000 + (Number.parseInt(suffix.slice(0, 4), 16) % 7000);
+    const academicYear = `${startYear}/${startYear + 1}`;
     const term = await query(
       `INSERT INTO terms(name,academic_year,school_code,days_opened)
        VALUES('1st Term',$1,'primary',20) RETURNING id`,
