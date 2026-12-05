@@ -1,3 +1,4 @@
+// CI validation only: exercise the current master fixture, including explicit days_opened.
 import 'express-async-errors';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
