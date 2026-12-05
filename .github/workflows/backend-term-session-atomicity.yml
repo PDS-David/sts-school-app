@@ -55,3 +55,5 @@ jobs:
         run: node --import tsx --test tests/backend-term-session-atomicity.integration.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
+      - name: Build backend distribution
+        run: npm run build --workspace=backend
