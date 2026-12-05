@@ -667,6 +667,25 @@ router.put('/users/:id', async (req, res) => {
           nextSchool !== current.school_code) {
         await synchronizeAdminTeacherAssignments(client, req.params.id, req.user!.id);
       }
+      // Reconcile class-teacher grants against the final persisted allocation
+      // after synchronization. This is the last write in the transaction for
+      // additional-class access, so synchronization cannot restore a withdrawn
+      // class later in the same save.
+      if (nextRole === 'teacher' && hasClassNames) {
+        await client.query(
+          `UPDATE teacher_assignments ta
+              SET status='inactive',decided_by=$2,decided_at=clock_timestamp(),
+                  review_note='Teacher additional-class request withdrawn by administrator',
+                  updated_at=clock_timestamp()
+             FROM classes c
+            WHERE ta.user_id=$1 AND ta.school_code=$3 AND ta.class_id=c.id
+              AND ta.role='class_teacher'
+              AND ta.status IN ('pending','approved','review_required')
+              AND c.name <> ALL($4::text[])
+              AND ($5::text IS NULL OR c.name <> $5::text)`,
+          [req.params.id, req.user!.id, nextSchool, nextClassNames, nextClass],
+        );
+      }
       await auditInTransaction(
         client, req.user!, 'edit_user', 'user', req.params.id,
         'user account and access assignments updated',
