@@ -83,7 +83,7 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
          FROM classes c
         WHERE c.school_code=$2 AND c.name=$4
           AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta
-                           WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher' AND ta.status IN ('pending','approved','review_required'))`,
+                           WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher' AND (ta.status IN ('pending','approved','review_required') OR ta.legacy_ref->>'explicitly_revoked'='true'))`,
       [userId, schoolCode, baseStatus, anchor, mode, decidedBy],
     );
   }
@@ -95,7 +95,7 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
       "UPDATE teacher_assignments ta SET status='review_required',review_note='LEGACY_ADDITIONAL_CLASS',updated_at=clock_timestamp() FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id AND c.name=ANY($3::text[]) AND ta.role='class_teacher' AND ta.status='approved' AND ta.legacy_ref->>'source'='users.assigned_class_names' AND ta.legacy_ref->>'explicit_admin_approval' IS DISTINCT FROM 'true'",
       [userId, schoolCode, extras],
     );
-    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,'review_required','legacy_backfill','LEGACY_ADDITIONAL_CLASS',jsonb_build_object('source','users.assigned_class_names','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=ANY($3::text[]) AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher')", [userId, schoolCode, extras]);
+    await client.query("INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note,legacy_ref) SELECT $1,$2,c.id,'class_teacher',NULL,'review_required','legacy_backfill','LEGACY_ADDITIONAL_CLASS',jsonb_build_object('source','users.assigned_class_names','class_name',c.name) FROM classes c WHERE c.school_code=$2 AND c.name=ANY($3::text[]) AND NOT EXISTS (SELECT 1 FROM teacher_assignments ta WHERE ta.user_id=$1 AND ta.class_id=c.id AND ta.role='class_teacher' AND (ta.status IN ('pending','approved','review_required') OR ta.legacy_ref->>'explicitly_revoked'='true'))", [userId, schoolCode, extras]);
   }
   // Demote old auto-approved rows backed by NULL-created_by legacy evidence.
   // Keep row identity and historical decision metadata; the review note explains
@@ -132,7 +132,7 @@ export async function synchronizeAdminTeacherAssignments(client: PoolClient, use
               jsonb_build_object('source','teacher_class_subjects','class_id',$3,'subject_id',$4,
                                  'created_by',$7::uuid,'created_at',$8::timestamptz)
          WHERE NOT EXISTS (SELECT 1 FROM teacher_assignments ta
-                            WHERE ta.user_id=$1 AND ta.class_id=$3 AND ta.role='subject_teacher' AND ta.subject_id=$4 AND ta.status IN ('pending','approved','review_required'))`,
+                            WHERE ta.user_id=$1 AND ta.class_id=$3 AND ta.role='subject_teacher' AND ta.subject_id=$4 AND (ta.status IN ('pending','approved','review_required') OR ta.legacy_ref->>'explicitly_revoked'='true'))`,
       [userId, schoolCode, grant.class_id, grant.subject_id, status, note, grant.created_by, grant.created_at],
     );
   }
