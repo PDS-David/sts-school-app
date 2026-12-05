@@ -975,29 +975,51 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
 });
 
 // ── DELETE /students/:id  (admin only) ────────────────────────────────────────
-// Permanent-style student deletion is administrator-only (T-003A-03). Historically this only needed
-// `grades.write`, which every teacher has, so any teacher could delete any student. It is now
-// requireRole('admin'): no teacher assignment - class or subject - authorizes it, and class teachers
-// use roster removal ('remove' / 'undo_remove' on POST /:id/promotion) instead. The delete is a soft
-// delete - the row stays tagged deleted_at/deleted_by so historical scores/attendance still resolve and
-// an admin can bring it back via POST /:id/restore. Every audit entry records who did it.
+// A student must first be removed from the active physical report roster. The
+// administrator can then soft-delete the record without losing historical
+// scores, attendance, parent links or the audit/recovery trail. Teachers remain
+// unable to use this endpoint; their roster-removal workflow is separate.
 router.delete('/:id', requireRole('admin'), async (req, res) => {
   const user = req.user!;
-  // Administrator-only (requireRole above); the shared student scope check only applies the admin's
-  // school boundary and soft-delete/active-roster 404s here. No teacher can reach this route.
-  const scopeError = await checkTeacherStudentScope(user, req.params.id);
-  if (scopeError) return res.status(scopeError.status).json({ error: scopeError.error });
+  const parsedId = z.string().uuid().safeParse(req.params.id);
+  if (!parsedId.success) return res.status(404).json({ error: 'Student not found' });
 
-  const { rows } = await query(
-    `UPDATE students SET deleted_at=now(), deleted_by=$1
-     WHERE id=$2 AND deleted_at IS NULL AND ($3::text IS NULL OR school_code=$3) RETURNING full_name`,
-    [user.id, req.params.id, user.school_code ?? null],
-  );
-  if (!rows[0]) return res.status(404).json({ error: 'Student not found' });
+  const outcome = await withTransaction(async client => {
+    const { rows: studentRows } = await client.query(
+      'SELECT school_code, full_name, deleted_at FROM students WHERE id=$1 FOR UPDATE',
+      [parsedId.data],
+    );
+    const student = studentRows[0];
+    if (!student || student.deleted_at) return { ok: false as const, status: 404, error: 'Student not found' };
+    if (user.school_code && student.school_code !== user.school_code) {
+      return { ok: false as const, status: 404, error: 'Student not found' };
+    }
+
+    // Lock any current membership and refuse deletion until the roster removal
+    // has completed. Locking the student row above also serializes FK-backed
+    // membership inserts against this deletion decision.
+    const { rows: activeMemberships } = await client.query(
+      `SELECT student_id FROM report_roster_memberships
+        WHERE student_id=$1 AND status='active' FOR UPDATE`,
+      [parsedId.data],
+    );
+    if (activeMemberships.length) {
+      return { ok: false as const, status: 409, error: 'Remove the student from the active report roster before deleting the student record.' };
+    }
+
+    const { rows } = await client.query(
+      `UPDATE students SET deleted_at=now(), deleted_by=$1
+       WHERE id=$2 AND deleted_at IS NULL RETURNING full_name`,
+      [user.id, parsedId.data],
+    );
+    if (!rows[0]) return { ok: false as const, status: 404, error: 'Student not found' };
+    return { ok: true as const, fullName: rows[0].full_name };
+  });
+  if (!outcome.ok) return res.status(outcome.status).json({ error: outcome.error });
 
   await auditStrict(
-    user, 'delete_student', 'student', req.params.id,
-    `${rows[0].full_name} (deleted by ${user.role}; recoverable via restore)`,
+    user, 'delete_student', 'student', parsedId.data,
+    `${outcome.fullName} (deleted by ${user.role}; recoverable via restore)`,
   );
   return res.json({ ok: true, restorable: true });
 });

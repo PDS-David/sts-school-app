@@ -616,3 +616,27 @@ test('an administrator days_opened update leaves every other term setting untouc
     assert.equal((await c.term()).days_opened, 66);
   });
 });
+
+
+test('attendance requires administrator-configured positive days_opened and enforces its maximum', async () => {
+  await withFixture({ daysOpened: 0 }, async ctx => {
+    const unconfigured = await ctx.bulk(ctx.teacherA, {
+      term_id: ctx.termId, entries: [{ student_id: ctx.studentA, days_present: 0 }],
+    });
+    assert.equal(unconfigured.status, 400, 'zero days opened must not silently accept attendance');
+    const unconfiguredBody = await unconfigured.json() as { error?: string };
+    assert.match(unconfiguredBody.error ?? '', /administrator.*days_opened.*at least 1/i);
+
+    const configured = await ctx.put(ctx.termId, ctx.schoolAdmin, { days_opened: 1 });
+    assert.equal(configured.status, 200, 'administrator can configure the term before attendance');
+    const accepted = await ctx.bulk(ctx.teacherA, {
+      term_id: ctx.termId, entries: [{ student_id: ctx.studentA, days_present: 1 }],
+    });
+    assert.equal(accepted.status, 200, 'attendance is accepted within the configured limit');
+
+    const overLimit = await ctx.bulk(ctx.teacherA, {
+      term_id: ctx.termId, entries: [{ student_id: ctx.studentA, days_present: 2 }],
+    });
+    assert.equal(overLimit.status, 400, 'days_present cannot exceed days_opened');
+  });
+});
