@@ -254,6 +254,53 @@ test('administrator approval creates and promotes a pending verified subject gra
 });
 
 
+test('a class-teacher assignment cannot be approved when another teacher already owns the class', async () => {
+  const admin = await createUser('duplicate-class-admin', 'admin', 'primary');
+  const existingTeacher = await createUser('existing-class-owner', 'teacher', 'primary');
+  const pendingTeacher = await createUser('pending-class-owner', 'teacher', 'primary');
+  const className = `Duplicate class approval ${randomUUID()}`;
+  let server: Server | undefined;
+  let classId = 0;
+  let pendingAssignmentId = '';
+  try {
+    const { rows: classes } = await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2) RETURNING id',
+      ['primary', className],
+    );
+    classId = Number(classes[0].id);
+    await query('UPDATE users SET assigned_class=$1 WHERE id=$2', [className, existingTeacher.id]);
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin)
+       VALUES($1,'primary',$2,'class_teacher','approved','admin')`,
+      [existingTeacher.id, classId],
+    );
+    const { rows: pending } = await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin,review_note)
+       VALUES($1,'primary',$2,'class_teacher','review_required','legacy_backfill','awaiting administrator approval')
+       RETURNING id`,
+      [pendingTeacher.id, classId],
+    );
+    pendingAssignmentId = String(pending[0].id);
+
+    const started = await startServer();
+    server = started.server;
+    const response = await fetch(
+      `${started.baseUrl}/admin/users/${pendingTeacher.id}/assignments/${pendingAssignmentId}/approve`,
+      { method: 'POST', headers: { authorization: `Bearer ${admin.token}`, 'content-type': 'application/json' }, body: '{}' },
+    );
+    assert.equal(response.status, 409, await response.text());
+    const { rows: retained } = await query('SELECT status FROM teacher_assignments WHERE id=$1', [pendingAssignmentId]);
+    assert.equal(retained[0]?.status, 'review_required', 'conflicting approval must leave the review request unchanged');
+  } finally {
+    if (server) {
+      server.closeAllConnections();
+      await new Promise<void>(resolve => server!.close(() => resolve()));
+    }
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[admin.id, existingTeacher.id, pendingTeacher.id]]);
+    if (classId) await query('DELETE FROM classes WHERE id=$1', [classId]);
+  }
+});
+
 test('teacher approval promotes only eligible pending grants and retains review/rejected history', async () => {
   const admin = await createUser('teacher-state-admin', 'admin', 'primary');
   const teacher = await createUser('teacher-state-target', 'teacher', 'primary', { pending: true });
