@@ -38,6 +38,28 @@ test('assessment and results notification targets are registered', () => {
   assert.ok(notificationsScreen.includes('openMyResults()'));
 });
 
+test('report inbox uses cross-platform feedback and avoids browser-incompatible native alerts', () => {
+  const inbox = read('mobile/src/screens/admin/ReportSubmissionInboxScreen.tsx');
+  assert.ok(inbox.includes("Platform.OS === 'web'"));
+  assert.ok(inbox.includes("responseType: 'blob'"));
+  assert.ok(inbox.includes('URL.createObjectURL(data)'));
+  assert.ok(inbox.includes('setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)'));
+  assert.ok(inbox.includes('FileSystem.downloadAsync'));
+  assert.ok(inbox.includes('setError(') && inbox.includes('setNotice('));
+  assert.ok(!inbox.includes('Alert.alert('));
+  assert.ok(!inbox.includes('window.alert('));
+  assert.ok(!inbox.includes('window.confirm('));
+});
+
+test('teacher report submission retains server history and links corrected versions', () => {
+  const screen = read('mobile/src/screens/teacher/TeacherReportSubmissionScreen.tsx');
+  assert.ok(screen.includes("api.get('/report-submissions/mine'"));
+  assert.ok(screen.includes('serverSubmissions'));
+  assert.ok(screen.includes("form.append('supersedes_submission_id'"));
+  assert.ok(screen.includes('supersedes_submission_id: data?.submission?.supersedes_submission_id'));
+  assert.ok(screen.includes('Administrator: {item.review_note}'));
+});
+
 test('student Downloads shortcut includes PDF and DOC resources', () => {
   const learning = read('mobile/src/screens/student/StudentLearningScreen.tsx');
   const materials = read('mobile/src/screens/MaterialsScreen.tsx');
