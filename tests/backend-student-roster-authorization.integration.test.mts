@@ -1,3 +1,4 @@
+// CI validation only: verify current live approved-assignment student detail permissions.
 import 'express-async-errors';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
