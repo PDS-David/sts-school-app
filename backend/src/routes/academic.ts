@@ -596,3 +596,5 @@ router.put('/class-locks', requireRole('admin'), async (req, res) => {
 });
 
 export default router;
+
+// CI validation marker: academic administration reliability implementation is on master.

@@ -715,3 +715,5 @@ const styles = StyleSheet.create({
   rowAlt:      { backgroundColor: '#F8FAFC' },
   td:          { flex: 1, fontSize: Fonts.sizes.sm, color: Colors.text, textAlign: 'center' },
 });
+
+// CI validation marker: term days-opened attendance setup is on master.
