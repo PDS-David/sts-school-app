@@ -1846,6 +1846,12 @@ test('admin teacher reassignment rejects a class held only by an approved centra
       );
       const response = await putUser(movingTeacherId, { assigned_class: f.classB });
       assert.equal(response.status, 409, await response.text());
+      const explicitGrant = await fetch(`${baseUrl}/admin/users/${movingTeacherId}/assignments`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ class_id: Number((await query("SELECT id FROM classes WHERE school_code='primary' AND name=$1", [f.classB])).rows[0].id), role: 'class_teacher' }),
+      });
+      assert.equal(explicitGrant.status, 409, await explicitGrant.text());
       const { rows: retained } = await query('SELECT assigned_class FROM users WHERE id=$1', [movingTeacherId]);
       assert.equal(retained[0].assigned_class, f.classA,
         'a rejected reassignment must leave the original teacher allocation unchanged');
