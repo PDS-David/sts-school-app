@@ -142,7 +142,12 @@ router.get('/users', async (req, res) => {
                     u.pending_admin_review,
                     COALESCE(array_agg(DISTINCT ts.subject_id) FILTER (WHERE ts.subject_id IS NOT NULL), '{}') AS assigned_subject_ids,
                     COALESCE(jsonb_agg(DISTINCT jsonb_build_object('class_name', tcs_class.name, 'subject_id', tcs.subject_id, 'school_code', tcs_class.school_code))
-                      FILTER (WHERE tcs.user_id IS NOT NULL), '[]'::jsonb) AS assigned_class_subjects
+                      FILTER (WHERE tcs.user_id IS NOT NULL), '[]'::jsonb) AS assigned_class_subjects,
+                    (SELECT COALESCE(jsonb_agg(jsonb_build_object(
+                       'id',ta.id,'class_name',ac.name,'role',ta.role,'subject_id',ta.subject_id,'status',ta.status,'review_note',ta.review_note
+                     ) ORDER BY ac.name,ta.role,ta.subject_id), '[]'::jsonb)
+                     FROM teacher_assignments ta JOIN classes ac ON ac.id=ta.class_id
+                     WHERE ta.user_id=u.id AND ta.school_code=u.school_code) AS teacher_assignments
              FROM users u
              LEFT JOIN teacher_subjects ts ON ts.user_id = u.id
              LEFT JOIN teacher_class_subjects tcs ON tcs.user_id = u.id
