@@ -693,15 +693,6 @@ router.put('/users/:id', requireUuidParams('id'), async (req, res) => {
              );
            }
          }
-         if (hasAssignedClass && current.assigned_class && current.assigned_class !== nextClass) {
-           await client.query(
-             `UPDATE teacher_assignments ta SET status='inactive',decided_by=$3,decided_at=clock_timestamp(),
-                     review_note='Revoked by explicit administrator class reassignment',updated_at=clock_timestamp()
-               FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id
-                 AND c.name=$4 AND ta.role='class_teacher' AND ta.status='approved'`,
-             [req.params.id, current.school_code, req.user!.id, current.assigned_class],
-           );
-         }
          if (convertedType) {
            const previousRole = current.assigned_class ? 'class_teacher' : 'subject_teacher';
            await client.query(
@@ -756,6 +747,20 @@ router.put('/users/:id', requireUuidParams('id'), async (req, res) => {
            );
          }
        }
+
+      // A primary class reassignment must revoke the previous class-teacher
+      // grant even when no other allocation fields changed. Keep this outside
+      // the optional subject/additional-class reconciliation block above.
+      if (nextRole === 'teacher' && hasAssignedClass && current.assigned_class &&
+          current.assigned_class !== nextClass) {
+        await client.query(
+          `UPDATE teacher_assignments ta SET status='inactive',decided_by=$3,decided_at=clock_timestamp(),
+                  review_note='Revoked by explicit administrator class reassignment',updated_at=clock_timestamp()
+            FROM classes c WHERE ta.user_id=$1 AND ta.school_code=$2 AND ta.class_id=c.id
+              AND c.name=$4 AND ta.role='class_teacher' AND ta.status IN ('approved','pending','review_required')`,
+          [req.params.id, current.school_code, req.user!.id, current.assigned_class],
+        );
+      }
 
       // Replace assignments in the same transaction as the user update.
       // Changing away from teacher always removes now-irrelevant grants.
