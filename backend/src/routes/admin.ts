@@ -183,7 +183,7 @@ router.get('/student-logins-without-link', async (req, res) => {
   const scope = resolveAdminSchoolScope(req.user!, school_code);
   if (!scope.ok) return res.status(scope.status).json({ error: scope.error });
   let sql = `SELECT id, username, full_name, school_code FROM users
-             WHERE role='student' AND NOT EXISTS (SELECT 1 FROM students st WHERE st.user_id = users.id)`;
+             WHERE role='student' AND NOT EXISTS (SELECT 1 FROM students st WHERE st.user_id = users.id AND st.deleted_at IS NULL)`;
   const params: unknown[] = [];
   if (scope.schoolCode) { params.push(scope.schoolCode); sql += ` AND school_code=$${params.length}`; }
   sql += ' ORDER BY full_name';
@@ -1157,6 +1157,7 @@ async function getClassTermCompleteness(
     `SELECT st.id AS student_id, st.full_name AS student_name, st.admission_number
        FROM students st
        JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
+      WHERE st.deleted_at IS NULL
        LEFT JOIN attendance a ON a.student_id=st.id AND a.term_id=$3
       WHERE st.school_code=$1 AND st.deleted_at IS NULL AND rrm.class_name=$2
         AND a.id IS NULL
@@ -1519,7 +1520,7 @@ router.post('/term-pins', async (req, res) => {
   const pin = generateNumericPin();
   const result = await withTransaction(async (client) => {
     const { rows: stRows } = await client.query(
-      'SELECT id FROM students WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR SHARE',
+      'SELECT id FROM students WHERE id=$1 AND deleted_at IS NULL AND ($2::text IS NULL OR school_code=$2) FOR SHARE',
       [student_id, req.user!.school_code ?? null],
     );
     if (!stRows[0]) return { ok: false as const };
@@ -1556,7 +1557,7 @@ router.get('/term-pins', async (req, res) => {
     return res.status(400).json({ error: 'Invalid term_label' });
   }
   let sql = `SELECT tp.id,tp.student_id,tp.term_label,tp.redeemed_at,tp.created_by,tp.created_at, st.full_name AS student_name, st.class_name
-             FROM term_access_pins tp JOIN students st ON st.id=tp.student_id WHERE 1=1`;
+             FROM term_access_pins tp JOIN students st ON st.id=tp.student_id WHERE st.deleted_at IS NULL`;
   const params: unknown[] = [];
   if (scope.schoolCode) { params.push(scope.schoolCode); sql += ` AND st.school_code=$${params.length}`; }
   if (student_id) { params.push(student_id); sql += ` AND tp.student_id=$${params.length}`; }
