@@ -6,6 +6,7 @@ import { audit, auditContextFromRequest, auditInTransaction } from '../utils/aud
 import { checkTermSchoolScope } from '../utils/scope.js';
 import { accessibleClasses, hasApprovedAssignments, loadTeacherGrants, subjectScopeForClass } from '../utils/teacherAuthorization.js';
 import { normalizeNextTermBegins, validateDaysOpenedValue } from '../utils/termSettings.js';
+import { normalizeTermDate, validateTermDateOrder } from '../utils/termDates.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -90,7 +91,7 @@ router.get('/terms/current', async (req, res) => {
 });
 
 router.post('/terms', requireRole('admin'), async (req, res) => {
-  const { name, academic_year, school_code, start_date, end_date, days_opened, next_term_begins } = req.body ?? {};
+  const { name, academic_year, school_code, start_date, end_date, days_opened, next_term_begins, is_current } = req.body ?? {};
 
   if (!isValidSessionTermName(name)) {
     return res.status(400).json({
@@ -102,6 +103,18 @@ router.post('/terms', requireRole('admin'), async (req, res) => {
   }
   if (typeof school_code !== 'string' || !school_code.trim() || school_code.length > 50) {
     return res.status(400).json({ error: 'A valid school_code is required.' });
+  }
+  if (is_current !== undefined && typeof is_current !== 'boolean') {
+    return res.status(400).json({ error: 'is_current must be a boolean.' });
+  }
+  const parsedStartDate = normalizeTermDate(start_date, 'start_date');
+  if (!parsedStartDate.ok) return res.status(400).json({ error: parsedStartDate.error });
+  const parsedEndDate = normalizeTermDate(end_date, 'end_date');
+  if (!parsedEndDate.ok) return res.status(400).json({ error: parsedEndDate.error });
+  const dateRangeError = validateTermDateOrder(parsedStartDate.value, parsedEndDate.value);
+  if (dateRangeError) return res.status(400).json({ error: dateRangeError });
+  if (days_opened === undefined || days_opened === null) {
+    return res.status(400).json({ error: 'days_opened is required. Enter the actual number of school days opened for this term; attendance requires at least 1 day.' });
   }
   const daysOpenedError = validateDaysOpened(days_opened);
   if (daysOpenedError) return res.status(400).json({ error: daysOpenedError });
@@ -147,12 +160,25 @@ router.post('/terms', requireRole('admin'), async (req, res) => {
       return { ok: false as const, status: 409, error: `${name} already exists for ${academicYear}.` };
     }
 
-    const { rows } = await client.query(
-      `INSERT INTO terms(name,academic_year,school_code,start_date,end_date,days_opened,next_term_begins)
-       VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
-      [name, academicYear, schoolCode, start_date ?? null, end_date ?? null,
-       days_opened ?? 0, createNextTerm.value],
-    );
+    if (is_current === true) {
+      await client.query(
+        'UPDATE terms SET is_current=FALSE WHERE school_code=$1 AND is_current=TRUE',
+        [schoolCode],
+      );
+    }
+    const { rows } = is_current === undefined
+      ? await client.query(
+          `INSERT INTO terms(name,academic_year,school_code,start_date,end_date,days_opened,next_term_begins)
+           VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
+          [name, academicYear, schoolCode, parsedStartDate.value, parsedEndDate.value,
+           days_opened, createNextTerm.value],
+        )
+      : await client.query(
+          `INSERT INTO terms(name,academic_year,school_code,start_date,end_date,days_opened,next_term_begins,is_current)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
+          [name, academicYear, schoolCode, parsedStartDate.value, parsedEndDate.value,
+           days_opened, createNextTerm.value, is_current],
+        );
     return { ok: true as const, term: rows[0] };
   });
 
@@ -170,6 +196,10 @@ router.put('/terms/:id', requireRole('admin'), async (req, res) => {
   }
   const body = (req.body ?? {}) as Record<string, any>;
   const { name, academic_year, is_current, start_date, end_date, days_opened, next_term_begins } = body;
+  const parsedStartDate = normalizeTermDate(start_date, 'start_date');
+  if (!parsedStartDate.ok) return res.status(400).json({ error: parsedStartDate.error });
+  const parsedEndDate = normalizeTermDate(end_date, 'end_date');
+  if (!parsedEndDate.ok) return res.status(400).json({ error: parsedEndDate.error });
   const user = req.user!;
 
 
@@ -224,6 +254,18 @@ router.put('/terms/:id', requireRole('admin'), async (req, res) => {
       return { ok: false as const, status: 404, error: 'Term not found' };
     }
 
+    if (start_date !== undefined || end_date !== undefined) {
+      const existingStart = term.start_date == null ? null : term.start_date instanceof Date
+        ? term.start_date.toISOString().slice(0, 10) : String(term.start_date).slice(0, 10);
+      const existingEnd = term.end_date == null ? null : term.end_date instanceof Date
+        ? term.end_date.toISOString().slice(0, 10) : String(term.end_date).slice(0, 10);
+      const dateRangeError = validateTermDateOrder(
+        parsedStartDate.value ?? existingStart,
+        parsedEndDate.value ?? existingEnd,
+      );
+      if (dateRangeError) return { ok: false as const, status: 400, error: dateRangeError };
+    }
+
     // days_opened is ONE value per (school, term), shared by every class in
     // the school. Refuse to drop it below any class's already-recorded
     // days_present (all attendance rows for this term, including students who
@@ -271,7 +313,7 @@ router.put('/terms/:id', requireRole('admin'), async (req, res) => {
               end_date=COALESCE($5,end_date), days_opened=COALESCE($6,days_opened),
               next_term_begins=CASE WHEN $9::boolean THEN $7::text ELSE next_term_begins END
        WHERE id=$8 RETURNING *`,
-      [name, academic_year?.trim(), is_current, start_date, end_date, days_opened, nextTermValue, termId, nextTermProvided],
+      [name, academic_year?.trim(), is_current, parsedStartDate.value, parsedEndDate.value, days_opened, nextTermValue, termId, nextTermProvided],
     );
     if (!rows[0]) return { ok: false as const, status: 404, error: 'Term not found' };
     const updated = rows[0];

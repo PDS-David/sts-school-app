@@ -230,3 +230,14 @@ test('rejected teachers are restored to review and cannot be approved from the g
   assert.ok(screen.includes("actionsUser?.role !== 'teacher'"), 'generic approval is not offered for teacher registrations');
   assert.ok(screen.includes('Recorded reason:'), 'the administrator can inspect the recorded rejection reason');
 });
+
+
+test('term setup requires an explicit days-opened value and attendance explains missing configuration', () => {
+  const terms = read('mobile/src/screens/AcademicMgmtScreens.tsx');
+  const attendance = read('mobile/src/screens/AttendanceScreen.tsx');
+  assert.ok(terms.includes('if (!form.days_opened.trim())'));
+  assert.ok(terms.includes('Days School Opened (required)'));
+  assert.ok(terms.includes('attendance cannot be recorded until an administrator configures at least 1 day'));
+  assert.ok(attendance.includes('Configure days school opened'));
+  assert.ok(attendance.includes('The administrator must configure Days School Opened to at least 1'));
+});

@@ -388,7 +388,7 @@ test('cross-school progression (Primary 6 -> JSS 1) is administrator-only, even 
 });
 
 // ── 6. CRUD scope, permanent deletion, restore ──────────────────────────────────────────────────
-test('permanent deletion and restore are administrator-only; class teachers use roster removal instead', async () => {
+test('administrator deletion requires prior roster removal; teacher deletion remains forbidden and restore preserves history', async () => {
   const sfx = randomUUID();
   const school = await makeSchool(sfx, 'del');
   const otherSchool = await makeSchool(sfx, 'del2');
@@ -397,22 +397,33 @@ test('permanent deletion and restore are administrator-only; class teachers use 
   const admin = await makeUser({ role: 'admin', school, label: 'del-admin', suffix: sfx });
   const otherAdmin = await makeUser({ role: 'admin', school: otherSchool, label: 'del-admin2', suffix: sfx });
   const id = await makeStudent(school, 'Primary 4', `DEL Student ${sfx}`);
+  const removedId = await makeStudent(school, 'Primary 4', `DEL Removed Student ${sfx}`);
+  await query("UPDATE report_roster_memberships SET status='removed', removed_at=now() WHERE student_id=$1", [removedId]);
 
   const teacherDelete = await fetch(`${baseUrl}/${id}`, { method: 'DELETE', headers: classTeacher.headers });
-  assert.equal(teacherDelete.status, 403, 'a class teacher cannot permanently delete, even in their own class');
+  assert.equal(teacherDelete.status, 403, 'a class teacher cannot delete, even in their own class');
+  assert.equal((await studentRow(id)).deleted_at, null);
+  assert.equal((await fetch(`${baseUrl}/${id}`, { method: 'DELETE', headers: admin.headers })).status, 409,
+    'an active student must first be removed from the active report roster');
   assert.equal((await studentRow(id)).deleted_at, null);
 
-  assert.equal((await fetch(`${baseUrl}/${id}`, { method: 'DELETE', headers: otherAdmin.headers })).status, 404, 'school-bound admin cannot delete another school\'s student');
-  assert.equal((await studentRow(id)).deleted_at, null);
+  assert.equal((await fetch(`${baseUrl}/${removedId}`, { method: 'DELETE', headers: classTeacher.headers })).status, 403,
+    'teacher remains unable to delete a removed student');
+  assert.equal((await fetch(`${baseUrl}/${removedId}`, { method: 'DELETE', headers: otherAdmin.headers })).status, 404,
+    'school-bound admin cannot delete another school student');
+  assert.equal((await studentRow(removedId)).deleted_at, null);
 
-  assert.equal((await fetch(`${baseUrl}/${id}`, { method: 'DELETE', headers: admin.headers })).status, 200);
-  assert.notEqual((await studentRow(id)).deleted_at, null);
-  assert.equal((await get(classTeacher, `/${id}`)).status, 404, 'a deleted student is not visible to the teacher');
-  assert.equal((await fetch(`${baseUrl}/${id}/restore`, { method: 'POST', headers: classTeacher.headers })).status, 403, 'teachers cannot restore');
-  assert.equal((await fetch(`${baseUrl}/${id}/restore`, { method: 'POST', headers: otherAdmin.headers })).status, 404);
-  assert.notEqual((await studentRow(id)).deleted_at, null);
-  assert.equal((await fetch(`${baseUrl}/${id}/restore`, { method: 'POST', headers: admin.headers })).status, 200);
-  assert.equal((await studentRow(id)).deleted_at, null);
+  assert.equal((await fetch(`${baseUrl}/${removedId}`, { method: 'DELETE', headers: admin.headers })).status, 200,
+    'administrator can delete a student whose active-roster membership was already removed');
+  assert.notEqual((await studentRow(removedId)).deleted_at, null);
+  assert.equal((await get(classTeacher, `/${removedId}`)).status, 404, 'deleted student is not visible to the teacher');
+  assert.equal((await fetch(`${baseUrl}/${removedId}/restore`, { method: 'POST', headers: classTeacher.headers })).status, 403, 'teachers cannot restore');
+  assert.equal((await fetch(`${baseUrl}/${removedId}/restore`, { method: 'POST', headers: otherAdmin.headers })).status, 404);
+  assert.notEqual((await studentRow(removedId)).deleted_at, null);
+  assert.equal((await fetch(`${baseUrl}/${removedId}/restore`, { method: 'POST', headers: admin.headers })).status, 200);
+  assert.equal((await studentRow(removedId)).deleted_at, null);
+  assert.deepEqual(await membership(removedId), { class_name: 'Primary 4', status: 'removed' },
+    'restore does not silently reinstate the student into the active roster');
 
   // Roster removal is the class teacher's tool: it does not soft-delete the student.
   assert.equal((await decide(classTeacher, id, { action: 'remove' })).status, 200);

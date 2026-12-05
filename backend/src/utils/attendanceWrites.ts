@@ -32,9 +32,17 @@ async function assertWithinCurrentDaysOpened(
 ): Promise<void> {
   const { rows } = await client.query('SELECT days_opened FROM terms WHERE id=$1 FOR SHARE', [termId]);
   if (!rows[0]) throw new AttendanceTermLimitError('Term not found', 404);
-  const daysOpened = rows[0].days_opened as number | null;
-  if (daysOpened === null) return;
+  const daysOpened = rows[0].days_opened == null ? null : Number(rows[0].days_opened);
+  if (daysOpened === null || !Number.isSafeInteger(daysOpened) || daysOpened <= 0) {
+    throw new AttendanceTermLimitError(
+      'Attendance is not configured for this term. An administrator must set days_opened to at least 1 before attendance can be recorded.',
+      409,
+    );
+  }
   for (const entry of entries) {
+    if (!Number.isSafeInteger(entry.days_present) || entry.days_present < 0) {
+      throw new AttendanceTermLimitError('days_present must be a non-negative whole number');
+    }
     if (entry.days_present > daysOpened) {
       throw new AttendanceTermLimitError(
         `days_present (${entry.days_present}) cannot exceed the term's days_opened (${daysOpened}) (student ${entry.student_id})`,

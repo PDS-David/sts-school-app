@@ -333,6 +333,15 @@ export default function AttendanceScreen({ navigation, route }: any) {
     const termUpdateRequested = Object.keys(termUpdate).length > 0;
 
     const targetDays = termUpdate.days_opened ?? Number(selectedTermRecord?.days_opened ?? 0);
+    if (!Number.isSafeInteger(targetDays) || targetDays <= 0) {
+      setInfoDialog({
+        title: 'Configure days school opened',
+        message: isAdmin
+          ? 'Set Days School Opened to the actual number of days the school has opened this term (at least 1), then save attendance again.'
+          : 'Attendance cannot be recorded yet. Ask the administrator to set Days School Opened to at least 1 for this term in the term settings.',
+      });
+      return;
+    }
     const built = buildAttendancePayload(classStudents, entries, loadedEntries, targetDays);
     if (built.ok === false) { setInfoDialog({ title: built.title, message: built.message }); return; }
     const termId = Number(selTerm);
@@ -565,6 +574,13 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 placeholder="e.g. 60"
                 editable={isAdmin}
               />
+              {Number(daysOpened) <= 0 && (
+                <Text style={styles.loadError}>
+                  {isAdmin
+                    ? 'Set the actual number of school days opened (at least 1) before recording attendance.'
+                    : 'The administrator must configure Days School Opened to at least 1 before attendance can be recorded.'}
+                </Text>
+              )}
             </View>
             {isAdmin && (
               <View style={isWide ? styles.filterCol : undefined}>
