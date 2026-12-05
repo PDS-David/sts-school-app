@@ -1,3 +1,4 @@
+// CI validation only: verify variable-size roster parsing and duplicate identity guards on current master.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
