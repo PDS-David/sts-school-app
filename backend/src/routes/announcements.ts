@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { query } from '../db/pool.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { audit } from '../utils/audit.js';
-import { assignedTeacherClasses } from '../utils/studentRosterScope.js';
 
 // PRD-01 (owner decision D8: read-only announcements, admin writes, targeted
 // by role and/or class, no push). Reads are scoped in SQL to the viewer's own
@@ -51,16 +50,23 @@ function visibility(user: NonNullable<Express.Request['user']>, requestedSchool?
   }
   if (user.role === 'teacher') {
     if (!user.school_code) return null;
-    const grantClasses = (user.assigned_class_subjects ?? [])
-      .filter(g => g.school_code === user.school_code).map(g => g.class_name);
-    const classes = [...new Set([...assignedTeacherClasses(user), ...grantClasses])];
+    // Teacher visibility is derived from live approved grants, never JWT or
+    // legacy assignment fields which can remain stale until the next login.
     return {
       sql: `a.school_code = $1
             AND (
               (a.class_name IS NULL AND (a.audience_role IS NULL OR a.audience_role = 'teacher'))
-              OR a.class_name = ANY($2::text[])
+              OR EXISTS (
+                SELECT 1
+                  FROM teacher_assignments ta
+                  JOIN classes c ON c.id = ta.class_id AND c.school_code = ta.school_code
+                 WHERE ta.user_id = $2
+                   AND ta.school_code = a.school_code
+                   AND ta.status = 'approved'
+                   AND c.name = a.class_name
+              )
             )`,
-      params: [user.school_code, classes],
+      params: [user.school_code, user.id],
     };
   }
   if (user.role === 'admin') {
