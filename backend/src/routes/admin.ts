@@ -20,6 +20,7 @@ import { approveRegistration, rejectRegistration } from '../utils/registrationDe
 import { resolveLearningAccessPolicy } from '../utils/learningAccessPolicy.js';
 import { getStudentTermCompleteness, summarizeSessionCompleteness } from '../services/reportCompleteness.js';
 import { termRank } from '../utils/terms.js';
+import { sanitizeConsolidatedReportHtml } from '../utils/consolidatedReportHtml.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('admin'));
@@ -1265,6 +1266,10 @@ router.post('/class-term-reports/generate', async (req, res) => {
   if (!className || !Number.isSafeInteger(termId) || termId <= 0 || typeof html !== 'string' || !html.trim() || html.length > 4_000_000) {
     return res.status(400).json({ error: 'Provide a class, valid term, and consolidated report HTML (maximum 4 MB).' });
   }
+  const safeHtml = sanitizeConsolidatedReportHtml(html);
+  if (!safeHtml.trim() || !/<(?:table|img|p|div|section|h[1-6]|ul|ol|blockquote)\b/i.test(safeHtml)) {
+    return res.status(400).json({ error: 'The report contains no safe printable content. Review its images, tables and formatting, then try again.' });
+  }
   const { rows: settings } = await query('SELECT auto_generate FROM class_term_report_settings WHERE school_code=$1', [schoolCode]);
   if (settings[0]?.auto_generate !== true) return res.status(409).json({ error: 'Automatic consolidated report generation is disabled by the administrator.' });
   const [{ rows: classes }, { rows: terms }] = await Promise.all([
@@ -1290,7 +1295,7 @@ router.post('/class-term-reports/generate', async (req, res) => {
   }
   const { rows: inserted } = await query(
     "INSERT INTO class_term_report_documents(school_code,class_name,term_id,academic_year,roster_student_count,report_html,generated_by) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(school_code,class_name,term_id) DO NOTHING RETURNING id,school_code,class_name,term_id,academic_year,roster_student_count,generated_at",
-    [schoolCode, className, termId, terms[0].academic_year, students.length, html, req.user!.id],
+    [schoolCode, className, termId, terms[0].academic_year, students.length, safeHtml, req.user!.id],
   );
   if (inserted[0]) {
     await auditStrict(req.user!, 'generate_consolidated_class_term_report', 'class_term_report_document', inserted[0].id,
@@ -1326,7 +1331,8 @@ router.get('/class-term-reports/:id', async (req, res) => {
     [req.params.id, schoolCode],
   );
   if (!rows[0]) return res.status(404).json({ error: 'Consolidated class-term report not found.' });
-  return res.json({ document: rows[0] });
+  // Re-sanitize legacy documents at read time as well as new writes.
+  return res.json({ document: { ...rows[0], report_html: sanitizeConsolidatedReportHtml(rows[0].report_html) } });
 });
 
 // ══════════════════════════════════════════
