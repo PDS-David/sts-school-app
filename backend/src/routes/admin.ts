@@ -24,6 +24,18 @@ import { termRank } from '../utils/terms.js';
 const router = Router();
 router.use(requireAuth, requireRole('admin'));
 
+const UUID_PARAM_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function requireUuidParams(...names: string[]) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    for (const name of names) {
+      if (!UUID_PARAM_RE.test(req.params[name] ?? '')) {
+        return res.status(404).json({ error: 'Resource not found' });
+      }
+    }
+    return next();
+  };
+}
+
 type AdminSchoolScope =
   | { ok: true; schoolCode: string | null }
   | { ok: false; status: 400 | 403; error: string };
@@ -443,7 +455,7 @@ router.post('/users', async (req, res) => {
 // NULL) — an already-activated account has no activation step left to
 // re-issue. Also clears any lockout from prior failed attempts, same as
 // re-issuing a class code does for class_access_codes.
-router.post('/users/:id/reissue-activation-code', async (req, res) => {
+router.post('/users/:id/reissue-activation-code', requireUuidParams('id'), async (req, res) => {
   const result = await withTransaction(async (client) => {
     const { rows: existing } = await client.query(
       'SELECT id, password_hash, school_code FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
@@ -472,7 +484,7 @@ router.post('/users/:id/reissue-activation-code', async (req, res) => {
   return res.json({ activation_code: result.activationCode });
 });
 
-router.put('/users/:id', async (req, res) => {
+router.put('/users/:id', requireUuidParams('id'), async (req, res) => {
   const { full_name, role, school_code, assigned_class, assigned_class_names, assigned_subject_ids, assigned_class_subjects, is_active, phone, email, access_expires_at, clear_expiry, revocation_reason } = req.body ?? {};
   const schoolCodeN = blankToNull(school_code);
   const assignedClassN = blankToNull(assigned_class);
@@ -745,7 +757,7 @@ router.put('/users/:id', async (req, res) => {
   return res.json({ user: result.user });
 });
 
-router.post('/users/:id/reset-password', async (req, res) => {
+router.post('/users/:id/reset-password', requireUuidParams('id'), async (req, res) => {
   let result: { credential: string; isPin: boolean } | null;
   try {
     result = await withTransaction(async (client) => {
@@ -831,13 +843,13 @@ router.post('/users/:id/reset-password', async (req, res) => {
 // activation-code flow), so there's nothing to issue here, just a review
 // gate to lift. Admin should have already checked/edited the account's
 // class/subject assignment via the normal Edit Details flow before this.
-router.post('/users/:id/approve', async (req, res) => {
+router.post('/users/:id/approve', requireUuidParams('id'), async (req, res) => {
   const r = await approveRegistration(req, req.params.id, { schoolCode: req.user!.school_code ?? null, roles: null });
   return res.status(r.status).json(r.body);
 });
 
 // Reject a pending self-registration (reason required). See registrationDecisions.ts.
-router.post('/users/:id/reject', async (req, res) => {
+router.post('/users/:id/reject', requireUuidParams('id'), async (req, res) => {
   const r = await rejectRegistration(req, req.params.id, { schoolCode: req.user!.school_code ?? null, roles: null });
   return res.status(r.status).json(r.body);
 });
@@ -845,7 +857,7 @@ router.post('/users/:id/reject', async (req, res) => {
 
 
 /** Create a new exact approved grant, including after a historical rejected/inactive row. */
-router.post('/users/:id/assignments', async (req, res) => {
+router.post('/users/:id/assignments', requireUuidParams('id'), async (req, res) => {
   const { class_id, role, subject_id } = req.body ?? {};
   if (!Number.isSafeInteger(class_id) || class_id <= 0 || !['class_teacher', 'subject_teacher'].includes(role)) {
     return res.status(400).json({ error: 'Provide a positive class_id and role class_teacher or subject_teacher.' });
@@ -940,7 +952,7 @@ router.post('/users/:id/assignments', async (req, res) => {
 });
 
 /** Explicitly approve one exact pending/review-required teacher assignment. */
-router.post('/users/:id/assignments/:assignmentId/approve', async (req, res) => {
+router.post('/users/:id/assignments/:assignmentId/approve', requireUuidParams('id', 'assignmentId'), async (req, res) => {
   const result = await withTransaction(async (client) => {
     const { rows: users } = await client.query(
       'SELECT id,role,school_code,is_active,pending_admin_review FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
@@ -990,7 +1002,7 @@ router.post('/users/:id/assignments/:assignmentId/approve', async (req, res) => 
 });
 
 /** Explicitly revoke one approved assignment while retaining its audit history. */
-router.post('/users/:id/assignments/:assignmentId/revoke', async (req, res) => {
+router.post('/users/:id/assignments/:assignmentId/revoke', requireUuidParams('id', 'assignmentId'), async (req, res) => {
   const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
   if (reason.length < 3 || reason.length > 300) return res.status(400).json({ error: 'A revocation reason (3 to 300 characters) is required.' });
   const result = await withTransaction(async (client) => {
@@ -1054,7 +1066,7 @@ router.post('/users/:id/assignments/:assignmentId/revoke', async (req, res) => {
   return res.json({ assignment: result.assignment });
 });
 
-router.delete('/users/:id', async (req, res) => {
+router.delete('/users/:id', requireUuidParams('id'), async (req, res) => {
   if (req.params.id === req.user!.id) return res.status(400).json({ error: 'Cannot delete yourself' });
   const result = await withTransaction(async (client) => {
     const { rows: targetRows } = await client.query(
@@ -1676,7 +1688,7 @@ router.post('/backups/run', requireGlobalAdmin, async (req, res) => {
  * sign-in reaches only the pending-review experience, and teaching access
  * stays blocked until a separate allocation/approval.
  */
-router.post('/users/:id/restore-registration', async (req, res) => {
+router.post('/users/:id/restore-registration', requireUuidParams('id'), async (req, res) => {
   const result = await withTransaction(async (client) => {
     const { rows } = await client.query(
       `SELECT id,username,role,school_code,is_active,pending_admin_review,revocation_reason
