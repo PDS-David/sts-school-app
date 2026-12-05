@@ -1,3 +1,4 @@
+// CI validation only: verify all admin class-teacher ownership writers on current master.
 // Teacher creation hashes the administrator-issued temporary PIN with the pepper.
 process.env.PIN_PEPPER ??= 'test-pepper-0123456789-0123456789-0123456789-abcdef';
 import 'express-async-errors';
