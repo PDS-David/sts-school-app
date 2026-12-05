@@ -60,6 +60,7 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/sts_test
       JWT_SECRET: bsec5-test-access-secret-not-for-production
       JWT_REFRESH_SECRET: bsec5-test-refresh-secret-not-for-production
+      PIN_PEPPER: bsec5-test-pin-pepper-not-for-production-0123456789
       NODE_ENV: test
     steps:
       - name: Check out repository
