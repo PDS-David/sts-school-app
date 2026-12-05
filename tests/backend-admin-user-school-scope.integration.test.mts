@@ -246,8 +246,8 @@ test('teacher access expiry survives profile edits and clears only on explicit a
     let expiry = await query('SELECT access_expires_at FROM users WHERE id=$1', [teacher.id]);
     assert.equal(new Date(expiry.rows[0].access_expires_at).toISOString(), '2027-01-16T00:00:00.000Z',
       'a date-only expiry must remain valid through the selected UTC calendar day');
-    assert.equal(new Date(expiry.rows[0].access_expires_at).toISOString().slice(0, 10), '2027-01-15',
-      'an unrelated administrator edit must not silently remove a teacher expiry');
+    assert.equal(new Date(expiry.rows[0].access_expires_at).toISOString().slice(0, 10), '2027-01-16',
+      'the selected expiry date remains valid until midnight UTC after that day');
 
     assert.equal((await put({ full_name: 'Teacher Without Expiry', clear_expiry: true })).status, 200);
     expiry = await query('SELECT access_expires_at FROM users WHERE id=$1', [teacher.id]);
