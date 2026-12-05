@@ -980,7 +980,7 @@ router.post('/users/:id/assignments/:assignmentId/approve', requireUuidParams('i
       return { status: 409 as const, error: 'A teacher account must be either a class teacher or a subject teacher, never both.' };
     }
     if (!['pending', 'review_required'].includes(assignment.status)) return { status: 409 as const, error: 'Only a pending or review-required assignment can be approved.' };
-    const { rows: classes } = await client.query('SELECT id FROM classes WHERE id=$1 AND school_code=$2 FOR UPDATE', [assignment.class_id, user.school_code]);
+    const { rows: classes } = await client.query('SELECT id,name FROM classes WHERE id=$1 AND school_code=$2 FOR UPDATE', [assignment.class_id, user.school_code]);
     if (!classes[0]) return { status: 400 as const, error: 'The assignment class does not belong to the teacher school.' };
     if (assignment.role === 'class_teacher') {
       const { rows: existingClassTeacher } = await client.query(
@@ -991,8 +991,8 @@ router.post('/users/:id/assignments/:assignmentId/approve', requireUuidParams('i
       );
       const { rows: legacyClassTeacher } = await client.query(
         `SELECT 1 FROM users WHERE role='teacher' AND school_code=$1 AND id<>$2
-          AND assigned_class=(SELECT name FROM classes WHERE id=$3) LIMIT 1`,
-        [user.school_code, user.id, assignment.class_id],
+          AND assigned_class=$3 LIMIT 1`,
+        [user.school_code, user.id, classes[0].name],
       );
       if (existingClassTeacher.length || legacyClassTeacher.length) {
         return { status: 409 as const, error: 'This class already has an approved class teacher. Reassign or revoke the existing allocation first.' };
