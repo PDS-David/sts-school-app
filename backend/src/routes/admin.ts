@@ -505,6 +505,12 @@ router.post('/users/:id/reissue-activation-code', requireUuidParams('id'), async
 
 router.put('/users/:id', requireUuidParams('id'), async (req, res) => {
   const { full_name, role, school_code, assigned_class, assigned_class_names, assigned_subject_ids, assigned_class_subjects, is_active, phone, email, access_expires_at, clear_expiry, revocation_reason } = req.body ?? {};
+  if (role !== undefined && !['teacher', 'parent', 'student', 'admin', 'finance_admin'].includes(role)) {
+    return res.status(400).json({ error: 'role must be teacher, parent, student, admin, or finance_admin.' });
+  }
+  if (is_active !== undefined && typeof is_active !== 'boolean') {
+    return res.status(400).json({ error: 'is_active must be a boolean.' });
+  }
   const schoolCodeN = blankToNull(school_code);
   const assignedClassN = blankToNull(assigned_class);
   const phoneN = blankToNull(phone);
