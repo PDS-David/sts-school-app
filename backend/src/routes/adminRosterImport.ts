@@ -36,8 +36,8 @@ async function inspectWorkbook(buffer: Buffer) {
     const identifiers = entries.filter(entry => entry.schoolCode === schoolCode && entry.studentIdentifier).map(entry => entry.studentIdentifier!);
     if (identifiers.length) {
       const { rows } = await query(
-        'SELECT full_name, class_name FROM students WHERE school_code=$1 AND deleted_at IS NULL AND admission_number=ANY($2::text[])',
-        [schoolCode, identifiers],
+        'SELECT full_name, class_name FROM students WHERE school_code=$1 AND deleted_at IS NULL AND upper(trim(admission_number))=ANY($2::text[])',
+        [schoolCode, identifiers.map(value => value.normalize('NFKC').trim().toLocaleUpperCase('en'))],
       );
       for (const row of rows) conflicts.push({ schoolCode, fullName: row.full_name, existingClass: row.class_name, reason: 'student_identifier_already_exists' });
     }
@@ -109,8 +109,8 @@ router.post('/confirm', upload.single('file'), async (req, res) => {
       const identifiers = entries.filter(entry => entry.schoolCode === schoolCode && entry.studentIdentifier).map(entry => entry.studentIdentifier!);
       if (identifiers.length) {
         const duplicate = await client.query(
-          'SELECT full_name FROM students WHERE school_code=$1 AND deleted_at IS NULL AND admission_number=ANY($2::text[]) LIMIT 1',
-          [schoolCode, identifiers],
+          'SELECT full_name FROM students WHERE school_code=$1 AND deleted_at IS NULL AND upper(trim(admission_number))=ANY($2::text[]) LIMIT 1',
+          [schoolCode, identifiers.map(value => value.normalize('NFKC').trim().toLocaleUpperCase('en'))],
         );
         if (duplicate.rows[0]) throw new Error('Import stopped: stable identifier for "' + duplicate.rows[0].full_name + '" already exists in ' + schoolCode + '. No records were imported.');
       }
