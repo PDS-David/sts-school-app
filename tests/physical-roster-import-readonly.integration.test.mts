@@ -1,3 +1,4 @@
+// CI validation only: verify atomic, idempotent roster import on current master.
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
