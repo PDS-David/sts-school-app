@@ -1750,3 +1750,36 @@ test('a teacher account cannot be created as both class teacher and subject teac
     await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
   }
 });
+
+
+test('admin teacher reassignment rejects a class held only by an approved central grant', async () => {
+  await withAssignmentFixture(async (f) => {
+    const movingTeacherId = await createClassTeacher(f, f.classA);
+    const { rows: ownerRows } = await query(
+      `INSERT INTO users(username,password_hash,role,full_name,school_code,is_active)
+       VALUES($1,'test-hash','teacher','Central Grant Owner','primary',TRUE) RETURNING id`,
+      [`central-owner-${unique()}`],
+    );
+    const centralOwnerId = String(ownerRows[0].id);
+    try {
+      await query(
+        `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin)
+         SELECT $1,'primary',id,'class_teacher','approved','admin'
+           FROM classes WHERE school_code='primary' AND name=$2`,
+        [centralOwnerId, f.classB],
+      );
+      // Deliberately leave users.assigned_class NULL: the central grant is the
+      // only ownership record, matching post-migration allocations.
+      const response = await putUser(movingTeacherId, { assigned_class: f.classB });
+      assert.equal(response.status, 409, await response.text());
+      const { rows: retained } = await query(
+        'SELECT assigned_class FROM users WHERE id=$1',
+        [movingTeacherId],
+      );
+      assert.equal(retained[0].assigned_class, f.classA,
+        'a rejected reassignment must leave the original teacher allocation unchanged');
+    } finally {
+      await query('DELETE FROM users WHERE id=$1', [centralOwnerId]);
+    }
+  });
+});
