@@ -1783,3 +1783,27 @@ test('admin teacher reassignment rejects a class held only by an approved centra
     }
   });
 });
+
+
+test('admin primary class reassignment revokes the old class grant and approves the new one', async () => {
+  await withAssignmentFixture(async (f) => {
+    const teacherId = await createClassTeacher(f, f.classA);
+    const response = await putUser(teacherId, { assigned_class: f.classB });
+    assert.equal(response.status, 200, await response.text());
+
+    const { rows } = await query(
+      `SELECT c.name,ta.status
+         FROM teacher_assignments ta
+         JOIN classes c ON c.id=ta.class_id
+        WHERE ta.user_id=$1 AND ta.role='class_teacher'
+          AND c.name=ANY($2::text[])
+        ORDER BY c.name`,
+      [teacherId, [f.classA, f.classB]],
+    );
+    const byClass = new Map(rows.map((row: any) => [row.name, row.status]));
+    assert.equal(byClass.get(f.classA), 'inactive',
+      'the previous primary class grant must stop authorizing the teacher');
+    assert.equal(byClass.get(f.classB), 'approved',
+      'the new primary class grant must be active after administrator reassignment');
+  });
+});
