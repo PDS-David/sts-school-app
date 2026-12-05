@@ -451,6 +451,45 @@ test('subject-teacher assignments are stored and returned as exact class/subject
   }
 });
 
+test('admin teacher creation refuses a class already held by an explicit approved grant', async () => {
+  const suffix = unique();
+  const className = `BSEC5 Explicitly Owned ${suffix}`;
+  let existingTeacherId = '';
+  let classId = 0;
+  try {
+    const { rows: classes } = await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2) RETURNING id',
+      ['primary', className],
+    );
+    classId = Number(classes[0].id);
+    const { rows: teachers } = await query(
+      `INSERT INTO users(username,password_hash,role,full_name,school_code,is_active)
+       VALUES($1,'test-hash','teacher','Existing Explicit Teacher','primary',TRUE) RETURNING id`,
+      [`bsec5-explicit-owner-${suffix}`],
+    );
+    existingTeacherId = String(teachers[0].id);
+    await query(
+      `INSERT INTO teacher_assignments(user_id,school_code,class_id,role,status,origin)
+       VALUES($1,'primary',$2,'class_teacher','approved','admin')`,
+      [existingTeacherId, classId],
+    );
+
+    const response = await postUser({
+      role: 'teacher',
+      school_code: 'primary',
+      assigned_class: className,
+      assigned_class_names: [],
+      assigned_subject_ids: [],
+      assigned_class_subjects: [],
+      initial_password: '482193',
+    });
+    assert.equal(response.status, 409, await response.text());
+  } finally {
+    if (existingTeacherId) await query('DELETE FROM users WHERE id=$1', [existingTeacherId]);
+    if (classId) await query('DELETE FROM classes WHERE id=$1', [classId]);
+  }
+});
+
 test('one class teacher account can own multiple classes and overlapping class ownership is rejected', async () => {
   const suffix = unique();
   const classA = `BSEC5 Multi A ${suffix}`;
