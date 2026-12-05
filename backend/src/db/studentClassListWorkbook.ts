@@ -85,7 +85,7 @@ export function parseStudentClassListWorkbook(buffer: Buffer): StudentClassListE
   const summaryCounts = new Map<string, number>();
   for (const row of summaryRows.slice(1)) {
     const className = String(row[classCol] ?? '').trim();
-    if (!className || /^total$/i.test(className)) continue;
+    if (!className || /^(?:(?:primary|secondary)\s+)?total$/i.test(className)) continue;
     if (summaryCounts.has(className)) throw new Error('Summary contains a duplicate class row for ' + className + '.');
     const count = Number(row[countCol]);
     if (!Number.isInteger(count) || count < 0) throw new Error('Summary contains an invalid count for ' + className + '.');
