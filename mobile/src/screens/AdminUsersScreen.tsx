@@ -77,6 +77,29 @@ function isTeacherClass(className: string): boolean {
   return /^(primary|pry) [1-6]$|^primary[1-6]$|^pry[1-6]$|^jss ?[1-3]$|^ss ?[1-3]$/i.test(className.trim());
 }
 
+function teacherAllocationChanged(
+  current: User,
+  next: {
+    role: string;
+    assigned_class: string;
+    assigned_class_names: string[];
+    assigned_subject_ids: number[];
+    assigned_class_subjects: Array<{ class_name: string; subject_id: number }>;
+  },
+): boolean {
+  if (next.role !== 'teacher') return false;
+  if (current.role !== 'teacher') return true;
+  const sorted = <T,>(values: T[], key: (value: T) => string) =>
+    values.map(key).sort();
+  return (current.assigned_class ?? '') !== next.assigned_class ||
+    JSON.stringify(sorted(current.assigned_class_names ?? [], value => value)) !==
+      JSON.stringify(sorted(next.assigned_class_names, value => value)) ||
+    JSON.stringify(sorted(current.assigned_subject_ids ?? [], value => String(value))) !==
+      JSON.stringify(sorted(next.assigned_subject_ids, value => String(value))) ||
+    JSON.stringify(sorted(current.assigned_class_subjects ?? [], value => `${value.class_name}:${value.subject_id}`)) !==
+      JSON.stringify(sorted(next.assigned_class_subjects, value => `${value.class_name}:${value.subject_id}`));
+}
+
 function AdminUsersScreenContent() {
   const isWide = useIsWide();
   const [users,   setUsers]   = useState<User[]>([]);
@@ -268,10 +291,11 @@ function AdminUsersScreenContent() {
           ? (selectedTeacherDisplayName || form.username)
           : form.username,
     };
-    // Allocation is an explicit administrator action, not a side effect of
-    // editing contact details or account status. Keep existing grants intact;
-    // use the dedicated allocation/review workflow to change them.
-    if (editUser) {
+    // Routine profile edits must not re-sync unchanged allocations. If the
+    // administrator deliberately changes the teacher's class/subject selection
+    // in this form, send the complete allocation atomically; otherwise omit it.
+    const allocationChanged = !!editUser && teacherAllocationChanged(editUser, form);
+    if (editUser && !allocationChanged) {
       delete payload.assigned_class;
       delete payload.assigned_class_names;
       delete payload.assigned_subject_ids;
@@ -280,12 +304,11 @@ function AdminUsersScreenContent() {
     // The form keeps these as strings, but an empty value means "none": send null
     // instead of '' so the server never stores an empty string for them.
     payload.school_code = form.school_code || null;
-    // Assignment changes are deliberately excluded from Edit User. Only the
-    // dedicated administrator allocation/review flow may change teacher grants.
-    // For creation, send the selected class and subject allocation explicitly.
-    if (!editUser) {
+    if (!editUser || allocationChanged) {
       payload.assigned_class = form.assigned_class || null;
       payload.assigned_class_names = form.assigned_class_names;
+      payload.assigned_subject_ids = form.assigned_subject_ids;
+      payload.assigned_class_subjects = form.assigned_class_subjects;
     }
     if (!showsExpiry || !form.access_expires_at) {
       delete payload.access_expires_at;
