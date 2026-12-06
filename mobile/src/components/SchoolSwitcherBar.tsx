@@ -59,11 +59,11 @@ export function SchoolSwitcherBar({ compact = false }: { compact?: boolean }) {
           return (
             <TouchableOpacity
               key={s.code}
-              style={[styles.compactChip, active && styles.chipActive]}
+              style={[styles.compactChip, active && styles.compactChipActive]}
               onPress={() => selectSchool(s.code)}
               activeOpacity={0.8}
             >
-              <Text style={[styles.compactChipText, active && styles.chipTextActive]} numberOfLines={1}>
+              <Text style={[styles.compactChipText, active && styles.compactChipTextActive]} numberOfLines={1}>
                 {shortLabel(s)}
               </Text>
             </TouchableOpacity>
@@ -116,4 +116,8 @@ const styles = StyleSheet.create({
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
   compactChip: { paddingVertical: 4, paddingHorizontal: Spacing.sm, borderRadius: Radius.lg, backgroundColor: 'rgba(255,255,255,0.15)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.4)' },
   compactChipText: { fontSize: Fonts.sizes.xs, fontWeight: '700', color: Colors.white },
+  // The header is Colors.primary, so the selected chip must not reuse chipActive
+  // (same blue) or it disappears while the unselected chip looks highlighted.
+  compactChipActive: { backgroundColor: Colors.white, borderColor: Colors.white },
+  compactChipTextActive: { color: Colors.primary },
 });

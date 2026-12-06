@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import api from '../api/client';
+import { useAdminSchool } from '../api/AdminSchoolContext';
 
 import { teacherAccountCreatedMessage } from '../api/pinForms';
 import { isPinRole } from '../api/authPhase';
@@ -102,6 +103,7 @@ function teacherAllocationChanged(
 
 function AdminUsersScreenContent() {
   const isWide = useIsWide();
+  const { selectedSchoolCode } = useAdminSchool();
   const [users,   setUsers]   = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -170,11 +172,13 @@ function AdminUsersScreenContent() {
     return () => { cancelled = true; };
   }, [schoolsRetry]);
 
-  // Prefetch classes + subjects for every school once, up front, rather than
-  // re-fetching on every School picker change — dataset per school is small
-  // and there are only ever a couple of schools.
+  // Prefetch classes + subjects for the school the administrator is working in.
+  // The backend scopes /academic/* to the selected school (x-school-code), so
+  // requesting another school returns 403 and would show a false error banner.
+  // With no school selected, fall back to every school.
   useEffect(() => {
-    if (!schools.length) { setLookupLoading(false); return; }
+    const lookupSchools = selectedSchoolCode ? schools.filter(s => s.code === selectedSchoolCode) : schools;
+    if (!lookupSchools.length) { setLookupLoading(false); return; }
     let cancelled = false;
     setLookupLoading(true);
     setLookupError('');
@@ -182,7 +186,7 @@ function AdminUsersScreenContent() {
       const classesMap: Record<string, {id:number; name:string}[]> = {};
       const subjectsMap: Record<string, {id:number; name:string}[]> = {};
       const failed: string[] = [];
-      await Promise.all(schools.map(async (s) => {
+      await Promise.all(lookupSchools.map(async (s) => {
         try {
           const [{ data: classesData }, { data: subjectsData }] = await Promise.all([
             api.get('/academic/classes', { params: { school_code: s.code } }),
@@ -199,7 +203,7 @@ function AdminUsersScreenContent() {
       setLookupLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [schools, lookupRetry]);
+  }, [schools, lookupRetry, selectedSchoolCode]);
 
   const availableClasses = (classesBySchool[form.school_code] ?? []).filter(c => isTeacherClass(c.name));
   const availableSubjects = subjectsBySchool[form.school_code] ?? [];
@@ -223,7 +227,7 @@ function AdminUsersScreenContent() {
   const openNew = () => {
     setEditUser(null);
     setForm({
-      username: '', role: 'teacher', school_code: '', assigned_class: '',
+      username: '', role: 'teacher', school_code: selectedSchoolCode ?? '', assigned_class: '',
       phone: '', access_expires_at: '', assigned_subject_ids: [], assigned_class_names: [], assigned_class_subjects: [], initial_password: '',
     });
     setModal(true);
@@ -799,12 +803,18 @@ function AdminUsersScreenContent() {
           {SCHOOL_ROLES.includes(form.role) && (
             <>
               <Text style={styles.filterLabel}>School</Text>
-              <View style={styles.pickerWrap}>
-                <Picker selectedValue={form.school_code} onValueChange={v => setForm(f => ({ ...f, school_code: v }))}>
-                  <Picker.Item label="Select a school..." value="" />
-                  {schools.map(s => <Picker.Item key={s.code} label={s.name} value={s.code} />)}
-                </Picker>
-              </View>
+              {selectedSchoolCode ? (
+                <View style={styles.pickerWrap}>
+                  <Text style={styles.userMeta}>{schools.find(s => s.code === form.school_code)?.name ?? form.school_code}</Text>
+                </View>
+              ) : (
+                <View style={styles.pickerWrap}>
+                  <Picker selectedValue={form.school_code} onValueChange={v => setForm(f => ({ ...f, school_code: v }))}>
+                    <Picker.Item label="Select a school..." value="" />
+                    {schools.map(s => <Picker.Item key={s.code} label={s.name} value={s.code} />)}
+                  </Picker>
+                </View>
+              )}
             </>
           )}
 
