@@ -304,7 +304,8 @@ function AdminUsersScreenContent() {
     }
     // The form keeps these as strings, but an empty value means "none"
     // instead of '' so the server never stores an empty string for them.
-    payload.school_code = form.school_code || null;
+    // finance_admin belongs to no school: never send the school selected in the switcher.
+    payload.school_code = form.role === 'finance_admin' ? null : (form.school_code || null);
     if (!editUser || allocationChanged) {
       payload.assigned_class = form.assigned_class || null;
       payload.assigned_class_names = form.assigned_class_names;
