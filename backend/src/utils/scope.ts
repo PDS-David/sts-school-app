@@ -68,7 +68,6 @@ export async function checkTeacherStudentScope(
   user: AuthUser,
   studentId: string,
   termId?: number,
-  options: { deferProgression?: boolean } = {},
 ): Promise<{ status: number; error: string } | null> {
   const { rows } = await query(
     'SELECT school_code, class_name, deleted_at FROM students WHERE id=$1', [studentId],
