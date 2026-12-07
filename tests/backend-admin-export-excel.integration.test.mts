@@ -287,7 +287,7 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
       [1, 3, 'incomplete_assessments'],
       'a roster student without any score rows remains incomplete in session reporting',
     );
-    const unavailableSession = sessionByNameAndYear('Xl NoSelectedSubjects', `XL/${suffix}`);
+    const unavailableSession = sessionByNameAndYear('Xl NoSubjectsSelected', `XL/${suffix}`);
     assert.deepEqual(
       [unavailableSession.expected_subject_count, unavailableSession.is_complete_session, unavailableSession.session_status],
       [0, false, 'no_subjects_selected'],
