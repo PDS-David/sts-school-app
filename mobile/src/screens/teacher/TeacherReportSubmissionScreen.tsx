@@ -49,7 +49,7 @@ const pendingReportWrites = async (userId: string) => {
 };
 
 const pendingReportWritesMessage = (pending: number, failed: number) =>
-  `There are ${pending} pending and ${failed} rejected record change(s) on this device. Connect to the internet. Open the Sync status banner at the top and tap Retry for pending changes. If it shows “NOT saved”, tap Review, read the error, fix its cause and tap Retry; if you have re-entered that record, Discard the rejected copy. Return here only when the banner shows no pending or rejected record changes, then prepare the report data again.`;
+  `There are ${pending} pending and ${failed} rejected record change(s) on this device. Connect to the internet. Open the Sync status banner at the top and tap Retry for pending changes. If it shows “NOT saved”, tap Review. If the error says your session expired, sign in again and tap Retry; if it is a validation error, correct the record on its screen and tap Retry. If you have already re-entered that record, Discard the old rejected copy. Return here only when the banner shows no pending or rejected record changes, then prepare the report data again.`;
 
 export default function TeacherReportSubmissionScreen() {
   const { user } = useAuth();
