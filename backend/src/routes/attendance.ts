@@ -178,7 +178,7 @@ router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
     const outcome = await withTransaction(async client => {
       const uniqueStudentIds = [...new Set(entries.map(e => e.student_id))].sort();
       for (const sid of uniqueStudentIds) {
-        const violation = await checkTransactionalStudentWriteScope(client, req.user!, sid, 'attendance.write', term_id, { deferProgression: true });
+        const violation = await checkTransactionalStudentWriteScope(client, req.user!, sid, 'attendance.write', term_id);
         if (violation) throw Object.assign(new Error(violation.error), { statusCode: violation.status });
       }
       const claim = await claimAttendanceIdempotency(client, req.user!.id, key, requestHash);
