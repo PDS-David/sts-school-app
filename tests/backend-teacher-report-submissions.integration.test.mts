@@ -52,7 +52,7 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     const reviewRequiredTeacher = await makeUser('review-required', 'teacher'); ids.reviewRequiredTeacherId = reviewRequiredTeacher.id;
 
     await query(
-      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin) VALUES($1,$3,$4,'class_teacher',NULL,'approved','admin'),($2,$3,$4,'subject_teacher',$5,'approved','admin'),($6,$3,$4,'class_teacher',NULL,'pending','admin'),($7,$3,$4,'class_teacher',NULL,'inactive','admin'),($8,$3,$4,'class_teacher',NULL,'review_required','admin')",
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin,review_note) VALUES($1,$3,$4,'class_teacher',NULL,'approved','admin',NULL),($2,$3,$4,'subject_teacher',$5,'approved','admin',NULL),($6,$3,$4,'class_teacher',NULL,'pending','admin',NULL),($7,$3,$4,'class_teacher',NULL,'inactive','admin',NULL),($8,$3,$4,'class_teacher',NULL,'review_required','admin','Allocation needs administrator review')",
       [classTeacher.id, subjectTeacher.id, schoolCode, ids.classId, ids.subjectId,
        pendingTeacher.id, inactiveTeacher.id, reviewRequiredTeacher.id],
     );
