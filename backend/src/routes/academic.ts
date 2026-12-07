@@ -483,22 +483,16 @@ router.get('/class-subjects', async (req, res) => {
   }
   const { rows: classes } = await query('SELECT id FROM classes WHERE school_code=$1 AND name=$2', [schoolCode, className]);
   if (!classes[0]) return res.status(404).json({ error: 'Class not found.' });
+  // A class teacher's selected subjects are the source of truth for the
+  // physical report roster. NERDC lesson-package publication/activation is
+  // unrelated to whether a school teaches a subject in its physical classes.
   const { rows } = await query(
-    `SELECT DISTINCT s.id, s.name, s.code
-       FROM nerdc_curriculum_packages p
-       JOIN subjects s ON s.school_code=p.school_code AND lower(s.name)=lower(p.subject_name)
-      WHERE p.school_code=$1 AND p.class_name=$2 AND p.status='ACTIVE'
-        AND NOT EXISTS (
-          SELECT 1 FROM teacher_class_subject_overrides o
-           WHERE o.class_id=$3 AND o.subject_id=s.id AND o.is_active=FALSE
-        )
-     UNION
-     SELECT s.id, s.name, s.code
+    `SELECT s.id, s.name, s.code
        FROM teacher_class_subject_overrides o
        JOIN subjects s ON s.id=o.subject_id AND s.school_code=o.school_code
-      WHERE o.school_code=$1 AND o.class_id=$3 AND o.is_active=TRUE
-     ORDER BY name`,
-    [schoolCode, className, classes[0].id],
+      WHERE o.school_code=$1 AND o.class_id=$2 AND o.is_active=TRUE
+      ORDER BY s.name`,
+    [schoolCode, classes[0].id],
   );
   return res.json({ subjects: rows });
 });
