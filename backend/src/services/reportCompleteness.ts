@@ -9,7 +9,7 @@ import {
 
 export type MissingScoreComponent = 'ca1' | 'ca2' | 'exam';
 export type SubjectAssessmentStatus = 'complete' | 'partial' | 'unmarked' | 'missing_assessment';
-export type StudentTermCompletenessStatus = 'complete' | 'incomplete' | 'curriculum_unavailable';
+export type StudentTermCompletenessStatus = 'complete' | 'incomplete' | 'no_subjects_selected' | 'curriculum_unavailable';
 
 export interface CompletenessSubject {
   subject_id: number;
@@ -55,7 +55,7 @@ export interface StudentTermCompletenessInput {
   /** Optional narrowing only; cannot widen the caller's school or teacher grants. */
   studentIds?: string[] | null;
   className?: string | null;
-  /** PDF-only gate: ignore curriculum subjects until a teacher enters a component. */
+  /** PDF-only gate: include a reporting subject once a teacher has entered a component. */
   onlyEnteredAssessments?: boolean;
   access: { role: 'admin' | 'teacher'; userId: string };
 }
@@ -203,7 +203,7 @@ export async function getStudentTermCompleteness(
       incomplete_subject_count: 0,
       subjects: [],
       is_complete: false,
-      status: 'curriculum_unavailable',
+      status: 'no_subjects_selected',
     });
 
     if (row.subject_id == null) continue;
@@ -211,7 +211,7 @@ export async function getStudentTermCompleteness(
       ? (grants.subjectGrants[row.class_name] ?? []) : null;
     if (allowedSubjects && !allowedSubjects.includes(Number(row.subject_id))) continue;
 
-    // A curriculum subject is not a required assessment until a teacher has
+    // A selected reporting subject is not a required PDF assessment until a teacher has
     // explicitly entered at least one component for this student/term.
     // Numeric zero is an entered value; a missing score row or an all-NULL
     // score row is not. Once started, the assessment remains incomplete until
@@ -247,7 +247,7 @@ export async function getStudentTermCompleteness(
       ? item.complete_subject_count === item.expected_subject_count
       : item.expected_subject_count > 0 && item.complete_subject_count === item.expected_subject_count;
     item.status = item.expected_subject_count === 0
-      ? (input.onlyEnteredAssessments ? 'complete' : 'curriculum_unavailable')
+      ? (input.onlyEnteredAssessments ? 'complete' : 'no_subjects_selected')
       : item.is_complete ? 'complete' : 'incomplete';
     return item;
   });
@@ -283,7 +283,7 @@ export interface SessionTermCompleteness {
   expected_subject_count: number;
   completed_subject_count: number;
   incomplete_subject_count: number;
-  status: 'complete' | 'incomplete' | 'curriculum_unavailable';
+  status: 'complete' | 'incomplete' | 'no_subjects_selected' | 'curriculum_unavailable';
 }
 
 export interface SessionCompleteness {
@@ -297,7 +297,7 @@ export interface SessionCompleteness {
   complete_subject_count: number;
   incomplete_subject_count: number;
   is_complete_session: boolean;
-  session_status: 'complete' | 'missing_terms' | 'incomplete_assessments' | 'curriculum_unavailable';
+  session_status: 'complete' | 'missing_terms' | 'incomplete_assessments' | 'no_subjects_selected' | 'curriculum_unavailable';
   term_completeness: SessionTermCompleteness[];
 }
 
@@ -313,13 +313,13 @@ export function summarizeSessionCompleteness(input: SessionTermCompletenessInput
       expected_subject_count: expectedSubjectCount,
       completed_subject_count: completed,
       incomplete_subject_count: Math.max(0, expectedSubjectCount - completed),
-      status: expectedSubjectCount === 0 ? 'curriculum_unavailable'
+      status: expectedSubjectCount === 0 ? 'no_subjects_selected'
         : completed === expectedSubjectCount ? 'complete' : 'incomplete',
     };
   });
   const completedAssessments = termCompleteness.reduce((sum, term) => sum + term.completed_subject_count, 0);
   const incompleteAssessments = termCompleteness.reduce((sum, term) => sum + term.incomplete_subject_count, 0);
-  const sessionStatus = expectedSubjectCount === 0 ? 'curriculum_unavailable'
+  const sessionStatus = expectedSubjectCount === 0 ? 'no_subjects_selected'
     : terms.length < 3 ? 'missing_terms'
       : incompleteAssessments > 0 ? 'incomplete_assessments' : 'complete';
   return {
