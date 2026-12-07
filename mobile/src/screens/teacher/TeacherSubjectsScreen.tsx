@@ -50,8 +50,12 @@ export default function TeacherSubjectsScreen() {
   }, []);
 
   const loadSubjects = useCallback(async () => {
-    if (!className) { setSubjects([]); return; }
+    if (!className) { setSubjects([]); setSchoolSubjects([]); return; }
     setError('');
+    // Do not display the previous class's selected flags while the next
+    // class catalogue is loading or if its request fails.
+    setSubjects([]);
+    setSchoolSubjects([]);
     try {
       const { data } = await api.get('/academic/class-subjects', { params: { class_name: className } });
       setSubjects(data.subjects ?? []);
