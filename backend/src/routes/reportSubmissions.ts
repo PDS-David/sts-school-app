@@ -137,7 +137,7 @@ router.put('/schedule', requireRole('admin'), async (req, res) => {
   }
   let dueAt: string | null = null;
   if (body.due_at !== null && body.due_at !== '') {
-    if (typeof body.due_at !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(body.due_at) ||
+    if (typeof body.due_at !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(body.due_at) ||
         !Number.isFinite(Date.parse(body.due_at + 'T23:59:59.000Z'))) {
       return res.status(400).json({ error: 'Enter the deadline as a valid date in YYYY-MM-DD format.' });
     }
