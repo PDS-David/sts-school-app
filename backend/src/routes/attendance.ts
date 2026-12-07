@@ -53,10 +53,8 @@ function validateDaysPresent(days_present: unknown, daysOpened: number | null): 
     return 'days_present must be a whole number';
   }
   if (days_present < 0) return 'days_present cannot be negative';
-  if (daysOpened !== null && (!Number.isSafeInteger(daysOpened) || daysOpened < 1)) {
-    return 'Attendance requires an administrator to configure days_opened to at least 1';
-  }
-  if (daysOpened !== null && days_present > daysOpened) {
+  // NULL and 0 both mean that the school has not configured a term limit.
+  if (daysOpened !== null && Number.isSafeInteger(daysOpened) && daysOpened > 0 && days_present > daysOpened) {
     return `days_present (${days_present}) cannot exceed the term's days_opened (${daysOpened})`;
   }
   return null;
