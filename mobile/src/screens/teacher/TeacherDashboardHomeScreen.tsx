@@ -79,7 +79,7 @@ export default function TeacherDashboardHomeScreen({ navigation }: any) {
           <View style={{ marginBottom: Spacing.md }}>
             <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '800' }}>Reporting sequence</Text>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>
-              Class teachers must first review each student and save a promote, retain or demote decision. After that, record attendance, marks and report remarks. Subject teachers can enter marks and subject remarks only for their approved class-subject pairs; progression and attendance are class-teacher duties.
+              Class teachers can enter marks, attendance and report remarks for their approved class at any time. Promote, retain and demote decisions are separate roster-management actions and are not prerequisites for reporting. Subject teachers can enter marks and subject remarks only for their approved class-subject pairs.
             </Text>
           </View>
           <TeacherRosterList

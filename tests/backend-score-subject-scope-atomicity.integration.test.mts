@@ -193,9 +193,8 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       [subjectGateStudentId],
     );
 
-    // Class teachers must have saved progression for the current school year
-    // before any teacher enters physical-class academic reports. Resolve the year from
-    // the same current-term source used by the backend.
+    // Retain explicit progression history for the after-progression regression below; a separate
+    // student fixture remains deliberately progression-free for the pre-progression write proof.
     const { rows: currentYearRows } = await query(
       'SELECT id FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC',
       ['primary'],
@@ -329,9 +328,15 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     assert.deepEqual(subjectPendingStudent?.pending_subjects, [subjectAName],
       'subject teacher sees only the partial subject within their approved class/subject pair');
 
+    const classTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[1], termIds[0]), classTeacher.token);
+    assert.equal(classTeacherBeforeProgression.status, 200,
+      'an authorized class teacher can save marks before any progression decision');
+    await query('DELETE FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3',
+      [subjectGateStudentId, subjectIds[1], termIds[0]]);
+
     const subjectTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
-    assert.equal(subjectTeacherBeforeProgression.status, 409,
-      'a subject teacher cannot write before class progression is saved');
+    assert.equal(subjectTeacherBeforeProgression.status, 200,
+      'an authorized subject teacher can save marks before any progression decision');
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
        VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
@@ -346,6 +351,17 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     );
     assert.equal(subjectTeacherSavedScore.length, 1, 'subject-teacher score is persisted after progression');
     assert.equal(subjectTeacherSavedScore[0].entered_by, subjectTeacher.id);
+
+    await query(
+      'INSERT INTO class_locks(school_code,class_name,term_id,locked_by) VALUES($1,$2,$3,$4)',
+      ['primary', 'Primary 4', termIds[0], classTeacher.id],
+    );
+    const lockedClassTeacherMark = await post('/', score(studentIds[0], subjectIds[1], termIds[0]), classTeacher.token);
+    assert.equal(lockedClassTeacherMark.status, 403,
+      'an administrator class lock intentionally blocks class-teacher score writes');
+    await query('DELETE FROM class_locks WHERE school_code=$1 AND class_name=$2 AND term_id=$3',
+      ['primary', 'Primary 4', termIds[0]]);
+
     await query('DELETE FROM scores WHERE student_id=$1', [subjectGateStudentId]);
     await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [subjectGateStudentId]);
 

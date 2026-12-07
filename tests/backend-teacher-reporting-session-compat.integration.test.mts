@@ -17,6 +17,7 @@ import express from 'express';
 import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import authRouter from '../backend/src/routes/auth.js';
+import academicRouter from '../backend/src/routes/academic.js';
 import scoresRouter from '../backend/src/routes/scores.js';
 import studentsRouter from '../backend/src/routes/students.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
@@ -31,6 +32,7 @@ async function startServer(): Promise<{ server: Server; base: string }> {
   const app = express();
   app.use(express.json());
   app.use('/auth', authRouter);
+  app.use('/academic', academicRouter);
   app.use('/scores', scoresRouter);
   app.use('/students', studentsRouter);
   app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
@@ -167,13 +169,8 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
     studentIds.push(p4, p5, s4);
 
     const classTeacher = await makeTeacher('class', { assignedClass: 'Primary 4', classNames: ['Primary 4'] });
-    // A class-teacher progression decision must exist before either the class
-    // teacher or an approved subject teacher can enter academic records.
-    await query(
-      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
-       VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
-      [p4, classTeacher.id, year],
-    );
+    // No roster progression decision is inserted: this session-compatibility test
+    // exercises approved-teacher record entry before any progression event exists.
     const subjTeacher = await makeTeacher('subject', { classNames: ['Primary 4'], subjectIds: [subjectIds[0]] });
     // Subject teacher whose DB row also holds a grant on a SECONDARY-school subject
     // (inserted directly, bypassing admin validation): visibility of an
@@ -192,6 +189,23 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
 
     // ── Approved class teacher ────────────────────────────────────────────────
     const ct = await loginAs(base, classTeacher.username);
+    const approvedClasses = await call(base, 'GET', '/academic/classes', ct.access_token);
+    assert.equal(approvedClasses.status, 200, 'approved class teacher can load assigned classes');
+    assert.ok(approvedClasses.json.classes.some((item: any) => item.name === 'Primary 4'));
+    const approvedTerms = await call(base, 'GET', '/academic/terms', ct.access_token);
+    assert.equal(approvedTerms.status, 200, 'approved class teacher can load school reporting terms');
+    assert.ok(approvedTerms.json.terms.some((item: any) => Number(item.id) === termIds[0]));
+    const currentTerm = await call(base, 'GET', '/academic/terms/current', ct.access_token);
+    assert.equal(currentTerm.status, 200);
+    assert.equal(Number(currentTerm.json.term.id), termIds[0], 'current term is available to the approved teacher');
+    await query('UPDATE terms SET is_current=FALSE WHERE school_code=$1', ['primary']);
+    const noCurrentTerm = await call(base, 'GET', '/academic/terms/current', ct.access_token);
+    assert.equal(noCurrentTerm.status, 200);
+    assert.equal(noCurrentTerm.json.term, null, 'absence of a current term is explicit, not an authorization failure');
+    const selectableTerms = await call(base, 'GET', '/academic/terms', ct.access_token);
+    assert.ok(selectableTerms.json.terms.some((item: any) => Number(item.id) === termIds[0]),
+      'the teacher can still select an existing term when no term is marked current');
+    await query('UPDATE terms SET is_current=TRUE WHERE id=$1', [termIds[0]]);
     const ctRoster = await call(base, 'GET', '/students', ct.access_token);
     assert.equal(ctRoster.status, 200, 'class teacher can load the roster through the session middleware');
     const ctIds = rosterIds(ctRoster.json);
@@ -215,6 +229,12 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
 
     // ── Approved subject teacher ──────────────────────────────────────────────
     const st = await loginAs(base, subjTeacher.username);
+    const subjectClasses = await call(base, 'GET', '/academic/classes', st.access_token);
+    assert.equal(subjectClasses.status, 200);
+    assert.ok(subjectClasses.json.classes.some((item: any) => item.name === 'Primary 4'),
+      'approved subject-only teacher receives their approved class');
+    assert.deepEqual((await call(base, 'GET', '/academic/classes?scope=attendance', st.access_token)).json.classes, [],
+      'subject-only teacher receives no class-wide attendance access');
     assert.equal((await call(base, 'POST', '/scores', st.access_token, score(p4, subjectIds[0], termIds[0], 11))).status, 403,
       'subject teacher cannot overwrite a class-teacher mark');
     await query('DELETE FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3', [p4, subjectIds[0], termIds[0]]);

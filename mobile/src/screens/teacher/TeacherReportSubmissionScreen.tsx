@@ -10,6 +10,7 @@ import { Btn, Card, Empty, Loader } from '../../components/UI';
 import { Colors, Fonts, Spacing } from '../../theme';
 import { buildTeacherSubmissionReportPdf } from '../../utils/reportPdf';
 import { getOutbox } from '../../offline';
+import { getFailedWrites } from '../../offline/storage';
 
 type ClassOption = { id: number; name: string };
 type TermOption = { id: number; name: string; academic_year: string; is_current?: boolean };
@@ -22,7 +23,7 @@ type LocalJob = {
   roster_student_count: number;
   file_name: string;
   file_uri: string;
-  status: 'ready_to_submit' | 'submitted';
+  status: 'ready_to_submit' | 'submitted' | 'needs_reprepare';
   server_submission_id?: string;
   submitted_at?: string;
   supersedes_submission_id?: string;
@@ -34,14 +35,21 @@ const preparedPath = (userId: string, className: string, termId: number) =>
   encodeURIComponent(className) + '-' + termId + '.json';
 const safeName = (value: string) => value.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
 const pendingReportWrites = async (userId: string) => {
-  const queued = await getOutbox(userId);
-  return queued.filter(item => {
+  const [queued, failed] = await Promise.all([getOutbox(userId), getFailedWrites(userId)]);
+  const isReportWrite = (item: { url: string }) => {
     const path = item.url.replace(/^https?:\/\/[^/]+/, '').split('?')[0];
     return path === '/scores' || path.startsWith('/scores/') ||
       path === '/attendance' || path.startsWith('/attendance/') ||
       path === '/students' || path.startsWith('/students/');
-  }).length;
+  };
+  return {
+    pending: queued.filter(isReportWrite).length,
+    failed: failed.filter(isReportWrite).length,
+  };
 };
+
+const pendingReportWritesMessage = (pending: number, failed: number) =>
+  `There are ${pending} pending and ${failed} rejected record change(s) on this device. Connect to the internet. Open the Sync status banner at the top and tap Retry for pending changes. If it shows “NOT saved”, tap Review. If the error says your session expired, sign in again and tap Retry; if it is a validation error, correct the record on its screen and tap Retry. If you have already re-entered that record, Discard the old rejected copy. Return here only when the banner shows no pending or rejected record changes, then prepare the report data again.`;
 
 export default function TeacherReportSubmissionScreen() {
   const { user } = useAuth();
@@ -52,6 +60,7 @@ export default function TeacherReportSubmissionScreen() {
   const [jobs, setJobs] = useState<LocalJob[]>([]);
   const [serverSubmissions, setServerSubmissions] = useState<any[]>([]);
   const [prepared, setPrepared] = useState(false);
+  const [reprepareRequired, setReprepareRequired] = useState(false);
   const [loading, setLoading] = useState(true);
   const [preparing, setPreparing] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -77,21 +86,32 @@ export default function TeacherReportSubmissionScreen() {
         api.get('/academic/terms'),
         api.get('/report-submissions/mine'),
       ]);
+      const loadErrors: string[] = [];
       if (classResult.status === 'fulfilled') {
         const next = Array.isArray(classResult.value.data?.classes) ? classResult.value.data.classes : [];
         setClasses(next);
         setClassName(current => next.some((item: ClassOption) => item.name === current) ? current : next[0]?.name ?? '');
+      } else {
+        setClasses([]);
+        setClassName('');
+        loadErrors.push('Could not load approved classes: ' + (classResult.reason?.response?.data?.error ?? classResult.reason?.message ?? 'connect and retry.'));
       }
       if (termResult.status === 'fulfilled') {
         const next = Array.isArray(termResult.value.data?.terms) ? termResult.value.data.terms : [];
         setTerms(next);
         setTermId(current => next.some((item: TermOption) => String(item.id) === current)
           ? current : String(next.find((item: TermOption) => item.is_current)?.id ?? next[0]?.id ?? ''));
+      } else {
+        setTerms([]);
+        setTermId('');
+        loadErrors.push('Could not load reporting terms: ' + (termResult.reason?.response?.data?.error ?? termResult.reason?.message ?? 'connect and retry.'));
       }
-      if (submissionResult.status === 'fulfilled') setServerSubmissions(submissionResult.value.data?.submissions ?? []);
-      if (classResult.status === 'rejected' && termResult.status === 'rejected') {
-        setError('Connect once to load approved classes and reporting terms. Previously prepared report data remains on this device.');
+      if (submissionResult.status === 'fulfilled') {
+        setServerSubmissions(submissionResult.value.data?.submissions ?? []);
+      } else {
+        loadErrors.push('Could not load submission history: ' + (submissionResult.reason?.response?.data?.error ?? submissionResult.reason?.message ?? 'refresh to retry.'));
       }
+      if (loadErrors.length) setError(loadErrors.join('\n'));
     } catch (e: any) {
       setError(e?.message ?? 'Could not load report submission details.');
     } finally {
@@ -114,28 +134,51 @@ export default function TeacherReportSubmissionScreen() {
     setError('');
     try {
       const pendingWrites = await pendingReportWrites(user.id);
-      if (pendingWrites > 0) throw new Error('There are ' + pendingWrites + ' unsynced marks, attendance or student-record changes on this device. Reconnect and let them sync before preparing the report snapshot.');
+      if (pendingWrites.pending > 0 || pendingWrites.failed > 0) {
+        throw new Error(pendingReportWritesMessage(pendingWrites.pending, pendingWrites.failed));
+      }
       const { data } = await api.get('/students', { params: { class_name: className } });
       const roster = (Array.isArray(data?.students) ? data.students : [])
         .filter((student: any) => student.class_name === className);
       if (!roster.length) throw new Error('There are no active report-roster students in this class.');
       const reports: any[] = [];
+      const problems: string[] = [];
+      let daysOpenedNotConfigured = false;
       for (const student of roster) {
-        const response = await api.get('/scores/report/' + student.id, {
-          params: { term_id: Number(termId), pdf_gate: true },
-        });
-        const report = response.data;
-        if (!report?.student?.id || report.student.id !== student.id) {
-          throw new Error('The report for ' + student.full_name + ' could not be verified.');
+        try {
+          const response = await api.get('/scores/report/' + student.id, {
+            params: { term_id: Number(termId), pdf_gate: true },
+          });
+          const report = response.data;
+          if (!report?.student?.id || report.student.id !== student.id) {
+            problems.push(student.full_name + ': report could not be verified.');
+            continue;
+          }
+          let studentHasProblems = false;
+          if (report.completeness?.status === 'incomplete') {
+            problems.push(student.full_name + ': one or more started assessments have missing components.');
+            studentHasProblems = true;
+          }
+          if (report.report_scope === 'class_teacher' && Number(report.term?.days_opened) < 1) {
+            daysOpenedNotConfigured = true;
+          } else if (report.report_scope === 'class_teacher' &&
+              (report.attendance?.days_present === null || report.attendance?.days_present === undefined)) {
+            problems.push(student.full_name + ': attendance has not been entered for this term.');
+            studentHasProblems = true;
+          }
+          if (!studentHasProblems) {
+            reports.push({ ...report, student: { ...report.student, school_code: user.school_code } });
+          }
+        } catch (studentError: any) {
+          problems.push(student.full_name + ': ' + (studentError?.response?.data?.error ?? studentError?.message ?? 'report could not be loaded.'));
         }
-        if (report.completeness?.status === 'incomplete') {
-          throw new Error(student.full_name + ' has an assessment with missing components. Complete the started assessment before preparing reports.');
-        }
-        if (report.report_scope === 'class_teacher' && Number(report.term?.days_opened) > 0 &&
-            (report.attendance?.days_present === null || report.attendance?.days_present === undefined)) {
-          throw new Error(student.full_name + ' has no attendance record for this term.');
-        }
-        reports.push({ ...report, student: { ...report.student, school_code: user.school_code } });
+      }
+      if (daysOpenedNotConfigured) {
+        problems.push('Attendance cannot be completed because Days School Opened is not configured for this term. Ask the administrator to set it to at least 1, then enter attendance for the class.');
+      }
+      if (problems.length) {
+        throw new Error('Report preparation found ' + problems.length + ' issue(s):\n' +
+          problems.map((problem, index) => (index + 1) + '. ' + problem).join('\n'));
       }
       const scope = reports[0]?.report_scope;
       if (!reports.some(report => Array.isArray(report.scores) && report.scores.length > 0)) {
@@ -147,6 +190,7 @@ export default function TeacherReportSubmissionScreen() {
       const path = preparedPath(user.id, className, Number(termId));
       await FileSystem.writeAsStringAsync(path, JSON.stringify(reports), { encoding: FileSystem.EncodingType.UTF8 });
       setPrepared(true);
+      setReprepareRequired(false);
       setNotice(reports.length + ' student reports are saved on this device. You can now generate the PDF without internet access.');
     } catch (e: any) {
       setError(e?.response?.data?.error ?? e?.message ?? 'Could not prepare offline report data. Check your connection and reporting records.');
@@ -165,7 +209,9 @@ export default function TeacherReportSubmissionScreen() {
     setError('');
     try {
       const pendingWrites = await pendingReportWrites(user.id);
-      if (pendingWrites > 0) throw new Error('There are unsynced marks, attendance or student-record changes on this device. Reconnect, let them sync, then prepare the report data again before generating a PDF.');
+      if (pendingWrites.pending > 0 || pendingWrites.failed > 0) {
+        throw new Error(pendingReportWritesMessage(pendingWrites.pending, pendingWrites.failed));
+      }
       const path = preparedPath(user.id, className, Number(termId));
       const info = await FileSystem.getInfoAsync(path);
       if (!info.exists) throw new Error('Prepare the report data while connected before generating the offline PDF.');
@@ -200,7 +246,7 @@ export default function TeacherReportSubmissionScreen() {
   };
 
   const submitJob = async (job: LocalJob) => {
-    if (job.status === 'submitted') return;
+    if (job.status !== 'ready_to_submit') return;
     setUploadingKey(job.submission_key);
     setError('');
     try {
@@ -232,7 +278,17 @@ export default function TeacherReportSubmissionScreen() {
       if (remote) setServerSubmissions(remote.data?.submissions ?? []);
       setNotice(priorReturned ? 'Corrected report submitted and linked to the returned version.' : 'The administrator has received your report file.');
     } catch (e: any) {
-      setError(e?.response?.data?.error ?? e?.message ?? 'Upload failed. Your PDF remains saved on this device for retry.');
+      const serverMessage = e?.response?.data?.error ?? e?.message ?? 'Upload failed. Your PDF remains saved on this device for retry.';
+      if (e?.response?.status === 409 && /roster count no longer matches|prepare the report again/i.test(String(serverMessage))) {
+        setReprepareRequired(true);
+        setPrepared(false);
+        await persistJobs(jobs.map(item => item.submission_key === job.submission_key
+          ? { ...item, status: 'needs_reprepare' as const }
+          : item));
+        setError('The active class roster changed after this PDF was prepared. The old PDF is now blocked from submission. Tap “Prepare report again”, then generate a new PDF and submit it.');
+      } else {
+        setError(serverMessage);
+      }
     } finally {
       setUploadingKey('');
     }
@@ -259,6 +315,8 @@ export default function TeacherReportSubmissionScreen() {
           <Picker selectedValue={termId} onValueChange={setTermId}>
             {terms.map(item => <Picker.Item key={item.id} label={item.name + ' · ' + item.academic_year} value={String(item.id)} />)}
           </Picker>
+          {!classes.length && <Text style={{ color: Colors.error, fontSize: Fonts.sizes.xs }}>No approved classes are available to this teacher account. Ask the administrator to approve a class assignment.</Text>}
+          {!terms.length && <Text style={{ color: Colors.error, fontSize: Fonts.sizes.xs }}>No reporting terms are configured for this school. Ask the administrator to create a reporting term.</Text>}
           <Btn label={preparing ? 'Preparing records…' : 'Prepare offline report data'} onPress={prepareOfflineData} disabled={preparing || generating || !className || !termId} style={{ marginTop: Spacing.sm }} />
           <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>
             {prepared ? 'Prepared report data is available on this device.' : 'No offline report snapshot has been prepared for this class and term yet.'}
@@ -266,16 +324,20 @@ export default function TeacherReportSubmissionScreen() {
           <Btn label={generating ? 'Generating PDF…' : 'Generate PDF offline'} variant="outline" onPress={generateOfflinePdf} disabled={!prepared || preparing || generating || !className || !termId} style={{ marginTop: Spacing.sm }} />
         </Card>
         {!!notice && <Card style={{ marginBottom: Spacing.md }}><Text style={{ color: Colors.success, fontSize: Fonts.sizes.sm }}>{notice}</Text></Card>}
-        {!!error && <Card style={{ marginBottom: Spacing.md }}><Text style={{ color: Colors.error, fontSize: Fonts.sizes.sm }}>{error}</Text><Btn label="Refresh" variant="outline" onPress={() => { void load(); }} style={{ marginTop: Spacing.sm }} /></Card>}
+        {!!error && <Card style={{ marginBottom: Spacing.md }}>
+          <Text style={{ color: Colors.error, fontSize: Fonts.sizes.sm }}>{error}</Text>
+          {reprepareRequired && <Btn label={preparing ? 'Preparing records…' : 'Prepare report again'} onPress={() => { void prepareOfflineData(); }} disabled={preparing || generating} style={{ marginTop: Spacing.sm }} />}
+          <Btn label="Refresh" variant="outline" onPress={() => { void load(); }} style={{ marginTop: Spacing.sm }} />
+        </Card>}
         <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.sm }}>Reports saved on this device</Text>
         {jobs.length === 0 ? <Empty message="No generated report files yet." /> : jobs.map(job => (
           <Card key={job.submission_key} style={{ marginBottom: Spacing.sm }}>
             <Text style={{ color: Colors.text, fontWeight: '800' }}>{job.class_name} · {job.academic_year}</Text>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: 3 }}>{job.file_name} · {job.roster_student_count} students</Text>
             <Text style={{ color: job.status === 'submitted' ? Colors.primary : Colors.warning, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>
-              {job.status === 'submitted' ? 'Submitted to administrator' : 'Saved offline · Awaiting upload'}
+              {job.status === 'submitted' ? 'Submitted to administrator' : job.status === 'needs_reprepare' ? 'Roster changed · generate a fresh PDF before upload' : 'Saved offline · Awaiting upload'}
             </Text>
-            {job.status !== 'submitted' && <Btn label={uploadingKey === job.submission_key ? 'Uploading…' : 'Submit report online'} onPress={() => submitJob(job)} disabled={!!uploadingKey} style={{ marginTop: Spacing.sm }} />}
+            {job.status === 'ready_to_submit' && <Btn label={uploadingKey === job.submission_key ? 'Uploading…' : 'Submit report online'} onPress={() => submitJob(job)} disabled={!!uploadingKey} style={{ marginTop: Spacing.sm }} />}
           </Card>
         ))}
         <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginVertical: Spacing.sm }}>Server submission history</Text>
