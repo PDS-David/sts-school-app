@@ -135,6 +135,7 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
           : `${student.full_name} moved from ${data.from_class} to ${data.to_class}. The destination class roster will include the student on its next refresh.`,
         goBack: action !== 'retain',
       });
+      if (action === 'retain') { setRosterDecision('retain'); setRosterProgressionSaved(true); }
     } catch (e: any) {
       setConfirmAction(null);
       setNotice({
@@ -174,18 +175,18 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
               <Btn label="Retry progression preview" variant="outline" onPress={() => setRetry(value => value + 1)} />
             </> : progression ? <>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginBottom: Spacing.sm }}>Current class: {progression.current_class}</Text>
-            {!!rosterDecision && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Decision already recorded this academic year: {rosterDecision}. {rosterDecision === 'demote' ? 'This demotion is already recorded; contact an administrator for any further correction.' : 'Demotion to the previous class remains available if this placement needs correction.'}</Text>}
-            {!rosterDecision && rosterProgressionSaved && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>A demotion movement has been saved. You may continue with another progression decision if this student needs further placement review.</Text>}
-            {progression.can_promote && !rosterDecision && progression.next_class && (
+            {!!rosterDecision && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Latest decision this academic year: {rosterDecision === 'promoted_in' ? 'promoted into this class' : rosterDecision === 'retain' ? 'retained' : rosterDecision === 'promote' ? 'promoted' : rosterDecision === 'demote' ? 'demoted' : rosterDecision}. You can still promote, demote or retain this student.</Text>}
+            {!rosterDecision && rosterProgressionSaved && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>A demotion movement has been saved. You can still promote, demote or retain this student.</Text>}
+            {progression.can_promote && progression.next_class && (
               <Btn label={`Promote to ${progression.next_class}`} onPress={() => setConfirmAction('promote')} style={{ marginBottom: Spacing.xs }} />
             )}
             {progression.promote_requires_admin && progression.next_class && (
               <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.sm }}>Proposed next class: {progression.next_class}. This transition crosses the school boundary and must be completed by an administrator.</Text>
             )}
-            {progression.can_demote && progression.previous_class && rosterDecision !== 'demote' && (
+            {progression.can_demote && progression.previous_class && (
               <Btn label={`Demote to ${progression.previous_class}`} variant="outline" onPress={() => setConfirmAction('demote')} style={{ marginBottom: Spacing.xs }} />
             )}
-            {progression.can_retain && !rosterDecision && (
+            {progression.can_retain && rosterDecision !== 'retain' && (
               <Btn label={`Retain in ${progression.current_class}`} variant="outline" onPress={() => setConfirmAction('retain')} />
             )}
             {!progression.can_promote && !progression.can_demote && !progression.promote_requires_admin && (

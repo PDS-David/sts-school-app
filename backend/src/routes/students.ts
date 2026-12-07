@@ -631,13 +631,19 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
     return res.status(409).json({ error: 'This student is no longer in the selected class; refresh the class roster and try again.' });
   }
 
-  // Shared gate, run INSIDE each action's transaction. It (1) takes the
-  // membership row FOR UPDATE so concurrent requests for one student are
-  // serialised and re-validates what was read above, and (2) for a
-  // promote/retain/demote/remove, refuses a second standing decision for the same
-  // academic year. Demotion is a saved class-movement event (action='demote'), not
-  // a standing promote/retain decision; this allows multi-class teachers to demote
-  // through successive approved classes while the reporting gate recognises the event.
+  // Shared gate, run INSIDE each action's transaction. It takes the membership row
+  // FOR UPDATE so concurrent requests for one student are serialised, and re-validates
+  // what was read above (class, status and, for a teacher, the live class assignment).
+  //
+  // Progression is never frozen by an earlier decision. Every active student,
+  // including one just promoted into the class (promote / promoted_in), retained or
+  // demoted, can be promoted, demoted or retained again by the authorized class
+  // teacher or an administrator; each movement is appended to the history and the
+  // latest one is the student's standing decision. Two refusals remain:
+  //   * retain on a student already retained this academic year (it would change nothing);
+  //   * remove while another decision stands (the removal ownership/undo rules rely on it).
+  // Concurrent duplicates still record once: the membership lock plus the class re-check
+  // turn the losing promote/demote into a 409, and the losing retain sees the winner's retain.
   //
   // Class locks are deliberately NOT consulted here. A class lock protects
   // attendance, marks and other academic activity; it never stops an
@@ -661,12 +667,22 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
     }
     const cycle = await currentRosterCycle(client, membership.school_code);
     const existing = await activeDecision(client, membership.id, cycle.academicYear);
-    // A retain changes nothing and has no inverse, so an administrator may supersede
-    // a standing retain with a different decision. Every other standing decision is
-    // corrected by its own inverse (demote, reinstate, undo_remove) first.
-    const supersedesRetain = user.role === 'admin' && existing?.decision === 'retain' && action !== 'retain';
-    if (kind === 'decide' && existing && !supersedesRetain) {
-      return { ok: false as const, status: 409, error: `${membership.full_name} has already been ${DECISION_LABEL[existing.decision]} for ${cycle.academicYear}. Only one promote, retain, demote or remove decision is allowed per academic year; a class teacher can correct a placement by demoting to the previous class.` };
+    // Double-promotion guard. A student who has just been promoted into this class
+    // can be promoted again, but only by a request that names the class it is acting on
+    // (expected_class_name, which both app screens always send). A double-tapped or
+    // retried promote then names the class the student has already left and is refused
+    // above, so one tap can never move a student two classes forward.
+    if (action === 'promote' && typeof expectedClassName !== 'string' &&
+        (existing?.decision === 'promote' || existing?.decision === 'promoted_in')) {
+      return { ok: false as const, status: 409, error: `${membership.full_name} has just been promoted into ${membership.report_class_name}. Refresh the class roster and choose Promote again from ${membership.report_class_name} if the student should move up once more.` };
+    }
+    if (kind === 'decide' && existing) {
+      if (action === 'retain' && existing.decision === 'retain') {
+        return { ok: false as const, status: 409, error: `${membership.full_name} is already retained in ${membership.report_class_name} for ${cycle.academicYear}. You can still promote or demote the student.` };
+      }
+      if (action === 'remove') {
+        return { ok: false as const, status: 409, error: `${membership.full_name} has already been ${DECISION_LABEL[existing.decision]} for ${cycle.academicYear}, so the student cannot also be removed this year. Promote, retain or demote the student instead, or ask an administrator.` };
+      }
     }
     return { ok: true as const, cycle, existing };
   };
@@ -818,10 +834,9 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
         return { ok: false as const, status: 409, error: 'Student placement changed; refresh the class roster and try again.' };
       }
       const sourceCycle = await currentRosterCycle(client, crossSchoolTarget.fromSchool);
-      const standing = await activeDecision(client, membership.id, sourceCycle.academicYear);
-      if (standing && standing.decision !== 'retain') {
-        return { ok: false as const, status: 409, error: `${locked.full_name} has already been ${DECISION_LABEL[standing.decision]} for ${sourceCycle.academicYear}. Only one promote, retain or remove decision is allowed per academic year; demote or reinstate to correct a mistaken one.` };
-      }
+      // An earlier promote/retain/demote this year (for example the student was just
+      // promoted into Primary 6) does not block the move on; the source membership is
+      // removed below, so the crossing itself can only happen once.
       const destinationCycle = await currentRosterCycle(client, crossSchoolTarget.toSchool);
       const { rows: duplicateRows } = await client.query(
         `SELECT s.id FROM students s

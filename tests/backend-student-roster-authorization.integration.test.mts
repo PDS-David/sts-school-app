@@ -511,7 +511,7 @@ test('undo-removal respects class scope when the student is outside the teacher\
 });
 
 // ── 8. promotion, demotion, retention, reinstatement ────────────────────────────────────────────
-test('promotion, demotion, retention and reinstatement: one decision per year, history preserved, class scope kept', async () => {
+test('promotion, demotion, retention and reinstatement: decisions can be revisited, history preserved, class scope kept', async () => {
   const sfx = randomUUID();
   const school = await makeSchool(sfx, 'dec');
   await setCurrentYear(school, `RA-${sfx.slice(0, 6)}-1`);
@@ -537,7 +537,11 @@ test('promotion, demotion, retention and reinstatement: one decision per year, h
 
   assert.equal((await decide(teacher, retained, { action: 'retain' })).status, 200);
   assert.deepEqual(await membership(retained), { class_name: 'Primary 4', status: 'active' });
-  assert.equal((await decide(teacher, retained, { action: 'promote' })).status, 409, 'a second promote/retain/remove in the same academic year is refused');
+  assert.equal((await decide(teacher, retained, { action: 'remove' })).status, 409, 'removal is refused while another decision stands');
+  assert.equal((await decide(teacher, retained, { action: 'retain', expected_class_name: 'Primary 4' })).status, 409, 'a repeated retain changes nothing');
+  assert.equal((await decide(teacher, retained, { action: 'demote', expected_class_name: 'Primary 4' })).status, 200, 'a retained student can still be demoted');
+  assert.equal((await decide(teacher, retained, { action: 'promote', expected_class_name: 'Primary 3' })).status, 200, 'and promoted again');
+  assert.deepEqual(await membership(retained), { class_name: 'Primary 4', status: 'active' });
 
   assert.equal((await decide(teacher, removed, { action: 'remove' })).status, 200);
   assert.equal((await decide(teacher, removed, { action: 'reinstate' })).status, 200);
@@ -546,7 +550,7 @@ test('promotion, demotion, retention and reinstatement: one decision per year, h
 
   // history is append-only and records who acted
   assert.deepEqual((await eventTypes(removed)).map(e => [e.event_type, e.details.actor_role]), [['removed', 'teacher'], ['reinstated', 'teacher']]);
-  assert.deepEqual((await eventTypes(retained)).map(e => e.event_type), ['retained']);
+  assert.deepEqual((await eventTypes(retained)).map(e => e.event_type), ['retained', 'class_changed', 'class_changed']);
   // The student record, class on the student row and scores are untouched by roster decisions.
   assert.equal((await studentRow(promoted)).class_name, 'Primary 4');
   assert.equal((await studentRow(promoted)).deleted_at, null);

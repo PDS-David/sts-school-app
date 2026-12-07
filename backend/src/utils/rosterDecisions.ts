@@ -1,7 +1,9 @@
 import type { PoolClient } from 'pg';
 
 /**
- * One roster decision per student per academic year.
+ * Roster decisions per student per academic year. The latest one is the student's
+ * standing decision; it never freezes progression: a class teacher can promote,
+ * demote or retain the student again at any time (see POST /students/:id/promotion).
  *
  * A "decision" is a promote, retain, demote or remove made through
  * POST /students/:id/promotion (or 'promoted_in' for the report-only identity a

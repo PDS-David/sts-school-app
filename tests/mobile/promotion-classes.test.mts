@@ -56,14 +56,20 @@ test('an undecided student gets promote, retain, demote and remove when the prev
   assert.deepEqual(availableActions({}), ['retain', 'promote', 'remove']);
   assert.deepEqual(availableActions({ can_demote: true }), ['retain', 'promote', 'demote', 'remove']);
   assert.deepEqual(availableActions({ roster_decision: null, can_demote: true }), ['retain', 'promote', 'demote', 'remove']);
-  for (const decision of ['retain', 'promote', 'demote', 'promoted_in', 'remove']) {
-    assert.deepEqual(availableActions({ roster_decision: decision }), [], `${decision} has no correction action without a previous class`);
-    assert.ok(decisionLabel(decision), `${decision} has a label`);
-  }
-  assert.deepEqual(availableActions({ roster_decision: 'promote', can_demote: true }), ['demote'], 'a class teacher can correct a saved placement by demoting to the previous class');
-  assert.deepEqual(availableActions({ roster_decision: 'demote', can_demote: true }), [], 'a saved demotion is final for the academic year');
   assert.equal(decisionLabel(null), null);
   assert.equal(decisionLabel('something-new'), null, 'an unknown value is treated as undecided, never as a label');
+});
+
+test('every student can be promoted, demoted or retained again, whatever was decided before', () => {
+  for (const decision of ['promote', 'demote', 'promoted_in']) {
+    assert.deepEqual(availableActions({ roster_decision: decision, can_demote: true }), ['retain', 'promote', 'demote'], `just ${decision}: all three movements stay open`);
+    assert.deepEqual(availableActions({ roster_decision: decision }), ['retain', 'promote'], `${decision} without a previous class`);
+    assert.ok(decisionLabel(decision), `${decision} has a label`);
+  }
+  assert.deepEqual(availableActions({ roster_decision: 'retain', can_demote: true }), ['promote', 'demote'], 'a retained student can still be promoted or demoted');
+  assert.deepEqual(availableActions({ roster_decision: 'promote', admin_only_promotion: true, can_demote: true }), ['retain', 'demote']);
+  assert.deepEqual(availableActions({ roster_decision: 'remove', can_demote: true }), [], 'a removed student is off the roster');
+  assert.ok(decisionLabel('remove'));
 });
 
 test('promotion into another school is never offered to the teacher but retain and remove are', () => {
