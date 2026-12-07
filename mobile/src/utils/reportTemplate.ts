@@ -199,7 +199,8 @@ export function renderTermReportHtml(
   .key .key-label { font-size: 10px; font-weight: 700; letter-spacing: 0; color: #555; }
   .key b { font-weight: 700; color: #111; }
   .key .dot { color: #555; }
-  .remarks { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 87px; border-top: 2px solid #000; }
+  /* The remarks block is 89px tall in the supplied sheets: the signature rule and the black footer sit 2px lower than they did at 87px. */
+  .remarks { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 89px; border-top: 2px solid #000; }
   /* The supplied sheets draw a 1px #ccc line over a 1px #000 line under the key (2px in total). */
   .remarks::before { content: ''; position: absolute; top: -2px; left: 0; right: 0; height: 1px; background: #ccc; }
   .remarks > div { display: flex; flex-direction: column; padding: 8px 10px 0; }
