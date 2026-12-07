@@ -94,9 +94,10 @@ export function renderTermReportHtml(
   const attendanceRate = hasAttendance && daysOpened > 0
     ? ((daysPresent ?? 0) / daysOpened) * 100
     : null;
+  // The supplied sheets print the attendance rate as a whole number (116/120 -> 97%).
   const attendanceRateLabel = attendanceRate === null
     ? '—'
-    : Number.isInteger(attendanceRate) ? String(attendanceRate) : attendanceRate.toFixed(1);
+    : String(Math.round(attendanceRate));
 
   const rows = scores.map((score: any) => `
     <tr>

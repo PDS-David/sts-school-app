@@ -239,3 +239,20 @@ test('remark cells are italic grey 11px, and the em dash placeholder shares the 
   const empty = renderTermReportHtml({ ...report('primary'), scores: [] }, primaryBrand, 'data:image/png;base64,logo');
   assert.match(empty, /<td colspan="9">No scores entered yet for this term\.<\/td>/);
 });
+
+test('attendance rate prints as a whole number like the supplied sheets', () => {
+  const rateFor = (days_present: number | null) => {
+    const input = report('secondary');
+    input.attendance = { days_opened: 120, days_present: days_present as any };
+    const html = renderTermReportHtml(input, secondaryBrand, 'data:image/png;base64,logo');
+    const match = /ATTENDANCE RATE<\/span><span class="value">([^<]*)<\/span>/.exec(html);
+    assert.ok(match, 'attendance rate cell present');
+    return match![1];
+  };
+
+  assert.equal(rateFor(116), '97%');   // 96.67 -> 97, not 96.7%
+  assert.equal(rateFor(119), '99%');   // 99.17 -> 99, not 99.2%
+  assert.equal(rateFor(0), '0%');
+  assert.equal(rateFor(120), '100%');
+  assert.equal(rateFor(null), '—');    // no attendance record stays a dash, never 0%
+});
