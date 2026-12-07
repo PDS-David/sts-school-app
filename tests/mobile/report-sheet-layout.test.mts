@@ -107,3 +107,8 @@ test('fix #16: attendance and summary bars use explicit grid columns that hit th
   assert.match(html, /\.summary \{[^}]*grid-template-columns: minmax\(0, 244\.37fr\) minmax\(0, 242\.45fr\) minmax\(0, 243\.42fr\)/);
   assert.match(html, /\.student-info \{[^}]*grid-template-columns: repeat\(4, 1fr\)/);
 });
+
+test('fix #10: grade letters sit 1px lower than the plain cell baseline', () => {
+  const html = renderTermReportHtml(report('secondary'), { code: 'secondary', name: 'N', shortName: 'N', motto: 'M', logo: 0, address: 'A', phone: 'P' }, REPORT_LOGOS.secondary);
+  assert.match(html, /\.grade-a, \.grade-b, \.grade-c, \.grade-other \{[^}]*position: relative; top: 1px/);
+});

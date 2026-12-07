@@ -184,7 +184,7 @@ export function renderTermReportHtml(
   /* The supplied primary and secondary sheets share these column widths (verified from both PDFs), so there are no primary-only overrides. */
   .total { font-weight: 700; }
   td.remark { font-size: 11px; font-style: italic; color: #444; position: relative; top: 1px; }
-  .grade-a, .grade-b, .grade-c, .grade-other { font-size: 13px; font-weight: 700; }
+  .grade-a, .grade-b, .grade-c, .grade-other { font-size: 13px; font-weight: 700; position: relative; top: 1px; }
   .summary { display: grid; grid-template-columns: minmax(0, 244.37fr) minmax(0, 242.45fr) minmax(0, 243.42fr); height: 46px; background: #efefef; border-top: 1px solid #000; border-bottom: 1px solid #000; }
   .summary > div { text-align: center; padding: 5px 3px 0; border-right: 1px solid #bbb; }
   .summary > div:last-child { border-right: 0; }
