@@ -246,7 +246,7 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   }
 
   // Physical report-roster membership is the source of class size and student
-  // retrieval. It must not depend on whether curriculum packages are configured.
+  // retrieval. It must not depend on whether a lesson curriculum package exists.
   const rosterParams = [schoolCode, className];
   const { rows: rosterRows } = await query(
     `SELECT id, full_name, admission_number, class_name
@@ -264,7 +264,7 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
 
   // Availability is measured from explicit class-teacher selections and approved
   // subject-teacher allocations, never from a lesson curriculum.
-  const { rows: curriculumRows } = await query(
+  const { rows: reportingSubjectRows } = await query(
     `SELECT COUNT(DISTINCT selected_subject.id)::int AS subject_count
        FROM (
          SELECT su.id
@@ -294,9 +294,16 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
     return res.json({
       term: null,
       students: rosterRows,
+      reporting_subjects: {
+        status: Number(reportingSubjectRows[0]?.subject_count ?? 0) > 0 ? 'available' : 'none_selected',
+        subject_count: Number(reportingSubjectRows[0]?.subject_count ?? 0),
+        expected_score_entries: 0,
+      },
+      // Deprecated response alias retained for older mobile clients; this is a
+      // reporting-subject count, never an academic curriculum availability gate.
       curriculum: {
-        status: Number(curriculumRows[0]?.subject_count ?? 0) > 0 ? 'available' : 'curriculum_unavailable',
-        subject_count: Number(curriculumRows[0]?.subject_count ?? 0),
+        status: Number(reportingSubjectRows[0]?.subject_count ?? 0) > 0 ? 'available' : 'curriculum_unavailable',
+        subject_count: Number(reportingSubjectRows[0]?.subject_count ?? 0),
         expected_score_entries: 0,
       },
       summary: {
@@ -445,8 +452,8 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   }
 
   const summary = aggregateRows[0] ?? {};
-  const curriculumSubjectCount = Number(curriculumRows[0]?.subject_count ?? 0);
-  const curriculumAvailable = curriculumSubjectCount > 0;
+  const reportingSubjectCount = Number(reportingSubjectRows[0]?.subject_count ?? 0);
+  const reportingSubjectsAvailable = curriculumSubjectCount > 0;
   return res.json({
     term,
     students: rosterRows,
@@ -457,10 +464,18 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
       expected_score_entries: Number(summary.expected_score_entries ?? 0),
       started_score_entries: Number(summary.started_score_entries ?? 0),
     },
+    // Deprecated response alias retained for older mobile clients; this is a
+    // reporting-subject count, never an academic curriculum availability gate.
+    curriculum: {
+      status: reportingSubjectsAvailable ? 'available' : 'curriculum_unavailable',
+      subject_count: reportingSubjectCount,
+      expected_score_entries: Number(summary.expected_score_entries ?? 0),
+      started_score_entries: Number(summary.started_score_entries ?? 0),
+    },
     summary: {
       ...summary,
-      // Expected assessment rows are curriculum subjects × active physical-roster
-      // students. The aggregate query's original count is the number already started.
+      // Expected assessment rows are selected/approved reporting subjects × active
+      // physical-roster students. The aggregate query's original count is already started.
       expected_score_entries: Number(summary.expected_score_entries ?? 0),
       started_score_entries: Number(summary.started_score_entries ?? 0),
       // The count is derived only from the exact same active-roster list returned above.
@@ -1001,7 +1016,7 @@ router.get('/report/:student_id', async (req, res) => {
     [student.id, resolvedTermId],
   );
 
-  // Determine the historical class first, then measure completeness against its ACTIVE curriculum.
+  // Determine the historical class first, then measure completeness against its selected reporting subjects.
   const snapshotCounts = new Map<string, number>();
   for (const r of scoreRows) if (r.class_name && [r.ca1, r.ca2, r.exam].some(value => value !== null && value !== undefined)) snapshotCounts.set(r.class_name, (snapshotCounts.get(r.class_name) ?? 0) + 1);
   let termClass: string = student.class_name;
@@ -1013,7 +1028,7 @@ router.get('/report/:student_id', async (req, res) => {
   );
   const scoreBySubject = new Map<number, any>(scoreRows.map((row: any) => [Number(row.subject_id), row]));
   // The consolidated class PDF uses the teacher-entered assessment set. Other
-  // term-report consumers retain the established full-curriculum completeness
+  // term-report consumers retain the full selected-reporting-subject completeness
   // view. Explicit zero is entered; an absent/all-NULL row is not a PDF item.
   const enteredScoreRows = scoreRows.filter((row: any) =>
     [row.ca1, row.ca2, row.exam].some(value => value !== null && value !== undefined),
@@ -1042,8 +1057,8 @@ router.get('/report/:student_id', async (req, res) => {
   const totalScore = completedExpectedRows.reduce((sum: number, row: any) => sum + Number(row.total), 0);
   const n = completedSubjectCount;
 
-  // Class ranking uses each student's own teacher-entered assessments. Blank
-  // curriculum subjects do not add zeroes or block an otherwise complete result.
+  // Class ranking uses each student's own teacher-entered assessments. Unentered
+  // reporting subjects do not add zeroes or block an otherwise complete PDF result.
   const noClassRank = isSubjectTeacher || (!!teacherScope && !teacherScope.grants.classTeacherClasses.includes(termClass));
   const { rows: classTotals } = noClassRank
     ? { rows: [] as Array<{ student_id: string; grand_total: number; grand_average: number; expected_subject_count: number; completed_subject_count: number }> }
