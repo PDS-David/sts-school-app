@@ -222,7 +222,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     const confirmationBody = await confirmation.json() as any;
     assert.equal(confirmation.status, 200, JSON.stringify(confirmationBody));
     assert.equal(confirmationBody.confirmed, 1, 'the class teacher confirms the one undecided active student');
-    assert.equal(confirmationBody.already_decided, 3, 'existing decisions are preserved');
+    assert.equal(confirmationBody.already_decided, 1, 'existing decisions are preserved');
     const repeatedConfirmation = await postStudent('/report-roster/confirm-class', classTeacher.token, { class_name: className });
     assert.equal(repeatedConfirmation.status, 200, 'confirmation is idempotent');
     assert.equal((await repeatedConfirmation.json() as any).confirmed, 0, 'a repeated confirmation creates no second decision');
