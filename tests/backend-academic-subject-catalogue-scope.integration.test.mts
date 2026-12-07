@@ -8,6 +8,7 @@ import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import academicRouter from '../backend/src/routes/academic.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
+import { getExpectedCurriculumSubjects } from '../backend/src/services/reportCompleteness.js';
 
 after(async () => {
   await pool.end();
@@ -207,6 +208,7 @@ test('GET /academic/subjects returns only deduplicated active curriculum subject
     const added = await addResponse.json() as { subject: { id: number } };
     const afterAdd = await getSubjects(teachers.single.token, `/subjects?class_name=${encodeURIComponent(classA)}`);
     assert.ok(ids(afterAdd.body).includes(added.subject.id), 'new class subject is selectable for score entry');
+    assert.ok((await getExpectedCurriculumSubjects('primary', classA)).some(subject => subject.id === added.subject.id), 'new class subject is included in term and session report expectations');
 
     const removed = await fetch(`${started.baseUrl}/class-subjects/${added.subject.id}?class_name=${encodeURIComponent(classA)}`, {
       method: 'DELETE',
@@ -215,6 +217,7 @@ test('GET /academic/subjects returns only deduplicated active curriculum subject
     assert.equal(removed.status, 200);
     const afterRemove = await getSubjects(teachers.single.token, `/subjects?class_name=${encodeURIComponent(classA)}`);
     assert.ok(!ids(afterRemove.body).includes(added.subject.id), 'deactivated subject is no longer offered for new score entry');
+    assert.ok(!(await getExpectedCurriculumSubjects('primary', classA)).some(subject => subject.id === added.subject.id), 'deactivated subject is excluded from future report completeness');
     const retainedSubject = await query('SELECT id FROM subjects WHERE id=$1 AND school_code=$2', [added.subject.id, 'primary']);
     assert.equal(retainedSubject.rows.length, 1, 'subject catalogue row remains; historical score foreign keys are not deleted');
     const inactiveOverride = await query(
