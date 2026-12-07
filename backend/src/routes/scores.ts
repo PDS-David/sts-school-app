@@ -140,20 +140,6 @@ async function validateScoreWriteScope(
     if (!classRows[0]) return notAssigned;
     const classId = Number(classRows[0].id);
 
-    // An explicit class deactivation blocks future writes. Absence of an
-    // override preserves the established score-write policy for legacy classes
-    // whose curriculum packages have not been migrated yet.
-    const { rows: subjectOverrideRows } = await client.query(
-      `SELECT is_active
-         FROM teacher_class_subject_overrides
-        WHERE school_code=$1 AND class_id=$2 AND subject_id=$3
-        FOR SHARE`,
-      [student.school_code, classId, score.subject_id],
-    );
-    if (subjectOverrideRows[0]?.is_active === false) {
-      return { status: 403, error: 'This subject has been removed from the student’s current class.' };
-    }
-
     const cacheKey = `${classId}:${score.subject_id}`;
     let decision = authCache?.get(cacheKey);
     if (!decision) {
@@ -166,12 +152,20 @@ async function validateScoreWriteScope(
     }
     if (!decision.allowed) return notAssigned;
 
-    // The current-year placement decision is required before any teacher may enter marks.
-    // Bulk writes defer this until every row's authorization and score maxima are validated.
-    if (!options.deferProgression && !(await hasSavedClassProgression(client, score.student_id, student.school_code))) {
-      return { status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
+    // Class teachers can write only subjects they explicitly selected for
+    // this class. Subject teachers remain governed by exact approved pairs.
+    if (decision.via === 'class_teacher') {
+      const { rows: subjectOverrideRows } = await client.query(
+        `SELECT is_active FROM teacher_class_subject_overrides
+          WHERE school_code=$1 AND class_id=$2 AND subject_id=$3 FOR SHARE`,
+        [student.school_code, classId, score.subject_id],
+      );
+      if (subjectOverrideRows[0]?.is_active !== true) {
+        return { status: 403, error: 'Select this school subject for the class before entering marks.' };
+      }
     }
 
+    // Placement decisions are separate from teacher record entry.
 
     // Option A overwrite policy. Class teachers of this exact class (and admins) may overwrite any
     // mark in scope. A subject-only teacher may correct another subject teacher's mark, but not an
@@ -1343,3 +1337,4 @@ router.get('/session-report/:student_id', async (req, res) => {
 });
 
 export default router;
+

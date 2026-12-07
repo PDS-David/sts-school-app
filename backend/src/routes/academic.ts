@@ -386,25 +386,15 @@ router.get('/subjects', async (req, res) => {
         'SELECT * FROM subjects WHERE school_code=$1 ORDER BY name', [sc],
       );
       if (!requestedClass) return res.json({ subjects: allRows });
-      // Flag which subjects the class teacher has already selected for this class
-      // (an explicit selection, or a curriculum package that is currently ACTIVE
-      // and not deselected). Nothing is hidden: the flag only drives the picker.
+      // A subject is selected for physical reporting only when the class
+      // teacher explicitly activates it for this class. NERDC package status
+      // never silently adds or hides a school subject.
       const { rows: selectedRows } = await query(
         `SELECT s.id
-           FROM subjects s
-           JOIN classes c ON c.school_code=s.school_code AND c.name=$2
-          WHERE s.school_code=$1
-            AND (
-              EXISTS (SELECT 1 FROM teacher_class_subject_overrides o
-                       WHERE o.class_id=c.id AND o.subject_id=s.id AND o.is_active=TRUE)
-              OR (
-                EXISTS (SELECT 1 FROM nerdc_curriculum_packages p
-                         WHERE p.school_code=s.school_code AND p.class_name=c.name
-                           AND p.status='ACTIVE' AND lower(p.subject_name)=lower(s.name))
-                AND NOT EXISTS (SELECT 1 FROM teacher_class_subject_overrides o
-                                 WHERE o.class_id=c.id AND o.subject_id=s.id AND o.is_active=FALSE)
-              )
-            )`,
+           FROM teacher_class_subject_overrides o
+           JOIN classes c ON c.id=o.class_id AND c.school_code=o.school_code
+           JOIN subjects s ON s.id=o.subject_id AND s.school_code=o.school_code
+          WHERE o.school_code=$1 AND c.name=$2 AND o.is_active=TRUE`,
         [sc, requestedClass],
       );
       const selected = new Set(selectedRows.map((r: { id: number }) => Number(r.id)));
@@ -483,22 +473,16 @@ router.get('/class-subjects', async (req, res) => {
   }
   const { rows: classes } = await query('SELECT id FROM classes WHERE school_code=$1 AND name=$2', [schoolCode, className]);
   if (!classes[0]) return res.status(404).json({ error: 'Class not found.' });
+  // A class teacher's selected subjects are the source of truth for the
+  // physical report roster. NERDC lesson-package publication/activation is
+  // unrelated to whether a school teaches a subject in its physical classes.
   const { rows } = await query(
-    `SELECT DISTINCT s.id, s.name, s.code
-       FROM nerdc_curriculum_packages p
-       JOIN subjects s ON s.school_code=p.school_code AND lower(s.name)=lower(p.subject_name)
-      WHERE p.school_code=$1 AND p.class_name=$2 AND p.status='ACTIVE'
-        AND NOT EXISTS (
-          SELECT 1 FROM teacher_class_subject_overrides o
-           WHERE o.class_id=$3 AND o.subject_id=s.id AND o.is_active=FALSE
-        )
-     UNION
-     SELECT s.id, s.name, s.code
+    `SELECT s.id, s.name, s.code
        FROM teacher_class_subject_overrides o
        JOIN subjects s ON s.id=o.subject_id AND s.school_code=o.school_code
-      WHERE o.school_code=$1 AND o.class_id=$3 AND o.is_active=TRUE
-     ORDER BY name`,
-    [schoolCode, className, classes[0].id],
+      WHERE o.school_code=$1 AND o.class_id=$2 AND o.is_active=TRUE
+      ORDER BY s.name`,
+    [schoolCode, classes[0].id],
   );
   return res.json({ subjects: rows });
 });

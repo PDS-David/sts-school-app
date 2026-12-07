@@ -79,6 +79,10 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
 
   try {
     await query('INSERT INTO schools(code,name) VALUES($1,$2),($3,$4)', [schoolCode, `Export test ${suffix}`, otherSchoolCode, `Other export test ${suffix}`]);
+    await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3) ON CONFLICT (school_code,name) DO NOTHING',
+      [schoolCode, 'Primary 4', 'Primary 5'],
+    );
     const adminUser = await createAdmin(schoolCode);
     userIds.push(adminUser.id);
 
@@ -87,6 +91,13 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
       [schoolCode, 'Mathematics', `XL-${suffix}`],
     );
     subjectId = Number(subj[0].id);
+    await query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       SELECT $1,c.id,$2,TRUE,$3,$3 FROM classes c
+        WHERE c.school_code=$1 AND c.name='Primary 4'`,
+      [schoolCode, subjectId, adminUser.id],
+    );
     const { rows: termRows } = await query(
       `INSERT INTO terms(name,academic_year,school_code,is_current) VALUES('1st Term',$1,$2,TRUE) RETURNING id`,
       [`XL/${suffix}`, schoolCode],
@@ -103,14 +114,6 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     );
     historicalTermId = Number(historicalTerms[0].id);
 
-    const curriculumHash = randomUUID().replaceAll('-', '').padEnd(64, '0').slice(0, 64);
-    await query(
-      `INSERT INTO nerdc_curriculum_packages
-        (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
-       VALUES($1,'Primary 4','Mathematics',$2,'Excel regression curriculum','2026',
-              'https://example.test/curriculum',$3,1,'ACTIVE')`,
-      [schoolCode, `excel-export-${suffix}`, curriculumHash],
-    );
     for (const name of ['1st Term', '2nd Term']) {
       const { rows } = await query(
         `INSERT INTO terms(name,academic_year,school_code,is_current) VALUES($1,$2,$3,FALSE) RETURNING id`,
@@ -139,7 +142,7 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     const partial = await mkStudent('Xl Partial', 'XLP');
     const noMarks = await mkStudent('Xl NoMarks', 'XLN');
     const missingTerm = await mkStudent('Xl MissingTerm', 'XLM');
-    const curriculumUnavailable = await mkStudent('Xl CurriculumUnavailable', 'XLCU', 'Primary 5');
+    const noSubjectsSelected = await mkStudent('Xl NoSubjectsSelected', 'XLNS', 'Primary 5');
     const { rows: foreignRows } = await query(
       'INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES($1,\'Primary 4\',$2,$3) RETURNING id',
       ['Foreign School Student', otherSchoolCode, `XLF-${suffix}`],
@@ -235,11 +238,11 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     );
     assert.match(String(noMarksTerm.incomplete_subjects), /Mathematics \(missing_assessment/);
 
-    const unavailableTerm = termByName('Xl CurriculumUnavailable');
+    const unavailableTerm = termByName('Xl NoSubjectsSelected');
     assert.deepEqual(
       [unavailableTerm.expected_subject_count, unavailableTerm.complete_subject_count, unavailableTerm.incomplete_subject_count, unavailableTerm.is_complete, unavailableTerm.status],
-      [0, 0, 0, false, 'curriculum_unavailable'],
-      'no active curriculum must be explicit and must never be reported as complete',
+      [0, 0, 0, false, 'no_subjects_selected'],
+      'a class with no selected reporting subjects must not be reported as complete',
     );
     const partialTerm = termByName('Xl Partial');
     assert.deepEqual(
@@ -284,11 +287,11 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
       [1, 3, 'incomplete_assessments'],
       'a roster student without any score rows remains incomplete in session reporting',
     );
-    const unavailableSession = sessionByNameAndYear('Xl CurriculumUnavailable', `XL/${suffix}`);
+    const unavailableSession = sessionByNameAndYear('Xl NoSubjectsSelected', `XL/${suffix}`);
     assert.deepEqual(
       [unavailableSession.expected_subject_count, unavailableSession.is_complete_session, unavailableSession.session_status],
-      [0, false, 'curriculum_unavailable'],
-      'curriculum_unavailable is never converted into a complete session',
+      [0, false, 'no_subjects_selected'],
+      'no selected reporting subjects is never converted into a complete session',
     );
   } finally {
     server?.close();
@@ -300,11 +303,16 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
       await query('DELETE FROM report_roster_memberships WHERE student_id = ANY($1::uuid[])', [studentIds]);
       await query('DELETE FROM students WHERE id = ANY($1::uuid[])', [studentIds]);
     }
+    await query(
+      'DELETE FROM teacher_class_subject_overrides WHERE class_id IN (SELECT id FROM classes WHERE school_code=ANY($1::text[]))',
+      [[schoolCode, otherSchoolCode]],
+    );
     if (subjectId !== undefined) await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
     const termIds = [termId, secondTermId, historicalTermId, ...missingTermIds].filter((id): id is number => id !== undefined);
     if (termIds.length) await query('DELETE FROM terms WHERE id = ANY($1::int[])', [termIds]);
     if (userIds.length) await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [userIds]);
     await query('DELETE FROM nerdc_curriculum_packages WHERE school_code = ANY($1::text[])', [[schoolCode, otherSchoolCode]]);
+    await query('DELETE FROM classes WHERE school_code = ANY($1::text[])', [[schoolCode, otherSchoolCode]]);
     await query('DELETE FROM schools WHERE code = ANY($1::text[])', [[schoolCode, otherSchoolCode]]);
   }
 });
