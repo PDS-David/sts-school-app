@@ -85,23 +85,9 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       subjectIds.push(Number(rows[0].id));
     }
 
-    // The teacher subject catalogue is the ACTIVE curriculum union for each
-    // assigned class. Seed the two approved class/subject pairs so this test
-    // exercises assignment filtering rather than an empty curriculum catalogue.
-    for (const [className, subjectId, suffixLabel] of [
-      ['Primary 4', subjectIds[0], 'P4-A'],
-      ['Primary 4', subjectIds[1], 'P4-B'],
-      ['Primary 5', subjectIds[1], 'P5-B'],
-    ] as const) {
-      await query(
-        `INSERT INTO nerdc_curriculum_packages
-           (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
-         SELECT 'primary',$1,s.name,$2,'BSEC20 test curriculum fixture','test',
-                'https://example.invalid/bsec20/' || $3,repeat('a',64),1,'ACTIVE'
-           FROM subjects s WHERE s.id=$4`,
-        [className, `BSEC20-${suffixLabel}-${suffix}`, suffix, subjectId],
-      );
-    }
+    // Reporting subject availability must not depend on any NERDC lesson package.
+    // The class teacher's explicit selections and the subject teacher's approved
+    // allocations below are the only reporting-subject sources.
 
     for (const school of ['primary', 'secondary']) {
       const { rows } = await query(
@@ -134,6 +120,26 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     await approve(classTeacher.id, 'Primary 4', 'class_teacher');
     await approve(multiClassTeacher.id, 'Primary 5', 'class_teacher');
     await approve(multiClassTeacher.id, 'Primary 6', 'class_teacher');
+
+    // Simulate the class teacher selecting the applicable school subjects.
+    // The subject-teacher assignments remain independent and exact-class scoped.
+    await query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       SELECT 'primary',c.id,v.subject_id,TRUE,$1,$1
+         FROM classes c
+         JOIN (VALUES ('Primary 4',$2::int),('Primary 4',$3::int),('Primary 5',$3::int)) AS v(class_name,subject_id)
+           ON v.class_name=c.name
+        WHERE c.school_code='primary'`,
+      [classTeacher.id, subjectIds[0], subjectIds[1]],
+    );
+    await query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       SELECT 'primary',c.id,$2,TRUE,$1,$1 FROM classes c
+        WHERE c.school_code='primary' AND c.name='Primary 5'`,
+      [multiClassTeacher.id, subjectIds[1]],
+    );
 
     const studentRows = await Promise.all([
       query(
