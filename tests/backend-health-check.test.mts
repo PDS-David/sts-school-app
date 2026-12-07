@@ -33,6 +33,7 @@ test('liveness succeeds without consulting the database', async () => {
   await withHealthServer(async () => { calls++; }, async origin => {
     const response = await fetch(`${origin}/health/live`);
     assert.equal(response.status, 200);
+    assert.match(response.headers.get('cache-control') ?? '', /no-store.*no-cache/);
     assert.deepEqual(await response.json(), { status: 'ok' });
   });
   assert.equal(calls, 0);
@@ -43,6 +44,11 @@ test('readiness reports database success', async () => {
   await withHealthServer(async () => { calls++; }, async origin => {
     const response = await fetch(`${origin}/health/ready`);
     assert.equal(response.status, 200);
+    assert.match(response.headers.get('cache-control') ?? '', /no-store.*no-cache/);
+    const etag = response.headers.get('etag');
+    assert.ok(etag, 'Express emits an ETag so the conditional request regression is exercised');
+    const conditional = await fetch(`${origin}/health/ready`, { headers: { 'If-None-Match': etag } });
+    assert.equal(conditional.status, 200, 'readiness must not return a stale 304 for a conditional probe');
     assert.deepEqual(await response.json(), { status: 'ok', checks: { database: 'ok' } });
   });
   assert.equal(calls, 1);
