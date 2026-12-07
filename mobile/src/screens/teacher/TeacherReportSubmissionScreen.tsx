@@ -120,22 +120,34 @@ export default function TeacherReportSubmissionScreen() {
         .filter((student: any) => student.class_name === className);
       if (!roster.length) throw new Error('There are no active report-roster students in this class.');
       const reports: any[] = [];
+      const problems: string[] = [];
       for (const student of roster) {
-        const response = await api.get('/scores/report/' + student.id, {
-          params: { term_id: Number(termId), pdf_gate: true },
-        });
-        const report = response.data;
-        if (!report?.student?.id || report.student.id !== student.id) {
-          throw new Error('The report for ' + student.full_name + ' could not be verified.');
+        try {
+          const response = await api.get('/scores/report/' + student.id, {
+            params: { term_id: Number(termId), pdf_gate: true },
+          });
+          const report = response.data;
+          if (!report?.student?.id || report.student.id !== student.id) {
+            problems.push(student.full_name + ': report could not be verified.');
+            continue;
+          }
+          if (report.completeness?.status === 'incomplete') {
+            problems.push(student.full_name + ': one or more started assessments have missing components.');
+            continue;
+          }
+          if (report.report_scope === 'class_teacher' && Number(report.term?.days_opened) > 0 &&
+              (report.attendance?.days_present === null || report.attendance?.days_present === undefined)) {
+            problems.push(student.full_name + ': attendance has not been entered for this term.');
+            continue;
+          }
+          reports.push({ ...report, student: { ...report.student, school_code: user.school_code } });
+        } catch (studentError: any) {
+          problems.push(student.full_name + ': ' + (studentError?.response?.data?.error ?? studentError?.message ?? 'report could not be loaded.'));
         }
-        if (report.completeness?.status === 'incomplete') {
-          throw new Error(student.full_name + ' has an assessment with missing components. Complete the started assessment before preparing reports.');
-        }
-        if (report.report_scope === 'class_teacher' && Number(report.term?.days_opened) > 0 &&
-            (report.attendance?.days_present === null || report.attendance?.days_present === undefined)) {
-          throw new Error(student.full_name + ' has no attendance record for this term.');
-        }
-        reports.push({ ...report, student: { ...report.student, school_code: user.school_code } });
+      }
+      if (problems.length) {
+        throw new Error('Report preparation found ' + problems.length + ' issue(s):\\n' +
+          problems.map((problem, index) => (index + 1) + '. ' + problem).join('\\n'));
       }
       const scope = reports[0]?.report_scope;
       if (!reports.some(report => Array.isArray(report.scores) && report.scores.length > 0)) {
