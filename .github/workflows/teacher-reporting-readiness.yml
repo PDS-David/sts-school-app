@@ -141,6 +141,10 @@ jobs:
           tests/mobile/report-remarks-screen.test.mts
           tests/mobile/promotion-classes.test.mts
           tests/mobile/subject-remarks.test.mts
+      - name: Run requested report mobile test suite
+        run: node --import tsx --experimental-test-module-mocks --test tests/mobile/report-*.test.mts tests/mobile/teacher-reporting-workflow.test.mts
+      - name: Run requested workspace typecheck
+        run: npm run typecheck
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
       - name: Typecheck mobile
