@@ -7,6 +7,7 @@ import express from 'express';
 import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import attendanceRouter from '../backend/src/routes/attendance.js';
+import studentsRouter from '../backend/src/routes/students.js';
 import academicRouter from '../backend/src/routes/academic.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
 import { approveClassTeacher, removeFixtureClasses } from './helpers/approvedTeacherAssignments.mjs';
@@ -45,11 +46,12 @@ async function createAdmin() {
   return { id, token: signAccess({ id, username, role: 'admin', school_code: null, assigned_class: null, assigned_subject_ids: [] }) };
 }
 
-async function startServer(): Promise<{ server: Server; baseUrl: string; academicBaseUrl: string }> {
+async function startServer(): Promise<{ server: Server; baseUrl: string; academicBaseUrl: string; studentsBaseUrl: string }> {
   const app = express();
   app.use(express.json());
   app.use('/attendance', attendanceRouter);
   app.use('/academic', academicRouter);
+  app.use('/students', studentsRouter);
   app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     res.status(500).json({ error: error instanceof Error ? error.message : 'Internal server error' });
   });
@@ -59,7 +61,7 @@ async function startServer(): Promise<{ server: Server; baseUrl: string; academi
     server.once('error', reject);
   });
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  return { server, baseUrl: `${origin}/attendance`, academicBaseUrl: `${origin}/academic` };
+  return { server, baseUrl: `${origin}/attendance`, academicBaseUrl: `${origin}/academic`, studentsBaseUrl: `${origin}/students` };
 }
 
 test('T-003A-04: attendance and report remarks require approved exact-class class-teacher assignments', async () => {
@@ -201,6 +203,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     const headers = (token: string) => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' });
     const get = (path: string, token: string) => fetch(`${started.baseUrl}${path}`, { headers: headers(token) });
     const getAcademic = (path: string, token: string) => fetch(`${started.academicBaseUrl}${path}`, { headers: headers(token) });
+    const postStudent = (path: string, token: string, body: unknown) => fetch(`${started.studentsBaseUrl}${path}`, { method: 'POST', headers: headers(token), body: JSON.stringify(body) });
     const put = (path: string, token: string, body: unknown) => fetch(`${started.baseUrl}${path}`, {
       method: 'PUT', headers: { ...headers(token), ...(path === '/' || path === '/bulk' ? { 'Idempotency-Key': randomUUID() } : {}) }, body: JSON.stringify(body),
     });
@@ -213,13 +216,23 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       'bulk attendance also requires placement confirmation');
     assert.equal((await put('/class-records', classTeacher.token, { student_id: studentIds[3], term_id: termId, class_teacher_remark: 'Entered before progression' })).status, 409,
       'class-level remarks require placement confirmation');
-    await query(
-      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
-       VALUES($1,'retained',$2,$3,jsonb_build_object('academic_year',$4::text,'decision','retain','actor_role','teacher'))`,
-      [studentIds[3], className, classTeacher.id, primaryProgressionYear],
-    );
+    const subjectTeacherConfirmation = await postStudent('/report-roster/confirm-class', subjectTeacher.token, { class_name: className });
+    assert.equal(subjectTeacherConfirmation.status, 403, 'subject teachers cannot confirm a class list');
+    const confirmation = await postStudent('/report-roster/confirm-class', classTeacher.token, { class_name: className });
+    const confirmationBody = await confirmation.json() as any;
+    assert.equal(confirmation.status, 200, JSON.stringify(confirmationBody));
+    assert.equal(confirmationBody.confirmed, 1, 'the class teacher confirms the one undecided active student');
+    assert.equal(confirmationBody.already_decided, 3, 'existing decisions are preserved');
+    const repeatedConfirmation = await postStudent('/report-roster/confirm-class', classTeacher.token, { class_name: className });
+    assert.equal(repeatedConfirmation.status, 200, 'confirmation is idempotent');
+    assert.equal((await repeatedConfirmation.json() as any).confirmed, 0, 'a repeated confirmation creates no second decision');
+    assert.equal((await query(
+      `SELECT COUNT(*)::int AS count FROM report_roster_membership_events
+       WHERE student_id=$1 AND details->>'academic_year'=$2 AND details->>'decision'='retain'`,
+      [studentIds[3], primaryProgressionYear],
+    )).rows[0].count, 1, 'exactly one current-year placement decision is recorded');
     assert.equal((await put('/', classTeacher.token, { student_id: studentIds[3], term_id: termId, days_present: 8, expected_version: 0 })).status, 200,
-      'approved class teachers can enter attendance after confirming placement');
+      'approved class teachers can enter attendance after optional class-list confirmation');
     assert.equal((await put('/bulk', classTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[3], days_present: 9, expected_version: 1 }] })).status, 200,
       'bulk attendance works after placement confirmation');
     assert.equal((await put('/class-records', classTeacher.token, { student_id: studentIds[3], term_id: termId, class_teacher_remark: 'Entered after progression' })).status, 200,
