@@ -339,14 +339,14 @@ function AdminUsersScreenContent() {
             message: teacherAccountCreatedMessage(data?.user?.username, form.initial_password),
           });
         } else {
-          // Task C: account creation no longer generates a temp password —
-          // admin shares this one-time activation code instead, and the
-          // account owner sets their own password via the "Activate your
-          // account" link on the login screen.
-          const activationCode = data?.user?.activation_code;
+          // The account is created with no sign-in secret yet. The login screen
+          // no longer has an account-activation link, so the administrator
+          // gives the person a sign-in PIN/password from the user's actions
+          // (POST /admin/users/:id/reset-password, which also works for an
+          // account still pending activation).
           setInfoDialog({
             title: 'User Created',
-            message: `Username: ${form.username}\nActivation code: ${activationCode}\n\nShare these with them. They'll use "Activate your account" on the login screen to set their own password.`,
+            message: `Username: ${form.username}\n\nThis account has no ${isPinRole(form.role) ? 'PIN' : 'password'} yet. Tap the user in the list and choose "Issue Sign-in ${isPinRole(form.role) ? 'PIN' : 'Password'}", then share the username and that ${isPinRole(form.role) ? 'PIN' : 'password'} with them privately. New students, parents and teachers can also register themselves with "New here? Create an account" on the login screen.`,
           });
         }
       }
@@ -382,30 +382,6 @@ function AdminUsersScreenContent() {
           });
         } catch (e: any) {
           setInfoDialog({ title: 'Error', message: e?.response?.data?.error ?? 'Could not reset sign-in details.' });
-        }
-      },
-    });
-  };
-
-  // Task C: for an account still pending activation, this replaces Reset
-  // Password — there's no password to reset yet, only a lost/expired
-  // activation code to reissue.
-  const handleReissueCode = (u: User) => {
-    setConfirmDialog({
-      title: 'Reissue Activation Code',
-      message: `Generate a new activation code for ${u.username}? The old code will stop working.`,
-      confirmLabel: 'Reissue',
-      destructive: true,
-      onConfirm: async () => {
-        setConfirmDialog(null);
-        try {
-          const { data } = await api.post(`/admin/users/${u.id}/reissue-activation-code`, {});
-          setInfoDialog({
-            title: 'Activation Code Reissued',
-            message: `New activation code: ${data?.activation_code}\n\nShare this with them along with their username. They'll use "Activate your account" on the login screen.`,
-          });
-        } catch (e: any) {
-          setInfoDialog({ title: 'Error', message: e?.response?.data?.error ?? 'Could not reissue activation code' });
         }
       },
     });
@@ -612,8 +588,8 @@ function AdminUsersScreenContent() {
           row: select a user first (tap), then select the action (tap a
           labelled row here), rather than parsing tiny icons at a glance —
           the labels also make clear which action actually applies (e.g.
-          "Reissue Activation Code" instead of "Reset Password" for an
-          account that has no password yet to reset). */}
+          "Issue Sign-in PIN" instead of "Reset PIN" for an account that
+          has no PIN or password yet). */}
       <Modal visible={!!actionsUser} animationType="fade" transparent onRequestClose={() => setActionsUser(null)}>
         <TouchableOpacity style={styles.sheetOverlay} activeOpacity={1} onPress={() => setActionsUser(null)}>
           <TouchableOpacity activeOpacity={1} style={styles.sheet} onPress={() => {}}>
@@ -689,12 +665,12 @@ function AdminUsersScreenContent() {
               onPress={() => {
                 const u = actionsUser!;
                 setActionsUser(null);
-                u.pending_activation ? handleReissueCode(u) : handleResetPw(u);
+                handleResetPw(u);
               }}
             >
               <Ionicons name={actionsUser?.pending_activation ? 'refresh-circle' : 'key'} size={20} color={Colors.accent} />
               <Text style={styles.sheetRowText}>
-                {actionsUser?.pending_activation ? 'Reissue Activation Code' : actionsUser?.role === 'teacher' ? 'Reset Teacher PIN' : 'Reset Password'}
+                {actionsUser?.pending_activation ? (isPinRole(actionsUser.role) ? 'Issue Sign-in PIN' : 'Issue Sign-in Password') : actionsUser?.role === 'teacher' ? 'Reset Teacher PIN' : 'Reset Password'}
               </Text>
             </TouchableOpacity>
 
