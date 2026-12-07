@@ -5,6 +5,7 @@ name: EAS teacher and production release
 
 on:
   # This targeted release-config commit also starts the approved teacher APK build.
+# APK source includes optional class-list confirmation and attendance without days_opened.
   push:
     branches: [master]
     paths:
