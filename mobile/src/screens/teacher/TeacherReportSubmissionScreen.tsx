@@ -86,21 +86,32 @@ export default function TeacherReportSubmissionScreen() {
         api.get('/academic/terms'),
         api.get('/report-submissions/mine'),
       ]);
+      const loadErrors: string[] = [];
       if (classResult.status === 'fulfilled') {
         const next = Array.isArray(classResult.value.data?.classes) ? classResult.value.data.classes : [];
         setClasses(next);
         setClassName(current => next.some((item: ClassOption) => item.name === current) ? current : next[0]?.name ?? '');
+      } else {
+        setClasses([]);
+        setClassName('');
+        loadErrors.push('Could not load approved classes: ' + (classResult.reason?.response?.data?.error ?? classResult.reason?.message ?? 'connect and retry.'));
       }
       if (termResult.status === 'fulfilled') {
         const next = Array.isArray(termResult.value.data?.terms) ? termResult.value.data.terms : [];
         setTerms(next);
         setTermId(current => next.some((item: TermOption) => String(item.id) === current)
           ? current : String(next.find((item: TermOption) => item.is_current)?.id ?? next[0]?.id ?? ''));
+      } else {
+        setTerms([]);
+        setTermId('');
+        loadErrors.push('Could not load reporting terms: ' + (termResult.reason?.response?.data?.error ?? termResult.reason?.message ?? 'connect and retry.'));
       }
-      if (submissionResult.status === 'fulfilled') setServerSubmissions(submissionResult.value.data?.submissions ?? []);
-      if (classResult.status === 'rejected' && termResult.status === 'rejected') {
-        setError('Connect once to load approved classes and reporting terms. Previously prepared report data remains on this device.');
+      if (submissionResult.status === 'fulfilled') {
+        setServerSubmissions(submissionResult.value.data?.submissions ?? []);
+      } else {
+        loadErrors.push('Could not load submission history: ' + (submissionResult.reason?.response?.data?.error ?? submissionResult.reason?.message ?? 'refresh to retry.'));
       }
+      if (loadErrors.length) setError(loadErrors.join('\\n'));
     } catch (e: any) {
       setError(e?.message ?? 'Could not load report submission details.');
     } finally {
@@ -304,6 +315,8 @@ export default function TeacherReportSubmissionScreen() {
           <Picker selectedValue={termId} onValueChange={setTermId}>
             {terms.map(item => <Picker.Item key={item.id} label={item.name + ' · ' + item.academic_year} value={String(item.id)} />)}
           </Picker>
+          {!classes.length && <Text style={{ color: Colors.error, fontSize: Fonts.sizes.xs }}>No approved classes are available to this teacher account. Ask the administrator to approve a class assignment.</Text>}
+          {!terms.length && <Text style={{ color: Colors.error, fontSize: Fonts.sizes.xs }}>No reporting terms are configured for this school. Ask the administrator to create a reporting term.</Text>}
           <Btn label={preparing ? 'Preparing records…' : 'Prepare offline report data'} onPress={prepareOfflineData} disabled={preparing || generating || !className || !termId} style={{ marginTop: Spacing.sm }} />
           <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>
             {prepared ? 'Prepared report data is available on this device.' : 'No offline report snapshot has been prepared for this class and term yet.'}
