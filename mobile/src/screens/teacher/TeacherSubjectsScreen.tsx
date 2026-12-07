@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'rea
 import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../api/client';
-import { Card, Btn, Input, SectionHeader } from '../../components/UI';
+import { Card, Btn, Input, SectionHeader, ActionableError } from '../../components/UI';
 import { Colors, Fonts, Spacing } from '../../theme';
 
 type Subject = { id: number; name: string; code?: string | null; selected_for_class?: boolean };
@@ -20,6 +20,8 @@ export default function TeacherSubjectsScreen() {
   const [error, setError] = useState('');
   const [schoolSubjects, setSchoolSubjects] = useState<Subject[]>([]);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [classRetry, setClassRetry] = useState(0);
+  const [subjectRetry, setSubjectRetry] = useState(0);
 
   // Suggest existing school subjects while typing so wording differences
   // ("Maths", "Eng Lang") resolve to the real subject instead of a duplicate.
@@ -37,6 +39,8 @@ export default function TeacherSubjectsScreen() {
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    setError('');
     api.get('/academic/classes', { params: { scope: 'attendance' } })
       .then(({ data }) => {
         if (cancelled) return;
@@ -47,7 +51,7 @@ export default function TeacherSubjectsScreen() {
       .catch((e: any) => { if (!cancelled) setError(e?.response?.data?.error ?? 'Could not load your assigned classes.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, []);
+  }, [classRetry]);
 
   const loadSubjects = useCallback(async () => {
     if (!className) { setSubjects([]); setSchoolSubjects([]); return; }
@@ -64,7 +68,7 @@ export default function TeacherSubjectsScreen() {
     } catch (e: any) {
       setError(e?.response?.data?.error ?? `Could not load this class's reporting subjects.`);
     }
-  }, [className]);
+  }, [className, subjectRetry]);
 
   useEffect(() => { loadSubjects(); }, [loadSubjects]);
 
@@ -119,7 +123,7 @@ export default function TeacherSubjectsScreen() {
           <Picker selectedValue={className} onValueChange={setClassName} style={styles.picker}>
             {classes.map(value => <Picker.Item key={value} label={value} value={value} />)}
           </Picker>
-        ) : <Text style={styles.hint}>No approved class-teacher allocation is available.</Text>}
+        ) : <ActionableError message="No approved class-teacher allocation is available for subject management." context="subjects" onRetry={() => setClassRetry(value => value + 1)} retryLabel="Reload classes" />}
         <SectionHeader title="Add a subject" />
         <Input label="Subject name" value={name} onChangeText={setName} placeholder="e.g. Business Studies" />
         <Input label="Subject code (optional)" value={code} onChangeText={setCode} placeholder="e.g. BUS" />
@@ -134,7 +138,10 @@ export default function TeacherSubjectsScreen() {
           </View>
         ) : null}
         <Btn label={saving ? 'Adding…' : 'Add subject to class'} onPress={addSubject} loading={saving} disabled={saving || !className || !name.trim()} />
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {error ? <ActionableError message={error} context="subjects" onRetry={() => {
+          if (!classes.length) setClassRetry(value => value + 1);
+          else setSubjectRetry(value => value + 1);
+        }} retryLabel="Reload subjects" /> : null}
       </Card>
       <SectionHeader title={className ? className + ' subjects' : 'Subjects'} />
       {subjects.map(subject => (
@@ -160,7 +167,7 @@ export default function TeacherSubjectsScreen() {
           </Card>
         </TouchableOpacity>
       ))}
-      {!loading && className && subjects.length === 0 ? <Text style={styles.hint}>No subjects have been selected for this class yet.</Text> : null}
+      {!loading && className && subjects.length === 0 && !error ? <ActionableError message={`No reporting subjects are selected for ${className} yet. Select one or more school subjects above before entering marks.`} context="subjects" onRetry={() => setSubjectRetry(value => value + 1)} retryLabel="Reload subjects" /> : null}
     </ScrollView>
   );
 }

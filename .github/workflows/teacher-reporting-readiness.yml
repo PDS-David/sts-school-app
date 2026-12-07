@@ -83,7 +83,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Let acceptance and regression jobs finish; newer commits queue behind the active run.
+  cancel-in-progress: false
 
 jobs:
   teacher-reporting:

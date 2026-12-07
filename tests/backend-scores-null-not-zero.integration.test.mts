@@ -96,6 +96,18 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
       subjectIds.push(Number(rows[0].id));
     }
     const [alpha, beta] = subjectIds;
+    // The physical report subject expectation is now driven by explicit class
+    // selections, not ACTIVE NERDC lesson packages. Keep the active packages
+    // below as legacy curriculum data, but grant the two reporting subjects
+    // through the same class-subject selection table used by the teacher UI.
+    await query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       SELECT 'primary',c.id,v.subject_id,TRUE,$1,$1
+         FROM classes c CROSS JOIN unnest($2::int[]) AS v(subject_id)
+        WHERE c.school_code='primary' AND c.name='Primary 4'`,
+      [admin.id, subjectIds],
+    );
     for (const [subjectName, packageSuffix] of [[`T007 Alpha ${suffix}`, 'alpha'], [`T007 Beta ${suffix}`, 'beta']] as const) {
       const hash = randomUUID().replaceAll('-', '').padEnd(64, '0').slice(0, 64);
       const { rows: packageRows } = await query(
@@ -172,7 +184,7 @@ test('scores API keeps blank as NULL, keeps a typed 0 as 0, and never grades or 
     const noCurriculum = serviceRows.find(item => item.student_id === inactiveCurriculumStudent);
     assert.ok(noCurriculum, 'roster students remain visible when curriculum is unavailable');
     assert.equal(noCurriculum.expected_subject_count, 0);
-    assert.equal(noCurriculum.status, 'curriculum_unavailable');
+    assert.equal(noCurriculum.status, 'no_subjects_selected', 'a retired curriculum package does not create a physical reporting subject');
 
     const started = await startServer();
     server = started.server;

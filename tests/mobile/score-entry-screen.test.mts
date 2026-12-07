@@ -68,7 +68,7 @@ test('subject retry repeats only the selected class subject lookup', () => {
   assert.match(source, /const \[subjectRetry, setSubjectRetry\] = useState\(0\)/);
   assert.match(source, /const \[subjectLookupFailed, setSubjectLookupFailed\] = useState\(false\)/);
   assert.match(source, /\}, \[isTeacher, selClass, effectiveSchoolCode, subjectRetry\]\)/);
-  assert.match(source, /label=\{isTeacher && subjectLookupFailed \? 'Retry subjects' : 'Retry loading'\}/);
+  assert.match(source, /retryLabel=\{isTeacher && subjectLookupFailed \? 'Retry subjects' : 'Retry loading'\}/);
   const retry = source.slice(source.indexOf("if (isTeacher && subjectLookupFailed)"), source.indexOf("} else {", source.indexOf("if (isTeacher && subjectLookupFailed)")));
   assert.match(retry, /setSubjectRetry\(v => v \+ 1\)/);
   assert.doesNotMatch(retry, /setSetupRetry|setSelClass|setLoading/);

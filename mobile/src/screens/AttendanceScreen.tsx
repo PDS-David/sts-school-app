@@ -12,7 +12,7 @@ import {
 import { attendanceSelectionKey, buildAttendanceForm, buildAttendancePayload } from '../utils/attendance';
 import { saveAttendanceConflict, getAttendanceConflict, removeAttendanceConflict, buildAttendanceConflictRecordFromReplay, applyAttendanceConflictServerValues, cleanupAttendanceConflictRecovery, markAttendanceConflictResolutionPending, type AttendanceConflictRecord } from '../offline/attendanceConflicts';
 import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
-import { Card, Btn, Input, Loader, Empty, SectionHeader } from '../components/UI';
+import { Card, Btn, Input, Loader, Empty, SectionHeader, ActionableError } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
 import { useAuth } from '../api/AuthContext';
 import { useAdminSchool } from '../api/AdminSchoolContext';
@@ -528,8 +528,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
   if (setupError) {
     return (
       <View style={{ flex: 1, backgroundColor: Colors.background, justifyContent: 'center', padding: Spacing.md }}>
-        <Empty message={setupError} />
-        <Btn label="Retry loading" onPress={() => { setLoading(true); setSetupRetry(v => v + 1); }} variant="outline" />
+        <ActionableError message={setupError} context="attendance" onRetry={() => { setLoading(true); setSetupRetry(v => v + 1); }} retryLabel="Retry loading" />
       </View>
     );
   }
@@ -668,13 +667,11 @@ export default function AttendanceScreen({ navigation, route }: any) {
             <Empty message={isAdmin ? 'No classes were found for this school.' : 'You have no approved class-teacher assignment, so there is no class to take attendance for. Contact the school administrator.'} />
           ) : rosterError ? (
             <View style={styles.loadErrorWrap}>
-              <Text style={styles.loadError}>{rosterError}</Text>
-              <Btn label="Retry roster" onPress={() => setRosterRetry(v => v + 1)} variant="outline" />
+              <ActionableError message={rosterError} context="attendance" onRetry={() => setRosterRetry(v => v + 1)} retryLabel="Retry roster" />
             </View>
           ) : rosterLoading ? <Loader /> : attendanceError ? (
             <View style={styles.loadErrorWrap}>
-              <Text style={styles.loadError}>{attendanceError}</Text>
-              <Btn label="Retry saved attendance" onPress={() => setAttendanceRetry(v => v + 1)} variant="outline" />
+              <ActionableError message={attendanceError} context="attendance" onRetry={() => setAttendanceRetry(v => v + 1)} retryLabel="Retry saved attendance" />
             </View>
           ) : !rosterReady ? <Loader /> : classStudents.length === 0 ? <Empty message="No students are registered in this class yet." />
             : !selTerm ? <Empty message="Select a term to see and record attendance." />

@@ -4,7 +4,7 @@ import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../api/client';
 import { useAuth } from '../../api/AuthContext';
-import { Card, Btn, Empty, Loader, GradePill } from '../../components/UI';
+import { Card, Btn, Empty, Loader, GradePill, ActionableError } from '../../components/UI';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Colors, Fonts, Spacing } from '../../theme';
 
@@ -151,8 +151,7 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
   if (loading) return <Loader />;
   if (error && !student) return (
     <View style={{ flex: 1, justifyContent: 'center', padding: Spacing.md, backgroundColor: Colors.background }}>
-      <Empty message={error} />
-      <Btn label="Retry student record" variant="outline" onPress={() => setRetry(value => value + 1)} />
+      <ActionableError message={error} context="student-record" onRetry={() => setRetry(value => value + 1)} retryLabel="Retry student record" />
     </View>
   );
   if (!student) return <Empty message="Student record is unavailable." />;

@@ -35,7 +35,8 @@ permissions:
 
 concurrency:
   group: attendance-validation-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # Let acceptance and regression jobs finish; newer commits queue behind the active run.
+  cancel-in-progress: false
 
 jobs:
   attendance:
