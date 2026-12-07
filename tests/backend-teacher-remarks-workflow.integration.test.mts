@@ -321,8 +321,14 @@ test('subject remark (PUT /scores/remarks): exact approved subject/class only, n
     const subjReport = await (await call('GET', `/scores/report/${idA}?term_id=${term1}`, subjectTeacher.token)).json() as { scores: Array<{ subject_id: number }> };
     assert.deepEqual(subjReport.scores.map(r => r.subject_id), [maths], 'subject-teacher report exposes only the approved subject');
     assert.equal((await call('GET', `/scores/report/${idA}?term_id=${term2}`, studentUser.token)).status, 200);
-    const t2Report = await (await call('GET', `/scores/report/${idA}?term_id=${term2}`, studentUser.token)).json() as { scores: unknown[] };
-    assert.deepEqual(t2Report.scores, [], 'a term 1 remark never appears in the term 2 report');
+    const t2Report = await (await call('GET', `/scores/report/${idA}?term_id=${term2}`, studentUser.token)).json() as {
+      scores: Array<{ id: number | null; teacher_remark: string | null; ca1: number | null; ca2: number | null; exam: number | null }>;
+    };
+    assert.ok(t2Report.scores.length > 0, 'term 2 still lists the approved reporting subjects even before marks are entered');
+    assert.ok(t2Report.scores.every(row => row.id === null && row.ca1 === null && row.ca2 === null && row.exam === null),
+      'term 2 expected-subject placeholders contain no invented marks');
+    assert.ok(t2Report.scores.every(row => row.teacher_remark === null),
+      'a term 1 remark never appears in the term 2 report');
     assert.equal((await call('GET', `/scores/report/${idA}?term_id=${term1}`, otherStudentUser.token)).status, 403, 'a classmate cannot open the report');
 
     // Permissions.
