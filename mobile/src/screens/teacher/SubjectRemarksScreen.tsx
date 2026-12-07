@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, ScrollView, StyleSheet } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import api from '../../api/client';
-import { Card, Btn, Loader, Empty } from '../../components/UI';
+import { Card, Btn, Loader, Empty, ActionableError } from '../../components/UI';
 import { PageContainer } from '../../components/layout';
 import { Colors, Spacing, Fonts, Radius } from '../../theme';
 import {
@@ -107,8 +107,7 @@ export default function SubjectRemarksScreen({ route }: any) {
   if (loading) return <Loader />;
   if (setupError && !classes.length) return (
     <PageContainer style={{ padding: Spacing.md }}>
-      <Empty message={setupError} />
-      <Btn label="Retry" variant="outline" onPress={() => setRetry(v => v + 1)} />
+      <ActionableError message={setupError} context="remarks" onRetry={() => setRetry(v => v + 1)} retryLabel="Retry setup" />
     </PageContainer>
   );
 
@@ -138,8 +137,7 @@ export default function SubjectRemarksScreen({ route }: any) {
           </View>
           {!!subjectError && (
             <View accessibilityRole="alert" style={{ marginBottom: Spacing.sm }}>
-              <Text style={styles.error}>{subjectError}</Text>
-              <Btn label="Retry subjects" variant="outline" onPress={() => setSubjectRetry(v => v + 1)} />
+              <ActionableError message={subjectError} context="remarks" onRetry={() => setSubjectRetry(v => v + 1)} retryLabel="Retry subjects" />
             </View>
           )}
           <Text style={styles.label}>Term</Text>
@@ -153,8 +151,7 @@ export default function SubjectRemarksScreen({ route }: any) {
 
         {rowsLoading ? <Loader /> : rowsError ? (
           <Card style={{ marginTop: Spacing.md }}>
-            <Text style={styles.error}>{rowsError}</Text>
-            <Btn label="Retry loading remarks" variant="outline" onPress={() => setRowsRetry(v => v + 1)} />
+            <ActionableError message={rowsError} context="remarks" onRetry={() => setRowsRetry(v => v + 1)} retryLabel="Retry remarks" />
           </Card>
         ) : rows.length === 0 ? (
           <Card style={{ marginTop: Spacing.md }}><Empty message="No marks recorded yet for this class, subject and term." /></Card>
