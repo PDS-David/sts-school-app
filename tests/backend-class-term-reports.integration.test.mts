@@ -21,7 +21,6 @@ test('class-term report generation is administrator-controlled, checks active st
   let classId = 0;
   let subjectId = 0;
   let termId = 0;
-  let packageId = 0;
   const studentIds: string[] = [];
   let server: Server | undefined;
   try {
@@ -35,12 +34,7 @@ test('class-term report generation is administrator-controlled, checks active st
       [year, schoolCode],
     );
     termId = Number(terms[0].id);
-    const fingerprint = randomUUID().replaceAll('-', '').padEnd(64, '0');
-    const { rows: packages } = await query(
-      "INSERT INTO nerdc_curriculum_packages(school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status) VALUES($1,$2,'Mathematics',$3,'Class term report test','2026','https://example.test/ctr',$4,1,'ACTIVE') RETURNING id",
-      [schoolCode, className, 'ctr-' + suffix, fingerprint],
-    );
-    packageId = Number(packages[0].id);
+
 
     for (const label of ['Partial', 'NoRecord']) {
       const { rows } = await query(
@@ -66,6 +60,12 @@ test('class-term report generation is administrator-controlled, checks active st
       [username, schoolCode],
     );
     adminId = String(users[0].id);
+    await query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       VALUES($1,$2,$3,TRUE,$4,$4)`,
+      [schoolCode, classId, subjectId, adminId],
+    );
     const token = signAccess({
       id: adminId, username, role: 'admin', school_code: schoolCode,
       assigned_class: null, assigned_subject_ids: [],
@@ -178,7 +178,6 @@ test('class-term report generation is administrator-controlled, checks active st
       await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [studentIds]);
       await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]);
     }
-    if (packageId) await query('DELETE FROM nerdc_curriculum_packages WHERE id=$1', [packageId]);
     if (termId) await query('DELETE FROM terms WHERE id=$1', [termId]);
     if (classId) await query('DELETE FROM classes WHERE id=$1', [classId]);
     if (subjectId) await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
