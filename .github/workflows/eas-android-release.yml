@@ -12,6 +12,7 @@ on:
     branches: [master]
     paths:
       - .github/workflows/eas-android-release.yml
+      - mobile/**
   workflow_dispatch:
     inputs:
       build_target:
@@ -29,7 +30,8 @@ permissions:
 
 concurrency:
   group: eas-android-release-${{ inputs.build_target || 'teacher-apk' }}
-  cancel-in-progress: true
+  # Keep the active signed artifact build running; newer mobile commits queue behind it.
+  cancel-in-progress: false
 
 jobs:
   eas-build:
