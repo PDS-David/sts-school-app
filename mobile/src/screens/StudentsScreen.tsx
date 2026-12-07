@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  RefreshControl, TextInput,
+  RefreshControl, TextInput, Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
@@ -30,6 +30,33 @@ export default function StudentsScreen({ navigation }: any) {
   const [search,    setSearch]    = useState('');
   const [selectedClass, setSelectedClass] = useState('all');
   const [loadError, setLoadError] = useState('');
+  // Classes this teacher is the approved class teacher of (only they may remove students).
+  const [classTeacherClasses, setClassTeacherClasses] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (user?.role !== 'teacher') return;
+    api.get('/academic/classes', { params: { scope: 'attendance' } })
+      .then(({ data }) => setClassTeacherClasses((data.classes ?? []).map((c: any) => String(c.name))))
+      .catch(() => setClassTeacherClasses([]));
+  }, [user?.role]);
+
+  const removeStudent = (student: Student) => {
+    Alert.alert(
+      'Remove student?',
+      student.full_name + ' will be removed from ' + student.class_name + '. Existing marks and reports are kept and an administrator can restore the student.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Remove', style: 'destructive', onPress: async () => {
+          try {
+            await api.delete('/students/' + student.id);
+            setStudents(current => current.filter(item => item.id !== student.id));
+          } catch (e: any) {
+            Alert.alert('Could not remove student', e?.response?.data?.error ?? 'Please try again.');
+          }
+        } },
+      ],
+    );
+  };
 
   // Compact switcher lives in the native header now, not as a full-width
   // block in the content area — see SchoolSwitcherBar.tsx's `compact` doc.
@@ -128,6 +155,16 @@ export default function StudentsScreen({ navigation }: any) {
                 <Text style={styles.name}>{s.full_name}</Text>
                 <Text style={styles.meta}>{s.class_name}  ·  {s.admission_number ?? '—'}</Text>
               </View>
+              {user?.role === 'teacher' && classTeacherClasses.includes(s.class_name) ? (
+                <TouchableOpacity
+                  onPress={() => removeStudent(s)}
+                  accessibilityRole="button"
+                  accessibilityLabel={'Remove ' + s.full_name + ' from ' + s.class_name}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Ionicons name="trash-outline" size={20} color={Colors.error} />
+                </TouchableOpacity>
+              ) : null}
               <Ionicons name="chevron-forward" size={18} color={Colors.textSub} />
             </TouchableOpacity>
           )}
@@ -135,6 +172,7 @@ export default function StudentsScreen({ navigation }: any) {
         </>}
       </PageContainer>
       {user?.role === 'admin' && <FAB actions={[{ icon: 'person-add', label: 'Enroll Student', onPress: () => navigation.navigate('AddStudent') }]} />}
+      {user?.role === 'teacher' && classTeacherClasses.length > 0 && <FAB actions={[{ icon: 'person-add', label: 'Add Student', onPress: () => navigation.navigate('AddStudent') }]} />}
     </View>
   );
 }
