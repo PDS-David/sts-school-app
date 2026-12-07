@@ -165,13 +165,9 @@ async function validateScoreWriteScope(
     }
     if (!decision.allowed) return notAssigned;
 
-    // The class teacher must save progression first; subject teachers may then
-    // enter only their exact approved class/subject pairs. A saved demotion is
-    // a valid progression decision for either teacher's reporting gate.
-    if (user.role === 'teacher' &&
-        !(await hasSavedClassProgression(client, score.student_id, student.school_code))) {
-      return { status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
-    }
+    // Teachers can record marks at any time before the report is generated: no saved
+    // progression decision is required for score entry. Subject teachers still enter
+    // only their exact approved class/subject pairs (checked above).
 
     // Option A overwrite policy. Class teachers of this exact class (and admins) may overwrite any
     // mark in scope. A subject-only teacher may correct another subject teacher's mark, but not an

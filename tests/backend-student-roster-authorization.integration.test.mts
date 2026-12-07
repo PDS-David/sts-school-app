@@ -409,8 +409,9 @@ test('administrator deletion requires prior roster removal; teacher deletion rem
   await query("UPDATE report_roster_memberships SET status='removed', removed_at=now() WHERE student_id=$1", [removedId]);
 
   const teacherDelete = await fetch(`${baseUrl}/${id}`, { method: 'DELETE', headers: classTeacher.headers });
-  assert.equal(teacherDelete.status, 403, 'a class teacher cannot delete, even in their own class');
-  assert.equal((await studentRow(id)).deleted_at, null);
+  assert.equal(teacherDelete.status, 200, 'a class teacher can remove a student from their own class');
+  assert.notEqual((await studentRow(id)).deleted_at, null);
+  assert.equal((await fetch(`${baseUrl}/${id}/restore`, { method: 'POST', headers: admin.headers })).status, 200);
   assert.equal((await fetch(`${baseUrl}/${id}`, { method: 'DELETE', headers: admin.headers })).status, 200,
     'an administrator can delete an active student without the teacher roster-scope check');
   assert.notEqual((await studentRow(id)).deleted_at, null);

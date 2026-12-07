@@ -169,8 +169,8 @@ test('scores routes authorise teachers only through approved teacher_assignments
     await t_(async () => {
       assert.equal((await post(ct4, entry(s4a, subA))).status, 200, 'class teacher: subject A after saved progression');
       assert.equal((await post(ct4, entry(s4a, subB))).status, 200, 'class teacher: subject B after saved progression');
-      assert.equal((await post(st4A, entry(noProgress, subA))).status, 409,
-        'the existing assessment policy requires the class progression decision before subject marks');
+      assert.equal((await post(st4A, entry(noProgress, subA))).status, 200,
+        'subject teachers can enter marks before the class progression decision is saved');
       const subjectRemarkBeforeProgression = await call('PUT', '/remarks', st4A, {
         student_id: noProgress, subject_id: subA, term_id: tA, teacher_remark: 'Subject assessment note',
       });
@@ -181,11 +181,11 @@ test('scores routes authorise teachers only through approved teacher_assignments
       });
       assert.equal(classRemarkBeforeProgression.status, 409,
         'class-teacher remarks remain gated until progression is recorded');
-      assert.equal((await post(ct4, entry(noProgress, subB))).status, 409,
-        'class teacher remains blocked until a promote, retain or demote decision is saved');
+      assert.equal((await post(ct4, entry(noProgress, subB))).status, 200,
+        'class teacher can enter marks before a promote, retain or demote decision is saved');
       const subjectBulkBeforeProgression = await call('POST', '/bulk', st4A, { scores: [entry(noProgressBulk, subA)] });
-      assert.equal(subjectBulkBeforeProgression.status, 409,
-        'subject-teacher bulk marks entry follows the existing progression prerequisite');
+      assert.equal(subjectBulkBeforeProgression.status, 200,
+        'subject-teacher bulk marks entry no longer waits for the progression decision');
       await query(
         `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
          VALUES

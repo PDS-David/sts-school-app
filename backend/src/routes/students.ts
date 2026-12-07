@@ -999,7 +999,7 @@ router.post('/:id/promotion', requireRole('admin', 'teacher'), async (req, res) 
 // administrator can then soft-delete the record without losing historical
 // scores, attendance, parent links or the audit/recovery trail. Teachers remain
 // unable to use this endpoint; their roster-removal workflow is separate.
-router.delete('/:id', requireRole('admin'), async (req, res) => {
+router.delete('/:id', requireRole('admin', 'teacher'), async (req, res) => {
   const user = req.user!;
   const parsedId = z.string().uuid().safeParse(req.params.id);
   if (!parsedId.success) return res.status(404).json({ error: 'Student not found' });
@@ -1015,9 +1015,21 @@ router.delete('/:id', requireRole('admin'), async (req, res) => {
       return { ok: false as const, status: 404, error: 'Student not found' };
     }
 
-    // Administrator authorization is deliberately independent of the teacher
-    // active-roster scope check. The row lock and school boundary remain in force;
-    // soft deletion preserves parent links and historical academic records.
+    // Administrators are not limited by the teacher roster scope. A teacher may remove
+    // a student only from a class they are the approved class teacher of, in their own
+    // school. Soft deletion preserves parent links and historical academic records.
+    if (user.role === 'teacher') {
+      const { rows: classRows } = await client.query('SELECT class_name FROM students WHERE id=$1', [parsedId.data]);
+      const grants = await teacherGrantsFor(user);
+      const { rows: activeRoster } = await client.query(
+        "SELECT 1 FROM report_roster_memberships WHERE student_id=$1 AND status IS DISTINCT FROM 'removed' LIMIT 1",
+        [parsedId.data],
+      );
+      if (!user.school_code || student.school_code !== user.school_code || !activeRoster[0] ||
+          !grants.classTeacherClasses.includes(String(classRows[0]?.class_name ?? ''))) {
+        return { ok: false as const, status: 403, error: 'Only the approved class teacher can remove a student from this class.' };
+      }
+    }
 
     const { rows } = await client.query(
       `UPDATE students SET deleted_at=now(), deleted_by=$1
