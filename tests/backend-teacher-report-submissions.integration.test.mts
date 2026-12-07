@@ -16,7 +16,7 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
   const schoolCode = 'trsub_' + suffix.slice(0, 8);
   const className = 'Report Submission ' + suffix.slice(0, 8);
   const year = 'TRSUB-' + suffix.slice(0, 8);
-  const ids = { classId: 0, termId: 0, subjectId: 0, adminId: '', classTeacherId: '', subjectTeacherId: '', outsiderId: '' };
+  const ids = { classId: 0, termId: 0, subjectId: 0, adminId: '', classTeacherId: '', subjectTeacherId: '', outsiderId: '', pendingTeacherId: '', inactiveTeacherId: '', reviewRequiredTeacherId: '' };
   const studentIds: string[] = [];
   let server: Server | undefined;
   try {
@@ -47,10 +47,14 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     const classTeacher = await makeUser('class', 'teacher'); ids.classTeacherId = classTeacher.id;
     const subjectTeacher = await makeUser('subject', 'teacher'); ids.subjectTeacherId = subjectTeacher.id;
     const outsider = await makeUser('outsider', 'teacher'); ids.outsiderId = outsider.id;
+    const pendingTeacher = await makeUser('pending', 'teacher'); ids.pendingTeacherId = pendingTeacher.id;
+    const inactiveTeacher = await makeUser('inactive', 'teacher'); ids.inactiveTeacherId = inactiveTeacher.id;
+    const reviewRequiredTeacher = await makeUser('review-required', 'teacher'); ids.reviewRequiredTeacherId = reviewRequiredTeacher.id;
 
     await query(
-      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin) VALUES($1,$3,$4,'class_teacher',NULL,'approved','admin'),($2,$3,$4,'subject_teacher',$5,'approved','admin')",
-      [classTeacher.id, subjectTeacher.id, schoolCode, ids.classId, ids.subjectId],
+      "INSERT INTO teacher_assignments(user_id,school_code,class_id,role,subject_id,status,origin) VALUES($1,$3,$4,'class_teacher',NULL,'approved','admin'),($2,$3,$4,'subject_teacher',$5,'approved','admin'),($6,$3,$4,'class_teacher',NULL,'pending','admin'),($7,$3,$4,'class_teacher',NULL,'inactive','admin'),($8,$3,$4,'class_teacher',NULL,'review_required','admin')",
+      [classTeacher.id, subjectTeacher.id, schoolCode, ids.classId, ids.subjectId,
+       pendingTeacher.id, inactiveTeacher.id, reviewRequiredTeacher.id],
     );
 
     const { rows: students } = await query(
@@ -70,6 +74,9 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     const classToken = tokenFor(classTeacher, 'teacher');
     const subjectToken = tokenFor(subjectTeacher, 'teacher');
     const outsiderToken = tokenFor(outsider, 'teacher');
+    const pendingToken = tokenFor(pendingTeacher, 'teacher');
+    const inactiveToken = tokenFor(inactiveTeacher, 'teacher');
+    const reviewRequiredToken = tokenFor(reviewRequiredTeacher, 'teacher');
     const adminToken = tokenFor(admin, 'admin');
 
     const app = express();
@@ -100,6 +107,12 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     };
 
     assert.equal((await post(outsiderToken, 'class_teacher', 'outsider-' + suffix)).status, 403);
+    assert.equal((await post(pendingToken, 'class_teacher', 'pending-' + suffix)).status, 403,
+      'pending teacher assignments cannot submit reports');
+    assert.equal((await post(inactiveToken, 'class_teacher', 'inactive-' + suffix)).status, 403,
+      'inactive teacher assignments cannot submit reports');
+    assert.equal((await post(reviewRequiredToken, 'class_teacher', 'review-required-' + suffix)).status, 403,
+      'review_required teacher assignments cannot submit reports');
     assert.equal((await post(classToken, 'subject_only', 'wrong-scope-' + suffix)).status, 403);
     assert.equal((await post(classToken, 'class_teacher', 'invalid-pdf-' + suffix, Buffer.from('not a PDF'))).status, 400);
 
@@ -113,6 +126,25 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     const duplicate = await post(classToken, 'class_teacher', 'class-report-' + suffix);
     assert.equal(duplicate.status, 200, 'same submission key is idempotent');
     assert.equal((await duplicate.json() as any).submission.id, submissionId);
+
+    // The report was prepared for one active student. A roster addition after preparation
+    // must reject the stale PDF with an actionable 409, without weakening the live count check.
+    const { rows: addedStudents } = await query(
+      'INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES($1,$2,$3,$4) RETURNING id',
+      ['Roster Changed Student', className, schoolCode, 'TRSUB-CHANGED-' + suffix],
+    );
+    const addedStudentId = String(addedStudents[0].id);
+    studentIds.push(addedStudentId);
+    await query(
+      "INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,$2,$2,'active')",
+      [addedStudentId, className],
+    );
+    const staleRosterSubmission = await post(classToken, 'class_teacher', 'stale-roster-' + suffix);
+    assert.equal(staleRosterSubmission.status, 409);
+    assert.match((await staleRosterSubmission.json() as any).error, /Prepare the report again/);
+    await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [addedStudentId]);
+    await query('DELETE FROM students WHERE id=$1', [addedStudentId]);
+    studentIds.pop();
 
     const teacherHistory = await fetch(base + '/report-submissions/mine', { headers: { Authorization: 'Bearer ' + classToken } });
     assert.equal(teacherHistory.status, 200);
@@ -200,7 +232,7 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
   } finally {
     if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
     await query('DELETE FROM teacher_report_submissions WHERE school_code=$1', [schoolCode]).catch(() => undefined);
-    const teacherIds = [ids.classTeacherId, ids.subjectTeacherId, ids.outsiderId].filter(Boolean);
+    const teacherIds = [ids.classTeacherId, ids.subjectTeacherId, ids.outsiderId, ids.pendingTeacherId, ids.inactiveTeacherId, ids.reviewRequiredTeacherId].filter(Boolean);
     if (teacherIds.length) await query('DELETE FROM teacher_assignments WHERE user_id=ANY($1::uuid[])', [teacherIds]).catch(() => undefined);
     if (studentIds.length) {
       await query('DELETE FROM report_roster_membership_events WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
