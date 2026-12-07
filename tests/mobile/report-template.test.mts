@@ -299,3 +299,15 @@ test('masthead text sits where the supplied sheets put it: 11px contact line wit
   assert.match(html, /\.doc-title::before \{[^}]*height: 54px;[^}]*background: #bbb;/);
   assert.doesNotMatch(html, /\.doc-title \{[^}]*border-left/);
 });
+
+test('small alignment corrections measured against the supplied sheets: last-column padding, remark/signature/footer text offsets', () => {
+  const html = renderTermReportHtml(report('primary'), primaryBrand, 'data:image/png;base64,logo');
+  assert.match(html, /th:last-child \{[^}]*padding-right: 3px;/);
+  assert.match(html, /td:last-child \{[^}]*padding-right: 3px;/);
+  assert.match(html, /td:nth-child\(8\) \{ padding-right: 3px; \}/);
+  assert.match(html, /td\.remark \{[^}]*position: relative; top: 1px;/);
+  assert.match(html, /\.remark-body \{[^}]*padding-top: 6px;/);
+  assert.match(html, /\.no-remark \{[^}]*top: -2px;/);
+  assert.match(html, /\.signature \{[^}]*padding-top: 7px;/);
+  assert.match(html, /footer \{[^}]*padding: 1px 16px 0;/);
+});

@@ -165,9 +165,10 @@ export function renderTermReportHtml(
   .attendance .value { font-size: 17px; font-weight: 700; line-height: 1.1; margin-top: 2px; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0; }
   th { height: 33px; background: #000; color: #fff; font-size: 10px; font-weight: 700; line-height: 1.15; letter-spacing: 0.4px; padding: 2px 2px 0; border: 0; border-right: 1px solid #555; }
-  th:last-child { border-right: 0; }
+  th:last-child { border-right: 0; padding-right: 3px; }
   td { height: 25px; font-size: 10px; line-height: 1; text-align: center; padding: 0 2px; border-bottom: 1px solid #ddd; border-right: 1px solid #ddd; overflow-wrap: anywhere; }
-  td:last-child { border-right: 0; }
+  td:last-child { border-right: 0; padding-right: 3px; }
+  td:nth-child(8) { padding-right: 3px; }
   /* The header band is 33px (1px taller than before); the first body row gives that pixel back so every row below keeps its position. */
   tbody tr:first-child td { height: 24px; }
   tbody tr:nth-child(even) { background: #f7f7f7; }
@@ -182,7 +183,7 @@ export function renderTermReportHtml(
   th:nth-child(9), td:nth-child(9) { width: 10.70%; }
   /* The supplied primary and secondary sheets share these column widths (verified from both PDFs), so there are no primary-only overrides. */
   .total { font-weight: 700; }
-  td.remark { font-size: 11px; font-style: italic; color: #444; }
+  td.remark { font-size: 11px; font-style: italic; color: #444; position: relative; top: 1px; }
   .grade-a, .grade-b, .grade-c, .grade-other { font-size: 13px; font-weight: 700; }
   .summary { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 46px; background: #eee; border-top: 1px solid #000; border-bottom: 1px solid #000; }
   .summary > div { text-align: center; padding: 5px 3px 0; border-right: 1px solid #bbb; }
@@ -200,10 +201,10 @@ export function renderTermReportHtml(
   .remarks > div { display: flex; flex-direction: column; padding: 8px 10px 0; }
   .remarks > div:first-child { border-right: 1px solid #ccc; }
   .remark-title { font-size: 9px; letter-spacing: .75px; font-weight: 600; color: #555; }
-  .remark-body { min-height: 32px; padding-top: 7px; font-family: 'EB Garamond', Georgia, serif; font-size: 14px; }
-  .no-remark { color: #888; font-style: italic; font-size: 12px; position: relative; top: -3px; }
-  .signature { margin-top: auto; height: 27px; border-top: 1px solid #ccc; padding-top: 8px; font-size: 9px; letter-spacing: .3px; color: #555; }
-  footer { display: flex; justify-content: space-between; align-items: center; background: #000; color: #eee; padding: 3px 16px 0; height: 28px; font-size: 11.2px; }
+  .remark-body { min-height: 32px; padding-top: 6px; font-family: 'EB Garamond', Georgia, serif; font-size: 14px; }
+  .no-remark { color: #888; font-style: italic; font-size: 12px; position: relative; top: -2px; }
+  .signature { margin-top: auto; height: 27px; border-top: 1px solid #ccc; padding-top: 7px; font-size: 9px; letter-spacing: .3px; color: #555; }
+  footer { display: flex; justify-content: space-between; align-items: center; background: #000; color: #eee; padding: 1px 16px 0; height: 28px; font-size: 11.2px; }
 </style>
 </head>
 <body>
