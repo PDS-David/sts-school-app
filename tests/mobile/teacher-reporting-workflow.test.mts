@@ -137,16 +137,17 @@ test('teachers prepare report snapshots offline and upload them into an administ
   assert.match(adminScreen, /Return/);
 });
 
-test('teacher record entry and report preparation are not blocked by progression and show every student issue', () => {
+test('teacher record entry requires current-year placement confirmation and report preparation shows every student issue', () => {
   const record = read('mobile/src/screens/teacher/TeacherStudentRecordScreen.tsx');
   const submission = read('mobile/src/screens/teacher/TeacherReportSubmissionScreen.tsx');
   const dashboard = read('mobile/src/screens/teacher/TeacherDashboardHomeScreen.tsx');
   const classes = read('mobile/src/screens/teacher/TeacherClassesScreen.tsx');
-  assert.doesNotMatch(record, /Waiting for class progression/);
-  assert.doesNotMatch(record, /rosterProgressionSaved\) &&/);
+  assert.match(record, /rosterProgressionSaved \? <Card/);
+  assert.match(record, /Confirm this student's placement first/);
+  assert.match(record, /Refresh placement status/);
   assert.match(record, /Enter or correct this student's records/);
-  assert.doesNotMatch(dashboard, /must first review each student and save a promote, retain or demote decision/);
-  assert.doesNotMatch(classes, /Save each student’s progression decision before reporting/);
+  assert.match(dashboard, /must first confirm every student's placement for the current academic year/);
+  assert.match(classes, /Required first step: confirm each student's current-year placement/);
   assert.match(submission, /const problems: string\[\] = \[\]/);
   assert.match(submission, /problems\.push\(student\.full_name/);
   assert.match(submission, /let studentHasProblems = false/);
