@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  View, Text, TouchableOpacity, ActivityIndicator,
+  View, Text, TouchableOpacity, ActivityIndicator, Modal, Pressable,
   StyleSheet, TextInput, StyleProp, ViewStyle, TextStyle,
 } from 'react-native';
 import { Colors, Spacing, Radius, Fonts } from '../theme';
@@ -118,6 +118,90 @@ export function Empty({ message }: { message: string }) {
   );
 }
 
+// ── Actionable recovery guidance ──────────────────────────────────────────────
+type RecoveryContext = 'subjects' | 'scores' | 'attendance' | 'remarks' | 'student-record';
+export function ActionableError({
+  message, context, onRetry, retryLabel = 'Try again',
+}: {
+  message: string;
+  context: RecoveryContext;
+  onRetry?: () => void;
+  retryLabel?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  const text = message.toLowerCase();
+  const allocationProblem = /not approved|not assigned|not authorised|not authorized|permission|allocation|forbidden|403/.test(text);
+  const serverProblem = /network|connection|timeout|server|temporarily|unavailable|404|500|502|503/.test(text);
+  const guidance: Record<RecoveryContext, string[]> = {
+    subjects: [
+      'Confirm the class shown at the top is the class you are responsible for.',
+      'Choose an existing subject from “All school subjects” or add the subject if it is genuinely missing.',
+      'If the class is missing or access is denied, ask the school administrator to approve your class-teacher allocation for this school.',
+      'After changing an allocation, return to this screen and reload the subject list.',
+    ],
+    scores: [
+      'Check that the correct class, subject and term are selected.',
+      'Class teachers must select the subject for that class in Student Reports → Manage Subjects before entering marks.',
+      'Subject teachers must have an approved allocation for this exact class and subject; ask the administrator to correct it if missing.',
+      'Reload the roster and saved marks before retrying. Do not repeatedly submit a save whose result is uncertain.',
+    ],
+    attendance: [
+      'Confirm the class and term are correct and that the student roster has finished loading.',
+      'If the administrator has not configured Days School Opened, ask them to set the actual number for this term.',
+      'For a version conflict, reload the latest server values and compare them with your retained entries before resolving.',
+      'If the server may already have accepted a save, follow the recovery notice and do not submit the same entries again.',
+    ],
+    remarks: [
+      'Select the correct class, subject and term.',
+      'Subject teachers can write remarks only for their approved class-and-subject allocation.',
+      'If a subject is missing, a class teacher should select it under Student Reports → Manage Subjects; subject teachers should ask the administrator to verify their allocation.',
+      'Reload the student list before trying the save again.',
+    ],
+    'student-record': [
+      'Check your internet connection and reload the student record.',
+      'Make sure the student is still in one of your approved classes or subject allocations.',
+      'If access is denied or the student is missing, ask the administrator to verify the student’s class and your teacher assignment.',
+      'Promotion, retention and demotion are separate roster actions; they are not prerequisites for entering ordinary records.',
+    ],
+  };
+  const steps = allocationProblem
+    ? ['Your account may not have the required approved class or subject allocation.', 'Ask the school administrator to check your teacher role, school, class and (for subject teachers) exact subject allocation.', 'Sign out and sign in again after the administrator confirms the correction.']
+    : guidance[context];
+  return (
+    <View style={styles.actionableError} accessibilityRole="alert">
+      <Text style={styles.actionableMessage}>{message}</Text>
+      <TouchableOpacity onPress={() => setVisible(true)} accessibilityRole="button" accessibilityLabel="Show steps to resolve this problem">
+        <Text style={styles.actionableLink}>What can I do to fix this?</Text>
+      </TouchableOpacity>
+      <Modal visible={visible} transparent animationType="fade" onRequestClose={() => setVisible(false)}>
+        <Pressable style={styles.actionableBackdrop} onPress={() => setVisible(false)}>
+          <Pressable style={styles.actionableModal} onPress={() => undefined}>
+            <Text style={styles.actionableTitle}>How to resolve this</Text>
+            <Text style={styles.actionableDetail}>{message}</Text>
+            {steps.map((step, index) => (
+              <View key={index} style={styles.actionableStep}>
+                <Text style={styles.actionableNumber}>{index + 1}.</Text>
+                <Text style={styles.actionableStepText}>{step}</Text>
+              </View>
+            ))}
+            {serverProblem ? <Text style={styles.actionableDetail}>If the problem continues after retrying, contact the school administrator and include the class, subject, term and time of the error.</Text> : null}
+            <View style={styles.actionableActions}>
+              <TouchableOpacity onPress={() => setVisible(false)} style={styles.actionableDismiss} accessibilityRole="button">
+                <Text style={styles.actionableDismissText}>Close</Text>
+              </TouchableOpacity>
+              {onRetry ? (
+                <TouchableOpacity onPress={() => { setVisible(false); onRetry(); }} style={styles.actionableRetry} accessibilityRole="button">
+                  <Text style={styles.actionableRetryText}>{retryLabel}</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </View>
+  );
+}
+
 // ── Loader ────────────────────────────────────────────────────────────────────
 export function Loader() {
   return (
@@ -174,6 +258,21 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: Fonts.sizes.lg, fontWeight: '700', color: Colors.text },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.xl },
   emptyText: { color: Colors.textSub, fontSize: Fonts.sizes.md, textAlign: 'center' },
+  actionableError: { borderWidth: 1, borderColor: '#D97706', backgroundColor: '#FFFBEB', borderRadius: Radius.md, padding: Spacing.md, marginVertical: Spacing.sm },
+  actionableMessage: { color: Colors.error, fontSize: Fonts.sizes.sm, marginBottom: Spacing.xs },
+  actionableLink: { color: Colors.primary, fontSize: Fonts.sizes.sm, fontWeight: '700', textDecorationLine: 'underline' },
+  actionableBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: Spacing.lg },
+  actionableModal: { backgroundColor: Colors.card, borderRadius: Radius.lg, padding: Spacing.lg, maxHeight: '85%' },
+  actionableTitle: { color: Colors.text, fontSize: Fonts.sizes.lg, fontWeight: '800', marginBottom: Spacing.sm },
+  actionableDetail: { color: Colors.textSub, fontSize: Fonts.sizes.sm, marginBottom: Spacing.sm },
+  actionableStep: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: Spacing.sm },
+  actionableNumber: { color: Colors.primary, fontWeight: '800', marginRight: Spacing.xs },
+  actionableStepText: { color: Colors.text, fontSize: Fonts.sizes.sm, flex: 1 },
+  actionableActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, marginTop: Spacing.md },
+  actionableDismiss: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
+  actionableDismissText: { color: Colors.textSub, fontWeight: '700' },
+  actionableRetry: { backgroundColor: Colors.primary, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
+  actionableRetryText: { color: Colors.white, fontWeight: '700' },
   loader: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   gradePill: { borderRadius: Radius.sm, paddingHorizontal: 8, paddingVertical: 3, alignItems: 'center', minWidth: 28 },
   gradeText: { color: Colors.white, fontWeight: '700', fontSize: Fonts.sizes.sm },
