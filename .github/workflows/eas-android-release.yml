@@ -60,7 +60,7 @@ jobs:
       - name: Build production-connected internal teacher APK
         if: env.BUILD_TARGET == 'teacher-apk'
         working-directory: mobile
-        run: npx eas-cli@latest build --platform android --profile preview --non-interactive --wait --json > ../artifacts/eas-teacher-apk.json
+        run: npx eas-cli@latest build --platform android --profile preview --non-interactive --wait --json > ../artifacts/eas-teacher-apk.json 2> ../artifacts/eas-stderr.log || { cat ../artifacts/eas-stderr.log >&2; exit 1; }
       - name: Build production Android App Bundle
         if: env.BUILD_TARGET == 'production-aab'
         working-directory: mobile
@@ -75,6 +75,15 @@ jobs:
               curl --fail --location --silent --show-error "$LOG_URL" --output artifacts/eas-build.log || echo "EAS build log download was unavailable."
             fi
           fi
+      - name: Surface EAS failure reason in run annotations
+        if: failure()
+        run: |
+          for f in artifacts/eas-stderr.log artifacts/eas-build.log; do
+            if [ -s "$f" ]; then
+              MSG="$(tail -c 1800 "$f" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+              echo "::error title=$(basename "$f")::${MSG}"
+            fi
+          done
       - name: Download completed teacher APK
         if: env.BUILD_TARGET == 'teacher-apk'
         run: |
