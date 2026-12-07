@@ -6,7 +6,8 @@ import api from '../../api/client';
 import { Card, Btn, Input, SectionHeader } from '../../components/UI';
 import { Colors, Fonts, Spacing } from '../../theme';
 
-type Subject = { id: number; name: string; code?: string | null };
+type Subject = { id: number; name: string; code?: string | null; selected_for_class?: boolean };
+type Suggestion = { id: number; name: string; score: number };
 
 export default function TeacherSubjectsScreen() {
   const [classes, setClasses] = useState<string[]>([]);
@@ -17,6 +18,22 @@ export default function TeacherSubjectsScreen() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [schoolSubjects, setSchoolSubjects] = useState<Subject[]>([]);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+
+  // Suggest existing school subjects while typing so wording differences
+  // ("Maths", "Eng Lang") resolve to the real subject instead of a duplicate.
+  useEffect(() => {
+    const typed = name.trim();
+    if (typed.length < 2) { setSuggestions([]); return; }
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      api.get('/academic/subject-suggestions', { params: { q: typed } })
+        .then(({ data }) => { if (!cancelled) setSuggestions((data.suggestions ?? []).filter((x: Suggestion) => x.name.toLowerCase() !== typed.toLowerCase())); })
+        .catch(() => { if (!cancelled) setSuggestions([]); });
+    }, 250);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [name]);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,6 +55,8 @@ export default function TeacherSubjectsScreen() {
     try {
       const { data } = await api.get('/academic/class-subjects', { params: { class_name: className } });
       setSubjects(data.subjects ?? []);
+      const all = await api.get('/academic/subjects', { params: { class_name: className } });
+      setSchoolSubjects(all.data.subjects ?? []);
     } catch (e: any) {
       setError(e?.response?.data?.error ?? 'Could not load this class curriculum.');
     }
@@ -56,6 +75,20 @@ export default function TeacherSubjectsScreen() {
       await loadSubjects();
     } catch (e: any) {
       setError(e?.response?.data?.error ?? 'Could not add this subject.');
+    } finally { setSaving(false); }
+  };
+
+  const selectSubject = async (subject: Subject) => {
+    if (saving || !className) return;
+    setSaving(true);
+    setError('');
+    try {
+      await api.post('/academic/class-subjects', { class_name: className, name: subject.name, code: subject.code || undefined });
+      setName('');
+      setSuggestions([]);
+      await loadSubjects();
+    } catch (e: any) {
+      setError(e?.response?.data?.error ?? 'Could not select this subject.');
     } finally { setSaving(false); }
   };
 
@@ -86,6 +119,16 @@ export default function TeacherSubjectsScreen() {
         <SectionHeader title="Add a subject" />
         <Input label="Subject name" value={name} onChangeText={setName} placeholder="e.g. Business Studies" />
         <Input label="Subject code (optional)" value={code} onChangeText={setCode} placeholder="e.g. BUS" />
+        {suggestions.length ? (
+          <View style={styles.chips}>
+            <Text style={styles.hint}>Did you mean:</Text>
+            {suggestions.map(item => (
+              <TouchableOpacity key={item.id} style={styles.chip} onPress={() => setName(item.name)} accessibilityRole="button" accessibilityLabel={'Use ' + item.name}>
+                <Text style={styles.chipText}>{item.name}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : null}
         <Btn label={saving ? 'Adding…' : 'Add subject to class'} onPress={addSubject} loading={saving} disabled={saving || !className || !name.trim()} />
         {error ? <Text style={styles.error}>{error}</Text> : null}
       </Card>
@@ -100,6 +143,18 @@ export default function TeacherSubjectsScreen() {
             <Ionicons name="remove-circle-outline" size={22} color={Colors.error} />
           </TouchableOpacity>
         </Card>
+      ))}
+      <SectionHeader title="All school subjects — tap to select for this class" />
+      {schoolSubjects.filter(subject => !subject.selected_for_class).map(subject => (
+        <TouchableOpacity key={subject.id} onPress={() => selectSubject(subject)} accessibilityRole="button" accessibilityLabel={'Select ' + subject.name + ' for ' + className}>
+          <Card style={styles.subject}>
+            <View style={styles.subjectText}>
+              <Text style={styles.subjectName}>{subject.name}</Text>
+              {subject.code ? <Text style={styles.hint}>{subject.code}</Text> : null}
+            </View>
+            <Ionicons name="add-circle-outline" size={22} color={Colors.primary} />
+          </Card>
+        </TouchableOpacity>
       ))}
       {!loading && className && subjects.length === 0 ? <Text style={styles.hint}>No active subjects are available for this class.</Text> : null}
     </ScrollView>
@@ -118,4 +173,7 @@ const styles = StyleSheet.create({
   subjectText: { flex: 1 },
   subjectName: { color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '600' },
   remove: { padding: Spacing.xs },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.sm },
+  chip: { paddingHorizontal: Spacing.sm, paddingVertical: 4, borderRadius: 14, borderWidth: 1, borderColor: Colors.primary },
+  chipText: { color: Colors.primary, fontSize: Fonts.sizes.sm, fontWeight: '600' },
 });
