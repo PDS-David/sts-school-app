@@ -123,6 +123,58 @@ router.get('/', requirePerm('students.read'), async (req, res) => {
   return res.json({ students });
 });
 
+// ── POST /students/report-roster/confirm-class (optional teacher action) ─────
+router.post('/report-roster/confirm-class', requireRole('teacher'), async (req, res) => {
+  const className = typeof req.body?.class_name === 'string' ? req.body.class_name.trim() : '';
+  if (!className) return res.status(400).json({ error: 'class_name is required' });
+  const user = req.user!;
+  if (!user.school_code) return res.status(403).json({ error: 'A school assignment is required.' });
+  const grants = await teacherGrantsFor(user);
+  if (!isClassTeacherFor(grants, className)) {
+    return res.status(403).json({ error: 'Only the approved class teacher can confirm this class list.' });
+  }
+  const outcome = await withTransaction(async client => {
+    const liveGrants = await loadTeacherGrants(client, user.id, user.school_code);
+    if (!isClassTeacherFor(liveGrants, className)) {
+      return { ok: false as const, status: 403, error: 'Your approved class assignment no longer allows this confirmation.' };
+    }
+    const cycle = await currentRosterCycle(client, user.school_code!);
+    const { rows } = await client.query(
+      `SELECT s.id
+         FROM report_roster_memberships m
+         JOIN students s ON s.id=m.student_id
+        WHERE m.status='active' AND s.deleted_at IS NULL
+          AND s.school_code=$1 AND m.class_name=$2
+        ORDER BY s.id FOR UPDATE OF m,s`,
+      [user.school_code, className],
+    );
+    let confirmed = 0;
+    let alreadyDecided = 0;
+    for (const student of rows) {
+      const existing = await activeDecision(client, String(student.id), cycle.academicYear);
+      if (existing) { alreadyDecided++; continue; }
+      await client.query(
+        `INSERT INTO report_roster_membership_events
+           (student_id,event_type,to_class_name,actor_id,details)
+         VALUES($1,'retained',$2,$3,$4::jsonb)`,
+        [student.id, className, user.id, JSON.stringify({
+          academic_year: cycle.academicYear, decision: 'retain', actor_role: user.role,
+          source: 'teacher_optional_class_list_confirmation',
+        })],
+      );
+      confirmed++;
+    }
+    await auditInTransaction(client, user, 'confirm_class_report_roster', 'class', className,
+      'teacher explicitly confirmed the active class list',
+      auditContextFromRequest(req, { schoolCode: user.school_code, metadata: {
+        academic_year: cycle.academicYear, confirmed, already_decided: alreadyDecided,
+      } }));
+    return { ok: true as const, confirmed, already_decided: alreadyDecided, skipped: 0, total_active: rows.length, academic_year: cycle.academicYear };
+  });
+  if (!outcome.ok) return res.status(outcome.status).json({ error: outcome.error });
+  return res.json(outcome);
+});
+
 // ── GET /students/wards  (parent's own children, for the child-switcher) ──────
 // Deliberately its own route rather than reusing GET / — that one requires
 // 'students.read', which parents don't have (they shouldn't be able to browse
