@@ -86,6 +86,7 @@ async function validateScoreWriteScope(
   user: AuthUser,
   score: { student_id: string; subject_id: number; term_id: number },
   authCache?: Map<string, AuthorizationDecision>,
+  options: { deferProgression?: boolean } = {},
 ): Promise<{ schoolCode: string } | { status: number; error: string }> {
   const { rows: studentRows } = await client.query(
     'SELECT school_code, class_name, deleted_at FROM students WHERE id=$1 FOR SHARE',
@@ -166,7 +167,8 @@ async function validateScoreWriteScope(
     if (!decision.allowed) return notAssigned;
 
     // The current-year placement decision is required before any teacher may enter marks.
-    if (!(await hasSavedClassProgression(client, score.student_id, student.school_code))) {
+    // Bulk writes defer this until every row's authorization and score maxima are validated.
+    if (!options.deferProgression && !(await hasSavedClassProgression(client, score.student_id, student.school_code))) {
       return { status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
     }
 
@@ -602,7 +604,7 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
   const result = await withTransaction(async (client) => {
     const authCache = new Map<string, AuthorizationDecision>();
     for (const score of scores) {
-      const scope = await validateScoreWriteScope(client, req.user!, score, authCache);
+      const scope = await validateScoreWriteScope(client, req.user!, score, authCache, { deferProgression: true });
       if ('error' in scope) {
         return { ok: false as const, status: scope.status, error: scope.error };
       }
@@ -618,6 +620,21 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
           status: 400,
           error: `Score exceeds maximum for one or more students (CA1≤${cfg.ca1_max}, CA2≤${cfg.ca2_max}, Exam≤${cfg.exam_max})`,
         };
+      }
+    }
+
+    // As with bulk attendance, authorize the complete batch before returning a
+    // progression conflict. This prevents an unconfirmed row from masking a
+    // later out-of-scope row; no writes occur until all checks pass.
+    if (req.user!.role === 'teacher') {
+      const uniqueStudentIds = [...new Set(scores.map(score => score.student_id))].sort();
+      for (const studentId of uniqueStudentIds) {
+        const { rows: studentRows } = await client.query(
+          'SELECT school_code FROM students WHERE id=$1 FOR SHARE', [studentId],
+        );
+        if (!(await hasSavedClassProgression(client, studentId, studentRows[0]?.school_code))) {
+          return { ok: false as const, status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
+        }
       }
     }
 
