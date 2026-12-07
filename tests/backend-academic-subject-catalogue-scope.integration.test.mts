@@ -220,8 +220,6 @@ test('GET /academic/subjects: class teachers see every school subject, subject t
       server.closeAllConnections();
       await new Promise<void>(resolve => server!.close(() => resolve()));
     }
-    if (sourceIds.length) {
-      }
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [teacherIds]).catch(() => undefined);
     await query('DELETE FROM subjects WHERE school_code=$1 AND name LIKE $2', ['primary', `Catalogue % ${suffix}`]).catch(() => undefined);
     await query('DELETE FROM subjects WHERE school_code=$1 AND name=$2', ['secondary', `Catalogue Foreign ${suffix}`]).catch(() => undefined);
