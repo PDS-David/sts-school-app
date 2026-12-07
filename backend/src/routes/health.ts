@@ -1,7 +1,16 @@
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import { pool } from '../db/pool.js';
 
 export type DatabaseProbe = () => Promise<unknown>;
+
+// Health endpoints must report the current state even when a caller sends
+// conditional-cache headers from a previous successful probe.
+const disableConditionalHealthCache: RequestHandler = (req, res, next) => {
+  delete req.headers['if-none-match'];
+  delete req.headers['if-modified-since'];
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  next();
+};
 
 async function probeDatabase(): Promise<void> {
   const client = await pool.connect();
@@ -28,12 +37,12 @@ export function createHealthRouter(
 ) {
   const router = Router();
 
-  router.get('/live', (_req, res) => {
+  router.get('/live', disableConditionalHealthCache, (_req, res) => {
     // Liveness is process-only. It must not fail because PostgreSQL is down.
     return res.status(200).json({ status: 'ok' });
   });
 
-  router.get('/ready', async (_req, res) => {
+  router.get('/ready', disableConditionalHealthCache, async (_req, res) => {
     try {
       await checkDatabase();
       return res.status(200).json({ status: 'ok', checks: { database: 'ok' } });

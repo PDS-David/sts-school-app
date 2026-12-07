@@ -9,7 +9,6 @@ import { auditContextFromRequest, auditInTransaction } from '../utils/audit.js';
 import { checkTermSchoolScope, checkTransactionalStudentWriteScope } from '../utils/scope.js';
 import { attendanceRequestHash, claimAttendanceIdempotency, completeAttendanceIdempotency } from '../utils/attendanceIdempotency.js';
 import { isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from '../utils/teacherAuthorization.js';
-import { CLASS_PROGRESSION_REQUIRED_MESSAGE, hasSavedClassProgression } from '../utils/classProgressionGate.js';
 
 const router = Router();
 // T-003A-04: teacher authority here comes ONLY from approved teacher_assignments (central service).
@@ -54,6 +53,7 @@ function validateDaysPresent(days_present: unknown, daysOpened: number | null): 
     return 'days_present must be a whole number';
   }
   if (days_present < 0) return 'days_present cannot be negative';
+  // NULL and 0 both mean that the school has not configured a term limit.
   if (daysOpened !== null && Number.isSafeInteger(daysOpened) && daysOpened > 0 && days_present > daysOpened) {
     return `days_present (${days_present}) cannot exceed the term's days_opened (${daysOpened})`;
   }
@@ -179,16 +179,7 @@ router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
         const violation = await checkTransactionalStudentWriteScope(client, req.user!, sid, 'attendance.write', term_id, { deferProgression: true });
         if (violation) throw Object.assign(new Error(violation.error), { statusCode: violation.status });
       }
-      // Validate every row's approved class scope before returning a progression 409,
-      // so an out-of-scope row cannot be hidden by an earlier unconfirmed student.
-      if (req.user!.role === 'teacher') {
-        for (const sid of uniqueStudentIds) {
-          const { rows: studentRows } = await client.query('SELECT school_code FROM students WHERE id=$1 FOR SHARE', [sid]);
-          if (!(await hasSavedClassProgression(client, sid, studentRows[0]?.school_code))) {
-            throw Object.assign(new Error(CLASS_PROGRESSION_REQUIRED_MESSAGE), { statusCode: 409 });
-          }
-        }
-      }
+      // Every student has passed the transactional school and class authorization check.
       const claim = await claimAttendanceIdempotency(client, req.user!.id, key, requestHash);
       if (claim.kind === 'replay') return { kind: 'response' as const, body: claim.response };
       if (claim.kind === 'mismatch') return { kind: 'mismatch' as const };

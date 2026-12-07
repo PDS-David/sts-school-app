@@ -89,7 +89,7 @@ test('class reporting completeness is reachable and lists the exact students and
   assert.match(analytics, /pending_attendance_records/);
   assert.match(analytics, /pending_attendance_students/);
   assert.match(route, /pending_attendance_students:/);
-  assert.match(analytics, /No active subject reporting configuration/);
+  assert.match(analytics, /No reporting subjects have been selected or approved/);
   assert.match(analytics, /A completely unentered assessment is not treated as an outstanding mark/);
   assert.match(route, /pending_attendance_records:/);
   assert.match(analytics, /selectedClass \? \{ class_name: selectedClass \}/);
@@ -137,17 +137,17 @@ test('teachers prepare report snapshots offline and upload them into an administ
   assert.match(adminScreen, /Return/);
 });
 
-test('teacher record entry requires current-year placement confirmation and report preparation shows every student issue', () => {
+test('teacher record entry is independent of placement and report preparation shows every student issue', () => {
   const record = read('mobile/src/screens/teacher/TeacherStudentRecordScreen.tsx');
   const submission = read('mobile/src/screens/teacher/TeacherReportSubmissionScreen.tsx');
   const dashboard = read('mobile/src/screens/teacher/TeacherDashboardHomeScreen.tsx');
   const classes = read('mobile/src/screens/teacher/TeacherClassesScreen.tsx');
-  assert.match(record, /rosterProgressionSaved \? <Card/);
-  assert.match(record, /Confirm this student's placement first/);
-  assert.match(record, /Refresh placement status/);
+  assert.doesNotMatch(record, /rosterProgressionSaved \? <Card/);
+  assert.doesNotMatch(record, /Confirm this student's placement first/);
+  assert.match(record, /Promotion, retention and demotion are separate roster decisions and do not block record entry/);
   assert.match(record, /Enter or correct this student's records/);
-  assert.match(dashboard, /must first confirm every student's placement for the current academic year/);
-  assert.match(classes, /Required first step: confirm each student's current-year placement/);
+  assert.match(dashboard, /Class teachers can enter marks, attendance and report remarks for their approved classes at any time/);
+  assert.match(classes, /as a separate roster action/);
   assert.match(submission, /const problems: string\[\] = \[\]/);
   assert.match(submission, /problems\.push\(student\.full_name/);
   assert.match(submission, /let studentHasProblems = false/);

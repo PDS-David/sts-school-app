@@ -110,8 +110,8 @@ export default function TeacherAnalyticsScreen({ navigation }: any) {
         <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginBottom: Spacing.xs }}>Only started assessments with missing components are listed. A completely unentered assessment is not treated as an outstanding mark.</Text>
         {!data?.term ? (
           <Card><Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>No current reporting term is configured. Completeness cannot be determined yet.</Text></Card>
-        ) : data?.curriculum?.status !== 'available' ? (
-          <Card><Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>No active subject reporting configuration is available for this class, so outstanding marks cannot be determined.</Text></Card>
+        ) : Number(data?.reporting_subjects?.subject_count ?? data?.curriculum?.subject_count ?? 0) === 0 ? (
+          <Card><Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>No reporting subjects have been selected or approved for this class yet. Class teachers can select from the school subject list; subject teachers need an approved class/subject allocation.</Text></Card>
         ) : pendingStudents.length === 0 ? (
           <Card><Text style={{ color: Colors.success, fontSize: Fonts.sizes.sm }}>No outstanding subject marks are recorded for this class and reporting term.</Text></Card>
         ) : pendingStudents.map((student: any) => (

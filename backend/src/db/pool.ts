@@ -86,6 +86,9 @@ export function resolveSsl(
 }
 
 export const pool = new Pool({
+  // Bound pool acquisition so readiness probes cannot hang while waiting for a client.
+  connectionTimeoutMillis: 5_000,
+  idleTimeoutMillis: 30_000,
   connectionString: process.env.DATABASE_URL,
   ssl: resolveSsl(process.env),
 });

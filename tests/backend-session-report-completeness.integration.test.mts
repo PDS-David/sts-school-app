@@ -81,15 +81,16 @@ test('session report completeness includes subjects with no marks in any term', 
       );
       subjectIds.push(Number(rows[0].id));
     }
-    for (const [index, name] of ['English Language', 'Mathematics'].entries()) {
-      const hash = randomUUID().replaceAll('-', '').padEnd(64, '0').slice(0, 64);
-      await query(
-        `INSERT INTO nerdc_curriculum_packages
-          (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
-         VALUES($1,'Primary 1',$2,$3,'Session test curriculum','2026','https://example.test/curriculum',$4,1,'ACTIVE')`,
-        [schoolCode, name, `session-${index}-${suffix}`, hash],
-      );
-    }
+    // A class teacher explicitly selects the two reporting subjects. No lesson
+    // curriculum package is needed for score entry or report completeness.
+    await query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       SELECT $1,c.id,v.subject_id,TRUE,$2,$2
+         FROM classes c CROSS JOIN unnest($3::int[]) AS v(subject_id)
+        WHERE c.school_code=$1 AND c.name='Primary 1'`,
+      [schoolCode, userId, subjectIds],
+    );
     const { rows: students } = await query(
       `INSERT INTO students(full_name,class_name,school_code,admission_number)
        VALUES($1,'Primary 1',$2,$3) RETURNING id`,
@@ -113,7 +114,7 @@ test('session report completeness includes subjects with no marks in any term', 
     });
     assert.equal(serviceScope.length, 1);
     assert.deepEqual(serviceScope[0].subjects, [],
-      'curriculum subjects with no teacher-entered values are not required assessments');
+      'selected reporting subjects with no teacher-entered values are not required assessments');
     assert.equal(serviceScope[0].is_complete, true,
       'zero entered assessments do not block the term completeness gate');
     const attemptedClassEscape = await getStudentTermCompleteness({

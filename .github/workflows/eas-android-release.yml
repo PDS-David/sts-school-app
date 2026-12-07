@@ -1,6 +1,7 @@
 name: EAS teacher and production release
 # Teacher APK release is triggered by an intentional workflow-only master update or manual dispatch.
 # Final teacher APK rebuild after reporting, roster and allocation regression fixes.
+# This release also includes class-subject selection, record entry independent of placement, and readiness fixes.
 # Final build includes validated administrator-only class locks and report inbox cross-platform contracts.
 
 on:

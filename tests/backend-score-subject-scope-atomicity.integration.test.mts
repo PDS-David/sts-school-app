@@ -85,23 +85,9 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       subjectIds.push(Number(rows[0].id));
     }
 
-    // The teacher subject catalogue is the ACTIVE curriculum union for each
-    // assigned class. Seed the two approved class/subject pairs so this test
-    // exercises assignment filtering rather than an empty curriculum catalogue.
-    for (const [className, subjectId, suffixLabel] of [
-      ['Primary 4', subjectIds[0], 'P4-A'],
-      ['Primary 4', subjectIds[1], 'P4-B'],
-      ['Primary 5', subjectIds[1], 'P5-B'],
-    ] as const) {
-      await query(
-        `INSERT INTO nerdc_curriculum_packages
-           (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
-         SELECT 'primary',$1,s.name,$2,'BSEC20 test curriculum fixture','test',
-                'https://example.invalid/bsec20/' || $3,repeat('a',64),1,'ACTIVE'
-           FROM subjects s WHERE s.id=$4`,
-        [className, `BSEC20-${suffixLabel}-${suffix}`, suffix, subjectId],
-      );
-    }
+    // Reporting subject availability must not depend on any NERDC lesson package.
+    // The class teacher's explicit selections and the subject teacher's approved
+    // allocations below are the only reporting-subject sources.
 
     for (const school of ['primary', 'secondary']) {
       const { rows } = await query(
@@ -134,6 +120,19 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     await approve(classTeacher.id, 'Primary 4', 'class_teacher');
     await approve(multiClassTeacher.id, 'Primary 5', 'class_teacher');
     await approve(multiClassTeacher.id, 'Primary 6', 'class_teacher');
+
+    // Simulate the class teacher selecting the applicable school subjects.
+    // The subject-teacher assignments remain independent and exact-class scoped.
+    await query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       SELECT 'primary',c.id,v.subject_id,TRUE,$1,$1
+         FROM classes c
+         JOIN (VALUES ('Primary 4',$2::int),('Primary 4',$3::int),('Primary 5',$3::int)) AS v(class_name,subject_id)
+           ON v.class_name=c.name
+        WHERE c.school_code='primary'`,
+      [classTeacher.id, subjectIds[0], subjectIds[1]],
+    );
 
     const studentRows = await Promise.all([
       query(
@@ -329,12 +328,23 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       'subject teacher sees only the partial subject within their approved class/subject pair');
 
     const classTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[1], termIds[0]), classTeacher.token);
-    assert.equal(classTeacherBeforeProgression.status, 409,
-      'an authorized class teacher must wait for the current-year placement decision before saving marks');
+    assert.equal(classTeacherBeforeProgression.status, 200,
+      'an authorized class teacher may record marks before a progression decision');
 
     const subjectTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
-    assert.equal(subjectTeacherBeforeProgression.status, 409,
-      'an authorized subject teacher must wait for the class teacher to confirm placement');
+    assert.equal(subjectTeacherBeforeProgression.status, 200,
+      'an authorized subject teacher may record marks before a progression decision');
+    const bulkBeforeProgression = await post('/bulk', {
+      scores: [score(subjectGateStudentId, subjectIds[1], termIds[0])],
+    }, classTeacher.token);
+    assert.equal(bulkBeforeProgression.status, 200,
+      'an authorized class teacher may submit a bulk mark before a progression decision');
+    const { rows: bulkSavedBeforeProgression } = await query(
+      'SELECT entered_by,total FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3',
+      [subjectGateStudentId, subjectIds[1], termIds[0]],
+    );
+    assert.equal(bulkSavedBeforeProgression.length, 1, 'the pre-progression bulk mark is persisted');
+    assert.equal(bulkSavedBeforeProgression[0].entered_by, classTeacher.id);
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
        VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
@@ -607,7 +617,6 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]);
     }
     if (previousCurrentTermIds.length) await query('UPDATE terms SET is_current=TRUE WHERE id=ANY($1::int[])', [previousCurrentTermIds]);
-    await query('DELETE FROM nerdc_curriculum_packages WHERE source_id=ANY($1::text[])', [[`BSEC20-P4-${suffix}`, `BSEC20-P5-${suffix}`]]);
     if (subjectIds.length) await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [subjectIds]);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[subjectTeacher.id, classTeacher.id, multiClassTeacher.id, admin.id, studentUser.id]]);
   }

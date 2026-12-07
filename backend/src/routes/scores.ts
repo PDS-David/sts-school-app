@@ -5,7 +5,6 @@ import { query, withTransaction } from '../db/pool.js';
 import type { PoolClient } from 'pg';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { getGrade } from '../utils/grades.js';
-import { CLASS_PROGRESSION_REQUIRED_MESSAGE, hasSavedClassProgression } from '../utils/classProgressionGate.js';
 import { firstComponentOverMax, normaliseComponent, scoreTotal } from '../utils/scoreComponents.js';
 import { audit } from '../utils/audit.js';
 import { termRank } from '../utils/terms.js';
@@ -86,7 +85,7 @@ async function validateScoreWriteScope(
   user: AuthUser,
   score: { student_id: string; subject_id: number; term_id: number },
   authCache?: Map<string, AuthorizationDecision>,
-  options: { deferProgression?: boolean } = {},
+  _options: { deferProgression?: boolean } = {},
 ): Promise<{ schoolCode: string } | { status: number; error: string }> {
   const { rows: studentRows } = await client.query(
     'SELECT school_code, class_name, deleted_at FROM students WHERE id=$1 FOR SHARE',
@@ -140,20 +139,6 @@ async function validateScoreWriteScope(
     if (!classRows[0]) return notAssigned;
     const classId = Number(classRows[0].id);
 
-    // An explicit class deactivation blocks future writes. Absence of an
-    // override preserves the established score-write policy for legacy classes
-    // whose curriculum packages have not been migrated yet.
-    const { rows: subjectOverrideRows } = await client.query(
-      `SELECT is_active
-         FROM teacher_class_subject_overrides
-        WHERE school_code=$1 AND class_id=$2 AND subject_id=$3
-        FOR SHARE`,
-      [student.school_code, classId, score.subject_id],
-    );
-    if (subjectOverrideRows[0]?.is_active === false) {
-      return { status: 403, error: 'This subject has been removed from the student’s current class.' };
-    }
-
     const cacheKey = `${classId}:${score.subject_id}`;
     let decision = authCache?.get(cacheKey);
     if (!decision) {
@@ -166,12 +151,20 @@ async function validateScoreWriteScope(
     }
     if (!decision.allowed) return notAssigned;
 
-    // The current-year placement decision is required before any teacher may enter marks.
-    // Bulk writes defer this until every row's authorization and score maxima are validated.
-    if (!options.deferProgression && !(await hasSavedClassProgression(client, score.student_id, student.school_code))) {
-      return { status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
+    // Class teachers can write only subjects they explicitly selected for
+    // this class. Subject teachers remain governed by exact approved pairs.
+    if (decision.via === 'class_teacher') {
+      const { rows: subjectOverrideRows } = await client.query(
+        `SELECT is_active FROM teacher_class_subject_overrides
+          WHERE school_code=$1 AND class_id=$2 AND subject_id=$3 FOR SHARE`,
+        [student.school_code, classId, score.subject_id],
+      );
+      if (subjectOverrideRows[0]?.is_active !== true) {
+        return { status: 403, error: 'Select this school subject for the class before entering marks.' };
+      }
     }
 
+    // Placement decisions are separate from teacher record entry.
 
     // Option A overwrite policy. Class teachers of this exact class (and admins) may overwrite any
     // mark in scope. A subject-only teacher may correct another subject teacher's mark, but not an
@@ -604,7 +597,7 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
   const result = await withTransaction(async (client) => {
     const authCache = new Map<string, AuthorizationDecision>();
     for (const score of scores) {
-      const scope = await validateScoreWriteScope(client, req.user!, score, authCache, { deferProgression: true });
+      const scope = await validateScoreWriteScope(client, req.user!, score, authCache);
       if ('error' in scope) {
         return { ok: false as const, status: scope.status, error: scope.error };
       }
@@ -623,20 +616,7 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
       }
     }
 
-    // As with bulk attendance, authorize the complete batch before returning a
-    // progression conflict. This prevents an unconfirmed row from masking a
-    // later out-of-scope row; no writes occur until all checks pass.
-    if (req.user!.role === 'teacher') {
-      const uniqueStudentIds = [...new Set(scores.map(score => score.student_id))].sort();
-      for (const studentId of uniqueStudentIds) {
-        const { rows: studentRows } = await client.query(
-          'SELECT school_code FROM students WHERE id=$1 FOR SHARE', [studentId],
-        );
-        if (!(await hasSavedClassProgression(client, studentId, studentRows[0]?.school_code))) {
-          return { ok: false as const, status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
-        }
-      }
-    }
+    // All batch rows have passed scope and score validation before any write.
 
     const saved = [];
     for (const score of scores) {
@@ -811,9 +791,6 @@ router.put('/remarks', requireRole('admin', 'teacher'), async (req, res) => {
         { operation: 'subject_remarks.write', classId: Number(classRows[0].id), subjectId: d.subject_id },
       );
       if (!decision.allowed) return notAssigned;
-      if (!(await hasSavedClassProgression(client, d.student_id, student.school_code))) {
-        return { ok: false as const, status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
-      }
       const { rows: locks } = await client.query(
         'SELECT 1 FROM class_locks WHERE school_code=$1 AND class_name=$2 AND term_id=$3 FOR SHARE',
         [student.school_code, classForRecord, d.term_id],
@@ -1343,3 +1320,4 @@ router.get('/session-report/:student_id', async (req, res) => {
 });
 
 export default router;
+

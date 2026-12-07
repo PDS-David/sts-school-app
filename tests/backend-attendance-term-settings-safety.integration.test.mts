@@ -618,14 +618,14 @@ test('an administrator days_opened update leaves every other term setting untouc
 });
 
 
-test('attendance requires administrator-configured positive days_opened and enforces its maximum', async () => {
+test('attendance treats zero days_opened as unset and enforces its configured maximum', async () => {
   await withFixture({ daysOpened: 0 }, async ctx => {
     const unconfigured = await ctx.bulk(ctx.teacherA, {
       term_id: ctx.termId, entries: [{ student_id: ctx.studentA, days_present: 0 }],
     });
-    assert.equal(unconfigured.status, 400, 'zero days opened must not silently accept attendance');
-    const unconfiguredBody = await unconfigured.json() as { error?: string };
-    assert.match(unconfiguredBody.error ?? '', /administrator.*days_opened.*at least 1/i);
+    assert.equal(unconfigured.status, 200, 'zero days_opened is treated as an unset limit so teachers can record attendance');
+    assert.equal(Number((await query('SELECT days_present FROM attendance WHERE student_id=$1 AND term_id=$2', [ctx.studentA, ctx.termId])).rows[0]?.days_present), 0,
+      'attendance is persisted while the term limit is unset');
 
     const configured = await ctx.put(ctx.termId, ctx.schoolAdmin, { days_opened: 1 });
     assert.equal(configured.status, 200, 'administrator can configure the term before attendance');

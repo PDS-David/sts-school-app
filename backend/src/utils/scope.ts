@@ -2,7 +2,6 @@ import { query } from '../db/pool.js';
 import type { AuthUser } from '../types/index.js';
 import { assignedTeacherClasses, assignedTeacherSubjectsForClass } from './studentRosterScope.js';
 import { isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from './teacherAuthorization.js';
-import { CLASS_PROGRESSION_REQUIRED_MESSAGE, hasSavedClassProgression } from './classProgressionGate.js';
 
 /**
  * Every teacher-write endpoint (scores, attendance, class-records,
@@ -166,8 +165,9 @@ export async function checkTransactionalStudentWriteScope(
   studentId: string,
   operation: 'attendance.write' | 'report_remarks.write' | 'students.edit',
   termId?: number,
-  options: { deferProgression?: boolean } = {},
+  _options: { deferProgression?: boolean } = {},
 ): Promise<{ status: number; error: string } | null> {
+  void _options;
   const { rows: studentRows } = await client.query(
     'SELECT id, school_code, deleted_at FROM students WHERE id=$1 FOR UPDATE',
     [studentId],
@@ -241,12 +241,7 @@ export async function checkTransactionalStudentWriteScope(
     return { status: 403, error: message };
   }
 
-  // Placement confirmation is the required first step for attendance and class remarks.
-  // Bulk attendance defers this check until every row's authorization has been validated.
-  if (!options.deferProgression && (operation === 'attendance.write' || operation === 'report_remarks.write') &&
-      !(await hasSavedClassProgression(client, studentId, student.school_code))) {
-    return { status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
-  }
+  // Placement decisions are separate from ordinary teacher record entry.
 
   if (termId !== undefined && operation !== 'students.edit') {
     const { rows: lockRows } = await client.query(
