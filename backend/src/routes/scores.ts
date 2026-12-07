@@ -139,20 +139,6 @@ async function validateScoreWriteScope(
     if (!classRows[0]) return notAssigned;
     const classId = Number(classRows[0].id);
 
-    // An explicit class deactivation blocks future writes. Absence of an
-    // override preserves the established score-write policy for legacy classes
-    // whose curriculum packages have not been migrated yet.
-    const { rows: subjectOverrideRows } = await client.query(
-      `SELECT is_active
-         FROM teacher_class_subject_overrides
-        WHERE school_code=$1 AND class_id=$2 AND subject_id=$3
-        FOR SHARE`,
-      [student.school_code, classId, score.subject_id],
-    );
-    if (subjectOverrideRows[0]?.is_active === false) {
-      return { status: 403, error: 'This subject has been removed from the student’s current class.' };
-    }
-
     const cacheKey = `${classId}:${score.subject_id}`;
     let decision = authCache?.get(cacheKey);
     if (!decision) {
@@ -164,6 +150,22 @@ async function validateScoreWriteScope(
       authCache?.set(cacheKey, decision);
     }
     if (!decision.allowed) return notAssigned;
+
+    // Class teachers can write only subjects they explicitly selected for
+    // this class. Subject teachers are governed by their exact approved
+    // class/subject assignment and are not blocked by the class-teacher picker.
+    if (decision.via === 'class_teacher') {
+      const { rows: subjectOverrideRows } = await client.query(
+        `SELECT is_active
+           FROM teacher_class_subject_overrides
+          WHERE school_code=$1 AND class_id=$2 AND subject_id=$3
+          FOR SHARE`,
+        [student.school_code, classId, score.subject_id],
+      );
+      if (subjectOverrideRows[0]?.is_active !== true) {
+        return { status: 403, error: 'Select this school subject for the class before entering marks.' };
+      }
+    }
 
     // Teachers can record marks at any time before the report is generated: no saved
     // progression decision is required for score entry. Subject teachers still enter
