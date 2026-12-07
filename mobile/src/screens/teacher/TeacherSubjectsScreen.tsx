@@ -58,7 +58,7 @@ export default function TeacherSubjectsScreen() {
       const all = await api.get('/academic/subjects', { params: { class_name: className } });
       setSchoolSubjects(all.data.subjects ?? []);
     } catch (e: any) {
-      setError(e?.response?.data?.error ?? 'Could not load this class curriculum.');
+      setError(e?.response?.data?.error ?? 'Could not load this class's reporting subjects.');
     }
   }, [className]);
 
@@ -156,7 +156,7 @@ export default function TeacherSubjectsScreen() {
           </Card>
         </TouchableOpacity>
       ))}
-      {!loading && className && subjects.length === 0 ? <Text style={styles.hint}>No active subjects are available for this class.</Text> : null}
+      {!loading && className && subjects.length === 0 ? <Text style={styles.hint}>No subjects have been selected for this class yet.</Text> : null}
     </ScrollView>
   );
 }
