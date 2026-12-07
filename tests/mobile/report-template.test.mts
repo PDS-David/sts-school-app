@@ -76,7 +76,7 @@ test('primary report uses the exact supplied assessment maxima and full report s
     'AVERAGE',
     'SUBJECTS TAKEN',
     'KEY:',
-    'E 40–44 Poor',
+    '<b>E</b> 40–44 Poor',
     "CLASS TEACHER'S REMARK",
     "HEAD TEACHER'S REMARK",
     "CLASS TEACHER'S SIGNATURE",
@@ -203,4 +203,27 @@ test('session PDF separates missing terms from incomplete assessments', () => {
     'missing terms are not misreported as incomplete assessments in available terms');
   assert.ok(html.includes('Subjects complete for all terms'));
   assert.ok(html.includes('Subjects incomplete for session'));
+});
+
+test('term report matches the supplied reference layout: fonts, class-average format and logo', () => {
+  const data: any = report('secondary');
+  data.scores = [
+    { subject_name: 'Geography', ca1: 12, ca2: 15, exam: 52, total: 79, grade: 'A', class_highest: 79, class_average: 72.8 },
+    { subject_name: 'Civic Education', ca1: 13, ca2: 10, exam: 52, total: 75, grade: 'A', class_highest: 85, class_average: 76 },
+    { subject_name: 'English Language', ca1: 10, ca2: 9, exam: 56, total: 75, grade: 'A', class_highest: 84, class_average: 74.15 },
+  ];
+  const html = renderTermReportHtml(data, secondaryBrand, 'data:image/png;base64,logo', "@font-face{font-family:'Inter';}");
+  assert.ok(html.includes('<td>72.8</td>') && html.includes('<td>76.0</td>') && html.includes('<td>74.15</td>'));
+  assert.ok(html.includes("@font-face{font-family:'Inter';}"), 'embedded font CSS is included');
+  assert.ok(html.includes("font-family: 'Inter'") && html.includes("font-family: 'EB Garamond'"));
+  assert.ok(html.includes('<img class="logo" src="data:image/png;base64,logo"'));
+  assert.ok(html.includes('We all shall be taught of God. John 6:45'));
+  assert.ok(html.includes('Olosan Road, Alakia, Ibadan<span style="margin:0 6px">|</span>+2348107551000'));
+  assert.ok(html.indexOf('class="masthead"') < html.indexOf('class="student-info"')
+    && html.indexOf('class="student-info"') < html.indexOf('class="attendance"')
+    && html.indexOf('class="attendance"') < html.indexOf('class="subjects"')
+    && html.indexOf('class="subjects"') < html.indexOf('class="summary"')
+    && html.indexOf('class="summary"') < html.indexOf('class="key"')
+    && html.indexOf('class="key"') < html.indexOf('class="remarks"')
+    && html.indexOf('class="remarks"') < html.indexOf('<footer>'), 'sections appear in the reference order');
 });

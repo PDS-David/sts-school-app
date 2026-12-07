@@ -8,6 +8,8 @@ export interface SchoolBrand {
   shortName: string;
   motto: string;
   logo: number; // require() result
+  /** Logo as it appears on printed report cards (the primary crest is cropped to match the supplied reference report card). */
+  reportLogo?: number;
   address: string;
   phone: string; // comma-separated if more than one number
 }
@@ -28,6 +30,7 @@ export const SCHOOL_BRANDS: Record<string, SchoolBrand> = {
     shortName: 'Nursery & Primary',
     motto: 'Growing in Wisdom and finding favour with God and Man. (Luke 2:52)',
     logo: require('../assets/branding/logo-primary-nur-pry.png'),
+    reportLogo: require('../assets/branding/logo-primary-nur-pry-report.png'),
     address: 'Olosan Road, Alakia, Ibadan',
     phone: '+2348107551000',
   },

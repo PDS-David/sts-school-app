@@ -40,6 +40,15 @@ function reportClassLabel(value: unknown): string {
   return name;
 }
 
+/** Class average as printed on the reference report card: one or two decimals ("72.8", "76.0", "74.15"). */
+function classAverage(value: unknown): string {
+  if (value === undefined || value === null || value === '') return '—';
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  const text = number.toFixed(2);
+  return text.endsWith('0') ? text.slice(0, -1) : text;
+}
+
 function optionalNumber(value: unknown, digits = 1): string {
   return value === undefined || value === null || value === ''
     ? '—'
@@ -55,6 +64,7 @@ export function renderTermReportHtml(
   report: any,
   brand: SchoolBrand | null,
   logoDataUri = '',
+  fontCss = '',
 ): string {
   const student = report?.student ?? {};
   const term = report?.term ?? {};
@@ -94,10 +104,10 @@ export function renderTermReportHtml(
       <td>${formatNumber(score.ca2)}</td>
       <td>${formatNumber(score.exam)}</td>
       <td class="total">${formatNumber(score.total)}</td>
-      <td class="${gradeClass(score.grade)}">${display(score.grade)}</td>
+      <td class="grade">${display(score.grade)}</td>
       <td>${optionalNumber(score.class_highest)}</td>
-      <td>${optionalNumber(score.class_average, 2)}</td>
-      <td>${display(score.teacher_remark)}</td>
+      <td>${classAverage(score.class_average)}</td>
+      <td class="remark">${display(score.teacher_remark)}</td>
     </tr>`).join('');
 
   const schoolName = brand?.name ?? '';
@@ -118,71 +128,76 @@ export function renderTermReportHtml(
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <style>
-  @page { size: A4 portrait; margin: 7mm 7mm 6mm; }
+${fontCss}
+  /* Geometry measured from the supplied reference PDFs (A4, 1 CSS px = 0.75pt). */
+  @page { size: A4 portrait; margin: 0; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 0; color: #171717; font-family: Arial, Helvetica, sans-serif; }
-  .report { width: 100%; }
-  .masthead { display: grid; grid-template-columns: 1fr 28%; align-items: center; min-height: 68px; border-bottom: 2px solid #111; padding: 0 5px 6px; }
-  .school { display: flex; align-items: center; gap: 9px; min-width: 0; }
-  .logo { width: 58px; height: 58px; object-fit: contain; flex: 0 0 58px; }
-  .school-copy { min-width: 0; }
-  .school-name { font-family: Georgia, serif; font-size: 14px; font-weight: 700; line-height: 1.15; }
-  .motto { font-family: Georgia, serif; font-size: 8px; font-style: italic; margin-top: 3px; color: #444; }
-  .contact { font-size: 8px; margin-top: 3px; color: #555; }
-  .doc-title { border-left: 1px solid #aaa; padding-left: 10px; text-align: right; }
-  .doc-title .eyebrow { display: block; font-size: 8px; letter-spacing: 1.5px; color: #777; }
-  .doc-title strong { display: block; font-family: Georgia, serif; font-size: 15px; margin-top: 2px; }
-  .doc-title small { display: block; font-size: 9px; color: #555; margin-top: 2px; }
-  .student-info { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; border: 1px solid #111; border-top: 0; }
-  .student-info > div { min-width: 0; padding: 5px 7px 4px; border-right: 1px solid #aaa; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { font-family: 'Inter', Arial, Helvetica, sans-serif; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 794px; padding: 30px; }
+  .report { margin: 1px; width: 732px; border: 1px solid #000; background: #fff; }
+  .masthead { display: flex; align-items: center; justify-content: space-between; height: 78px; padding: 0 12px 0 14px; border-bottom: 2px solid #000; }
+  .school { display: flex; align-items: center; min-width: 0; }
+  .logo { width: 54px; height: 54px; object-fit: fill; flex: 0 0 54px; margin-right: 16px; }
+  .logo-spacer { width: 54px; height: 54px; flex: 0 0 54px; margin-right: 16px; }
+  /* top: offsets below are per-element nudges measured against the reference PDFs (see scripts/compare-report-pdf.py) */
+  .school-name { position: relative; top: -1px; font-family: 'EB Garamond', Georgia, serif; font-size: 16px; font-weight: 700; line-height: 20px; color: #000; white-space: nowrap; }
+  .motto { position: relative; top: -5px; font-family: 'EB Garamond', Georgia, serif; font-size: 12px; font-style: italic; line-height: 16px; margin-top: 6px; color: #444; white-space: nowrap; }
+  .contact { position: relative; top: -3px; font-size: 11px; line-height: 14px; margin-top: 3px; color: #555; white-space: nowrap; }
+  .doc-title { height: 54px; width: 128px; flex: 0 0 128px; border-left: 1px solid #bbb; padding-left: 14px; text-align: right; }
+  .eyebrow { position: relative; top: -1px; display: block; font-size: 10px; letter-spacing: .12em; line-height: 14px; margin-top: 0; color: #666; }
+  .doc-title strong { position: relative; top: -1px; display: block; font-family: 'EB Garamond', Georgia, serif; font-size: 19px; font-weight: 700; line-height: 22px; color: #000; margin-top: 3px; white-space: nowrap; }
+  .doc-title small { position: relative; top: -5px; display: block; font-size: 12px; line-height: 14px; margin-top: 6px; color: #555; }
+  .student-info { display: flex; height: 40px; border-bottom: 1px solid #000; }
+  .student-info > div { flex: 1 1 0; min-width: 0; padding: 4px 8px 0; border-right: 1px solid #ccc; }
   .student-info > div:last-child { border-right: 0; }
-  .label { display: block; font-size: 7px; letter-spacing: .6px; font-weight: 700; color: #555; margin-bottom: 3px; }
-  .value { display: block; font-size: 10px; font-weight: 700; overflow-wrap: anywhere; }
-  .assessment-notice { margin: 5px 0; padding: 6px 8px; border: 1px solid #9a6b13; background: #fff7e5; color: #714900; font-size: 8px; font-weight: 700; }
-  .attendance { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #111; border-top: 0; background: #f0f0f0; }
-  .attendance > div { text-align: center; padding: 5px 3px 6px; border-right: 1px solid #bbb; }
+  .label { position: relative; top: 1px; display: block; font-size: 9px; font-weight: 700; letter-spacing: .06em; line-height: 12px; color: #555; text-transform: uppercase; white-space: nowrap; }
+  .student-info .value { position: relative; top: -3px; display: block; font-size: 13px; font-weight: 700; line-height: 16px; margin-top: 5px; color: #000; white-space: nowrap; overflow: hidden; }
+  .assessment-notice { margin: 0; padding: 6px 8px; border-bottom: 1px solid #000; background: #fff7e5; color: #714900; font-size: 10px; font-weight: 700; }
+  .attendance { display: flex; height: 44px; background: #f4f4f4; border-bottom: 1px solid #000; }
+  .attendance > div { flex: 1 1 0; text-align: center; padding-top: 4px; border-right: 1px solid #ccc; }
   .attendance > div:last-child { border-right: 0; }
-  .attendance .label { font-size: 7px; margin-bottom: 2px; }
-  .attendance .value { font-family: Georgia, serif; font-size: 15px; }
-  table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0; }
-  .subjects { margin-top: 1px; }
-  th { background: #050505; color: #fff; font-size: 7px; font-weight: 700; line-height: 1.1; padding: 5px 2px; border: 1px solid #555; }
-  td { font-size: 8px; line-height: 1.05; text-align: center; padding: 4px 2px; border: 1px solid #d0d0d0; overflow-wrap: anywhere; }
-  tbody tr:nth-child(even) { background: #f0f0f0; }
-  th:nth-child(1), td:nth-child(1) { width: 25%; text-align: left; padding-left: 5px; }
-  th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3) { width: 7%; }
-  th:nth-child(4), td:nth-child(4), th:nth-child(5), td:nth-child(5) { width: 8%; }
-  th:nth-child(6), td:nth-child(6) { width: 7%; }
-  th:nth-child(7), td:nth-child(7), th:nth-child(8), td:nth-child(8) { width: 10%; }
-  th:nth-child(9), td:nth-child(9) { width: 18%; }
-  .total { font-weight: 800; }
-  .grade-a, .grade-b, .grade-c, .grade-other { font-weight: 800; }
-  .summary { display: grid; grid-template-columns: 1fr 1fr 1fr; background: #eee; border: 1px solid #111; border-top: 0; }
-  .summary > div { text-align: center; padding: 5px 3px; border-right: 1px solid #aaa; }
+  .attendance .value { position: relative; top: -2px; display: block; font-size: 17px; font-weight: 700; line-height: 20px; margin-top: 4px; color: #000; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; margin: 0; }
+  th { background: #000; color: #fff; font-size: 10px; font-weight: 700; line-height: 12px; height: 32px; padding: 0 2px; border-right: 1px solid #555; text-align: center; letter-spacing: .035em; }
+  th:last-child { border-right: 0; }
+  th:first-child { text-align: left; padding-left: 5px; }
+  td { font-size: 10px; line-height: 12px; height: 25px; text-align: center; padding: 0 2px; border-right: 1px solid #ddd; border-bottom: 1px solid #ddd; color: #000; overflow: hidden; }
+  td:last-child { border-right: 0; }
+  tbody tr:nth-child(even) td { background: #f7f7f7; }
+  td.subject { text-align: left; padding-left: 5px; font-weight: 600; white-space: nowrap; }
+  td.total { font-weight: 700; }
+  td.grade { font-size: 13px; font-weight: 700; }
+  td.remark { font-size: 11px; color: #444; }
+  .summary { display: flex; height: 46px; background: #f0f0f0; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+  .summary > div { flex: 1 1 0; text-align: center; padding-top: 4px; border-right: 1px solid #ccc; }
   .summary > div:last-child { border-right: 0; }
-  .summary .label { font-size: 7px; margin-bottom: 2px; }
-  .summary .value { font-family: Georgia, serif; font-size: 14px; }
-  .key { border: 1px solid #111; border-top: 0; padding: 5px 6px; font-size: 7px; text-align: center; line-height: 1.3; }
-  .remarks { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #111; border-top: 0; }
-  .remarks > div { min-height: 82px; padding: 6px 8px 5px; }
-  .remarks > div:first-child { border-right: 1px solid #aaa; }
-  .remark-title { font-size: 7px; letter-spacing: .5px; font-weight: 700; color: #555; }
-  .remark-body { min-height: 32px; padding-top: 7px; font-family: Georgia, serif; font-size: 9px; }
-  .no-remark { color: #888; font-style: italic; }
-  .signature { border-top: 1px solid #aaa; padding-top: 4px; font-size: 7px; letter-spacing: .3px; color: #555; }
-  footer { display: flex; justify-content: space-between; align-items: center; background: #050505; color: #eee; padding: 6px 9px; font-size: 7px; }
-  @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  .summary .value { position: relative; top: -1px; display: block; font-size: 18px; font-weight: 700; line-height: 22px; margin-top: 3px; color: #000; }
+  .key { height: 28px; padding: 3px 8px 0; border-bottom: 1px solid #ccc; font-size: 11px; line-height: 16px; white-space: nowrap; color: #000; }
+  .key .key-title { font-size: 9px; font-weight: 700; letter-spacing: .06em; color: #555; margin-right: 11px; }
+  .key b { font-weight: 700; }
+  .key .sep { font-size: 16px; margin: 0 6.67px; }
+  .remarks { display: flex; height: 88px; border-top: 1px solid #000; }
+  .remarks > div { flex: 0 0 365px; width: 365px; padding: 8px 10px 0; position: relative; }
+  .remarks > div:first-child { border-right: 1px solid #ccc; }
+  .remark-title { position: relative; top: -1px; font-size: 9px; font-weight: 700; letter-spacing: .08em; line-height: 12px; color: #555; }
+  .remark-body { position: relative; top: -2px; height: 40px; padding-top: 6px; font-family: 'EB Garamond', Georgia, serif; font-size: 14px; line-height: 18px; color: #000; }
+  .no-remark { position: relative; top: -2px; font-size: 12px; font-style: italic; color: #888; }
+  .signature { position: absolute; left: 10px; right: 10px; bottom: 8px; border-top: 1px solid #ccc; padding-top: 5px; font-size: 9px; letter-spacing: .06em; line-height: 12px; color: #555; white-space: nowrap; overflow: hidden; }
+  footer > span { position: relative; top: -1px; }
+  footer { display: flex; justify-content: space-between; align-items: center; height: 28px; padding: 0 16px; background: #000; color: #ccc; font-size: 11px; }
 </style>
 </head>
 <body>
+<div class="page">
 <div class="report">
   <header class="masthead">
     <div class="school">
-      ${logoDataUri ? `<img class="logo" src="${escapeHtml(logoDataUri)}" alt="" />` : ''}
+      ${logoDataUri ? `<img class="logo" src="${escapeHtml(logoDataUri)}" alt="" />` : '<div class="logo-spacer"></div>'}
       <div class="school-copy">
         <div class="school-name">${escapeHtml(schoolName)}</div>
         <div class="motto">${escapeHtml(brand?.motto ?? '')}</div>
-        <div class="contact">${escapeHtml(address)}${address && phone ? ' | ' : ''}${escapeHtml(phone)}</div>
+        <div class="contact">${escapeHtml(address)}${address && phone ? '<span style="margin:0 6px">|</span>' : ''}${escapeHtml(phone)}</div>
       </div>
     </div>
     <div class="doc-title">
@@ -211,6 +226,7 @@ export function renderTermReportHtml(
   </section>
 
   <table class="subjects">
+    <colgroup><col style="width:190px"><col style="width:48px"><col style="width:50px"><col style="width:61px"><col style="width:64px"><col style="width:67px"><col style="width:85px"><col style="width:87px"><col style="width:78px"></colgroup>
     <thead><tr>
       <th>SUBJECT</th>
       <th>CA 1<br>(${maxima.ca1})</th>
@@ -234,28 +250,28 @@ export function renderTermReportHtml(
   </section>
 
   <section class="key">
-    <strong>KEY:</strong>
-    A 70–100 Excellent &nbsp; · &nbsp; B 60–69 Very Good &nbsp; · &nbsp; C 50–59 Good
-    &nbsp; · &nbsp; D 45–49 Fair &nbsp; · &nbsp; E 40–44 Poor &nbsp; · &nbsp; F 0–39 Fail
+    <span class="key-title">KEY:</span>
+    <b>A</b> 70–100 Excellent <span class="sep">&nbsp;·&nbsp;</span> <b>B</b> 60–69 Very Good <span class="sep">&nbsp;·&nbsp;</span> <b>C</b> 50–59 Good <span class="sep">&nbsp;·&nbsp;</span> <b>D</b> 45–49 Fair <span class="sep">&nbsp;·&nbsp;</span> <b>E</b> 40–44 Poor <span class="sep">&nbsp;·&nbsp;</span> <b>F</b> 0–39 Fail
   </section>
 
   <section class="remarks">
     <div>
       <div class="remark-title">CLASS TEACHER'S REMARK</div>
       <div class="remark-body">${classTeacherRemark}</div>
-      <div class="signature">CLASS TEACHER'S SIGNATURE: ______________________________</div>
+      <div class="signature">CLASS TEACHER'S SIGNATURE: ___________________________</div>
     </div>
     <div>
       <div class="remark-title">${secondRemarkLabel}</div>
       <div class="remark-body">${secondRemark}</div>
-      <div class="signature">${secondSignatureLabel}: ______________________________</div>
+      <div class="signature">${secondSignatureLabel}: ___________________________</div>
     </div>
   </section>
 
   <footer>
-    <span>${escapeHtml(schoolName)} · ${escapeHtml(address)}</span>
+    <span>${escapeHtml(schoolName)}<span style="margin:0 6px">·</span>${escapeHtml(address)}</span>
     <span>© ${display(term.academic_year, '')}</span>
   </footer>
+</div>
 </div>
 </body>
 </html>`;
