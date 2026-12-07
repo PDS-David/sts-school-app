@@ -197,7 +197,9 @@ export function renderTermReportHtml(
   .key .key-label { font-size: 10px; font-weight: 700; letter-spacing: 0; color: #555; }
   .key b { font-weight: 700; color: #111; }
   .key .dot { color: #555; }
-  .remarks { display: grid; grid-template-columns: 1fr 1fr; height: 87px; border-top: 2px solid #ccc; }
+  .remarks { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 87px; border-top: 2px solid #000; }
+  /* The supplied sheets draw a 1px #ccc line over a 1px #000 line under the key (2px in total). */
+  .remarks::before { content: ''; position: absolute; top: -2px; left: 0; right: 0; height: 1px; background: #ccc; }
   .remarks > div { display: flex; flex-direction: column; padding: 8px 10px 0; }
   .remarks > div:first-child { border-right: 1px solid #ccc; }
   .remark-title { font-size: 9px; letter-spacing: .75px; font-weight: 600; color: #555; }

@@ -264,3 +264,10 @@ test('summary bar has a 1px black rule on top, inside its fixed 46px box', () =>
   assert.match(html, /\.summary > div \{[^}]*padding: 5px 3px 0;/);
   assert.match(html, /\.summary \.value \{[^}]*margin-top: 3px;/);
 });
+
+test('rule under the key is a 1px #ccc line over a 1px #000 line (2px in total)', () => {
+  const html = renderTermReportHtml(report('primary'), primaryBrand, 'data:image/png;base64,logo');
+  assert.match(html, /\.remarks \{[^}]*height: 87px;[^}]*border-top: 2px solid #000;/);
+  assert.match(html, /\.remarks::before \{[^}]*top: -2px;[^}]*height: 1px;[^}]*background: #ccc;/);
+  assert.doesNotMatch(html, /border-top: 2px solid #ccc/);
+});
