@@ -196,11 +196,7 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
           </Card>
         )}
 
-        {user?.role === 'teacher' && !rosterProgressionSaved && <Card style={{ marginBottom: Spacing.md }}>
-          <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '700' }}>Waiting for class progression</Text>
-          <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>The class teacher must save this student's promote, retain or demote decision before any teacher can enter attendance, marks or remarks.</Text>
-        </Card>}
-        {(user?.role !== 'teacher' || rosterProgressionSaved) && <>
+        <>
         <Card style={{ marginBottom: Spacing.md }}>
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.sm }}>Enter or correct this student's records</Text>
           <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, lineHeight: 18, marginBottom: Spacing.sm }}>
@@ -252,7 +248,7 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
         </Card>
 
 
-        </>}
+        </>
       </ScrollView>
 
       {confirmAction && progression && (
