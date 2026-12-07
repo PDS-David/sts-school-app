@@ -107,7 +107,11 @@ router.get('/schedule', requireRole('admin'), async (req, res) => {
       ORDER BY e.class_name, u.full_name, u.username`,
     [schoolCode, termId],
   );
-  const dueAt = scheduleRows[0]?.due_at ?? null;
+  const { rows: deadlineRows } = await query(
+    'SELECT due_at FROM teacher_report_deadlines WHERE school_code=$1 AND term_id=$2',
+    [schoolCode, termId],
+  );
+  const dueAt = deadlineRows[0]?.due_at ?? null;
   const completed = scheduleRows.filter((row: any) => row.submission_status === 'accepted').length;
   const submitted = scheduleRows.filter((row: any) => row.submission_status === 'submitted').length;
   const returned = scheduleRows.filter((row: any) => row.submission_status === 'returned').length;
