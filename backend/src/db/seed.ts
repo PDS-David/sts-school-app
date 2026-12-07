@@ -22,6 +22,7 @@ const PRIMARY_SUBJECTS = [
 // "English Language" and "Literature-in-English"; do not seed duplicate rows.
 const SECONDARY_SUBJECTS = [
   'Agricultural Science',
+  'Business Studies',
   'Biology',
   'Bookkeeping',
   'Catering Craft',
@@ -39,6 +40,7 @@ const SECONDARY_SUBJECTS = [
   'Further Mathematics',
   'Geography',
   'Government',
+  'History',
   'Literature-in-English',
   'Mathematics',
   'Physical & Health Education',
