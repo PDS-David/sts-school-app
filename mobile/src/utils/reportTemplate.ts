@@ -94,9 +94,10 @@ export function renderTermReportHtml(
   const attendanceRate = hasAttendance && daysOpened > 0
     ? ((daysPresent ?? 0) / daysOpened) * 100
     : null;
+  // The supplied sheets print the attendance rate as a whole number (116/120 -> 97%).
   const attendanceRateLabel = attendanceRate === null
     ? '—'
-    : Number.isInteger(attendanceRate) ? String(attendanceRate) : attendanceRate.toFixed(1);
+    : String(Math.round(attendanceRate));
 
   const rows = scores.map((score: any) => `
     <tr>
@@ -108,7 +109,7 @@ export function renderTermReportHtml(
       <td class="${gradeClass(score.grade)}">${display(score.grade)}</td>
       <td>${optionalNumber(score.class_highest)}</td>
       <td>${classAverageLabel(score.class_average)}</td>
-      <td>${display(score.teacher_remark)}</td>
+      <td class="remark">${display(score.teacher_remark)}</td>
     </tr>`).join('');
 
   const schoolName = brand?.name ?? '';
@@ -137,7 +138,7 @@ export function renderTermReportHtml(
   .report { width: 100%; border: 2px solid #000; }
   .masthead { display: flex; align-items: center; justify-content: space-between; height: 78px; border-bottom: 2px solid #000; padding: 0 12px 0 12px; }
   .school { display: flex; align-items: center; gap: 14px; min-width: 0; }
-  .logo { width: 58px; height: 58px; flex: 0 0 58px; background: center / contain no-repeat; }
+  .logo { width: 58px; height: 58px; flex: 0 0 58px; box-sizing: border-box; border: 2px solid #aaa; border-radius: 50%; overflow: hidden; background: center / cover no-repeat; }
   ${logoDataUri ? `.logo { background-image: url('${escapeHtml(logoDataUri)}'); }` : ''}
   .school-copy { min-width: 0; position: relative; top: -1px; }
   .school-name { font-family: 'EB Garamond', Georgia, serif; font-size: 16px; font-weight: 700; line-height: 1.2; color: #111; position: relative; top: -1px; }
@@ -160,10 +161,12 @@ export function renderTermReportHtml(
   .attendance .label { font-size: 9px; letter-spacing: .56px; }
   .attendance .value { font-size: 17px; font-weight: 700; line-height: 1.1; margin-top: 2px; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0; }
-  th { height: 32px; background: #000; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1.15; padding: 4px 2px 0; border: 0; border-right: 1px solid #333; }
+  th { height: 33px; background: #000; color: #fff; font-size: 10px; font-weight: 700; line-height: 1.15; letter-spacing: 0.4px; padding: 2px 2px 0; border: 0; border-right: 1px solid #555; }
   th:last-child { border-right: 0; }
   td { height: 25px; font-size: 10px; line-height: 1; text-align: center; padding: 0 2px; border-bottom: 1px solid #ddd; border-right: 1px solid #ddd; overflow-wrap: anywhere; }
   td:last-child { border-right: 0; }
+  /* The header band is 33px (1px taller than before); the first body row gives that pixel back so every row below keeps its position. */
+  tbody tr:first-child td { height: 24px; }
   tbody tr:nth-child(even) { background: #f7f7f7; }
   th:nth-child(1), td:nth-child(1) { width: 25.93%; text-align: left; padding-left: 5px; font-weight: 600; }
   th:nth-child(2), td:nth-child(2) { width: 6.58%; }
@@ -174,18 +177,31 @@ export function renderTermReportHtml(
   th:nth-child(7), td:nth-child(7) { width: 11.66%; }
   th:nth-child(8), td:nth-child(8) { width: 11.93%; }
   th:nth-child(9), td:nth-child(9) { width: 10.70%; }
+  /* Primary sheet column widths, measured from the supplied primary report (secondary keeps the widths above). */
+  table.subjects.primary th:nth-child(1), table.subjects.primary td:nth-child(1) { width: 25.94%; }
+  table.subjects.primary th:nth-child(2), table.subjects.primary td:nth-child(2) { width: 6.57%; }
+  table.subjects.primary th:nth-child(3), table.subjects.primary td:nth-child(3) { width: 6.84%; }
+  table.subjects.primary th:nth-child(4), table.subjects.primary td:nth-child(4) { width: 8.19%; }
+  table.subjects.primary th:nth-child(5), table.subjects.primary td:nth-child(5) { width: 8.89%; }
+  table.subjects.primary th:nth-child(6), table.subjects.primary td:nth-child(6) { width: 9.07%; }
+  table.subjects.primary th:nth-child(7), table.subjects.primary td:nth-child(7) { width: 11.74%; }
+  table.subjects.primary th:nth-child(8), table.subjects.primary td:nth-child(8) { width: 11.79%; }
+  table.subjects.primary th:nth-child(9), table.subjects.primary td:nth-child(9) { width: 10.97%; }
   .total { font-weight: 700; }
+  td.remark { font-size: 11px; font-style: italic; color: #444; }
   .grade-a, .grade-b, .grade-c, .grade-other { font-size: 13px; font-weight: 700; }
-  .summary { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 46px; background: #eee; border-bottom: 1px solid #000; }
-  .summary > div { text-align: center; padding: 6px 3px 0; border-right: 1px solid #bbb; }
+  .summary { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 46px; background: #eee; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+  .summary > div { text-align: center; padding: 5px 3px 0; border-right: 1px solid #bbb; }
   .summary > div:last-child { border-right: 0; }
   .summary .label { font-size: 9px; letter-spacing: .5px; }
-  .summary .value { font-size: 18px; font-weight: 700; line-height: 1.1; margin-top: 2px; }
+  .summary .value { font-size: 18px; font-weight: 700; line-height: 1.1; margin-top: 3px; }
   .key { display: flex; align-items: center; gap: 15px; height: 26px; padding: 0 8px; font-size: 11px; color: #333; white-space: nowrap; }
   .key .key-label { font-size: 10px; font-weight: 700; letter-spacing: 0; color: #555; }
   .key b { font-weight: 700; color: #111; }
   .key .dot { color: #555; }
-  .remarks { display: grid; grid-template-columns: 1fr 1fr; height: 87px; border-top: 2px solid #ccc; }
+  .remarks { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 87px; border-top: 2px solid #000; }
+  /* The supplied sheets draw a 1px #ccc line over a 1px #000 line under the key (2px in total). */
+  .remarks::before { content: ''; position: absolute; top: -2px; left: 0; right: 0; height: 1px; background: #ccc; }
   .remarks > div { display: flex; flex-direction: column; padding: 8px 10px 0; }
   .remarks > div:first-child { border-right: 1px solid #ccc; }
   .remark-title { font-size: 9px; letter-spacing: .75px; font-weight: 600; color: #555; }
@@ -231,7 +247,7 @@ export function renderTermReportHtml(
     <div><span class="label">ATTENDANCE RATE</span><span class="value">${attendanceRateLabel}${attendanceRate === null ? "" : "%"}</span></div>
   </section>
 
-  <table class="subjects">
+  <table class="subjects${isPrimary ? ' primary' : ''}">
     <thead><tr>
       <th>SUBJECT</th>
       <th>CA 1<br>(${maxima.ca1})</th>

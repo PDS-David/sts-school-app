@@ -204,3 +204,77 @@ test('session PDF separates missing terms from incomplete assessments', () => {
   assert.ok(html.includes('Subjects complete for all terms'));
   assert.ok(html.includes('Subjects incomplete for session'));
 });
+
+test('primary term report uses its own measured column widths; secondary keeps the shared widths', () => {
+  const primaryHtml = renderTermReportHtml(report('primary'), primaryBrand, 'data:image/png;base64,logo');
+  const secondaryHtml = renderTermReportHtml(report('secondary'), secondaryBrand, 'data:image/png;base64,logo');
+
+  assert.match(primaryHtml, /<table class="subjects primary">/);
+  assert.match(secondaryHtml, /<table class="subjects">/);
+  assert.doesNotMatch(secondaryHtml, /subjects primary/);
+
+  const widths = [25.94, 6.57, 6.84, 8.19, 8.89, 9.07, 11.74, 11.79, 10.97];
+  assert.equal(Math.round(widths.reduce((sum, width) => sum + width, 0) * 100) / 100, 100);
+  widths.forEach((width, index) => {
+    const column = index + 1;
+    assert.ok(
+      primaryHtml.includes(`table.subjects.primary th:nth-child(${column}), table.subjects.primary td:nth-child(${column}) { width: ${width.toFixed(2)}%; }`),
+      `primary column ${column} width ${width}%`,
+    );
+  });
+  // The shared (secondary) widths are unchanged.
+  assert.match(primaryHtml, /th:nth-child\(5\), td:nth-child\(5\) \{ width: 8\.78%; \}/);
+});
+
+test('remark cells are italic grey 11px, and the em dash placeholder shares the style', () => {
+  for (const school of ['primary', 'secondary'] as const) {
+    const input = report(school);
+    input.scores.push({ ...input.scores[0], subject_name: 'Mathematics', teacher_remark: '' });
+    const html = renderTermReportHtml(input, school === 'primary' ? primaryBrand : secondaryBrand, 'data:image/png;base64,logo');
+    assert.match(html, /td\.remark \{ font-size: 11px; font-style: italic; color: #444; \}/);
+    assert.match(html, /<td class="remark">Excellent progress<\/td>/);
+    assert.match(html, /<td class="remark">—<\/td>/);
+  }
+  // The empty-state message is not a remark cell.
+  const empty = renderTermReportHtml({ ...report('primary'), scores: [] }, primaryBrand, 'data:image/png;base64,logo');
+  assert.match(empty, /<td colspan="9">No scores entered yet for this term\.<\/td>/);
+});
+
+test('attendance rate prints as a whole number like the supplied sheets', () => {
+  const rateFor = (days_present: number | null) => {
+    const input = report('secondary');
+    input.attendance = { days_opened: 120, days_present: days_present as any };
+    const html = renderTermReportHtml(input, secondaryBrand, 'data:image/png;base64,logo');
+    const match = /ATTENDANCE RATE<\/span><span class="value">([^<]*)<\/span>/.exec(html);
+    assert.ok(match, 'attendance rate cell present');
+    return match![1];
+  };
+
+  assert.equal(rateFor(116), '97%');   // 96.67 -> 97, not 96.7%
+  assert.equal(rateFor(119), '99%');   // 99.17 -> 99, not 99.2%
+  assert.equal(rateFor(0), '0%');
+  assert.equal(rateFor(120), '100%');
+  assert.equal(rateFor(null), '—');    // no attendance record stays a dash, never 0%
+});
+
+test('summary bar has a 1px black rule on top, inside its fixed 46px box', () => {
+  const html = renderTermReportHtml(report('secondary'), secondaryBrand, 'data:image/png;base64,logo');
+  assert.match(html, /\.summary \{[^}]*height: 46px;[^}]*border-top: 1px solid #000;[^}]*border-bottom: 1px solid #000;/);
+  // Padding and value margin are rebalanced so the 1px border does not move the label.
+  assert.match(html, /\.summary > div \{[^}]*padding: 5px 3px 0;/);
+  assert.match(html, /\.summary \.value \{[^}]*margin-top: 3px;/);
+});
+
+test('rule under the key is a 1px #ccc line over a 1px #000 line (2px in total)', () => {
+  const html = renderTermReportHtml(report('primary'), primaryBrand, 'data:image/png;base64,logo');
+  assert.match(html, /\.remarks \{[^}]*height: 87px;[^}]*border-top: 2px solid #000;/);
+  assert.match(html, /\.remarks::before \{[^}]*top: -2px;[^}]*height: 1px;[^}]*background: #ccc;/);
+  assert.doesNotMatch(html, /border-top: 2px solid #ccc/);
+});
+
+test('table header is a 33px band with 10px bold #555-divided labels; the first body row is 24px', () => {
+  const html = renderTermReportHtml(report('primary'), primaryBrand, 'data:image/png;base64,logo');
+  assert.match(html, /th \{[^}]*height: 33px;[^}]*font-size: 10px;[^}]*font-weight: 700;[^}]*letter-spacing: 0\.4px;[^}]*border-right: 1px solid #555;/);
+  assert.match(html, /tbody tr:first-child td \{ height: 24px; \}/);
+  assert.doesNotMatch(html, /border-right: 1px solid #333/);
+});
