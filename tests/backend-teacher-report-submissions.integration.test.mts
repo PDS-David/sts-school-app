@@ -271,9 +271,19 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     const teacherIds = [ids.classTeacherId, ids.subjectTeacherId, ids.outsiderId, ids.pendingTeacherId, ids.inactiveTeacherId, ids.reviewRequiredTeacherId, ids.mixedTeacherId].filter(Boolean);
     if (teacherIds.length) await query('DELETE FROM teacher_assignments WHERE user_id=ANY($1::uuid[])', [teacherIds]).catch(() => undefined);
     if (studentIds.length) {
-      await query('DELETE FROM report_roster_membership_events WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-      await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-      await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+      // Roster history is append-only and its student FK is RESTRICT. Keep
+      // these isolated test students as soft-deleted tombstones; never delete
+      // or rewrite historical membership events to make test cleanup pass.
+      await query(
+        `UPDATE report_roster_memberships
+            SET status='removed', removed_at=COALESCE(removed_at, clock_timestamp()), updated_at=clock_timestamp()
+          WHERE student_id=ANY($1::uuid[])`,
+        [studentIds],
+      ).catch(() => undefined);
+      await query(
+        'UPDATE students SET deleted_at=COALESCE(deleted_at, clock_timestamp()) WHERE id=ANY($1::uuid[])',
+        [studentIds],
+      ).catch(() => undefined);
     }
     const userIds = [ids.adminId, ...teacherIds].filter(Boolean);
     if (userIds.length) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [userIds]).catch(() => undefined);
