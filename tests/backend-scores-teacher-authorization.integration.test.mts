@@ -170,23 +170,25 @@ test('scores routes authorise teachers only through approved teacher_assignments
     await t_(async () => {
       assert.equal((await post(ct4, entry(s4a, subA))).status, 200, 'class teacher: subject A after saved progression');
       assert.equal((await post(ct4, entry(s4a, subB))).status, 200, 'class teacher: subject B after saved progression');
-      assert.equal((await post(st4A, entry(noProgress, subA))).status, 409,
-        'subject teachers cannot enter marks before the class placement is confirmed');
+      assert.equal((await post(st4A, entry(noProgress, subA))).status, 200,
+        'subject teachers can enter their exact approved subject before placement is recorded');
+      assert.equal((await row(noProgress, subA)).entered_by, st4A.id,
+        'the authorized subject-teacher write is persisted before placement is recorded');
       const subjectRemarkBeforeProgression = await call('PUT', '/remarks', st4A, {
         student_id: noProgress, subject_id: subA, term_id: tA, teacher_remark: 'Subject assessment note',
       });
-      assert.equal(subjectRemarkBeforeProgression.status, 409,
-        'subject-teacher remarks require the class placement decision');
+      assert.equal(subjectRemarkBeforeProgression.status, 200,
+        'subject-teacher remarks are available before placement is recorded');
       const classRemarkBeforeProgression = await call('PUT', '/remarks', ct4, {
         student_id: noProgress, subject_id: subA, term_id: tA, teacher_remark: 'Class teacher note',
       });
-      assert.equal(classRemarkBeforeProgression.status, 409,
-        'class-teacher subject remarks require the class placement decision');
-      assert.equal((await post(ct4, entry(noProgress, subB))).status, 409,
-        'class teachers cannot enter marks before the placement decision');
+      assert.equal(classRemarkBeforeProgression.status, 200,
+        'class-teacher subject remarks are available before placement is recorded');
+      assert.equal((await post(ct4, entry(noProgress, subB))).status, 200,
+        'class teachers can enter selected class subjects before placement is recorded');
       const subjectBulkBeforeProgression = await call('POST', '/bulk', st4A, { scores: [entry(noProgressBulk, subA)] });
-      assert.equal(subjectBulkBeforeProgression.status, 409,
-        'subject-teacher bulk marks require the placement decision');
+      assert.equal(subjectBulkBeforeProgression.status, 200,
+        'subject teachers can bulk-enter approved subjects before placement is recorded');
       await query(
         `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
          VALUES
