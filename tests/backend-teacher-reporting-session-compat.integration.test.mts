@@ -177,8 +177,8 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
         WHERE c.school_code='primary' AND c.name='Primary 4'`,
       [classTeacher.id, [subjectIds[0], subjectIds[1]]],
     );
-    // The required current-year placement decision is saved before this test exercises
-    // the approved teachers' subsequent record-entry and session-compatibility paths.
+    // Keep a placement event in this fixture to verify historical roster compatibility;
+    // it is not a prerequisite for ordinary reporting writes.
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
        VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
@@ -328,7 +328,12 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
       [p5, classTeacher.id, year],
     );
     assert.equal((await call(base, 'POST', '/scores', newToken, score(p4, subjectIds[0], termIds[0]))).status, 403, 'reassigned teacher loses the old class immediately');
-    assert.equal((await call(base, 'POST', '/scores', newToken, score(p5, subjectIds[0], termIds[0]))).status, 200, 'and gains the new class immediately after its progression is saved');
+    const selectedForNewClass = await call(base, 'POST', '/academic/class-subjects', newToken, {
+      class_name: 'Primary 5', name: `TCOMPAT Subject A ${suffix}`,
+    });
+    assert.equal(selectedForNewClass.status, 201, 'the reassigned class teacher can select an existing school subject for the new class without signing in again');
+    assert.equal((await call(base, 'POST', '/scores', newToken, score(p5, subjectIds[0], termIds[0]))).status, 200,
+      'the new approved class and selected subject are usable immediately after assignment changes');
 
     // Logout revokes the session at once.
     assert.equal((await call(base, 'POST', '/auth/logout', newToken)).status, 200);
