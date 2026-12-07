@@ -334,6 +334,17 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     const subjectTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
     assert.equal(subjectTeacherBeforeProgression.status, 200,
       'an authorized subject teacher may record marks before a progression decision');
+    const bulkBeforeProgression = await post('/bulk', {
+      scores: [score(subjectGateStudentId, subjectIds[1], termIds[0])],
+    }, classTeacher.token);
+    assert.equal(bulkBeforeProgression.status, 200,
+      'an authorized class teacher may submit a bulk mark before a progression decision');
+    const { rows: bulkSavedBeforeProgression } = await query(
+      'SELECT entered_by,total FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3',
+      [subjectGateStudentId, subjectIds[1], termIds[0]],
+    );
+    assert.equal(bulkSavedBeforeProgression.length, 1, 'the pre-progression bulk mark is persisted');
+    assert.equal(bulkSavedBeforeProgression[0].entered_by, classTeacher.id);
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
        VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
