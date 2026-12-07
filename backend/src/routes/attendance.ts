@@ -54,10 +54,7 @@ function validateDaysPresent(days_present: unknown, daysOpened: number | null): 
     return 'days_present must be a whole number';
   }
   if (days_present < 0) return 'days_present cannot be negative';
-  if (daysOpened === null || !Number.isSafeInteger(daysOpened) || daysOpened <= 0) {
-    return 'Attendance is not configured for this term. Ask an administrator to set Days School Opened (days_opened) to at least 1 in term settings before recording attendance.';
-  }
-  if (days_present > daysOpened) {
+  if (daysOpened !== null && Number.isSafeInteger(daysOpened) && daysOpened > 0 && days_present > daysOpened) {
     return `days_present (${days_present}) cannot exceed the term's days_opened (${daysOpened})`;
   }
   return null;
