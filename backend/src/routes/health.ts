@@ -29,11 +29,15 @@ export function createHealthRouter(
   const router = Router();
 
   router.get('/live', (_req, res) => {
+    // Health responses must not be conditionally cached as 304 by mobile clients.
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
     // Liveness is process-only. It must not fail because PostgreSQL is down.
     return res.status(200).json({ status: 'ok' });
   });
 
   router.get('/ready', async (_req, res) => {
+    // A readiness probe must always return its current DB state, not a cached 304.
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
     try {
       await checkDatabase();
       return res.status(200).json({ status: 'ok', checks: { database: 'ok' } });
