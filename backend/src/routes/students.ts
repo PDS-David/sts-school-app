@@ -153,13 +153,21 @@ router.post('/report-roster/confirm-class', requireRole('teacher'), async (req, 
     for (const student of rows) {
       const existing = await activeDecision(client, String(student.id), cycle.academicYear);
       if (existing) { alreadyDecided++; continue; }
+      const membershipUpdate = await client.query(
+        `UPDATE report_roster_memberships
+            SET changed_by=$1, updated_at=now()
+          WHERE student_id=$2 AND status='active' AND class_name=$3
+          RETURNING student_id`,
+        [user.id, student.id, className],
+      );
+      if (!membershipUpdate.rowCount) continue;
       await client.query(
         `INSERT INTO report_roster_membership_events
-           (student_id,event_type,to_class_name,actor_id,details)
-         VALUES($1,'retained',$2,$3,$4::jsonb)`,
+           (student_id,event_type,from_class_name,to_class_name,actor_id,details)
+         VALUES($1,'retained',$2,$2,$3,$4::jsonb)`,
         [student.id, className, user.id, JSON.stringify({
           academic_year: cycle.academicYear, decision: 'retain', actor_role: user.role,
-          source: 'teacher_optional_class_list_confirmation',
+          reason: 'teacher_optional_class_list_confirmation',
         })],
       );
       confirmed++;
