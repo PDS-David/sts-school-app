@@ -3,14 +3,12 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'rea
 import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../api/client';
-import { useAuth } from '../../api/AuthContext';
 import { Card, Btn, Input, SectionHeader } from '../../components/UI';
 import { Colors, Fonts, Spacing } from '../../theme';
 
 type Subject = { id: number; name: string; code?: string | null };
 
 export default function TeacherSubjectsScreen() {
-  const { user } = useAuth();
   const [classes, setClasses] = useState<string[]>([]);
   const [className, setClassName] = useState('');
   const [subjects, setSubjects] = useState<Subject[]>([]);
