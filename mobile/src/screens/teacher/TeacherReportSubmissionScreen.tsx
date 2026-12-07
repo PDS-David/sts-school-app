@@ -111,7 +111,7 @@ export default function TeacherReportSubmissionScreen() {
       } else {
         loadErrors.push('Could not load submission history: ' + (submissionResult.reason?.response?.data?.error ?? submissionResult.reason?.message ?? 'refresh to retry.'));
       }
-      if (loadErrors.length) setError(loadErrors.join('\\n'));
+      if (loadErrors.length) setError(loadErrors.join('\n'));
     } catch (e: any) {
       setError(e?.message ?? 'Could not load report submission details.');
     } finally {
