@@ -79,7 +79,7 @@ export default function TeacherDashboardHomeScreen({ navigation }: any) {
           <View style={{ marginBottom: Spacing.md }}>
             <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '800' }}>Reporting sequence</Text>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>
-              Class teachers can enter marks, attendance and report remarks for their approved class at any time. Promote, retain and demote decisions are separate roster-management actions and are not prerequisites for reporting. Subject teachers can enter marks and subject remarks only for their approved class-subject pairs.
+              Class teachers must first confirm every student's placement for the current academic year by promoting, demoting or retaining each student. After confirmation, class teachers can enter marks, attendance and report remarks; subject teachers can enter marks and subject remarks for their approved class-subject pairs once the class teacher has confirmed the student's placement.
             </Text>
           </View>
           <TeacherRosterList
