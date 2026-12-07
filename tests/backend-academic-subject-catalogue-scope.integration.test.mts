@@ -90,30 +90,19 @@ test('GET /academic/subjects: class teachers see every school subject, subject t
       subjects[key] = Number(rows[0].id);
     }
 
-    const addPackage = async (schoolCode: string, className: string, subjectName: string) => {
-      const sourceId = `catalogue-test-${randomUUID()}`;
-      sourceIds.push(sourceId);
-      await query(
-        `INSERT INTO nerdc_curriculum_packages(
-           school_code,class_name,subject_name,source_id,source_title,edition,source_url,
-           source_sha256,topic_count,status
-         ) VALUES($1,$2,$3,$4,$5,'test','https://example.invalid/catalogue-test',$6,1,'ACTIVE')`,
-        [schoolCode, className, subjectName, sourceId, sourceId, randomUUID().replaceAll('-', '').padEnd(64, '0').slice(0, 64)],
-      );
-    };
-
     const { rows: subjectRows } = await query(
       'SELECT id,name FROM subjects WHERE school_code=$1 AND id=ANY($2::int[])',
       ['primary', Object.values(subjects)],
     );
     const subjectName = Object.fromEntries(subjectRows.map((row: any) => [Number(row.id), row.name])) as Record<number, string>;
 
-    // The same Mathematics subject occurs in both curricula; English is also shared.
-    await addPackage('primary', classA, subjectName[subjects.mathematics]);
-    await addPackage('primary', classA, subjectName[subjects.english]);
-    await addPackage('primary', classB, subjectName[subjects.mathematics]);
-    await addPackage('primary', classB, subjectName[subjects.english]);
-    await addPackage('primary', classB, subjectName[subjects.science]);
+    // Explicit class-teacher selection is independent of lesson packages.
+    await query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       VALUES('primary',$1,$2,TRUE,$3,$3)`,
+      [classIds[classA], subjects.mathematics, teachers.single.id],
+    );
 
     // A same-named class and subject in another school must never enter this school's result.
     const { rows: foreignRows } = await query(
@@ -121,7 +110,6 @@ test('GET /academic/subjects: class teachers see every school subject, subject t
       ['secondary', `Catalogue Foreign ${suffix}`, `CAT-F-${suffix.slice(0, 8)}`],
     );
     foreignSubjectId = Number(foreignRows[0].id);
-    await addPackage('secondary', classA, `Catalogue Foreign ${suffix}`);
 
     const grant = async (teacherId: string, className: string, role: 'class_teacher' | 'subject_teacher', subjectId?: number) => {
       await query(
@@ -197,7 +185,7 @@ test('GET /academic/subjects: class teachers see every school subject, subject t
     );
     assert.equal(unassigned.status, 403);
 
-    // Explicit cross-school selection is rejected; foreign curriculum rows never leak.
+    // Explicit cross-school selection is rejected; foreign-school subjects never leak.
     const crossSchool = await getSubjects(teachers.single.token, '/subjects?school_code=secondary');
     assert.equal(crossSchool.status, 403);
     assert.ok(!ids(multi.body).includes(foreignSubjectId), 'another school\'s subjects never leak');
@@ -240,8 +228,7 @@ test('GET /academic/subjects: class teachers see every school subject, subject t
       await new Promise<void>(resolve => server!.close(() => resolve()));
     }
     if (sourceIds.length) {
-      await query('DELETE FROM nerdc_curriculum_packages WHERE source_id=ANY($1::text[])', [sourceIds]).catch(() => undefined);
-    }
+      }
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [teacherIds]).catch(() => undefined);
     await query('DELETE FROM subjects WHERE school_code=$1 AND name LIKE $2', ['primary', `Catalogue % ${suffix}`]).catch(() => undefined);
     await query('DELETE FROM subjects WHERE school_code=$1 AND name=$2', ['secondary', `Catalogue Foreign ${suffix}`]).catch(() => undefined);
