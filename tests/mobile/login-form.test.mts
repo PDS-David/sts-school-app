@@ -75,7 +75,7 @@ test('sign-in screen has one unified credential field and no credential-mode sel
 test('admin can assign additional classes to an existing class teacher', () => {
   const source = readFileSync(resolve(process.cwd(), 'mobile/src/screens/AdminUsersScreen.tsx'), 'utf8');
   assert.ok(source.includes('Additional classes requiring class-teacher review'));
-  assert.ok(source.includes('review-only until an administrator explicitly approves a separate class-teacher assignment'));
+  assert.ok(source.includes('Additional classes selected here are administrator allocations. They become active for an approved teacher when you save; removing a class withdraws its access.'));
   assert.ok(source.includes('payload.assigned_class_names = form.assigned_class_names;'));
   assert.ok(source.includes('assigned_class_names: selected'));
 });
