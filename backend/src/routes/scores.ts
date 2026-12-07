@@ -132,7 +132,7 @@ async function validateScoreWriteScope(
     // teacher's school; the central service then re-verifies class, subject and the approved
     // assignment, so no client-supplied value is trusted.
     const { rows: classRows } = await client.query(
-      'SELECT id FROM classes WHERE school_code=$1 AND name=$2 LIMIT 1',
+      'SELECT id FROM classes WHERE school_code=$1 AND name=$2 LIMIT 1 FOR SHARE',
       [student.school_code, physicalClassName],
     );
     const notAssigned = { status: 403, error: 'You can only write scores for your assigned classes and subjects.' };
