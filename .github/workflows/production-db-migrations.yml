@@ -173,7 +173,7 @@ jobs:
               old_count = int(before[table])
               new_count = int(after[table])
               # Production already has migrations 0001-0025, including 0024.
-              # This apply is limited to 0026/0027/0028/0029, so every pre-existing
+              # This apply includes additive migrations 0026/0027/0028/0029 and 0034, so every pre-existing
               # application table must retain its exact row count.
               if new_count != old_count:
                   changed.append((table, old_count, new_count))
@@ -187,11 +187,11 @@ jobs:
                   print(f"Unexpected row-count change: {table}: {old_count} -> {new_count}")
               sys.exit(1)
 
-          if added not in ([], ["teacher_assignments"], ["attendance_idempotency_keys"], ["attendance_idempotency_keys", "teacher_assignments"]):
+          if added not in ([], ["teacher_assignments"], ["attendance_idempotency_keys"], ["teacher_report_deadlines"], ["attendance_idempotency_keys", "teacher_assignments"], ["teacher_assignments", "teacher_report_deadlines"], ["attendance_idempotency_keys", "teacher_report_deadlines"], ["attendance_idempotency_keys", "teacher_assignments", "teacher_report_deadlines"]):
               print("::error::Unexpected new application tables appeared during the 0026/0027/0028/0029 migration window: " + ", ".join(added))
               sys.exit(1)
           if added:
-              print("Expected additive tables created by migrations 0026/0029: teacher_assignments and attendance_idempotency_keys")
+              print("Expected additive tables created by migrations 0026/0029/0034: teacher_assignments, attendance_idempotency_keys and teacher_report_deadlines")
           print("All pre-existing application table row counts are unchanged.")
           PY
           migration_file_count="$(find backend/migrations -maxdepth 1 -type f -name '[0-9][0-9][0-9][0-9]_*.sql' | wc -l | tr -d ' ')"
@@ -204,6 +204,9 @@ jobs:
             IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0026' AND name = '0026_teacher_assignments.sql') THEN RAISE EXCEPTION 'Migration 0026 is missing or has the wrong name'; END IF;
             IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0028' AND name = '0028_teacher_self_registration_assignments.sql') THEN RAISE EXCEPTION 'Migration 0028 is missing or has the wrong name'; END IF;
             IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0029' AND name = '0029_attendance_versions_and_idempotency.sql') THEN RAISE EXCEPTION 'Migration 0029 is missing or has the wrong name'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '0034' AND name = '0034_admin_owned_teacher_report_deadlines.sql') THEN RAISE EXCEPTION 'Migration 0034 is missing or has the wrong name'; END IF;
+            IF to_regclass('public.teacher_report_deadlines') IS NULL THEN RAISE EXCEPTION 'teacher_report_deadlines table missing'; END IF;
+            IF (SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND indexname='teacher_report_deadlines_term_idx') <> 1 THEN RAISE EXCEPTION 'teacher_report_deadlines index missing'; END IF;
             IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='attendance' AND column_name='version' AND column_default='1' AND is_nullable='NO') THEN RAISE EXCEPTION 'attendance.version missing or incorrectly defined'; END IF;
             IF to_regclass('public.attendance_idempotency_keys') IS NULL THEN RAISE EXCEPTION 'attendance_idempotency_keys table missing'; END IF;
             IF (SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND indexname='attendance_idempotency_created_at_idx') <> 1 THEN RAISE EXCEPTION 'attendance idempotency index missing'; END IF;
@@ -272,5 +275,5 @@ jobs:
             echo '- Report-roster tables, three indexes, append-only function and two triggers exist; no provisional 0005 backfill or unaudited enrolment is active; explicitly sourced physical-roster enrolments remain valid.'
             echo '- Existing student rows are preserved; provisional 0005 memberships are inactive until the physical source roster is reconciled.'
             echo '- No unvalidated constraints or invalid indexes.'
-            echo '- All pre-existing application table row counts are unchanged; teacher assignment and attendance idempotency tables, indexes, constraints, self_registration origin, attendance versioning and tenant-scope invariants are verified.'
+            echo '- All pre-existing application table row counts are unchanged; teacher assignment, attendance idempotency and administrator-owned report deadline tables, indexes, constraints, self_registration origin, attendance versioning and tenant-scope invariants are verified.'
           } >> "$GITHUB_STEP_SUMMARY"
