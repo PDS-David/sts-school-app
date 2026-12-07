@@ -196,6 +196,14 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
     const currentTerm = await call(base, 'GET', '/academic/terms/current', ct.access_token);
     assert.equal(currentTerm.status, 200);
     assert.equal(Number(currentTerm.json.term.id), termIds[0], 'current term is available to the approved teacher');
+    await query('UPDATE terms SET is_current=FALSE WHERE school_code=$1', ['primary']);
+    const noCurrentTerm = await call(base, 'GET', '/academic/terms/current', ct.access_token);
+    assert.equal(noCurrentTerm.status, 200);
+    assert.equal(noCurrentTerm.json.term, null, 'absence of a current term is explicit, not an authorization failure');
+    const selectableTerms = await call(base, 'GET', '/academic/terms', ct.access_token);
+    assert.ok(selectableTerms.json.terms.some((item: any) => Number(item.id) === termIds[0]),
+      'the teacher can still select an existing term when no term is marked current');
+    await query('UPDATE terms SET is_current=TRUE WHERE id=$1', [termIds[0]]);
     const ctRoster = await call(base, 'GET', '/students', ct.access_token);
     assert.equal(ctRoster.status, 200, 'class teacher can load the roster through the session middleware');
     const ctIds = rosterIds(ctRoster.json);
