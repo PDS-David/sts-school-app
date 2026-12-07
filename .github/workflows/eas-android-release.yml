@@ -17,6 +17,7 @@ on:
         type: choice
         options:
           - teacher-apk
+          - teacher-apk-local
           - production-aab
         default: teacher-apk
 
@@ -61,6 +62,21 @@ jobs:
         if: env.BUILD_TARGET == 'teacher-apk'
         working-directory: mobile
         run: npx eas-cli@latest build --platform android --profile preview --non-interactive --wait --json > ../artifacts/eas-teacher-apk.json 2> ../artifacts/eas-stderr.log || { cat ../artifacts/eas-stderr.log >&2; exit 1; }
+      # Builds the same preview APK on this runner (no EAS cloud build credit used),
+      # signed with the existing remote Expo keystore so it installs as an upgrade.
+      - name: Set up Java for local Android build
+        if: env.BUILD_TARGET == 'teacher-apk-local'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Build teacher APK locally on the runner
+        if: env.BUILD_TARGET == 'teacher-apk-local'
+        working-directory: mobile
+        env:
+          EAS_NO_VCS: "1"
+        run: |
+          npx eas-cli@latest build --local --platform android --profile preview --non-interactive --output ../artifacts/sts-school-teacher-update.apk 2> ../artifacts/eas-stderr.log || { cat ../artifacts/eas-stderr.log >&2; exit 1; }
       - name: Build production Android App Bundle
         if: env.BUILD_TARGET == 'production-aab'
         working-directory: mobile
@@ -68,7 +84,7 @@ jobs:
       - name: Capture EAS build logs when cloud build fails
         if: failure()
         run: |
-          if [ "$BUILD_TARGET" = "teacher-apk" ]; then RECEIPT="artifacts/eas-teacher-apk.json"; else RECEIPT="artifacts/eas-production-aab.json"; fi
+          if [ "$BUILD_TARGET" = "teacher-apk-local" ]; then RECEIPT="artifacts/none.json"; elif [ "$BUILD_TARGET" = "teacher-apk" ]; then RECEIPT="artifacts/eas-teacher-apk.json"; else RECEIPT="artifacts/eas-production-aab.json"; fi
           if [ -s "$RECEIPT" ]; then
             LOG_URL="$(node --input-type=module -e "import { readFileSync } from 'node:fs'; const p=JSON.parse(readFileSync(process.argv[1],'utf8')); const b=Array.isArray(p)?p[0]:p; process.stdout.write(b?.logFiles?.[0] ?? '');" "$RECEIPT")"
             if [ -n "$LOG_URL" ]; then
