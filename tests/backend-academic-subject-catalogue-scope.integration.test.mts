@@ -62,7 +62,6 @@ test('GET /academic/subjects: class teachers see every school subject, subject t
   };
   const teacherIds = Object.values(teachers).map(t => t.id);
   const createdClassNames = [classA, classB, unassignedClass];
-  const sourceIds: string[] = [];
   let foreignSubjectId = 0;
   let server: Server | undefined;
 
@@ -89,12 +88,6 @@ test('GET /academic/subjects: class teachers see every school subject, subject t
       );
       subjects[key] = Number(rows[0].id);
     }
-
-    const { rows: subjectRows } = await query(
-      'SELECT id,name FROM subjects WHERE school_code=$1 AND id=ANY($2::int[])',
-      ['primary', Object.values(subjects)],
-    );
-    const subjectName = Object.fromEntries(subjectRows.map((row: any) => [Number(row.id), row.name])) as Record<number, string>;
 
     // Explicit class-teacher selection is independent of lesson packages.
     await query(
