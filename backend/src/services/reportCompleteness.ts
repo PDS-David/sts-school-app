@@ -112,11 +112,6 @@ export async function getExpectedCurriculumSubjects(
            JOIN subjects s ON s.id=ta.subject_id AND s.school_code=ta.school_code
           WHERE ta.school_code=$1 AND c.name=$2
             AND ta.role='subject_teacher' AND ta.status='approved'
-            AND NOT EXISTS (
-              SELECT 1 FROM teacher_assignments ct
-               WHERE ct.school_code=ta.school_code AND ct.class_id=ta.class_id
-                 AND ct.role='class_teacher' AND ct.status='approved'
-            )
        ) selected_subject
       WHERE ($3::int[] IS NULL OR selected_subject.id=ANY($3::int[]))
       ORDER BY selected_subject.name`,
@@ -131,8 +126,9 @@ export async function getExpectedCurriculumSubjects(
 /**
  * Return completeness for students in the active physical report roster.
  *
- * Expected subjects are sourced from the class teacher's explicit subject selections,
- * or (for subject-only classes) the exact approved subject-teacher allocations. NERDC
+ * Expected subjects are the union of class-teacher selections and exact approved
+ * subject-teacher allocations. Either authorized workflow can therefore contribute
+ * subjects to a class report without requiring a curriculum package. NERDC
  * lesson-package activation is not a prerequisite for physical report subjects.
  *
  * Teacher access is resolved here from approved teacher_assignments. The supplied
@@ -179,11 +175,6 @@ export async function getStudentTermCompleteness(
                JOIN subjects s ON s.id=ta.subject_id AND s.school_code=ta.school_code
               WHERE ta.school_code=st.school_code AND c.name=rrm.class_name
                 AND ta.role='subject_teacher' AND ta.status='approved'
-                AND NOT EXISTS (
-                  SELECT 1 FROM teacher_assignments ct
-                   WHERE ct.school_code=ta.school_code AND ct.class_id=ta.class_id
-                     AND ct.role='class_teacher' AND ct.status='approved'
-                )
            ) selected_subject
        ) expected ON TRUE
        LEFT JOIN scores sc
