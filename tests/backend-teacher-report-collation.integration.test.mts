@@ -26,7 +26,6 @@ test('teacher report collation is per-student and follows approved class/subject
   const studentIds: string[] = [];
   const classIds: number[] = [];
   const subjectIds: number[] = [];
-  const packageIds: number[] = [];
   const termIds: number[] = [];
   let server: Server | undefined;
 
@@ -49,20 +48,7 @@ test('teacher report collation is per-student and follows approved class/subject
     const englishId = Number(subjects.find(row => row.name === 'English Language')!.id);
     subjectIds.push(mathId, englishId);
 
-    // T-007 report totals/rankings are certified only against an ACTIVE curriculum.
-    for (const className of [classA, classB]) {
-      for (const [subjectName] of [['Mathematics'], ['English Language']] as const) {
-        const fingerprint = randomUUID().replaceAll('-', '').padEnd(64, '0');
-        const { rows: packages } = await query(
-          `INSERT INTO nerdc_curriculum_packages
-            (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
-           VALUES($1,$2,$3,$4,'Teacher report collation test curriculum','2026','https://example.test/curriculum',$5,1,'ACTIVE')
-           RETURNING id`,
-          [schoolCode, className, subjectName, `t003a06-${className}-${subjectName}-${suffix}`, fingerprint],
-        );
-        packageIds.push(Number(packages[0].id));
-      }
-    }
+
 
     const { rows: terms } = await query(
       `INSERT INTO terms(name,academic_year,school_code,days_opened,is_current)
@@ -117,6 +103,17 @@ test('teacher report collation is per-student and follows approved class/subject
       `INSERT INTO teacher_assignments(user_id,school_code,class_id,subject_id,role,status,origin)
        VALUES($1,$2,$3,$4,'subject_teacher','approved','admin')`,
       [subjectTeacher.id, schoolCode, classId(schoolCode, classA), mathId],
+    );
+
+    // Reporting subjects are explicitly selected by the class teacher; report
+    // collation does not require an ACTIVE lesson curriculum package.
+    await query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       SELECT $1,c.id,v.subject_id,TRUE,$2,$2
+         FROM classes c CROSS JOIN unnest($3::int[]) AS v(subject_id)
+        WHERE c.school_code=$1 AND c.name=ANY($4::text[])`,
+      [schoolCode, multiClassTeacher.id, [mathId, englishId], [classA, classB]],
     );
 
     async function makeStudent(label: string, className: string, school = schoolCode): Promise<string> {
@@ -269,7 +266,6 @@ test('teacher report collation is per-student and follows approved class/subject
     }
     if (users.length) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [users.map(user => user.id)]).catch(() => undefined);
     if (termIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]).catch(() => undefined);
-    if (packageIds.length) await query('DELETE FROM nerdc_curriculum_packages WHERE id=ANY($1::int[])', [packageIds]).catch(() => undefined);
     if (subjectIds.length) await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [subjectIds]).catch(() => undefined);
     if (classIds.length) await query('DELETE FROM classes WHERE id=ANY($1::int[])', [classIds]).catch(() => undefined);
     // Keep fixture schools because append-only progression events retain student anchors.
