@@ -143,18 +143,21 @@ export default function TeacherReportSubmissionScreen() {
             problems.push(student.full_name + ': report could not be verified.');
             continue;
           }
+          let studentHasProblems = false;
           if (report.completeness?.status === 'incomplete') {
             problems.push(student.full_name + ': one or more started assessments have missing components.');
-            continue;
+            studentHasProblems = true;
           }
           if (report.report_scope === 'class_teacher' && Number(report.term?.days_opened) < 1) {
             daysOpenedNotConfigured = true;
           } else if (report.report_scope === 'class_teacher' &&
               (report.attendance?.days_present === null || report.attendance?.days_present === undefined)) {
             problems.push(student.full_name + ': attendance has not been entered for this term.');
-            continue;
+            studentHasProblems = true;
           }
-          reports.push({ ...report, student: { ...report.student, school_code: user.school_code } });
+          if (!studentHasProblems) {
+            reports.push({ ...report, student: { ...report.student, school_code: user.school_code } });
+          }
         } catch (studentError: any) {
           problems.push(student.full_name + ': ' + (studentError?.response?.data?.error ?? studentError?.message ?? 'report could not be loaded.'));
         }
