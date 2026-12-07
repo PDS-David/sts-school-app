@@ -137,7 +137,7 @@ export function renderTermReportHtml(
   .report { width: 100%; border: 2px solid #000; }
   .masthead { display: flex; align-items: center; justify-content: space-between; height: 78px; border-bottom: 2px solid #000; padding: 0 12px 0 12px; }
   .school { display: flex; align-items: center; gap: 14px; min-width: 0; }
-  .logo { width: 58px; height: 58px; flex: 0 0 58px; background: center / contain no-repeat; }
+  .logo { width: 58px; height: 58px; flex: 0 0 58px; box-sizing: border-box; border: 2px solid #aaa; border-radius: 50%; overflow: hidden; background: center / cover no-repeat; }
   ${logoDataUri ? `.logo { background-image: url('${escapeHtml(logoDataUri)}'); }` : ''}
   .school-copy { min-width: 0; position: relative; top: -1px; }
   .school-name { font-family: 'EB Garamond', Georgia, serif; font-size: 16px; font-weight: 700; line-height: 1.2; color: #111; position: relative; top: -1px; }
