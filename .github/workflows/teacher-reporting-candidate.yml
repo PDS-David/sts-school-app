@@ -20,6 +20,7 @@ on:
       - "tests/backend-student-report-term-scope.integration.test.mts"
       - "tests/backend-attendance-*.test.mts"
       - "tests/mobile/**"
+      - "tests/mobile-actionable-recovery-guidance.test.cjs"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/teacher-reporting-candidate.yml"
@@ -29,11 +30,11 @@ permissions:
 
 concurrency:
   group: sts-teacher-workflow-validation-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # Preserve active acceptance runs; newer commits queue rather than cancelling the end-to-end test mid-run.
+  cancel-in-progress: false
 
 jobs:
   teacher-start:
-    if: github.event_name == 'push' || github.head_ref == 'integration/teacher-allocation-reporting-combined-20261203' || github.head_ref == 'integration/teacher-reporting-candidate-20261203'
     name: Combined teacher sign-in, marks, attendance and remarks
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -146,6 +147,8 @@ jobs:
           tests/mobile/teacher-reporting-workflow.test.mts
           tests/mobile/teacher-roster-workflow.test.mts
           tests/mobile/teacher-dashboard-home-screen.test.mts
+      - name: Run actionable teacher recovery guidance contracts
+        run: node --test tests/mobile-actionable-recovery-guidance.test.cjs
       - name: Run report template regressions
         run: node --import tsx --test tests/mobile/report-template.test.mts tests/mobile/session-report-template.test.mts
       - name: Typecheck backend
