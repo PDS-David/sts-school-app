@@ -19,7 +19,7 @@ const ITEMS: { icon: keyof typeof Ionicons.glyphMap; label: string; sub: string;
   { icon: 'chatbubble-outline', label: 'Subject Remarks', sub: 'Add or edit your subject remark for each student (marks are not changed)', screen: 'SubjectRemarks', color: '#AD1457' },
   { icon: 'calendar-outline', label: 'Attendance', sub: 'Record and correct students’ attendance', screen: 'Attendance', color: '#E65100' },
   { icon: 'chatbox-ellipses-outline', label: 'Report Remarks', sub: 'Edit the class-teacher remark and view the principal/head-teacher remark', screen: 'ReportRemarks', color: '#6A1B9A' },
-  { icon: 'swap-vertical-outline', label: 'Promote / Retain / Demote', sub: 'Manage student progression separately from report entry (choose the class first if you have more than one)', screen: 'PromoteStudents', color: '#00695C' },
+  { icon: 'swap-vertical-outline', label: 'Promote / Retain / Demote', sub: 'Required first step: confirm each student's current-year placement by promoting, retaining or demoting (choose the class first if you have more than one)', screen: 'PromoteStudents', color: '#00695C' },
 ];
 
 export default function TeacherClassesScreen({ navigation }: any) {
