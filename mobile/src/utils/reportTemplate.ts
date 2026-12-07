@@ -141,13 +141,16 @@ export function renderTermReportHtml(
   .logo { width: 58px; height: 58px; flex: 0 0 58px; box-sizing: border-box; border: 2px solid #aaa; border-radius: 50%; overflow: hidden; background: center / cover no-repeat; }
   ${logoDataUri ? `.logo { background-image: url('${escapeHtml(logoDataUri)}'); }` : ''}
   .school-copy { min-width: 0; position: relative; top: -1px; }
-  .school-name { font-family: 'EB Garamond', Georgia, serif; font-size: 16px; font-weight: 700; line-height: 1.2; color: #111; position: relative; top: -1px; }
+  .school-name { font-family: 'EB Garamond', Georgia, serif; font-size: 16px; font-weight: 700; line-height: 1.2; color: #111; position: relative; top: -2px; }
   .motto { font-family: 'EB Garamond', Georgia, serif; font-size: 12px; font-style: italic; margin-top: 1px; color: #555; }
-  .contact { font-size: 11.3px; margin-top: 4px; color: #555; }
-  .doc-title { border-left: 1px solid #aaa; padding: 6px 0 6px 13px; margin-left: 14px; text-align: right; white-space: nowrap; }
-  .doc-title .eyebrow { display: block; font-size: 10px; letter-spacing: 1.2px; color: #777; }
-  .doc-title strong { display: block; font-family: 'EB Garamond', Georgia, serif; font-size: 19px; font-weight: 700; line-height: 1.1; margin-top: 5px; }
-  .doc-title small { display: block; font-size: 12px; color: #555; margin-top: -1px; }
+  .contact { font-size: 11px; margin-top: 4px; color: #555; position: relative; top: 1px; }
+  .contact .sep { margin: 0 2.9px 0 3.2px; }
+  .doc-title { position: relative; padding: 6px 0 6px 14px; margin-left: 14px; text-align: right; white-space: nowrap; }
+  /* The supplied sheets draw the divider as a 54px #bbb line centred on the masthead, 1px left of the text block's edge (not a full-height border). */
+  .doc-title::before { content: ''; position: absolute; left: -1px; top: 50%; height: 54px; margin-top: -27px; width: 1px; background: #bbb; }
+  .doc-title .eyebrow { display: block; font-size: 10px; letter-spacing: 1.2px; color: #777; position: relative; top: -1px; }
+  .doc-title strong { display: block; font-family: 'EB Garamond', Georgia, serif; font-size: 19px; font-weight: 700; line-height: 1.1; margin-top: 5px; position: relative; top: -1px; }
+  .doc-title small { display: block; font-size: 12px; color: #555; margin-top: -1px; position: relative; top: 1px; }
   .student-info { display: grid; grid-template-columns: repeat(4, 1fr); height: 40px; border-bottom: 1px solid #000; }
   .student-info > div { min-width: 0; padding: 6px 8px 0; border-right: 1px solid #ccc; }
   .student-info > div:last-child { border-right: 0; }
@@ -220,7 +223,7 @@ export function renderTermReportHtml(
       <div class="school-copy">
         <div class="school-name">${escapeHtml(schoolName)}</div>
         <div class="motto">${escapeHtml(brand?.motto ?? '')}</div>
-        <div class="contact">${escapeHtml(address)}${address && phone ? ' | ' : ''}${escapeHtml(phone)}</div>
+        <div class="contact">${escapeHtml(address)}${address && phone ? ' <span class="sep">|</span> ' : ''}${escapeHtml(phone)}</div>
       </div>
     </div>
     <div class="doc-title">

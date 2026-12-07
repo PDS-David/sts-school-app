@@ -284,3 +284,17 @@ test('remarks block is 89px tall so the signature rule and footer sit 2px lower 
   assert.match(html, /\.remarks \{[^}]*height: 89px;/);
   assert.doesNotMatch(html, /\.remarks \{[^}]*height: 87px;/);
 });
+
+test('masthead text sits where the supplied sheets put it: 11px contact line with its own | span, offset text lines, 54px #bbb divider', () => {
+  const brand = { ...primaryBrand, address: 'Olosan Road, Alakia, Ibadan', phone: '+2348107551000' };
+  const html = renderTermReportHtml(report('primary'), brand as any, 'data:image/png;base64,logo');
+  assert.match(html, /\.contact \{[^}]*font-size: 11px;[^}]*top: 1px;/);
+  assert.match(html, /<div class="contact">Olosan Road, Alakia, Ibadan <span class="sep">\|<\/span> \+2348107551000<\/div>/);
+  assert.match(html, /\.contact \.sep \{[^}]*margin:/);
+  assert.match(html, /\.school-name \{[^}]*top: -2px;/);
+  assert.match(html, /\.doc-title \.eyebrow \{[^}]*top: -1px;/);
+  assert.match(html, /\.doc-title strong \{[^}]*top: -1px;/);
+  assert.match(html, /\.doc-title small \{[^}]*top: 1px;/);
+  assert.match(html, /\.doc-title::before \{[^}]*height: 54px;[^}]*background: #bbb;/);
+  assert.doesNotMatch(html, /\.doc-title \{[^}]*border-left/);
+});
