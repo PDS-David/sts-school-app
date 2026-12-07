@@ -6,6 +6,7 @@ name: EAS teacher and production release
 on:
   # This targeted release-config commit also starts the approved teacher APK build.
 # APK source includes optional class-list confirmation and attendance without days_opened.
+# Push-triggered builds use the local runner to avoid the exhausted EAS cloud-build quota.
   push:
     branches: [master]
     paths:
@@ -36,7 +37,7 @@ jobs:
     timeout-minutes: 30
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      BUILD_TARGET: ${{ inputs.build_target || 'teacher-apk' }}
+      BUILD_TARGET: ${{ inputs.build_target || 'teacher-apk-local' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
