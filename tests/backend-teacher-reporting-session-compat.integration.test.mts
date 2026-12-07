@@ -17,6 +17,7 @@ import express from 'express';
 import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import authRouter from '../backend/src/routes/auth.js';
+import academicRouter from '../backend/src/routes/academic.js';
 import scoresRouter from '../backend/src/routes/scores.js';
 import studentsRouter from '../backend/src/routes/students.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
@@ -31,6 +32,7 @@ async function startServer(): Promise<{ server: Server; base: string }> {
   const app = express();
   app.use(express.json());
   app.use('/auth', authRouter);
+  app.use('/academic', academicRouter);
   app.use('/scores', scoresRouter);
   app.use('/students', studentsRouter);
   app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
