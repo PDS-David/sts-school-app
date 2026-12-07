@@ -161,10 +161,12 @@ export function renderTermReportHtml(
   .attendance .label { font-size: 9px; letter-spacing: .56px; }
   .attendance .value { font-size: 17px; font-weight: 700; line-height: 1.1; margin-top: 2px; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0; }
-  th { height: 32px; background: #000; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1.15; padding: 4px 2px 0; border: 0; border-right: 1px solid #333; }
+  th { height: 33px; background: #000; color: #fff; font-size: 10px; font-weight: 700; line-height: 1.15; letter-spacing: 0.4px; padding: 2px 2px 0; border: 0; border-right: 1px solid #555; }
   th:last-child { border-right: 0; }
   td { height: 25px; font-size: 10px; line-height: 1; text-align: center; padding: 0 2px; border-bottom: 1px solid #ddd; border-right: 1px solid #ddd; overflow-wrap: anywhere; }
   td:last-child { border-right: 0; }
+  /* The header band is 33px (1px taller than before); the first body row gives that pixel back so every row below keeps its position. */
+  tbody tr:first-child td { height: 24px; }
   tbody tr:nth-child(even) { background: #f7f7f7; }
   th:nth-child(1), td:nth-child(1) { width: 25.93%; text-align: left; padding-left: 5px; font-weight: 600; }
   th:nth-child(2), td:nth-child(2) { width: 6.58%; }

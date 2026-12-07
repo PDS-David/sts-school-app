@@ -271,3 +271,10 @@ test('rule under the key is a 1px #ccc line over a 1px #000 line (2px in total)'
   assert.match(html, /\.remarks::before \{[^}]*top: -2px;[^}]*height: 1px;[^}]*background: #ccc;/);
   assert.doesNotMatch(html, /border-top: 2px solid #ccc/);
 });
+
+test('table header is a 33px band with 10px bold #555-divided labels; the first body row is 24px', () => {
+  const html = renderTermReportHtml(report('primary'), primaryBrand, 'data:image/png;base64,logo');
+  assert.match(html, /th \{[^}]*height: 33px;[^}]*font-size: 10px;[^}]*font-weight: 700;[^}]*letter-spacing: 0\.4px;[^}]*border-right: 1px solid #555;/);
+  assert.match(html, /tbody tr:first-child td \{ height: 24px; \}/);
+  assert.doesNotMatch(html, /border-right: 1px solid #333/);
+});
