@@ -241,7 +241,7 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     const unavailableTerm = termByName('Xl NoSubjectsSelected');
     assert.deepEqual(
       [unavailableTerm.expected_subject_count, unavailableTerm.complete_subject_count, unavailableTerm.incomplete_subject_count, unavailableTerm.is_complete, unavailableTerm.status],
-      [0, 0, 0, false, 'curriculum_unavailable'],
+      [0, 0, 0, false, 'no_subjects_selected'],
       'a class with no selected reporting subjects must not be reported as complete',
     );
     const partialTerm = termByName('Xl Partial');
@@ -290,8 +290,8 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     const unavailableSession = sessionByNameAndYear('Xl CurriculumUnavailable', `XL/${suffix}`);
     assert.deepEqual(
       [unavailableSession.expected_subject_count, unavailableSession.is_complete_session, unavailableSession.session_status],
-      [0, false, 'curriculum_unavailable'],
-      'curriculum_unavailable is never converted into a complete session',
+      [0, false, 'no_subjects_selected'],
+      'no selected reporting subjects is never converted into a complete session',
     );
   } finally {
     server?.close();
