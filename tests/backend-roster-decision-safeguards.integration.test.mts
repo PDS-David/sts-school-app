@@ -153,28 +153,42 @@ async function fixture(label: string) {
   return { suffix, school, year, termId, admin, multi, p4Teacher, p3Colleague, subjectOnly };
 }
 
-// ── 1. Duplicate decisions ────────────────────────────────────────────────────
-test('a student promoted through adjacent classes or two class lists cannot be promoted again in the same academic year', async () => {
+// ── 1. Every active student can always be promoted, demoted or retained ──────
+test('a student just promoted into a class can be promoted, retained or demoted again by its class teacher; a double-tap cannot move them twice', async () => {
   const f = await fixture('dup');
   const s = await makeStudent(f.school, 'Primary 3', `Dup Adjacent ${f.suffix}`);
   const first = await decide(f.multi, s, { action: 'promote', expected_class_name: 'Primary 3' });
   assert.equal(first.status, 200);
   assert.equal((await membership(s)).class_name, 'Primary 4');
-
-  // The same multi-class teacher, now looking at the Primary 4 list (with or without the stale-screen guard).
-  assert.equal((await decide(f.multi, s, { action: 'promote', expected_class_name: 'Primary 4' })).status, 409);
-  assert.equal((await decide(f.multi, s, { action: 'promote' })).status, 409, 'no expected_class_name must not bypass the rule');
-  // The Primary 4 teacher, who now sees the student arrive in their own list.
-  assert.equal((await decide(f.p4Teacher, s, { action: 'promote' })).status, 409);
-  // Any other decision in the same year is equally refused.
-  assert.equal((await decide(f.p4Teacher, s, { action: 'retain' })).status, 409);
-  assert.equal((await decide(f.p4Teacher, s, { action: 'remove' })).status, 409);
-  assert.equal((await decide(f.admin, s, { action: 'promote' })).status, 409, 'administrators are held to one decision per year too');
-
-  assert.equal((await membership(s)).class_name, 'Primary 4', 'still exactly one class forward');
-  assert.deepEqual((await events(s)).map(e => e.event_type), ['class_changed'], 'exactly one history event');
   const arrived = (await listClass(f.p4Teacher, 'Primary 4')).find(r => r.id === s);
-  assert.equal(arrived?.roster_decision, 'promote', 'the Primary 4 list shows the student as already decided');
+  assert.equal(arrived?.roster_decision, 'promote', 'the Primary 4 list shows how the student arrived');
+
+  // A double-tapped or retried promote is refused: it names the class the student has left,
+  // or names no class at all while the student has just been promoted.
+  assert.equal((await decide(f.multi, s, { action: 'promote', expected_class_name: 'Primary 3' })).status, 409);
+  assert.equal((await decide(f.multi, s, { action: 'promote' })).status, 409, 'no expected_class_name must not repeat a promotion');
+  assert.equal((await decide(f.p4Teacher, s, { action: 'promote' })).status, 409);
+  assert.equal((await membership(s)).class_name, 'Primary 4', 'still exactly one class forward');
+
+  // The Primary 4 class teacher can retain the student who was just promoted in...
+  assert.equal((await decide(f.p4Teacher, s, { action: 'retain', expected_class_name: 'Primary 4' })).status, 200);
+  assert.deepEqual(await membership(s), { class_name: 'Primary 4', status: 'active' });
+  assert.equal((await listClass(f.p4Teacher, 'Primary 4')).find(r => r.id === s)?.roster_decision, 'retain');
+  assert.equal((await decide(f.p4Teacher, s, { action: 'retain', expected_class_name: 'Primary 4' })).status, 409, 'retaining a retained student changes nothing');
+  assert.equal((await decide(f.p4Teacher, s, { action: 'remove' })).status, 409, 'removal still needs no other standing decision');
+  // ...demote them...
+  assert.equal((await decide(f.p4Teacher, s, { action: 'demote', expected_class_name: 'Primary 4' })).status, 200);
+  assert.equal((await membership(s)).class_name, 'Primary 3');
+  // ...and the Primary 3 class teacher can promote them once more.
+  assert.equal((await decide(f.multi, s, { action: 'promote', expected_class_name: 'Primary 3' })).status, 200);
+  assert.equal((await membership(s)).class_name, 'Primary 4');
+  // A promoted student can be promoted again when the request names their current class.
+  assert.equal((await decide(f.p4Teacher, s, { action: 'promote', expected_class_name: 'Primary 4' })).status, 200);
+  assert.equal((await membership(s)).class_name, 'Primary 5');
+  assert.equal((await decide(f.admin, s, { action: 'demote', expected_class_name: 'Primary 5' })).status, 200, 'administrators keep the same authority');
+
+  assert.deepEqual((await events(s)).map(e => e.event_type),
+    ['class_changed', 'retained', 'class_changed', 'class_changed', 'class_changed', 'class_changed'], 'every movement is kept in the history');
 });
 
 test('concurrent identical decisions record exactly one', async () => {
@@ -190,20 +204,19 @@ test('concurrent identical decisions record exactly one', async () => {
   }
 });
 
-test('conflicting decisions are refused; administrators can supersede a retain and correct the others with their inverse', async () => {
+test('only duplicates are refused: a retained student can still be promoted, and removal still needs no standing decision', async () => {
   const f = await fixture('conflict');
   const retained = await makeStudent(f.school, 'Primary 3', `Retained ${f.suffix}`);
   assert.equal((await decide(f.multi, retained, { action: 'retain' })).status, 200);
-  assert.equal((await decide(f.multi, retained, { action: 'promote' })).status, 409, 'teacher: retain then promote');
   assert.equal((await decide(f.multi, retained, { action: 'remove' })).status, 409, 'teacher: retain then remove');
   assert.equal((await decide(f.admin, retained, { action: 'retain' })).status, 409, 'a repeated retain is a duplicate');
-  assert.equal((await decide(f.admin, retained, { action: 'promote' })).status, 200, 'administrator supersedes a retain (it has no inverse)');
+  assert.equal((await decide(f.multi, retained, { action: 'promote' })).status, 200, 'the class teacher can still promote a retained student');
   assert.equal((await membership(retained)).class_name, 'Primary 4');
 
   // Promote -> admin demote voids the decision and the cycle can be done again.
   const promoted = await makeStudent(f.school, 'Primary 3', `Promoted ${f.suffix}`);
   assert.equal((await decide(f.admin, promoted, { action: 'promote' })).status, 200);
-  assert.equal((await decide(f.admin, promoted, { action: 'promote' })).status, 409);
+  assert.equal((await decide(f.admin, promoted, { action: 'promote' })).status, 409, 'a repeat promote that names no class is refused');
   assert.equal((await decide(f.admin, promoted, { action: 'demote' })).status, 200);
   const demoteEvent = (await events(promoted)).at(-1)!;
   assert.deepEqual({ y: demoteEvent.details.academic_year, d: demoteEvent.details.decision }, { y: f.year, d: null });
@@ -256,9 +269,11 @@ test('class locks never block authorized class teachers or administrators from p
   assert.equal(demotionEvents.at(-1)?.details.decision, null, 'teacher demotion is a saved movement event, not a standing annual decision');
   assert.equal(demotionEvents.at(-1)?.details.action, 'demote');
 
-  // Duplicate-decision protection still applies under a lock.
-  assert.equal((await decide(f.multi, promote, { action: 'retain' })).status, 409);
-  assert.equal((await decide(f.multi, retain, { action: 'promote' })).status, 409);
+  // Under a lock the class teacher can still revisit an earlier decision, and duplicate
+  // protection still applies.
+  assert.equal((await decide(f.multi, retain, { action: 'retain', expected_class_name: 'Primary 3' })).status, 409, 'repeated retain');
+  assert.equal((await decide(f.multi, promote, { action: 'retain', expected_class_name: 'Primary 4' })).status, 200, 'promoted student retained in the new class');
+  assert.equal((await decide(f.multi, retain, { action: 'promote', expected_class_name: 'Primary 3' })).status, 200, 'retained student promoted');
   // Administrators are unrestricted by the lock as well.
   const adminOwn = await mk('admin');
   assert.equal((await decide(f.admin, adminOwn, { action: 'promote' })).status, 200);
@@ -346,10 +361,11 @@ test('Primary 6 promotion 403 is the administrator-only school boundary; everyth
     assert.equal(ok.status, 200);
     const { destination_student_id: dest } = await ok.json() as { destination_student_id: string };
 
-    // The report identity created in JSS 1 counts as decided for the year: the JSS 1
-    // teacher cannot promote it on again, and the source cannot be undone by a teacher.
-    assert.equal((await decide(jss1Teacher, dest, { action: 'promote' })).status, 409);
+    // The report identity created in JSS 1 shows how it arrived, and its JSS 1 class teacher
+    // can still retain, demote or promote it; the source cannot be undone by a teacher.
     assert.equal((await listClass(jss1Teacher, 'JSS 1')).find(r => r.id === dest)?.roster_decision, 'promoted_in');
+    assert.equal((await decide(jss1Teacher, dest, { action: 'promote' })).status, 409, 'a promote that names no class cannot repeat the arrival');
+    assert.equal((await decide(jss1Teacher, dest, { action: 'retain', expected_class_name: 'JSS 1' })).status, 200, 'the JSS 1 class teacher decides for a student promoted in from Primary 6');
     assert.equal((await decide(p6Teacher, crossing, { action: 'undo_remove' })).status, 403, 'a cross-school promotion is not an undoable removal');
     assert.equal((await decide(p6Admin, crossing, { action: 'promote' })).status, 409);
   } finally {

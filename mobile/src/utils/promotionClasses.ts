@@ -47,20 +47,25 @@ export function decisionLabel(decision: string | null | undefined): string | nul
   }
 }
 
-/** The decision buttons to offer. A student who already has a decision this academic
- * year gets none (the server refuses a second one). Promotion into another school
- * (Primary 6 → JSS 1) is administrator-only, so it is never offered to the teacher. */
+/** The decision buttons to offer. Every active student can be promoted, demoted or
+ * retained by the class teacher at any time, whether they have just been promoted,
+ * demoted or retained, or have no decision yet. The only things withheld are:
+ * - Retain for a student already retained this academic year (it would change nothing);
+ * - Remove while another decision stands for the year (the server refuses it);
+ * - Promote when it would move the student into another school (Primary 6 → JSS 1),
+ *   which is administrator-only;
+ * - Demote when there is no previous class to move to.
+ * A removed student is no longer on the roster, so nothing is offered. */
 export function availableActions(student: DecisionState): TeacherRosterAction[] {
-  if (decisionLabel(student.roster_decision)) {
-    return student.can_demote && student.roster_decision !== 'demote' && student.roster_decision !== 'remove'
-      ? ['demote'] : [];
-  }
-  const actions: TeacherRosterAction[] = ['retain'];
+  if (student.roster_decision === 'remove') return [];
+  const decided = !!decisionLabel(student.roster_decision);
+  const actions: TeacherRosterAction[] = [];
+  if (student.roster_decision !== 'retain') actions.push('retain');
   if (!student.admin_only_promotion) actions.push('promote');
   if (student.can_demote) actions.push('demote');
-  actions.push('remove');
+  if (!decided) actions.push('remove');
   return actions;
 }
 
 export const ADMIN_ONLY_PROMOTION_NOTE =
-  'Promotion out of this class moves the student into another school, so an administrator does it. You can still retain, demote or remove the student.';
+  'Promotion out of this class moves the student into another school, so an administrator does it. You can still retain or demote the student here.';

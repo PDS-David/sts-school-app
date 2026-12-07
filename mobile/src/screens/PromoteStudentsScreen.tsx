@@ -31,9 +31,10 @@ type PlacementAction = 'promote' | 'retain' | 'demote' | 'remove';
 // own assigned classes. A teacher with several classes picks one class at a time;
 // only that class's students are listed and every decision names that class so
 // the server can refuse it if the student has since moved. Teachers may promote,
-// retain or demote; remove remains a separate report-roster action. Each
-// student gets one decision per academic year, so a decided student shows their
-// decision instead of buttons. A teacher can undo a removal they made themselves
+// retain or demote; remove remains a separate report-roster action. Every
+// student can always be promoted, demoted or retained, even one who was just
+// promoted, demoted or retained: the row shows the standing decision and still
+// offers the movements (Retain is hidden only when already retained). A teacher can undo a removal they made themselves
 // (not an administrator's), listed under the roster. These actions never change
 // the independent online-learning identity or historical academic records.
 export default function PromoteStudentsScreen() {
@@ -140,7 +141,7 @@ export default function PromoteStudentsScreen() {
       if (action === 'retain') {
         setInfo({
           title: 'Retained',
-          message: `${student.full_name} stays in ${student.class_name}. The decision is saved for this academic year and the student is marked as retained in the class list.`,
+          message: `${student.full_name} stays in ${student.class_name}. The student is marked as retained in the class list; you can still promote or demote them later if needed.`,
         });
       } else if (action === 'remove') {
         setInfo({
@@ -150,12 +151,12 @@ export default function PromoteStudentsScreen() {
       } else if (action === 'demote') {
         setInfo({
           title: 'Demoted',
-          message: `${student.full_name} moved from ${data.from_class} to ${data.to_class} in the physical report roster only. The demotion is saved as this academic year's progression decision.`,
+          message: `${student.full_name} moved from ${data.from_class} to ${data.to_class} in the physical report roster only. You can still promote, demote or retain the student from that class.`,
         });
       } else {
         setInfo({
           title: 'Promoted',
-          message: `${student.full_name} moved from ${data.from_class} to ${data.to_class} in the physical report roster only. Their online account and historical academic records remain unchanged.`,
+          message: `${student.full_name} moved from ${data.from_class} to ${data.to_class} in the physical report roster only. Their online account and historical academic records remain unchanged. You can still promote, demote or retain the student from that class.`,
         });
       }
     } catch (e: any) {
@@ -280,8 +281,8 @@ export default function PromoteStudentsScreen() {
                       const actions = availableActions(student);
                       return (
                         <>
-                          {!!decided && <Text style={styles.decided}>{decided}. {actions.includes('demote') ? 'You can demote this student to the previous class if the placement needs correction.' : 'Only one decision is allowed per academic year.'}</Text>}
-                          {!decided && student.admin_only_promotion && <Text style={styles.sub}>{ADMIN_ONLY_PROMOTION_NOTE}</Text>}
+                          {!!decided && <Text style={styles.decided}>{decided}. You can still change this student's placement below.</Text>}
+                          {student.admin_only_promotion && <Text style={styles.sub}>{ADMIN_ONLY_PROMOTION_NOTE}</Text>}
                           {actions.length > 0 && (
                             <View style={styles.actions}>
                               {actions.includes('retain') && (
@@ -322,7 +323,7 @@ export default function PromoteStudentsScreen() {
             : confirm.action === 'remove'
               ? `Remove ${confirm.student.full_name} from the active physical report roster? Their online account and academic history will remain unchanged.`
               : confirm.action === 'demote'
-                ? `Move ${confirm.student.full_name} to the previous class in the physical report roster only? This saves demotion as this academic year's progression decision.`
+                ? `Move ${confirm.student.full_name} to the previous class in the physical report roster only? Their online account and academic history will remain unchanged.`
                 : `Promote ${confirm.student.full_name} to the next class in the physical report roster only? Their online account and academic history will remain unchanged.`}
           confirmLabel={confirm.action === 'promote' ? 'Promote' : confirm.action === 'demote' ? 'Demote' : confirm.action === 'remove' ? 'Remove' : 'Retain'}
           destructive={confirm.action === 'remove'}
