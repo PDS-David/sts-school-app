@@ -169,8 +169,13 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
     studentIds.push(p4, p5, s4);
 
     const classTeacher = await makeTeacher('class', { assignedClass: 'Primary 4', classNames: ['Primary 4'] });
-    // No roster progression decision is inserted: this session-compatibility test
-    // exercises approved-teacher record entry before any progression event exists.
+    // The required current-year placement decision is saved before this test exercises
+    // the approved teachers' subsequent record-entry and session-compatibility paths.
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
+       VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
+      [p4, classTeacher.id, year],
+    );
     const subjTeacher = await makeTeacher('subject', { classNames: ['Primary 4'], subjectIds: [subjectIds[0]] });
     // Subject teacher whose DB row also holds a grant on a SECONDARY-school subject
     // (inserted directly, bypassing admin validation): visibility of an
