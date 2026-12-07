@@ -93,11 +93,11 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     });
     const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
     const pdf = Buffer.from('%PDF-1.4\nSTS teacher report submission test\n%%EOF\n', 'ascii');
-    const post = async (token: string, reportScope: string, key: string, bytes = pdf, supersedes?: string) => {
+    const post = async (token: string, reportScope: string, key: string, bytes = pdf, supersedes?: string, reportYear = year) => {
       const form = new FormData();
       form.set('class_name', className);
       form.set('term_id', String(ids.termId));
-      form.set('academic_year', year);
+      form.set('academic_year', reportYear);
       form.set('report_scope', reportScope);
       form.set('roster_student_count', '1');
       form.set('submission_key', key);
@@ -121,6 +121,8 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
       'report submission requires exactly one approved assignment role for the class');
     assert.equal((await post(classToken, 'subject_only', 'wrong-scope-' + suffix)).status, 403);
     assert.equal((await post(classToken, 'class_teacher', 'invalid-pdf-' + suffix, Buffer.from('not a PDF'))).status, 400);
+    assert.equal((await post(classToken, 'class_teacher', 'wrong-year-' + suffix, pdf, undefined, 'WRONG-ACADEMIC-YEAR')).status, 400,
+      'submission term and academic year must match');
 
     const submitted = await post(classToken, 'class_teacher', 'class-report-' + suffix);
     assert.equal(submitted.status, 201);
