@@ -167,6 +167,14 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
     studentIds.push(p4, p5, s4);
 
     const classTeacher = await makeTeacher('class', { assignedClass: 'Primary 4', classNames: ['Primary 4'] });
+    await query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       SELECT 'primary',c.id,v.subject_id,TRUE,$1,$1
+         FROM classes c CROSS JOIN unnest($2::int[]) AS v(subject_id)
+        WHERE c.school_code='primary' AND c.name='Primary 4'`,
+      [classTeacher.id, [subjectIds[0], subjectIds[1]]],
+    );
     // A class-teacher progression decision must exist before either the class
     // teacher or an approved subject teacher can enter academic records.
     await query(
