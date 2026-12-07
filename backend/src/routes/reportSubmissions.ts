@@ -41,6 +41,121 @@ function adminSchool(req: any): string | null {
 // A teacher may submit only for a class/term covered by a currently approved
 // assignment. The server derives the school and report scope; client metadata
 // never grants a class or subject permission.
+
+/**
+ * Submission schedule is owned by the school administrator. Principals are
+ * deliberately not an actor in this workflow: no principal approval or
+ * acknowledgement is required for teachers to submit or administrators to
+ * review reports.
+ */
+router.get('/mine/schedule', requireRole('teacher'), async (req, res) => {
+  const className = typeof req.query.class_name === 'string' ? req.query.class_name.trim() : '';
+  const termId = Number(req.query.term_id);
+  if (!className || !Number.isSafeInteger(termId) || termId <= 0) {
+    return res.status(400).json({ error: 'Choose an assigned class and term to view its submission deadline.' });
+  }
+  const { rows } = await query(
+    `SELECT d.due_at, t.name AS term_name, t.academic_year
+       FROM teacher_assignments ta
+       JOIN classes c ON c.id=ta.class_id AND c.school_code=ta.school_code
+       JOIN terms t ON t.id=$4 AND t.school_code=ta.school_code
+       LEFT JOIN teacher_report_deadlines d ON d.school_code=ta.school_code AND d.term_id=t.id
+      WHERE ta.user_id=$1 AND ta.school_code=$2 AND c.name=$3 AND ta.status='approved'
+      LIMIT 1`,
+    [req.user!.id, req.user!.school_code, className, termId],
+  );
+  if (!rows[0]) return res.status(403).json({ error: 'This class is not covered by your approved teacher assignment.' });
+  return res.json({ schedule: rows[0] });
+});
+
+// Administrator schedule: every approved teacher/class allocation is listed,
+// including teachers who have not submitted anything. This makes missing work
+// visible instead of relying on a principal to remember or chase submissions.
+router.get('/schedule', requireRole('admin'), async (req, res) => {
+  const schoolCode = adminSchool(req);
+  if (!schoolCode) return res.status(400).json({ error: 'Select a school before viewing its reporting schedule.' });
+  const termId = Number(req.query.term_id);
+  if (!Number.isSafeInteger(termId) || termId <= 0) {
+    return res.status(400).json({ error: 'Choose a term to view its reporting schedule.' });
+  }
+  const { rows: termRows } = await query(
+    'SELECT id, name, academic_year FROM terms WHERE id=$1 AND school_code=$2',
+    [termId, schoolCode],
+  );
+  if (!termRows[0]) return res.status(404).json({ error: 'The selected term was not found for this school.' });
+  const { rows: scheduleRows } = await query(
+    `WITH expected AS (
+       SELECT DISTINCT ta.user_id, c.name AS class_name, ta.school_code
+         FROM teacher_assignments ta
+         JOIN classes c ON c.id=ta.class_id AND c.school_code=ta.school_code
+        WHERE ta.school_code=$1 AND ta.status='approved'
+     )
+     SELECT e.user_id AS teacher_id, u.full_name AS teacher_name, u.username AS teacher_username,
+            e.class_name, d.due_at, latest.id AS submission_id, latest.status AS submission_status,
+            latest.submitted_at, latest.reviewed_at, latest.review_note
+       FROM expected e
+       JOIN users u ON u.id=e.user_id
+       LEFT JOIN teacher_report_deadlines d ON d.school_code=e.school_code AND d.term_id=$2
+       LEFT JOIN LATERAL (
+         SELECT s.id, s.status, s.submitted_at, s.reviewed_at, s.review_note
+           FROM teacher_report_submissions s
+          WHERE s.school_code=e.school_code AND s.teacher_id=e.user_id
+            AND s.class_name=e.class_name AND s.term_id=$2
+            AND NOT EXISTS (SELECT 1 FROM teacher_report_submissions child WHERE child.supersedes_submission_id=s.id)
+          ORDER BY s.submitted_at DESC LIMIT 1
+       ) latest ON TRUE
+      ORDER BY e.class_name, u.full_name, u.username`,
+    [schoolCode, termId],
+  );
+  const dueAt = scheduleRows[0]?.due_at ?? null;
+  const completed = scheduleRows.filter((row: any) => row.submission_status === 'accepted').length;
+  const submitted = scheduleRows.filter((row: any) => row.submission_status === 'submitted').length;
+  const returned = scheduleRows.filter((row: any) => row.submission_status === 'returned').length;
+  const outstanding = scheduleRows.filter((row: any) => !row.submission_status || row.submission_status === 'returned').length;
+  return res.json({
+    term: termRows[0], due_at: dueAt,
+    summary: { expected: scheduleRows.length, accepted: completed, awaiting_review: submitted, returned, outstanding },
+    assignments: scheduleRows,
+  });
+});
+
+router.put('/schedule', requireRole('admin'), async (req, res) => {
+  const body = req.body ?? {};
+  const schoolCode = req.user!.school_code ??
+    (typeof body.school_code === 'string' ? body.school_code.trim() : '');
+  if (!schoolCode) return res.status(400).json({ error: 'Select a school before setting a reporting deadline.' });
+  if (req.user!.school_code && req.user!.school_code !== schoolCode) {
+    return res.status(403).json({ error: "You can't change another school's reporting schedule." });
+  }
+  const termId = Number(body.term_id);
+  if (!Number.isSafeInteger(termId) || termId <= 0) {
+    return res.status(400).json({ error: 'A valid term_id is required.' });
+  }
+  let dueAt: string | null = null;
+  if (body.due_at !== null && body.due_at !== '') {
+    if (typeof body.due_at !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(body.due_at) ||
+        !Number.isFinite(Date.parse(body.due_at + 'T23:59:59.000Z'))) {
+      return res.status(400).json({ error: 'Enter the deadline as a valid date in YYYY-MM-DD format.' });
+    }
+    dueAt = body.due_at + 'T23:59:59.000Z';
+  }
+  const { rows: terms } = await query(
+    'SELECT id FROM terms WHERE id=$1 AND school_code=$2',
+    [termId, schoolCode],
+  );
+  if (!terms[0]) return res.status(404).json({ error: 'The selected term was not found for this school.' });
+  const { rows } = await query(
+    `INSERT INTO teacher_report_deadlines (school_code, term_id, due_at, updated_by, updated_at)
+     VALUES ($1,$2,$3,$4,clock_timestamp())
+     ON CONFLICT (school_code, term_id) DO UPDATE
+       SET due_at=EXCLUDED.due_at, updated_by=EXCLUDED.updated_by, updated_at=clock_timestamp()
+     RETURNING school_code, term_id, due_at, updated_by, updated_at`,
+    [schoolCode, termId, dueAt, req.user!.id],
+  );
+  await audit(req.user!, 'set_teacher_report_deadline', 'teacher_report_deadline', schoolCode + ':' + termId);
+  return res.json({ schedule: rows[0] });
+});
+
 router.get('/mine', requireRole('teacher'), async (req, res) => {
   const { rows } = await query(
     `SELECT id, class_name, term_id, academic_year, report_scope, roster_student_count,
