@@ -39,19 +39,27 @@ test('liveness succeeds without consulting the database', async () => {
   assert.equal(calls, 0);
 });
 
-test('readiness reports database success', async () => {
+test('readiness rechecks the database on conditional requests instead of returning a stale 304', async () => {
   let calls = 0;
-  await withHealthServer(async () => { calls++; }, async origin => {
+  let available = true;
+  await withHealthServer(async () => {
+    calls++;
+    if (!available) throw new Error('database unavailable');
+  }, async origin => {
     const response = await fetch(`${origin}/health/ready`);
     assert.equal(response.status, 200);
     assert.match(response.headers.get('cache-control') ?? '', /no-store.*no-cache/);
     const etag = response.headers.get('etag');
     assert.ok(etag, 'Express emits an ETag so the conditional request regression is exercised');
-    const conditional = await fetch(`${origin}/health/ready`, { headers: { 'If-None-Match': etag } });
-    assert.equal(conditional.status, 200, 'readiness must not return a stale 304 for a conditional probe');
     assert.deepEqual(await response.json(), { status: 'ok', checks: { database: 'ok' } });
+
+    available = false;
+    const conditional = await fetch(`${origin}/health/ready`, { headers: { 'If-None-Match': etag } });
+    assert.equal(conditional.status, 503,
+      'a previously successful ETag must not hide a current database failure behind a 304');
+    assert.deepEqual(await conditional.json(), { status: 'unavailable', checks: { database: 'unavailable' } });
   });
-  assert.equal(calls, 1);
+  assert.equal(calls, 2, 'both normal and conditional readiness requests execute a fresh database probe');
 });
 
 test('readiness fails closed and does not disclose database errors', async () => {
