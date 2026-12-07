@@ -100,3 +100,10 @@ test('fix #15: fills and ink colours match the supplied sheets', () => {
   assert.match(html, /body \{ color: #000/);
   assert.match(html, /footer \{[^}]*color: #ccc/);
 });
+
+test('fix #16: attendance and summary bars use explicit grid columns that hit the sheet dividers', () => {
+  const html = renderTermReportHtml(report('secondary'), { code: 'secondary', name: 'N', shortName: 'N', motto: 'M', logo: 0, address: 'A', phone: 'P' }, REPORT_LOGOS.secondary);
+  assert.match(html, /\.attendance \{[^}]*grid-template-columns: minmax\(0, 183\.52fr\) minmax\(0, 182\.56fr\) minmax\(0, 182\.56fr\) minmax\(0, 181\.6fr\)/);
+  assert.match(html, /\.summary \{[^}]*grid-template-columns: minmax\(0, 244\.37fr\) minmax\(0, 242\.45fr\) minmax\(0, 243\.42fr\)/);
+  assert.match(html, /\.student-info \{[^}]*grid-template-columns: repeat\(4, 1fr\)/);
+});

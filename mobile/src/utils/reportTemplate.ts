@@ -158,7 +158,7 @@ export function renderTermReportHtml(
   .student-info .label, .attendance .label { position: relative; top: -1px; }
   .value { display: block; font-size: 13px; font-weight: 700; margin-top: 1px; overflow-wrap: anywhere; }
   .assessment-notice { margin: 5px 0; padding: 6px 8px; border: 1px solid #9a6b13; background: #fff7e5; color: #714900; font-size: 9px; font-weight: 700; }
-  .attendance { display: grid; grid-template-columns: repeat(4, 1fr); height: 43px; background: #f4f4f4; }
+  .attendance { display: grid; grid-template-columns: minmax(0, 183.52fr) minmax(0, 182.56fr) minmax(0, 182.56fr) minmax(0, 181.6fr); height: 43px; background: #f4f4f4; }
   .attendance > div { text-align: center; padding: 6px 3px 0; border-right: 1px solid #ccc; }
   .attendance > div:last-child { border-right: 0; }
   .attendance .label { font-size: 9px; letter-spacing: .56px; }
@@ -185,7 +185,7 @@ export function renderTermReportHtml(
   .total { font-weight: 700; }
   td.remark { font-size: 11px; font-style: italic; color: #444; position: relative; top: 1px; }
   .grade-a, .grade-b, .grade-c, .grade-other { font-size: 13px; font-weight: 700; }
-  .summary { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 46px; background: #efefef; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+  .summary { display: grid; grid-template-columns: minmax(0, 244.37fr) minmax(0, 242.45fr) minmax(0, 243.42fr); height: 46px; background: #efefef; border-top: 1px solid #000; border-bottom: 1px solid #000; }
   .summary > div { text-align: center; padding: 5px 3px 0; border-right: 1px solid #bbb; }
   .summary > div:last-child { border-right: 0; }
   .summary .label { font-size: 9px; letter-spacing: .5px; }
