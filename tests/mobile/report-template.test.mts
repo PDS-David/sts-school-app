@@ -256,3 +256,11 @@ test('attendance rate prints as a whole number like the supplied sheets', () => 
   assert.equal(rateFor(120), '100%');
   assert.equal(rateFor(null), '—');    // no attendance record stays a dash, never 0%
 });
+
+test('summary bar has a 1px black rule on top, inside its fixed 46px box', () => {
+  const html = renderTermReportHtml(report('secondary'), secondaryBrand, 'data:image/png;base64,logo');
+  assert.match(html, /\.summary \{[^}]*height: 46px;[^}]*border-top: 1px solid #000;[^}]*border-bottom: 1px solid #000;/);
+  // Padding and value margin are rebalanced so the 1px border does not move the label.
+  assert.match(html, /\.summary > div \{[^}]*padding: 5px 3px 0;/);
+  assert.match(html, /\.summary \.value \{[^}]*margin-top: 3px;/);
+});

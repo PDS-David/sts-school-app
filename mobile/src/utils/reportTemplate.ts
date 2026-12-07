@@ -188,11 +188,11 @@ export function renderTermReportHtml(
   .total { font-weight: 700; }
   td.remark { font-size: 11px; font-style: italic; color: #444; }
   .grade-a, .grade-b, .grade-c, .grade-other { font-size: 13px; font-weight: 700; }
-  .summary { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 46px; background: #eee; border-bottom: 1px solid #000; }
-  .summary > div { text-align: center; padding: 6px 3px 0; border-right: 1px solid #bbb; }
+  .summary { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 46px; background: #eee; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+  .summary > div { text-align: center; padding: 5px 3px 0; border-right: 1px solid #bbb; }
   .summary > div:last-child { border-right: 0; }
   .summary .label { font-size: 9px; letter-spacing: .5px; }
-  .summary .value { font-size: 18px; font-weight: 700; line-height: 1.1; margin-top: 2px; }
+  .summary .value { font-size: 18px; font-weight: 700; line-height: 1.1; margin-top: 3px; }
   .key { display: flex; align-items: center; gap: 15px; height: 26px; padding: 0 8px; font-size: 11px; color: #333; white-space: nowrap; }
   .key .key-label { font-size: 10px; font-weight: 700; letter-spacing: 0; color: #555; }
   .key b { font-weight: 700; color: #111; }
