@@ -20,7 +20,8 @@ export default function LoginScreen({ navigation }: any) {
   const [secret, setSecret] = useState('');
   const [showSecret, setShowSecret] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  // School selection is hidden unless the same username exists at multiple schools.
+  // There is no "Choose school" link. The school picker appears only when the
+  // server answers SCHOOL_REQUIRED (the same username exists at both schools).
   const [schoolCode, setSchoolCode] = useState('');
   const [showSchoolPicker, setShowSchoolPicker] = useState(false);
   const [schools, setSchools] = useState<LoginSchool[]>([]);
@@ -40,11 +41,6 @@ export default function LoginScreen({ navigation }: any) {
       setSchoolsState('failed');
     }
   }, []);
-  const toggleSchoolPicker = () => {
-    const next = !showSchoolPicker;
-    setShowSchoolPicker(next);
-    if (next && schoolsState !== 'ready') void loadSchools();
-  };
   const [error,    setError]    = useState('');
   const [loading,  setLoading]  = useState(false);
   // A ref (not state) so two taps in the same tick cannot both pass the guard.
@@ -98,12 +94,6 @@ export default function LoginScreen({ navigation }: any) {
         {/* Form */}
         <View style={styles.form}>
           <Text style={styles.title}>Sign In</Text>
-          <TouchableOpacity onPress={toggleSchoolPicker} disabled={loading}
-            accessibilityRole="button" accessibilityLabel="Choose school if your username is shared">
-            <Text style={[styles.forgotLinkText, { marginBottom: Spacing.sm }]}>
-              {schoolCode ? `School: ${schools.find(s => s.code === schoolCode)?.name ?? schoolCode}` : showSchoolPicker ? 'Hide school selection' : 'Choose school (only if your username is shared)'}
-            </Text>
-          </TouchableOpacity>
           {showSchoolPicker && (
             <>
               <View style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.md, marginBottom: Spacing.md }}>
@@ -164,22 +154,11 @@ export default function LoginScreen({ navigation }: any) {
           </View>
 
           <View style={styles.recoveryLinks}>
-            <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Text style={styles.forgotLinkText}>Forgot admin password?</Text>
-            </TouchableOpacity>
             <Text style={styles.forgotLinkText}>Forgot PIN? Contact your school administrator.</Text>
           </View>
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <Btn label="Sign In" onPress={handleLogin} loading={loading} style={{ marginTop: Spacing.md, width: '100%' }} />
-
-          <TouchableOpacity onPress={() => navigation.navigate('StudentSelfClaim')} style={styles.selfClaimLink} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Text style={styles.selfClaimLinkText}>Student, and don't have a login yet? Set up your account</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity onPress={() => navigation.navigate('ActivateAccount')} style={styles.selfClaimLink} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Text style={styles.selfClaimLinkText}>Staff, and have an activation code? Activate your account</Text>
-          </TouchableOpacity>
 
           <TouchableOpacity onPress={() => navigation.navigate('SelfRegister')} style={styles.selfClaimLink} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Text style={styles.selfClaimLinkText}>New here? Create an account</Text>
