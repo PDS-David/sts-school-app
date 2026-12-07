@@ -133,13 +133,6 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
         WHERE c.school_code='primary'`,
       [classTeacher.id, subjectIds[0], subjectIds[1]],
     );
-    await query(
-      `INSERT INTO teacher_class_subject_overrides
-         (school_code,class_id,subject_id,is_active,created_by,updated_by)
-       SELECT 'primary',c.id,$2,TRUE,$1,$1 FROM classes c
-        WHERE c.school_code='primary' AND c.name='Primary 5'`,
-      [multiClassTeacher.id, subjectIds[1]],
-    );
 
     const studentRows = await Promise.all([
       query(
