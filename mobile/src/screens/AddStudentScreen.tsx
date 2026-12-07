@@ -114,7 +114,7 @@ export default function AddStudentScreen({ navigation }: any) {
       } else if (data.parent?.username) {
         setDialog({
           title: 'Student created',
-          message: `${fullName.trim()} has been enrolled and linked to the existing parent account "${data.parent.username}" (matched by phone number — likely a sibling).`,
+          message: `${fullName.trim()} has been enrolled.\nAdmission number: ${data.student?.admission_number ?? 'assigned'}\nLinked to the existing parent account "${data.parent.username}" (matched by phone number — likely a sibling).`,
           onDone: () => navigation.goBack(),
         });
       } else {
