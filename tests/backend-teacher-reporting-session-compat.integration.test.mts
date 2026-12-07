@@ -297,6 +297,16 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
        SELECT $1,'primary',c.id,'class_teacher','approved','admin' FROM classes c WHERE c.school_code='primary' AND c.name='Primary 5'`,
       [classTeacher.id],
     );
+    // Class subject selections are scoped to the physical class, not the
+    // teacher identity. The new class's applicable school subject is selected
+    // before the teacher begins entering its marks.
+    await query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       SELECT 'primary',c.id,$2,TRUE,$1,$1 FROM classes c
+        WHERE c.school_code='primary' AND c.name='Primary 5'`,
+      [classTeacher.id, subjectIds[0]],
+    );
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
        VALUES($1,'retained','Primary 5',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
