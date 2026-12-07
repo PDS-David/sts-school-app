@@ -108,7 +108,7 @@ export function renderTermReportHtml(
       <td class="${gradeClass(score.grade)}">${display(score.grade)}</td>
       <td>${optionalNumber(score.class_highest)}</td>
       <td>${classAverageLabel(score.class_average)}</td>
-      <td>${display(score.teacher_remark)}</td>
+      <td class="remark">${display(score.teacher_remark)}</td>
     </tr>`).join('');
 
   const schoolName = brand?.name ?? '';
@@ -185,6 +185,7 @@ export function renderTermReportHtml(
   table.subjects.primary th:nth-child(8), table.subjects.primary td:nth-child(8) { width: 11.79%; }
   table.subjects.primary th:nth-child(9), table.subjects.primary td:nth-child(9) { width: 10.97%; }
   .total { font-weight: 700; }
+  td.remark { font-size: 11px; font-style: italic; color: #444; }
   .grade-a, .grade-b, .grade-c, .grade-other { font-size: 13px; font-weight: 700; }
   .summary { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 46px; background: #eee; border-bottom: 1px solid #000; }
   .summary > div { text-align: center; padding: 6px 3px 0; border-right: 1px solid #bbb; }

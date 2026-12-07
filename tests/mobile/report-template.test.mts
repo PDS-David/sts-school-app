@@ -225,3 +225,17 @@ test('primary term report uses its own measured column widths; secondary keeps t
   // The shared (secondary) widths are unchanged.
   assert.match(primaryHtml, /th:nth-child\(5\), td:nth-child\(5\) \{ width: 8\.78%; \}/);
 });
+
+test('remark cells are italic grey 11px, and the em dash placeholder shares the style', () => {
+  for (const school of ['primary', 'secondary'] as const) {
+    const input = report(school);
+    input.scores.push({ ...input.scores[0], subject_name: 'Mathematics', teacher_remark: '' });
+    const html = renderTermReportHtml(input, school === 'primary' ? primaryBrand : secondaryBrand, 'data:image/png;base64,logo');
+    assert.match(html, /td\.remark \{ font-size: 11px; font-style: italic; color: #444; \}/);
+    assert.match(html, /<td class="remark">Excellent progress<\/td>/);
+    assert.match(html, /<td class="remark">—<\/td>/);
+  }
+  // The empty-state message is not a remark cell.
+  const empty = renderTermReportHtml({ ...report('primary'), scores: [] }, primaryBrand, 'data:image/png;base64,logo');
+  assert.match(empty, /<td colspan="9">No scores entered yet for this term\.<\/td>/);
+});
