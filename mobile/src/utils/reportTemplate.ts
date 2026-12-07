@@ -203,7 +203,7 @@ export function renderTermReportHtml(
   .remark-title { font-size: 9px; letter-spacing: .75px; font-weight: 700; color: #555; }
   .remark-body { min-height: 32px; padding-top: 6px; font-family: 'EB Garamond', Georgia, serif; font-size: 14px; }
   .no-remark { color: #888; font-style: italic; font-size: 12px; position: relative; top: -2px; }
-  .signature { margin-top: auto; height: 27px; border-top: 1px solid #ccc; padding-top: 7px; font-size: 9px; letter-spacing: .3px; color: #555; }
+  .signature { margin-top: auto; height: 27px; border-top: 1px solid #ccc; padding-top: 7px; font-size: 9px; letter-spacing: .54px; color: #555; }
   footer { display: flex; justify-content: space-between; align-items: center; background: #000; color: #eee; padding: 1px 16px 0; height: 28px; font-size: 11.2px; }
 </style>
 </head>
@@ -280,12 +280,12 @@ export function renderTermReportHtml(
     <div>
       <div class="remark-title">CLASS TEACHER'S REMARK</div>
       <div class="remark-body">${classTeacherRemark}</div>
-      <div class="signature">CLASS TEACHER'S SIGNATURE: ______________________________</div>
+      <div class="signature">CLASS TEACHER'S SIGNATURE: ___________________________</div>
     </div>
     <div>
       <div class="remark-title">${secondRemarkLabel}</div>
       <div class="remark-body">${secondRemark}</div>
-      <div class="signature">${secondSignatureLabel}: ______________________________</div>
+      <div class="signature">${secondSignatureLabel}: ___________________________</div>
     </div>
   </section>
 

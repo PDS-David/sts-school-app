@@ -72,3 +72,13 @@ test('fix #12: key line uses 16px dots, #000 text and a 9px spaced KEY label', (
   assert.match(html, /\.key \.dot \{[^}]*font-size: 16px/);
   assert.match(html, /\.key \.key-label \{[^}]*font-size: 9px/);
 });
+
+test('fix #13: signature lines use exactly 27 underscores and the wider label spacing', () => {
+  for (const code of ['primary', 'secondary'] as const) {
+    const html = renderTermReportHtml(report(code), { code, name: 'N', shortName: 'N', motto: 'M', logo: 0, address: 'A', phone: 'P' }, REPORT_LOGOS[code]);
+    const runs = html.match(/SIGNATURE: (_+)</g) ?? [];
+    assert.equal(runs.length, 2, `${code} has two signature lines`);
+    for (const run of runs) assert.equal(run.replace(/[^_]/g, '').length, 27);
+    assert.match(html, /\.signature \{[^}]*letter-spacing: \.54px/);
+  }
+});
