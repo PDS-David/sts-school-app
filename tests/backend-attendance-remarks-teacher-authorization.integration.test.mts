@@ -231,6 +231,10 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     const withoutDaysOpenedBody = await withoutDaysOpened.text();
     assert.equal(withoutDaysOpened.status, 200, withoutDaysOpenedBody);
     assert.match(withoutDaysOpenedBody, /"days_present":10/, 'attendance saves when days_opened is unset');
+    const bulkWithoutDaysOpened = await put('/bulk', classTeacher.token, {
+      term_id: termId, entries: [{ student_id: studentIds[3], days_present: 11, expected_version: 3 }],
+    });
+    assert.equal(bulkWithoutDaysOpened.status, 200, await bulkWithoutDaysOpened.text());
     await query('UPDATE terms SET days_opened=30 WHERE id=$1', [termId]);
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,from_class_name,to_class_name,actor_id,details)
@@ -244,7 +248,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     assert.deepEqual(demotionEvent.rows[0], { academic_year: primaryProgressionYear, decision: null, action: 'demote' });
     assert.equal(await hasSavedClassProgression({ query }, studentIds[3], 'primary'), true,
       'the progression history remains recorded independently of teacher record entry');
-    const demotedAttendance = await put('/', classTeacher.token, { student_id: studentIds[3], term_id: termId, days_present: 10, expected_version: 3 });
+    const demotedAttendance = await put('/', classTeacher.token, { student_id: studentIds[3], term_id: termId, days_present: 10, expected_version: 4 });
     const demotedAttendanceBody = await demotedAttendance.text();
     assert.equal(demotedAttendance.status, 200, demotedAttendanceBody);
     assert.equal((await put('/class-records', classTeacher.token, { student_id: studentIds[3], term_id: termId, class_teacher_remark: 'Ready after demotion' })).status, 200,
