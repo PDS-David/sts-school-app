@@ -213,6 +213,13 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       'bulk attendance is available without a progression decision');
     assert.equal((await put('/class-records', classTeacher.token, { student_id: studentIds[3], term_id: termId, class_teacher_remark: 'Entered before progression' })).status, 200,
       'class-level remarks are available without a progression decision');
+    await query('UPDATE terms SET days_opened=0 WHERE id=$1', [termId]);
+    const daysNotConfigured = await put('/', classTeacher.token, {
+      student_id: studentIds[3], term_id: termId, days_present: 10, expected_version: 2,
+    });
+    assert.equal(daysNotConfigured.status, 400, 'attendance is blocked when the term has no configured school days');
+    assert.match((await daysNotConfigured.json() as any).error, /Ask an administrator to set Days School Opened/);
+    await query('UPDATE terms SET days_opened=30 WHERE id=$1', [termId]);
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,from_class_name,to_class_name,actor_id,details)
        VALUES($1,'class_changed',$2,$2,$3,jsonb_build_object('academic_year',$4::text,'decision',NULL,'action','demote','actor_role','teacher'))`,
