@@ -311,3 +311,12 @@ test('small alignment corrections measured against the supplied sheets: last-col
   assert.match(html, /\.signature \{[^}]*padding-top: 7px;/);
   assert.match(html, /footer \{[^}]*padding: 1px 16px 0;/);
 });
+
+test('term name is trimmed so a trailing space does not print "Second Term , 2025/2026"', () => {
+  const data = report('primary');
+  data.term = { ...data.term, name: 'Second Term ' };
+  const html = renderTermReportHtml(data, primaryBrand, 'data:image/png;base64,logo');
+  assert.match(html, /<strong>Second Term<\/strong>/);
+  assert.match(html, /<span class="value">Second Term, 2025\/2026<\/span>/);
+  assert.doesNotMatch(html, /Second Term\s+[,<]/);
+});

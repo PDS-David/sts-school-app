@@ -69,6 +69,8 @@ export function renderTermReportHtml(
 ): string {
   const student = report?.student ?? {};
   const term = report?.term ?? {};
+  // A trailing space in the stored term name must not print as "Second Term , 2025/2026".
+  const termName = String(term.name ?? '').trim();
   const summary = report?.summary ?? {};
   const attendance = report?.attendance ?? {};
   const classRecord = report?.class_record ?? {};
@@ -221,7 +223,7 @@ export function renderTermReportHtml(
     </div>
     <div class="doc-title">
       <span class="eyebrow">ACADEMIC REPORT</span>
-      <strong>${display(term.name, '')}</strong>
+      <strong>${display(termName, '')}</strong>
       <small>${display(term.academic_year, '')}</small>
     </div>
   </header>
@@ -230,7 +232,7 @@ export function renderTermReportHtml(
     <div><span class="label">STUDENT NAME</span><span class="value">${display(student.full_name, '')}</span></div>
     <div><span class="label">ADMISSION NO.</span><span class="value">${display(student.admission_number)}</span></div>
     <div><span class="label">CLASS</span><span class="value">${escapeHtml(reportClassLabel(student.class_name))}</span></div>
-    <div><span class="label">TERM / SESSION</span><span class="value">${display(term.name, '')}, ${display(term.academic_year, '')}</span></div>
+    <div><span class="label">TERM / SESSION</span><span class="value">${display(termName, '')}, ${display(term.academic_year, '')}</span></div>
   </section>
 
   ${assessmentStatus === 'complete' || assessmentStatus === 'unknown' ? '' : '<section class="assessment-notice">' + (assessmentStatus === 'curriculum_unavailable'
