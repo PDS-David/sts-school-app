@@ -453,14 +453,13 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
 
   const summary = aggregateRows[0] ?? {};
   const reportingSubjectCount = Number(reportingSubjectRows[0]?.subject_count ?? 0);
-  const reportingSubjectsAvailable = curriculumSubjectCount > 0;
+  const reportingSubjectsAvailable = reportingSubjectCount > 0;
   return res.json({
     term,
     students: rosterRows,
-    curriculum: {
-      status: curriculumAvailable ? 'available' : 'curriculum_unavailable',
-      subject_count: curriculumSubjectCount,
-      // Backward-compatible API name used by the teacher marking overview.
+    reporting_subjects: {
+      status: reportingSubjectsAvailable ? 'available' : 'none_selected',
+      subject_count: reportingSubjectCount,
       expected_score_entries: Number(summary.expected_score_entries ?? 0),
       started_score_entries: Number(summary.started_score_entries ?? 0),
     },
