@@ -172,9 +172,12 @@ test('class teacher: reads, creates, edits and decides only in an approved class
   assert.equal(created.status, 201);
   const createdBody = (await created.json()) as { student: { id: string; admission_number: string } };
   const createdId = createdBody.student.id;
-  assert.match(
-    createdBody.student.admission_number,
-    new RegExp('^STS/' + school.toUpperCase() + '/' + new Date().getUTCFullYear() + '/\\d{4}
+  const admissionPrefix = 'STS/' + school.toUpperCase() + '/' + new Date().getUTCFullYear() + '/';
+  assert.ok(createdBody.student.admission_number.startsWith(admissionPrefix), 'admission number is scoped to the school and current year');
+  assert.match(createdBody.student.admission_number.slice(admissionPrefix.length), /^[0-9]{4}$/, 'admission sequence is four digits');
+  const persistedAdmission = await query('SELECT admission_number FROM students WHERE id=$1', [createdId]);
+  assert.equal(persistedAdmission.rows[0]?.admission_number, createdBody.student.admission_number);
+  assert.deepEqual(await membership(createdId), { class_name: 'Primary 4', status: 'active' });
   const createP5 = await fetch(baseUrl, {
     method: 'POST', headers: teacher.headers,
     body: JSON.stringify({ full_name: `CT Denied P5 ${sfx}`, class_name: 'Primary 5', school_code: school }),
