@@ -303,11 +303,16 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
       await query('DELETE FROM report_roster_memberships WHERE student_id = ANY($1::uuid[])', [studentIds]);
       await query('DELETE FROM students WHERE id = ANY($1::uuid[])', [studentIds]);
     }
+    await query(
+      'DELETE FROM teacher_class_subject_overrides WHERE class_id IN (SELECT id FROM classes WHERE school_code=ANY($1::text[]))',
+      [[schoolCode, otherSchoolCode]],
+    );
     if (subjectId !== undefined) await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
     const termIds = [termId, secondTermId, historicalTermId, ...missingTermIds].filter((id): id is number => id !== undefined);
     if (termIds.length) await query('DELETE FROM terms WHERE id = ANY($1::int[])', [termIds]);
     if (userIds.length) await query('DELETE FROM users WHERE id = ANY($1::uuid[])', [userIds]);
     await query('DELETE FROM nerdc_curriculum_packages WHERE school_code = ANY($1::text[])', [[schoolCode, otherSchoolCode]]);
+    await query('DELETE FROM classes WHERE school_code = ANY($1::text[])', [[schoolCode, otherSchoolCode]]);
     await query('DELETE FROM schools WHERE code = ANY($1::text[])', [[schoolCode, otherSchoolCode]]);
   }
 });
