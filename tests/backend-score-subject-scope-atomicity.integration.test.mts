@@ -351,6 +351,17 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     );
     assert.equal(subjectTeacherSavedScore.length, 1, 'subject-teacher score is persisted after progression');
     assert.equal(subjectTeacherSavedScore[0].entered_by, subjectTeacher.id);
+
+    await query(
+      'INSERT INTO class_locks(school_code,class_name,term_id,locked_by) VALUES($1,$2,$3,$4)',
+      ['primary', 'Primary 4', termIds[0], classTeacher.id],
+    );
+    const lockedClassTeacherMark = await post('/', score(studentIds[0], subjectIds[1], termIds[0]), classTeacher.token);
+    assert.equal(lockedClassTeacherMark.status, 403,
+      'an administrator class lock intentionally blocks class-teacher score writes');
+    await query('DELETE FROM class_locks WHERE school_code=$1 AND class_name=$2 AND term_id=$3',
+      ['primary', 'Primary 4', termIds[0]]);
+
     await query('DELETE FROM scores WHERE student_id=$1', [subjectGateStudentId]);
     await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [subjectGateStudentId]);
 
