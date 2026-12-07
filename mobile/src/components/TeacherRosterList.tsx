@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../api/client';
 import { useAuth } from '../api/AuthContext';
@@ -21,6 +21,8 @@ export default function TeacherRosterList({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
+  const [classTeacherClasses, setClassTeacherClasses] = useState<string[]>([]);
+  const [confirmingClass, setConfirmingClass] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -28,12 +30,14 @@ export default function TeacherRosterList({
     try {
       // Both endpoints derive the teacher's exact school and approved assignment scope.
       // No client-supplied school or legacy assigned_class value can widen this roster.
-      const [classResponse, rosterResponse] = await Promise.all([
+      const [classResponse, rosterResponse, attendanceClassesResponse] = await Promise.all([
         api.get('/academic/classes'),
         api.get('/students'),
+        api.get('/academic/classes', { params: { scope: 'attendance' } }),
       ]);
       const names = getTeacherRosterClassNames(classResponse.data ?? {});
       setClasses(groupTeacherRoster(names, rosterResponse.data?.students ?? []));
+      setClassTeacherClasses((attendanceClassesResponse.data.classes ?? []).map((item: any) => item.name));
     } catch (e: any) {
       setError(e?.response?.data?.error ?? 'Could not load your assigned classes and students. Check your connection and retry.');
     } finally {
@@ -46,6 +50,26 @@ export default function TeacherRosterList({
     const unsubscribe = navigation?.addListener?.('focus', () => { void load(); });
     return () => { if (typeof unsubscribe === 'function') unsubscribe(); };
   }, [load, navigation, retry, refreshKey]);
+
+  const confirmClassList = (className: string, undecidedCount: number) => {
+    Alert.alert(
+      'Confirm class list?',
+      `You are choosing to confirm the current active list for ${className}. This will retain the placement of ${undecidedCount} student(s) who do not yet have a decision for the current academic year. Existing decisions will not change. Continue?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Confirm class list', onPress: () => {
+          setConfirmingClass(className);
+          api.post('/students/report-roster/confirm-class', { class_name: className })
+            .then(({ data }) => {
+              Alert.alert('Class list confirmed', `${data.confirmed} confirmed; ${data.already_decided} already had a decision.`);
+              void load();
+            })
+            .catch((e: any) => Alert.alert('Could not confirm class list', e?.response?.data?.error ?? 'Check your connection and try again.'))
+            .finally(() => setConfirmingClass(null));
+        } },
+      ],
+    );
+  };
 
   if (loading) return <Loader />;
   if (error) return (
@@ -68,6 +92,16 @@ export default function TeacherRosterList({
             <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800' }}>{group.name}</Text>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>{group.students.length} student{group.students.length === 1 ? '' : 's'}</Text>
           </View>
+          {classTeacherClasses.includes(group.name) && group.students.some(student => !(student as any).roster_progression_saved && !(student as any).roster_decision) && (
+            <View style={{ marginBottom: Spacing.sm }}>
+              <Btn
+                label={confirmingClass === group.name ? 'Confirming…' : `Confirm class list (${group.students.filter(student => !(student as any).roster_progression_saved && !(student as any).roster_decision).length} undecided)`}
+                onPress={() => confirmClassList(group.name, group.students.filter(student => !(student as any).roster_progression_saved && !(student as any).roster_decision).length)}
+                disabled={!!confirmingClass}
+              />
+              <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: 4 }}>Optional: review this class, then choose to confirm placements in one action.</Text>
+            </View>
+          )}
           {group.students.length === 0 ? (
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>No active students in this class yet.</Text>
           ) : group.students.map(student => (
