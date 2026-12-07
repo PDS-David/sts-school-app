@@ -98,27 +98,28 @@ export async function getExpectedCurriculumSubjects(
   subjectIds: number[] | null = null,
 ): Promise<ExpectedCurriculumSubject[]> {
   const { rows } = await query(
-    `SELECT DISTINCT active_subject.id, active_subject.name
+    `SELECT DISTINCT selected_subject.id, selected_subject.name
        FROM (
-         SELECT s.id, s.name
-           FROM nerdc_curriculum_packages p
-           JOIN subjects s ON s.school_code=p.school_code AND lower(s.name)=lower(p.subject_name)
-          WHERE p.school_code=$1 AND p.class_name=$2 AND p.status='ACTIVE'
-            AND NOT EXISTS (
-              SELECT 1 FROM teacher_class_subject_overrides o
-               JOIN classes c ON c.id=o.class_id
-              WHERE o.school_code=p.school_code AND c.name=p.class_name
-                AND o.subject_id=s.id AND o.is_active=FALSE
-            )
-         UNION
          SELECT s.id, s.name
            FROM teacher_class_subject_overrides o
            JOIN classes c ON c.id=o.class_id AND c.school_code=o.school_code
            JOIN subjects s ON s.id=o.subject_id AND s.school_code=o.school_code
           WHERE o.school_code=$1 AND c.name=$2 AND o.is_active=TRUE
-       ) active_subject
-      WHERE ($3::int[] IS NULL OR active_subject.id=ANY($3::int[]))
-      ORDER BY active_subject.name`,
+         UNION
+         SELECT s.id, s.name
+           FROM teacher_assignments ta
+           JOIN classes c ON c.id=ta.class_id AND c.school_code=ta.school_code
+           JOIN subjects s ON s.id=ta.subject_id AND s.school_code=ta.school_code
+          WHERE ta.school_code=$1 AND c.name=$2
+            AND ta.role='subject_teacher' AND ta.status='approved'
+            AND NOT EXISTS (
+              SELECT 1 FROM teacher_assignments ct
+               WHERE ct.school_code=ta.school_code AND ct.class_id=ta.class_id
+                 AND ct.role='class_teacher' AND ct.status='approved'
+            )
+       ) selected_subject
+      WHERE ($3::int[] IS NULL OR selected_subject.id=ANY($3::int[]))
+      ORDER BY selected_subject.name`,
     [schoolCode, className, subjectIds],
   );
   return (rows as ExpectedCurriculumSubjectDbRow[]).map(row => ({
@@ -130,9 +131,9 @@ export async function getExpectedCurriculumSubjects(
 /**
  * Return completeness for students in the active physical report roster.
  *
- * Expected subjects are sourced exclusively from ACTIVE curriculum packages for each
- * roster class. LEFT joins preserve roster students with no score rows and classes
- * without an active curriculum (reported as curriculum_unavailable).
+ * Expected subjects are sourced from the class teacher's explicit subject selections,
+ * or (for subject-only classes) the exact approved subject-teacher allocations. NERDC
+ * lesson-package activation is not a prerequisite for physical report subjects.
  *
  * Teacher access is resolved here from approved teacher_assignments. The supplied
  * school is mandatory and must match the teacher's grants; class/subject filters only
@@ -164,25 +165,26 @@ export async function getStudentTermCompleteness(
        JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
        JOIN terms t ON t.school_code=st.school_code AND t.id=ANY($2::int[])
        LEFT JOIN LATERAL (
-         SELECT DISTINCT active_subject.subject_id, active_subject.subject_name
+         SELECT DISTINCT selected_subject.subject_id, selected_subject.subject_name
            FROM (
-             SELECT s.id AS subject_id, s.name AS subject_name
-               FROM nerdc_curriculum_packages p
-               JOIN subjects s ON s.school_code=p.school_code AND lower(s.name)=lower(p.subject_name)
-              WHERE p.school_code=st.school_code AND p.class_name=rrm.class_name AND p.status='ACTIVE'
-                AND NOT EXISTS (
-                  SELECT 1 FROM teacher_class_subject_overrides o
-                   JOIN classes c ON c.id=o.class_id
-                  WHERE o.school_code=p.school_code AND c.name=p.class_name
-                    AND o.subject_id=s.id AND o.is_active=FALSE
-                )
-             UNION
              SELECT s.id AS subject_id, s.name AS subject_name
                FROM teacher_class_subject_overrides o
                JOIN classes c ON c.id=o.class_id AND c.school_code=o.school_code
                JOIN subjects s ON s.id=o.subject_id AND s.school_code=o.school_code
               WHERE o.school_code=st.school_code AND c.name=rrm.class_name AND o.is_active=TRUE
-           ) active_subject
+             UNION
+             SELECT s.id AS subject_id, s.name AS subject_name
+               FROM teacher_assignments ta
+               JOIN classes c ON c.id=ta.class_id AND c.school_code=ta.school_code
+               JOIN subjects s ON s.id=ta.subject_id AND s.school_code=ta.school_code
+              WHERE ta.school_code=st.school_code AND c.name=rrm.class_name
+                AND ta.role='subject_teacher' AND ta.status='approved'
+                AND NOT EXISTS (
+                  SELECT 1 FROM teacher_assignments ct
+                   WHERE ct.school_code=ta.school_code AND ct.class_id=ta.class_id
+                     AND ct.role='class_teacher' AND ct.status='approved'
+                )
+           ) selected_subject
        ) expected ON TRUE
        LEFT JOIN scores sc
          ON sc.student_id=st.id AND sc.subject_id=expected.subject_id AND sc.term_id=t.id
