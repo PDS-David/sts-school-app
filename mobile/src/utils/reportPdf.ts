@@ -1,8 +1,9 @@
 import { Platform } from 'react-native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import { Asset } from 'expo-asset';
 import type { SchoolBrand } from '../schoolBranding';
+import { SCHOOL_BRAND_TEXT } from '../schoolBrandText';
+import { REPORT_LOGOS } from './reportLogos';
 import { renderSessionReportHtml, renderTermReportHtml } from './reportTemplate';
 import { assertCanPrintOrExportReports } from './reportAccess';
 
@@ -13,29 +14,36 @@ import { assertCanPrintOrExportReports } from './reportAccess';
 // cannot print or export for a disallowed role. Building the HTML for on-screen
 // viewing is not gated.
 
+// The logos are embedded in the app (reportLogos.ts) so the report never depends on
+// a file:// path or network access inside the print engine.
 async function logoDataUri(brand: SchoolBrand | null): Promise<string> {
-  if (!brand) return '';
-  try {
-    const asset = Asset.fromModule(brand.logo);
-    await asset.downloadAsync();
-    // Native: localUri is a file:// path the print WebView can load directly.
-    // Web: require() already resolves to a static URL, so uri works as-is.
-    return asset.localUri ?? asset.uri ?? '';
-  } catch {
-    return ''; // Missing/undownloadable logo shouldn't block the report — just omit it.
-  }
+  return brand ? (REPORT_LOGOS[brand.code] ?? '') : '';
 }
+
+// A report always carries its own school. If a caller did not pass a brand (class
+// results, teacher submissions), take it from the report so the masthead and footer
+// are never blank.
+function resolveBrand(reports: any[], brand: SchoolBrand | null): SchoolBrand | null {
+  if (brand) return brand;
+  const text = SCHOOL_BRAND_TEXT[reports.find(r => r?.student?.school_code)?.student?.school_code ?? ''];
+  return text ? { ...text, logo: 0 } : null; // logo is unused by the report: REPORT_LOGOS supplies the image
+}
+
+// A4 in points. expo-print defaults to US Letter on Android unless told otherwise.
+const A4_PAGE = { width: 595, height: 842 } as const;
 
 // ── Term report card — mirrors the supplied Nursery/Primary and Secondary sheets.
 export async function buildTermReportHtml(report: any, brand: SchoolBrand | null): Promise<string> {
-  const logo = await logoDataUri(brand);
-  return renderTermReportHtml(report, brand, logo);
+  const resolved = resolveBrand([report], brand);
+  const logo = await logoDataUri(resolved);
+  return renderTermReportHtml(report, resolved, logo);
 }
 
 /** Build one printable A4 document containing every student's term report. */
 export async function buildClassTermReportHtml(reports: any[], brand: SchoolBrand | null): Promise<string> {
-  const logo = await logoDataUri(brand);
-  const documents = reports.map(report => renderTermReportHtml(report, brand, logo));
+  const resolved = resolveBrand(reports, brand);
+  const logo = await logoDataUri(resolved);
+  const documents = reports.map(report => renderTermReportHtml(report, resolved, logo));
   if (!documents.length) throw new Error('There are no student reports to include.');
   const styles = documents[0].match(/<style>([\s\S]*?)<\/style>/i)?.[1] ?? '';
   const pages = documents.map((document, index) => {
@@ -60,7 +68,7 @@ export async function buildClassTermReportPdf(
   assertCanPrintOrExportReports(role);
   const html = await buildClassTermReportHtml(reports, brand);
   if (Platform.OS === 'web') return { html, uri: null };
-  const { uri } = await Print.printToFileAsync({ html, base64: false });
+  const { uri } = await Print.printToFileAsync({ html, base64: false, ...A4_PAGE });
   return { html, uri };
 }
 
@@ -71,7 +79,7 @@ export async function buildClassTermReportPdf(
 export async function buildTeacherSubmissionReportPdf(reports: any[]): Promise<{ html: string; uri: string }> {
   if (Platform.OS === 'web') throw new Error('Offline teacher PDF generation is available in the Android/iOS app.');
   const html = await buildClassTermReportHtml(reports, null);
-  const { uri } = await Print.printToFileAsync({ html, base64: false });
+  const { uri } = await Print.printToFileAsync({ html, base64: false, ...A4_PAGE });
   return { html, uri };
 }
 
@@ -133,7 +141,7 @@ export async function exportReportHtml(html: string, filenameBase: string, role:
     // than silently no-op-ing on web.
     return printReportHtml(html, role);
   }
-  const { uri } = await Print.printToFileAsync({ html, base64: false });
+  const { uri } = await Print.printToFileAsync({ html, base64: false, ...A4_PAGE });
   const canShare = await Sharing.isAvailableAsync();
   if (!canShare) throw new Error('Sharing is not available on this device.');
   await Sharing.shareAsync(uri, {

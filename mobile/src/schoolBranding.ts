@@ -2,6 +2,8 @@
 // schema.sql's seeded `schools` rows), bundled locally so logos render even
 // offline and without any backend/API changes.
 
+import { SCHOOL_BRAND_TEXT } from './schoolBrandText';
+
 export interface SchoolBrand {
   code: 'primary' | 'secondary';
   name: string;
@@ -14,22 +16,12 @@ export interface SchoolBrand {
 
 export const SCHOOL_BRANDS: Record<string, SchoolBrand> = {
   secondary: {
-    code: 'secondary',
-    name: 'Sow the Seed Model College',
-    shortName: 'Model College',
-    motto: 'We all shall be taught of God. John 6:45',
+    ...SCHOOL_BRAND_TEXT.secondary,
     logo: require('../assets/branding/logo-secondary-model-college.png'),
-    address: 'Olosan Road, Alakia, Ibadan',
-    phone: '+2348107551000',
   },
   primary: {
-    code: 'primary',
-    name: 'Sow the Seed Nursery & Primary School',
-    shortName: 'Nursery & Primary',
-    motto: 'Growing in Wisdom and finding favour with God and Man. (Luke 2:52)',
+    ...SCHOOL_BRAND_TEXT.primary,
     logo: require('../assets/branding/logo-primary-nur-pry.png'),
-    address: 'Olosan Road, Alakia, Ibadan',
-    phone: '+2348107551000',
   },
 };
 
