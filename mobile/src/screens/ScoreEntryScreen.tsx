@@ -360,7 +360,7 @@ export default function ScoreEntryScreen({ navigation, route }: any) {
                   {subjects.map(s => <Picker.Item key={s.id} label={s.name} value={s.id} />)}
                 </Picker>
                 {isTeacher && subjects.length === 0 ? (
-                  <Text style={styles.maxHint}>No subjects are selected for this class yet. Open Student Reports → Manage Subjects and select the applicable school subjects first.</Text>
+                  <ActionableError message="No subjects are selected for this class yet. Select the applicable school subjects before entering marks." context="scores" />
                 ) : null}
               </View>
             </View>
