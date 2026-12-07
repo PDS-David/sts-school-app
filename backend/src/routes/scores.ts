@@ -260,31 +260,26 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
     rosterParams,
   );
 
-  // Availability is measured from the scoped active catalogue, not from
-  // whether this class currently has roster members or score rows.
+  // Availability is measured from explicit class-teacher selections and approved
+  // subject-teacher allocations, never from a lesson curriculum.
   const { rows: curriculumRows } = await query(
-    `SELECT COUNT(DISTINCT active_subject.id)::int AS subject_count
+    `SELECT COUNT(DISTINCT selected_subject.id)::int AS subject_count
        FROM (
-         SELECT su.id
-           FROM nerdc_curriculum_packages p
-           JOIN subjects su ON su.school_code=p.school_code AND lower(su.name)=lower(p.subject_name)
-          WHERE p.school_code=$1 AND p.status='ACTIVE'
-            AND ($2::text IS NULL OR p.class_name=$2)
-            AND NOT EXISTS (
-              SELECT 1 FROM teacher_class_subject_overrides o
-               JOIN classes c ON c.id=o.class_id
-              WHERE o.school_code=p.school_code AND c.name=p.class_name
-                AND o.subject_id=su.id AND o.is_active=FALSE
-            )
-         UNION
          SELECT su.id
            FROM teacher_class_subject_overrides o
            JOIN classes c ON c.id=o.class_id AND c.school_code=o.school_code
            JOIN subjects su ON su.id=o.subject_id AND su.school_code=o.school_code
           WHERE o.school_code=$1 AND o.is_active=TRUE
             AND ($2::text IS NULL OR c.name=$2)
-       ) active_subject
-      WHERE ($3::int[] IS NULL OR active_subject.id=ANY($3))`,
+         UNION
+         SELECT su.id
+           FROM teacher_assignments ta
+           JOIN classes c ON c.id=ta.class_id AND c.school_code=ta.school_code
+           JOIN subjects su ON su.id=ta.subject_id AND su.school_code=ta.school_code
+          WHERE ta.school_code=$1 AND ta.role='subject_teacher' AND ta.status='approved'
+            AND ($2::text IS NULL OR c.name=$2)
+       ) selected_subject
+      WHERE ($3::int[] IS NULL OR selected_subject.id=ANY($3))`,
     [schoolCode, className, subjectIds],
   );
 
@@ -317,30 +312,26 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   const scopeWhere = `st.school_code=$1 AND su.school_code=$1 AND st.deleted_at IS NULL
     AND ($2::text IS NULL OR rrm.class_name=$2)
     AND ($3::int[] IS NULL OR su.id=ANY($3))`;
-  // Curriculum determines expected assessment rows only. It never determines
-  // whether an active physical-roster student exists or is returned.
+  // Selected/approved reporting subjects determine expected assessment rows only.
+  // They never determine whether an active physical-roster student is returned.
   const expectedSubjectJoin = `JOIN LATERAL (
-       SELECT DISTINCT active_subject.id
+       SELECT DISTINCT selected_subject.id
          FROM (
-           SELECT s2.id
-             FROM nerdc_curriculum_packages p
-             JOIN subjects s2 ON s2.school_code=p.school_code AND lower(s2.name)=lower(p.subject_name)
-            WHERE p.school_code=st.school_code AND p.class_name=rrm.class_name AND p.status='ACTIVE'
-              AND NOT EXISTS (
-                SELECT 1 FROM teacher_class_subject_overrides o
-                 JOIN classes c ON c.id=o.class_id
-                WHERE o.school_code=p.school_code AND c.name=p.class_name
-                  AND o.subject_id=s2.id AND o.is_active=FALSE
-              )
-           UNION
            SELECT s2.id
              FROM teacher_class_subject_overrides o
              JOIN classes c ON c.id=o.class_id AND c.school_code=o.school_code
              JOIN subjects s2 ON s2.id=o.subject_id AND s2.school_code=o.school_code
             WHERE o.school_code=st.school_code AND c.name=rrm.class_name AND o.is_active=TRUE
-         ) active_subject
+           UNION
+           SELECT s2.id
+             FROM teacher_assignments ta
+             JOIN classes c ON c.id=ta.class_id AND c.school_code=ta.school_code
+             JOIN subjects s2 ON s2.id=ta.subject_id AND s2.school_code=ta.school_code
+            WHERE ta.school_code=st.school_code AND c.name=rrm.class_name
+              AND ta.role='subject_teacher' AND ta.status='approved'
+         ) selected_subject
      ) expected ON TRUE
-     JOIN subjects su ON su.id=expected.id AND su.school_code=st.school_code`;
+     JOIN subjects su ON su.id=expected.id AND su.school_code=st.school_code`
 
   const { rows: aggregateRows } = await query(
     `SELECT COUNT(*)::int AS expected_score_entries,
@@ -1044,7 +1035,7 @@ router.get('/report/:student_id', async (req, res) => {
   const completedSubjectCount = completedExpectedRows.length;
   const incompleteSubjectCount = Math.max(0, expectedSubjectCount - completedSubjectCount);
   const assessmentStatus = expectedSubjectCount === 0
-    ? (pdfGate ? 'complete' : 'curriculum_unavailable')
+    ? (pdfGate ? 'complete' : 'no_subjects_selected')
     : incompleteSubjectCount === 0 ? 'complete' : 'incomplete';
   const totalScore = completedExpectedRows.reduce((sum: number, row: any) => sum + Number(row.total), 0);
   const n = completedSubjectCount;
@@ -1218,7 +1209,8 @@ router.get('/session-report/:student_id', async (req, res) => {
     sessionParams,
   );
 
-  // Every subject is taken from the ACTIVE class curriculum, including subjects with no score row.
+  // Every expected report subject comes from class-teacher selections or approved
+  // subject-teacher allocations, including subjects with no score row.
   const scoreBySubjectTerm = new Map<string, any>();
   for (const row of scoreRows) scoreBySubjectTerm.set(`${Number(row.subject_id)}:${Number(row.term_id)}`, row);
   const subjects = expectedSubjectRows.map(subject => {
