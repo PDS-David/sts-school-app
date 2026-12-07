@@ -197,10 +197,10 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
         )}
 
         <>
-        {rosterProgressionSaved ? <Card style={{ marginBottom: Spacing.md }}>
+        <Card style={{ marginBottom: Spacing.md }}>
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.sm }}>Enter or correct this student's records</Text>
           <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, lineHeight: 18, marginBottom: Spacing.sm }}>
-            Each form opens with this student and class preselected. You can still change the selection where your approved assignment allows it; the server independently enforces class and subject permissions.
+            Each form opens with this student and class preselected. You can still change the selection where your approved assignment allows it; the server independently enforces class and subject permissions. Promotion, retention and demotion are separate roster decisions and do not block record entry.
           </Text>
           <ActionRow label="CA and examination marks" icon="create-outline" onPress={() => navigation.navigate('ScoreEntry', { studentId, className: student.class_name })} />
           <ActionRow label="Subject remarks" icon="chatbubble-outline" onPress={() => navigation.navigate('SubjectRemarks', { studentId, className: student.class_name })} />
@@ -208,14 +208,7 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
             <ActionRow label="Attendance" icon="calendar-outline" onPress={() => navigation.navigate('Attendance', { studentId, className: student.class_name })} />
             <ActionRow label="Class teacher remarks" icon="chatbox-ellipses-outline" onPress={() => navigation.navigate('ReportRemarks', { studentId, className: student.class_name })} />
           </>}
-        </Card> : <Card style={{ marginBottom: Spacing.md }}>
-          <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.xs }}>Confirm this student's placement first</Text>
-          <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, lineHeight: 19 }}>
-            The class teacher must promote, demote or retain this student for the current academic year before any teacher can enter attendance, marks or remarks. This is a required once-per-academic-year step. Once the placement is confirmed, the record-entry tools will become available.
-          </Text>
-          {!classTeacherScope && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.sm }}>Please ask the class teacher to complete the placement confirmation.</Text>}
-          <Btn label="Refresh placement status" variant="outline" onPress={() => setRetry(value => value + 1)} style={{ marginTop: Spacing.sm }} />
-        </Card>}
+        </Card>
 
         <Card style={{ marginBottom: Spacing.md }}>
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.sm }}>Academic record</Text>
