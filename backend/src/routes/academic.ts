@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { resolveExistingSubject, suggestSubjects } from '../utils/subjectMatching.js';
 import { query, withTransaction } from '../db/pool.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { SESSION_TERM_NAMES, isValidSessionTermName } from '../utils/terms.js';
@@ -372,45 +373,52 @@ router.get('/subjects', async (req, res) => {
       return res.status(403).json({ error: 'You can only load subjects for classes covered by your approved assignments.' });
     }
 
-    // A teacher's subject catalogue is the ACTIVE curriculum union for their
-    // approved classes, never the school's entire subject table. Subject-only
-    // grants are applied per class/subject pair so a subject granted in one
-    // class cannot leak into another class's curriculum.
+    // Subject visibility for teachers follows exactly two rules and nothing else
+    // (in particular it does NOT depend on a curriculum package being ACTIVE):
+    //  1. a class teacher sees every subject in their school and selects the
+    //     appropriate ones for the class;
+    //  2. a subject teacher sees only the subjects they were approved for.
     const scopedClasses = requestedClass ? [requestedClass] : classes;
     if (!scopedClasses.length) return res.json({ subjects: [] });
-    const { rows: curriculumRows } = await query(
-      `SELECT DISTINCT p.class_name AS curriculum_class_name, s.*
-         FROM nerdc_curriculum_packages p
-         JOIN subjects s ON s.school_code=p.school_code
-                       AND lower(s.name)=lower(p.subject_name)
-        WHERE p.school_code=$1 AND p.class_name=ANY($2::text[])
-          AND p.status='ACTIVE'
-          AND NOT EXISTS (
-            SELECT 1 FROM teacher_class_subject_overrides o
-             JOIN classes oc ON oc.id=o.class_id
-            WHERE o.school_code=p.school_code AND oc.name=p.class_name
-              AND o.subject_id=s.id AND o.is_active=FALSE
-          )
-       UNION
-       SELECT c.name AS curriculum_class_name, s.*
-         FROM teacher_class_subject_overrides o
-         JOIN classes c ON c.id=o.class_id AND c.school_code=o.school_code
-         JOIN subjects s ON s.id=o.subject_id AND s.school_code=o.school_code
-        WHERE o.school_code=$1 AND c.name=ANY($2::text[]) AND o.is_active=TRUE
-        ORDER BY name, curriculum_class_name`,
-      [sc, scopedClasses],
+    const isClassTeacher = scopedClasses.some(c => grants.classTeacherClasses.includes(c));
+    if (isClassTeacher) {
+      const { rows: allRows } = await query(
+        'SELECT * FROM subjects WHERE school_code=$1 ORDER BY name', [sc],
+      );
+      if (!requestedClass) return res.json({ subjects: allRows });
+      // Flag which subjects the class teacher has already selected for this class
+      // (an explicit selection, or a curriculum package that is currently ACTIVE
+      // and not deselected). Nothing is hidden: the flag only drives the picker.
+      const { rows: selectedRows } = await query(
+        `SELECT s.id
+           FROM subjects s
+           JOIN classes c ON c.school_code=s.school_code AND c.name=$2
+          WHERE s.school_code=$1
+            AND (
+              EXISTS (SELECT 1 FROM teacher_class_subject_overrides o
+                       WHERE o.class_id=c.id AND o.subject_id=s.id AND o.is_active=TRUE)
+              OR (
+                EXISTS (SELECT 1 FROM nerdc_curriculum_packages p
+                         WHERE p.school_code=s.school_code AND p.class_name=c.name
+                           AND p.status='ACTIVE' AND lower(p.subject_name)=lower(s.name))
+                AND NOT EXISTS (SELECT 1 FROM teacher_class_subject_overrides o
+                                 WHERE o.class_id=c.id AND o.subject_id=s.id AND o.is_active=FALSE)
+              )
+            )`,
+        [sc, requestedClass],
+      );
+      const selected = new Set(selectedRows.map((r: { id: number }) => Number(r.id)));
+      return res.json({
+        subjects: allRows.map((r: { id: number }) => ({ ...r, selected_for_class: selected.has(Number(r.id)) })),
+      });
+    }
+    const approvedIds = [...new Set(scopedClasses.flatMap(c => grants.subjectGrants[c] ?? []).map(Number))];
+    if (!approvedIds.length) return res.json({ subjects: [] });
+    const { rows: approvedRows } = await query(
+      'SELECT * FROM subjects WHERE school_code=$1 AND id=ANY($2::int[]) ORDER BY name',
+      [sc, approvedIds],
     );
-    const seenSubjectIds = new Set<number>();
-    const subjects = curriculumRows
-      .filter((subject: { id: number; curriculum_class_name: string }) => {
-        const allowedForClass = grants.classTeacherClasses.includes(subject.curriculum_class_name) ||
-          (grants.subjectGrants[subject.curriculum_class_name] ?? []).includes(Number(subject.id));
-        if (!allowedForClass || seenSubjectIds.has(Number(subject.id))) return false;
-        seenSubjectIds.add(Number(subject.id));
-        return true;
-      })
-      .map(({ curriculum_class_name: _className, ...subject }: Record<string, unknown>) => subject);
-    return res.json({ subjects });
+    return res.json({ subjects: approvedRows });
   }
   const { rows } = await query(
     'SELECT * FROM subjects WHERE school_code=$1 ORDER BY name', [sc],
@@ -495,6 +503,24 @@ router.get('/class-subjects', async (req, res) => {
   return res.json({ subjects: rows });
 });
 
+/**
+ * Subject-name intelligence: given what a teacher typed, rank the school's
+ * existing subjects so a wording mismatch ("Maths", "Eng Lang") resolves to the
+ * real subject instead of creating a duplicate.
+ */
+router.get('/subject-suggestions', async (req, res) => {
+  const user = req.user!;
+  const typed = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  const schoolCode = user.school_code ??
+    (typeof req.query.school_code === 'string' ? req.query.school_code.trim() : '');
+  if (!schoolCode) return res.status(400).json({ error: 'school_code is required.' });
+  if (user.school_code && schoolCode !== user.school_code) return res.status(403).json({ error: "You can't view another school's subjects." });
+  if (user.role !== 'teacher' && user.role !== 'admin') return res.status(403).json({ error: 'Not allowed.' });
+  if (typed.length < 2) return res.json({ suggestions: [] });
+  const { rows } = await query('SELECT id,name,code FROM subjects WHERE school_code=$1', [schoolCode]);
+  return res.json({ suggestions: suggestSubjects(typed.slice(0, 120), rows) });
+});
+
 router.post('/class-subjects', async (req, res) => {
   const body = req.body ?? {};
   const className = typeof body.class_name === 'string' ? body.class_name.trim() : '';
@@ -516,12 +542,17 @@ router.post('/class-subjects', async (req, res) => {
     return res.status(403).json({ error: 'Only class teachers and administrators can manage class subjects.' });
   }
   const result = await withTransaction(async client => {
-    const { rows: subjectRows } = await client.query(
-      `INSERT INTO subjects(name,code,school_code) VALUES($1,$2,$3)
-       ON CONFLICT(school_code,name) DO UPDATE SET code=COALESCE(EXCLUDED.code,subjects.code)
-       RETURNING id,name,code`,
-      [name, code || null, schoolCode],
-    );
+    // Resolve wording mismatches to an existing school subject before creating a new one.
+    const { rows: existing } = await client.query('SELECT id,name,code FROM subjects WHERE school_code=$1', [schoolCode]);
+    const match = resolveExistingSubject(name, existing);
+    const { rows: subjectRows } = match
+      ? { rows: existing.filter((e: { id: number }) => Number(e.id) === match.id) }
+      : await client.query(
+        `INSERT INTO subjects(name,code,school_code) VALUES($1,$2,$3)
+         ON CONFLICT(school_code,name) DO UPDATE SET code=COALESCE(EXCLUDED.code,subjects.code)
+         RETURNING id,name,code`,
+        [name, code || null, schoolCode],
+      );
     const { rows } = await client.query(
       `INSERT INTO teacher_class_subject_overrides
          (school_code,class_id,subject_id,is_active,created_by,updated_by)

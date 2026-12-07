@@ -46,7 +46,7 @@ async function startServer(): Promise<{ server: Server; baseUrl: string }> {
   return { server, baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}/academic` };
 }
 
-test('GET /academic/subjects returns only deduplicated active curriculum subjects in approved class scopes', async () => {
+test('GET /academic/subjects: class teachers see every school subject, subject teachers only their approved subjects', async () => {
   const suffix = randomUUID();
   const classA = `Catalogue A ${suffix}`;
   const classB = `Catalogue B ${suffix}`;
@@ -154,16 +154,21 @@ test('GET /academic/subjects returns only deduplicated active curriculum subject
     const ids = (body: { subjects?: Array<{ id: number }> }) =>
       (body.subjects ?? []).map(row => Number(row.id)).sort((a, b) => a - b);
 
-    // Single approved class returns precisely that class's active curriculum.
+    // A class teacher sees every subject in the school, whether or not the class has
+    // an ACTIVE curriculum package, and the selection flag reflects the class.
+    const allSchoolIds = [subjects.mathematics, subjects.english, subjects.science, subjects.foreign].sort((a, b) => a - b);
     const single = await getSubjects(teachers.single.token, `/subjects?class_name=${encodeURIComponent(classA)}`);
     assert.equal(single.status, 200);
-    assert.deepEqual(ids(single.body), [subjects.mathematics, subjects.english].sort((a, b) => a - b));
+    for (const id of allSchoolIds) assert.ok(ids(single.body).includes(id), 'class teacher sees every school subject');
+    const flagged = (single.body.subjects ?? []) as Array<{ id: number; selected_for_class?: boolean }>;
+    assert.equal(flagged.find(r => r.id === subjects.mathematics)?.selected_for_class, true);
+    assert.equal(flagged.find(r => r.id === subjects.science)?.selected_for_class, false);
 
-    // Multi-class class teacher receives the union, with shared subjects deduplicated.
+    // A multi-class class teacher also sees the whole school list, each subject once.
     const multi = await getSubjects(teachers.multi.token);
     assert.equal(multi.status, 200);
-    assert.deepEqual(ids(multi.body), [subjects.mathematics, subjects.english, subjects.science].sort((a, b) => a - b));
-    assert.equal(multi.body.subjects?.length, 3, 'shared subjects must occur only once in the union');
+    for (const id of allSchoolIds) assert.ok(ids(multi.body).includes(id));
+    assert.equal(new Set(ids(multi.body)).size, ids(multi.body).length, 'each subject occurs only once');
 
     // A legacy mixed-role account has no subject catalogue access until converted to one role.
     const mixedA = await getSubjects(teachers.mixed.token, `/subjects?class_name=${encodeURIComponent(classA)}`);
@@ -195,7 +200,7 @@ test('GET /academic/subjects returns only deduplicated active curriculum subject
     // Explicit cross-school selection is rejected; foreign curriculum rows never leak.
     const crossSchool = await getSubjects(teachers.single.token, '/subjects?school_code=secondary');
     assert.equal(crossSchool.status, 403);
-    assert.ok(!ids(multi.body).includes(foreignSubjectId));
+    assert.ok(!ids(multi.body).includes(foreignSubjectId), 'another school\'s subjects never leak');
     // Class teachers can add a class-specific subject; it appears in the
     // score-entry catalogue. Removing it deactivates only that class mapping.
     const addedName = `Catalogue Added ${suffix}`;
@@ -216,7 +221,8 @@ test('GET /academic/subjects returns only deduplicated active curriculum subject
     });
     assert.equal(removed.status, 200);
     const afterRemove = await getSubjects(teachers.single.token, `/subjects?class_name=${encodeURIComponent(classA)}`);
-    assert.ok(!ids(afterRemove.body).includes(added.subject.id), 'deactivated subject is no longer offered for new score entry');
+    const afterRemoveRow = ((afterRemove.body.subjects ?? []) as Array<{ id: number; selected_for_class?: boolean }>).find(r => r.id === added.subject.id);
+    assert.equal(afterRemoveRow?.selected_for_class, false, 'deselected subject stays in the school list but is no longer selected for the class');
     assert.ok(!(await getExpectedCurriculumSubjects('primary', classA)).some(subject => subject.id === added.subject.id), 'deactivated subject is excluded from future report completeness');
     const retainedSubject = await query('SELECT id FROM subjects WHERE id=$1 AND school_code=$2', [added.subject.id, 'primary']);
     assert.equal(retainedSubject.rows.length, 1, 'subject catalogue row remains; historical score foreign keys are not deleted');
