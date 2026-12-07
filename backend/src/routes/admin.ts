@@ -43,6 +43,16 @@ function requireGlobalAdmin(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
+/**
+ * A true global administrator (can_manage_all_schools) may create and manage
+ * school-less finance_admin accounts. This must NOT be inferred from
+ * req.user.school_code: for a global admin that field carries the school
+ * currently selected in the switcher, which is never NULL on school-scoped routes.
+ */
+function canManageFinanceAdmins(user: AuthUser): boolean {
+  return user.role === 'admin' && user.can_manage_all_schools === true;
+}
+
 function resolveAdminSchoolScope(
   user: AuthUser,
   requested: unknown,
@@ -159,7 +169,13 @@ router.get('/users', async (req, res) => {
              LEFT JOIN classes tcs_class ON tcs_class.id = tcs.class_id
              WHERE 1=1`;
   const params: unknown[] = [];
-  if (scope.schoolCode) { params.push(scope.schoolCode); sql += ` AND u.school_code=$${params.length}`; }
+  if (scope.schoolCode) {
+    // Finance admins belong to no school, so a global admin must still see them
+    // whichever school is selected in the switcher.
+    params.push(scope.schoolCode); const schoolParam = params.length;
+    params.push(canManageFinanceAdmins(req.user!)); const financeParam = params.length;
+    sql += ` AND (u.school_code=$${schoolParam} OR ($${financeParam}::boolean AND u.role='finance_admin'))`;
+  }
   if (role)             { params.push(role);              sql += ` AND u.role=$${params.length}`; }
   sql += ' GROUP BY u.id ORDER BY u.role,u.full_name';
   const { rows } = await query(sql, params);
@@ -258,11 +274,16 @@ export const TEACHER_PIN_FORMAT_MESSAGE = 'Teacher PIN must be exactly six digit
 
 router.post('/users', async (req, res) => {
   const { username, full_name, role, school_code, assigned_class, assigned_class_names, assigned_subject_ids, assigned_class_subjects, phone, email, access_expires_at, initial_password } = req.body ?? {};
-  const scope = resolveAdminSchoolScope(req.user!, school_code);
-  if (!scope.ok) return res.status(scope.status).json({ error: scope.error });
-  if (req.user!.school_code && role === 'finance_admin') {
+  const isFinanceAdminRole = role === 'finance_admin';
+  if (isFinanceAdminRole && !canManageFinanceAdmins(req.user!)) {
     return res.status(403).json({ error: 'Only a global administrator can create a finance administrator' });
   }
+  // A finance administrator belongs to no school: ignore the school selected in
+  // the switcher (and any school_code in the body) and store NULL.
+  const scope = isFinanceAdminRole
+    ? { ok: true as const, schoolCode: null as string | null }
+    : resolveAdminSchoolScope(req.user!, school_code);
+  if (!scope.ok) return res.status(scope.status).json({ error: scope.error });
   const schoolCodeN = scope.schoolCode;
   const assignedClassN = blankToNull(assigned_class);
   const phoneN = blankToNull(phone);
@@ -460,16 +481,17 @@ router.post('/users', async (req, res) => {
 router.post('/users/:id/reissue-activation-code', async (req, res) => {
   const result = await withTransaction(async (client) => {
     const { rows: existing } = await client.query(
-      'SELECT id, password_hash, school_code FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
-      [req.params.id, req.user!.school_code ?? null],
+      `SELECT id, password_hash, school_code FROM users
+        WHERE id=$1 AND ($2::text IS NULL OR school_code=$2 OR ($3::boolean AND role='finance_admin')) FOR UPDATE`,
+      [req.params.id, req.user!.school_code ?? null, canManageFinanceAdmins(req.user!)],
     );
     if (!existing[0]) return { status: 404 as const };
     if (existing[0].password_hash) return { status: 400 as const };
     const activationCode = generateNumericPin();
     const { rows: updated } = await client.query(
       `UPDATE users SET activation_code=$1, activation_fail_count=0, activation_locked_until=NULL
-        WHERE id=$2 AND ($3::text IS NULL OR school_code=$3) RETURNING id, school_code`,
-      [activationCode, req.params.id, req.user!.school_code ?? null],
+        WHERE id=$2 AND ($3::text IS NULL OR school_code=$3 OR ($4::boolean AND role='finance_admin')) RETURNING id, school_code`,
+      [activationCode, req.params.id, req.user!.school_code ?? null, canManageFinanceAdmins(req.user!)],
     );
     if (!updated[0]) return { status: 404 as const };
     await auditInTransaction(
@@ -508,8 +530,9 @@ router.put('/users/:id', async (req, res) => {
   try {
     result = await withTransaction(async (client) => {
       const { rows: currentRows } = await client.query(
-        'SELECT username,role,school_code,assigned_class,assigned_class_names,is_active,pending_admin_review,revocation_reason,access_expires_at FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
-        [req.params.id, req.user!.school_code ?? null],
+        `SELECT username,role,school_code,assigned_class,assigned_class_names,is_active,pending_admin_review,revocation_reason,access_expires_at FROM users
+          WHERE id=$1 AND ($2::text IS NULL OR school_code=$2 OR ($3::boolean AND role='finance_admin')) FOR UPDATE`,
+        [req.params.id, req.user!.school_code ?? null, canManageFinanceAdmins(req.user!)],
       );
       if (!currentRows[0]) return { user: null };
 
@@ -546,9 +569,11 @@ router.put('/users/:id', async (req, res) => {
         }
       }
 
-      if (req.user!.school_code &&
-          (nextRole === 'finance_admin' || nextSchool !== req.user!.school_code)) {
-        return { user: null, forbidden: true };
+      if (req.user!.school_code) {
+        const financeAllowed = canManageFinanceAdmins(req.user!);
+        if (nextRole === 'finance_admin' ? !financeAllowed : nextSchool !== req.user!.school_code) {
+          return { user: null, forbidden: true };
+        }
       }
 
       let nextSubjectIds: number[] = [];
@@ -802,8 +827,9 @@ router.post('/users/:id/reset-password', async (req, res) => {
   try {
     result = await withTransaction(async (client) => {
       const { rows: existing } = await client.query(
-        'SELECT id, username, role, school_code FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
-        [req.params.id, req.user!.school_code ?? null],
+        `SELECT id, username, role, school_code FROM users
+          WHERE id=$1 AND ($2::text IS NULL OR school_code=$2 OR ($3::boolean AND role='finance_admin')) FOR UPDATE`,
+        [req.params.id, req.user!.school_code ?? null, canManageFinanceAdmins(req.user!)],
       );
       if (!existing[0]) return null;
 
@@ -1133,14 +1159,15 @@ router.delete('/users/:id', async (req, res) => {
   if (req.params.id === req.user!.id) return res.status(400).json({ error: 'Cannot delete yourself' });
   const result = await withTransaction(async (client) => {
     const { rows: targetRows } = await client.query(
-      'SELECT role, username, school_code FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) FOR UPDATE',
-      [req.params.id, req.user!.school_code ?? null],
+      `SELECT role, username, school_code FROM users
+        WHERE id=$1 AND ($2::text IS NULL OR school_code=$2 OR ($3::boolean AND role='finance_admin')) FOR UPDATE`,
+      [req.params.id, req.user!.school_code ?? null, canManageFinanceAdmins(req.user!)],
     );
     if (!targetRows[0]) return { status: 404 as const };
     if (targetRows[0].role === 'admin') return { status: 400 as const };
     const { rows } = await client.query(
-      'DELETE FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2) RETURNING username',
-      [req.params.id, req.user!.school_code ?? null],
+      `DELETE FROM users WHERE id=$1 AND ($2::text IS NULL OR school_code=$2 OR ($3::boolean AND role='finance_admin')) RETURNING username`,
+      [req.params.id, req.user!.school_code ?? null, canManageFinanceAdmins(req.user!)],
     );
     if (!rows[0]) return { status: 404 as const };
     await auditInTransaction(

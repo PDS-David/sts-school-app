@@ -107,14 +107,18 @@ test('school-bound administrators cannot manage accounts outside their school', 
       'multi-school admin must select a school before loading school-scoped records');
     const selectedPrimaryUsers = await getSelected(multiSchoolAdmin.token, '/users', 'primary');
     assert.equal(selectedPrimaryUsers.status, 200);
-    const selectedPrimaryRows = (await selectedPrimaryUsers.json() as { users: Array<{ school_code: string }> }).users;
+    const selectedPrimaryRows = (await selectedPrimaryUsers.json() as { users: Array<{ school_code: string | null; role: string }> }).users;
     assert.ok(selectedPrimaryRows.length > 0);
-    assert.ok(selectedPrimaryRows.every(user => user.school_code === 'primary'));
+    // A global administrator also sees the school-less finance administrators
+    // whichever school is selected; every other row belongs to the selected school.
+    assert.ok(selectedPrimaryRows.every(user => user.school_code === 'primary' || (user.role === 'finance_admin' && user.school_code === null)));
     const selectedSecondaryUsers = await getSelected(multiSchoolAdmin.token, '/users', 'secondary');
     assert.equal(selectedSecondaryUsers.status, 200);
-    const selectedSecondaryRows = (await selectedSecondaryUsers.json() as { users: Array<{ school_code: string }> }).users;
+    const selectedSecondaryRows = (await selectedSecondaryUsers.json() as { users: Array<{ school_code: string | null; role: string }> }).users;
     assert.ok(selectedSecondaryRows.length > 0);
-    assert.ok(selectedSecondaryRows.every(user => user.school_code === 'secondary'));
+    // A global administrator also sees the school-less finance administrators
+    // whichever school is selected; every other row belongs to the selected school.
+    assert.ok(selectedSecondaryRows.every(user => user.school_code === 'secondary' || (user.role === 'finance_admin' && user.school_code === null)));
     assert.equal((await getSelected(multiSchoolAdmin.token, '/users', 'invalid')).status, 400);
     assert.equal((await getSelected(multiSchoolAdmin.token, '/users?school_code=secondary', 'primary')).status, 403);
 
