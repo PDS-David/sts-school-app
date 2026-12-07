@@ -64,3 +64,11 @@ test('fix #11: student-info, attendance, summary labels and remark titles are bo
   assert.doesNotMatch(html, /\.label \{[^}]*font-weight: 600/);
   assert.doesNotMatch(html, /\.remark-title \{[^}]*font-weight: 600/);
 });
+
+test('fix #12: key line uses 16px dots, #000 text and a 9px spaced KEY label', () => {
+  const html = renderTermReportHtml(report('secondary'), { code: 'secondary', name: 'N', shortName: 'N', motto: 'M', logo: 0, address: 'A', phone: 'P' }, REPORT_LOGOS.secondary);
+  assert.match(html, /\.key \{[^}]*color: #000/);
+  assert.match(html, /\.key b \{[^}]*color: #000/);
+  assert.match(html, /\.key \.dot \{[^}]*font-size: 16px/);
+  assert.match(html, /\.key \.key-label \{[^}]*font-size: 9px/);
+});

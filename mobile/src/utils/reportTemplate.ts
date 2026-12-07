@@ -190,10 +190,10 @@ export function renderTermReportHtml(
   .summary > div:last-child { border-right: 0; }
   .summary .label { font-size: 9px; letter-spacing: .5px; }
   .summary .value { font-size: 18px; font-weight: 700; line-height: 1.1; margin-top: 3px; }
-  .key { display: flex; align-items: center; gap: 15px; height: 26px; padding: 0 8px; font-size: 11px; color: #333; white-space: nowrap; }
-  .key .key-label { font-size: 10px; font-weight: 700; letter-spacing: 0; color: #555; }
-  .key b { font-weight: 700; color: #111; }
-  .key .dot { color: #555; }
+  .key { display: flex; align-items: center; gap: 14.6px; height: 26px; padding: 0 8px; font-size: 11px; color: #000; white-space: nowrap; }
+  .key .key-label { font-size: 9px; font-weight: 700; letter-spacing: .6px; color: #555; margin-right: -.49px; }
+  .key b { font-weight: 700; color: #000; margin-right: -0.67px; }
+  .key .dot { color: #555; font-size: 16px; }
   /* The remarks block is 89px tall in the supplied sheets: the signature rule and the black footer sit 2px lower than they did at 87px. */
   .remarks { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 89px; border-top: 2px solid #000; }
   /* The supplied sheets draw a 1px #ccc line over a 1px #000 line under the key (2px in total). */
