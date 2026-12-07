@@ -253,12 +253,28 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   // Availability is measured from the scoped active catalogue, not from
   // whether this class currently has roster members or score rows.
   const { rows: curriculumRows } = await query(
-    `SELECT COUNT(DISTINCT su.id)::int AS subject_count
-       FROM nerdc_curriculum_packages p
-       JOIN subjects su ON su.school_code=p.school_code AND lower(su.name)=lower(p.subject_name)
-      WHERE p.school_code=$1 AND p.status='ACTIVE'
-        AND ($2::text IS NULL OR p.class_name=$2)
-        AND ($3::int[] IS NULL OR su.id=ANY($3))`,
+    `SELECT COUNT(DISTINCT active_subject.id)::int AS subject_count
+       FROM (
+         SELECT su.id
+           FROM nerdc_curriculum_packages p
+           JOIN subjects su ON su.school_code=p.school_code AND lower(su.name)=lower(p.subject_name)
+          WHERE p.school_code=$1 AND p.status='ACTIVE'
+            AND ($2::text IS NULL OR p.class_name=$2)
+            AND NOT EXISTS (
+              SELECT 1 FROM teacher_class_subject_overrides o
+               JOIN classes c ON c.id=o.class_id
+              WHERE o.school_code=p.school_code AND c.name=p.class_name
+                AND o.subject_id=su.id AND o.is_active=FALSE
+            )
+         UNION
+         SELECT su.id
+           FROM teacher_class_subject_overrides o
+           JOIN classes c ON c.id=o.class_id AND c.school_code=o.school_code
+           JOIN subjects su ON su.id=o.subject_id AND su.school_code=o.school_code
+          WHERE o.school_code=$1 AND o.is_active=TRUE
+            AND ($2::text IS NULL OR c.name=$2)
+       ) active_subject
+      WHERE ($3::int[] IS NULL OR active_subject.id=ANY($3))`,
     [schoolCode, className, subjectIds],
   );
 
@@ -294,10 +310,25 @@ router.get('/teacher/overview', requirePerm('grades.read'), async (req, res) => 
   // Curriculum determines expected assessment rows only. It never determines
   // whether an active physical-roster student exists or is returned.
   const expectedSubjectJoin = `JOIN LATERAL (
-       SELECT DISTINCT s2.id
-         FROM nerdc_curriculum_packages p
-         JOIN subjects s2 ON s2.school_code=p.school_code AND lower(s2.name)=lower(p.subject_name)
-        WHERE p.school_code=st.school_code AND p.class_name=rrm.class_name AND p.status='ACTIVE'
+       SELECT DISTINCT active_subject.id
+         FROM (
+           SELECT s2.id
+             FROM nerdc_curriculum_packages p
+             JOIN subjects s2 ON s2.school_code=p.school_code AND lower(s2.name)=lower(p.subject_name)
+            WHERE p.school_code=st.school_code AND p.class_name=rrm.class_name AND p.status='ACTIVE'
+              AND NOT EXISTS (
+                SELECT 1 FROM teacher_class_subject_overrides o
+                 JOIN classes c ON c.id=o.class_id
+                WHERE o.school_code=p.school_code AND c.name=p.class_name
+                  AND o.subject_id=s2.id AND o.is_active=FALSE
+              )
+           UNION
+           SELECT s2.id
+             FROM teacher_class_subject_overrides o
+             JOIN classes c ON c.id=o.class_id AND c.school_code=o.school_code
+             JOIN subjects s2 ON s2.id=o.subject_id AND s2.school_code=o.school_code
+            WHERE o.school_code=st.school_code AND c.name=rrm.class_name AND o.is_active=TRUE
+         ) active_subject
      ) expected ON TRUE
      JOIN subjects su ON su.id=expected.id AND su.school_code=st.school_code`;
 
