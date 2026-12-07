@@ -559,6 +559,7 @@ router.delete('/class-subjects/:subjectId', async (req, res) => {
     return res.status(403).json({ error: 'Only class teachers and administrators can manage class subjects.' });
   }
   await withTransaction(async client => {
+    await client.query('SELECT id FROM classes WHERE id=$1 FOR UPDATE', [classes[0].id]);
     await client.query(
       `INSERT INTO teacher_class_subject_overrides
          (school_code,class_id,subject_id,is_active,created_by,updated_by)
