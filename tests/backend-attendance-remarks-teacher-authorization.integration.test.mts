@@ -225,11 +225,12 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     assert.equal((await put('/class-records', classTeacher.token, { student_id: studentIds[3], term_id: termId, class_teacher_remark: 'Entered after progression' })).status, 200,
       'class-level remarks work after placement confirmation');
     await query('UPDATE terms SET days_opened=0 WHERE id=$1', [termId]);
-    const daysNotConfigured = await put('/', classTeacher.token, {
+    const withoutDaysOpened = await put('/', classTeacher.token, {
       student_id: studentIds[3], term_id: termId, days_present: 10, expected_version: 2,
     });
-    assert.equal(daysNotConfigured.status, 400, 'attendance is blocked when the term has no configured school days');
-    assert.match((await daysNotConfigured.json() as any).error, /Ask an administrator to set Days School Opened/);
+    const withoutDaysOpenedBody = await withoutDaysOpened.text();
+    assert.equal(withoutDaysOpened.status, 200, withoutDaysOpenedBody);
+    assert.match(withoutDaysOpenedBody, /"days_present":10/, 'attendance saves when days_opened is unset');
     await query('UPDATE terms SET days_opened=30 WHERE id=$1', [termId]);
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,from_class_name,to_class_name,actor_id,details)
@@ -243,7 +244,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     assert.deepEqual(demotionEvent.rows[0], { academic_year: primaryProgressionYear, decision: null, action: 'demote' });
     assert.equal(await hasSavedClassProgression({ query }, studentIds[3], 'primary'), true,
       'the progression history remains recorded independently of teacher record entry');
-    const demotedAttendance = await put('/', classTeacher.token, { student_id: studentIds[3], term_id: termId, days_present: 10, expected_version: 2 });
+    const demotedAttendance = await put('/', classTeacher.token, { student_id: studentIds[3], term_id: termId, days_present: 10, expected_version: 3 });
     const demotedAttendanceBody = await demotedAttendance.text();
     assert.equal(demotedAttendance.status, 200, demotedAttendanceBody);
     assert.equal((await put('/class-records', classTeacher.token, { student_id: studentIds[3], term_id: termId, class_teacher_remark: 'Ready after demotion' })).status, 200,
