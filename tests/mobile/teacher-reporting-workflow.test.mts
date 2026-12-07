@@ -156,6 +156,9 @@ test('teacher record entry and report preparation are not blocked by progression
   assert.match(submission, /catch \(studentError: any\)/);
   assert.match(submission, /daysOpenedNotConfigured/);
   assert.match(submission, /Days School Opened is not configured for this term/);
+  assert.match(submission, /Could not load approved classes/);
+  assert.match(submission, /No approved classes are available/);
+  assert.match(submission, /No reporting terms are configured/);
   assert.match(submission, /getFailedWrites/);
   assert.match(submission, /tap Retry for pending changes/);
   assert.match(submission, /tap Review/);
