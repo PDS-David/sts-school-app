@@ -36,3 +36,5 @@ Use the existing clean-install/bootstrap procedure, or run the explicit `--fresh
 ## Existing database adoption
 
 Do not infer that an existing database matches the baseline. Capture the schema-drift evidence required by OPS-05 and obtain owner approval before inserting a baseline row. The normal `--all` command intentionally refuses an untracked existing application schema.
+
+18. `0034_admin_owned_teacher_report_deadlines.sql` adds one administrator-managed due date per school and term. The admin reporting schedule lists every approved teacher/class allocation, including missing and returned submissions. No Principal approval, acknowledgement or schedule action is required. Fresh-install `backend/schema.sql` stays in sync.
