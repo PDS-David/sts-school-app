@@ -5,6 +5,7 @@ import { query, withTransaction } from '../db/pool.js';
 import type { PoolClient } from 'pg';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { getGrade } from '../utils/grades.js';
+import { CLASS_PROGRESSION_REQUIRED_MESSAGE, hasSavedClassProgression } from '../utils/classProgressionGate.js';
 import { firstComponentOverMax, normaliseComponent, scoreTotal } from '../utils/scoreComponents.js';
 import { audit } from '../utils/audit.js';
 import { termRank } from '../utils/terms.js';
@@ -164,9 +165,11 @@ async function validateScoreWriteScope(
     }
     if (!decision.allowed) return notAssigned;
 
-    // Teachers can record marks at any time before the report is generated: no saved
-    // progression decision is required for score entry. Subject teachers still enter
-    // only their exact approved class/subject pairs (checked above).
+    // The current-year placement decision is required before any teacher may enter marks.
+    if (!(await hasSavedClassProgression(client, score.student_id, student.school_code))) {
+      return { status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
+    }
+
 
     // Option A overwrite policy. Class teachers of this exact class (and admins) may overwrite any
     // mark in scope. A subject-only teacher may correct another subject teacher's mark, but not an
@@ -791,6 +794,9 @@ router.put('/remarks', requireRole('admin', 'teacher'), async (req, res) => {
         { operation: 'subject_remarks.write', classId: Number(classRows[0].id), subjectId: d.subject_id },
       );
       if (!decision.allowed) return notAssigned;
+      if (!(await hasSavedClassProgression(client, d.student_id, student.school_code))) {
+        return { ok: false as const, status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
+      }
       const { rows: locks } = await client.query(
         'SELECT 1 FROM class_locks WHERE school_code=$1 AND class_name=$2 AND term_id=$3 FOR SHARE',
         [student.school_code, classForRecord, d.term_id],
