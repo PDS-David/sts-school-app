@@ -146,8 +146,8 @@ export default function TeacherReportSubmissionScreen() {
         }
       }
       if (problems.length) {
-        throw new Error('Report preparation found ' + problems.length + ' issue(s):\\n' +
-          problems.map((problem, index) => (index + 1) + '. ' + problem).join('\\n'));
+        throw new Error('Report preparation found ' + problems.length + ' issue(s):\n' +
+          problems.map((problem, index) => (index + 1) + '. ' + problem).join('\n'));
       }
       const scope = reports[0]?.report_scope;
       if (!reports.some(report => Array.isArray(report.scores) && report.scores.length > 0)) {
