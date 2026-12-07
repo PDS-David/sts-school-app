@@ -149,6 +149,8 @@ test('teacher record entry and report preparation are not blocked by progression
   assert.doesNotMatch(classes, /Save each student’s progression decision before reporting/);
   assert.match(submission, /const problems: string\[\] = \[\]/);
   assert.match(submission, /problems\.push\(student\.full_name/);
+  assert.match(submission, /let studentHasProblems = false/);
+  assert.match(submission, /if \(!studentHasProblems\)/);
   assert.match(submission, /Report preparation found ' \+ problems\.length/);
   assert.match(submission, /problems\.map\(\(problem, index\)/);
   assert.match(submission, /catch \(studentError: any\)/);
