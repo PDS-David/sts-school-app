@@ -139,31 +139,18 @@ async function validateScoreWriteScope(
     if (!classRows[0]) return notAssigned;
     const classId = Number(classRows[0].id);
 
-    // A teacher may write only subjects currently active in this physical class.
-    // The class-scoped override is checked alongside active NERDC packages, so
-    // deactivation immediately stops new marks without deleting prior marks.
-    const { rows: activeSubjectRows } = await client.query(
-      `SELECT 1
-         FROM (
-           SELECT s.id
-             FROM nerdc_curriculum_packages p
-             JOIN subjects s ON s.school_code=p.school_code AND lower(s.name)=lower(p.subject_name)
-            WHERE p.school_code=$1 AND p.class_name=$2 AND p.status='ACTIVE'
-              AND NOT EXISTS (
-                SELECT 1 FROM teacher_class_subject_overrides o
-                 WHERE o.class_id=$3 AND o.subject_id=s.id AND o.is_active=FALSE
-              )
-           UNION
-           SELECT o.subject_id AS id
-             FROM teacher_class_subject_overrides o
-            WHERE o.school_code=$1 AND o.class_id=$3 AND o.is_active=TRUE
-         ) active_subject
-        WHERE active_subject.id=$4
-        LIMIT 1`,
-      [student.school_code, physicalClassName, classId, score.subject_id],
+    // An explicit class deactivation blocks future writes. Absence of an
+    // override preserves the established score-write policy for legacy classes
+    // whose curriculum packages have not been migrated yet.
+    const { rows: subjectOverrideRows } = await client.query(
+      `SELECT is_active
+         FROM teacher_class_subject_overrides
+        WHERE school_code=$1 AND class_id=$2 AND subject_id=$3
+        FOR SHARE`,
+      [student.school_code, classId, score.subject_id],
     );
-    if (!activeSubjectRows[0]) {
-      return { status: 403, error: 'This subject is not active in the student’s current class.' };
+    if (subjectOverrideRows[0]?.is_active === false) {
+      return { status: 403, error: 'This subject has been removed from the student’s current class.' };
     }
 
     const cacheKey = `${classId}:${score.subject_id}`;
