@@ -89,3 +89,14 @@ test('fix #14: footer is 11px with a spaced middle-dot separator', () => {
   assert.match(html, /footer \.sep \{[^}]*margin: 0 3\.07px/);
   assert.ok(html.includes('School <span class="sep">·</span> Addr'));
 });
+
+test('fix #15: fills and ink colours match the supplied sheets', () => {
+  const html = renderTermReportHtml(report('secondary'), { code: 'secondary', name: 'N', shortName: 'N', motto: 'M', logo: 0, address: 'A', phone: 'P' }, REPORT_LOGOS.secondary);
+  assert.match(html, /\.attendance \{[^}]*background: #f4f4f4/);
+  assert.match(html, /\.summary \{[^}]*background: #efefef/);
+  assert.match(html, /tbody tr:nth-child\(even\) \{ background: #f8f8f8/);
+  assert.match(html, /\.motto \{[^}]*color: #444/);
+  assert.match(html, /\.eyebrow \{[^}]*color: #666/);
+  assert.match(html, /body \{ color: #000/);
+  assert.match(html, /footer \{[^}]*color: #ccc/);
+});

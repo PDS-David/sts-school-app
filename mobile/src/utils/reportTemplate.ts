@@ -134,21 +134,21 @@ export function renderTermReportHtml(
   @page { size: A4 portrait; margin: 8mm; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
-  body { color: #111; font-family: 'Inter', Arial, Helvetica, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { color: #000; font-family: 'Inter', Arial, Helvetica, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .report { width: 100%; border: 2px solid #000; }
   .masthead { display: flex; align-items: center; justify-content: space-between; height: 78px; border-bottom: 2px solid #000; padding: 0 12px 0 12px; }
   .school { display: flex; align-items: center; gap: 14px; min-width: 0; }
   .logo { width: 58px; height: 58px; flex: 0 0 58px; box-sizing: border-box; border: 2px solid #aaa; border-radius: 50%; overflow: hidden; background: center / cover no-repeat; }
   ${logoDataUri ? `.logo { background-image: url('${escapeHtml(logoDataUri)}'); }` : ''}
   .school-copy { min-width: 0; position: relative; top: -1px; }
-  .school-name { font-family: 'EB Garamond', Georgia, serif; font-size: 16px; font-weight: 700; line-height: 1.2; color: #111; position: relative; top: -2px; }
-  .motto { font-family: 'EB Garamond', Georgia, serif; font-size: 12px; font-style: italic; margin-top: 1px; color: #555; }
+  .school-name { font-family: 'EB Garamond', Georgia, serif; font-size: 16px; font-weight: 700; line-height: 1.2; color: #000; position: relative; top: -2px; }
+  .motto { font-family: 'EB Garamond', Georgia, serif; font-size: 12px; font-style: italic; margin-top: 1px; color: #444; }
   .contact { font-size: 11px; margin-top: 4px; color: #555; position: relative; top: 1px; }
   .contact .sep { margin: 0 2.9px 0 3.2px; }
   .doc-title { position: relative; padding: 6px 0 6px 14px; margin-left: 14px; text-align: right; white-space: nowrap; }
   /* The supplied sheets draw the divider as a 54px #bbb line centred on the masthead, 1px left of the text block's edge (not a full-height border). */
   .doc-title::before { content: ''; position: absolute; left: -1px; top: 50%; height: 54px; margin-top: -27px; width: 1px; background: #bbb; }
-  .doc-title .eyebrow { display: block; font-size: 10px; letter-spacing: 1.2px; color: #777; position: relative; top: -1px; }
+  .doc-title .eyebrow { display: block; font-size: 10px; letter-spacing: 1.2px; color: #666; position: relative; top: -1px; }
   .doc-title strong { display: block; font-family: 'EB Garamond', Georgia, serif; font-size: 19px; font-weight: 700; line-height: 1.1; margin-top: 5px; position: relative; top: -1px; }
   .doc-title small { display: block; font-size: 12px; color: #555; margin-top: -1px; position: relative; top: 1px; }
   .student-info { display: grid; grid-template-columns: repeat(4, 1fr); height: 40px; border-bottom: 1px solid #000; }
@@ -158,7 +158,7 @@ export function renderTermReportHtml(
   .student-info .label, .attendance .label { position: relative; top: -1px; }
   .value { display: block; font-size: 13px; font-weight: 700; margin-top: 1px; overflow-wrap: anywhere; }
   .assessment-notice { margin: 5px 0; padding: 6px 8px; border: 1px solid #9a6b13; background: #fff7e5; color: #714900; font-size: 9px; font-weight: 700; }
-  .attendance { display: grid; grid-template-columns: repeat(4, 1fr); height: 43px; background: #f2f2f2; }
+  .attendance { display: grid; grid-template-columns: repeat(4, 1fr); height: 43px; background: #f4f4f4; }
   .attendance > div { text-align: center; padding: 6px 3px 0; border-right: 1px solid #ccc; }
   .attendance > div:last-child { border-right: 0; }
   .attendance .label { font-size: 9px; letter-spacing: .56px; }
@@ -171,7 +171,7 @@ export function renderTermReportHtml(
   td:nth-child(8) { padding-right: 3px; }
   /* The header band is 33px (1px taller than before); the first body row gives that pixel back so every row below keeps its position. */
   tbody tr:first-child td { height: 24px; }
-  tbody tr:nth-child(even) { background: #f7f7f7; }
+  tbody tr:nth-child(even) { background: #f8f8f8; }
   th:nth-child(1), td:nth-child(1) { width: 25.93%; text-align: left; padding-left: 5px; font-weight: 600; }
   th:nth-child(2), td:nth-child(2) { width: 6.58%; }
   th:nth-child(3), td:nth-child(3) { width: 6.86%; }
@@ -185,7 +185,7 @@ export function renderTermReportHtml(
   .total { font-weight: 700; }
   td.remark { font-size: 11px; font-style: italic; color: #444; position: relative; top: 1px; }
   .grade-a, .grade-b, .grade-c, .grade-other { font-size: 13px; font-weight: 700; }
-  .summary { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 46px; background: #eee; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+  .summary { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 46px; background: #efefef; border-top: 1px solid #000; border-bottom: 1px solid #000; }
   .summary > div { text-align: center; padding: 5px 3px 0; border-right: 1px solid #bbb; }
   .summary > div:last-child { border-right: 0; }
   .summary .label { font-size: 9px; letter-spacing: .5px; }
@@ -204,7 +204,7 @@ export function renderTermReportHtml(
   .remark-body { min-height: 32px; padding-top: 6px; font-family: 'EB Garamond', Georgia, serif; font-size: 14px; }
   .no-remark { color: #888; font-style: italic; font-size: 12px; position: relative; top: -2px; }
   .signature { margin-top: auto; height: 27px; border-top: 1px solid #ccc; padding-top: 7px; font-size: 9px; letter-spacing: .54px; color: #555; }
-  footer { display: flex; justify-content: space-between; align-items: center; background: #000; color: #eee; padding: 1px 16px 0; height: 28px; font-size: 11px; }
+  footer { display: flex; justify-content: space-between; align-items: center; background: #000; color: #ccc; padding: 1px 16px 0; height: 28px; font-size: 11px; }
   footer .sep { margin: 0 3.07px; }
 </style>
 </head>
