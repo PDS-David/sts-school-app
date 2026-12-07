@@ -329,22 +329,23 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       'subject teacher sees only the partial subject within their approved class/subject pair');
 
     const classTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[1], termIds[0]), classTeacher.token);
-    assert.equal(classTeacherBeforeProgression.status, 200,
-      'an authorized class teacher can save marks before any progression decision');
-    await query('DELETE FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3',
-      [subjectGateStudentId, subjectIds[1], termIds[0]]);
+    assert.equal(classTeacherBeforeProgression.status, 409,
+      'an authorized class teacher must wait for the current-year placement decision before saving marks');
 
     const subjectTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
-    assert.equal(subjectTeacherBeforeProgression.status, 200,
-      'an authorized subject teacher can save marks before any progression decision');
+    assert.equal(subjectTeacherBeforeProgression.status, 409,
+      'an authorized subject teacher must wait for the class teacher to confirm placement');
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
        VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
       [subjectGateStudentId, classTeacher.id, progressionAcademicYear],
     );
+    const classTeacherAfterProgression = await post('/', score(subjectGateStudentId, subjectIds[1], termIds[0]), classTeacher.token);
+    assert.equal(classTeacherAfterProgression.status, 200,
+      'the authorized class teacher can save marks after placement is confirmed');
     const subjectTeacherAfterProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
     assert.equal(subjectTeacherAfterProgression.status, 200,
-      'the authorized subject teacher can enter the exact approved subject after progression is saved');
+      'the authorized subject teacher can enter the exact approved subject after placement is confirmed');
     const { rows: subjectTeacherSavedScore } = await query(
       'SELECT entered_by,total FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3',
       [subjectGateStudentId, subjectIds[0], termIds[0]],
