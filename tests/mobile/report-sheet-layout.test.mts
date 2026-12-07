@@ -82,3 +82,10 @@ test('fix #13: signature lines use exactly 27 underscores and the wider label sp
     assert.match(html, /\.signature \{[^}]*letter-spacing: \.54px/);
   }
 });
+
+test('fix #14: footer is 11px with a spaced middle-dot separator', () => {
+  const html = renderTermReportHtml(report('secondary'), { code: 'secondary', name: 'School', shortName: 'N', motto: 'M', logo: 0, address: 'Addr', phone: 'P' }, REPORT_LOGOS.secondary);
+  assert.match(html, /footer \{[^}]*font-size: 11px/);
+  assert.match(html, /footer \.sep \{[^}]*margin: 0 3\.07px/);
+  assert.ok(html.includes('School <span class="sep">·</span> Addr'));
+});

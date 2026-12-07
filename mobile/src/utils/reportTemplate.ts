@@ -204,7 +204,8 @@ export function renderTermReportHtml(
   .remark-body { min-height: 32px; padding-top: 6px; font-family: 'EB Garamond', Georgia, serif; font-size: 14px; }
   .no-remark { color: #888; font-style: italic; font-size: 12px; position: relative; top: -2px; }
   .signature { margin-top: auto; height: 27px; border-top: 1px solid #ccc; padding-top: 7px; font-size: 9px; letter-spacing: .54px; color: #555; }
-  footer { display: flex; justify-content: space-between; align-items: center; background: #000; color: #eee; padding: 1px 16px 0; height: 28px; font-size: 11.2px; }
+  footer { display: flex; justify-content: space-between; align-items: center; background: #000; color: #eee; padding: 1px 16px 0; height: 28px; font-size: 11px; }
+  footer .sep { margin: 0 3.07px; }
 </style>
 </head>
 <body>
@@ -290,7 +291,7 @@ export function renderTermReportHtml(
   </section>
 
   <footer>
-    <span>${escapeHtml(schoolName)} · ${escapeHtml(address)}</span>
+    <span>${escapeHtml(schoolName)} <span class="sep">·</span> ${escapeHtml(address)}</span>
     <span>© ${display(term.academic_year, '')}</span>
   </footer>
 </div>
