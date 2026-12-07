@@ -91,7 +91,35 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
       server!.once('listening', resolve);
       server!.once('error', reject);
     });
+
     const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
+
+    // Administrator-owned reporting accountability includes approved allocations
+    // that have not submitted; unapproved allocation states are not counted.
+    const scheduleBefore = await fetch(base + '/report-submissions/schedule?school_code=' + schoolCode + '&term_id=' + ids.termId, {
+      headers: { Authorization: 'Bearer ' + adminToken },
+    });
+    assert.equal(scheduleBefore.status, 200);
+    const scheduleBeforeBody = await scheduleBefore.json() as any;
+    assert.equal(scheduleBeforeBody.summary.expected, 3);
+    assert.equal(scheduleBeforeBody.summary.outstanding, 3);
+    assert.equal(scheduleBeforeBody.assignments.some((item: any) => item.teacher_id === classTeacher.id && item.class_name === className), true);
+
+    const deadlineSave = await fetch(base + '/report-submissions/schedule', {
+      method: 'PUT',
+      headers: { Authorization: 'Bearer ' + adminToken, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ school_code: schoolCode, term_id: ids.termId, due_at: '2026-12-18' }),
+    });
+    assert.equal(deadlineSave.status, 200);
+    const teacherDeadline = await fetch(base + '/report-submissions/mine/schedule?class_name=' + encodeURIComponent(className) + '&term_id=' + ids.termId, {
+      headers: { Authorization: 'Bearer ' + classToken },
+    });
+    assert.equal(teacherDeadline.status, 200);
+    assert.match(String((await teacherDeadline.json() as any).schedule.due_at), /^2026-12-18/);
+    const outsiderDeadline = await fetch(base + '/report-submissions/mine/schedule?class_name=' + encodeURIComponent(className) + '&term_id=' + ids.termId, {
+      headers: { Authorization: 'Bearer ' + outsiderToken },
+    });
+    assert.equal(outsiderDeadline.status, 403);
     const pdf = Buffer.from('%PDF-1.4\nSTS teacher report submission test\n%%EOF\n', 'ascii');
     const post = async (token: string, reportScope: string, key: string, bytes = pdf, supersedes?: string, reportYear = year) => {
       const form = new FormData();
@@ -243,9 +271,19 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     const teacherIds = [ids.classTeacherId, ids.subjectTeacherId, ids.outsiderId, ids.pendingTeacherId, ids.inactiveTeacherId, ids.reviewRequiredTeacherId, ids.mixedTeacherId].filter(Boolean);
     if (teacherIds.length) await query('DELETE FROM teacher_assignments WHERE user_id=ANY($1::uuid[])', [teacherIds]).catch(() => undefined);
     if (studentIds.length) {
-      await query('DELETE FROM report_roster_membership_events WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-      await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
-      await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]).catch(() => undefined);
+      // Roster history is append-only and its student FK is RESTRICT. Keep
+      // these isolated test students as soft-deleted tombstones; never delete
+      // or rewrite historical membership events to make test cleanup pass.
+      await query(
+        `UPDATE report_roster_memberships
+            SET status='removed', removed_at=COALESCE(removed_at, clock_timestamp()), updated_at=clock_timestamp()
+          WHERE student_id=ANY($1::uuid[])`,
+        [studentIds],
+      ).catch(() => undefined);
+      await query(
+        'UPDATE students SET deleted_at=COALESCE(deleted_at, clock_timestamp()) WHERE id=ANY($1::uuid[])',
+        [studentIds],
+      ).catch(() => undefined);
     }
     const userIds = [ids.adminId, ...teacherIds].filter(Boolean);
     if (userIds.length) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [userIds]).catch(() => undefined);

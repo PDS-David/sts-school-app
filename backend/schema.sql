@@ -1632,3 +1632,17 @@ CREATE INDEX IF NOT EXISTS teacher_assignments_approved_user_idx
   ON teacher_assignments (user_id) WHERE status = 'approved';
 CREATE INDEX IF NOT EXISTS teacher_assignments_review_queue_idx
   ON teacher_assignments (school_code, user_id) WHERE status = 'review_required';
+
+
+-- Administrator-owned reporting deadlines; the Principal is not a workflow actor.
+CREATE TABLE IF NOT EXISTS public.teacher_report_deadlines (
+  id BIGSERIAL PRIMARY KEY,
+  school_code TEXT NOT NULL REFERENCES public.schools(code) ON DELETE CASCADE,
+  term_id INTEGER NOT NULL REFERENCES public.terms(id) ON DELETE CASCADE,
+  due_at TIMESTAMPTZ,
+  updated_by UUID REFERENCES public.users(id) ON DELETE SET NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+  UNIQUE (school_code, term_id)
+);
+CREATE INDEX IF NOT EXISTS teacher_report_deadlines_term_idx
+  ON public.teacher_report_deadlines(school_code, term_id);

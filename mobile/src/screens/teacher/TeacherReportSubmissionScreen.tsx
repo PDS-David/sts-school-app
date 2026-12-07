@@ -59,6 +59,8 @@ export default function TeacherReportSubmissionScreen() {
   const [termId, setTermId] = useState('');
   const [jobs, setJobs] = useState<LocalJob[]>([]);
   const [serverSubmissions, setServerSubmissions] = useState<any[]>([]);
+  const [reportDeadline, setReportDeadline] = useState<string | null>(null);
+  const [scheduleError, setScheduleError] = useState('');
   const [prepared, setPrepared] = useState(false);
   const [reprepareRequired, setReprepareRequired] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -120,6 +122,28 @@ export default function TeacherReportSubmissionScreen() {
   }, [user?.id]);
 
   useEffect(() => { void load(); }, [load]);
+
+  useEffect(() => {
+    let active = true;
+    if (!className || !termId) {
+      setReportDeadline(null);
+      setScheduleError('');
+      return () => { active = false; };
+    }
+    api.get('/report-submissions/mine/schedule', { params: { class_name: className, term_id: Number(termId) } })
+      .then(({ data }) => {
+        if (!active) return;
+        setReportDeadline(data?.schedule?.due_at ?? null);
+        setScheduleError('');
+      })
+      .catch((e: any) => {
+        if (!active) return;
+        setReportDeadline(null);
+        setScheduleError(e?.response?.data?.error ?? 'Could not load the submission deadline. Refresh when connected.');
+      });
+    return () => { active = false; };
+  }, [className, termId]);
+
 
   useEffect(() => {
     if (!user?.id || !className || !termId || !FileSystem.documentDirectory) { setPrepared(false); return; }
@@ -299,7 +323,16 @@ export default function TeacherReportSubmissionScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
       <AppHeader title="Generate & Submit Reports" subtitle="Prepare offline · Upload online" />
+
       <ScrollView contentContainerStyle={{ padding: Spacing.md }}>
+        <Card style={{ marginBottom: Spacing.md }}>
+          <Text style={{ color: Colors.text, fontWeight: '800' }}>School reporting deadline</Text>
+          {!!reportDeadline
+            ? <Text style={{ color: Colors.primary, marginTop: 5 }}>Submit this class report by {new Date(reportDeadline).toLocaleDateString()}.</Text>
+            : <Text style={{ color: Colors.textSub, marginTop: 5 }}>No deadline has been set for this term yet. The school administrator manages the reporting schedule; no Principal approval or action is required.</Text>}
+          {!!scheduleError && <Text style={{ color: Colors.error, marginTop: 5 }}>{scheduleError}</Text>}
+        </Card>
+
         <Card style={{ marginBottom: Spacing.md }}>
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, lineHeight: 20 }}>
             Prepare student report data while connected and let all pending record changes sync first. The app keeps the snapshot on this device so you can create the PDF offline. When internet returns, submit the saved PDF to your administrator.
