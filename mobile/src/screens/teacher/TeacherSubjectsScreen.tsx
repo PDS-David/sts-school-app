@@ -58,7 +58,7 @@ export default function TeacherSubjectsScreen() {
       const all = await api.get('/academic/subjects', { params: { class_name: className } });
       setSchoolSubjects(all.data.subjects ?? []);
     } catch (e: any) {
-      setError(e?.response?.data?.error ?? 'Could not load this class's reporting subjects.');
+      setError(e?.response?.data?.error ?? "Could not load this class's reporting subjects.");
     }
   }, [className]);
 
