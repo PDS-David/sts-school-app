@@ -6,7 +6,7 @@ import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../api/client';
 import { isServerConfirmedWrite, UNCONFIRMED_WRITE_TITLE, unconfirmedWriteMessage } from '../offline/writeStatus';
-import { Card, Btn, Input, Loader, Empty, SectionHeader, GradePill } from '../components/UI';
+import { Card, Btn, Input, Loader, Empty, SectionHeader, GradePill, ActionableError } from '../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
 import { PageContainer, useIsWide } from '../components/layout';
 import { useAuth } from '../api/AuthContext';
@@ -303,10 +303,7 @@ export default function ScoreEntryScreen({ navigation, route }: any) {
   if (setupError) {
     return (
       <View style={{ flex: 1, backgroundColor: Colors.background, justifyContent: 'center', padding: Spacing.md }}>
-        <Empty message={setupError} />
-        <Btn
-          label={isTeacher && subjectLookupFailed ? 'Retry subjects' : 'Retry loading'}
-          onPress={() => {
+        <ActionableError message={setupError} context="scores" retryLabel={isTeacher && subjectLookupFailed ? 'Retry subjects' : 'Retry loading'} onRetry={() => {
             if (isTeacher && subjectLookupFailed) {
               // Retry only the selected class's subject lookup. Do not rerun
               // initial setup, which would reset the teacher to the first class.
@@ -316,7 +313,6 @@ export default function ScoreEntryScreen({ navigation, route }: any) {
               setSetupRetry(v => v + 1);
             }
           }}
-          variant="outline"
         />
       </View>
     );
@@ -408,13 +404,11 @@ export default function ScoreEntryScreen({ navigation, route }: any) {
       {/* Score grid */}
       {rosterError ? (
         <PageContainer style={{ padding: Spacing.md }}>
-          <Empty message={rosterError} />
-          <Btn label="Retry roster" onPress={() => setRosterRetry(v => v + 1)} variant="outline" />
+          <ActionableError message={rosterError} context="scores" onRetry={() => setRosterRetry(v => v + 1)} retryLabel="Retry roster" />
         </PageContainer>
       ) : rosterLoading ? <Loader /> : scoresLoading ? <Loader /> : scoresError ? (
         <PageContainer style={{ padding: Spacing.md }}>
-          <Empty message={scoresError} />
-          <Btn label="Retry saved scores" onPress={() => setScoresRetry(v => v + 1)} variant="outline" />
+          <ActionableError message={scoresError} context="scores" onRetry={() => setScoresRetry(v => v + 1)} retryLabel="Retry saved scores" />
         </PageContainer>
       ) : rows.length === 0
         ? (
