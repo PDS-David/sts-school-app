@@ -127,7 +127,16 @@ export default function ScoreEntryScreen({ navigation, route }: any) {
       params: { school_code: effectiveSchoolCode ?? undefined, class_name: selClass },
     }).then(({ data }) => {
       if (cancelled) return;
-      const classSubjects = data.subjects ?? [];
+      const returnedSubjects = Array.isArray(data.subjects) ? data.subjects : [];
+      // Class teachers receive the whole school catalogue with an explicit
+      // selected_for_class flag. Score entry is limited to the subjects they
+      // selected for this class; subject teachers receive only their approved
+      // subject grants and therefore do not use this picker flag.
+      const hasClassSelectionFlags = returnedSubjects.length > 0 &&
+        returnedSubjects.every((subject: any) => typeof subject.selected_for_class === 'boolean');
+      const classSubjects = hasClassSelectionFlags
+        ? returnedSubjects.filter((subject: any) => subject.selected_for_class)
+        : returnedSubjects;
       setSubjects(classSubjects);
       setSelSub(classSubjects[0]?.id ?? '');
     }).catch(() => {
