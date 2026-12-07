@@ -2,7 +2,6 @@ import { query } from '../db/pool.js';
 import type { AuthUser } from '../types/index.js';
 import { assignedTeacherClasses, assignedTeacherSubjectsForClass } from './studentRosterScope.js';
 import { isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from './teacherAuthorization.js';
-import { CLASS_PROGRESSION_REQUIRED_MESSAGE, hasSavedClassProgression } from './classProgressionGate.js';
 
 /**
  * Every teacher-write endpoint (scores, attendance, class-records,
@@ -240,13 +239,6 @@ export async function checkTransactionalStudentWriteScope(
         ? 'Only a class teacher approved for this physical class can write its report remarks.'
         : 'Only a class teacher approved for this physical class can change this student record.';
     return { status: 403, error: message };
-  }
-
-  // The class teacher must save progression before attendance or class remarks.
-  // This runs in the same transaction as the attempted write.
-  if (!options.deferProgression && (operation === 'attendance.write' || operation === 'report_remarks.write') &&
-      !(await hasSavedClassProgression(client, studentId, student.school_code))) {
-    return { status: 409, error: CLASS_PROGRESSION_REQUIRED_MESSAGE };
   }
 
   if (termId !== undefined && operation !== 'students.edit') {
