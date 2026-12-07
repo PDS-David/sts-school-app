@@ -251,16 +251,7 @@ test('subject remark (PUT /scores/remarks): exact approved subject/class only, n
         [name, cls, 'primary', `RMKS-${name}-${s}`, user],
       );
       await query(`INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,$2,$2,'active')`, [rows[0].id, cls]);
-      const { rows: currentTerms } = await query(
-        'SELECT academic_year FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC LIMIT 1',
-        ['primary'],
-      );
-      const progressionYear = String(currentTerms[0]?.academic_year ?? '(no current term)');
-      await query(
-        `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,details)
-         VALUES($1,'retained',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
-        [rows[0].id, cls, progressionYear],
-      );
+      // No placement event: subject remarks must be writable before progression.
       studentIds.push(String(rows[0].id));
       return String(rows[0].id);
     };
