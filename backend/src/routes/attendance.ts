@@ -9,7 +9,6 @@ import { auditContextFromRequest, auditInTransaction } from '../utils/audit.js';
 import { checkTermSchoolScope, checkTransactionalStudentWriteScope } from '../utils/scope.js';
 import { attendanceRequestHash, claimAttendanceIdempotency, completeAttendanceIdempotency } from '../utils/attendanceIdempotency.js';
 import { isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from '../utils/teacherAuthorization.js';
-import { CLASS_PROGRESSION_REQUIRED_MESSAGE, hasSavedClassProgression } from '../utils/classProgressionGate.js';
 
 const router = Router();
 // T-003A-04: teacher authority here comes ONLY from approved teacher_assignments (central service).
@@ -179,16 +178,7 @@ router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
         const violation = await checkTransactionalStudentWriteScope(client, req.user!, sid, 'attendance.write', term_id, { deferProgression: true });
         if (violation) throw Object.assign(new Error(violation.error), { statusCode: violation.status });
       }
-      // Validate every row's approved class scope before returning a progression 409,
-      // so an out-of-scope row cannot be hidden by an earlier unconfirmed student.
-      if (req.user!.role === 'teacher') {
-        for (const sid of uniqueStudentIds) {
-          const { rows: studentRows } = await client.query('SELECT school_code FROM students WHERE id=$1 FOR SHARE', [sid]);
-          if (!(await hasSavedClassProgression(client, sid, studentRows[0]?.school_code))) {
-            throw Object.assign(new Error(CLASS_PROGRESSION_REQUIRED_MESSAGE), { statusCode: 409 });
-          }
-        }
-      }
+      // Every student has passed the transactional school and class authorization check.
       const claim = await claimAttendanceIdempotency(client, req.user!.id, key, requestHash);
       if (claim.kind === 'replay') return { kind: 'response' as const, body: claim.response };
       if (claim.kind === 'mismatch') return { kind: 'mismatch' as const };
