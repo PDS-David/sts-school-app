@@ -86,6 +86,13 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     const adminUser = await createAdmin(schoolCode);
     userIds.push(adminUser.id);
 
+    // The isolated test school needs its own physical class rows; reporting
+    // subjects are linked to a class, not inferred from a curriculum package.
+    await query(
+      `INSERT INTO classes(school_code,name) VALUES($1,'Primary 4'),($1,'Primary 5')`,
+      [schoolCode],
+    );
+
     const { rows: subj } = await query(
       'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
       [schoolCode, 'Mathematics', `XL-${suffix}`],
@@ -287,7 +294,7 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
       [1, 3, 'incomplete_assessments'],
       'a roster student without any score rows remains incomplete in session reporting',
     );
-    const unavailableSession = sessionByNameAndYear('Xl CurriculumUnavailable', `XL/${suffix}`);
+    const unavailableSession = sessionByNameAndYear('Xl NoSelectedSubjects', `XL/${suffix}`);
     assert.deepEqual(
       [unavailableSession.expected_subject_count, unavailableSession.is_complete_session, unavailableSession.session_status],
       [0, false, 'no_subjects_selected'],
