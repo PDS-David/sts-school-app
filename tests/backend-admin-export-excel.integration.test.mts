@@ -79,6 +79,10 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
 
   try {
     await query('INSERT INTO schools(code,name) VALUES($1,$2),($3,$4)', [schoolCode, `Export test ${suffix}`, otherSchoolCode, `Other export test ${suffix}`]);
+    await query(
+      'INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3)',
+      [schoolCode, 'Primary 4', 'Primary 5'],
+    );
     const adminUser = await createAdmin(schoolCode);
     userIds.push(adminUser.id);
 
@@ -138,7 +142,7 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     const partial = await mkStudent('Xl Partial', 'XLP');
     const noMarks = await mkStudent('Xl NoMarks', 'XLN');
     const missingTerm = await mkStudent('Xl MissingTerm', 'XLM');
-    const curriculumUnavailable = await mkStudent('Xl CurriculumUnavailable', 'XLCU', 'Primary 5');
+    const noSubjectsSelected = await mkStudent('Xl NoSubjectsSelected', 'XLNS', 'Primary 5');
     const { rows: foreignRows } = await query(
       'INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES($1,\'Primary 4\',$2,$3) RETURNING id',
       ['Foreign School Student', otherSchoolCode, `XLF-${suffix}`],
@@ -234,11 +238,11 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     );
     assert.match(String(noMarksTerm.incomplete_subjects), /Mathematics \(missing_assessment/);
 
-    const unavailableTerm = termByName('Xl CurriculumUnavailable');
+    const unavailableTerm = termByName('Xl NoSubjectsSelected');
     assert.deepEqual(
       [unavailableTerm.expected_subject_count, unavailableTerm.complete_subject_count, unavailableTerm.incomplete_subject_count, unavailableTerm.is_complete, unavailableTerm.status],
       [0, 0, 0, false, 'curriculum_unavailable'],
-      'no active curriculum must be explicit and must never be reported as complete',
+      'a class with no selected reporting subjects must not be reported as complete',
     );
     const partialTerm = termByName('Xl Partial');
     assert.deepEqual(
