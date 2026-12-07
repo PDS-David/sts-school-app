@@ -207,12 +207,23 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
 
     assert.equal((await get(`?class_name=${encodeURIComponent(className)}&term_id=${termId}`, classTeacher.token)).status, 200,
       'approved class teachers can read attendance for their exact class');
+    assert.equal((await put('/', classTeacher.token, { student_id: studentIds[3], term_id: termId, days_present: 8, expected_version: 0 })).status, 409,
+      'approved class teachers must confirm placement before entering attendance');
+    assert.equal((await put('/bulk', classTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[3], days_present: 9, expected_version: 0 }] })).status, 409,
+      'bulk attendance also requires placement confirmation');
+    assert.equal((await put('/class-records', classTeacher.token, { student_id: studentIds[3], term_id: termId, class_teacher_remark: 'Entered before progression' })).status, 409,
+      'class-level remarks require placement confirmation');
+    await query(
+      `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
+       VALUES($1,'retained',$2,$3,jsonb_build_object('academic_year',$4::text,'decision','retain','actor_role','teacher'))`,
+      [studentIds[3], className, classTeacher.id, primaryProgressionYear],
+    );
     assert.equal((await put('/', classTeacher.token, { student_id: studentIds[3], term_id: termId, days_present: 8, expected_version: 0 })).status, 200,
-      'approved class teachers can enter attendance without a progression decision');
+      'approved class teachers can enter attendance after confirming placement');
     assert.equal((await put('/bulk', classTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[3], days_present: 9, expected_version: 1 }] })).status, 200,
-      'bulk attendance is available without a progression decision');
-    assert.equal((await put('/class-records', classTeacher.token, { student_id: studentIds[3], term_id: termId, class_teacher_remark: 'Entered before progression' })).status, 200,
-      'class-level remarks are available without a progression decision');
+      'bulk attendance works after placement confirmation');
+    assert.equal((await put('/class-records', classTeacher.token, { student_id: studentIds[3], term_id: termId, class_teacher_remark: 'Entered after progression' })).status, 200,
+      'class-level remarks work after placement confirmation');
     await query('UPDATE terms SET days_opened=0 WHERE id=$1', [termId]);
     const daysNotConfigured = await put('/', classTeacher.token, {
       student_id: studentIds[3], term_id: termId, days_present: 10, expected_version: 2,
