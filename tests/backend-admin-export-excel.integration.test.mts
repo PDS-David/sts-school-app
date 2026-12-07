@@ -80,18 +80,11 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
   try {
     await query('INSERT INTO schools(code,name) VALUES($1,$2),($3,$4)', [schoolCode, `Export test ${suffix}`, otherSchoolCode, `Other export test ${suffix}`]);
     await query(
-      'INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3)',
+      'INSERT INTO classes(school_code,name) VALUES($1,$2),($1,$3) ON CONFLICT (school_code,name) DO NOTHING',
       [schoolCode, 'Primary 4', 'Primary 5'],
     );
     const adminUser = await createAdmin(schoolCode);
     userIds.push(adminUser.id);
-
-    // The isolated test school needs its own physical class rows; reporting
-    // subjects are linked to a class, not inferred from a curriculum package.
-    await query(
-      `INSERT INTO classes(school_code,name) VALUES($1,'Primary 4'),($1,'Primary 5')`,
-      [schoolCode],
-    );
 
     const { rows: subj } = await query(
       'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
