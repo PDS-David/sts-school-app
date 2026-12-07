@@ -205,7 +205,7 @@ test('session PDF separates missing terms from incomplete assessments', () => {
   assert.ok(html.includes('Subjects incomplete for session'));
 });
 
-test('primary term report uses its own measured column widths; secondary keeps the shared widths', () => {
+test('primary and secondary term reports share the column widths measured from both supplied sheets', () => {
   const primaryHtml = renderTermReportHtml(report('primary'), primaryBrand, 'data:image/png;base64,logo');
   const secondaryHtml = renderTermReportHtml(report('secondary'), secondaryBrand, 'data:image/png;base64,logo');
 
@@ -213,17 +213,18 @@ test('primary term report uses its own measured column widths; secondary keeps t
   assert.match(secondaryHtml, /<table class="subjects">/);
   assert.doesNotMatch(secondaryHtml, /subjects primary/);
 
-  const widths = [25.94, 6.57, 6.84, 8.19, 8.89, 9.07, 11.74, 11.79, 10.97];
+  const widths = [25.93, 6.58, 6.86, 8.37, 8.78, 9.19, 11.66, 11.93, 10.70];
   assert.equal(Math.round(widths.reduce((sum, width) => sum + width, 0) * 100) / 100, 100);
-  widths.forEach((width, index) => {
-    const column = index + 1;
-    assert.ok(
-      primaryHtml.includes(`table.subjects.primary th:nth-child(${column}), table.subjects.primary td:nth-child(${column}) { width: ${width.toFixed(2)}%; }`),
-      `primary column ${column} width ${width}%`,
-    );
-  });
-  // The shared (secondary) widths are unchanged.
-  assert.match(primaryHtml, /th:nth-child\(5\), td:nth-child\(5\) \{ width: 8\.78%; \}/);
+  for (const html of [primaryHtml, secondaryHtml]) {
+    widths.forEach((width, index) => {
+      const column = index + 1;
+      assert.ok(
+        html.includes(`th:nth-child(${column}), td:nth-child(${column}) { width: ${width.toFixed(2)}%;`),
+        `column ${column} width ${width}%`,
+      );
+    });
+    assert.doesNotMatch(html, /table\.subjects\.primary th:nth-child/);
+  }
 });
 
 test('remark cells are italic grey 11px, and the em dash placeholder shares the style', () => {
@@ -231,7 +232,7 @@ test('remark cells are italic grey 11px, and the em dash placeholder shares the 
     const input = report(school);
     input.scores.push({ ...input.scores[0], subject_name: 'Mathematics', teacher_remark: '' });
     const html = renderTermReportHtml(input, school === 'primary' ? primaryBrand : secondaryBrand, 'data:image/png;base64,logo');
-    assert.match(html, /td\.remark \{ font-size: 11px; font-style: italic; color: #444; \}/);
+    assert.match(html, /td\.remark \{ font-size: 11px; font-style: italic; color: #444;[^}]*\}/);
     assert.match(html, /<td class="remark">Excellent progress<\/td>/);
     assert.match(html, /<td class="remark">—<\/td>/);
   }
@@ -267,7 +268,7 @@ test('summary bar has a 1px black rule on top, inside its fixed 46px box', () =>
 
 test('rule under the key is a 1px #ccc line over a 1px #000 line (2px in total)', () => {
   const html = renderTermReportHtml(report('primary'), primaryBrand, 'data:image/png;base64,logo');
-  assert.match(html, /\.remarks \{[^}]*height: 87px;[^}]*border-top: 2px solid #000;/);
+  assert.match(html, /\.remarks \{[^}]*height: 89px;[^}]*border-top: 2px solid #000;/);
   assert.match(html, /\.remarks::before \{[^}]*top: -2px;[^}]*height: 1px;[^}]*background: #ccc;/);
   assert.doesNotMatch(html, /border-top: 2px solid #ccc/);
 });
@@ -277,4 +278,45 @@ test('table header is a 33px band with 10px bold #555-divided labels; the first 
   assert.match(html, /th \{[^}]*height: 33px;[^}]*font-size: 10px;[^}]*font-weight: 700;[^}]*letter-spacing: 0\.4px;[^}]*border-right: 1px solid #555;/);
   assert.match(html, /tbody tr:first-child td \{ height: 24px; \}/);
   assert.doesNotMatch(html, /border-right: 1px solid #333/);
+});
+
+test('remarks block is 89px tall so the signature rule and footer sit 2px lower than at 87px', () => {
+  const html = renderTermReportHtml(report('primary'), primaryBrand, 'data:image/png;base64,logo');
+  assert.match(html, /\.remarks \{[^}]*height: 89px;/);
+  assert.doesNotMatch(html, /\.remarks \{[^}]*height: 87px;/);
+});
+
+test('masthead text sits where the supplied sheets put it: 11px contact line with its own | span, offset text lines, 54px #bbb divider', () => {
+  const brand = { ...primaryBrand, address: 'Olosan Road, Alakia, Ibadan', phone: '+2348107551000' };
+  const html = renderTermReportHtml(report('primary'), brand as any, 'data:image/png;base64,logo');
+  assert.match(html, /\.contact \{[^}]*font-size: 11px;[^}]*top: 1px;/);
+  assert.match(html, /<div class="contact">Olosan Road, Alakia, Ibadan <span class="sep">\|<\/span> \+2348107551000<\/div>/);
+  assert.match(html, /\.contact \.sep \{[^}]*margin:/);
+  assert.match(html, /\.school-name \{[^}]*top: -2px;/);
+  assert.match(html, /\.doc-title \.eyebrow \{[^}]*top: -1px;/);
+  assert.match(html, /\.doc-title strong \{[^}]*top: -1px;/);
+  assert.match(html, /\.doc-title small \{[^}]*top: 1px;/);
+  assert.match(html, /\.doc-title::before \{[^}]*height: 54px;[^}]*background: #bbb;/);
+  assert.doesNotMatch(html, /\.doc-title \{[^}]*border-left/);
+});
+
+test('small alignment corrections measured against the supplied sheets: last-column padding, remark/signature/footer text offsets', () => {
+  const html = renderTermReportHtml(report('primary'), primaryBrand, 'data:image/png;base64,logo');
+  assert.match(html, /th:last-child \{[^}]*padding-right: 3px;/);
+  assert.match(html, /td:last-child \{[^}]*padding-right: 3px;/);
+  assert.match(html, /td:nth-child\(8\) \{ padding-right: 3px; \}/);
+  assert.match(html, /td\.remark \{[^}]*position: relative; top: 1px;/);
+  assert.match(html, /\.remark-body \{[^}]*padding-top: 6px;/);
+  assert.match(html, /\.no-remark \{[^}]*top: -2px;/);
+  assert.match(html, /\.signature \{[^}]*padding-top: 7px;/);
+  assert.match(html, /footer \{[^}]*padding: 1px 16px 0;/);
+});
+
+test('term name is trimmed so a trailing space does not print "Second Term , 2025/2026"', () => {
+  const data = report('primary');
+  data.term = { ...data.term, name: 'Second Term ' };
+  const html = renderTermReportHtml(data, primaryBrand, 'data:image/png;base64,logo');
+  assert.match(html, /<strong>Second Term<\/strong>/);
+  assert.match(html, /<span class="value">Second Term, 2025\/2026<\/span>/);
+  assert.doesNotMatch(html, /Second Term\s+[,<]/);
 });

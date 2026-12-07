@@ -56,3 +56,59 @@ test('class and teacher-submission PDFs never lose the school masthead when no b
   const secondary = await buildClassTermReportHtml([report('secondary')], null);
   assert.ok(secondary.includes('Sow the Seed Model College'));
 });
+
+test('fix #11: student-info, attendance, summary labels and remark titles are bold (700), not 600', () => {
+  const html = renderTermReportHtml(report('secondary'), { code: 'secondary', name: 'N', shortName: 'N', motto: 'M', logo: 0, address: 'A', phone: 'P' }, REPORT_LOGOS.secondary);
+  assert.match(html, /\.label \{[^}]*font-weight: 700/);
+  assert.match(html, /\.remark-title \{[^}]*font-weight: 700/);
+  assert.doesNotMatch(html, /\.label \{[^}]*font-weight: 600/);
+  assert.doesNotMatch(html, /\.remark-title \{[^}]*font-weight: 600/);
+});
+
+test('fix #12: key line uses 16px dots, #000 text and a 9px spaced KEY label', () => {
+  const html = renderTermReportHtml(report('secondary'), { code: 'secondary', name: 'N', shortName: 'N', motto: 'M', logo: 0, address: 'A', phone: 'P' }, REPORT_LOGOS.secondary);
+  assert.match(html, /\.key \{[^}]*color: #000/);
+  assert.match(html, /\.key b \{[^}]*color: #000/);
+  assert.match(html, /\.key \.dot \{[^}]*font-size: 16px/);
+  assert.match(html, /\.key \.key-label \{[^}]*font-size: 9px/);
+});
+
+test('fix #13: signature lines use exactly 27 underscores and the wider label spacing', () => {
+  for (const code of ['primary', 'secondary'] as const) {
+    const html = renderTermReportHtml(report(code), { code, name: 'N', shortName: 'N', motto: 'M', logo: 0, address: 'A', phone: 'P' }, REPORT_LOGOS[code]);
+    const runs = html.match(/SIGNATURE: (_+)</g) ?? [];
+    assert.equal(runs.length, 2, `${code} has two signature lines`);
+    for (const run of runs) assert.equal(run.replace(/[^_]/g, '').length, 27);
+    assert.match(html, /\.signature \{[^}]*letter-spacing: \.54px/);
+  }
+});
+
+test('fix #14: footer is 11px with a spaced middle-dot separator', () => {
+  const html = renderTermReportHtml(report('secondary'), { code: 'secondary', name: 'School', shortName: 'N', motto: 'M', logo: 0, address: 'Addr', phone: 'P' }, REPORT_LOGOS.secondary);
+  assert.match(html, /footer \{[^}]*font-size: 11px/);
+  assert.match(html, /footer \.sep \{[^}]*margin: 0 3\.07px/);
+  assert.ok(html.includes('School <span class="sep">·</span> Addr'));
+});
+
+test('fix #15: fills and ink colours match the supplied sheets', () => {
+  const html = renderTermReportHtml(report('secondary'), { code: 'secondary', name: 'N', shortName: 'N', motto: 'M', logo: 0, address: 'A', phone: 'P' }, REPORT_LOGOS.secondary);
+  assert.match(html, /\.attendance \{[^}]*background: #f4f4f4/);
+  assert.match(html, /\.summary \{[^}]*background: #efefef/);
+  assert.match(html, /tbody tr:nth-child\(even\) \{ background: #f8f8f8/);
+  assert.match(html, /\.motto \{[^}]*color: #444/);
+  assert.match(html, /\.eyebrow \{[^}]*color: #666/);
+  assert.match(html, /body \{ color: #000/);
+  assert.match(html, /footer \{[^}]*color: #ccc/);
+});
+
+test('fix #16: attendance and summary bars use explicit grid columns that hit the sheet dividers', () => {
+  const html = renderTermReportHtml(report('secondary'), { code: 'secondary', name: 'N', shortName: 'N', motto: 'M', logo: 0, address: 'A', phone: 'P' }, REPORT_LOGOS.secondary);
+  assert.match(html, /\.attendance \{[^}]*grid-template-columns: minmax\(0, 183\.52fr\) minmax\(0, 182\.56fr\) minmax\(0, 182\.56fr\) minmax\(0, 181\.6fr\)/);
+  assert.match(html, /\.summary \{[^}]*grid-template-columns: minmax\(0, 244\.37fr\) minmax\(0, 242\.45fr\) minmax\(0, 243\.42fr\)/);
+  assert.match(html, /\.student-info \{[^}]*grid-template-columns: repeat\(4, 1fr\)/);
+});
+
+test('fix #10: grade letters sit 1px lower than the plain cell baseline', () => {
+  const html = renderTermReportHtml(report('secondary'), { code: 'secondary', name: 'N', shortName: 'N', motto: 'M', logo: 0, address: 'A', phone: 'P' }, REPORT_LOGOS.secondary);
+  assert.match(html, /\.grade-a, \.grade-b, \.grade-c, \.grade-other \{[^}]*position: relative; top: 1px/);
+});
