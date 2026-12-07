@@ -312,6 +312,15 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
        VALUES($1,'retained','Primary 5',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
       [p5, classTeacher.id, year],
     );
+    // The class teacher explicitly selects the reporting subject for the new
+    // class before recording marks there.
+    await query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       SELECT 'primary',c.id,$2,TRUE,$1,$1 FROM classes c
+        WHERE c.school_code='primary' AND c.name='Primary 5'`,
+      [classTeacher.id, subjectIds[0]],
+    );
     assert.equal((await call(base, 'POST', '/scores', newToken, score(p4, subjectIds[0], termIds[0]))).status, 403, 'reassigned teacher loses the old class immediately');
     assert.equal((await call(base, 'POST', '/scores', newToken, score(p5, subjectIds[0], termIds[0]))).status, 200, 'and gains the new class immediately after its progression is saved');
 
