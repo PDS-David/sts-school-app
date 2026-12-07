@@ -3,17 +3,13 @@
 CREATE TABLE IF NOT EXISTS teacher_class_subject_overrides (
   id SERIAL PRIMARY KEY,
   school_code TEXT NOT NULL REFERENCES schools(code) ON DELETE CASCADE,
-  class_id INTEGER NOT NULL,
-  subject_id INTEGER NOT NULL,
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_by UUID REFERENCES users(id) ON DELETE SET NULL,
   updated_by UUID REFERENCES users(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  CONSTRAINT teacher_class_subject_overrides_class_school_fk
-    FOREIGN KEY (class_id, school_code) REFERENCES classes(id, school_code) ON DELETE CASCADE,
-  CONSTRAINT teacher_class_subject_overrides_subject_school_fk
-    FOREIGN KEY (subject_id, school_code) REFERENCES subjects(id, school_code) ON DELETE CASCADE,
   CONSTRAINT teacher_class_subject_overrides_class_subject_uq UNIQUE (class_id, subject_id)
 );
 CREATE INDEX IF NOT EXISTS teacher_class_subject_overrides_active_idx
