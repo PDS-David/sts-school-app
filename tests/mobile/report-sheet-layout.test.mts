@@ -56,3 +56,11 @@ test('class and teacher-submission PDFs never lose the school masthead when no b
   const secondary = await buildClassTermReportHtml([report('secondary')], null);
   assert.ok(secondary.includes('Sow the Seed Model College'));
 });
+
+test('fix #11: student-info, attendance, summary labels and remark titles are bold (700), not 600', () => {
+  const html = renderTermReportHtml(report('secondary'), { code: 'secondary', name: 'N', shortName: 'N', motto: 'M', logo: 0, address: 'A', phone: 'P' }, REPORT_LOGOS.secondary);
+  assert.match(html, /\.label \{[^}]*font-weight: 700/);
+  assert.match(html, /\.remark-title \{[^}]*font-weight: 700/);
+  assert.doesNotMatch(html, /\.label \{[^}]*font-weight: 600/);
+  assert.doesNotMatch(html, /\.remark-title \{[^}]*font-weight: 600/);
+});

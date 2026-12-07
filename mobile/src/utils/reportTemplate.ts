@@ -154,7 +154,7 @@ export function renderTermReportHtml(
   .student-info { display: grid; grid-template-columns: repeat(4, 1fr); height: 40px; border-bottom: 1px solid #000; }
   .student-info > div { min-width: 0; padding: 6px 8px 0; border-right: 1px solid #ccc; }
   .student-info > div:last-child { border-right: 0; }
-  .label { display: block; font-size: 9px; letter-spacing: .6px; font-weight: 600; color: #555; text-transform: uppercase; }
+  .label { display: block; font-size: 9px; letter-spacing: .6px; font-weight: 700; color: #555; text-transform: uppercase; }
   .student-info .label, .attendance .label { position: relative; top: -1px; }
   .value { display: block; font-size: 13px; font-weight: 700; margin-top: 1px; overflow-wrap: anywhere; }
   .assessment-notice { margin: 5px 0; padding: 6px 8px; border: 1px solid #9a6b13; background: #fff7e5; color: #714900; font-size: 9px; font-weight: 700; }
@@ -200,7 +200,7 @@ export function renderTermReportHtml(
   .remarks::before { content: ''; position: absolute; top: -2px; left: 0; right: 0; height: 1px; background: #ccc; }
   .remarks > div { display: flex; flex-direction: column; padding: 8px 10px 0; }
   .remarks > div:first-child { border-right: 1px solid #ccc; }
-  .remark-title { font-size: 9px; letter-spacing: .75px; font-weight: 600; color: #555; }
+  .remark-title { font-size: 9px; letter-spacing: .75px; font-weight: 700; color: #555; }
   .remark-body { min-height: 32px; padding-top: 6px; font-family: 'EB Garamond', Georgia, serif; font-size: 14px; }
   .no-remark { color: #888; font-style: italic; font-size: 12px; position: relative; top: -2px; }
   .signature { margin-top: auto; height: 27px; border-top: 1px solid #ccc; padding-top: 7px; font-size: 9px; letter-spacing: .3px; color: #555; }
