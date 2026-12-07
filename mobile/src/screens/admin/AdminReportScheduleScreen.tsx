@@ -108,7 +108,7 @@ export default function AdminReportScheduleScreen() {
           </Card>}
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginVertical: Spacing.sm }}>Outstanding and returned reports ({outstanding.length})</Text>
           {outstanding.length === 0 && <Empty message="All approved teacher/class allocations have submitted reports or been accepted." />}
-          {outstanding.map((item, index) => <Card key={item.teacher_id + ':' + item.class_name} style={{ marginBottom: Spacing.sm }}>
+          {outstanding.map(item => <Card key={item.teacher_id + ':' + item.class_name} style={{ marginBottom: Spacing.sm }}>
             <Text style={{ color: Colors.text, fontWeight: '800' }}>{item.class_name} · {item.teacher_name}</Text>
             <Text style={{ color: Colors.textSub, marginTop: 4 }}>{item.teacher_username}</Text>
             <Text style={{ color: item.submission_status === 'returned' ? Colors.error : Colors.warning, marginTop: 5, fontWeight: '700' }}>
