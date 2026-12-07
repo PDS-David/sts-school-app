@@ -23,7 +23,7 @@ test('scores routes authorise teachers only through approved teacher_assignments
   const SA = `az_${sfx}`; const SB = `azb_${sfx}`;
   const year = `AZ/${sfx}`;
   const userIds: string[] = []; const studentIds: string[] = [];
-  const subjectIds: number[] = []; const termIds: number[] = []; const packageIds: number[] = [];
+  const subjectIds: number[] = []; const termIds: number[] = [];
   let server: Server | undefined;
 
   const mkUser = async (label: string, role: 'teacher' | 'admin', school: string,
@@ -81,20 +81,8 @@ test('scores routes authorise teachers only through approved teacher_assignments
       subjectIds.push(Number(rows[0].id)); return Number(rows[0].id);
     };
     const subA = await mkSubject(SA, 'A'); const subB = await mkSubject(SA, 'B'); const subSec = await mkSubject(SB, 'Sec');
-    // The T-007 report-ranking contract requires active curriculum packages;
-    // these fixtures make the existing class report's expected-subject scope explicit.
-    for (const [cls, subjectId] of [['Primary 4', subA], ['Primary 4', subB], ['Primary 5', subA], ['Primary 5', subB]] as const) {
-      const subjectName = (await query('SELECT name FROM subjects WHERE id=$1', [subjectId])).rows[0].name as string;
-      const hash = randomUUID().replaceAll('-', '').padEnd(64, '0').slice(0, 64);
-      const { rows } = await query(
-        `INSERT INTO nerdc_curriculum_packages
-          (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
-         VALUES($1,$2,$3,$4,'Teacher authorization test curriculum','2026','https://example.test/curriculum',$5,1,'ACTIVE')
-         RETURNING id`,
-        [SA, cls, subjectName, `teacher-auth-${randomUUID()}`, hash],
-      );
-      packageIds.push(Number(rows[0].id));
-    }
+    // Physical report subjects are explicit class-teacher selections or exact
+    // approved subject-teacher allocations; no NERDC package is created here.
     const mkTerm = async (school: string, name: string, current: boolean) => {
       const { rows } = await query(
         `INSERT INTO terms(name,academic_year,school_code,days_opened,is_current) VALUES($1,$2,$3,20,$4) RETURNING id`,
@@ -112,6 +100,19 @@ test('scores routes authorise teachers only through approved teacher_assignments
     const mixed = await mkUser('mixed', 'teacher', SA);
     await assign(mixed, SA, 'Primary 5', 'class_teacher'); await assign(mixed, SA, 'Primary 4', 'subject_teacher', subB);
     const secCt = await mkUser('secct', 'teacher', SB); await assign(secCt, SB, 'JSS 1', 'class_teacher');
+    for (const [school, className, teacherId, selectedIds] of [
+      [SA, 'Primary 4', ct4.id, [subA, subB]],
+      [SB, 'JSS 1', secCt.id, [subSec]],
+    ] as const) {
+      await query(
+        `INSERT INTO teacher_class_subject_overrides
+           (school_code,class_id,subject_id,is_active,created_by,updated_by)
+         SELECT $1,c.id,v.subject_id,TRUE,$3,$3
+           FROM classes c CROSS JOIN unnest($4::int[]) AS v(subject_id)
+          WHERE c.school_code=$1 AND c.name=$2`,
+        [school, className, teacherId, selectedIds],
+      );
+    }
     // principals that must be denied
     const unassigned = await mkUser('unassigned', 'teacher', SA, { legacyClass: 'Primary 4', legacyNames: ['Primary 4'] });
     const pending = await mkUser('pending', 'teacher', SA);
@@ -455,7 +456,6 @@ test('scores routes authorise teachers only through approved teacher_assignments
     await query('DELETE FROM teacher_subjects WHERE user_id=ANY($1::uuid[])', [userIds]).catch(() => undefined);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [userIds]).catch(() => undefined);
     await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]).catch(() => undefined);
-    await query('DELETE FROM nerdc_curriculum_packages WHERE id=ANY($1::int[])', [packageIds]).catch(() => undefined);
     await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [subjectIds]).catch(() => undefined);
     await query('DELETE FROM classes WHERE school_code=ANY($1::text[])', [[SA, SB]]).catch(() => undefined);
     // Keep fixture schools: append-only progression events retain their student anchors.
