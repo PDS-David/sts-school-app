@@ -162,6 +162,7 @@ test('teacher record entry and report preparation are not blocked by progression
   assert.match(submission, /getFailedWrites/);
   assert.match(submission, /tap Retry for pending changes/);
   assert.match(submission, /tap Review/);
+  assert.match(submission, /sign in again and tap Retry/);
   assert.match(submission, /needs_reprepare/);
   assert.match(submission, /Prepare report again/);
 });
