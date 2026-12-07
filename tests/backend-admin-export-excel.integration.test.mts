@@ -87,6 +87,13 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
       [schoolCode, 'Mathematics', `XL-${suffix}`],
     );
     subjectId = Number(subj[0].id);
+    await query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       SELECT $1,c.id,$2,TRUE,$3,$3 FROM classes c
+        WHERE c.school_code=$1 AND c.name='Primary 4'`,
+      [schoolCode, subjectId, adminUser.id],
+    );
     const { rows: termRows } = await query(
       `INSERT INTO terms(name,academic_year,school_code,is_current) VALUES('1st Term',$1,$2,TRUE) RETURNING id`,
       [`XL/${suffix}`, schoolCode],
@@ -103,14 +110,6 @@ test('GET /admin/export/excel: complete, all-zero and partial (NULL) scores in t
     );
     historicalTermId = Number(historicalTerms[0].id);
 
-    const curriculumHash = randomUUID().replaceAll('-', '').padEnd(64, '0').slice(0, 64);
-    await query(
-      `INSERT INTO nerdc_curriculum_packages
-        (school_code,class_name,subject_name,source_id,source_title,edition,source_url,source_sha256,topic_count,status)
-       VALUES($1,'Primary 4','Mathematics',$2,'Excel regression curriculum','2026',
-              'https://example.test/curriculum',$3,1,'ACTIVE')`,
-      [schoolCode, `excel-export-${suffix}`, curriculumHash],
-    );
     for (const name of ['1st Term', '2nd Term']) {
       const { rows } = await query(
         `INSERT INTO terms(name,academic_year,school_code,is_current) VALUES($1,$2,$3,FALSE) RETURNING id`,
