@@ -193,9 +193,8 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       [subjectGateStudentId],
     );
 
-    // Class teachers must have saved progression for the current school year
-    // before any teacher enters physical-class academic reports. Resolve the year from
-    // the same current-term source used by the backend.
+    // Retain explicit progression history for the after-progression regression below; a separate
+    // student fixture remains deliberately progression-free for the pre-progression write proof.
     const { rows: currentYearRows } = await query(
       'SELECT id FROM terms WHERE school_code=$1 AND is_current=TRUE ORDER BY id DESC',
       ['primary'],
@@ -328,6 +327,12 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     const subjectPendingStudent = subjectCompletenessBody.pending_students.find((row: any) => row.student_id === studentIds[0]);
     assert.deepEqual(subjectPendingStudent?.pending_subjects, [subjectAName],
       'subject teacher sees only the partial subject within their approved class/subject pair');
+
+    const classTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[1], termIds[0]), classTeacher.token);
+    assert.equal(classTeacherBeforeProgression.status, 200,
+      'an authorized class teacher can save marks before any progression decision');
+    await query('DELETE FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3',
+      [subjectGateStudentId, subjectIds[1], termIds[0]]);
 
     const subjectTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
     assert.equal(subjectTeacherBeforeProgression.status, 200,
