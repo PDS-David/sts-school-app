@@ -211,7 +211,7 @@ export default function TeacherStudentRecordScreen({ route, navigation }: any) {
         </Card> : <Card style={{ marginBottom: Spacing.md }}>
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginBottom: Spacing.xs }}>Confirm this student's placement first</Text>
           <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, lineHeight: 19 }}>
-            The class teacher must promote, demote or retain this student for the current academic year before any teacher can enter attendance, marks or remarks. Once the placement is confirmed, the record-entry tools will become available.
+            The class teacher must promote, demote or retain this student for the current academic year before any teacher can enter attendance, marks or remarks. This is a required once-per-academic-year step. Once the placement is confirmed, the record-entry tools will become available.
           </Text>
           {!classTeacherScope && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.sm }}>Please ask the class teacher to complete the placement confirmation.</Text>}
           <Btn label="Refresh placement status" variant="outline" onPress={() => setRetry(value => value + 1)} style={{ marginTop: Spacing.sm }} />
