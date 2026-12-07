@@ -136,3 +136,15 @@ test('teachers prepare report snapshots offline and upload them into an administ
   assert.match(adminScreen, /Accept/);
   assert.match(adminScreen, /Return/);
 });
+
+test('teacher record entry and report preparation are not blocked by progression and show every student issue', () => {
+  const record = read('mobile/src/screens/teacher/TeacherStudentRecordScreen.tsx');
+  const submission = read('mobile/src/screens/teacher/TeacherReportSubmissionScreen.tsx');
+  assert.doesNotMatch(record, /Waiting for class progression/);
+  assert.doesNotMatch(record, /rosterProgressionSaved\) &&/);
+  assert.match(record, /Enter or correct this student's records/);
+  assert.match(submission, /const problems: string\[\] = \[\]/);
+  assert.match(submission, /problems\.push\(student\.full_name/);
+  assert.match(submission, /Report preparation found ' \+ problems\.length/);
+  assert.match(submission, /problems\.map\(\(problem, index\)/);
+});
