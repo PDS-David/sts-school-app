@@ -205,7 +205,7 @@ test('session PDF separates missing terms from incomplete assessments', () => {
   assert.ok(html.includes('Subjects incomplete for session'));
 });
 
-test('primary term report uses its own measured column widths; secondary keeps the shared widths', () => {
+test('primary and secondary term reports share the column widths measured from both supplied sheets', () => {
   const primaryHtml = renderTermReportHtml(report('primary'), primaryBrand, 'data:image/png;base64,logo');
   const secondaryHtml = renderTermReportHtml(report('secondary'), secondaryBrand, 'data:image/png;base64,logo');
 
@@ -213,17 +213,18 @@ test('primary term report uses its own measured column widths; secondary keeps t
   assert.match(secondaryHtml, /<table class="subjects">/);
   assert.doesNotMatch(secondaryHtml, /subjects primary/);
 
-  const widths = [25.94, 6.57, 6.84, 8.19, 8.89, 9.07, 11.74, 11.79, 10.97];
+  const widths = [25.93, 6.58, 6.86, 8.37, 8.78, 9.19, 11.66, 11.93, 10.70];
   assert.equal(Math.round(widths.reduce((sum, width) => sum + width, 0) * 100) / 100, 100);
-  widths.forEach((width, index) => {
-    const column = index + 1;
-    assert.ok(
-      primaryHtml.includes(`table.subjects.primary th:nth-child(${column}), table.subjects.primary td:nth-child(${column}) { width: ${width.toFixed(2)}%; }`),
-      `primary column ${column} width ${width}%`,
-    );
-  });
-  // The shared (secondary) widths are unchanged.
-  assert.match(primaryHtml, /th:nth-child\(5\), td:nth-child\(5\) \{ width: 8\.78%; \}/);
+  for (const html of [primaryHtml, secondaryHtml]) {
+    widths.forEach((width, index) => {
+      const column = index + 1;
+      assert.ok(
+        html.includes(`th:nth-child(${column}), td:nth-child(${column}) { width: ${width.toFixed(2)}%;`),
+        `column ${column} width ${width}%`,
+      );
+    });
+    assert.doesNotMatch(html, /table\.subjects\.primary th:nth-child/);
+  }
 });
 
 test('remark cells are italic grey 11px, and the em dash placeholder shares the style', () => {

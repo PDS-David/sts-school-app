@@ -180,16 +180,7 @@ export function renderTermReportHtml(
   th:nth-child(7), td:nth-child(7) { width: 11.66%; }
   th:nth-child(8), td:nth-child(8) { width: 11.93%; }
   th:nth-child(9), td:nth-child(9) { width: 10.70%; }
-  /* Primary sheet column widths, measured from the supplied primary report (secondary keeps the widths above). */
-  table.subjects.primary th:nth-child(1), table.subjects.primary td:nth-child(1) { width: 25.94%; }
-  table.subjects.primary th:nth-child(2), table.subjects.primary td:nth-child(2) { width: 6.57%; }
-  table.subjects.primary th:nth-child(3), table.subjects.primary td:nth-child(3) { width: 6.84%; }
-  table.subjects.primary th:nth-child(4), table.subjects.primary td:nth-child(4) { width: 8.19%; }
-  table.subjects.primary th:nth-child(5), table.subjects.primary td:nth-child(5) { width: 8.89%; }
-  table.subjects.primary th:nth-child(6), table.subjects.primary td:nth-child(6) { width: 9.07%; }
-  table.subjects.primary th:nth-child(7), table.subjects.primary td:nth-child(7) { width: 11.74%; }
-  table.subjects.primary th:nth-child(8), table.subjects.primary td:nth-child(8) { width: 11.79%; }
-  table.subjects.primary th:nth-child(9), table.subjects.primary td:nth-child(9) { width: 10.97%; }
+  /* The supplied primary and secondary sheets share these column widths (verified from both PDFs), so there are no primary-only overrides. */
   .total { font-weight: 700; }
   td.remark { font-size: 11px; font-style: italic; color: #444; }
   .grade-a, .grade-b, .grade-c, .grade-other { font-size: 13px; font-weight: 700; }
