@@ -363,6 +363,9 @@ export default function ScoreEntryScreen({ navigation, route }: any) {
                   <Picker.Item label="Select subject…" value="" />
                   {subjects.map(s => <Picker.Item key={s.id} label={s.name} value={s.id} />)}
                 </Picker>
+                {isTeacher && subjects.length === 0 ? (
+                  <Text style={styles.maxHint}>No subjects are selected for this class yet. Open Student Reports → Manage Subjects and select the applicable school subjects first.</Text>
+                ) : null}
               </View>
             </View>
             <View style={isWide ? styles.filterCol : undefined}>
