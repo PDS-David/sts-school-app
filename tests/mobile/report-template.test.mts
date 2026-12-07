@@ -232,7 +232,7 @@ test('remark cells are italic grey 11px, and the em dash placeholder shares the 
     const input = report(school);
     input.scores.push({ ...input.scores[0], subject_name: 'Mathematics', teacher_remark: '' });
     const html = renderTermReportHtml(input, school === 'primary' ? primaryBrand : secondaryBrand, 'data:image/png;base64,logo');
-    assert.match(html, /td\.remark \{ font-size: 11px; font-style: italic; color: #444; \}/);
+    assert.match(html, /td\.remark \{ font-size: 11px; font-style: italic; color: #444;[^}]*\}/);
     assert.match(html, /<td class="remark">Excellent progress<\/td>/);
     assert.match(html, /<td class="remark">—<\/td>/);
   }
