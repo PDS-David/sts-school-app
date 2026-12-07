@@ -187,6 +187,15 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
 
     // ── Approved class teacher ────────────────────────────────────────────────
     const ct = await loginAs(base, classTeacher.username);
+    const approvedClasses = await call(base, 'GET', '/academic/classes', ct.access_token);
+    assert.equal(approvedClasses.status, 200, 'approved class teacher can load assigned classes');
+    assert.ok(approvedClasses.json.classes.some((item: any) => item.name === 'Primary 4'));
+    const approvedTerms = await call(base, 'GET', '/academic/terms', ct.access_token);
+    assert.equal(approvedTerms.status, 200, 'approved class teacher can load school reporting terms');
+    assert.ok(approvedTerms.json.terms.some((item: any) => Number(item.id) === termIds[0]));
+    const currentTerm = await call(base, 'GET', '/academic/terms/current', ct.access_token);
+    assert.equal(currentTerm.status, 200);
+    assert.equal(Number(currentTerm.json.term.id), termIds[0], 'current term is available to the approved teacher');
     const ctRoster = await call(base, 'GET', '/students', ct.access_token);
     assert.equal(ctRoster.status, 200, 'class teacher can load the roster through the session middleware');
     const ctIds = rosterIds(ctRoster.json);
@@ -210,6 +219,12 @@ test('teacher reporting works end to end with real PIN sessions (sessions requir
 
     // ── Approved subject teacher ──────────────────────────────────────────────
     const st = await loginAs(base, subjTeacher.username);
+    const subjectClasses = await call(base, 'GET', '/academic/classes', st.access_token);
+    assert.equal(subjectClasses.status, 200);
+    assert.ok(subjectClasses.json.classes.some((item: any) => item.name === 'Primary 4'),
+      'approved subject-only teacher receives their approved class');
+    assert.deepEqual((await call(base, 'GET', '/academic/classes?scope=attendance', st.access_token)).json.classes, [],
+      'subject-only teacher receives no class-wide attendance access');
     assert.equal((await call(base, 'POST', '/scores', st.access_token, score(p4, subjectIds[0], termIds[0], 11))).status, 403,
       'subject teacher cannot overwrite a class-teacher mark');
     await query('DELETE FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3', [p4, subjectIds[0], termIds[0]]);
