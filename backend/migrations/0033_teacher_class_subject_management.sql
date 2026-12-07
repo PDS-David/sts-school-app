@@ -18,7 +18,7 @@ CREATE INDEX IF NOT EXISTS teacher_class_subject_overrides_active_idx
 -- Add the two requested JSS subjects to the secondary catalogue and activate
 -- them for each JSS class. This does not fabricate NERDC lesson content.
 INSERT INTO subjects (school_code, name, code)
-VALUES ('secondary', 'Business Studies', 'BUS'), ('secondary', 'History', 'HIS')
+VALUES ('secondary', 'Business Studies', NULL), ('secondary', 'History', NULL)
 ON CONFLICT (school_code, name) DO NOTHING;
 
 INSERT INTO teacher_class_subject_overrides
