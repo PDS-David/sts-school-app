@@ -98,12 +98,27 @@ export async function getExpectedCurriculumSubjects(
   subjectIds: number[] | null = null,
 ): Promise<ExpectedCurriculumSubject[]> {
   const { rows } = await query(
-    `SELECT DISTINCT s.id, s.name
-       FROM nerdc_curriculum_packages p
-       JOIN subjects s ON s.school_code=p.school_code AND lower(s.name)=lower(p.subject_name)
-      WHERE p.school_code=$1 AND p.class_name=$2 AND p.status='ACTIVE'
-        AND ($3::int[] IS NULL OR s.id=ANY($3::int[]))
-      ORDER BY s.name`,
+    `SELECT DISTINCT active_subject.id, active_subject.name
+       FROM (
+         SELECT s.id, s.name
+           FROM nerdc_curriculum_packages p
+           JOIN subjects s ON s.school_code=p.school_code AND lower(s.name)=lower(p.subject_name)
+          WHERE p.school_code=$1 AND p.class_name=$2 AND p.status='ACTIVE'
+            AND NOT EXISTS (
+              SELECT 1 FROM teacher_class_subject_overrides o
+               JOIN classes c ON c.id=o.class_id
+              WHERE o.school_code=p.school_code AND c.name=p.class_name
+                AND o.subject_id=s.id AND o.is_active=FALSE
+            )
+         UNION
+         SELECT s.id, s.name
+           FROM teacher_class_subject_overrides o
+           JOIN classes c ON c.id=o.class_id AND c.school_code=o.school_code
+           JOIN subjects s ON s.id=o.subject_id AND s.school_code=o.school_code
+          WHERE o.school_code=$1 AND c.name=$2 AND o.is_active=TRUE
+       ) active_subject
+      WHERE ($3::int[] IS NULL OR active_subject.id=ANY($3::int[]))
+      ORDER BY active_subject.name`,
     [schoolCode, className, subjectIds],
   );
   return (rows as ExpectedCurriculumSubjectDbRow[]).map(row => ({
@@ -149,10 +164,25 @@ export async function getStudentTermCompleteness(
        JOIN report_roster_memberships rrm ON rrm.student_id=st.id AND rrm.status='active'
        JOIN terms t ON t.school_code=st.school_code AND t.id=ANY($2::int[])
        LEFT JOIN LATERAL (
-         SELECT DISTINCT s.id AS subject_id, s.name AS subject_name
-           FROM nerdc_curriculum_packages p
-           JOIN subjects s ON s.school_code=p.school_code AND lower(s.name)=lower(p.subject_name)
-          WHERE p.school_code=st.school_code AND p.class_name=rrm.class_name AND p.status='ACTIVE'
+         SELECT DISTINCT active_subject.subject_id, active_subject.subject_name
+           FROM (
+             SELECT s.id AS subject_id, s.name AS subject_name
+               FROM nerdc_curriculum_packages p
+               JOIN subjects s ON s.school_code=p.school_code AND lower(s.name)=lower(p.subject_name)
+              WHERE p.school_code=st.school_code AND p.class_name=rrm.class_name AND p.status='ACTIVE'
+                AND NOT EXISTS (
+                  SELECT 1 FROM teacher_class_subject_overrides o
+                   JOIN classes c ON c.id=o.class_id
+                  WHERE o.school_code=p.school_code AND c.name=p.class_name
+                    AND o.subject_id=s.id AND o.is_active=FALSE
+                )
+             UNION
+             SELECT s.id AS subject_id, s.name AS subject_name
+               FROM teacher_class_subject_overrides o
+               JOIN classes c ON c.id=o.class_id AND c.school_code=o.school_code
+               JOIN subjects s ON s.id=o.subject_id AND s.school_code=o.school_code
+              WHERE o.school_code=st.school_code AND c.name=rrm.class_name AND o.is_active=TRUE
+           ) active_subject
        ) expected ON TRUE
        LEFT JOIN scores sc
          ON sc.student_id=st.id AND sc.subject_id=expected.subject_id AND sc.term_id=t.id

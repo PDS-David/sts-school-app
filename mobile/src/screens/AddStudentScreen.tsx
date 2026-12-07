@@ -32,7 +32,6 @@ export default function AddStudentScreen({ navigation }: any) {
   const [className, setClassName] = useState('');
   const [gender, setGender] = useState<typeof GENDERS[number]>('M');
   const [dob, setDob] = useState('');
-  const [admissionNumber, setAdmissionNumber] = useState('');
   const [parentName, setParentName] = useState('');
   const [parentPhone, setParentPhone] = useState('');
   const [parentEmail, setParentEmail] = useState('');
@@ -100,7 +99,6 @@ export default function AddStudentScreen({ navigation }: any) {
         school_code: effectiveSchoolCode,
         gender,
         date_of_birth: dob.trim() || undefined,
-        admission_number: admissionNumber.trim() || undefined,
         parent_name: parentName.trim() || undefined,
         parent_phone: parentPhone.trim() || undefined,
         parent_email: parentEmail.trim() || undefined,
@@ -110,17 +108,17 @@ export default function AddStudentScreen({ navigation }: any) {
       if (parentPin) {
         setDialog({
           title: 'Student & parent account created',
-          message: `${fullName.trim()} has been enrolled.\n\nA new parent account was created:\nUsername: ${data.parent.username}\nTemporary six-digit PIN: ${parentPin}\n\nHand these to the parent privately. They sign in with this PIN and can change it later from their profile.`,
+          message: `${fullName.trim()} has been enrolled.\nAdmission number: ${data.student?.admission_number ?? 'assigned'}\n\nA new parent account was created:\nUsername: ${data.parent.username}\nTemporary six-digit PIN: ${parentPin}\n\nHand these to the parent privately. They sign in with this PIN and can change it later from their profile.`,
           onDone: () => navigation.goBack(),
         });
       } else if (data.parent?.username) {
         setDialog({
           title: 'Student created',
-          message: `${fullName.trim()} has been enrolled and linked to the existing parent account "${data.parent.username}" (matched by phone number — likely a sibling).`,
+          message: `${fullName.trim()} has been enrolled.\nAdmission number: ${data.student?.admission_number ?? 'assigned'}\nLinked to the existing parent account "${data.parent.username}" (matched by phone number — likely a sibling).`,
           onDone: () => navigation.goBack(),
         });
       } else {
-        setDialog({ title: 'Student created', message: `${fullName.trim()} has been enrolled.`, onDone: () => navigation.goBack() });
+        setDialog({ title: 'Student created', message: `${fullName.trim()} has been enrolled.\nAdmission number: ${data.student?.admission_number ?? 'assigned'}`, onDone: () => navigation.goBack() });
       }
     } catch (e: any) {
       setDialog({ title: 'Could not enroll student', message: e?.response?.data?.error?.formErrors?.[0] ?? e?.response?.data?.error ?? 'Could not create this student. Check your connection and try again.' });
@@ -151,7 +149,6 @@ export default function AddStudentScreen({ navigation }: any) {
         </Picker>
 
         <Input label="Date of birth (optional)" value={dob} onChangeText={setDob} placeholder="YYYY-MM-DD" error={errors.dob} />
-        <Input label="Admission number (optional)" value={admissionNumber} onChangeText={setAdmissionNumber} placeholder="e.g. STS/2026/041" />
       </Card>
 
       {isAdmin && <>

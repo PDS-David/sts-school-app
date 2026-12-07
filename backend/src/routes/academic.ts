@@ -385,7 +385,19 @@ router.get('/subjects', async (req, res) => {
                        AND lower(s.name)=lower(p.subject_name)
         WHERE p.school_code=$1 AND p.class_name=ANY($2::text[])
           AND p.status='ACTIVE'
-        ORDER BY s.name, p.class_name`,
+          AND NOT EXISTS (
+            SELECT 1 FROM teacher_class_subject_overrides o
+             JOIN classes oc ON oc.id=o.class_id
+            WHERE o.school_code=p.school_code AND oc.name=p.class_name
+              AND o.subject_id=s.id AND o.is_active=FALSE
+          )
+       UNION
+       SELECT c.name AS curriculum_class_name, s.*
+         FROM teacher_class_subject_overrides o
+         JOIN classes c ON c.id=o.class_id AND c.school_code=o.school_code
+         JOIN subjects s ON s.id=o.subject_id AND s.school_code=o.school_code
+        WHERE o.school_code=$1 AND c.name=ANY($2::text[]) AND o.is_active=TRUE
+        ORDER BY name, curriculum_class_name`,
       [sc, scopedClasses],
     );
     const seenSubjectIds = new Set<number>();
@@ -443,6 +455,126 @@ router.delete('/subjects/:id', requireRole('admin'), async (req, res) => {
   if (!rows[0]) return res.status(404).json({ error: 'Subject not found' });
   return res.json({ ok: true });
 });
+/**
+ * Class-scoped subject list and mutations for class teachers. Subject removal
+ * is a soft deactivation override: the subject row and every historical mark
+ * remain in place, and the subject can be reactivated later.
+ */
+router.get('/class-subjects', async (req, res) => {
+  const className = typeof req.query.class_name === 'string' ? req.query.class_name.trim() : '';
+  const user = req.user!;
+  const schoolCode = user.school_code ??
+    (typeof req.query.school_code === 'string' ? req.query.school_code.trim() : '');
+  if (!className || !schoolCode) return res.status(400).json({ error: 'class_name and school_code are required.' });
+  if (user.school_code && schoolCode !== user.school_code) return res.status(403).json({ error: "You can't view another school's subjects." });
+  if (user.role === 'teacher') {
+    const grants = await loadTeacherGrants({ query }, user.id, schoolCode);
+    if (!grants.classTeacherClasses.includes(className)) {
+      return res.status(403).json({ error: 'Only the approved class teacher can manage this class curriculum.' });
+    }
+  }
+  const { rows: classes } = await query('SELECT id FROM classes WHERE school_code=$1 AND name=$2', [schoolCode, className]);
+  if (!classes[0]) return res.status(404).json({ error: 'Class not found.' });
+  const { rows } = await query(
+    `SELECT DISTINCT s.id, s.name, s.code
+       FROM nerdc_curriculum_packages p
+       JOIN subjects s ON s.school_code=p.school_code AND lower(s.name)=lower(p.subject_name)
+      WHERE p.school_code=$1 AND p.class_name=$2 AND p.status='ACTIVE'
+        AND NOT EXISTS (
+          SELECT 1 FROM teacher_class_subject_overrides o
+           WHERE o.class_id=$3 AND o.subject_id=s.id AND o.is_active=FALSE
+        )
+     UNION
+     SELECT s.id, s.name, s.code
+       FROM teacher_class_subject_overrides o
+       JOIN subjects s ON s.id=o.subject_id AND s.school_code=o.school_code
+      WHERE o.school_code=$1 AND o.class_id=$3 AND o.is_active=TRUE
+     ORDER BY name`,
+    [schoolCode, className, classes[0].id],
+  );
+  return res.json({ subjects: rows });
+});
+
+router.post('/class-subjects', async (req, res) => {
+  const body = req.body ?? {};
+  const className = typeof body.class_name === 'string' ? body.class_name.trim() : '';
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const code = typeof body.code === 'string' ? body.code.trim() : '';
+  const user = req.user!;
+  const schoolCode = user.school_code ??
+    (typeof body.school_code === 'string' ? body.school_code.trim() : '');
+  if (!className || !name || name.length > 120 || !schoolCode) {
+    return res.status(400).json({ error: 'class_name, school_code and a subject name (max 120 characters) are required.' });
+  }
+  if (user.school_code && schoolCode !== user.school_code) return res.status(403).json({ error: "You can't change another school's curriculum." });
+  const { rows: classes } = await query('SELECT id FROM classes WHERE school_code=$1 AND name=$2', [schoolCode, className]);
+  if (!classes[0]) return res.status(404).json({ error: 'Class not found.' });
+  if (user.role === 'teacher') {
+    const grants = await loadTeacherGrants({ query }, user.id, schoolCode);
+    if (!grants.classTeacherClasses.includes(className)) return res.status(403).json({ error: 'Only the approved class teacher can add subjects to this class.' });
+  } else if (user.role !== 'admin') {
+    return res.status(403).json({ error: 'Only class teachers and administrators can manage class subjects.' });
+  }
+  const result = await withTransaction(async client => {
+    const { rows: subjectRows } = await client.query(
+      `INSERT INTO subjects(name,code,school_code) VALUES($1,$2,$3)
+       ON CONFLICT(school_code,name) DO UPDATE SET code=COALESCE(EXCLUDED.code,subjects.code)
+       RETURNING id,name,code`,
+      [name, code || null, schoolCode],
+    );
+    const { rows } = await client.query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       VALUES($1,$2,$3,TRUE,$4,$4)
+       ON CONFLICT(class_id,subject_id) DO UPDATE
+         SET is_active=TRUE,updated_by=EXCLUDED.updated_by,updated_at=now()
+       RETURNING id`,
+      [schoolCode, classes[0].id, subjectRows[0].id, user.id],
+    );
+    await auditInTransaction(client, user, 'activate_class_subject', 'class_subject',
+      String(subjectRows[0].id), 'subject activated for class',
+      auditContextFromRequest(req, { schoolCode, metadata: { class_name: className, subject_name: name } }));
+    return { subject: subjectRows[0], override_id: rows[0].id };
+  });
+  return res.status(201).json(result);
+});
+
+router.delete('/class-subjects/:subjectId', async (req, res) => {
+  const subjectId = Number(req.params.subjectId);
+  const className = typeof req.query.class_name === 'string' ? req.query.class_name.trim() : '';
+  const user = req.user!;
+  const schoolCode = user.school_code ??
+    (typeof req.query.school_code === 'string' ? req.query.school_code.trim() : '');
+  if (!Number.isSafeInteger(subjectId) || subjectId <= 0 || !className || !schoolCode) {
+    return res.status(400).json({ error: 'A valid subject, class_name and school_code are required.' });
+  }
+  if (user.school_code && schoolCode !== user.school_code) return res.status(403).json({ error: "You can't change another school's curriculum." });
+  const { rows: classes } = await query('SELECT id FROM classes WHERE school_code=$1 AND name=$2', [schoolCode, className]);
+  const { rows: subjects } = await query('SELECT id FROM subjects WHERE id=$1 AND school_code=$2', [subjectId, schoolCode]);
+  if (!classes[0] || !subjects[0]) return res.status(404).json({ error: 'Class or subject not found.' });
+  if (user.role === 'teacher') {
+    const grants = await loadTeacherGrants({ query }, user.id, schoolCode);
+    if (!grants.classTeacherClasses.includes(className)) return res.status(403).json({ error: 'Only the approved class teacher can remove subjects from this class.' });
+  } else if (user.role !== 'admin') {
+    return res.status(403).json({ error: 'Only class teachers and administrators can manage class subjects.' });
+  }
+  await withTransaction(async client => {
+    await client.query('SELECT id FROM classes WHERE id=$1 FOR UPDATE', [classes[0].id]);
+    await client.query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       VALUES($1,$2,$3,FALSE,$4,$4)
+       ON CONFLICT(class_id,subject_id) DO UPDATE
+         SET is_active=FALSE,updated_by=EXCLUDED.updated_by,updated_at=now()`,
+      [schoolCode, classes[0].id, subjectId, user.id],
+    );
+    await auditInTransaction(client, user, 'deactivate_class_subject', 'class_subject',
+      String(subjectId), 'subject deactivated for class; academic history retained',
+      auditContextFromRequest(req, { schoolCode, metadata: { class_name: className, subject_id: subjectId } }));
+  });
+  return res.json({ ok: true, history_preserved: true });
+});
+
 
 // ════════════════════════════════════════
 // CLASSES

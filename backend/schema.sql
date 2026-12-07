@@ -1113,6 +1113,22 @@ CREATE TABLE IF NOT EXISTS nerdc_curriculum_packages (
 );
 CREATE INDEX IF NOT EXISTS idx_nerdc_curriculum_packages_scope
   ON nerdc_curriculum_packages (school_code, class_name, subject_name, status);
+-- Class-scoped subject activation/deactivation. Historical marks remain untouched.
+CREATE TABLE IF NOT EXISTS teacher_class_subject_overrides (
+  id SERIAL PRIMARY KEY,
+  school_code TEXT NOT NULL REFERENCES schools(code) ON DELETE CASCADE,
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  updated_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT teacher_class_subject_overrides_class_subject_uq UNIQUE (class_id, subject_id)
+);
+CREATE INDEX IF NOT EXISTS teacher_class_subject_overrides_active_idx
+  ON teacher_class_subject_overrides (school_code, class_id, is_active);
+
 
 CREATE TABLE IF NOT EXISTS nerdc_curriculum_topics (
   id SERIAL PRIMARY KEY,

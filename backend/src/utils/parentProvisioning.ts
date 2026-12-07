@@ -125,12 +125,32 @@ export async function linkParentToStudent(
  * transaction. Any failure in parent creation or linking rolls back the
  * student insert as well, so a retry cannot encounter a ghost student row.
  */
+
 export async function createStudentWithParent(
   student: NewStudentRecord,
   parentInput?: ParentProvisioningInput,
   onCreated?: (client: PoolClient, student: Record<string, unknown>, parent?: ProvisionedParent) => Promise<void>,
 ): Promise<{ student: Record<string, unknown>; parent?: ProvisionedParent }> {
   return withTransaction(async (client) => {
+    // A school-scoped transaction lock makes generated admission numbers safe
+    // under concurrent enrolments. Existing manually supplied numbers remain.
+    let admissionNumber = student.admission_number?.trim() || null;
+    if (!admissionNumber) {
+      const school = student.school_code.trim().toUpperCase();
+      const year = new Date().getUTCFullYear();
+      const escapedSchool = school.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const pattern = '^STS/' + escapedSchool + '/' + year + '/([0-9]+)$';
+      await client.query(
+        "SELECT pg_advisory_xact_lock(hashtext('student-admission-number'), hashtext($1))",
+        [student.school_code],
+      );
+      const { rows: sequenceRows } = await client.query(
+        "SELECT COALESCE(MAX((regexp_match(admission_number, $2))[1]::bigint), 0) AS last_sequence FROM students WHERE school_code=$1 AND admission_number ~ $2",
+        [student.school_code, pattern],
+      );
+      admissionNumber = 'STS/' + school + '/' + year + '/' +
+        String(Number(sequenceRows[0]?.last_sequence ?? 0) + 1).padStart(4, '0');
+    }
     const { rows } = await client.query(
       `INSERT INTO students(full_name,class_name,school_code,gender,date_of_birth,admission_number)
        VALUES($1,$2,$3,$4,$5,$6) RETURNING *`,
@@ -140,7 +160,7 @@ export async function createStudentWithParent(
         student.school_code,
         student.gender ?? null,
         student.date_of_birth ?? null,
-        student.admission_number ?? null,
+        admissionNumber,
       ],
     );
 

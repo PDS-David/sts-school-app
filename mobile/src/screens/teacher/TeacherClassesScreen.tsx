@@ -12,6 +12,7 @@ import { hasTeacherClassReportingAccess } from '../../utils/teacherReporting';
 const ITEMS: { icon: keyof typeof Ionicons.glyphMap; label: string; sub: string; screen: string; color: string }[] = [
   { icon: 'checkmark-done-circle-outline', label: 'Reporting Completeness', sub: 'See entered marks and identify outstanding student subject records for each approved class', screen: 'TeacherAnalytics', color: '#00838F' },
   { icon: 'cloud-upload-outline', label: 'Generate & Submit Reports', sub: 'Prepare report data for offline PDF generation, then upload the completed file to your administrator', screen: 'TeacherReportSubmission', color: '#5E35B1' },
+  { icon: 'book-outline', label: 'Manage Subjects', sub: 'Add subjects to your assigned class or remove subjects while preserving academic history', screen: 'TeacherSubjects', color: '#4527A0' },
   { icon: 'person-add-outline', label: 'Add Student', sub: 'Create a student record in your assigned physical class', screen: 'AddStudent', color: '#2E7D32' },
   { icon: 'people-outline', label: 'Student Reports', sub: 'Select a student in your assigned physical class and generate their report', screen: 'Students', color: '#1565C0' },
   { icon: 'create-outline', label: 'Enter / Edit Scores', sub: 'Record continuous assessment and examination scores', screen: 'ScoreEntry', color: '#C62828' },

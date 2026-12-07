@@ -12,6 +12,7 @@ import { AttendanceAccessProvider, useAttendanceAccess } from '../components/Att
 import TeacherDashboardHomeScreen from '../screens/teacher/TeacherDashboardHomeScreen';
 import TeacherStudentRecordScreen from '../screens/teacher/TeacherStudentRecordScreen';
 import TeacherClassesScreen from '../screens/teacher/TeacherClassesScreen';
+import TeacherSubjectsScreen from '../screens/teacher/TeacherSubjectsScreen';
 import TeacherAnalyticsScreen from '../screens/teacher/TeacherAnalyticsScreen';
 import TeacherReportSubmissionScreen from '../screens/teacher/TeacherReportSubmissionScreen';
 import TeacherMoreScreen from '../screens/teacher/TeacherMoreScreen';
@@ -64,6 +65,7 @@ function ReportsStackNavigator() {
       <ReportsStack.Screen name="TeacherSessionReport" component={TeacherSessionReportScreen} options={{ headerShown: true, title: 'Student Session Report', ...opts }} />
       <ReportsStack.Screen name="MyResults" component={MyResultsScreen} options={{ headerShown: true, title: 'Term Report', ...opts }} />
       <ReportsStack.Screen name="SessionReport" component={SessionReportScreen} options={{ headerShown: true, title: 'Session Report', ...opts }} />
+      <ReportsStack.Screen name="TeacherSubjects" component={TeacherSubjectsScreen} options={{ headerShown: true, title: "Manage Class Subjects", ...opts }} />
       <ReportsStack.Screen name="AddStudent" component={AddStudentScreen} options={{ headerShown: true, title: 'Add Physical-Class Student', ...opts }} />
       <ReportsStack.Screen name="ScoreEntry" component={ScoreEntryScreen} options={{ headerShown: true, title: 'Enter / Edit Scores', ...opts }} />
       <ReportsStack.Screen name="SubjectRemarks" component={SubjectRemarksScreen} options={{ headerShown: true, title: 'Subject Remarks', ...opts }} />
