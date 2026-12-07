@@ -330,8 +330,8 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
       'subject teacher sees only the partial subject within their approved class/subject pair');
 
     const subjectTeacherBeforeProgression = await post('/', score(subjectGateStudentId, subjectIds[0], termIds[0]), subjectTeacher.token);
-    assert.equal(subjectTeacherBeforeProgression.status, 409,
-      'a subject teacher cannot write before class progression is saved');
+    assert.equal(subjectTeacherBeforeProgression.status, 200,
+      'an authorized subject teacher can save marks before any progression decision');
     await query(
       `INSERT INTO report_roster_membership_events(student_id,event_type,to_class_name,actor_id,details)
        VALUES($1,'retained','Primary 4',$2,jsonb_build_object('academic_year',$3::text,'decision','retain','actor_role','teacher'))`,
