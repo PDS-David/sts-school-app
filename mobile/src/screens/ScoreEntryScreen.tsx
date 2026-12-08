@@ -362,6 +362,11 @@ export default function ScoreEntryScreen({ navigation, route }: any) {
                 {isTeacher && subjects.length === 0 ? (
                   <ActionableError message="No subjects are selected for this class yet. Open Student Reports → Manage Subjects and select the applicable school subjects before entering marks." context="scores" />
                 ) : null}
+                {isTeacher && subjects.length > 0 ? (
+                  <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: 6 }}>
+                    Can't see a subject? Select it for this class in Student Reports → Manage Subjects.
+                  </Text>
+                ) : null}
               </View>
             </View>
             <View style={isWide ? styles.filterCol : undefined}>

@@ -424,6 +424,46 @@ test('score writes enforce subject ownership and bulk upserts roll back atomical
     const classTeacherWrongClass = await post('/', score(studentIds[1], subjectIds[0], termIds[0]), classTeacher.token);
     assert.equal(classTeacherWrongClass.status, 403, 'teachers cannot enter marks outside their assigned physical class');
 
+    // The guidance added to the rejection message must not weaken authorization:
+    // an unselected subject is still refused, selecting it enables the write, and a
+    // subject from another school stays rejected.
+    const { rows: unselectedRows } = await query(
+      'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
+      ['primary', `BSEC20 Unselected ${suffix}`, `B20-UNSEL-${suffix.slice(0, 6)}`],
+    );
+    const unselectedSubjectId = Number(unselectedRows[0].id);
+    subjectIds.push(unselectedSubjectId);
+    const unselectedWrite = await post('/', score(studentIds[0], unselectedSubjectId, termIds[0]), classTeacher.token);
+    assert.equal(unselectedWrite.status, 403, 'a subject not selected for the class is still rejected with 403');
+    const unselectedBody = await unselectedWrite.json() as { error?: string };
+    assert.equal(
+      unselectedBody.error,
+      `BSEC20 Unselected ${suffix} has not been selected for Primary 4. Open Student Reports → Manage Subjects, select it, then enter marks.`,
+      'the rejection names the subject and the physical class and tells the teacher where to select it',
+    );
+    const unselectedBulk = await post('/bulk', { scores: [score(studentIds[0], unselectedSubjectId, termIds[0])] }, classTeacher.token);
+    assert.equal(unselectedBulk.status, 403, 'bulk entry also rejects a subject that is not selected for the class');
+    const { rows: unselectedSaved } = await query(
+      'SELECT 1 FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3',
+      [studentIds[0], unselectedSubjectId, termIds[0]],
+    );
+    assert.equal(unselectedSaved.length, 0, 'a rejected write persists nothing');
+
+    await query(
+      `INSERT INTO teacher_class_subject_overrides
+         (school_code,class_id,subject_id,is_active,created_by,updated_by)
+       SELECT 'primary',c.id,$2,TRUE,$1,$1 FROM classes c WHERE c.school_code='primary' AND c.name='Primary 4'`,
+      [classTeacher.id, unselectedSubjectId],
+    );
+    const selectedWrite = await post('/', score(studentIds[0], unselectedSubjectId, termIds[0]), classTeacher.token);
+    assert.equal(selectedWrite.status, 200, 'once the class teacher selects the subject the same write succeeds');
+    // Restore the fixture so later assertions see only the original subject selections.
+    await query('DELETE FROM scores WHERE student_id=$1 AND subject_id=$2 AND term_id=$3', [studentIds[0], unselectedSubjectId, termIds[0]]);
+    await query('DELETE FROM teacher_class_subject_overrides WHERE subject_id=$1', [unselectedSubjectId]);
+
+    const foreignSchoolSubject = await post('/', score(studentIds[0], subjectIds[2], termIds[0]), classTeacher.token);
+    assert.equal(foreignSchoolSubject.status, 400, 'a subject from another school remains rejected for a class teacher');
+
     const adminForeignSubject = await post('/', score(studentIds[0], subjectIds[2], termIds[0]), admin.token);
     assert.equal(adminForeignSubject.status, 400, 'administrator writes must preserve student/subject school integrity');
 
