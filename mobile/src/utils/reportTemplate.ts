@@ -62,10 +62,20 @@ function optionalNumber(value: unknown, digits = 1): string {
  * This is deliberately a pure function so the exact report structure can be
  * regression-tested without importing native Expo print/share modules.
  */
+export type TermReportRenderOptions = {
+  /**
+   * Admin on-demand class PDF only. A complete card labels its count
+   * "SUBJECTS TAKEN"; incomplete cards keep the INCOMPLETE notice and the
+   * complete/expected count. Teacher submission and single reports omit this.
+   */
+  classPdf?: boolean;
+};
+
 export function renderTermReportHtml(
   report: any,
   brand: SchoolBrand | null,
   logoDataUri = '',
+  options: TermReportRenderOptions = {},
 ): string {
   const student = report?.student ?? {};
   const term = report?.term ?? {};
@@ -266,7 +276,9 @@ export function renderTermReportHtml(
   <section class="summary">
     <div><span class="label">TOTAL SCORE</span><span class="value">${formatNumber(summary.total_score)}</span></div>
     <div><span class="label">AVERAGE</span><span class="value">${formatNumber(summary.average)}%</span></div>
-    <div><span class="label">${expectedSubjects > 0 ? 'SUBJECTS COMPLETE / EXPECTED' : 'SUBJECTS TAKEN'}</span><span class="value">${expectedSubjects > 0 ? display(completedSubjects, '0') + ' / ' + display(expectedSubjects, '0') : display(summary.subject_count, '0')}</span></div>
+    <div>${options.classPdf && assessmentStatus === 'complete'
+      ? '<span class="label">SUBJECTS TAKEN</span><span class="value">' + display(expectedSubjects > 0 ? completedSubjects : summary.subject_count, '0') + '</span>'
+      : '<span class="label">' + (expectedSubjects > 0 ? 'SUBJECTS COMPLETE / EXPECTED' : 'SUBJECTS TAKEN') + '</span><span class="value">' + (expectedSubjects > 0 ? display(completedSubjects, '0') + ' / ' + display(expectedSubjects, '0') : display(summary.subject_count, '0')) + '</span>'}</div>
   </section>
 
   <section class="key">

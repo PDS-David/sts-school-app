@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, ScrollView, Switch, Alert } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { View, Text, ScrollView, Alert, Modal } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import api from '../../api/client';
 import { useAuth } from '../../api/AuthContext';
@@ -7,7 +7,20 @@ import { useAdminSchool } from '../../api/AdminSchoolContext';
 import { Card, Btn, Loader, Empty } from '../../components/UI';
 import { Colors, Spacing, Fonts } from '../../theme';
 import { AppHeader } from '../../components/AppHeader';
-import { buildClassTermReportPdf, exportReportHtml, printReportHtml, shareGeneratedReportPdf } from '../../utils/reportPdf';
+import { ClassPdfPreview } from '../../components/ClassPdfPreview';
+import { SCHOOL_BRAND_TEXT } from '../../schoolBrandText';
+import { buildOnDemandClassTermHtml, exportOnDemandClassTermPdf, printReportHtml } from '../../utils/reportPdf';
+import { canPrintOrExportReports } from '../../utils/reportAccess';
+import {
+  classPdfFileName,
+  collectClassReports,
+  createRunGuard,
+  planClassPdf,
+  selectionKey,
+  statusLabel,
+  studentPdfStatus,
+  type FailedReport,
+} from '../../utils/classTermPdf';
 
 type ClassOption = { id: number; name: string };
 type TermOption = { id: number; name: string; academic_year: string; is_current?: boolean };
@@ -22,46 +35,73 @@ type StudentCompleteness = {
   incomplete_subject_count: number;
   subjects: Array<{ subject_name: string; missing_components: string[]; is_complete: boolean }>;
 };
-type Document = { id: string; class_name: string; term_id: number; academic_year: string; roster_student_count: number; generated_at: string; report_html?: string };
+type ActionMode = 'download' | 'print';
+type Preview = {
+  key: string;
+  html: string;
+  fileName: string;
+  pageCount: number;
+  noScoreNames: string[];
+  incompleteNames: string[];
+};
 
 export default function ClassTermResultsScreen() {
   const { user } = useAuth();
   const { selectedSchoolCode } = useAdminSchool();
+  // Class PDFs are an administrator function. Every handler re-checks this, and
+  // reportPdf.ts refuses any role outside the print/export policy.
+  const isAdmin = user?.role === 'admin' && canPrintOrExportReports(user?.role);
   const [classes, setClasses] = useState<ClassOption[]>([]);
   const [terms, setTerms] = useState<TermOption[]>([]);
   const [className, setClassName] = useState('');
   const [termId, setTermId] = useState('');
-  const [autoGenerate, setAutoGenerate] = useState(false);
   const [students, setStudents] = useState<StudentCompleteness[]>([]);
-  const [summary, setSummary] = useState<any>(null);
-  const [document, setDocument] = useState<Document | null>(null);
-  const [generatedPdfUri, setGeneratedPdfUri] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [generating, setGenerating] = useState(false);
   const [error, setError] = useState('');
-  const generatedKey = useRef('');
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<{ stage: string; loaded: number; total: number } | null>(null);
+  const [failed, setFailed] = useState<FailedReport[]>([]);
+  const [actionError, setActionError] = useState('');
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [lastMode, setLastMode] = useState<ActionMode>('download');
+
+  const busyRef = useRef(false);
+  const guard = useRef(createRunGuard()).current;
+  const currentKey = selectionKey(selectedSchoolCode, className, termId);
+  const keyRef = useRef(currentKey);
+  keyRef.current = currentKey;
+
+  // A new school, class or term never reuses an earlier preview, file or run.
+  useEffect(() => {
+    guard.invalidate();
+    busyRef.current = false;
+    setBusy(false);
+    setProgress(null);
+    setFailed([]);
+    setActionError('');
+    setPreview(null);
+  }, [currentKey, guard]);
 
   const loadOptions = useCallback(async () => {
     if (!selectedSchoolCode) return;
     setLoading(true);
     setError('');
     try {
-      const [classResponse, termResponse, settingsResponse] = await Promise.all([
+      const [classResponse, termResponse] = await Promise.all([
         api.get('/academic/classes', { params: { school_code: selectedSchoolCode } }),
         api.get('/academic/terms', { params: { school_code: selectedSchoolCode } }),
-        api.get('/admin/class-term-report-settings', { params: { school_code: selectedSchoolCode } }),
       ]);
       const nextClasses: ClassOption[] = Array.isArray(classResponse.data?.classes) ? classResponse.data.classes : [];
       const nextTerms: TermOption[] = Array.isArray(termResponse.data?.terms) ? termResponse.data.terms : [];
       setClasses(nextClasses);
       setTerms(nextTerms);
-      setAutoGenerate(settingsResponse.data?.auto_generate === true);
       setClassName(current => nextClasses.some(item => item.name === current) ? current : nextClasses[0]?.name ?? '');
       setTermId(current => nextTerms.some(item => String(item.id) === current)
         ? current
         : String(nextTerms.find(item => item.is_current)?.id ?? nextTerms[0]?.id ?? ''));
     } catch (e: any) {
-      setError(e?.response?.data?.error ?? 'Could not load classes, terms or report settings.');
+      setError(e?.response?.data?.error ?? 'Could not load classes or terms.');
     } finally {
       setLoading(false);
     }
@@ -69,180 +109,253 @@ export default function ClassTermResultsScreen() {
 
   useEffect(() => { void loadOptions(); }, [loadOptions]);
 
+  const fetchCompleteness = useCallback(async (): Promise<StudentCompleteness[]> => {
+    const { data } = await api.get('/admin/class-term-report-completeness', {
+      params: { school_code: selectedSchoolCode, class_name: className, term_id: Number(termId) },
+    });
+    return Array.isArray(data?.students) ? data.students : [];
+  }, [selectedSchoolCode, className, termId]);
+
   const loadCompleteness = useCallback(async () => {
     if (!selectedSchoolCode || !className || !termId) {
       setStudents([]);
-      setSummary(null);
-      setDocument(null);
+      setLoaded(false);
       return;
     }
+    const key = selectionKey(selectedSchoolCode, className, termId);
     setLoading(true);
     setError('');
-    setGeneratedPdfUri(null);
     try {
-      const { data } = await api.get('/admin/class-term-report-completeness', {
-        params: { school_code: selectedSchoolCode, class_name: className, term_id: Number(termId) },
-      });
-      setStudents(Array.isArray(data?.students) ? data.students : []);
-      setSummary(data?.summary ?? null);
-      setDocument(data?.document ?? null);
+      const next = await fetchCompleteness();
+      if (keyRef.current !== key) return;
+      setStudents(next);
+      setLoaded(true);
     } catch (e: any) {
+      if (keyRef.current !== key) return;
       setError(e?.response?.data?.error ?? 'Could not check class reporting completeness.');
       setStudents([]);
-      setSummary(null);
-      setDocument(null);
+      setLoaded(false);
     } finally {
-      setLoading(false);
+      if (keyRef.current === key) setLoading(false);
     }
-  }, [selectedSchoolCode, className, termId]);
+  }, [selectedSchoolCode, className, termId, fetchCompleteness]);
 
   useEffect(() => { void loadCompleteness(); }, [loadCompleteness]);
 
-  const createConsolidatedReport = useCallback(async () => {
-    if (!selectedSchoolCode || !className || !termId || !summary?.is_complete || !autoGenerate || document || generating) return;
-    const key = selectedSchoolCode + ':' + className + ':' + termId;
-    if (generatedKey.current === key) return;
-    generatedKey.current = key;
-    setGenerating(true);
-    setError('');
+  const plan = useMemo(() => planClassPdf(students), [students]);
+  const termOption = terms.find(item => String(item.id) === termId);
+
+  /**
+   * Every tap: fetch the latest completeness list, then every included student's
+   * report, build the HTML on this device and open the preview. Nothing is saved
+   * to or reloaded from the server.
+   */
+  const preparePreview = async (mode: ActionMode) => {
+    if (!isAdmin || busyRef.current || !selectedSchoolCode || !className || !termId) return;
+    busyRef.current = true;
+    setBusy(true);
+    setLastMode(mode);
+    setFailed([]);
+    setActionError('');
+    const key = selectionKey(selectedSchoolCode, className, termId);
+    const token = guard.start(key);
+    const stillCurrent = () => guard.isCurrent(token, keyRef.current);
     try {
-      const reports = await Promise.all(students.map(async student => {
-        const { data } = await api.get('/scores/report/' + student.student_id, {
-          params: { term_id: Number(termId), pdf_gate: true },
-        });
-        return data;
-      }));
-      const built = await buildClassTermReportPdf(reports, null, user?.role);
-      setGeneratedPdfUri(built.uri);
-      const { data } = await api.post('/admin/class-term-reports/generate', {
-        school_code: selectedSchoolCode,
-        class_name: className,
-        term_id: Number(termId),
-        report_html: built.html,
+      setProgress({ stage: 'Checking the latest records…', loaded: 0, total: 0 });
+      const latest = await fetchCompleteness();
+      if (!stillCurrent()) return;
+      setStudents(latest);
+      setLoaded(true);
+      const latestPlan = planClassPdf(latest);
+      if (!latestPlan.canGenerate) {
+        setActionError(latestPlan.disabledReason);
+        return;
+      }
+      const result = await collectClassReports(latestPlan.included, student =>
+        api.get('/scores/report/' + student.student_id, { params: { term_id: Number(termId), pdf_gate: true } })
+          .then(response => response.data), {
+        batchSize: 5,
+        isCancelled: () => !stillCurrent(),
+        onProgress: (done, total) => { if (stillCurrent()) setProgress({ stage: 'Loading student reports', loaded: done, total }); },
       });
-      setDocument(data.document ?? null);
+      if (!stillCurrent() || result.status === 'cancelled') return;
+      if (result.status === 'failed') {
+        setFailed(result.failed);
+        return;
+      }
+      if (!result.reports.length) {
+        setActionError('No student in this class has any scores entered for this term, so there is nothing to print or download.');
+        return;
+      }
+      setProgress({ stage: 'Building the class PDF preview…', loaded: result.reports.length, total: result.reports.length });
+      const html = await buildOnDemandClassTermHtml(result.reports, user?.role);
+      if (!stillCurrent()) return;
+      const first = result.reports[0] ?? {};
+      const schoolName = SCHOOL_BRAND_TEXT[first?.student?.school_code ?? selectedSchoolCode]?.name ?? selectedSchoolCode;
+      const termName = String(first?.term?.name ?? termOption?.name ?? '').trim();
+      const session = String(first?.term?.academic_year ?? termOption?.academic_year ?? '').trim();
+      const lateNoScoreIds = new Set(result.noScoresAfterFetch.map(item => item.student_id));
+      const noScoreNames = [...latestPlan.noScores.map(item => item.student_name), ...result.noScoresAfterFetch.map(item => item.student_name)]
+        .sort((a, b) => a.localeCompare(b));
+      setPreview({
+        key,
+        html,
+        fileName: classPdfFileName(schoolName, className, termName, session),
+        pageCount: result.reports.length,
+        noScoreNames,
+        incompleteNames: latestPlan.incomplete.filter(item => !lateNoScoreIds.has(item.student_id)).map(item => item.student_name),
+      });
     } catch (e: any) {
-      generatedKey.current = '';
-      setError(e?.response?.data?.error ?? 'Automatic consolidated PDF generation failed. Retry after checking the reporting records.');
+      if (stillCurrent()) setActionError(e?.response?.data?.error ?? e?.message ?? 'Could not prepare the class PDF.');
     } finally {
-      setGenerating(false);
-    }
-  }, [selectedSchoolCode, className, termId, summary, autoGenerate, document, generating, students, user?.role]);
-
-  useEffect(() => { void createConsolidatedReport(); }, [createConsolidatedReport]);
-
-  useEffect(() => {
-    if (!autoGenerate || document || !selectedSchoolCode || !className || !termId) return;
-    const interval = setInterval(() => { void loadCompleteness(); }, 30000);
-    return () => clearInterval(interval);
-  }, [autoGenerate, document, selectedSchoolCode, className, termId, loadCompleteness]);
-
-
-
-  const changeAutoGenerate = async (value: boolean) => {
-    if (!selectedSchoolCode) return;
-    const previous = autoGenerate;
-    setAutoGenerate(value);
-    try {
-      await api.put('/admin/class-term-report-settings', { school_code: selectedSchoolCode, auto_generate: value });
-      if (!value) generatedKey.current = '';
-    } catch (e: any) {
-      setAutoGenerate(previous);
-      Alert.alert('Setting not saved', e?.response?.data?.error ?? 'Could not update automatic report generation.');
+      if (stillCurrent() || keyRef.current !== key) {
+        busyRef.current = false;
+        setBusy(false);
+        setProgress(null);
+      }
     }
   };
 
-  const openDocument = async (mode: 'download' | 'print') => {
-    if (!document || !selectedSchoolCode) return;
+  const runConfirmed = async (mode: ActionMode) => {
+    const current = preview;
+    if (!isAdmin || !current || busyRef.current) return;
+    if (current.key !== keyRef.current) { setPreview(null); return; }
+    busyRef.current = true;
+    setBusy(true);
     try {
-      const { data } = await api.get('/admin/class-term-reports/' + document.id, {
-        params: { school_code: selectedSchoolCode },
-      });
-      const html = data?.document?.report_html;
-      if (typeof html !== 'string' || !html) throw new Error('The saved consolidated report is unavailable.');
-      const filename = 'STS-' + className.replace(/[^a-z0-9]+/gi, '-') + '-' + termId;
-      if (mode === 'download' && generatedPdfUri) await shareGeneratedReportPdf(generatedPdfUri, filename, user?.role);
-      else if (mode === 'download') await exportReportHtml(html, filename, user?.role);
-      else await printReportHtml(html, user?.role);
+      if (mode === 'download') await exportOnDemandClassTermPdf(current.html, current.fileName, user?.role);
+      else await printReportHtml(current.html, user?.role);
     } catch (e: any) {
-      Alert.alert('Report unavailable', e?.response?.data?.error ?? e?.message ?? 'Could not open the consolidated report.');
+      Alert.alert(mode === 'download' ? 'Download failed' : 'Print failed', e?.message ?? 'Please try again.');
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
     }
   };
+
+  const confirmAction = (mode: ActionMode) => {
+    if (!preview) return;
+    if (!preview.incompleteNames.length) { void runConfirmed(mode); return; }
+    Alert.alert(
+      'Incomplete assessments',
+      preview.incompleteNames.length + ' student(s) have incomplete assessments or attendance. Their cards will carry the INCOMPLETE notice.\n\n'
+        + preview.incompleteNames.join('\n'),
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: mode === 'download' ? 'Download anyway' : 'Print anyway', onPress: () => { void runConfirmed(mode); } },
+      ],
+    );
+  };
+
+  const buttonsDisabled = busy || loading || !loaded || !plan.canGenerate;
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
-      <AppHeader title="Class-term results" subtitle="Completeness and consolidated result PDFs" />
+      <AppHeader title="Class-term results" subtitle="Completeness, class PDF download and print" />
       <ScrollView contentContainerStyle={{ padding: Spacing.md }}>
-        <Card style={{ marginBottom: Spacing.md }}>
-          <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800' }}>Automatic consolidated PDF generation</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Spacing.sm }}>
-            <View style={{ flex: 1, paddingRight: Spacing.sm }}>
-              <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '700' }}>{autoGenerate ? 'Enabled' : 'Disabled'}</Text>
-              <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>When enabled, the app generates one consolidated report after all active students have complete started assessments and required attendance records.</Text>
-            </View>
-            <Switch value={autoGenerate} onValueChange={changeAutoGenerate} disabled={!selectedSchoolCode} />
-          </View>
-        </Card>
-
         {!selectedSchoolCode && <Empty message="Select a school from the school switcher to manage its class-term results." />}
         {!!error && <Card style={{ marginBottom: Spacing.md }}><Text style={{ color: Colors.error, fontSize: Fonts.sizes.sm }}>{error}</Text><Btn label="Retry" variant="outline" onPress={() => { void loadOptions(); void loadCompleteness(); }} /></Card>}
 
         {!!selectedSchoolCode && <Card style={{ marginBottom: Spacing.md }}>
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '700' }}>Class</Text>
-          <Picker selectedValue={className} onValueChange={setClassName}>
+          <Picker selectedValue={className} onValueChange={setClassName} enabled={!busy}>
             {classes.map(item => <Picker.Item key={item.id} label={item.name} value={item.name} />)}
           </Picker>
           <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '700' }}>Reporting term</Text>
-          <Picker selectedValue={termId} onValueChange={setTermId}>
+          <Picker selectedValue={termId} onValueChange={setTermId} enabled={!busy}>
             {terms.map(item => <Picker.Item key={item.id} label={item.name + ' · ' + item.academic_year} value={String(item.id)} />)}
           </Picker>
         </Card>}
 
         {loading && <Loader />}
-        {!!summary && <>
+        {loaded && <>
+          {isAdmin && <Card style={{ marginBottom: Spacing.md }}>
+            <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800' }}>Class PDF</Text>
+            <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>
+              Each tap loads the latest marks and opens a preview. Check it, then download or print.
+            </Text>
+            <View style={{ flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.md }}>
+              <Btn label="Download class PDF" onPress={() => { void preparePreview('download'); }} disabled={buttonsDisabled} loading={busy && lastMode === 'download'} style={{ flex: 1 }} />
+              <Btn label="Print" variant="outline" onPress={() => { void preparePreview('print'); }} disabled={buttonsDisabled} loading={busy && lastMode === 'print'} style={{ flex: 1 }} />
+            </View>
+            {!plan.canGenerate && <Text style={{ color: Colors.error, fontSize: Fonts.sizes.xs, marginTop: Spacing.sm }}>{plan.disabledReason}</Text>}
+            {!!progress && <View style={{ marginTop: Spacing.sm }}>
+              <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm }}>
+                {progress.stage}{progress.total ? ' ' + progress.loaded + ' of ' + progress.total : ''}
+              </Text>
+              <Loader />
+            </View>}
+            {!!actionError && <Text style={{ color: Colors.error, fontSize: Fonts.sizes.sm, marginTop: Spacing.sm }}>{actionError}</Text>}
+            {failed.length > 0 && <View style={{ marginTop: Spacing.sm }}>
+              <Text style={{ color: Colors.error, fontSize: Fonts.sizes.sm, fontWeight: '700' }}>
+                No PDF was produced. These reports could not be loaded:
+              </Text>
+              {failed.map(item => (
+                <Text key={item.student_id} style={{ color: Colors.error, fontSize: Fonts.sizes.xs }}>{item.student_name}: {item.message}</Text>
+              ))}
+              <Btn label="Retry" variant="outline" onPress={() => { void preparePreview(lastMode); }} disabled={busy} style={{ marginTop: Spacing.sm }} />
+            </View>}
+          </Card>}
+          {!isAdmin && <Card style={{ marginBottom: Spacing.md }}><Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>Only administrators can download or print class PDFs.</Text></Card>}
+
           <Card style={{ marginBottom: Spacing.md }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800' }}>Reporting completeness</Text>
-              <Btn label="Refresh" variant="outline" onPress={() => { void loadCompleteness(); }} />
+              <Btn label="Refresh" variant="outline" onPress={() => { void loadCompleteness(); }} disabled={busy} />
             </View>
             <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginTop: Spacing.xs }}>
-              {summary.complete_students} of {summary.student_count} active students complete · {summary.incomplete_subject_assessments} incomplete entered assessments
+              {students.length} active students · {plan.completeCount} complete · {plan.incomplete.length} incomplete · {plan.noScores.length} no scores entered
             </Text>
-            {summary.attendance_required && <Text style={{ color: summary.attendance_incomplete_students ? Colors.error : Colors.success, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>
-              {summary.attendance_complete_students} of {summary.student_count} attendance records complete · {summary.attendance_incomplete_students} missing
+            {plan.noScores.length > 0 && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>
+              Students with no scores are left out of the class PDF.
             </Text>}
-            <Text style={{ color: summary.is_complete ? Colors.success : Colors.error, fontSize: Fonts.sizes.sm, fontWeight: '700', marginTop: Spacing.xs }}>
-              {summary.is_complete ? 'All active students meet the current completeness rules.' : 'Incomplete reporting records remain.'}
-            </Text>
           </Card>
-          {students.map(student => (
-            <Card key={student.student_id} style={{ marginBottom: Spacing.xs }}>
-              <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '700' }}>{student.student_name}</Text>
-              <Text style={{ color: student.is_complete ? Colors.success : Colors.error, fontSize: Fonts.sizes.xs }}>
-                {student.is_complete ? 'Complete' : 'Incomplete'} · {student.incomplete_subject_count} outstanding entered assessments
-              </Text>
-              {student.attendance_missing && <Text style={{ color: Colors.error, fontSize: Fonts.sizes.xs }}>Attendance record missing</Text>}
-              {student.subjects.filter(subject => !subject.is_complete).map(subject => (
-                <Text key={subject.subject_name} style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>
-                  {subject.subject_name}: missing {subject.missing_components.join(', ')}
+          {plan.included.concat(plan.noScores).map(student => {
+            const status = studentPdfStatus(student);
+            return (
+              <Card key={student.student_id} style={{ marginBottom: Spacing.xs }}>
+                <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '700' }}>{student.student_name}</Text>
+                <Text style={{ color: status === 'complete' ? Colors.success : status === 'no_scores' ? Colors.textSub : Colors.error, fontSize: Fonts.sizes.xs }}>
+                  {statusLabel(status)}{status === 'incomplete' ? ' · ' + student.incomplete_subject_count + ' outstanding entered assessments' : ''}
                 </Text>
-              ))}
-            </Card>
-          ))}
-          {generating && <Card><Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm }}>Generating and saving the consolidated class report…</Text><Loader /></Card>}
-          {document && <Card style={{ marginTop: Spacing.md }}>
-            <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800' }}>Consolidated class result ready</Text>
-            <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>
-              {document.class_name} · {document.academic_year} · {document.roster_student_count} students
-            </Text>
-            <View style={{ flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.md }}>
-              <Btn label="Download PDF" onPress={() => { void openDocument('download'); }} style={{ flex: 1 }} />
-              <Btn label="Print PDF" variant="outline" onPress={() => { void openDocument('print'); }} style={{ flex: 1 }} />
-            </View>
-          </Card>}
-          {!document && !generating && !summary.is_complete && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>The PDF will be generated automatically only after the records are complete and the administrator has enabled the setting.</Text>}
+                {student.attendance_missing && <Text style={{ color: Colors.error, fontSize: Fonts.sizes.xs }}>Attendance record missing</Text>}
+                {status !== 'no_scores' && student.subjects.filter(subject => !subject.is_complete).map(subject => (
+                  <Text key={subject.subject_name} style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>
+                    {subject.subject_name}: missing {subject.missing_components.join(', ')}
+                  </Text>
+                ))}
+              </Card>
+            );
+          })}
         </>}
       </ScrollView>
+
+      <Modal visible={!!preview && isAdmin} animationType="slide" onRequestClose={() => setPreview(null)}>
+        {!!preview && <View style={{ flex: 1, backgroundColor: Colors.background }}>
+          <AppHeader title="Preview class PDF" subtitle={preview.fileName} />
+          <View style={{ padding: Spacing.sm }}>
+            <Text style={{ color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '700' }}>
+              {preview.pageCount} page{preview.pageCount === 1 ? '' : 's'}, one per student, in name order.
+            </Text>
+            {preview.noScoreNames.length > 0 && <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>
+              Left out (no scores entered): {preview.noScoreNames.join(', ')}
+            </Text>}
+            {preview.incompleteNames.length > 0 && <Text style={{ color: Colors.error, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>
+              Incomplete (cards marked INCOMPLETE): {preview.incompleteNames.join(', ')}
+            </Text>}
+            <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs }}>
+              Spotted a mistake? Correct it in marks entry or remarks, then tap Refresh here.
+            </Text>
+          </View>
+          <View style={{ flex: 1 }}><ClassPdfPreview html={preview.html} /></View>
+          <View style={{ flexDirection: 'row', gap: Spacing.sm, padding: Spacing.sm }}>
+            <Btn label="Close" variant="ghost" onPress={() => setPreview(null)} disabled={busy} style={{ flex: 1 }} />
+            <Btn label="Refresh" variant="outline" onPress={() => { setPreview(null); void preparePreview(lastMode); }} disabled={busy} style={{ flex: 1 }} />
+            <Btn label="Print" variant="outline" onPress={() => confirmAction('print')} disabled={busy} loading={busy} style={{ flex: 1 }} />
+            <Btn label="Download" onPress={() => confirmAction('download')} disabled={busy} loading={busy} style={{ flex: 1 }} />
+          </View>
+        </View>}
+      </Modal>
     </View>
   );
 }

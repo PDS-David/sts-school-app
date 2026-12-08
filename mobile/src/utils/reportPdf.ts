@@ -4,7 +4,7 @@ import * as Sharing from 'expo-sharing';
 import type { SchoolBrand } from '../schoolBranding';
 import { SCHOOL_BRAND_TEXT } from '../schoolBrandText';
 import { REPORT_LOGOS } from './reportLogos';
-import { renderSessionReportHtml, renderTermReportHtml } from './reportTemplate';
+import { renderSessionReportHtml, renderTermReportHtml, type TermReportRenderOptions } from './reportTemplate';
 import { assertCanPrintOrExportReports } from './reportAccess';
 
 // Print and export are role-gated (see ./reportAccess): Operations Admins
@@ -40,10 +40,14 @@ export async function buildTermReportHtml(report: any, brand: SchoolBrand | null
 }
 
 /** Build one printable A4 document containing every student's term report. */
-export async function buildClassTermReportHtml(reports: any[], brand: SchoolBrand | null): Promise<string> {
+export async function buildClassTermReportHtml(
+  reports: any[],
+  brand: SchoolBrand | null,
+  options: TermReportRenderOptions = {},
+): Promise<string> {
   const resolved = resolveBrand(reports, brand);
   const logo = await logoDataUri(resolved);
-  const documents = reports.map(report => renderTermReportHtml(report, resolved, logo));
+  const documents = reports.map(report => renderTermReportHtml(report, resolved, logo, options));
   if (!documents.length) throw new Error('There are no student reports to include.');
   const styles = documents[0].match(/<style>([\s\S]*?)<\/style>/i)?.[1] ?? '';
   const pages = documents.map((document, index) => {
@@ -70,6 +74,59 @@ export async function buildClassTermReportPdf(
   if (Platform.OS === 'web') return { html, uri: null };
   const { uri } = await Print.printToFileAsync({ html, base64: false, ...A4_PAGE });
   return { html, uri };
+}
+
+/**
+ * Admin on-demand class PDF: the exact HTML shown in the preview, built on the
+ * device from freshly fetched reports. Nothing is saved to or reloaded from the
+ * server, so the layout and logo are never altered by server-side sanitising.
+ */
+export async function buildOnDemandClassTermHtml(reports: any[], role: string | null | undefined): Promise<string> {
+  assertCanPrintOrExportReports(role);
+  return buildClassTermReportHtml(reports, null, { classPdf: true });
+}
+
+/**
+ * Turn the previewed class HTML into an A4 PDF named "<School> <Class> <Term> <Session>.pdf"
+ * and open the share/save sheet. A fresh file is written on every call; the
+ * previous file for the same name is replaced, never reused.
+ */
+type NamedFileSystem = {
+  cacheDirectory: string | null;
+  makeDirectoryAsync(uri: string, options?: { intermediates?: boolean }): Promise<void>;
+  deleteAsync(uri: string, options?: { idempotent?: boolean }): Promise<void>;
+  copyAsync(options: { from: string; to: string }): Promise<void>;
+};
+
+export async function exportOnDemandClassTermPdf(
+  html: string,
+  fileName: string,
+  role: string | null | undefined,
+  // Injected only by unit tests; the app loads expo-file-system on first use.
+  fileSystem?: NamedFileSystem,
+): Promise<void> {
+  assertCanPrintOrExportReports(role);
+  if (Platform.OS === 'web') return printReportHtml(html, role);
+  const { uri } = await Print.printToFileAsync({ html, base64: false, ...A4_PAGE });
+  // Android's share sheet names the file from its path, not from dialogTitle.
+  const FileSystem: NamedFileSystem = fileSystem ?? await import('expo-file-system/legacy');
+  let shareUri = uri;
+  if (FileSystem.cacheDirectory) {
+    const folder = FileSystem.cacheDirectory + 'class-term-pdf/';
+    await FileSystem.makeDirectoryAsync(folder, { intermediates: true }).catch(() => undefined);
+    const destination = folder + encodeURIComponent(fileName);
+    await FileSystem.deleteAsync(destination, { idempotent: true });
+    await FileSystem.copyAsync({ from: uri, to: destination });
+    await FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
+    shareUri = destination;
+  }
+  const canShare = await Sharing.isAvailableAsync();
+  if (!canShare) throw new Error('Sharing is not available on this device.');
+  await Sharing.shareAsync(shareUri, {
+    mimeType: 'application/pdf',
+    dialogTitle: fileName,
+    UTI: 'com.adobe.pdf',
+  });
 }
 
 /**

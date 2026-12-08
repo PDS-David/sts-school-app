@@ -27,7 +27,7 @@ export default function AdminMoreScreen({ navigation }: any) {
     { icon: 'calendar-outline', label: 'School Calendar', sub: 'Publish and manage school events', onPress: () => navigation.navigate('SchoolEvents') },
     { icon: 'person-outline', label: 'Users', sub: 'Manage teacher/parent/student/admin accounts', onPress: () => navigation.navigate('AdminUsers') },
     { icon: 'clipboard-outline', label: 'Registration Review', sub: 'Review teacher requests and approve actual teaching allocations', onPress: () => navigation.navigate('RegistrationReview') },
-    { icon: 'document-text-outline', label: 'Class-term Results', sub: 'Check completeness, control automatic consolidated PDFs, download and print class results', onPress: () => navigation.navigate('ClassTermResults') },
+    { icon: 'document-text-outline', label: 'Class-term Results', sub: 'Check completeness, preview, download and print class result PDFs', onPress: () => navigation.navigate('ClassTermResults') },
     ...(user?.role === 'admin' ? [{ icon: 'cloud-download-outline' as const, label: 'Teacher Report Submissions', sub: 'Receive, download, accept or return teacher-submitted report PDFs', onPress: () => navigation.navigate('ReportSubmissionInbox') }] : []),
     ...(user?.role === 'admin' ? [{ icon: 'calendar-outline' as const, label: 'Teacher Reporting Schedule', sub: 'Set term deadlines and track missing or returned teacher reports without Principal involvement', onPress: () => navigation.navigate('AdminReportSchedule') }] : []),
     { icon: 'key-outline', label: 'Term PINs', sub: 'Generate and view student access PINs per term', onPress: () => navigation.navigate('AdminTermPins') },
