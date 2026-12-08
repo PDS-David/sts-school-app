@@ -105,7 +105,7 @@ async function validateScoreWriteScope(
   const physicalClassName = rosterRows[0].class_name;
 
   const { rows: subjectRows } = await client.query(
-    'SELECT school_code FROM subjects WHERE id=$1 FOR SHARE',
+    'SELECT school_code, name FROM subjects WHERE id=$1 FOR SHARE',
     [score.subject_id],
   );
   const subject = subjectRows[0];
@@ -160,7 +160,10 @@ async function validateScoreWriteScope(
         [student.school_code, classId, score.subject_id],
       );
       if (subjectOverrideRows[0]?.is_active !== true) {
-        return { status: 403, error: 'Select this school subject for the class before entering marks.' };
+        return {
+          status: 403,
+          error: `${subject.name} has not been selected for ${physicalClassName}. Open Student Reports → Manage Subjects, select it, then enter marks.`,
+        };
       }
     }
 

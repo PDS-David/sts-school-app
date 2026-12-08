@@ -113,3 +113,11 @@ test('failed saves do not advance the saved baseline', () => {
   assert.match(save, /if \(!isServerConfirmedWrite\(response\)\)/);
   assert.match(save, /setSavedMarks\(prev => \{/);
 });
+
+test('teachers with at least one selected subject are told how to select a missing one', () => {
+  // Shown only to teachers, only when the picker has subjects (the empty list has its own message).
+  assert.match(source, /\{isTeacher && subjects\.length > 0 \? \(\s*<Text style=\{\{ color: Colors\.textSub, fontSize: Fonts\.sizes\.xs, marginTop: 6 \}\}>\s*Can't see a subject\? Select it for this class in Student Reports → Manage Subjects\./);
+  assert.match(source, /isTeacher && subjects\.length === 0/);
+  // The hint is guidance only: the client still shows just the subjects selected for the class.
+  assert.match(source, /returnedSubjects\.filter\(\(subject: any\) => subject\.selected_for_class\)/);
+});
