@@ -27,6 +27,20 @@ router.post('/sets', async (req, res) => {
   if (!Number.isSafeInteger(topicId) || topicId <= 0) {
     return res.status(400).json({ error: 'A valid topic_id is required.' });
   }
+  const hasSelectedClass = Object.prototype.hasOwnProperty.call(req.body ?? {}, 'class_name');
+  const selectedClassName = req.body?.class_name;
+  const selectedSubjectId = Number(req.body?.subject_id);
+  const selectedSubjectName = typeof req.body?.subject_name === 'string' ? req.body.subject_name.trim() : '';
+  const selectedTopicTitle = typeof req.body?.topic_title === 'string' ? req.body.topic_title.trim() : '';
+  if (!hasSelectedClass ||
+      (selectedClassName !== null && (typeof selectedClassName !== 'string' || !selectedClassName.trim())) ||
+      !Number.isSafeInteger(selectedSubjectId) || selectedSubjectId <= 0 ||
+      !selectedSubjectName || !selectedTopicTitle) {
+    return res.status(400).json({
+      error: 'Please reopen this topic from your current class and subject before starting practice.',
+      code: 'PRACTICE_CONTEXT_REQUIRED',
+    });
+  }
 
   const { rows: students } = await query(
     'SELECT id, school_code, class_name FROM students WHERE user_id=$1 AND deleted_at IS NULL LIMIT 1',
@@ -41,7 +55,7 @@ router.post('/sets', async (req, res) => {
   // Completion is the source of truth for "actually covered". Merely listing,
   // opening or requesting a topic never makes it eligible for practice.
   const { rows: covered } = await query(`
-    SELECT t.id,t.school_code,t.class_name,t.title,t.summary,t.description,
+    SELECT t.id,t.school_code,t.class_name,t.subject_id,t.title,t.summary,t.description,
            sub.name AS subject_name,
            COALESCE(to_jsonb(t)->>'term_label',term.name,'Unspecified term') AS term_label,
            COALESCE(to_jsonb(t)->>'term_label',term.name) AS curriculum_term_label,
@@ -55,7 +69,26 @@ router.post('/sets', async (req, res) => {
        AND (t.class_name IS NULL OR t.class_name=$4)
   `, [student.id, topicId, student.school_code, student.class_name]);
   const topic = covered[0];
-  if (!topic) return res.status(403).json({ error: 'Practice is available only for lessons/topics you have completed.' });
+  if (!topic) {
+    return res.status(403).json({
+      error: 'This topic is not available for practice. Open a topic from your current class and subject, then complete its lesson before practising.',
+      code: 'TOPIC_NOT_AVAILABLE_FOR_PRACTICE',
+    });
+  }
+
+  // The mobile selection is advisory only: compare it with the authenticated
+  // student's current class and the subject/topic resolved from the database.
+  // A shared-class topic (class_name NULL) still belongs to this student's class.
+  const selectedClass = selectedClassName === null ? student.class_name : selectedClassName.trim();
+  if (selectedClass !== student.class_name ||
+      Number(topic.subject_id) !== selectedSubjectId ||
+      cleanPracticeLabel(topic.subject_name) !== cleanPracticeLabel(selectedSubjectName) ||
+      cleanPracticeLabel(topic.title) !== cleanPracticeLabel(selectedTopicTitle)) {
+    return res.status(409).json({
+      error: 'The selected class, subject or topic has changed. Return to your subject list, reopen the correct topic and try again.',
+      code: 'PRACTICE_CONTEXT_MISMATCH',
+    });
+  }
 
   // Ingested curriculum topics keep their approved teaching source in
   // source_reference, not summary/description. The lesson endpoint turns that
@@ -141,8 +174,11 @@ Answers must be unambiguous; distractors must be plausible but clearly wrong fro
   try {
     const result: any = await generateJSON(prompt, 'generate-questions', { userId: req.user!.id, role: req.user!.role });
     generated = validateGeneratedPracticeQuestions(result?.questions, adaptiveTargets);
-  } catch (error: any) {
-    return res.status(502).json({ error: error?.message ?? 'Could not generate lesson-grounded practice. Please retry.' });
+  } catch {
+    return res.status(502).json({
+      error: 'We could not generate practice questions for this lesson right now. Your lesson progress is safe. Please try again shortly.',
+      code: 'PRACTICE_GENERATION_FAILED',
+    });
   }
 
   const questions = generated.map(q => ({ id: randomUUID(), ...q }));
