@@ -134,14 +134,14 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     );
 
     const { rows: terms } = await query(
-      `INSERT INTO terms(name,academic_year,school_code,days_opened)
-       VALUES('1st Term',$1,'primary',30) RETURNING id`,
+      `INSERT INTO terms(name,academic_year,school_code,days_opened,is_current)
+       VALUES('1st Term',$1,'primary',30,TRUE) RETURNING id`,
       [academicYear],
     );
     termId = Number(terms[0].id);
     const { rows: secondaryTerms } = await query(
-      `INSERT INTO terms(name,academic_year,school_code,days_opened)
-       VALUES('1st Term',$1,'secondary',30) RETURNING id`,
+      `INSERT INTO terms(name,academic_year,school_code,days_opened,is_current)
+       VALUES('1st Term',$1,'secondary',30,TRUE) RETURNING id`,
       [academicYear],
     );
     secondaryTermId = Number(secondaryTerms[0].id);
