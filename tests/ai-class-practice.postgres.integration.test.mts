@@ -93,13 +93,13 @@ test('class-practice API enforces ownership and serializes concurrent submission
       const one=token(studentUser,'student-one'),two=token(otherUser,'student-two');
       // Imported curriculum topics have source_reference but no legacy summary/description.
       // They must use the validated lesson cache; raw source text is never used as a fallback.
-      const practiceContext=await fetch(base+'/sets', {
+      const practiceContext=await fetch(base+'/class-practice/sets', {
         method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
         body:JSON.stringify({topic_id:topic}),signal:AbortSignal.timeout(15000)
       });
       assert.equal(practiceContext.status,409);
       assert.equal((await practiceContext.json()).code,'CURRICULUM_LESSON_REQUIRED');
-      const uncompletedContext=await fetch(base+'/sets', {
+      const uncompletedContext=await fetch(base+'/class-practice/sets', {
         method:'POST',headers:{Authorization:'Bearer '+two,'Content-Type':'application/json'},
         body:JSON.stringify({topic_id:topic}),signal:AbortSignal.timeout(15000)
       });
