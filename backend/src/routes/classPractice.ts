@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { query, withTransaction } from '../db/pool.js';
 import { generateJSON } from '../utils/ai.js';
+import { validateCurriculumLesson, type CurriculumLesson } from '../services/curriculumLessonGenerator.js';
 import { buildAdaptiveConceptTargets, cleanPracticeLabel, validateGeneratedPracticeQuestions, type GeneratedPracticeQuestion } from '../utils/classPracticeAdaptive.js';
 
 const router = Router();
@@ -27,10 +28,12 @@ router.post('/sets', async (req, res) => {
     SELECT t.id,t.school_code,t.class_name,t.title,t.summary,t.description,
            sub.name AS subject_name,
            COALESCE(to_jsonb(t)->>'term_label',term.name,'Unspecified term') AS term_label,
+           COALESCE(to_jsonb(t)->>'term_label',term.name) AS curriculum_term_label,
+           term.academic_year AS curriculum_academic_year,
            to_jsonb(t)->'learning_objectives' AS learning_objectives
       FROM topics t
       JOIN topic_completions tc ON tc.topic_id=t.id AND tc.student_id=$1
-      JOIN subjects sub ON sub.id=t.subject_id
+      JOIN subjects sub ON sub.id=t.subject_id AND sub.school_code=t.school_code
       LEFT JOIN terms term ON term.id=t.term_id AND term.school_code=t.school_code
      WHERE t.id=$2 AND t.school_code=$3
        AND (t.class_name IS NULL OR t.class_name=$4)
@@ -38,16 +41,70 @@ router.post('/sets', async (req, res) => {
   const topic = covered[0];
   if (!topic) return res.status(403).json({ error: 'Practice is available only for lessons/topics you have completed.' });
 
-  const lessonText = [topic.summary, topic.description].filter((v: any) => typeof v === 'string' && v.trim()).join('\n\n');
-  const objectives = Array.isArray(topic.learning_objectives) ? topic.learning_objectives : [];
-  const concepts = [...new Set([
-    topic.title,
-    ...objectives.map((v: any) => typeof v === 'string' ? v : v?.title ?? v?.description).filter(Boolean),
-  ].map((v: any) => String(v).trim()).filter(Boolean))].slice(0, 12);
-  if (!lessonText && !objectives.length) {
-    return res.status(409).json({ error: 'This completed topic has no lesson content or learning objectives to ground practice questions.' });
+  // Ingested curriculum topics keep their approved teaching source in
+  // source_reference, not summary/description. The lesson endpoint turns that
+  // source into a validated student-facing lesson and persists it separately.
+  // Adaptive practice must use that same learner lesson, never raw source text
+  // (which may contain teacher answer keys or marking guidance).
+  const expectedTerm = topic.curriculum_term_label
+    ? `${topic.curriculum_term_label}${topic.curriculum_academic_year ? ` (${topic.curriculum_academic_year})` : ''}`
+    : 'Term not recorded';
+  let lessonFromCache: CurriculumLesson | null = null;
+  let lessonCacheAvailable = true;
+  try {
+    const { rows: cachedRows } = await query(`
+      SELECT class_name,subject_name,term_label,topic_title,lesson_json
+        FROM curriculum_generated_lessons
+       WHERE cache_key=$1 AND topic_id=$2
+    `, [`topic:${topic.id}`, topic.id]);
+    const cached = cachedRows[0];
+    if (cached &&
+        cached.class_name === student.class_name &&
+        cached.subject_name === (topic.subject_name || 'Subject not recorded') &&
+        cached.term_label === expectedTerm &&
+        cached.topic_title === topic.title &&
+        validateCurriculumLesson(cached.lesson_json)) {
+      lessonFromCache = cached.lesson_json;
+    }
+  } catch (error: any) {
+    if (error?.code !== '42P01') throw error;
+    lessonCacheAvailable = false;
   }
 
+  const objectives = Array.isArray(topic.learning_objectives) ? topic.learning_objectives : [];
+  const objectiveConcepts = objectives
+    .map((value: any) => typeof value === 'string' ? value : value?.title ?? value?.description)
+    .filter(Boolean);
+  const lessonText = lessonFromCache
+    ? [
+        lessonFromCache.title,
+        lessonFromCache.introduction,
+        ...lessonFromCache.sections.map(section => `${section.heading}\n${section.content}`),
+        `Lesson recap\n${lessonFromCache.summary}`,
+      ].join('\n\n')
+    : [topic.summary, topic.description]
+        .filter((value: any) => typeof value === 'string' && value.trim())
+        .join('\n\n');
+  const concepts = [...new Set([
+    topic.title,
+    ...objectiveConcepts,
+    ...(lessonFromCache?.sections.map(section => section.heading) ?? []),
+  ].map((value: any) => String(value).trim()).filter(Boolean))].slice(0, 12);
+  if (!lessonText) {
+    if (!lessonCacheAvailable) {
+      return res.status(503).json({
+        error: 'This topic uses an imported curriculum source, but validated lesson storage is not available. Contact the school administrator to verify the curriculum lesson-cache migration.',
+        code: 'CURRICULUM_LESSON_CACHE_UNAVAILABLE',
+      });
+    }
+    return res.status(409).json({
+      error: 'Open this topic and wait for its approved lesson to load before starting adaptive practice. Then return here and retry.',
+      code: 'CURRICULUM_LESSON_REQUIRED',
+    });
+  }
+  if (!concepts.length) {
+    return res.status(409).json({ error: 'This lesson has no approved concept labels to ground practice questions.' });
+  }
   const { rows: history } = await query(`
     SELECT concept,attempts,correct_attempts,accuracy
       FROM class_practice_concept_performance
