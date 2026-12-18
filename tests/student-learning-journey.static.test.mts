@@ -9,7 +9,7 @@ test('student Learning screen loads subjects from the student-scoped learning AP
   assert.doesNotMatch(screen, /api\.get\('\/academic\/subjects'\)/);
   assert.match(screen, /Could not verify your available subjects/);
   assert.match(subjectTopics, /Call it even for package-only subjects whose subjects-table ID is null/);
-  assert.match(subjectTopics, /api\.get\(\`\/learning\/ss1\/lessons\?subject_name=\$\{encodeURIComponent\(subjectName\)\}\`\)/);
+  assert.ok(subjectTopics.includes("api.get(`/learning/ss1/lessons?subject_name=${encodeURIComponent(subjectName)}`)"));
 });
 
 test('learning subject API scopes active student, school and class before projecting verified content', async () => {
