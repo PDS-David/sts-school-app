@@ -248,7 +248,7 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     assert.equal(globalDownload.status, 200, 'global administrators can download within the selected school');
     assert.deepEqual(Buffer.from(await globalDownload.arrayBuffer()), pdf);
     const wrongSchoolDownload = await fetch(base + '/report-submissions/' + submissionId + '/file?school_code=another-school', {
-      headers: { Authorization: 'Bearer ' + globalAdminToken, 'x-school-code': schoolCode },
+      headers: { Authorization: 'Bearer ' + globalAdminToken },
     });
     assert.equal(wrongSchoolDownload.status, 404, 'a selected different school cannot retrieve this PDF');
     const widenedBoundAdminDownload = await fetch(base + '/report-submissions/' + submissionId + '/file?school_code=another-school', {
