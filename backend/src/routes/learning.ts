@@ -847,6 +847,7 @@ router.get('/achievements/me', requireRole('student'), async (req, res) => {
 
 
 
+// Keep subject discovery aligned with the student topic-delivery projection; the school-wide catalogue is not an availability source.
 router.get('/subjects', requirePerm('topics.read'), requireRole('student'), async (req, res) => {
   const user = req.user!;
   const identity = await resolveAuthenticatedStudent(user);
