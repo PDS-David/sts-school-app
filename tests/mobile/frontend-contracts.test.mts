@@ -168,7 +168,7 @@ test('attendance saves send term metadata only when the teacher deliberately edi
   // days_opened is administrator-only: read-only for teachers and never sent by them.
   assert.ok(attendance.includes('editable={false}'), 'days_opened is read-only because the calendar owns the count');
   assert.ok(attendance.includes('attendance_date: attendanceDateInLagos()'), 'the original school-local register date is part of the offline-safe write payload');
-  assert.ok(attendance.includes('calendarFailures'), 'offline calendar rejections are restored and shown to the teacher');
+  assert.ok(attendance.includes('attendancePolicyFailures'), 'offline calendar rejections are restored and shown to the teacher');
   // The old unconditional prefilled-value payload must be gone.
   assert.ok(!attendance.includes('days_opened: daysOpened.trim() ? Number(daysOpened) : undefined'));
   assert.ok(!attendance.includes('next_term_begins: nextTermBegins.trim() || undefined'));
