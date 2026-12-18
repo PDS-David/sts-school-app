@@ -36,7 +36,6 @@ async function assertOpenAttendanceDay(client: any, termId: number, attendanceDa
     const label = days[0].day_type === 'holiday' ? 'holiday' : 'non-school day';
     throw Object.assign(new Error('Attendance cannot be recorded on ' + attendanceDate + ' because it is marked as a ' + label + '.'), { statusCode: 409, code: 'ATTENDANCE_NON_SCHOOL_DAY' });
   }
-  const today = lagosCalendarDate();
   const { rows: openedRows } = await client.query(
     "SELECT COUNT(*)::int AS days_opened FROM attendance_calendar_days WHERE term_id=$1 AND school_code=$2 AND day_type='open' AND calendar_date <= $3::date",
     [termId, term.school_code, attendanceDate],
