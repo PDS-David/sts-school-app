@@ -188,7 +188,7 @@ function resolveLearningAssetSchool(
 // Individually certified SS1 package lessons are read-only student content.
 // Existing database topics, term PINs and topic-completion sequencing remain unchanged.
 async function ss1StudentId(user: AuthUser): Promise<string | null> {
-  if (user.role !== 'student') return null;
+  if (user.role !== 'student' || user.school_code !== 'secondary') return null;
   const identity = await resolveAuthenticatedStudent(user);
   if ('status' in identity || identity.student.class_name !== 'SS 1') return null;
   const classes = await resolveViewerClassNames(user);
@@ -435,7 +435,7 @@ router.get('/ss1/assets/:assetId', requirePerm('topics.read'), async (req, res) 
 // delivered only from individually approved, implemented and verified packages.
 // Class membership is resolved server-side; request parameters never select a class.
 async function ss23StudentContext(user: AuthUser): Promise<{ studentId: string; className: Ss23ClassName } | null> {
-  if (user.role !== 'student') return null;
+  if (user.role !== 'student' || user.school_code !== 'secondary') return null;
   const identity = await resolveAuthenticatedStudent(user);
   if ('status' in identity) return null;
   const classes = await resolveViewerClassNames(user);
