@@ -244,7 +244,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
         // Calendar policy rejections are not version conflicts. Preserve their values and show the
         // server's exact administrator action; a later successful save safely clears the failed copy.
         const attendancePolicyFailures = activeFailed.filter(item =>
-          ([400, 409].includes(item.status ?? 0)) &&
+          ([400, 403, 409].includes(item.status ?? 0)) &&
           (item.code === 'ATTENDANCE_CALENDAR_NOT_CONFIGURED' || item.code === 'ATTENDANCE_NON_SCHOOL_DAY' || item.code === 'ATTENDANCE_FUTURE_DATE' || item.code === 'ATTENDANCE_TERM_NOT_CURRENT') &&
           belongsToCurrentAttendance(item)
         );
