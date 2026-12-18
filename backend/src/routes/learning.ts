@@ -856,12 +856,11 @@ router.get('/subjects', requirePerm('topics.read'), requireRole('student'), asyn
   }
   const topicSubjects = [...topicSubjectMap.values()];
 
-  const ss1Lessons = student.school_code === 'secondary' && student.class_name === 'SS 1'
-    ? await listStudentSs1Lessons()
-    : [];
-  const ss23Subjects = student.school_code === 'secondary' &&
-      (student.class_name === 'SS 2' || student.class_name === 'SS 3')
-    ? await listStudentSs23Subjects(student.class_name as Ss23ClassName)
+  const ss1Student = student.school_code === 'secondary' ? await ss1StudentId(user) : null;
+  const ss1Lessons = ss1Student ? await listStudentSs1Lessons() : [];
+  const ss23Context = student.school_code === 'secondary' ? await ss23StudentContext(user) : null;
+  const ss23Subjects = ss23Context
+    ? await listStudentSs23Subjects(ss23Context.className)
     : [];
 
   return res.json({
