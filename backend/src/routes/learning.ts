@@ -1511,6 +1511,7 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
       : [];
 
   let generatedLesson: Awaited<ReturnType<typeof getOrGenerateCurriculumLesson>>['lesson'];
+  let lessonPersisted = false;
   try {
     const generated = await getOrGenerateCurriculumLesson({
       cacheKey: curriculumLessonCacheKey(topic.id, student.school_code, student.class_name),
@@ -1526,6 +1527,7 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
       identity: { userId: user.id, role: user.role },
     });
     generatedLesson = generated.lesson;
+    lessonPersisted = generated.persisted;
 
     summary = [
       generatedLesson.title,
@@ -1549,6 +1551,11 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   return res.json({
     ok: true,
     lesson: generatedLesson,
+    lesson_persisted: lessonPersisted,
+    // Without the cache migration, imported source-only topics cannot ground
+    // later adaptive practice. Legacy authored topics may still use their safe
+    // summary/description fallback in the practice context builder.
+    practice_available: lessonPersisted || [topic.summary, topic.description].some((value: unknown) => typeof value === 'string' && value.trim().length > 0),
     summary,
     summary_is_fallback,
     practice_questions,
