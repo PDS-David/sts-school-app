@@ -10,6 +10,7 @@ test('web PDF download carries the administrator selected school', () => {
   assert.ok(start >= 0 && end > start);
   const webDownload = inbox.slice(start, end);
   assert.match(webDownload, /params:\s*\{\s*school_code:\s*selectedSchoolCode\s*\}/);
+  assert.match(webDownload, /headers:\s*\{\s*'x-school-code':\s*selectedSchoolCode\s*\?\?\s*''\s*\}/);
 });
 
 test('native PDF download carries the administrator selected school', () => {
