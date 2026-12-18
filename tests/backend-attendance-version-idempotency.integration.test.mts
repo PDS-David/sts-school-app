@@ -53,7 +53,7 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
     ['AV/' + suffix.slice(0, 12)],
   );
   const termId = Number(terms[0].id);
-  await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) VALUES('primary',$1,'2026-12-18','open')", [termId]);
+  await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) SELECT 'primary',$1,DATE '2026-12-18' - gs.n,'open' FROM generate_series(0,99) AS gs(n)", [termId]);
   const { rows: students } = await query(
     "INSERT INTO students(full_name,class_name,school_code,admission_number) " +
     "VALUES('Attendance Version A','Primary 1','primary',$1),('Attendance Version B','Primary 1','primary',$2) " +
