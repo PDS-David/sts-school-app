@@ -52,9 +52,9 @@ test('class-practice API enforces ownership and serializes concurrent submission
       const migration=await readFile(new URL('../backend/migrations/0013_ai_class_practice.sql',import.meta.url),'utf8');
       await client.query(migration);
 
-      const school='secondary',studentUser=randomUUID(),otherUser=randomUUID(),student=randomUUID(),otherStudent=randomUUID(),topic=501;
-      await client.query("INSERT INTO users(id,username,role,school_code,is_active) VALUES($1,'student-one','student',$3,true),($2,'student-two','student',$3,true)",[studentUser,otherUser,school]);
-      await client.query("INSERT INTO students(id,user_id,school_code,class_name) VALUES($1,$2,$3,'SS 1'),($4,$5,$3,'SS 1')",[student,studentUser,school,otherStudent,otherUser]);
+      const school='secondary',studentUser=randomUUID(),otherUser=randomUUID(),mismatchUser=randomUUID(),student=randomUUID(),otherStudent=randomUUID(),mismatchStudent=randomUUID(),topic=501;
+      await client.query("INSERT INTO users(id,username,role,school_code,is_active) VALUES($1,'student-one','student',$4,true),($2,'student-two','student',$4,true),($3,'student-mismatch','student',$4,true)",[studentUser,otherUser,mismatchUser,school]);
+      await client.query("INSERT INTO students(id,user_id,school_code,class_name) VALUES($1,$2,$3,'SS 1'),($4,$5,$3,'SS 1'),($6,$7,'primary','SS 1')",[student,studentUser,school,otherStudent,otherUser,mismatchStudent,mismatchUser]);
       await client.query("INSERT INTO subjects(id,name,school_code) VALUES(1,'Mathematics',$1)",[school]);
       await client.query(`INSERT INTO topics(id,title,subject_id,school_code,class_name,term_label,source_reference,learning_objectives)
         VALUES($1,'Linear and spatial reasoning',1,$2,'SS 1','First Term','Approved source text with no legacy summary or description.', '["Identify the pattern","Explain the relationship"]'::jsonb)`,[topic,school]);
@@ -90,7 +90,7 @@ test('class-practice API enforces ownership and serializes concurrent submission
       await new Promise(resolve=>server.once('listening',resolve));
       const base='http://127.0.0.1:'+server.address().port;
       const token=(id:string,username:string)=>signAccess({id,username,role:'student',school_code:school,assigned_class:'SS 1',assigned_class_names:[],can_manage_all_schools:false});
-      const one=token(studentUser,'student-one'),two=token(otherUser,'student-two');
+      const one=token(studentUser,'student-one'),two=token(otherUser,'student-two'),mismatch=token(mismatchUser,'student-mismatch');
       // Imported curriculum topics have source_reference but no legacy summary/description.
       // They must use the validated lesson cache; raw source text is never used as a fallback.
       const practiceContext=await fetch(base+'/class-practice/sets', {
@@ -139,6 +139,10 @@ test('class-practice API enforces ownership and serializes concurrent submission
       const otherProgress=await fetch(base+'/class-practice/progress',{headers:{Authorization:'Bearer '+two},signal:AbortSignal.timeout(15000)});
       assert.equal(otherProgress.status,200);
       assert.deepEqual((await otherProgress.json()).concept_performance,[]);
+      const mismatchedProgress=await fetch(base+'/class-practice/progress',{headers:{Authorization:'Bearer '+mismatch},signal:AbortSignal.timeout(15000)});
+      assert.equal(mismatchedProgress.status,403,'practice history is denied when the authenticated school disagrees with the active student roster');
+      const mismatchedSet=await fetch(base+'/class-practice/sets/'+first,{headers:{Authorization:'Bearer '+mismatch},signal:AbortSignal.timeout(15000)});
+      assert.equal(mismatchedSet.status,403,'practice set retrieval is denied for a mismatched school identity');
     } finally {
       if(server) await new Promise<void>(resolve=>server.close(()=>resolve()));
       if(pool) await pool.end();
