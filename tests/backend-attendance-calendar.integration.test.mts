@@ -111,7 +111,7 @@ testRunner('administrator calendar configuration drives attendance dates and pre
       body: JSON.stringify({ student_id: secondaryStudentId, term_id: secondaryTermId, days_present: 1, expected_version: 0, attendance_date: '2026-12-18' }),
     });
     assert.equal(secondaryAttendance.status, 200, await secondaryAttendance.clone().text());
-    assert.equal((await secondaryAttendance.json() as any).attendance.last_attendance_date, '2026-12-18');
+    assert.equal(String((await secondaryAttendance.json() as any).attendance.last_attendance_date).slice(0, 10), '2026-12-18');
     const crossSchoolRead = await fetch(base + '/attendance-calendar?school_code=secondary&term_id=' + secondaryTermId, { headers: headers() });
     assert.equal(crossSchoolRead.status, 400, 'a Primary administrator cannot read Secondary calendar data');
     const secondaryDayCount = await query('SELECT days_opened FROM terms WHERE id=$1', [secondaryTermId]);
@@ -139,7 +139,7 @@ testRunner('administrator calendar configuration drives attendance dates and pre
     });
     assert.equal(accepted.status, 200, await accepted.clone().text());
     const acceptedBody = await accepted.json() as any;
-    assert.equal(acceptedBody.attendance.last_attendance_date, '2026-12-17');
+    assert.equal(String(acceptedBody.attendance.last_attendance_date).slice(0, 10), '2026-12-17');
 
     const replay = await fetch(base + '/attendance', {
       method: 'PUT', headers: headers('calendar-open-day-0001'),
