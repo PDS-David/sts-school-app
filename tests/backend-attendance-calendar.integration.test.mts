@@ -46,12 +46,15 @@ testRunner('administrator calendar configuration drives attendance dates and pre
     ['ACAL-SEC/' + suffix.slice(0, 8)],
   );
   const secondaryTermId = Number(secondaryTerms[0].id);
+  const primaryClassName = 'Calendar Primary Class ' + suffix.slice(0, 8);
+  const { rows: primaryClasses } = await query("INSERT INTO classes(school_code,name) VALUES('primary',$1) RETURNING id", [primaryClassName]);
+  const primaryClassId = Number(primaryClasses[0].id);
   const { rows: students } = await query(
-    "INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES('Calendar Test Student','Primary 1','primary',$1) RETURNING id",
-    [admission],
+    "INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES('Calendar Test Student',$1,'primary',$2) RETURNING id",
+    [primaryClassName, admission],
   );
   const studentId = String(students[0].id);
-  await query("INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,'Primary 1','Primary 1','active')", [studentId]);
+  await query("INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,$2,$2,'active')", [studentId, primaryClassName]);
   const secondaryClassName = 'Calendar Secondary Class ' + suffix.slice(0, 8);
   const { rows: secondaryClasses } = await query("INSERT INTO classes(school_code,name) VALUES('secondary',$1) RETURNING id", [secondaryClassName]);
   const secondaryClassId = Number(secondaryClasses[0].id);
@@ -168,7 +171,7 @@ testRunner('administrator calendar configuration drives attendance dates and pre
     await query('DELETE FROM attendance WHERE student_id=ANY($1::uuid[])', [[studentId, secondaryStudentId]]).catch(() => undefined);
     await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [[studentId, secondaryStudentId]]).catch(() => undefined);
     await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [[studentId, secondaryStudentId]]).catch(() => undefined);
-    await query('DELETE FROM classes WHERE id=$1', [secondaryClassId]).catch(() => undefined);
+    await query('DELETE FROM classes WHERE id=ANY($1::int[])', [[primaryClassId, secondaryClassId]]).catch(() => undefined);
     await query('DELETE FROM terms WHERE id=$1', [termId]).catch(() => undefined);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[adminId, secondaryAdminId, teacherId]]).catch(() => undefined);
     await query('DELETE FROM terms WHERE id=$1', [secondaryTermId]).catch(() => undefined);
