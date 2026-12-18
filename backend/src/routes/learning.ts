@@ -845,10 +845,13 @@ router.get('/subjects', requirePerm('topics.read'), requireRole('student'), asyn
   const visibleTopics = rawTopics
     .map((topic: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(topic))), user.role))))
     .filter((topic: any) => topic.primary4_delivery?.hide_from_student !== true);
-  const topicSubjects = [...new Map(visibleTopics.map((topic: any) => [
-    Number(topic.subject_id),
-    { id: Number(topic.subject_id), name: String(topic.subject_name ?? '').trim() },
-  ]).values()].filter(subject => Number.isSafeInteger(subject.id) && subject.id > 0 && subject.name);
+  const topicSubjectMap = new Map<number, { id: number; name: string }>();
+  for (const topic of visibleTopics) {
+    const id = Number(topic.subject_id);
+    const name = String(topic.subject_name ?? '').trim();
+    if (Number.isSafeInteger(id) && id > 0 && name) topicSubjectMap.set(id, { id, name });
+  }
+  const topicSubjects = [...topicSubjectMap.values()];
 
   const ss1Lessons = student.school_code === 'secondary' && student.class_name === 'SS 1'
     ? await listStudentSs1Lessons()
