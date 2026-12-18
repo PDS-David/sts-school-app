@@ -25,7 +25,7 @@ export function TermsMgmtScreen({ navigation }: any) {
   const [modal,   setModal]   = useState(false);
   const [form,    setForm]    = useState({
     name: '', academic_year: '', school_code: '',
-    start_date: '', end_date: '', days_opened: '', next_term_begins: '',
+    start_date: '', end_date: '', next_term_begins: '',
   });
   const [isCurrent, setIsCurrent] = useState(false);
 
@@ -55,12 +55,6 @@ export function TermsMgmtScreen({ navigation }: any) {
   const handleSave = async () => {
     if (saving) return;
     if (!form.name.trim() || !form.academic_year.trim() || !form.school_code.trim()) { setInfoDialog({ title: 'Required fields', message: 'Enter the term name, academic year and school code.' }); return; }
-    if (!form.days_opened.trim()) {
-      setInfoDialog({ title: 'Days opened required', message: 'Enter the actual number of school days opened for this term. Do not leave this setting blank; attendance cannot be recorded until an administrator configures at least 1 day.' });
-      return;
-    }
-    const days = Number(form.days_opened);
-    if (!Number.isSafeInteger(days) || days < 0) { setInfoDialog({ title: 'Invalid school days', message: 'Days school opened must be a whole number of zero or more.' }); return; }
     const datePattern = /^\d{4}-\d{2}-\d{2}$/;
     const validDate = (value: string) => {
       if (!value) return true;
@@ -69,12 +63,13 @@ export function TermsMgmtScreen({ navigation }: any) {
       const date = new Date(year, month - 1, day);
       return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
     };
+    if (!form.start_date.trim() || !form.end_date.trim()) { setInfoDialog({ title: 'Approved term dates required', message: 'Enter the school-approved term start and end dates. The app will not invent dates.' }); return; }
     if (!validDate(form.start_date)) { setInfoDialog({ title: 'Invalid start date', message: 'Enter a real calendar date in YYYY-MM-DD format.' }); return; }
     if (!validDate(form.end_date)) { setInfoDialog({ title: 'Invalid end date', message: 'Enter a real calendar date in YYYY-MM-DD format.' }); return; }
     if (form.start_date && form.end_date && form.end_date < form.start_date) { setInfoDialog({ title: 'Invalid date range', message: 'The end date must not be earlier than the start date.' }); return; }
     setSaving(true);
     try {
-      await api.post('/academic/terms', { ...form, name: form.name.trim(), academic_year: form.academic_year.trim(), is_current: isCurrent, days_opened: days });
+      await api.post('/academic/terms', { ...form, name: form.name.trim(), academic_year: form.academic_year.trim(), is_current: isCurrent, days_opened: 0 });
       setModal(false);
       await fetch();
     } catch (e: any) { setInfoDialog({ title: 'Could not save term', message: e?.response?.data?.error ?? 'Save failed. Check your connection and try again.' }); }
@@ -146,8 +141,7 @@ export function TermsMgmtScreen({ navigation }: any) {
           <Input label="School Code"                    value={form.school_code}      onChangeText={v => setForm(f => ({ ...f, school_code: v }))} placeholder="primary / secondary" />
           <Input label="Start Date (YYYY-MM-DD)"        value={form.start_date}       onChangeText={v => setForm(f => ({ ...f, start_date: v }))} />
           <Input label="End Date (YYYY-MM-DD)"          value={form.end_date}         onChangeText={v => setForm(f => ({ ...f, end_date: v }))} />
-          <Input label="Days School Opened (required)"  value={form.days_opened}      onChangeText={v => setForm(f => ({ ...f, days_opened: v }))} keyboardType="numeric" />
-          <Text style={styles.termMeta}>Enter the actual number of school days opened. If the term has not opened, enter 0 and update it to at least 1 before attendance is recorded.</Text>
+          <Text style={styles.termMeta}>Days opened and holidays are configured after term creation in More → Attendance Calendar. Only administrator-approved opening dates are counted.</Text>
           <Input label="Next Term Begins"               value={form.next_term_begins} onChangeText={v => setForm(f => ({ ...f, next_term_begins: v }))} placeholder="e.g. 14th January 2025" />
           <View style={styles.switchRow}>
             <Text style={styles.switchLabel}>Set as Current Term</Text>
