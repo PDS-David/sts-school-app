@@ -37,7 +37,7 @@ test('class-practice API enforces ownership and serializes concurrent submission
       await client.query('CREATE TABLE teacher_subjects(user_id UUID,subject_id INTEGER)');
       await client.query('CREATE TABLE classes(id SERIAL PRIMARY KEY,school_code TEXT,name TEXT)');
       await client.query('CREATE TABLE teacher_class_subjects(user_id UUID,class_id INTEGER,subject_id INTEGER)');
-      await client.query('CREATE TABLE topics(id INTEGER PRIMARY KEY,title TEXT,subject_id INTEGER,school_code TEXT,class_name TEXT,term_label TEXT,summary TEXT,description TEXT,learning_objectives JSONB)');
+      await client.query('CREATE TABLE topics(id INTEGER PRIMARY KEY,title TEXT,subject_id INTEGER,school_code TEXT,class_name TEXT,term_id INTEGER,term_label TEXT,summary TEXT,description TEXT,source_reference TEXT,learning_objectives JSONB)');
       await client.query('CREATE TABLE subjects(id INTEGER PRIMARY KEY,name TEXT,school_code TEXT)');
       await client.query('CREATE TABLE terms(id INTEGER PRIMARY KEY,name TEXT,school_code TEXT,academic_year TEXT)');
       await client.query('CREATE TABLE topic_completions(student_id UUID,topic_id INTEGER)');
