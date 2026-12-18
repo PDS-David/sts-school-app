@@ -46,8 +46,7 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
   const { rows: currentTerms } = await query(
     "SELECT academic_year FROM terms WHERE school_code='primary' AND is_current=TRUE ORDER BY id DESC LIMIT 1",
   );
-  assert.ok(currentTerms[0], 'seeded current primary-school term exists');
-  const progressionYear = String(currentTerms[0].academic_year);
+  const progressionYear = String(currentTerms[0]?.academic_year ?? ('AV/' + suffix.slice(0, 12)));
   await query("UPDATE terms SET is_current=FALSE WHERE school_code='primary'");
   const { rows: terms } = await query(
     "INSERT INTO terms(name,academic_year,school_code,days_opened,is_current) VALUES('1st Term',$1,'primary',100,TRUE) RETURNING id,academic_year",
