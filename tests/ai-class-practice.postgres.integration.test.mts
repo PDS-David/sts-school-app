@@ -135,6 +135,47 @@ test('class-practice API enforces ownership and serializes concurrent submission
       });
       assert.equal(uncompletedContext.status,403);
 
+
+
+      const submit=async(setId:string,auth:string)=>{
+        const response=await fetch(base+'/class-practice/sets/'+setId+'/submit',{
+          method:'POST',headers:{Authorization:'Bearer '+auth,'Content-Type':'application/json'},
+          body:JSON.stringify({answers:[{question_id:'q0',answer:'A'},{question_id:'q1',answer:'B'}]}),
+          signal:AbortSignal.timeout(15000)
+        });
+        return {status:response.status,data:await response.json()};
+      };
+
+      const concurrent=await Promise.all([submit(first,one),submit(second,one)]);
+      assert.deepEqual(concurrent.map(x=>x.status).sort(),[200,200]);
+      const recovered=await fetch(base+'/class-practice/sets/'+first,{headers:{Authorization:'Bearer '+one},signal:AbortSignal.timeout(15000)});
+      assert.equal(recovered.status,200);
+      const recoveredBody=await recovered.json();
+      assert.equal(recoveredBody.result.submitted,true);
+      assert.equal(recoveredBody.result.results.length,2);
+      assert.equal((await fetch(base+'/class-practice/sets/'+first,{headers:{Authorization:'Bearer '+two}})).status,404);
+      const duplicates=await Promise.all([submit(duplicate,one),submit(duplicate,one)]);
+      assert.deepEqual(duplicates.map(x=>x.status).sort(),[200,409]);
+      assert.equal((await submit(first,two)).status,404);
+
+      const {rows:attempts}=await client.query('SELECT COUNT(*)::int AS n FROM class_practice_attempts WHERE student_id=$1',[student]);
+      assert.equal(attempts[0].n,6);
+      const {rows:performance}=await client.query('SELECT concept,attempts,correct_attempts,accuracy FROM class_practice_concept_performance WHERE student_id=$1 ORDER BY concept',[student]);
+      assert.deepEqual(performance.map((x:any)=>x.concept),['Algebra','Geometry']);
+      assert.deepEqual(performance.map((x:any)=>[Number(x.attempts),Number(x.correct_attempts),Number(x.accuracy)]),[[3,2,2/3],[3,1,1/3]].map(x=>[x[0],x[1],Number(x[2].toFixed(4))]));
+      const {rows:recommendations}=await client.query("SELECT COUNT(*)::int AS n FROM class_practice_remediation_recommendations WHERE student_id=$1 AND status='open'",[student]);
+      assert.equal(recommendations[0].n,2);
+
+      const {rows:physical}=await client.query('SELECT (SELECT score FROM scores WHERE id=1) AS score,(SELECT present FROM attendance WHERE id=1) AS present,(SELECT remark FROM report_remarks WHERE id=1) AS remark');
+      assert.deepEqual(physical[0],{score:'72',present:true,remark:'unchanged'});
+      const otherProgress=await fetch(base+'/class-practice/progress',{headers:{Authorization:'Bearer '+two},signal:AbortSignal.timeout(15000)});
+      assert.equal(otherProgress.status,200);
+      assert.deepEqual((await otherProgress.json()).concept_performance,[]);
+      const mismatchedProgress=await fetch(base+'/class-practice/progress',{headers:{Authorization:'Bearer '+mismatch},signal:AbortSignal.timeout(15000)});
+      assert.equal(mismatchedProgress.status,403,'practice history is denied when the authenticated school disagrees with the active student roster');
+      const mismatchedSet=await fetch(base+'/class-practice/sets/'+first,{headers:{Authorization:'Bearer '+mismatch},signal:AbortSignal.timeout(15000)});
+      assert.equal(mismatchedSet.status,403,'practice set retrieval is denied for a mismatched school identity');
+
       const {curriculumLessonCacheKey}=await import('../backend/src/services/curriculumLessonCache.ts');
       const cacheKey=curriculumLessonCacheKey(topic,school,'SS 1');
       const validatedLesson={
@@ -187,45 +228,6 @@ test('class-practice API enforces ownership and serializes concurrent submission
         body:JSON.stringify({topic_id:topic}),signal:AbortSignal.timeout(15000),
       });
       assert.equal(malformedPractice.status,502,'malformed AI JSON is rejected as a retryable generation failure');
-
-      const submit=async(setId:string,auth:string)=>{
-        const response=await fetch(base+'/class-practice/sets/'+setId+'/submit',{
-          method:'POST',headers:{Authorization:'Bearer '+auth,'Content-Type':'application/json'},
-          body:JSON.stringify({answers:[{question_id:'q0',answer:'A'},{question_id:'q1',answer:'B'}]}),
-          signal:AbortSignal.timeout(15000)
-        });
-        return {status:response.status,data:await response.json()};
-      };
-
-      const concurrent=await Promise.all([submit(first,one),submit(second,one)]);
-      assert.deepEqual(concurrent.map(x=>x.status).sort(),[200,200]);
-      const recovered=await fetch(base+'/class-practice/sets/'+first,{headers:{Authorization:'Bearer '+one},signal:AbortSignal.timeout(15000)});
-      assert.equal(recovered.status,200);
-      const recoveredBody=await recovered.json();
-      assert.equal(recoveredBody.result.submitted,true);
-      assert.equal(recoveredBody.result.results.length,2);
-      assert.equal((await fetch(base+'/class-practice/sets/'+first,{headers:{Authorization:'Bearer '+two}})).status,404);
-      const duplicates=await Promise.all([submit(duplicate,one),submit(duplicate,one)]);
-      assert.deepEqual(duplicates.map(x=>x.status).sort(),[200,409]);
-      assert.equal((await submit(first,two)).status,404);
-
-      const {rows:attempts}=await client.query('SELECT COUNT(*)::int AS n FROM class_practice_attempts WHERE student_id=$1',[student]);
-      assert.equal(attempts[0].n,6);
-      const {rows:performance}=await client.query('SELECT concept,attempts,correct_attempts,accuracy FROM class_practice_concept_performance WHERE student_id=$1 ORDER BY concept',[student]);
-      assert.deepEqual(performance.map((x:any)=>x.concept),['Algebra','Geometry']);
-      assert.deepEqual(performance.map((x:any)=>[Number(x.attempts),Number(x.correct_attempts),Number(x.accuracy)]),[[3,2,2/3],[3,1,1/3]].map(x=>[x[0],x[1],Number(x[2].toFixed(4))]));
-      const {rows:recommendations}=await client.query("SELECT COUNT(*)::int AS n FROM class_practice_remediation_recommendations WHERE student_id=$1 AND status='open'",[student]);
-      assert.equal(recommendations[0].n,2);
-
-      const {rows:physical}=await client.query('SELECT (SELECT score FROM scores WHERE id=1) AS score,(SELECT present FROM attendance WHERE id=1) AS present,(SELECT remark FROM report_remarks WHERE id=1) AS remark');
-      assert.deepEqual(physical[0],{score:'72',present:true,remark:'unchanged'});
-      const otherProgress=await fetch(base+'/class-practice/progress',{headers:{Authorization:'Bearer '+two},signal:AbortSignal.timeout(15000)});
-      assert.equal(otherProgress.status,200);
-      assert.deepEqual((await otherProgress.json()).concept_performance,[]);
-      const mismatchedProgress=await fetch(base+'/class-practice/progress',{headers:{Authorization:'Bearer '+mismatch},signal:AbortSignal.timeout(15000)});
-      assert.equal(mismatchedProgress.status,403,'practice history is denied when the authenticated school disagrees with the active student roster');
-      const mismatchedSet=await fetch(base+'/class-practice/sets/'+first,{headers:{Authorization:'Bearer '+mismatch},signal:AbortSignal.timeout(15000)});
-      assert.equal(mismatchedSet.status,403,'practice set retrieval is denied for a mismatched school identity');
     } finally {
       if(server) await new Promise<void>(resolve=>server.close(()=>resolve()));
       if(aiServer) await new Promise<void>(resolve=>aiServer.close(()=>resolve()));
