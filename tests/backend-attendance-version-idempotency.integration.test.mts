@@ -49,7 +49,7 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
   assert.ok(currentTerms[0], 'seeded current primary-school term exists');
   const progressionYear = String(currentTerms[0].academic_year);
   const { rows: terms } = await query(
-    "INSERT INTO terms(name,academic_year,school_code,days_opened,is_current) VALUES('1st Term',$1,'primary',100,FALSE) RETURNING id,academic_year",
+    "INSERT INTO terms(name,academic_year,school_code,days_opened,is_current) VALUES('1st Term',$1,'primary',100,TRUE) RETURNING id,academic_year",
     ['AV/' + suffix.slice(0, 12)],
   );
   const termId = Number(terms[0].id);
