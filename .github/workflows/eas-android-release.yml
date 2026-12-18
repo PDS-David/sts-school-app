@@ -83,6 +83,7 @@ jobs:
         with:
           cmdline-tools-version: 12266719
           accept-android-sdk-licenses: true
+          packages: platform-tools
       - name: Install and verify the required Android NDK
         if: env.BUILD_TARGET == 'teacher-apk-local'
         shell: bash
