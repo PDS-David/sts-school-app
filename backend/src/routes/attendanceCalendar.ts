@@ -65,7 +65,7 @@ router.put('/', async (req, res) => {
     const { rows: attendanceRows } = await client.query('SELECT COUNT(*)::int AS count, COALESCE(MAX(days_present),0)::int AS highest FROM attendance WHERE term_id=$1', [d.term_id]);
     const hasAttendance = Number(attendanceRows[0]?.count ?? 0) > 0;
     const today = lagosCalendarDate();
-    if (hasAttendance && existing.length > 0) {
+    if (hasAttendance && existing.some((x: any) => String(x.date) <= today)) {
       const oldPast = new Map(existing.filter((x: any) => String(x.date) <= today).map((x: any) => [String(x.date), x.day_type]));
       const newPast = new Map(validated.days.filter(x => x.date <= today).map(x => [x.date, x.day_type]));
       for (const date of new Set([...oldPast.keys(), ...newPast.keys()])) {
