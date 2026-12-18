@@ -14,4 +14,5 @@ test('web PDF download carries the administrator selected school', () => {
 
 test('native PDF download carries the administrator selected school', () => {
   assert.match(inbox, /\/file\?school_code=' \+ encodeURIComponent\(selectedSchoolCode \?\? ''\)/);
+  assert.match(inbox, /'x-school-code': selectedSchoolCode \?\? ''/);
 });
