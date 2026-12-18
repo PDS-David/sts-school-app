@@ -93,6 +93,7 @@ async function withFixture(
   const termIds: number[] = [];
   let server: Server | undefined;
   try {
+    await query("UPDATE terms SET is_current=FALSE WHERE school_code IN ('primary','secondary')");
     const { rows: pt } = await query(
       `INSERT INTO terms(name,academic_year,school_code,days_opened,next_term_begins,is_current)
        VALUES('1st Term',$1,'primary',$2,$3,TRUE) RETURNING id`, [year, daysOpened, nextTerm]);
