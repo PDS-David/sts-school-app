@@ -41,3 +41,32 @@ test('adaptive practice consumes validated cached lessons and never raw imported
   assert.match(context, /CURRICULUM_LESSON_CACHE_UNAVAILABLE/);
   assert.match(context, /CURRICULUM_LESSON_REQUIRED/);
 });
+
+test('student curriculum APIs enforce authenticated school-to-roster identity, including direct progress writes', async () => {
+  const route = await readFile(new URL('../backend/src/routes/learning.ts', import.meta.url), 'utf8');
+  assert.match(route, /function resolveAuthenticatedStudent/);
+  assert.match(route, /deleted_at IS NULL/);
+  assert.match(route, /student\.school_code !== user\.school_code/);
+  for (const endpoint of [
+    "router.get('/topics'",
+    "router.post('/topics/:id/lesson'",
+    "router.post('/topics/:id/progress'",
+    "router.post('/topics/:id/complete'",
+  ]) {
+    const start = route.indexOf(endpoint);
+    assert.notEqual(start, -1, endpoint + ' exists');
+    const body = route.slice(start, start + 5000);
+    assert.match(body, /resolveAuthenticatedStudent/);
+  }
+});
+
+test('lesson generation reports whether its cache persisted and the UI does not promise unavailable adaptive practice', async () => {
+  const route = await readFile(new URL('../backend/src/routes/learning.ts', import.meta.url), 'utf8');
+  const cache = await readFile(new URL('../backend/src/services/curriculumLessonCache.ts', import.meta.url), 'utf8');
+  const screen = await readFile(new URL('../mobile/src/screens/TopicDetailScreen.tsx', import.meta.url), 'utf8');
+  assert.match(cache, /persisted: cacheAvailable/);
+  assert.match(route, /lesson_persisted: lessonPersisted/);
+  assert.match(route, /practice_available: lessonPersisted/);
+  assert.match(screen, /setPracticeAvailable\(data\.practice_available !== false\)/);
+  assert.match(screen, /saved lesson context is not available for adaptive practice yet/);
+});
