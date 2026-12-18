@@ -22,6 +22,8 @@ test('learning subject API scopes active student, school and class before projec
   assert.match(handler, /safePrimary4Topic/);
   assert.match(handler, /listStudentSs1Lessons/);
   assert.match(handler, /listStudentSs23Subjects/);
+  assert.match(route, /WHERE \(t\.class_name=\$1 OR t\.class_name IS NULL\) AND t\.school_code=\$2/);
+  assert.match(route, /class_name=\$2 OR class_name IS NULL/);
 });
 
 test('adaptive practice consumes validated cached lessons and never raw imported source_reference', async () => {
