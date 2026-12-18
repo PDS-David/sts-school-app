@@ -18,6 +18,7 @@ on:
       - "mobile/src/navigation/AdminTabs.tsx"
       - "mobile/src/screens/teacher/TeacherReportSubmissionScreen.tsx"
       - "tests/backend-teacher-report-submissions.integration.test.mts"
+      - "tests/backend-report-submission-deadline-compat.test.mts"
       - "tests/consolidated-report-html-sanitizer.test.mts"
       - "backend/src/utils/teacherAuthorization.ts"
       - "backend/src/utils/scope.ts"
@@ -63,6 +64,7 @@ on:
       - "mobile/src/navigation/AdminTabs.tsx"
       - "mobile/src/screens/teacher/TeacherReportSubmissionScreen.tsx"
       - "tests/backend-teacher-report-submissions.integration.test.mts"
+      - "tests/backend-report-submission-deadline-compat.test.mts"
       - "tests/consolidated-report-html-sanitizer.test.mts"
       - "backend/src/utils/teacherAuthorization.ts"
       - "backend/src/utils/scope.ts"
@@ -139,6 +141,7 @@ jobs:
           tests/backend-session-report-completeness.integration.test.mts
           tests/backend-attendance-remarks-teacher-authorization.integration.test.mts
           tests/backend-teacher-report-submissions.integration.test.mts
+          tests/backend-report-submission-deadline-compat.test.mts
           tests/consolidated-report-html-sanitizer.test.mts
           tests/backend-teacher-remarks-workflow.integration.test.mts
       - name: Run mobile teacher reporting and print/export policy regressions

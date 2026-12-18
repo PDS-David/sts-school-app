@@ -50,7 +50,7 @@ export default function ReportSubmissionInboxScreen() {
     try {
       const fileName = safeFileName(item.file_name);
       if (Platform.OS === 'web') {
-        const { data } = await api.get('/report-submissions/' + encodeURIComponent(item.id) + '/file', { responseType: 'blob' });
+        const { data } = await api.get('/report-submissions/' + encodeURIComponent(item.id) + '/file', { responseType: 'blob', timeout: 120000 });
         const objectUrl = URL.createObjectURL(data);
         const anchor = document.createElement('a');
         anchor.href = objectUrl;

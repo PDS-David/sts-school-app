@@ -51,6 +51,8 @@ const pendingReportWrites = async (userId: string) => {
 const pendingReportWritesMessage = (pending: number, failed: number) =>
   `There are ${pending} pending and ${failed} rejected record change(s) on this device. Connect to the internet. Open the Sync status banner at the top and tap Retry for pending changes. If it shows “NOT saved”, tap Review. If the error says your session expired, sign in again and tap Retry; if it is a validation error, correct the record on its screen and tap Retry. If you have already re-entered that record, Discard the old rejected copy. Return here only when the banner shows no pending or rejected record changes, then prepare the report data again.`;
 
+const UPLOAD_TIMEOUT_MS = 180000;
+
 export default function TeacherReportSubmissionScreen() {
   const { user } = useAuth();
   const [classes, setClasses] = useState<ClassOption[]>([]);
@@ -290,7 +292,10 @@ export default function TeacherReportSubmissionScreen() {
       );
       if (priorReturned?.id) form.append('supersedes_submission_id', String(priorReturned.id));
       form.append('report', { uri: job.file_uri, name: job.file_name, type: 'application/pdf' } as any);
-      const { data } = await api.post('/report-submissions', form);
+      // A class PDF can be several MB on a slow mobile network; the shared 15 s API timeout
+      // would abort a valid upload. The server still persists exactly once (submission_key).
+      const { data } = await api.post('/report-submissions', form, { timeout: UPLOAD_TIMEOUT_MS });
+      if (!data?.submission?.id) throw new Error('The server did not confirm that your report was saved. Please try again.');
       const updated: LocalJob = {
         ...job, status: 'submitted',
         server_submission_id: data?.submission?.id,
