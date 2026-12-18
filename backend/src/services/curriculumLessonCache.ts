@@ -15,6 +15,16 @@ export function curriculumLessonContextHash(input: CurriculumLessonInput): strin
     .digest('hex');
 }
 
+/** Keep generated lessons isolated when a shared topic is taught to multiple classes or schools. */
+export function curriculumLessonCacheKey(topicId: number, schoolCode: string, className: string): string {
+  const school = String(schoolCode ?? '').trim().toLocaleLowerCase('en');
+  const classKey = encodeURIComponent(String(className ?? '').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en'));
+  if (!Number.isSafeInteger(topicId) || topicId <= 0 || !school || !classKey) {
+    throw new Error('Invalid curriculum lesson cache identity.');
+  }
+  return `topic:${school}:${topicId}:class:${classKey}`;
+}
+
 function isMissingCacheTable(error: unknown): boolean {
   return Boolean(error && typeof error === 'object' && 'code' in error && (error as { code?: string }).code === '42P01');
 }
