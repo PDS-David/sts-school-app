@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { query, withTransaction } from '../db/pool.js';
 import { generateJSON } from '../utils/ai.js';
-import { validateCurriculumLesson, type CurriculumLesson } from '../services/curriculumLessonGenerator.js';
+import { buildStudentPracticeContext } from '../services/studentPracticeContext.js';
 import { buildAdaptiveConceptTargets, cleanPracticeLabel, validateGeneratedPracticeQuestions, type GeneratedPracticeQuestion } from '../utils/classPracticeAdaptive.js';
 
 const router = Router();
@@ -49,7 +49,7 @@ router.post('/sets', async (req, res) => {
   const expectedTerm = topic.curriculum_term_label
     ? `${topic.curriculum_term_label}${topic.curriculum_academic_year ? ` (${topic.curriculum_academic_year})` : ''}`
     : 'Term not recorded';
-  let lessonFromCache: CurriculumLesson | null = null;
+  let cachedLesson: any = null;
   let lessonCacheAvailable = true;
   try {
     const { rows: cachedRows } = await query(`
@@ -57,54 +57,22 @@ router.post('/sets', async (req, res) => {
         FROM curriculum_generated_lessons
        WHERE cache_key=$1 AND topic_id=$2
     `, [`topic:${topic.id}`, topic.id]);
-    const cached = cachedRows[0];
-    if (cached &&
-        cached.class_name === student.class_name &&
-        cached.subject_name === (topic.subject_name || 'Subject not recorded') &&
-        cached.term_label === expectedTerm &&
-        cached.topic_title === topic.title &&
-        validateCurriculumLesson(cached.lesson_json)) {
-      lessonFromCache = cached.lesson_json;
-    }
+    cachedLesson = cachedRows[0] ?? null;
   } catch (error: any) {
     if (error?.code !== '42P01') throw error;
     lessonCacheAvailable = false;
   }
-
-  const objectives = Array.isArray(topic.learning_objectives) ? topic.learning_objectives : [];
-  const objectiveConcepts = objectives
-    .map((value: any) => typeof value === 'string' ? value : value?.title ?? value?.description)
-    .filter(Boolean);
-  const lessonText = lessonFromCache
-    ? [
-        lessonFromCache.title,
-        lessonFromCache.introduction,
-        ...lessonFromCache.sections.map(section => `${section.heading}\n${section.content}`),
-        `Lesson recap\n${lessonFromCache.summary}`,
-      ].join('\n\n')
-    : [topic.summary, topic.description]
-        .filter((value: any) => typeof value === 'string' && value.trim())
-        .join('\n\n');
-  const concepts = [...new Set([
-    topic.title,
-    ...objectiveConcepts,
-    ...(lessonFromCache?.sections.map(section => section.heading) ?? []),
-  ].map((value: any) => String(value).trim()).filter(Boolean))].slice(0, 12);
-  if (!lessonText) {
-    if (!lessonCacheAvailable) {
-      return res.status(503).json({
-        error: 'This topic uses an imported curriculum source, but validated lesson storage is not available. Contact the school administrator to verify the curriculum lesson-cache migration.',
-        code: 'CURRICULUM_LESSON_CACHE_UNAVAILABLE',
-      });
-    }
-    return res.status(409).json({
-      error: 'Open this topic and wait for its approved lesson to load before starting adaptive practice. Then return here and retry.',
-      code: 'CURRICULUM_LESSON_REQUIRED',
-    });
+  const practiceContext = buildStudentPracticeContext({
+    topic,
+    studentClassName: student.class_name,
+    expectedTerm,
+    cachedLesson,
+    lessonCacheAvailable,
+  });
+  if (!practiceContext.ok) {
+    return res.status(practiceContext.status).json({ error: practiceContext.error, code: practiceContext.code });
   }
-  if (!concepts.length) {
-    return res.status(409).json({ error: 'This lesson has no approved concept labels to ground practice questions.' });
-  }
+  const { lessonText, objectives, concepts } = practiceContext;
   const { rows: history } = await query(`
     SELECT concept,attempts,correct_attempts,accuracy
       FROM class_practice_concept_performance
