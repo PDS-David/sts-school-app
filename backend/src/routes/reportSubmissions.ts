@@ -35,6 +35,9 @@ function adminSchool(req: any): string | null {
   if (req.user?.role !== 'admin') return null;
   const requested = typeof req.query.school_code === 'string' ? req.query.school_code.trim() : '';
   if (req.user.school_code) return !requested || requested === req.user.school_code ? req.user.school_code : null;
+  // An unbound admin is not automatically a global admin. Require the explicit
+  // all-schools capability before accepting a client-selected tenant.
+  if (req.user.can_manage_all_schools !== true) return null;
   return requested || null;
 }
 
