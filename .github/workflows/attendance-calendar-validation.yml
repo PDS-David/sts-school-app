@@ -15,6 +15,7 @@ on:
       - "tests/mobile/attendance-ordering.test.mts"
       - "tests/mobile/attendance-versioning.test.mts"
       - "tests/mobile/attendance-conflicts.test.mts"
+      - "tests/mobile/frontend-contracts.test.mts"
       - "mobile/src/screens/admin/AdminAttendanceCalendarScreen.tsx"
       - "mobile/src/navigation/AdminTabs.tsx"
       - "mobile/src/screens/admin/AdminMoreScreen.tsx"
@@ -40,6 +41,7 @@ on:
       - "tests/mobile/attendance-ordering.test.mts"
       - "tests/mobile/attendance-versioning.test.mts"
       - "tests/mobile/attendance-conflicts.test.mts"
+      - "tests/mobile/frontend-contracts.test.mts"
       - "mobile/src/screens/admin/AdminAttendanceCalendarScreen.tsx"
       - "mobile/src/navigation/AdminTabs.tsx"
       - "mobile/src/screens/admin/AdminMoreScreen.tsx"
@@ -92,6 +94,8 @@ jobs:
         run: npm run test:mobile:offline
       - name: Attendance authorization access regressions
         run: npm run test:mobile:attendance-access
+      - name: Mobile frontend contract regressions
+        run: npm run test:mobile:frontend-contracts
       - name: Backend TypeScript build
         run: npm run build --workspace=backend
       - name: Mobile TypeScript validation
