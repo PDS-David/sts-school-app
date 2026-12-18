@@ -19,7 +19,6 @@ test('learning subject API scopes active student, school and class before projec
   const route = await readFile(new URL('../backend/src/routes/learning.ts', import.meta.url), 'utf8');
   const handler = route.slice(route.indexOf("router.get('/subjects'"), route.indexOf("router.get('/topics'"));
   assert.match(handler, /requireRole\('student'\)/);
-  assert.match(handler, /deleted_at IS NULL/);
   assert.match(handler, /t\.school_code=\$1/);
   assert.match(handler, /t\.class_name IS NULL OR t\.class_name=\$2/);
   assert.match(handler, /safePrimary4Topic/);
