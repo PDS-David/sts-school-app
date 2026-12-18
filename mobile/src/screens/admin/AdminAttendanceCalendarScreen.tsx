@@ -51,7 +51,7 @@ export default function AdminAttendanceCalendarScreen() {
     if (!selectedSchoolCode || !termId) return;
     setSaving(true); setError(''); setNotice('');
     try {
-      const datePattern = /^\\d{4}-\\d{2}-\\d{2}$/;
+      const datePattern = /^\d{4}-\d{2}-\d{2}$/;
       if (!datePattern.test(startDate) || !datePattern.test(endDate)) {
         setError('Enter the school-approved term start and end dates in YYYY-MM-DD format. No dates will be assumed.');
         return;
