@@ -140,7 +140,7 @@ test('mobile: generated curriculum lessons render before authenticated pictures 
   assert.match(s, /generatedLesson\.sections\.map/);
   assert.match(s, /setPractice\(data\.lesson\.practice_questions \?\? \[\]\)/);
   assert.match(s, /api\.post\(\`\/learning\/topics\/\$\{topic\.id\}\/lesson\`,\s*undefined,\s*\{\s*timeout:\s*90_000,\s*_skipOfflineQueue:\s*true\s*\} as any\)/);
-  assert.match(s, /api\.post\(\`\/learning\/topics\/\$\{topic\.id\}\/progress\`\)/);
+  assert.match(s, /api\.post\(\`\/learning\/topics\/\$\{topic\.id\}\/progress\`,\s*undefined,\s*\{\s*_skipOfflineQueue:\s*true\s*\} as any\)/);
   assert.doesNotMatch(s, /api\.post\(\`\/learning\/topics\/\$\{topic\.id\}\/complete\`\)/);
   // Pictures remain authenticated, fully visible and below the generated lesson.
   assert.match(s, /resizeMode="contain"/);
