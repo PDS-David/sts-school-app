@@ -115,6 +115,15 @@ testRunner('administrator calendar configuration drives attendance dates and pre
     assert.equal(replay.status, 200);
     assert.deepEqual(await replay.json(), acceptedBody);
 
+    const historicalMetadataBefore = await query('SELECT created_at, created_by FROM attendance_calendar_days WHERE term_id=$1 AND calendar_date=$2', [termId, '2026-12-17']);
+    const futureEdit = await fetch(base + '/attendance-calendar', {
+      method: 'PUT', headers: headers(),
+      body: JSON.stringify({ school_code: 'primary', term_id: termId, open_days: ['2026-12-17', '2026-12-21'], holidays: ['2026-12-25'], closed_days: ['2026-12-26'] }),
+    });
+    assert.equal(futureEdit.status, 200, await futureEdit.clone().text());
+    const historicalMetadataAfter = await query('SELECT created_at, created_by FROM attendance_calendar_days WHERE term_id=$1 AND calendar_date=$2', [termId, '2026-12-17']);
+    assert.deepEqual(historicalMetadataAfter.rows[0], historicalMetadataBefore.rows[0], 'future calendar edits do not rewrite historical calendar metadata');
+
     const historicalEdit = await fetch(base + '/attendance-calendar', {
       method: 'PUT', headers: headers(),
       body: JSON.stringify({ school_code: 'primary', term_id: termId, open_days: [], holidays: ['2026-12-17', '2026-12-25'], closed_days: ['2026-12-26'] }),
