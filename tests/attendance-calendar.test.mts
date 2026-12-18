@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isIsoCalendarDate, validateAttendanceCalendar } from '../backend/src/utils/attendanceCalendar.js';
+import { isIsoCalendarDate, normalizeDatabaseCalendarDate, validateAttendanceCalendar } from '../backend/src/utils/attendanceCalendar.js';
 test('attendance calendar requires approved term dates', () => {
   const result = validateAttendanceCalendar({ open_days: ['2026-09-01'], holidays: [] }, null, null);
   assert.equal(result.ok, false);
@@ -15,4 +15,10 @@ test('calendar rejects impossible, duplicate and out-of-term dates', () => {
   assert.equal(isIsoCalendarDate('2026-02-29'), false);
   assert.equal(validateAttendanceCalendar({ open_days: ['2026-09-01'], holidays: ['2026-09-01'] }, '2026-09-01', '2026-09-30').ok, false);
   assert.equal(validateAttendanceCalendar({ open_days: ['2026-10-01'], holidays: [] }, '2026-09-01', '2026-09-30').ok, false);
+});
+
+test('database DATE values normalize whether returned as strings or Date objects', () => {
+  assert.equal(normalizeDatabaseCalendarDate('2026-12-01'), '2026-12-01');
+  assert.equal(normalizeDatabaseCalendarDate(new Date('2026-12-01T00:00:00.000Z')), '2026-12-01');
+  assert.equal(normalizeDatabaseCalendarDate(null), null);
 });
