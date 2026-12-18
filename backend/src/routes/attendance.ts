@@ -21,9 +21,10 @@ function validateCalendarDate(value: unknown): string {
   return date;
 }
 async function assertOpenAttendanceDay(client: any, termId: number, attendanceDate: string): Promise<number | null> {
-  const { rows: terms } = await client.query('SELECT days_opened, school_code, start_date, end_date FROM terms WHERE id=$1 FOR SHARE', [termId]);
+  const { rows: terms } = await client.query('SELECT days_opened, school_code, start_date, end_date FROM terms WHERE id=$1 FOR UPDATE', [termId]);
   const term = terms[0];
   if (!term) throw Object.assign(new Error('Term not found.'), { statusCode: 404 });
+  if (attendanceDate > lagosCalendarDate()) throw Object.assign(new Error('Attendance cannot be recorded for a future date.'), { statusCode: 400 });
   if ((term.start_date && attendanceDate < String(term.start_date).slice(0, 10)) || (term.end_date && attendanceDate > String(term.end_date).slice(0, 10))) {
     throw Object.assign(new Error('Attendance date is outside the approved term dates.'), { statusCode: 409, code: 'ATTENDANCE_NON_SCHOOL_DAY' });
   }
@@ -33,7 +34,14 @@ async function assertOpenAttendanceDay(client: any, termId: number, attendanceDa
     const label = days[0].day_type === 'holiday' ? 'holiday' : 'non-school day';
     throw Object.assign(new Error('Attendance cannot be recorded on ' + attendanceDate + ' because it is marked as a ' + label + '.'), { statusCode: 409, code: 'ATTENDANCE_NON_SCHOOL_DAY' });
   }
-  return term.days_opened == null ? null : Number(term.days_opened);
+  const today = lagosCalendarDate();
+  const { rows: openedRows } = await client.query(
+    "SELECT COUNT(*)::int AS days_opened FROM attendance_calendar_days WHERE term_id=$1 AND school_code=$2 AND day_type='open' AND calendar_date <= $3::date",
+    [termId, term.school_code, today],
+  );
+  const daysOpened = Number(openedRows[0]?.days_opened ?? 0);
+  if (term.days_opened !== daysOpened) await client.query('UPDATE terms SET days_opened=$1 WHERE id=$2', [daysOpened, termId]);
+  return daysOpened;
 }
 // T-003A-04: teacher authority here comes ONLY from approved teacher_assignments (central service).
 // Attendance and class-level report remarks are class-teacher operations, evaluated per class:
