@@ -339,13 +339,13 @@ export default function AttendanceScreen({ navigation, route }: any) {
     }
     const termUpdateRequested = Object.keys(termUpdate).length > 0;
 
-    const targetDays = termUpdate.days_opened ?? Number(selectedTermRecord?.days_opened ?? 0);
+    const targetDays = Number(selectedTermRecord?.days_opened ?? 0);
     if (!Number.isSafeInteger(targetDays) || targetDays <= 0) {
       setInfoDialog({
         title: 'Configure days school opened',
         message: isAdmin
-          ? 'Set Days School Opened to the actual number of days the school has opened this term (at least 1), then save attendance again.'
-          : 'Attendance cannot be recorded yet. Ask the administrator to set Days School Opened to at least 1 for this term in the term settings.',
+          ? 'Configure approved opening days in More → Attendance Calendar before recording attendance.'
+          : 'The administrator must complete the Attendance Calendar before attendance can be recorded.',
       });
       return;
     }
