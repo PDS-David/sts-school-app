@@ -23,3 +23,11 @@ export function validateAttendanceCalendar(input: AttendanceCalendarInput, start
   }
   return { ok: true, days: [...all].map(([date, day_type]) => ({ date, day_type })).sort((a,b) => a.date.localeCompare(b.date)) };
 }
+
+/** Normalize PostgreSQL DATE values without relying on the configured pg type parser. */
+export function normalizeDatabaseCalendarDate(value: unknown): string | null {
+  if (value === null || value === undefined || value === '') return null;
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.toISOString().slice(0, 10);
+  const match = String(value).match(/^(\\d{4}-\\d{2}-\\d{2})/);
+  return match?.[1] ?? null;
+}
