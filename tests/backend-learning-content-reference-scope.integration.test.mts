@@ -80,6 +80,7 @@ test('learning content writes and reads reject cross-school subject, term and qu
       ['primary', `BSEC19 Shared Topic ${suffix}`, `B19-SHARED-${suffix.slice(0, 6)}`],
     );
     const sharedSubjectId = Number(sharedSubjectRows[0].id);
+    subjectIds.push(sharedSubjectId);
 
     const { rows: students } = await query(
       `INSERT INTO students(full_name,class_name,school_code,admission_number,user_id)
