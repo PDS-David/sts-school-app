@@ -831,6 +831,9 @@ router.get('/subjects', requirePerm('topics.read'), requireRole('student'), asyn
   );
   const student = studentRows[0];
   if (!student) return res.status(404).json({ error: 'Active student record not found.' });
+  if (!user.school_code || student.school_code !== user.school_code) {
+    return res.status(403).json({ error: 'Your student account is not correctly linked to its school. Contact the school administrator.' });
+  }
 
   // Derive database subjects only from topics that survive the same student
   // delivery projection used by GET /topics. Do not expose the school-wide
