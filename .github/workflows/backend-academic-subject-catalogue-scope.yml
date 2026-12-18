@@ -89,6 +89,6 @@ jobs:
       - name: Test attendance versions and durable idempotency
         run: node --import tsx --test tests/backend-attendance-version-idempotency.integration.test.mts
       - name: Test existing attendance scope regressions
-        run: node --import tsx --test tests/backend-attendance-report-scope.integration.test.mts tests/backend-attendance-remarks-teacher-authorization.integration.test.mts tests/backend-attendance-term-settings-safety.integration.test.mts
+        run: node --import tsx --test --test-concurrency=1 tests/backend-attendance-report-scope.integration.test.mts tests/backend-attendance-remarks-teacher-authorization.integration.test.mts tests/backend-attendance-term-settings-safety.integration.test.mts
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
