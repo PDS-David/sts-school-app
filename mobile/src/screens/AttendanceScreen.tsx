@@ -22,6 +22,11 @@ import { PageContainer, useIsWide } from '../components/layout';
 import { normalizeNextTermBegins } from '../utils/termSettings';
 
 interface Student { id: string; full_name: string; class_name: string; }
+function attendanceDateInLagos(): string {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const part = (type: string) => parts.find(item => item.type === type)?.value ?? '';
+  return part('year') + '-' + part('month') + '-' + part('day');
+}
 
 export default function AttendanceScreen({ navigation, route }: any) {
   const { user } = useAuth();
@@ -381,7 +386,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
           namespace,
           termId,
           entries: payload,
-          put: (intentAt) => api.put('/attendance/bulk', { term_id: termId, attendance_date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()), entries: payload }, {
+          put: (intentAt) => api.put('/attendance/bulk', { term_id: termId, attendance_date: attendanceDateInLagos(), entries: payload }, {
             headers: {
               'Idempotency-Key': idempotencyKey,
               ...(effectiveSchoolCode ? { 'x-school-code': effectiveSchoolCode } : {}),
