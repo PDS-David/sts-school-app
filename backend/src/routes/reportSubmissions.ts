@@ -324,16 +324,18 @@ router.get('/', requireRole('admin'), async (req, res) => {
 
 router.get('/:id/file', requireRole('admin'), async (req, res) => {
   if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(404).json({ error: 'Report submission not found.' });
+  // Match inbox tenant selection for downloads too. A global administrator must
+  // explicitly select the school; a school-bound administrator cannot widen scope.
+  const schoolCode = adminSchool(req);
+  if (!schoolCode) return res.status(400).json({ error: 'Select a school before downloading report submissions.' });
   const { rows } = await query(
-    'SELECT school_code, file_name, report_pdf FROM teacher_report_submissions WHERE id=$1',
-    [req.params.id],
+    'SELECT file_name, report_pdf FROM teacher_report_submissions WHERE id=$1 AND school_code=$2',
+    [req.params.id, schoolCode],
   );
   const submission = rows[0];
   if (!submission) return res.status(404).json({ error: 'Report submission not found.' });
-  if (req.user!.school_code && req.user!.school_code !== submission.school_code) {
-    return res.status(404).json({ error: 'Report submission not found.' });
-  }
   res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Content-Disposition', `attachment; filename="${cleanFileName(submission.file_name)}"`);
   res.setHeader('Content-Length', String(submission.report_pdf.length));
   return res.send(submission.report_pdf);
