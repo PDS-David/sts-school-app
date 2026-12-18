@@ -59,9 +59,18 @@ router.post('/sets', async (req, res) => {
       SELECT class_name,subject_name,term_label,topic_title,lesson_json
         FROM curriculum_generated_lessons
        WHERE cache_key=ANY($1::text[]) AND topic_id=$2
+         AND class_name=$4 AND subject_name=$5 AND term_label=$6 AND topic_title=$7
        ORDER BY CASE WHEN cache_key=$3 THEN 0 ELSE 1 END
        LIMIT 1
-    `, [[scopedCacheKey, legacyCacheKey], topic.id, scopedCacheKey]);
+    `, [
+      [scopedCacheKey, legacyCacheKey],
+      topic.id,
+      scopedCacheKey,
+      student.class_name,
+      topic.subject_name || 'Subject not recorded',
+      expectedTerm,
+      topic.title,
+    ]);
     cachedLesson = cachedRows[0] ?? null;
   } catch (error: any) {
     if (error?.code !== '42P01') throw error;
