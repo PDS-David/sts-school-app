@@ -96,5 +96,11 @@ test('student AI lesson and adaptive-practice requests allow realistic generatio
   assert.match(topic, /learning\/topics\/\$\{topic\.id\}\/lesson`, undefined, \{ timeout: 90_000 \}\)/);
   assert.match(ss1, /lessons\/\$\{encodeURIComponent\(lesson\.id\)\}\/generate`, undefined, \{ timeout: 90_000 \}\)/);
   assert.match(ss23, /units\/\$\{encodeURIComponent\(lesson\.id\)\}\/generate`, undefined, \{ timeout: 90_000 \}\)/);
-  assert.match(practice, /api\.post\('\/class-practice\/sets',\s*\{topic_id:Number\(requestedTopicId\)\},\s*\{timeout:90_000\}\)/);
+  assert.match(practice, /api\.post\('\/class-practice\/sets',\s*\{topic_id:Number\(requestedTopicId\)\},\s*\{timeout:90_000,_skipOfflineQueue:true\}/);
+  assert.match(topic, /topics\/\$\{topic\.id\}\/lesson`, undefined, \{ timeout: 90_000, _skipOfflineQueue: true \}/);
+  assert.match(topic, /topics\/\$\{topic\.id\}\/progress`, undefined, \{ _skipOfflineQueue: true \}/);
+  assert.match(ss1, /\/generate`, undefined, \{ timeout: 90_000, _skipOfflineQueue: true \}/);
+  assert.match(ss1, /\/progress`, undefined, \{ _skipOfflineQueue: true \}/);
+  assert.match(ss23, /\/generate`, undefined, \{ timeout: 90_000, _skipOfflineQueue: true \}/);
+  assert.match(ss23, /\/progress`, undefined, \{ _skipOfflineQueue: true \}/);
 });
