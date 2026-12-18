@@ -13,6 +13,8 @@ const router = Router();
 
 async function refreshCalendarDaysOpened(schoolCode: string | null): Promise<void> {
   if (!schoolCode) return;
+  const { rows: calendarTable } = await query("SELECT to_regclass('public.attendance_calendar_days') AS table_name");
+  if (!calendarTable[0]?.table_name) return; // pre-0035 schemas can still read term metadata safely
   await query(
     `UPDATE terms t SET days_opened=(
        SELECT COUNT(*)::int FROM attendance_calendar_days d
