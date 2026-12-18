@@ -99,14 +99,16 @@ test('learning content writes and reads reject cross-school subject, term and qu
 
     // Only a topic actually delivered to the student's class may make a
     // school subject appear in the Learning picker.
-    await query(
+    const { rows: topicRows } = await query(
       `INSERT INTO topics(school_code,subject_id,class_name,term_id,title,source_reference,source_file)
        VALUES('primary',$1,'Primary 4',$2,'BSEC19 available topic','TEACHER-ONLY ANSWER KEY: never expose this raw source.','internal-source.pdf'),
              ('primary',$3,'Primary 5',$2,'BSEC19 other-class topic',NULL,NULL),
              ('secondary',$4,'Primary 4',$5,'BSEC19 other-school topic',NULL,NULL),
-             ('primary',$6,NULL,$2,'BSEC19 shared class topic',NULL,NULL)`,
+             ('primary',$6,NULL,$2,'BSEC19 shared class topic',NULL,NULL)
+       RETURNING id, school_code`,
       [subjectIds[0], termIds[0], subjectIds[1], subjectIds[2], termIds[1], sharedSubjectId],
     );
+    const foreignSchoolTopicId = Number(topicRows.find((row: any) => row.school_code === 'secondary')?.id);
 
     const { rows: primaryQuestion } = await query(
       `INSERT INTO questions(school_code,subject_id,class_name,term_id,type,stem,options,correct_keys,marks,created_by)
@@ -275,6 +277,18 @@ test('learning content writes and reads reject cross-school subject, term and qu
       'raw curriculum source and teacher-only answer material must not be sent in the learner topic list');
     assert.equal('source_file' in topicListPayload.topics[0], false,
       'internal source filenames must not be sent in the learner topic list');
+
+    const mismatchedSchoolTopics = await get('/topics', mismatchedStudent.token);
+    assert.equal(mismatchedSchoolTopics.status, 403,
+      'a student with a roster school different from the authenticated account cannot browse either school curriculum');
+    const mismatchedStudyPlan = await get('/study-plan', mismatchedStudent.token);
+    assert.equal(mismatchedStudyPlan.status, 403,
+      'study-plan discovery must enforce the authenticated school association');
+    const mismatchedProgress = await fetch(started.baseUrl + '/topics/' + foreignSchoolTopicId + '/progress', {
+      method: 'POST', headers: headers(mismatchedStudent.token), body: JSON.stringify({}),
+    });
+    assert.equal(mismatchedProgress.status, 403,
+      'a student cannot mark a topic complete in a school different from the authenticated account');
 
     const studentSubjectsResponse = await get('/subjects', student.token);
     assert.equal(studentSubjectsResponse.status, 200);
