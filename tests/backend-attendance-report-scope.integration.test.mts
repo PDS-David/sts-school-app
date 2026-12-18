@@ -107,15 +107,15 @@ test('whole-class attendance and class-record reads enforce school and term owne
 
   try {
     const { rows: primaryTerms } = await query(
-      `INSERT INTO terms(name,academic_year,school_code,days_opened)
-       VALUES('1st Term',$1,'primary',20) RETURNING id`,
+      `INSERT INTO terms(name,academic_year,school_code,days_opened,is_current)
+       VALUES('1st Term',$1,'primary',20,TRUE) RETURNING id`,
       [year],
     );
     primaryTermId = Number(primaryTerms[0].id);
     await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) SELECT 'primary',$1,DATE '2026-12-18' - gs.n,'open' FROM generate_series(0,19) AS gs(n)", [primaryTermId]);
     const { rows: secondaryTerms } = await query(
-      `INSERT INTO terms(name,academic_year,school_code,days_opened)
-       VALUES('1st Term',$1,'secondary',20) RETURNING id`,
+      `INSERT INTO terms(name,academic_year,school_code,days_opened,is_current)
+       VALUES('1st Term',$1,'secondary',20,TRUE) RETURNING id`,
       [year],
     );
     secondaryTermId = Number(secondaryTerms[0].id);
