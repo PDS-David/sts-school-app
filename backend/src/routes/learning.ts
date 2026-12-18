@@ -101,6 +101,16 @@ async function resolveAuthenticatedStudent(user: AuthUser): Promise<StudentLearn
   return { student };
 }
 
+// Enforce the account-to-roster tenant binding on every student-facing learning
+// route, including materials and online examinations, not only curriculum topics.
+router.use(async (req, res, next) => {
+  if (req.user?.role !== 'student') return next();
+  const identity = await resolveAuthenticatedStudent(req.user);
+  if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
+  res.locals.studentLearningIdentity = identity.student;
+  return next();
+});
+
 type ContentReferenceError = { status: 400; error: string } | null;
 
 /**
