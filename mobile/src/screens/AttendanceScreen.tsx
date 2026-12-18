@@ -19,9 +19,14 @@ import { useAdminSchool } from '../api/AdminSchoolContext';
 import { SchoolSwitcherBar } from '../components/SchoolSwitcherBar';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageContainer, useIsWide } from '../components/layout';
-import { normalizeNextTermBegins, parseDaysOpenedInput } from '../utils/termSettings';
+import { normalizeNextTermBegins } from '../utils/termSettings';
 
 interface Student { id: string; full_name: string; class_name: string; }
+function attendanceDateInLagos(): string {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const part = (type: string) => parts.find(item => item.type === type)?.value ?? '';
+  return part('year') + '-' + part('month') + '-' + part('day');
+}
 
 export default function AttendanceScreen({ navigation, route }: any) {
   const { user } = useAuth();
@@ -301,12 +306,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
   // loaded; if another user has since changed the term, an ordinary attendance
   // save must NOT push those prefilled (stale) values back over the newer ones.
   const selectedTermRecord = terms.find(term => term.id === selTerm);
-  const savedDaysText = String(selectedTermRecord?.days_opened ?? '').trim();
   const savedNextTerm = String(selectedTermRecord?.next_term_begins ?? '').trim();
-  // days_opened is a school-wide setting only administrators may change; for a
-  // teacher the field is read-only and is never sent, so the server's 403 can
-  // never block their attendance save.
-  const daysChanged = isAdmin && daysOpened.trim() !== savedDaysText;
   const nextTermChanged = isAdmin && nextTermBegins.trim() !== savedNextTerm;
 
   const handleSave = async () => {
@@ -318,12 +318,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
     if (!selTerm) { setInfoDialog({ title: 'Select a term', message: 'Choose a term before saving attendance.' }); return; }
     if (!formReady) return;
 
-    const termUpdate: { days_opened?: number; next_term_begins?: string | null } = {};
-    if (daysChanged) {
-      const parsed = parseDaysOpenedInput(daysOpened);
-      if (parsed.ok === false) { setInfoDialog({ title: 'Invalid school days', message: parsed.error }); return; }
-      termUpdate.days_opened = parsed.value;
-    }
+    const termUpdate: { next_term_begins?: string | null } = {};
     if (nextTermChanged) {
       // Blank means "clear the date"; anything else must be a sensible label.
       const normalized = normalizeNextTermBegins(nextTermBegins);
@@ -391,7 +386,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
           namespace,
           termId,
           entries: payload,
-          put: (intentAt) => api.put('/attendance/bulk', { term_id: termId, entries: payload }, {
+          put: (intentAt) => api.put('/attendance/bulk', { term_id: termId, attendance_date: attendanceDateInLagos(), entries: payload }, {
             headers: {
               'Idempotency-Key': idempotencyKey,
               ...(effectiveSchoolCode ? { 'x-school-code': effectiveSchoolCode } : {}),
@@ -571,13 +566,13 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 onChangeText={setDaysOpened}
                 keyboardType="numeric"
                 placeholder="e.g. 60"
-                editable={isAdmin}
+                editable={false}
               />
               {Number(daysOpened) <= 0 && (
                 <Text style={styles.loadError}>
                   {isAdmin
-                    ? 'Set the actual number of school days opened (at least 1) before recording attendance.'
-                    : 'The administrator must configure Days School Opened to at least 1 before attendance can be recorded.'}
+                    ? 'Configure approved opening days in More → Attendance Calendar before recording attendance.'
+                    : 'The administrator must complete the Attendance Calendar before attendance can be recorded.'}
                 </Text>
               )}
             </View>

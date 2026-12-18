@@ -112,12 +112,14 @@ test('whole-class attendance and class-record reads enforce school and term owne
       [year],
     );
     primaryTermId = Number(primaryTerms[0].id);
+    await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) VALUES('primary',$1,'2026-12-18','open')", [primaryTermId]);
     const { rows: secondaryTerms } = await query(
       `INSERT INTO terms(name,academic_year,school_code,days_opened)
        VALUES('1st Term',$1,'secondary',20) RETURNING id`,
       [year],
     );
     secondaryTermId = Number(secondaryTerms[0].id);
+    await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) VALUES('secondary',$1,'2026-12-18','open')", [secondaryTermId]);
 
     const { rows: primaryStudents } = await query(
       `INSERT INTO students(full_name,class_name,school_code,admission_number)
@@ -224,13 +226,13 @@ test('whole-class attendance and class-record reads enforce school and term owne
     const saveAttendance = await fetch(`${started.baseUrl}/bulk`, {
       method: 'PUT',
       headers: { Authorization: `Bearer ${classTeacher.token}`, 'Content-Type': 'application/json', 'Idempotency-Key': 'report-scope-save-0001' },
-      body: JSON.stringify({ term_id: primaryTermId, entries: [{ student_id: studentIds[0], days_present: 15, expected_version: 1 }] }),
+      body: JSON.stringify({ term_id: primaryTermId, attendance_date: '2026-12-18', entries: [{ student_id: studentIds[0], days_present: 15, expected_version: 1 }] }),
     });
     assert.equal(saveAttendance.status, 200, 'assigned teachers can enter and correct physical-class attendance');
     const saveSecondClassAttendance = await fetch(`${started.baseUrl}/bulk`, {
       method: 'PUT',
       headers: { Authorization: `Bearer ${classTeacher.token}`, 'Content-Type': 'application/json', 'Idempotency-Key': 'report-scope-save-0002' },
-      body: JSON.stringify({ term_id: primaryTermId, entries: [{ student_id: studentIds[3], days_present: 16, expected_version: 1 }] }),
+      body: JSON.stringify({ term_id: primaryTermId, attendance_date: '2026-12-18', entries: [{ student_id: studentIds[3], days_present: 16, expected_version: 1 }] }),
     });
     assert.equal(saveSecondClassAttendance.status, 200, 'a class teacher can enter attendance for an additional assigned class');
     const saveRemarks = await fetch(`${started.baseUrl}/class-records`, {

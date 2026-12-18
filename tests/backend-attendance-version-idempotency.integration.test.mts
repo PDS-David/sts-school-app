@@ -53,6 +53,7 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
     ['AV/' + suffix.slice(0, 12)],
   );
   const termId = Number(terms[0].id);
+  await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) VALUES('primary',$1,'2026-12-18','open')", [termId]);
   const { rows: students } = await query(
     "INSERT INTO students(full_name,class_name,school_code,admission_number) " +
     "VALUES('Attendance Version A','Primary 1','primary',$1),('Attendance Version B','Primary 1','primary',$2) " +
@@ -99,11 +100,11 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
   const single = (studentId: string, days: number, expectedVersion: number, key: string) =>
     fetch(baseUrl, {
       method: 'PUT', headers: headers(key),
-      body: JSON.stringify({ student_id: studentId, term_id: termId, days_present: days, expected_version: expectedVersion }),
+      body: JSON.stringify({ student_id: studentId, term_id: termId, days_present: days, expected_version: expectedVersion, attendance_date: '2026-12-18' }),
     });
   const bulk = (entries: Array<{ student_id: string; days_present: number; expected_version: number }>, key: string) =>
     fetch(baseUrl + '/bulk', {
-      method: 'PUT', headers: headers(key), body: JSON.stringify({ term_id: termId, entries }),
+      method: 'PUT', headers: headers(key), body: JSON.stringify({ term_id: termId, attendance_date: '2026-12-18', entries }),
     });
   const state = async (studentId: string) => {
     const { rows } = await query(
