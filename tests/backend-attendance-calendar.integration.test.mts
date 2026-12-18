@@ -59,10 +59,14 @@ testRunner('administrator calendar configuration drives attendance dates and pre
 
     const configured = await fetch(base + '/attendance-calendar', {
       method: 'PUT', headers: headers(),
-      body: JSON.stringify({ school_code: 'primary', term_id: termId, open_days: ['2026-12-17'], holidays: ['2026-12-25'], closed_days: ['2026-12-26'] }),
+      body: JSON.stringify({ school_code: 'primary', term_id: termId, open_days: ['2026-12-17', '2026-12-20'], holidays: ['2026-12-25'], closed_days: ['2026-12-26'] }),
     });
     assert.equal(configured.status, 200, await configured.clone().text());
     assert.equal((await configured.json() as any).days_opened, 1);
+    const calendarView = await fetch(base + '/attendance-calendar?school_code=primary&term_id=' + termId, { headers: headers() });
+    const calendarViewBody = await calendarView.json() as any;
+    assert.equal(calendarViewBody.summary.days_opened, 1, 'only the past opening date counts as days already opened');
+    assert.equal(calendarViewBody.summary.scheduled_open_days, 2, 'future opening dates remain scheduled, not already opened');
     const crossSchool = await fetch(base + '/attendance-calendar', {
       method: 'PUT', headers: headers(),
       body: JSON.stringify({ school_code: 'secondary', term_id: secondaryTermId, open_days: ['2026-12-18'], holidays: [] }),
