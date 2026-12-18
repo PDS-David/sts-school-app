@@ -19,7 +19,7 @@ import { useAdminSchool } from '../api/AdminSchoolContext';
 import { SchoolSwitcherBar } from '../components/SchoolSwitcherBar';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageContainer, useIsWide } from '../components/layout';
-import { normalizeNextTermBegins, parseDaysOpenedInput } from '../utils/termSettings';
+import { normalizeNextTermBegins } from '../utils/termSettings';
 
 interface Student { id: string; full_name: string; class_name: string; }
 
@@ -301,12 +301,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
   // loaded; if another user has since changed the term, an ordinary attendance
   // save must NOT push those prefilled (stale) values back over the newer ones.
   const selectedTermRecord = terms.find(term => term.id === selTerm);
-  const savedDaysText = String(selectedTermRecord?.days_opened ?? '').trim();
   const savedNextTerm = String(selectedTermRecord?.next_term_begins ?? '').trim();
-  // days_opened is a school-wide setting only administrators may change; for a
-  // teacher the field is read-only and is never sent, so the server's 403 can
-  // never block their attendance save.
-  const daysChanged = false; // days_opened is derived from the approved attendance calendar.
   const nextTermChanged = isAdmin && nextTermBegins.trim() !== savedNextTerm;
 
   const handleSave = async () => {
@@ -318,8 +313,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
     if (!selTerm) { setInfoDialog({ title: 'Select a term', message: 'Choose a term before saving attendance.' }); return; }
     if (!formReady) return;
 
-    const termUpdate: { days_opened?: number; next_term_begins?: string | null } = {};
-    // days_opened is maintained by the administrator-controlled attendance calendar.
+    const termUpdate: { next_term_begins?: string | null } = {};
     if (nextTermChanged) {
       // Blank means "clear the date"; anything else must be a sensible label.
       const normalized = normalizeNextTermBegins(nextTermBegins);
