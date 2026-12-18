@@ -25,6 +25,7 @@ export default function AdminMoreScreen({ navigation }: any) {
   const ITEMS: { icon: keyof typeof Ionicons.glyphMap; label: string; sub: string; onPress?: () => void }[] = [
     { icon: 'megaphone-outline', label: 'Announcements', sub: 'Publish school and class notices', onPress: () => navigation.navigate('AdminAnnouncements') },
     { icon: 'calendar-outline', label: 'School Calendar', sub: 'Publish and manage school events', onPress: () => navigation.navigate('SchoolEvents') },
+    ...(user?.role === 'admin' ? [{ icon: 'calendar-outline' as const, label: 'Attendance Calendar', sub: 'Approve opening days and holidays separately for Primary and Secondary', onPress: () => navigation.navigate('AdminAttendanceCalendar') }] : []),
     { icon: 'person-outline', label: 'Users', sub: 'Manage teacher/parent/student/admin accounts', onPress: () => navigation.navigate('AdminUsers') },
     { icon: 'clipboard-outline', label: 'Registration Review', sub: 'Review teacher requests and approve actual teaching allocations', onPress: () => navigation.navigate('RegistrationReview') },
     { icon: 'document-text-outline', label: 'Class-term Results', sub: 'Check completeness, preview, download and print class result PDFs', onPress: () => navigation.navigate('ClassTermResults') },

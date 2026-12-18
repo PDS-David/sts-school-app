@@ -10,6 +10,24 @@ import { normalizeNextTermBegins, validateDaysOpenedValue } from '../utils/termS
 import { normalizeTermDate, validateTermDateOrder } from '../utils/termDates.js';
 
 const router = Router();
+
+async function refreshCalendarDaysOpened(schoolCode: string | null): Promise<void> {
+  if (!schoolCode) return;
+  const { rows: calendarTable } = await query("SELECT to_regclass('public.attendance_calendar_days') AS table_name");
+  if (!calendarTable[0]?.table_name) return; // pre-0035 schemas can still read term metadata safely
+  await query(
+    `UPDATE terms t SET days_opened=(
+       SELECT COUNT(*)::int FROM attendance_calendar_days d
+        WHERE d.term_id=t.id AND d.day_type='open'
+          AND d.calendar_date <= (now() AT TIME ZONE 'Africa/Lagos')::date
+     )
+     WHERE t.school_code=$1
+       AND EXISTS (SELECT 1 FROM attendance_calendar_days d WHERE d.term_id=t.id)`,
+    [schoolCode],
+  );
+}
+
+
 router.use(requireAuth);
 
 // ════════════════════════════════════════
@@ -59,6 +77,7 @@ router.get('/terms', async (req, res) => {
   } else if (user.role === 'finance_admin' && requested) {
     sc = requested;
   }
+  await refreshCalendarDaysOpened(sc);
   const { rows } = await query(
     'SELECT * FROM terms WHERE school_code=$1 ORDER BY academic_year DESC, id', [sc],
   );
@@ -85,6 +104,7 @@ router.get('/terms/current', async (req, res) => {
       sc = requested ?? null;
     }
   }
+  await refreshCalendarDaysOpened(sc);
   const { rows } = await query(
     'SELECT * FROM terms WHERE school_code=$1 AND is_current=TRUE LIMIT 1', [sc],
   );
@@ -213,6 +233,7 @@ router.put('/terms/:id', requireRole('admin'), async (req, res) => {
   if (days_opened === null) {
     return res.status(400).json({ error: 'days_opened cannot be cleared; omit it to leave it unchanged.' });
   }
+
   if (name !== undefined && !isValidSessionTermName(name)) {
     return res.status(400).json({
       error: `Term name must be one of: ${SESSION_TERM_NAMES.join(', ')}`,
@@ -255,6 +276,14 @@ router.put('/terms/:id', requireRole('admin'), async (req, res) => {
       return { ok: false as const, status: 404, error: 'Term not found' };
     }
 
+    // Serialize with calendar edits by checking the calendar only after the term row is locked.
+    if (days_opened !== undefined) {
+      const { rows: calendarRows } = await client.query('SELECT COUNT(*)::int AS count FROM attendance_calendar_days WHERE term_id=$1', [termId]);
+      if (Number(calendarRows[0]?.count ?? 0) > 0) {
+        return { ok: false as const, status: 409, error: 'Days School Opened is calculated from the approved Attendance Calendar. Edit the calendar instead of changing this number directly.' };
+      }
+    }
+
     if (start_date !== undefined || end_date !== undefined) {
       const existingStart = term.start_date == null ? null : new Date(String(term.start_date)).toISOString().slice(0, 10);
       const existingEnd = term.end_date == null ? null : new Date(String(term.end_date)).toISOString().slice(0, 10);
@@ -263,6 +292,17 @@ router.put('/terms/:id', requireRole('admin'), async (req, res) => {
         parsedEndDate.value ?? existingEnd,
       );
       if (dateRangeError) return { ok: false as const, status: 400, error: dateRangeError };
+      const { rows: calendarBounds } = await client.query(
+        'SELECT MIN(calendar_date)::text AS first_date, MAX(calendar_date)::text AS last_date FROM attendance_calendar_days WHERE term_id=$1',
+        [termId],
+      );
+      const firstCalendarDate = calendarBounds[0]?.first_date as string | null;
+      const lastCalendarDate = calendarBounds[0]?.last_date as string | null;
+      const nextStart = parsedStartDate.value ?? existingStart;
+      const nextEnd = parsedEndDate.value ?? existingEnd;
+      if ((firstCalendarDate && nextStart && firstCalendarDate < nextStart) || (lastCalendarDate && nextEnd && lastCalendarDate > nextEnd)) {
+        return { ok: false as const, status: 409, error: 'Term dates cannot exclude dates already recorded in the approved Attendance Calendar. Update the calendar first.' };
+      }
     }
 
     // days_opened is ONE value per (school, term), shared by every class in

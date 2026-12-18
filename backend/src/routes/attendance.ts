@@ -9,8 +9,44 @@ import { auditContextFromRequest, auditInTransaction } from '../utils/audit.js';
 import { checkTermSchoolScope, checkTransactionalStudentWriteScope } from '../utils/scope.js';
 import { attendanceRequestHash, claimAttendanceIdempotency, completeAttendanceIdempotency } from '../utils/attendanceIdempotency.js';
 import { isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from '../utils/teacherAuthorization.js';
+import { isIsoCalendarDate, normalizeDatabaseCalendarDate } from '../utils/attendanceCalendar.js';
 
 const router = Router();
+function lagosCalendarDate(): string {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const part = (type: string) => parts.find(item => item.type === type)?.value ?? '';
+  return part('year') + '-' + part('month') + '-' + part('day');
+}
+function validateCalendarDate(value: unknown): string {
+  const date = value === undefined || value === null || value === '' ? lagosCalendarDate() : value;
+  if (!isIsoCalendarDate(date)) throw Object.assign(new Error('attendance_date must be a real YYYY-MM-DD date.'), { statusCode: 400 });
+  return date;
+}
+async function assertOpenAttendanceDay(client: any, termId: number, attendanceDate: string, actorRole: string): Promise<number | null> {
+  const { rows: terms } = await client.query('SELECT days_opened, school_code, start_date, end_date, is_current FROM terms WHERE id=$1 FOR SHARE', [termId]);
+  const term = terms[0];
+  if (!term) throw Object.assign(new Error('Term not found.'), { statusCode: 404 });
+  if (actorRole === 'teacher' && term.is_current !== true) {
+    throw Object.assign(new Error('Attendance can only be entered for the current term. Select the current term or contact the administrator if the term is incorrectly marked.'), { statusCode: 403, code: 'ATTENDANCE_TERM_NOT_CURRENT' });
+  }
+  if (attendanceDate > lagosCalendarDate()) throw Object.assign(new Error('Attendance cannot be recorded for a future date. Check the device date and try again.'), { statusCode: 400, code: 'ATTENDANCE_FUTURE_DATE' });
+  const termStart = normalizeDatabaseCalendarDate(term.start_date);
+  const termEnd = normalizeDatabaseCalendarDate(term.end_date);
+  if ((termStart && attendanceDate < termStart) || (termEnd && attendanceDate > termEnd)) {
+    throw Object.assign(new Error('Attendance date is outside the approved term dates.'), { statusCode: 409, code: 'ATTENDANCE_NON_SCHOOL_DAY' });
+  }
+  const { rows: days } = await client.query('SELECT day_type FROM attendance_calendar_days WHERE term_id=$1 AND school_code=$2 AND calendar_date=$3 FOR SHARE', [termId, term.school_code, attendanceDate]);
+  if (!days[0]) throw Object.assign(new Error('This term has no approved opening-day entry for ' + attendanceDate + '. Ask the administrator to complete the Attendance Calendar.'), { statusCode: 409, code: 'ATTENDANCE_CALENDAR_NOT_CONFIGURED' });
+  if (days[0].day_type !== 'open') {
+    const label = days[0].day_type === 'holiday' ? 'holiday' : 'non-school day';
+    throw Object.assign(new Error('Attendance cannot be recorded on ' + attendanceDate + ' because it is marked as a ' + label + '.'), { statusCode: 409, code: 'ATTENDANCE_NON_SCHOOL_DAY' });
+  }
+  const { rows: openedRows } = await client.query(
+    "SELECT COUNT(*)::int AS days_opened FROM attendance_calendar_days WHERE term_id=$1 AND school_code=$2 AND day_type='open' AND calendar_date <= $3::date",
+    [termId, term.school_code, attendanceDate],
+  );
+  return Number(openedRows[0]?.days_opened ?? 0);
+}
 // T-003A-04: teacher authority here comes ONLY from approved teacher_assignments (central service).
 // Attendance and class-level report remarks are class-teacher operations, evaluated per class:
 // a subject assignment, a pending/inactive/rejected assignment and the legacy assigned_class fields
@@ -62,13 +98,15 @@ function validateDaysPresent(days_present: unknown, daysOpened: number | null): 
 
 // ── PUT /attendance (version-checked, idempotent upsert) ──────────────────────
 router.put('/', requireRole('admin', 'teacher'), async (req, res) => {
-  const { student_id, term_id, days_present, expected_version } = req.body as { student_id: string; term_id: number; days_present: number; expected_version: number };
+  const { student_id, term_id, days_present, expected_version, attendance_date } = req.body as { student_id: string; term_id: number; days_present: number; expected_version: number; attendance_date?: string };
   const key = req.get('Idempotency-Key')?.trim();
   if (!key || !/^[A-Za-z0-9][A-Za-z0-9._:-]{7,199}$/.test(key)) return res.status(400).json({ error: 'A valid Idempotency-Key header is required' });
   if (typeof student_id !== 'string' || !student_id || !Number.isSafeInteger(term_id) || term_id <= 0 || !Number.isSafeInteger(expected_version) || expected_version < 0 || days_present === undefined) {
     return res.status(400).json({ error: 'student_id, positive term_id, days_present and non-negative expected_version are required' });
   }
-  const requestHash = attendanceRequestHash('single', req.user!.school_code ?? null, { student_id, term_id, days_present, expected_version });
+  let attendanceDate: string;
+  try { attendanceDate = validateCalendarDate(attendance_date); } catch (error) { return res.status((error as any).statusCode ?? 400).json({ error: (error as Error).message }); }
+  const requestHash = attendanceRequestHash('single', req.user!.school_code ?? null, { student_id, term_id, days_present, expected_version, attendance_date: attendanceDate });
   try {
     const outcome = await withTransaction(async client => {
       const violation = await checkTransactionalStudentWriteScope(client, req.user!, student_id, 'attendance.write', term_id);
@@ -76,14 +114,14 @@ router.put('/', requireRole('admin', 'teacher'), async (req, res) => {
       const claim = await claimAttendanceIdempotency(client, req.user!.id, key, requestHash);
       if (claim.kind === 'replay') return { kind: 'response' as const, body: claim.response };
       if (claim.kind === 'mismatch') return { kind: 'mismatch' as const };
-      const { rows: termRows } = await client.query("SELECT days_opened FROM terms WHERE id=$1 FOR SHARE", [term_id]);
-      const validationError = validateDaysPresent(days_present, termRows[0]?.days_opened ?? null);
+      const daysOpened = await assertOpenAttendanceDay(client, term_id, attendanceDate, req.user!.role);
+      const validationError = validateDaysPresent(days_present, daysOpened);
       if (validationError) throw Object.assign(new Error(validationError), { statusCode: 400 });
       const { rows } = await client.query(
-        "INSERT INTO attendance(student_id,term_id,days_present,version) SELECT $1,$2,$3,1 WHERE $4=0 OR EXISTS (SELECT 1 FROM attendance WHERE student_id=$1 AND term_id=$2) " +
-        "ON CONFLICT(student_id,term_id) DO UPDATE SET days_present=EXCLUDED.days_present, version=attendance.version+1 " +
-        "WHERE attendance.version=$4 RETURNING id,student_id,term_id,days_present,version",
-        [student_id, term_id, days_present, expected_version],
+        "INSERT INTO attendance(student_id,term_id,days_present,version,last_attendance_date) SELECT $1,$2,$3,1,$5 WHERE $4=0 OR EXISTS (SELECT 1 FROM attendance WHERE student_id=$1 AND term_id=$2) " +
+        "ON CONFLICT(student_id,term_id) DO UPDATE SET days_present=EXCLUDED.days_present, version=attendance.version+1, last_attendance_date=EXCLUDED.last_attendance_date " +
+        "WHERE attendance.version=$4 RETURNING id,student_id,term_id,days_present,version,last_attendance_date",
+        [student_id, term_id, days_present, expected_version, attendanceDate],
       );
       if (!rows[0]) throw Object.assign(new Error('Attendance was changed by another request. Reload the latest version and try again.'), { statusCode: 409, code: 'ATTENDANCE_VERSION_CONFLICT' });
       await auditInTransaction(client, req.user!, 'save_attendance', 'attendance', String(rows[0].id), undefined,
@@ -158,7 +196,7 @@ router.get('/', requirePerm('attendance.read'), async (req, res) => {
 
 // ── PUT /attendance/bulk (atomic version-checked, idempotent batch) ───────────
 router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
-  const { entries, term_id } = req.body as { term_id: number; entries: Array<{ student_id: string; days_present: number; expected_version: number }> };
+  const { entries, term_id, attendance_date } = req.body as { term_id: number; attendance_date?: string; entries: Array<{ student_id: string; days_present: number; expected_version: number }> };
   const key = req.get('Idempotency-Key')?.trim();
   if (!key || !/^[A-Za-z0-9][A-Za-z0-9._:-]{7,199}$/.test(key)) return res.status(400).json({ error: 'A valid Idempotency-Key header is required' });
   if (!Array.isArray(entries) || !entries.length || !Number.isSafeInteger(term_id) || term_id <= 0) return res.status(400).json({ error: 'term_id and a non-empty entries array are required' });
@@ -171,7 +209,9 @@ router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
     if (seen.has(entry.student_id)) return res.status(400).json({ error: 'A student may appear only once in an attendance batch' });
     seen.add(entry.student_id);
   }
-  const requestHash = attendanceRequestHash('bulk', req.user!.school_code ?? null, { term_id, entries });
+  let attendanceDate: string;
+  try { attendanceDate = validateCalendarDate(attendance_date); } catch (error) { return res.status((error as any).statusCode ?? 400).json({ error: (error as Error).message }); }
+  const requestHash = attendanceRequestHash('bulk', req.user!.school_code ?? null, { term_id, attendance_date: attendanceDate, entries });
   try {
     const outcome = await withTransaction(async client => {
       const uniqueStudentIds = [...new Set(entries.map(e => e.student_id))].sort();
@@ -183,8 +223,7 @@ router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
       const claim = await claimAttendanceIdempotency(client, req.user!.id, key, requestHash);
       if (claim.kind === 'replay') return { kind: 'response' as const, body: claim.response };
       if (claim.kind === 'mismatch') return { kind: 'mismatch' as const };
-      const { rows: termRows } = await client.query("SELECT days_opened FROM terms WHERE id=$1 FOR SHARE", [term_id]);
-      const daysOpened = termRows[0]?.days_opened ?? null;
+      const daysOpened = await assertOpenAttendanceDay(client, term_id, attendanceDate, req.user!.role);
       for (const entry of entries) {
         const validationError = validateDaysPresent(entry.days_present, daysOpened);
         if (validationError) throw Object.assign(new Error(validationError + ' (student ' + entry.student_id + ')'), { statusCode: 400 });
@@ -192,10 +231,10 @@ router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
       const savedRows: Array<Record<string, unknown>> = [];
       for (const entry of [...entries].sort((x, y) => x.student_id.localeCompare(y.student_id))) {
         const { rows } = await client.query(
-          "INSERT INTO attendance(student_id,term_id,days_present,version) SELECT $1,$2,$3,1 WHERE $4=0 OR EXISTS (SELECT 1 FROM attendance WHERE student_id=$1 AND term_id=$2) " +
-          "ON CONFLICT(student_id,term_id) DO UPDATE SET days_present=EXCLUDED.days_present, version=attendance.version+1 " +
-          "WHERE attendance.version=$4 RETURNING id,student_id,term_id,days_present,version",
-          [entry.student_id, term_id, entry.days_present, entry.expected_version],
+          "INSERT INTO attendance(student_id,term_id,days_present,version,last_attendance_date) SELECT $1,$2,$3,1,$5 WHERE $4=0 OR EXISTS (SELECT 1 FROM attendance WHERE student_id=$1 AND term_id=$2) " +
+          "ON CONFLICT(student_id,term_id) DO UPDATE SET days_present=EXCLUDED.days_present, version=attendance.version+1, last_attendance_date=EXCLUDED.last_attendance_date " +
+          "WHERE attendance.version=$4 RETURNING id,student_id,term_id,days_present,version,last_attendance_date",
+          [entry.student_id, term_id, entry.days_present, entry.expected_version, attendanceDate],
         );
         if (!rows[0]) throw Object.assign(new Error('Attendance for student ' + entry.student_id + ' was changed by another request. Reload the latest versions and try again.'), { statusCode: 409, code: 'ATTENDANCE_VERSION_CONFLICT' });
         savedRows.push(rows[0] as Record<string, unknown>);

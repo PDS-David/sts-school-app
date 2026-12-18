@@ -19,9 +19,14 @@ import { useAdminSchool } from '../api/AdminSchoolContext';
 import { SchoolSwitcherBar } from '../components/SchoolSwitcherBar';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageContainer, useIsWide } from '../components/layout';
-import { normalizeNextTermBegins, parseDaysOpenedInput } from '../utils/termSettings';
+import { normalizeNextTermBegins } from '../utils/termSettings';
 
 interface Student { id: string; full_name: string; class_name: string; }
+function attendanceDateInLagos(): string {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const part = (type: string) => parts.find(item => item.type === type)?.value ?? '';
+  return part('year') + '-' + part('month') + '-' + part('day');
+}
 
 export default function AttendanceScreen({ navigation, route }: any) {
   const { user } = useAuth();
@@ -236,6 +241,13 @@ export default function AttendanceScreen({ navigation, route }: any) {
         const unclassified409Failures = activeFailed.filter(item =>
           item.status === 409 && !item.code && belongsToCurrentAttendance(item)
         );
+        // Calendar policy rejections are not version conflicts. Preserve their values and show the
+        // server's exact administrator action; a later successful save safely clears the failed copy.
+        const attendancePolicyFailures = activeFailed.filter(item =>
+          ([400, 403, 409].includes(item.status ?? 0)) &&
+          (item.code === 'ATTENDANCE_CALENDAR_NOT_CONFIGURED' || item.code === 'ATTENDANCE_NON_SCHOOL_DAY' || item.code === 'ATTENDANCE_FUTURE_DATE' || item.code === 'ATTENDANCE_TERM_NOT_CURRENT') &&
+          belongsToCurrentAttendance(item)
+        );
         const replayConflictEntries = conflicts.flatMap(item => {
           const { item: current } = withoutStaleAttendance(item, intents);
           return (current?.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id));
@@ -245,6 +257,10 @@ export default function AttendanceScreen({ navigation, route }: any) {
           return (current?.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id));
         });
         const unclassified409Entries = unclassified409Failures.flatMap(item => {
+          const { item: current } = withoutStaleAttendance(item, intents);
+          return (current?.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id));
+        });
+        const policyFailureEntries = attendancePolicyFailures.flatMap(item => {
           const { item: current } = withoutStaleAttendance(item, intents);
           return (current?.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id));
         });
@@ -263,11 +279,11 @@ export default function AttendanceScreen({ navigation, route }: any) {
         if (replayRecord && conflicts.length) {
           await saveAttendanceConflict(replayRecord);
         }
-        const conflictEntries = [...replayConflictEntries, ...durableEntries, ...idempotencyReplayEntries, ...unclassified409Entries];
+        const conflictEntries = [...replayConflictEntries, ...durableEntries, ...idempotencyReplayEntries, ...unclassified409Entries, ...policyFailureEntries];
         const serverForm = buildAttendanceForm(classStudents, r.data.attendance ?? [], []);
         const form = buildAttendanceForm(classStudents, r.data.attendance ?? [], [...pending, ...conflictEntries]);
         setAttendanceVersions(captureAttendanceVersions(rosterIds, r.data.attendance ?? [], scope));
-        setConflictFailedIds(resolutionPending ? [...resolvedFailedIds] : [...conflicts, ...idempotencyFailures, ...unclassified409Failures].map(item => item.id));
+        setConflictFailedIds(resolutionPending ? [...resolvedFailedIds] : [...conflicts, ...idempotencyFailures, ...unclassified409Failures, ...attendancePolicyFailures].map(item => item.id));
         setConflictRecord(resolutionPending ? activeConflict : replayRecord);
         setConflictServerValues({});
         setResolutionCleanupPending(resolutionPending);
@@ -275,7 +291,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
         setEntries(form);
         // For a conflicted offline save, compare preserved local values with the fresh server baseline
         // so the teacher can deliberately re-submit them against the newly loaded versions.
-        setLoadedEntries(resolutionPending || conflicts.length || idempotencyFailures.length || unclassified409Failures.length || replayRecord ? serverForm : form);
+        setLoadedEntries(resolutionPending || conflicts.length || idempotencyFailures.length || unclassified409Failures.length || attendancePolicyFailures.length || replayRecord ? serverForm : form);
         setLoadedKey(selectionKey);
         setLoadNotice([
           r.fromCache ? 'Offline: showing the attendance last loaded on this device. It may be out of date.' : '',
@@ -283,6 +299,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
           conflicts.length ? 'A previous offline save conflicted with a newer server version. Your entered values are preserved; reload the latest versions before resolving.' : '',
           idempotencyFailures.length ? 'A previous attendance request was rejected because its idempotency key was reused with a different payload. Your entries are preserved; this is not a version conflict. Review them and press Save Attendance to send a new request.' : '',
           unclassified409Failures.length ? 'An earlier attendance request was rejected with an unclassified HTTP 409. Its entries are retained, but it cannot safely be treated as a version conflict. Review them and save again to create a new request.' : '',
+          attendancePolicyFailures.length ? attendancePolicyFailures.map(item => item.error).filter(Boolean).join(' ') + ' The affected entries remain on this device. Follow the server instruction, then retry on a permitted term and date.' : '',
           resolutionPending ? 'A previous attendance save was already accepted. Local recovery cleanup is pending; do not submit these values again.' : '',
         ].filter(Boolean).join(' '));
       })
@@ -301,12 +318,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
   // loaded; if another user has since changed the term, an ordinary attendance
   // save must NOT push those prefilled (stale) values back over the newer ones.
   const selectedTermRecord = terms.find(term => term.id === selTerm);
-  const savedDaysText = String(selectedTermRecord?.days_opened ?? '').trim();
   const savedNextTerm = String(selectedTermRecord?.next_term_begins ?? '').trim();
-  // days_opened is a school-wide setting only administrators may change; for a
-  // teacher the field is read-only and is never sent, so the server's 403 can
-  // never block their attendance save.
-  const daysChanged = isAdmin && daysOpened.trim() !== savedDaysText;
   const nextTermChanged = isAdmin && nextTermBegins.trim() !== savedNextTerm;
 
   const handleSave = async () => {
@@ -318,12 +330,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
     if (!selTerm) { setInfoDialog({ title: 'Select a term', message: 'Choose a term before saving attendance.' }); return; }
     if (!formReady) return;
 
-    const termUpdate: { days_opened?: number; next_term_begins?: string | null } = {};
-    if (daysChanged) {
-      const parsed = parseDaysOpenedInput(daysOpened);
-      if (parsed.ok === false) { setInfoDialog({ title: 'Invalid school days', message: parsed.error }); return; }
-      termUpdate.days_opened = parsed.value;
-    }
+    const termUpdate: { next_term_begins?: string | null } = {};
     if (nextTermChanged) {
       // Blank means "clear the date"; anything else must be a sensible label.
       const normalized = normalizeNextTermBegins(nextTermBegins);
@@ -332,13 +339,17 @@ export default function AttendanceScreen({ navigation, route }: any) {
     }
     const termUpdateRequested = Object.keys(termUpdate).length > 0;
 
-    const targetDays = termUpdate.days_opened ?? Number(selectedTermRecord?.days_opened ?? 0);
+    if (!isAdmin && selectedTermRecord?.is_current === false) {
+      setAttendanceError('Attendance can only be entered for the current term. Select the current term or contact the administrator if the term is incorrectly marked.');
+      return;
+    }
+    const targetDays = Number(selectedTermRecord?.days_opened ?? 0);
     if (!Number.isSafeInteger(targetDays) || targetDays <= 0) {
       setInfoDialog({
         title: 'Configure days school opened',
         message: isAdmin
-          ? 'Set Days School Opened to the actual number of days the school has opened this term (at least 1), then save attendance again.'
-          : 'Attendance cannot be recorded yet. Ask the administrator to set Days School Opened to at least 1 for this term in the term settings.',
+          ? 'Configure approved opening days in More → Attendance Calendar before recording attendance.'
+          : 'The administrator must complete the Attendance Calendar before attendance can be recorded.',
       });
       return;
     }
@@ -370,7 +381,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
           // selected-term effect reset the form, so a retry cannot resend them.
           setTerms(prev => prev.map(term => term.id === selTerm ? {
             ...term,
-            days_opened: serverTerm?.days_opened ?? termUpdate.days_opened ?? term.days_opened,
+            days_opened: serverTerm?.days_opened ?? term.days_opened,
             next_term_begins: serverTerm
               ? serverTerm.next_term_begins
               : ('next_term_begins' in termUpdate ? termUpdate.next_term_begins : term.next_term_begins),
@@ -391,7 +402,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
           namespace,
           termId,
           entries: payload,
-          put: (intentAt) => api.put('/attendance/bulk', { term_id: termId, entries: payload }, {
+          put: (intentAt) => api.put('/attendance/bulk', { term_id: termId, attendance_date: attendanceDateInLagos(), entries: payload }, {
             headers: {
               'Idempotency-Key': idempotencyKey,
               ...(effectiveSchoolCode ? { 'x-school-code': effectiveSchoolCode } : {}),
@@ -571,13 +582,13 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 onChangeText={setDaysOpened}
                 keyboardType="numeric"
                 placeholder="e.g. 60"
-                editable={isAdmin}
+                editable={false}
               />
               {Number(daysOpened) <= 0 && (
                 <Text style={styles.loadError}>
                   {isAdmin
-                    ? 'Set the actual number of school days opened (at least 1) before recording attendance.'
-                    : 'The administrator must configure Days School Opened to at least 1 before attendance can be recorded.'}
+                    ? 'Configure approved opening days in More → Attendance Calendar before recording attendance.'
+                    : 'The administrator must complete the Attendance Calendar before attendance can be recorded.'}
                 </Text>
               )}
             </View>

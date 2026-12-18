@@ -53,6 +53,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Bootstrap disposable PostgreSQL schema
         run: npm run db:bootstrap --workspace=backend
+      - name: Apply numbered migrations to disposable PostgreSQL schema
+        run: npm run db:migrate --workspace=backend
       - name: Run academic term tenant-isolation regressions
         run: node --import tsx --test tests/backend-term-school-isolation.integration.test.mts
       - name: Run whole-class attendance scope regressions

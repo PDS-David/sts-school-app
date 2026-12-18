@@ -46,13 +46,14 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
   const { rows: currentTerms } = await query(
     "SELECT academic_year FROM terms WHERE school_code='primary' AND is_current=TRUE ORDER BY id DESC LIMIT 1",
   );
-  assert.ok(currentTerms[0], 'seeded current primary-school term exists');
-  const progressionYear = String(currentTerms[0].academic_year);
+  const progressionYear = String(currentTerms[0]?.academic_year ?? ('AV/' + suffix.slice(0, 12)));
+  await query("UPDATE terms SET is_current=FALSE WHERE school_code='primary'");
   const { rows: terms } = await query(
-    "INSERT INTO terms(name,academic_year,school_code,days_opened,is_current) VALUES('1st Term',$1,'primary',100,FALSE) RETURNING id,academic_year",
+    "INSERT INTO terms(name,academic_year,school_code,days_opened,is_current) VALUES('1st Term',$1,'primary',100,TRUE) RETURNING id,academic_year",
     ['AV/' + suffix.slice(0, 12)],
   );
   const termId = Number(terms[0].id);
+  await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) SELECT 'primary',$1,DATE '2026-12-18' - gs.n,'open' FROM generate_series(0,99) AS gs(n)", [termId]);
   const { rows: students } = await query(
     "INSERT INTO students(full_name,class_name,school_code,admission_number) " +
     "VALUES('Attendance Version A','Primary 1','primary',$1),('Attendance Version B','Primary 1','primary',$2) " +
@@ -99,11 +100,11 @@ test('attendance versions, stale conflicts, atomic bulk writes and durable idemp
   const single = (studentId: string, days: number, expectedVersion: number, key: string) =>
     fetch(baseUrl, {
       method: 'PUT', headers: headers(key),
-      body: JSON.stringify({ student_id: studentId, term_id: termId, days_present: days, expected_version: expectedVersion }),
+      body: JSON.stringify({ student_id: studentId, term_id: termId, days_present: days, expected_version: expectedVersion, attendance_date: '2026-12-18' }),
     });
   const bulk = (entries: Array<{ student_id: string; days_present: number; expected_version: number }>, key: string) =>
     fetch(baseUrl + '/bulk', {
-      method: 'PUT', headers: headers(key), body: JSON.stringify({ term_id: termId, entries }),
+      method: 'PUT', headers: headers(key), body: JSON.stringify({ term_id: termId, attendance_date: '2026-12-18', entries }),
     });
   const state = async (studentId: string) => {
     const { rows } = await query(

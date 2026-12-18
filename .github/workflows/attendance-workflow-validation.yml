@@ -74,9 +74,9 @@ jobs:
       - name: Apply numbered migrations
         run: npm run db:migrate --workspace=backend
       - name: Verify server-side class-teacher authorization and school/class scope
-        run: node --import tsx --test tests/backend-attendance-remarks-teacher-authorization.integration.test.mts tests/backend-attendance-report-scope.integration.test.mts
+        run: node --import tsx --test --test-concurrency=1 tests/backend-attendance-remarks-teacher-authorization.integration.test.mts tests/backend-attendance-report-scope.integration.test.mts
       - name: Verify attendance bulk-write atomicity
-        run: node --import tsx --test tests/backend-attendance-bulk.integration.test.mts
+        run: node --import tsx --test --test-concurrency=1 tests/backend-attendance-bulk.integration.test.mts
       - name: Approved-assignment attendance access tests
         run: npm run test:mobile:attendance-access
       - name: Attendance workflow, ordering and offline replay tests

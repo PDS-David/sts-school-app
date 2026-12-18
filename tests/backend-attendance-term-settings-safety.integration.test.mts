@@ -93,12 +93,15 @@ async function withFixture(
   const termIds: number[] = [];
   let server: Server | undefined;
   try {
+    await query("UPDATE terms SET is_current=FALSE WHERE school_code IN ('primary','secondary')");
     const { rows: pt } = await query(
-      `INSERT INTO terms(name,academic_year,school_code,days_opened,next_term_begins)
-       VALUES('1st Term',$1,'primary',$2,$3) RETURNING id`, [year, daysOpened, nextTerm]);
+      `INSERT INTO terms(name,academic_year,school_code,days_opened,next_term_begins,is_current)
+       VALUES('1st Term',$1,'primary',$2,$3,TRUE) RETURNING id`, [year, daysOpened, nextTerm]);
+
     const { rows: st } = await query(
-      `INSERT INTO terms(name,academic_year,school_code,days_opened,next_term_begins)
-       VALUES('1st Term',$1,'secondary',$2,'Secondary date') RETURNING id`, [year, daysOpened]);
+      `INSERT INTO terms(name,academic_year,school_code,days_opened,next_term_begins,is_current)
+       VALUES('1st Term',$1,'secondary',$2,'Secondary date',TRUE) RETURNING id`, [year, daysOpened]);
+
     const termId = Number(pt[0].id);
     const otherSchoolTermId = Number(st[0].id);
     termIds.push(termId, otherSchoolTermId);
@@ -155,7 +158,8 @@ async function withFixture(
           const { rows } = await query('SELECT version FROM attendance WHERE student_id=$1 AND term_id=$2', [entry.student_id, body.term_id]);
           return { ...entry, expected_version: entry.expected_version ?? Number(rows[0]?.version ?? 0) };
         }));
-        return fetch(`${baseUrl}/attendance/bulk`, { method: 'PUT', headers: { authorization: `Bearer ${actor.token}`, 'content-type': 'application/json', 'Idempotency-Key': randomUUID() }, body: JSON.stringify({ ...body, entries }) });
+        await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) SELECT t.school_code,t.id,DATE '2026-12-18' - gs.n,'open' FROM terms t CROSS JOIN LATERAL generate_series(0,GREATEST(t.days_opened,0)-1) AS gs(n) WHERE t.id=$1 AND t.days_opened>0 ON CONFLICT(term_id,calendar_date) DO NOTHING", [body.term_id]);
+        return fetch(`${baseUrl}/attendance/bulk`, { method: 'PUT', headers: { authorization: `Bearer ${actor.token}`, 'content-type': 'application/json', 'Idempotency-Key': randomUUID() }, body: JSON.stringify({ ...body, attendance_date: '2026-12-18', entries }) });
       },
       post: (actor, body) => send('POST', '/academic/terms', actor, body),
       term: async (id = termId) => {
@@ -201,7 +205,7 @@ async function auditRows(termId: number) {
 test('an ordinary attendance save never overwrites newer term settings with stale form values', async () => {
   await withFixture({ daysOpened: 60, nextTerm: 'Original date' }, async c => {
     // Teacher A's screen loaded days_opened=60 / 'Original date'. Meanwhile an admin updated both.
-    const adminUpdate = await c.put(c.termId, c.schoolAdmin, { days_opened: 70, next_term_begins: 'Newer date' });
+    const adminUpdate = await c.put(c.termId, c.schoolAdmin, { next_term_begins: 'Newer date' });
     assert.equal(adminUpdate.status, 200);
 
     // The fixed client sends ONLY attendance. Even a stale client that still includes the old
@@ -212,7 +216,7 @@ test('an ordinary attendance save never overwrites newer term settings with stal
     });
     assert.equal(save.status, 200);
     const after = await c.term();
-    assert.equal(after.days_opened, 70, 'attendance save must not roll days_opened back to the stale value');
+    assert.equal(after.days_opened, 60, 'attendance save must not overwrite the calendar-derived opening-day count');
     assert.equal(after.next_term_begins, 'Newer date', 'attendance save must not restore the stale next-term date');
   });
 });
@@ -220,7 +224,7 @@ test('an ordinary attendance save never overwrites newer term settings with stal
 test('a term update changes only the fields it sends (no stale sibling overwrite)', async () => {
   await withFixture({ daysOpened: 60, nextTerm: 'Keep me' }, async c => {
     const daysOnly = await c.put(c.termId, c.schoolAdmin, { days_opened: 62 });
-    assert.equal(daysOnly.status, 200);
+    assert.equal(daysOnly.status, 200, 'the initial term setting remains available before a calendar is configured');
     assert.deepEqual(
       { d: (await c.term()).days_opened, n: (await c.term()).next_term_begins }, { d: 62, n: 'Keep me' });
 
@@ -583,7 +587,7 @@ test('teachers can record and manage attendance for their assigned class', async
   });
 });
 
-test('teacher attendance keeps working while days_opened is protected, and still respects it', async () => {
+test('teacher attendance uses the approved calendar and direct days_opened edits are blocked afterwards', async () => {
   await withFixture({ daysOpened: 60, nextTerm: 'Keep me' }, async c => {
     // The teacher is refused the school-wide setting...
     assert.equal((await c.put(c.termId, c.teacherA, { days_opened: 90 })).status, 403);
@@ -593,14 +597,13 @@ test('teacher attendance keeps working while days_opened is protected, and still
     // They remain validated against the admin-controlled value.
     const tooMany = await c.bulk(c.teacherA, { term_id: c.termId, entries: [{ student_id: c.studentA, days_present: 61 }] });
     assert.equal(tooMany.status, 400);
-    // After an administrator raises it, the teacher can use the new headroom without ever touching the setting.
-    assert.equal((await c.put(c.termId, c.schoolAdmin, { days_opened: 70 })).status, 200);
+    // Once the calendar exists, the count is derived and the old numeric field cannot override it.
+    assert.equal((await c.put(c.termId, c.schoolAdmin, { days_opened: 70 })).status, 409);
     const more = await c.bulk(c.teacherA, { term_id: c.termId, entries: [{ student_id: c.studentA, days_present: 65 }] });
-    assert.equal(more.status, 200);
-    // ...which in turn becomes the administrator's floor.
+    assert.equal(more.status, 400);
     assert.equal((await c.put(c.termId, c.schoolAdmin, { days_opened: 64 })).status, 409);
     const after = await c.term();
-    assert.deepEqual({ d: after.days_opened, n: after.next_term_begins }, { d: 70, n: 'Keep me' });
+    assert.deepEqual({ d: after.days_opened, n: after.next_term_begins }, { d: 60, n: 'Keep me' });
   });
 });
 
@@ -618,14 +621,13 @@ test('an administrator days_opened update leaves every other term setting untouc
 });
 
 
-test('attendance treats zero days_opened as unset and enforces its configured maximum', async () => {
+test('attendance rejects a missing calendar even when days_opened is zero', async () => {
   await withFixture({ daysOpened: 0 }, async ctx => {
     const unconfigured = await ctx.bulk(ctx.teacherA, {
       term_id: ctx.termId, entries: [{ student_id: ctx.studentA, days_present: 0 }],
     });
-    assert.equal(unconfigured.status, 200, 'zero days_opened is treated as an unset limit so teachers can record attendance');
-    assert.equal(Number((await query('SELECT days_present FROM attendance WHERE student_id=$1 AND term_id=$2', [ctx.studentA, ctx.termId])).rows[0]?.days_present), 0,
-      'attendance is persisted while the term limit is unset');
+    assert.equal(unconfigured.status, 409, 'attendance is rejected until the administrator approves an opening day');
+    assert.equal((await unconfigured.json() as any).code, 'ATTENDANCE_CALENDAR_NOT_CONFIGURED');
 
     const configured = await ctx.put(ctx.termId, ctx.schoolAdmin, { days_opened: 1 });
     assert.equal(configured.status, 200, 'administrator can configure the term before attendance');

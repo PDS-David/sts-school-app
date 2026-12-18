@@ -160,13 +160,16 @@ test('teacher attendance metadata follows the selected term instead of retaining
 test('attendance saves send term metadata only when the teacher deliberately edited it, and report each outcome', () => {
   const attendance = read('mobile/src/screens/AttendanceScreen.tsx');
   // Dirty tracking against the term as loaded/saved, not against whatever is typed.
-  assert.ok(attendance.includes('const daysChanged = isAdmin && daysOpened.trim() !== savedDaysText'));
+  assert.ok(!attendance.includes('const daysChanged = isAdmin && daysOpened.trim() !== savedDaysText'));
   assert.ok(attendance.includes('const nextTermChanged = isAdmin && nextTermBegins.trim() !== savedNextTerm'));
   assert.ok(attendance.includes('{isAdmin && (') && attendance.includes('label="Next Term Begins"'), 'only administrators see the next-term editor');
-  assert.ok(attendance.includes('if (daysChanged) {'));
+  assert.ok(!attendance.includes('if (daysChanged) {'));
   assert.ok(attendance.includes('if (nextTermChanged) {'));
   // days_opened is administrator-only: read-only for teachers and never sent by them.
-  assert.ok(attendance.includes('editable={isAdmin}'));
+  assert.ok(attendance.includes('editable={false}'), 'days_opened is read-only because the calendar owns the count');
+  assert.ok(attendance.includes('attendance_date: attendanceDateInLagos()'), 'the original school-local register date is part of the offline-safe write payload');
+  assert.ok(attendance.includes('attendancePolicyFailures'), 'offline calendar rejections are restored and shown to the teacher');
+  assert.ok(attendance.includes('selectedTermRecord?.is_current === false'), 'teachers cannot submit attendance for a non-current term');
   // The old unconditional prefilled-value payload must be gone.
   assert.ok(!attendance.includes('days_opened: daysOpened.trim() ? Number(daysOpened) : undefined'));
   assert.ok(!attendance.includes('next_term_begins: nextTermBegins.trim() || undefined'));
@@ -271,12 +274,15 @@ test('rejected teachers are restored to review and cannot be approved from the g
 });
 
 
-test('term setup requires an explicit days-opened value and attendance explains missing configuration', () => {
+test('term setup requires approved dates and attendance calendar owns opening-day configuration', () => {
   const terms = read('mobile/src/screens/AcademicMgmtScreens.tsx');
+  const calendar = read('mobile/src/screens/admin/AdminAttendanceCalendarScreen.tsx');
   const attendance = read('mobile/src/screens/AttendanceScreen.tsx');
-  assert.ok(terms.includes('if (!form.days_opened.trim())'));
-  assert.ok(terms.includes('Days School Opened (required)'));
-  assert.ok(terms.includes('attendance cannot be recorded until an administrator configures at least 1 day'));
-  assert.ok(attendance.includes('Configure days school opened'));
-  assert.ok(attendance.includes('The administrator must configure Days School Opened to at least 1'));
+  assert.ok(terms.includes('if (!form.start_date.trim() || !form.end_date.trim())'), 'new terms require approved dates');
+  assert.ok(terms.includes('days_opened: 0'), 'new terms do not invent an opening-day count');
+  assert.ok(terms.includes('More → Attendance Calendar'), 'the admin is directed to configure approved opening dates after term creation');
+  assert.ok(calendar.includes('Approved term start date (YYYY-MM-DD)') && calendar.includes('Approved term end date (YYYY-MM-DD)'), 'the calendar can set approved dates for existing terms');
+  assert.ok(calendar.includes('Save approved calendar'));
+  assert.ok(attendance.includes('Configure approved opening days in More → Attendance Calendar'));
+  assert.ok(attendance.includes('The administrator must complete the Attendance Calendar'));
 });

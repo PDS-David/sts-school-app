@@ -1,0 +1,111 @@
+name: Attendance calendar validation
+on:
+  pull_request:
+    paths:
+      - "backend/src/routes/attendance.ts"
+      - "backend/src/routes/academic.ts"
+      - "backend/src/routes/attendanceCalendar.ts"
+      - "backend/src/utils/attendanceCalendar.ts"
+      - "backend/src/index.ts"
+      - "backend/migrations/0035_attendance_calendar.sql"
+      - "mobile/src/screens/AttendanceScreen.tsx"
+      - "mobile/src/screens/AcademicMgmtScreens.tsx"
+      - "mobile/src/offline/attendanceQueue.ts"
+      - "mobile/src/offline/attendanceOrdering.ts"
+      - "tests/mobile/attendance-workflow.test.mts"
+      - "tests/mobile/attendance-ordering.test.mts"
+      - "tests/mobile/attendance-versioning.test.mts"
+      - "tests/mobile/attendance-conflicts.test.mts"
+      - "tests/mobile/frontend-contracts.test.mts"
+      - "mobile/src/screens/admin/AdminAttendanceCalendarScreen.tsx"
+      - "mobile/src/navigation/AdminTabs.tsx"
+      - "mobile/src/screens/admin/AdminMoreScreen.tsx"
+      - "tests/attendance-calendar.test.mts"
+      - "tests/backend-attendance-calendar.integration.test.mts"
+      - "tests/backend-attendance-version-idempotency.integration.test.mts"
+      - "tests/backend-attendance-report-scope.integration.test.mts"
+      - "tests/backend-attendance-term-settings-safety.integration.test.mts"
+      - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
+      - ".github/workflows/attendance-calendar-validation.yml"
+  push:
+    branches: [master]
+    paths:
+      - "backend/src/routes/attendance.ts"
+      - "backend/src/routes/academic.ts"
+      - "backend/src/routes/attendanceCalendar.ts"
+      - "backend/src/utils/attendanceCalendar.ts"
+      - "backend/src/index.ts"
+      - "backend/migrations/0035_attendance_calendar.sql"
+      - "mobile/src/screens/AttendanceScreen.tsx"
+      - "mobile/src/screens/AcademicMgmtScreens.tsx"
+      - "mobile/src/offline/attendanceQueue.ts"
+      - "mobile/src/offline/attendanceOrdering.ts"
+      - "tests/mobile/attendance-workflow.test.mts"
+      - "tests/mobile/attendance-ordering.test.mts"
+      - "tests/mobile/attendance-versioning.test.mts"
+      - "tests/mobile/attendance-conflicts.test.mts"
+      - "tests/mobile/frontend-contracts.test.mts"
+      - "mobile/src/screens/admin/AdminAttendanceCalendarScreen.tsx"
+      - "mobile/src/navigation/AdminTabs.tsx"
+      - "mobile/src/screens/admin/AdminMoreScreen.tsx"
+      - "tests/attendance-calendar.test.mts"
+      - "tests/backend-attendance-calendar.integration.test.mts"
+      - "tests/backend-attendance-version-idempotency.integration.test.mts"
+      - "tests/backend-attendance-report-scope.integration.test.mts"
+      - "tests/backend-attendance-term-settings-safety.integration.test.mts"
+      - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
+      - ".github/workflows/attendance-calendar-validation.yml"
+permissions:
+  contents: read
+concurrency:
+  group: attendance-calendar-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+jobs:
+  attendance-calendar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sts_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sts_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/sts_test
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run db:bootstrap --workspace=backend
+      - run: npm run db:migrate --workspace=backend
+      - name: Calendar date and range regression tests
+        run: node --import tsx --test --test-concurrency=1 tests/attendance-calendar.test.mts tests/backend-attendance-calendar.integration.test.mts
+      - name: Existing attendance API and idempotency regression tests
+        run: node --import tsx --test --test-concurrency=1 tests/backend-attendance-bulk.integration.test.mts tests/backend-attendance-version-idempotency.integration.test.mts tests/backend-attendance-report-scope.integration.test.mts tests/backend-attendance-term-settings-safety.integration.test.mts tests/backend-attendance-remarks-teacher-authorization.integration.test.mts
+      - name: Existing mobile offline, retry and conflict recovery regressions
+        run: npm run test:mobile:offline
+      - name: Attendance authorization access regressions
+        run: npm run test:mobile:attendance-access
+      - name: Mobile frontend contract regressions
+        run: npm run test:mobile:frontend-contracts
+      - name: Backend TypeScript build
+        run: npm run build --workspace=backend
+      - name: Mobile TypeScript validation
+        run: npm run mobile:typecheck
+      - name: Android JavaScript bundle
+        working-directory: mobile
+        env:
+          CI: "1"
+        run: npx expo export --platform android --output-dir ../artifacts/attendance-calendar-android
