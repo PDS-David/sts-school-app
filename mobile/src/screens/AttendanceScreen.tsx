@@ -377,7 +377,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
           // selected-term effect reset the form, so a retry cannot resend them.
           setTerms(prev => prev.map(term => term.id === selTerm ? {
             ...term,
-            days_opened: serverTerm?.days_opened ?? termUpdate.days_opened ?? term.days_opened,
+            days_opened: serverTerm?.days_opened ?? term.days_opened,
             next_term_begins: serverTerm
               ? serverTerm.next_term_begins
               : ('next_term_begins' in termUpdate ? termUpdate.next_term_begins : term.next_term_begins),
