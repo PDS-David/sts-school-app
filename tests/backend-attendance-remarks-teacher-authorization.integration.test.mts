@@ -87,6 +87,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
   const curriculumSourceIds: string[] = [];
 
   try {
+    await query("UPDATE terms SET is_current=FALSE WHERE school_code IN ('primary','secondary')");
     await approveClassTeacher(classTeacher.id, 'primary', [className]);
     await approveClassTeacher(revoked.id, 'primary', [className]);
     await query(
