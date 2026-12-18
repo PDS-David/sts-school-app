@@ -241,6 +241,13 @@ export default function AttendanceScreen({ navigation, route }: any) {
         const unclassified409Failures = activeFailed.filter(item =>
           item.status === 409 && !item.code && belongsToCurrentAttendance(item)
         );
+        // Calendar policy rejections are not version conflicts. Preserve their values and show the
+        // server's exact administrator action; a later successful save safely clears the failed copy.
+        const calendarFailures = activeFailed.filter(item =>
+          item.status === 409 &&
+          (item.code === 'ATTENDANCE_CALENDAR_NOT_CONFIGURED' || item.code === 'ATTENDANCE_NON_SCHOOL_DAY') &&
+          belongsToCurrentAttendance(item)
+        );
         const replayConflictEntries = conflicts.flatMap(item => {
           const { item: current } = withoutStaleAttendance(item, intents);
           return (current?.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id));
@@ -250,6 +257,10 @@ export default function AttendanceScreen({ navigation, route }: any) {
           return (current?.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id));
         });
         const unclassified409Entries = unclassified409Failures.flatMap(item => {
+          const { item: current } = withoutStaleAttendance(item, intents);
+          return (current?.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id));
+        });
+        const calendarFailureEntries = calendarFailures.flatMap(item => {
           const { item: current } = withoutStaleAttendance(item, intents);
           return (current?.data?.entries ?? []).filter((entry: any) => rosterIds.includes(entry.student_id));
         });
@@ -268,11 +279,11 @@ export default function AttendanceScreen({ navigation, route }: any) {
         if (replayRecord && conflicts.length) {
           await saveAttendanceConflict(replayRecord);
         }
-        const conflictEntries = [...replayConflictEntries, ...durableEntries, ...idempotencyReplayEntries, ...unclassified409Entries];
+        const conflictEntries = [...replayConflictEntries, ...durableEntries, ...idempotencyReplayEntries, ...unclassified409Entries, ...calendarFailureEntries];
         const serverForm = buildAttendanceForm(classStudents, r.data.attendance ?? [], []);
         const form = buildAttendanceForm(classStudents, r.data.attendance ?? [], [...pending, ...conflictEntries]);
         setAttendanceVersions(captureAttendanceVersions(rosterIds, r.data.attendance ?? [], scope));
-        setConflictFailedIds(resolutionPending ? [...resolvedFailedIds] : [...conflicts, ...idempotencyFailures, ...unclassified409Failures].map(item => item.id));
+        setConflictFailedIds(resolutionPending ? [...resolvedFailedIds] : [...conflicts, ...idempotencyFailures, ...unclassified409Failures, ...calendarFailures].map(item => item.id));
         setConflictRecord(resolutionPending ? activeConflict : replayRecord);
         setConflictServerValues({});
         setResolutionCleanupPending(resolutionPending);
@@ -280,7 +291,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
         setEntries(form);
         // For a conflicted offline save, compare preserved local values with the fresh server baseline
         // so the teacher can deliberately re-submit them against the newly loaded versions.
-        setLoadedEntries(resolutionPending || conflicts.length || idempotencyFailures.length || unclassified409Failures.length || replayRecord ? serverForm : form);
+        setLoadedEntries(resolutionPending || conflicts.length || idempotencyFailures.length || unclassified409Failures.length || calendarFailures.length || replayRecord ? serverForm : form);
         setLoadedKey(selectionKey);
         setLoadNotice([
           r.fromCache ? 'Offline: showing the attendance last loaded on this device. It may be out of date.' : '',
@@ -288,6 +299,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
           conflicts.length ? 'A previous offline save conflicted with a newer server version. Your entered values are preserved; reload the latest versions before resolving.' : '',
           idempotencyFailures.length ? 'A previous attendance request was rejected because its idempotency key was reused with a different payload. Your entries are preserved; this is not a version conflict. Review them and press Save Attendance to send a new request.' : '',
           unclassified409Failures.length ? 'An earlier attendance request was rejected with an unclassified HTTP 409. Its entries are retained, but it cannot safely be treated as a version conflict. Review them and save again to create a new request.' : '',
+          calendarFailures.length ? calendarFailures.map(item => item.error).filter(Boolean).join(' ') + ' The affected entries remain on this device. Ask the administrator to correct the calendar or retry on an approved opening day.' : '',
           resolutionPending ? 'A previous attendance save was already accepted. Local recovery cleanup is pending; do not submit these values again.' : '',
         ].filter(Boolean).join(' '));
       })
