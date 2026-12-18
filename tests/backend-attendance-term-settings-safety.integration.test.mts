@@ -157,7 +157,7 @@ async function withFixture(
           const { rows } = await query('SELECT version FROM attendance WHERE student_id=$1 AND term_id=$2', [entry.student_id, body.term_id]);
           return { ...entry, expected_version: entry.expected_version ?? Number(rows[0]?.version ?? 0) };
         }));
-        await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) SELECT school_code,id,'2026-12-18','open' FROM terms WHERE id=$1 AND days_opened>0 ON CONFLICT(term_id,calendar_date) DO NOTHING", [body.term_id]);
+        await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) SELECT t.school_code,t.id,DATE '2026-12-18' - gs.n,'open' FROM terms t CROSS JOIN LATERAL generate_series(0,GREATEST(t.days_opened,0)-1) AS gs(n) WHERE t.id=$1 AND t.days_opened>0 ON CONFLICT(term_id,calendar_date) DO NOTHING", [body.term_id]);
         return fetch(`${baseUrl}/attendance/bulk`, { method: 'PUT', headers: { authorization: `Bearer ${actor.token}`, 'content-type': 'application/json', 'Idempotency-Key': randomUUID() }, body: JSON.stringify({ ...body, attendance_date: '2026-12-18', entries }) });
       },
       post: (actor, body) => send('POST', '/academic/terms', actor, body),
