@@ -13,7 +13,9 @@ import { isIsoCalendarDate } from '../utils/attendanceCalendar.js';
 
 const router = Router();
 function lagosCalendarDate(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const part = (type: string) => parts.find(item => item.type === type)?.value ?? '';
+  return part('year') + '-' + part('month') + '-' + part('day');
 }
 function validateCalendarDate(value: unknown): string {
   const date = value === undefined || value === null || value === '' ? lagosCalendarDate() : value;
