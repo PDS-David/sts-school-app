@@ -196,7 +196,7 @@ export default function TopicDetailScreen({ route, navigation }: any) {
     setLoading(true);
     setNote(undefined);
     try {
-      const { data } = await api.post(`/learning/topics/${topic.id}/lesson`);
+      const { data } = await api.post(`/learning/topics/${topic.id}/lesson`, undefined, { timeout: 90_000 });
       if (!data?.lesson) {
         setPracticeAvailable(false);
         setNote(data?.note ?? 'This curriculum lesson is temporarily unavailable pending source review.');
