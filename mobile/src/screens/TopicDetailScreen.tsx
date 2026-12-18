@@ -131,7 +131,7 @@ export function LessonImage({ asset, token, onRetry }: { asset: any; token: stri
   );
 }
 
-// POST /learning/topics/:id/complete is excluded from the offline outbox
+// POST /learning/topics/:id/progress is explicitly excluded from the offline outbox
 // (see api/client.ts) — it needs a live round trip and fails immediately,
 // honestly, when offline. Once it's been called successfully at least once
 // for a topic, though, the resulting `summary` comes back on every GET
