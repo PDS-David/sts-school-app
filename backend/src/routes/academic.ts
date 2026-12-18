@@ -213,6 +213,12 @@ router.put('/terms/:id', requireRole('admin'), async (req, res) => {
   if (days_opened === null) {
     return res.status(400).json({ error: 'days_opened cannot be cleared; omit it to leave it unchanged.' });
   }
+  if (days_opened !== undefined) {
+    const { rows: calendarRows } = await query('SELECT COUNT(*)::int AS count FROM attendance_calendar_days WHERE term_id=$1', [termId]);
+    if (Number(calendarRows[0]?.count ?? 0) > 0) {
+      return res.status(409).json({ error: 'Days School Opened is calculated from the approved Attendance Calendar. Edit the calendar instead of changing this number directly.' });
+    }
+  }
   if (name !== undefined && !isValidSessionTermName(name)) {
     return res.status(400).json({
       error: `Term name must be one of: ${SESSION_TERM_NAMES.join(', ')}`,
