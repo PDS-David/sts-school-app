@@ -14,7 +14,7 @@ after(async () => { await pool.end(); });
 
 testRunner('administrator calendar configuration drives attendance dates and preserves historical calendar entries', async () => {
   const suffix = randomUUID();
-  const username = 'attendance-calendar-admin-' + suffix;
+  const username = 'acal-a-' + suffix.slice(0, 10);
   const admission = 'ACAL-' + suffix;
   const { rows: users } = await query(
     "INSERT INTO users(username,password_hash,role,full_name,school_code,is_active,pending_admin_review) VALUES($1,'test-hash','admin','Calendar Admin','primary',TRUE,FALSE) RETURNING id",
@@ -22,14 +22,14 @@ testRunner('administrator calendar configuration drives attendance dates and pre
   );
   const adminId = String(users[0].id);
   const token = signAccess({ id: adminId, username, role: 'admin', school_code: 'primary', assigned_class: null, assigned_subject_ids: [] });
-  const secondaryUsername = 'attendance-calendar-secondary-admin-' + suffix;
+  const secondaryUsername = 'acal-s-' + suffix.slice(0, 10);
   const { rows: secondaryUsers } = await query(
     "INSERT INTO users(username,password_hash,role,full_name,school_code,is_active,pending_admin_review) VALUES($1,'test-hash','admin','Secondary Calendar Admin','secondary',TRUE,FALSE) RETURNING id",
     [secondaryUsername],
   );
   const secondaryAdminId = String(secondaryUsers[0].id);
   const secondaryToken = signAccess({ id: secondaryAdminId, username: secondaryUsername, role: 'admin', school_code: 'secondary', assigned_class: null, assigned_subject_ids: [] });
-  const teacherUsername = 'attendance-calendar-teacher-' + suffix;
+  const teacherUsername = 'acal-t-' + suffix.slice(0, 10);
   const { rows: teachers } = await query(
     "INSERT INTO users(username,password_hash,role,full_name,school_code,is_active,pending_admin_review) VALUES($1,'test-hash','teacher','Calendar Teacher','primary',TRUE,FALSE) RETURNING id",
     [teacherUsername],
