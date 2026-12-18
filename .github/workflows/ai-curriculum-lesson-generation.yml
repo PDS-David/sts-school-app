@@ -29,6 +29,7 @@ on:
       - "backend/schema.sql"
       - "tests/backend-curriculum-lesson-generator.test.mts"
       - "tests/backend-student-practice-context.test.mts"
+      - "tests/ai-class-practice.postgres.integration.test.mts"
       - "tests/backend-student-learning-subjects.test.mts"
       - "tests/student-learning-journey.static.test.mts"
       - "tests/backend-curriculum-lesson-flow.static.test.cjs"
@@ -66,6 +67,7 @@ on:
       - "backend/schema.sql"
       - "tests/backend-curriculum-lesson-generator.test.mts"
       - "tests/backend-student-practice-context.test.mts"
+      - "tests/ai-class-practice.postgres.integration.test.mts"
       - "tests/backend-student-learning-subjects.test.mts"
       - "tests/student-learning-journey.static.test.mts"
       - "tests/backend-curriculum-lesson-flow.static.test.cjs"
@@ -105,6 +107,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Validate student curriculum lesson, subject discovery and adaptive-practice contracts
         run: node --import tsx --test tests/backend-curriculum-lesson-generator.test.mts tests/backend-student-practice-context.test.mts tests/backend-student-learning-subjects.test.mts tests/student-learning-journey.static.test.mts
+      - name: Verify adaptive practice ownership, persistence and duplicate submission handling against PostgreSQL
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/jss3_test_ci
+        run: node --import tsx --test tests/ai-class-practice.postgres.integration.test.mts
       - name: Validate curriculum lesson flow and free-launch regressions
         run: node --test tests/backend-curriculum-lesson-flow.static.test.cjs tests/student-launch.static.test.cjs
       - name: Validate global learning access policy
