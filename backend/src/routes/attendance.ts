@@ -39,7 +39,7 @@ async function assertOpenAttendanceDay(client: any, termId: number, attendanceDa
   const today = lagosCalendarDate();
   const { rows: openedRows } = await client.query(
     "SELECT COUNT(*)::int AS days_opened FROM attendance_calendar_days WHERE term_id=$1 AND school_code=$2 AND day_type='open' AND calendar_date <= $3::date",
-    [termId, term.school_code, today],
+    [termId, term.school_code, attendanceDate],
   );
   return Number(openedRows[0]?.days_opened ?? 0);
 }
