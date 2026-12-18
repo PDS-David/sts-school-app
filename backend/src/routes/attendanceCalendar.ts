@@ -75,8 +75,20 @@ router.put('/', async (req, res) => {
     const openCount = validated.days.filter(x => x.day_type === 'open' && x.date <= today).length;
     const highest = Number(attendanceRows[0]?.highest ?? 0);
     if (openCount < highest) return { ok: false as const, status: 409, error: `The calendar has ${openCount} open day(s), but existing attendance includes ${highest} day(s) present. Add the approved opening dates or correct attendance before reducing the calendar.` };
-    await client.query('DELETE FROM attendance_calendar_days WHERE term_id=$1 AND school_code=$2', [d.term_id, schoolCode]);
-    for (const day of validated.days) await client.query('INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type,created_by) VALUES($1,$2,$3,$4,$5)', [schoolCode, d.term_id, day.date, day.day_type, req.user!.id]);
+    const preservePast = hasAttendance && existing.some((x: any) => String(x.date) <= today);
+    if (preservePast) {
+      // Keep historical rows (including their creator/timestamps) byte-for-byte; only future schedule rows may change.
+      await client.query('DELETE FROM attendance_calendar_days WHERE term_id=$1 AND school_code=$2 AND calendar_date>$3::date', [d.term_id, schoolCode, today]);
+      for (const day of validated.days.filter(x => x.date > today)) {
+        await client.query('INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type,created_by) VALUES($1,$2,$3,$4,$5)', [schoolCode, d.term_id, day.date, day.day_type, req.user!.id]);
+      }
+    } else {
+      // First-time setup (or a term with no attendance) can replace the full schedule.
+      await client.query('DELETE FROM attendance_calendar_days WHERE term_id=$1 AND school_code=$2', [d.term_id, schoolCode]);
+      for (const day of validated.days) {
+        await client.query('INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type,created_by) VALUES($1,$2,$3,$4,$5)', [schoolCode, d.term_id, day.date, day.day_type, req.user!.id]);
+      }
+    }
     await client.query('UPDATE terms SET days_opened=$1 WHERE id=$2 AND school_code=$3', [openCount, d.term_id, schoolCode]);
     await auditInTransaction(client, req.user!, 'configure_attendance_calendar', 'term', String(d.term_id), `${term.name} ${term.academic_year}: ${openCount} opening day(s), ${validated.days.filter(x => x.day_type === 'holiday').length} holiday(s)`, auditContextFromRequest(req, { schoolCode, metadata: { term_id: d.term_id, days_opened: openCount } }));
     return { ok: true as const, days_opened: openCount, days: validated.days };
