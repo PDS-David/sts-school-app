@@ -184,6 +184,10 @@ test('class-practice API enforces ownership and serializes concurrent submission
       assert.equal((await otherClassTopic.json()).code,'TOPIC_NOT_AVAILABLE_FOR_PRACTICE');
 
       // Imported curriculum topics have source_reference but no legacy summary/description.
+      const practiceContext=await fetch(base+'/class-practice/sets', {
+        method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
+        body:JSON.stringify(practiceBody()),signal:AbortSignal.timeout(15000),
+      });
       assert.equal(practiceContext.status,409);
       assert.equal((await practiceContext.json()).code,'CURRICULUM_LESSON_REQUIRED');
       const uncompletedContext=await fetch(base+'/class-practice/sets', {
