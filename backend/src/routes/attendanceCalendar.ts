@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { query, withTransaction } from '../db/pool.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { auditInTransaction, auditContextFromRequest } from '../utils/audit.js';
-import { validateAttendanceCalendar } from '../utils/attendanceCalendar.js';
+import { normalizeDatabaseCalendarDate, validateAttendanceCalendar } from '../utils/attendanceCalendar.js';
 
 const router = Router();
 function lagosCalendarDate(): string {
@@ -57,8 +57,8 @@ router.put('/', async (req, res) => {
     const { rows: terms } = await client.query('SELECT * FROM terms WHERE id=$1 AND school_code=$2 FOR UPDATE', [d.term_id, schoolCode]);
     const term = terms[0];
     if (!term) return { ok: false as const, status: 404, error: 'Term not found for the selected school.' };
-    const start = term.start_date ? String(term.start_date).slice(0,10) : null;
-    const end = term.end_date ? String(term.end_date).slice(0,10) : null;
+    const start = normalizeDatabaseCalendarDate(term.start_date);
+    const end = normalizeDatabaseCalendarDate(term.end_date);
     const validated = validateAttendanceCalendar(d, start, end);
     if (!validated.ok) return { ok: false as const, status: 400, error: validated.error };
     const { rows: existing } = await client.query("SELECT calendar_date::text AS date, day_type FROM attendance_calendar_days WHERE term_id=$1 ORDER BY calendar_date FOR UPDATE", [d.term_id]);
