@@ -26,7 +26,7 @@ async function assertOpenAttendanceDay(client: any, termId: number, attendanceDa
   const { rows: terms } = await client.query('SELECT days_opened, school_code, start_date, end_date FROM terms WHERE id=$1 FOR SHARE', [termId]);
   const term = terms[0];
   if (!term) throw Object.assign(new Error('Term not found.'), { statusCode: 404 });
-  if (attendanceDate > lagosCalendarDate()) throw Object.assign(new Error('Attendance cannot be recorded for a future date.'), { statusCode: 400 });
+  if (attendanceDate > lagosCalendarDate()) throw Object.assign(new Error('Attendance cannot be recorded for a future date. Check the device date and try again.'), { statusCode: 400, code: 'ATTENDANCE_FUTURE_DATE' });
   if ((term.start_date && attendanceDate < String(term.start_date).slice(0, 10)) || (term.end_date && attendanceDate > String(term.end_date).slice(0, 10))) {
     throw Object.assign(new Error('Attendance date is outside the approved term dates.'), { statusCode: 409, code: 'ATTENDANCE_NON_SCHOOL_DAY' });
   }
