@@ -112,14 +112,14 @@ test('whole-class attendance and class-record reads enforce school and term owne
       [year],
     );
     primaryTermId = Number(primaryTerms[0].id);
-    await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) VALUES('primary',$1,'2026-12-18','open')", [primaryTermId]);
+    await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) SELECT 'primary',$1,DATE '2026-12-18' - gs.n,'open' FROM generate_series(0,19) AS gs(n)", [primaryTermId]);
     const { rows: secondaryTerms } = await query(
       `INSERT INTO terms(name,academic_year,school_code,days_opened)
        VALUES('1st Term',$1,'secondary',20) RETURNING id`,
       [year],
     );
     secondaryTermId = Number(secondaryTerms[0].id);
-    await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) VALUES('secondary',$1,'2026-12-18','open')", [secondaryTermId]);
+    await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) SELECT 'secondary',$1,DATE '2026-12-18' - gs.n,'open' FROM generate_series(0,19) AS gs(n)", [secondaryTermId]);
 
     const { rows: primaryStudents } = await query(
       `INSERT INTO students(full_name,class_name,school_code,admission_number)
