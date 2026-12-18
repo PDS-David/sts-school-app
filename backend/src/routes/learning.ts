@@ -1977,8 +1977,8 @@ router.get('/study-plan', requireRole('student'), async (req, res) => {
     query('SELECT daily_minutes FROM student_study_settings WHERE student_id=$1', [student.id]),
     query(
       `SELECT DISTINCT sub.id, sub.name
-       FROM topics t JOIN subjects sub ON sub.id = t.subject_id
-       WHERE t.class_name=$1 AND t.school_code=$2
+       FROM topics t JOIN subjects sub ON sub.id = t.subject_id AND sub.school_code=t.school_code
+       WHERE (t.class_name=$1 OR t.class_name IS NULL) AND t.school_code=$2
        ORDER BY sub.name`,
       [student.class_name, student.school_code],
     ),
@@ -2048,7 +2048,7 @@ router.put('/study-plan/subjects/:subject_id', requireRole('student'), async (re
   // class curriculum — same defensive-scoping pattern used throughout this
   // file (e.g. term-pins/redeem's ownership check above).
   const { rows: belongs } = await query(
-    `SELECT 1 FROM topics WHERE subject_id=$1 AND class_name=$2 AND school_code=$3 LIMIT 1`,
+    `SELECT 1 FROM topics WHERE subject_id=$1 AND (class_name=$2 OR class_name IS NULL) AND school_code=$3 LIMIT 1`,
     [subjectId, student.class_name, student.school_code],
   );
   if (!belongs[0]) return res.status(404).json({ error: 'That subject is not part of your class curriculum' });
