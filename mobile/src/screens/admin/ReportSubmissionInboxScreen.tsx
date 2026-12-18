@@ -81,7 +81,7 @@ export default function ReportSubmissionInboxScreen() {
       const result = await FileSystem.downloadAsync(
         BASE_URL + '/report-submissions/' + encodeURIComponent(item.id) + '/file?school_code=' + encodeURIComponent(selectedSchoolCode ?? ''),
         partialUri,
-        { headers: { Authorization: 'Bearer ' + token } },
+        { headers: { Authorization: 'Bearer ' + token, 'x-school-code': selectedSchoolCode ?? '' } },
       );
       if (result.status !== 200) throw new Error(result.status === 401 ? 'Your session has expired. Sign in again and retry.' : 'The server could not complete this PDF download (HTTP ' + result.status + ').');
       const info = await FileSystem.getInfoAsync(result.uri);
