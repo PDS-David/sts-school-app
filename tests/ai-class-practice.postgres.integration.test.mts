@@ -92,7 +92,7 @@ test('class-practice API enforces ownership and serializes concurrent submission
       process.env.NODE_ENV='test';
       const express=require('express');
       const http=require('node:http');
-      let aiMode:'valid'|'malformed'='valid';
+      let aiMode:'valid'|'malformed'|'unavailable'='valid';
       let receivedPrompt='';
       const generatedQuestions={
         questions:[
@@ -108,8 +108,9 @@ test('class-practice API enforces ownership and serializes concurrent submission
           const payload=JSON.parse(body);
           receivedPrompt=String(payload.prompt??'');
           res.setHeader('Content-Type','application/json');
-          res.statusCode=200;
-          res.end(JSON.stringify({text:aiMode==='valid'?JSON.stringify(generatedQuestions):'{malformed json'}));
+          res.statusCode=aiMode==='unavailable'?503:200;
+          const text=aiMode==='valid'?JSON.stringify(generatedQuestions):aiMode==='malformed'?'{malformed json':'AI service temporarily unavailable';
+          res.end(JSON.stringify({text}));
         });
       });
       aiServer.listen(0);
@@ -293,6 +294,16 @@ test('class-practice API enforces ownership and serializes concurrent submission
       assert.equal(generationFailure.code,'PRACTICE_GENERATION_FAILED');
       assert.match(generationFailure.error,/Your lesson progress is safe/);
       assert.doesNotMatch(generationFailure.error,/JSON|SyntaxError|provider|Gemini/i);
+      aiMode='unavailable';
+      const unavailablePractice=await fetch(base+'/class-practice/sets',{
+        method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
+        body:JSON.stringify(practiceBody()),signal:AbortSignal.timeout(15000),
+      });
+      assert.equal(unavailablePractice.status,502,'an unavailable AI provider is returned as a retryable generation failure');
+      const unavailableFailure=await unavailablePractice.json();
+      assert.equal(unavailableFailure.code,'PRACTICE_GENERATION_FAILED');
+      assert.match(unavailableFailure.error,/Please try again shortly/);
+      assert.doesNotMatch(unavailableFailure.error,/temporarily unavailable|provider|Gemini/i);
     } finally {
       if(server) await new Promise<void>(resolve=>server.close(()=>resolve()));
       if(aiServer) await new Promise<void>(resolve=>aiServer.close(()=>resolve()));
