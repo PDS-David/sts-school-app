@@ -92,9 +92,9 @@ test('student AI lesson and adaptive-practice requests allow realistic generatio
   const ss1 = await readFile(new URL('../mobile/src/screens/Ss1PackageLessonScreen.tsx', import.meta.url), 'utf8');
   const ss23 = await readFile(new URL('../mobile/src/screens/Ss23PackageLessonScreen.tsx', import.meta.url), 'utf8');
   const practice = await readFile(new URL('../mobile/src/screens/student/ClassPracticeScreen.tsx', import.meta.url), 'utf8');
-  assert.match(topic, /learning\/topics\/\$\{topic\.id\}\/lesson`, undefined, \{ timeout: 90_000 \}\)/);
-  assert.match(ss1, /lessons\/\$\{encodeURIComponent\(lesson\.id\)\}\/generate`, undefined, \{ timeout: 90_000 \}\)/);
-  assert.match(ss23, /units\/\$\{encodeURIComponent\(lesson\.id\)\}\/generate`, undefined, \{ timeout: 90_000 \}\)/);
+  assert.match(topic, /learning\\/topics\\/\\$\\{topic\\.id\\}\\/lesson`, undefined, \\{ timeout: 90_000, _skipOfflineQueue: true \\} as any\\)/);
+  assert.match(ss1, /lessons\\/\\$\\{encodeURIComponent\\(lesson\\.id\\)\\}\\/generate`, undefined, \\{ timeout: 90_000, _skipOfflineQueue: true \\} as any\\)/);
+  assert.match(ss23, /units\\/\\$\\{encodeURIComponent\\(lesson\\.id\\)\\}\\/generate`, undefined, \\{ timeout: 90_000, _skipOfflineQueue: true \\} as any\\)/);
   assert.match(practice, /api\.post\('\/class-practice\/sets',\s*\{topic_id:Number\(requestedTopicId\)\},\s*\{timeout:90_000,_skipOfflineQueue:true\}/);
   assert.match(topic, /topics\/\$\{topic\.id\}\/lesson`, undefined, \{ timeout: 90_000, _skipOfflineQueue: true \}/);
   assert.match(topic, /topics\/\$\{topic\.id\}\/progress`, undefined, \{ _skipOfflineQueue: true \}/);
