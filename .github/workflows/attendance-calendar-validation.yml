@@ -9,6 +9,12 @@ on:
       - "backend/src/index.ts"
       - "backend/migrations/0035_attendance_calendar.sql"
       - "mobile/src/screens/AttendanceScreen.tsx"
+      - "mobile/src/offline/attendanceQueue.ts"
+      - "mobile/src/offline/attendanceOrdering.ts"
+      - "tests/mobile/attendance-workflow.test.mts"
+      - "tests/mobile/attendance-ordering.test.mts"
+      - "tests/mobile/attendance-versioning.test.mts"
+      - "tests/mobile/attendance-conflicts.test.mts"
       - "mobile/src/screens/admin/AdminAttendanceCalendarScreen.tsx"
       - "mobile/src/navigation/AdminTabs.tsx"
       - "mobile/src/screens/admin/AdminMoreScreen.tsx"
@@ -28,6 +34,12 @@ on:
       - "backend/src/index.ts"
       - "backend/migrations/0035_attendance_calendar.sql"
       - "mobile/src/screens/AttendanceScreen.tsx"
+      - "mobile/src/offline/attendanceQueue.ts"
+      - "mobile/src/offline/attendanceOrdering.ts"
+      - "tests/mobile/attendance-workflow.test.mts"
+      - "tests/mobile/attendance-ordering.test.mts"
+      - "tests/mobile/attendance-versioning.test.mts"
+      - "tests/mobile/attendance-conflicts.test.mts"
       - "mobile/src/screens/admin/AdminAttendanceCalendarScreen.tsx"
       - "mobile/src/navigation/AdminTabs.tsx"
       - "mobile/src/screens/admin/AdminMoreScreen.tsx"
@@ -75,7 +87,11 @@ jobs:
       - name: Calendar date and range regression tests
         run: node --import tsx --test tests/attendance-calendar.test.mts tests/backend-attendance-calendar.integration.test.mts
       - name: Existing attendance API and idempotency regression tests
-        run: node --import tsx --test tests/backend-attendance-version-idempotency.integration.test.mts tests/backend-attendance-report-scope.integration.test.mts tests/backend-attendance-term-settings-safety.integration.test.mts
+        run: node --import tsx --test tests/backend-attendance-bulk.integration.test.mts tests/backend-attendance-version-idempotency.integration.test.mts tests/backend-attendance-report-scope.integration.test.mts tests/backend-attendance-term-settings-safety.integration.test.mts
+      - name: Existing mobile offline, retry and conflict recovery regressions
+        run: npm run test:mobile:offline
+      - name: Attendance authorization access regressions
+        run: npm run test:mobile:attendance-access
       - name: Backend TypeScript build
         run: npm run build --workspace=backend
       - name: Mobile TypeScript validation
