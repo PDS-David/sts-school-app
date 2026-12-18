@@ -78,7 +78,7 @@ testRunner('administrator calendar configuration drives attendance dates and pre
 
     const configured = await fetch(base + '/attendance-calendar', {
       method: 'PUT', headers: headers(),
-      body: JSON.stringify({ school_code: 'primary', term_id: termId, open_days: ['2026-12-17', '2026-12-20'], holidays: ['2026-12-25'], closed_days: ['2026-12-26'] }),
+      body: JSON.stringify({ school_code: 'primary', term_id: termId, open_days: ['2026-12-17', '2026-12-20'], holidays: ['2026-12-16', '2026-12-25'], closed_days: ['2026-12-15', '2026-12-26'] }),
     });
     assert.equal(configured.status, 200, await configured.clone().text());
     assert.equal((await configured.json() as any).days_opened, 1);
@@ -128,10 +128,16 @@ testRunner('administrator calendar configuration drives attendance dates and pre
 
     const holiday = await fetch(base + '/attendance', {
       method: 'PUT', headers: headers('calendar-holiday-0001'),
-      body: JSON.stringify({ student_id: studentId, term_id: termId, days_present: 1, expected_version: 0, attendance_date: '2026-12-25' }),
+      body: JSON.stringify({ student_id: studentId, term_id: termId, days_present: 1, expected_version: 0, attendance_date: '2026-12-16' }),
     });
     assert.equal(holiday.status, 409);
     assert.equal((await holiday.json() as any).code, 'ATTENDANCE_NON_SCHOOL_DAY');
+    const closedDay = await fetch(base + '/attendance', {
+      method: 'PUT', headers: headers('calendar-closed-0001'),
+      body: JSON.stringify({ student_id: studentId, term_id: termId, days_present: 1, expected_version: 0, attendance_date: '2026-12-15' }),
+    });
+    assert.equal(closedDay.status, 409);
+    assert.equal((await closedDay.json() as any).code, 'ATTENDANCE_NON_SCHOOL_DAY');
 
     const accepted = await fetch(base + '/attendance', {
       method: 'PUT', headers: headers('calendar-open-day-0001'),
@@ -151,7 +157,7 @@ testRunner('administrator calendar configuration drives attendance dates and pre
     const historicalMetadataBefore = await query('SELECT created_at, created_by FROM attendance_calendar_days WHERE term_id=$1 AND calendar_date=$2', [termId, '2026-12-17']);
     const futureEdit = await fetch(base + '/attendance-calendar', {
       method: 'PUT', headers: headers(),
-      body: JSON.stringify({ school_code: 'primary', term_id: termId, open_days: ['2026-12-17', '2026-12-21'], holidays: ['2026-12-25'], closed_days: ['2026-12-26'] }),
+      body: JSON.stringify({ school_code: 'primary', term_id: termId, open_days: ['2026-12-17', '2026-12-21'], holidays: ['2026-12-16', '2026-12-25'], closed_days: ['2026-12-15', '2026-12-26'] }),
     });
     assert.equal(futureEdit.status, 200, await futureEdit.clone().text());
     const historicalMetadataAfter = await query('SELECT created_at, created_by FROM attendance_calendar_days WHERE term_id=$1 AND calendar_date=$2', [termId, '2026-12-17']);
