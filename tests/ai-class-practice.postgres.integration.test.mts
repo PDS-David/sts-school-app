@@ -64,10 +64,13 @@ test('class-practice API enforces ownership and serializes concurrent submission
       const school='secondary',studentUser=randomUUID(),otherUser=randomUUID(),mismatchUser=randomUUID(),student=randomUUID(),otherStudent=randomUUID(),mismatchStudent=randomUUID(),topic=501;
       await client.query("INSERT INTO users(id,username,role,school_code,is_active) VALUES($1,'student-one','student',$4,true),($2,'student-two','student',$4,true),($3,'student-mismatch','student',$4,true)",[studentUser,otherUser,mismatchUser,school]);
       await client.query("INSERT INTO students(id,user_id,school_code,class_name) VALUES($1,$2,$3,'SS 1'),($4,$5,$3,'SS 1'),($6,$7,'primary','SS 1')",[student,studentUser,school,otherStudent,otherUser,mismatchStudent,mismatchUser]);
-      await client.query("INSERT INTO subjects(id,name,school_code) VALUES(1,'Mathematics',$1)",[school]);
+      await client.query("INSERT INTO subjects(id,name,school_code) VALUES(1,'Mathematics',$1),(2,'Basic Science',$1)",[school]);
       await client.query(`INSERT INTO topics(id,title,subject_id,school_code,class_name,term_label,source_reference,learning_objectives)
-        VALUES($1,'Linear and spatial reasoning',1,$2,'SS 1','First Term','Approved source text with no legacy summary or description.', '["Identify the pattern","Explain the relationship"]'::jsonb)`,[topic,school]);
-      await client.query('INSERT INTO topic_completions(student_id,topic_id) VALUES($1,$2)',[student,topic]);
+        VALUES
+          ($1,'Linear and spatial reasoning',1,$2,'SS 1','First Term','Approved source text with no legacy summary or description.', '["Identify the pattern","Explain the relationship"]'::jsonb),
+          ($3,'Quadratic equations',1,$2,'SS 1','First Term','Approved source for an uncompleted topic.', '["Solve simple quadratic equations"]'::jsonb),
+          ($4,'Vectors and matrices',1,$2,'SS 2','First Term','Approved source for a different class.', '["Describe vectors"]'::jsonb)`,[topic,school,topic+1,topic+2]);
+      await client.query('INSERT INTO topic_completions(student_id,topic_id) VALUES($1,$2),($1,$3)',[student,topic,topic+2]);
 
       const questions=(order:string[])=>order.map((concept,index)=>({id:'q'+index,concept,question:'Test '+concept,options:[{key:'A',text:'Yes'},{key:'B',text:'No'},{key:'C',text:'Maybe'},{key:'D',text:'None'}],correct_answer:'A',explanation:'Because the lesson establishes this result.',marks:1}));
       const insertSet=async(order:string[])=>{
@@ -90,6 +93,7 @@ test('class-practice API enforces ownership and serializes concurrent submission
       const express=require('express');
       const http=require('node:http');
       let aiMode:'valid'|'malformed'='valid';
+      let receivedPrompt='';
       const generatedQuestions={
         questions:[
           {concept:'Linear and spatial reasoning',difficulty:'standard',question:'Which statement identifies the repeating pattern in the sequence?',options:[{key:'A',text:'The same rule repeats'},{key:'B',text:'Every item is unrelated'},{key:'C',text:'The sequence stops'},{key:'D',text:'The order is random'}],correct_answer:'A',explanation:'The same rule is applied repeatedly to produce the sequence.',marks:1},
@@ -101,6 +105,8 @@ test('class-practice API enforces ownership and serializes concurrent submission
         let body='';
         req.on('data',(chunk:any)=>body+=chunk);
         req.on('end',()=>{
+          const payload=JSON.parse(body);
+          receivedPrompt=String(payload.prompt??'');
           res.setHeader('Content-Type','application/json');
           res.statusCode=200;
           res.end(JSON.stringify({text:aiMode==='valid'?JSON.stringify(generatedQuestions):'{malformed json'}));
@@ -121,17 +127,67 @@ test('class-practice API enforces ownership and serializes concurrent submission
       const base='http://127.0.0.1:'+server.address().port;
       const token=(id:string,username:string)=>signAccess({id,username,role:'student',school_code:school,assigned_class:'SS 1',assigned_class_names:[],can_manage_all_schools:false});
       const one=token(studentUser,'student-one'),two=token(otherUser,'student-two'),mismatch=token(mismatchUser,'student-mismatch');
-      // Imported curriculum topics have source_reference but no legacy summary/description.
+      const practiceBody=(topicId=topic,overrides:Record<string,unknown>={})=>({
+        topic_id:topicId,class_name:'SS 1',subject_id:1,subject_name:'Mathematics',
+        topic_title:topicId===topic+1?'Quadratic equations':topicId===topic+2?'Vectors and matrices':'Linear and spatial reasoning',
+        ...overrides,
+      });
+      // The API requires the selection context and compares it with the authenticated roster and database topic.
       // They must use the validated lesson cache; raw source text is never used as a fallback.
-      const practiceContext=await fetch(base+'/class-practice/sets', {
+      const missingContext=await fetch(base+'/class-practice/sets', {
         method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
         body:JSON.stringify({topic_id:topic}),signal:AbortSignal.timeout(15000)
       });
+      assert.equal(missingContext.status,400);
+      assert.equal((await missingContext.json()).code,'PRACTICE_CONTEXT_REQUIRED');
+
+      const invalidTopic=await fetch(base+'/class-practice/sets',{
+        method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
+        body:JSON.stringify(practiceBody(0)),signal:AbortSignal.timeout(15000),
+      });
+      assert.equal(invalidTopic.status,400);
+
+      const mismatchedClass=await fetch(base+'/class-practice/sets',{
+        method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
+        body:JSON.stringify(practiceBody(topic,{class_name:'SS 2'})),signal:AbortSignal.timeout(15000),
+      });
+      assert.equal(mismatchedClass.status,409);
+      assert.equal((await mismatchedClass.json()).code,'PRACTICE_CONTEXT_MISMATCH');
+
+      const mismatchedSubject=await fetch(base+'/class-practice/sets',{
+        method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
+        body:JSON.stringify(practiceBody(topic,{subject_id:2,subject_name:'Basic Science'})),signal:AbortSignal.timeout(15000),
+      });
+      assert.equal(mismatchedSubject.status,409);
+      assert.equal((await mismatchedSubject.json()).code,'PRACTICE_CONTEXT_MISMATCH');
+
+      const mismatchedTopic=await fetch(base+'/class-practice/sets',{
+        method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
+        body:JSON.stringify(practiceBody(topic,{topic_title:'Decimals'})),signal:AbortSignal.timeout(15000),
+      });
+      assert.equal(mismatchedTopic.status,409);
+      assert.equal((await mismatchedTopic.json()).code,'PRACTICE_CONTEXT_MISMATCH');
+
+      const unauthorizedTopic=await fetch(base+'/class-practice/sets',{
+        method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
+        body:JSON.stringify(practiceBody(topic+1)),signal:AbortSignal.timeout(15000),
+      });
+      assert.equal(unauthorizedTopic.status,403);
+      assert.equal((await unauthorizedTopic.json()).code,'TOPIC_NOT_AVAILABLE_FOR_PRACTICE');
+
+      const otherClassTopic=await fetch(base+'/class-practice/sets',{
+        method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
+        body:JSON.stringify(practiceBody(topic+2,{class_name:'SS 2'})),signal:AbortSignal.timeout(15000),
+      });
+      assert.equal(otherClassTopic.status,403,'a completed topic from another class is still outside the authenticated student scope');
+      assert.equal((await otherClassTopic.json()).code,'TOPIC_NOT_AVAILABLE_FOR_PRACTICE');
+
+      // Imported curriculum topics have source_reference but no legacy summary/description.
       assert.equal(practiceContext.status,409);
       assert.equal((await practiceContext.json()).code,'CURRICULUM_LESSON_REQUIRED');
       const uncompletedContext=await fetch(base+'/class-practice/sets', {
         method:'POST',headers:{Authorization:'Bearer '+two,'Content-Type':'application/json'},
-        body:JSON.stringify({topic_id:topic}),signal:AbortSignal.timeout(15000)
+        body:JSON.stringify(practiceBody()),signal:AbortSignal.timeout(15000)
       });
       assert.equal(uncompletedContext.status,403);
 
@@ -199,11 +255,16 @@ test('class-practice API enforces ownership and serializes concurrent submission
       );
       const generatedPractice=await fetch(base+'/class-practice/sets',{
         method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
-        body:JSON.stringify({topic_id:topic}),signal:AbortSignal.timeout(15000),
+        body:JSON.stringify(practiceBody()),signal:AbortSignal.timeout(15000),
       });
       assert.equal(generatedPractice.status,201);
       const generatedPracticeBody=await generatedPractice.json();
       assert.equal(generatedPracticeBody.questions.length,3);
+      assert.ok(generatedPracticeBody.questions.every((question:any)=>[
+        'Linear and spatial reasoning','Identify the pattern','Explain the relationship',
+      ].includes(question.concept)));
+      assert.match(receivedPrompt,/Class: SS 1; Subject: Mathematics; Term: First Term; Lesson: Linear and spatial reasoning/);
+      assert.match(receivedPrompt,/A pattern is an arrangement that follows a rule/);
       assert.equal('correct_answer' in generatedPracticeBody.questions[0],false);
       assert.equal('explanation' in generatedPracticeBody.questions[0],false);
       const generatedSetId=generatedPracticeBody.set.id;
@@ -225,9 +286,13 @@ test('class-practice API enforces ownership and serializes concurrent submission
       aiMode='malformed';
       const malformedPractice=await fetch(base+'/class-practice/sets',{
         method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
-        body:JSON.stringify({topic_id:topic}),signal:AbortSignal.timeout(15000),
+        body:JSON.stringify(practiceBody()),signal:AbortSignal.timeout(15000),
       });
       assert.equal(malformedPractice.status,502,'malformed AI JSON is rejected as a retryable generation failure');
+      const generationFailure=await malformedPractice.json();
+      assert.equal(generationFailure.code,'PRACTICE_GENERATION_FAILED');
+      assert.match(generationFailure.error,/Your lesson progress is safe/);
+      assert.doesNotMatch(generationFailure.error,/JSON|SyntaxError|provider|Gemini/i);
     } finally {
       if(server) await new Promise<void>(resolve=>server.close(()=>resolve()));
       if(aiServer) await new Promise<void>(resolve=>aiServer.close(()=>resolve()));
