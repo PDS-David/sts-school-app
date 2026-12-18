@@ -34,6 +34,8 @@ test('adaptive practice consumes validated cached lessons and never raw imported
   const route = await readFile(new URL('../backend/src/routes/classPractice.ts', import.meta.url), 'utf8');
   const context = await readFile(new URL('../backend/src/services/studentPracticeContext.ts', import.meta.url), 'utf8');
   assert.match(route, /FROM curriculum_generated_lessons/);
+  assert.match(route, /deleted_at IS NULL/);
+  assert.match(route, /student\.school_code !== req\.user!\.school_code/);
   assert.match(route, /buildStudentPracticeContext/);
   assert.doesNotMatch(route, /topic\.source_reference/);
   assert.match(context, /CURRICULUM_LESSON_CACHE_UNAVAILABLE/);
