@@ -92,11 +92,11 @@ test('learning content writes and reads reject cross-school subject, term and qu
     // Only a topic actually delivered to the student's class may make a
     // school subject appear in the Learning picker.
     await query(
-      `INSERT INTO topics(school_code,subject_id,class_name,term_id,title)
-       VALUES('primary',$1,'Primary 4',$2,'BSEC19 available topic'),
-             ('primary',$3,'Primary 5',$2,'BSEC19 other-class topic'),
-             ('secondary',$4,'Primary 4',$5,'BSEC19 other-school topic'),
-             ('primary',$6,NULL,$2,'BSEC19 shared class topic')`,
+      `INSERT INTO topics(school_code,subject_id,class_name,term_id,title,source_reference,source_file)
+       VALUES('primary',$1,'Primary 4',$2,'BSEC19 available topic','TEACHER-ONLY ANSWER KEY: never expose this raw source.','internal-source.pdf'),
+             ('primary',$3,'Primary 5',$2,'BSEC19 other-class topic',NULL,NULL),
+             ('secondary',$4,'Primary 4',$5,'BSEC19 other-school topic',NULL,NULL),
+             ('primary',$6,NULL,$2,'BSEC19 shared class topic',NULL,NULL)`,
       [subjectIds[0], termIds[0], subjectIds[1], subjectIds[2], termIds[1], sharedSubjectId],
     );
 
@@ -259,6 +259,15 @@ test('learning content writes and reads reject cross-school subject, term and qu
     const get = (path: string, token: string) => fetch(`${started.baseUrl}${path}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
+    const topicListResponse = await get(`/topics?subject_id=${subjectIds[0]}`, student.token);
+    assert.equal(topicListResponse.status, 200);
+    const topicListPayload = await topicListResponse.json() as { topics: Array<Record<string, unknown>> };
+    assert.equal(topicListPayload.topics.length, 1);
+    assert.equal('source_reference' in topicListPayload.topics[0], false,
+      'raw curriculum source and teacher-only answer material must not be sent in the learner topic list');
+    assert.equal('source_file' in topicListPayload.topics[0], false,
+      'internal source filenames must not be sent in the learner topic list');
+
     const studentSubjectsResponse = await get('/subjects', student.token);
     assert.equal(studentSubjectsResponse.status, 200);
     const studentSubjectsPayload = await studentSubjectsResponse.json() as { subjects: Array<{ id: number; name: string }> };
