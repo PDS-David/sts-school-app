@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - "backend/src/routes/attendance.ts"
+      - "backend/src/routes/academic.ts"
       - "backend/src/routes/attendanceCalendar.ts"
       - "backend/src/utils/attendanceCalendar.ts"
       - "backend/src/index.ts"
@@ -12,11 +13,16 @@ on:
       - "mobile/src/navigation/AdminTabs.tsx"
       - "mobile/src/screens/admin/AdminMoreScreen.tsx"
       - "tests/attendance-calendar.test.mts"
+      - "tests/backend-attendance-calendar.integration.test.mts"
+      - "tests/backend-attendance-version-idempotency.integration.test.mts"
+      - "tests/backend-attendance-report-scope.integration.test.mts"
+      - "tests/backend-attendance-term-settings-safety.integration.test.mts"
       - ".github/workflows/attendance-calendar-validation.yml"
   push:
     branches: [master]
     paths:
       - "backend/src/routes/attendance.ts"
+      - "backend/src/routes/academic.ts"
       - "backend/src/routes/attendanceCalendar.ts"
       - "backend/src/utils/attendanceCalendar.ts"
       - "backend/src/index.ts"
@@ -26,6 +32,10 @@ on:
       - "mobile/src/navigation/AdminTabs.tsx"
       - "mobile/src/screens/admin/AdminMoreScreen.tsx"
       - "tests/attendance-calendar.test.mts"
+      - "tests/backend-attendance-calendar.integration.test.mts"
+      - "tests/backend-attendance-version-idempotency.integration.test.mts"
+      - "tests/backend-attendance-report-scope.integration.test.mts"
+      - "tests/backend-attendance-term-settings-safety.integration.test.mts"
       - ".github/workflows/attendance-calendar-validation.yml"
 permissions:
   contents: read
