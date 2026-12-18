@@ -56,7 +56,7 @@ test('class-practice API enforces ownership and serializes concurrent submission
       await client.query("INSERT INTO users(id,username,role,school_code,is_active) VALUES($1,'student-one','student',$3,true),($2,'student-two','student',$3,true)",[studentUser,otherUser,school]);
       await client.query("INSERT INTO students(id,user_id,school_code,class_name) VALUES($1,$2,$3,'SS 1'),($4,$5,$3,'SS 1')",[student,studentUser,school,otherStudent,otherUser]);
       await client.query("INSERT INTO subjects(id,name,school_code) VALUES(1,'Mathematics',$1)",[school]);
-      await client.query("INSERT INTO topics(id,title,subject_id,school_code,class_name,term_label,source_reference,learning_objectives) VALUES($1,'Linear and spatial reasoning',1,$2,'SS 1','First Term','Approved source text with no legacy summary or description.', '[\\\"Identify the pattern\\\",\\\"Explain the relationship\\\"]'::jsonb)",[topic,school]);
+      await client.query("INSERT INTO topics(id,title,subject_id,school_code,class_name,term_label,source_reference,learning_objectives) VALUES($1,'Linear and spatial reasoning',1,$2,'SS 1','First Term','Approved source text with no legacy summary or description.', '["Identify the pattern","Explain the relationship"]'::jsonb)",[topic,school]);
       await client.query('INSERT INTO topic_completions(student_id,topic_id) VALUES($1,$2)',[student,topic]);
 
       const questions=(order:string[])=>order.map((concept,index)=>({id:'q'+index,concept,question:'Test '+concept,options:[{key:'A',text:'Yes'},{key:'B',text:'No'},{key:'C',text:'Maybe'},{key:'D',text:'None'}],correct_answer:'A',explanation:'Because the lesson establishes this result.',marks:1}));
@@ -66,20 +66,6 @@ test('class-practice API enforces ownership and serializes concurrent submission
           [student,topic,JSON.stringify(questions(order))]);
         return rows[0].id;
       };
-      // A completed imported topic with source_reference but no legacy summary/description
-      // must not silently generate from raw source. It waits for the validated lesson cache.
-      const practiceContext=await fetch(base+'/sets', {
-        method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
-        body:JSON.stringify({topic_id:topic}),signal:AbortSignal.timeout(15000)
-      });
-      assert.equal(practiceContext.status,409);
-      assert.equal((await practiceContext.json()).code,'CURRICULUM_LESSON_REQUIRED');
-      const uncompletedContext=await fetch(base+'/sets', {
-        method:'POST',headers:{Authorization:'Bearer '+two,'Content-Type':'application/json'},
-        body:JSON.stringify({topic_id:topic}),signal:AbortSignal.timeout(15000)
-      });
-      assert.equal(uncompletedContext.status,403);
-
       const first=await insertSet(['Algebra','Geometry']);
       const second=await insertSet(['Geometry','Algebra']);
       const duplicate=await insertSet(['Algebra','Geometry']);
@@ -104,6 +90,20 @@ test('class-practice API enforces ownership and serializes concurrent submission
       const base='http://127.0.0.1:'+server.address().port;
       const token=(id:string,username:string)=>signAccess({id,username,role:'student',school_code:school,assigned_class:'SS 1',assigned_class_names:[],can_manage_all_schools:false});
       const one=token(studentUser,'student-one'),two=token(otherUser,'student-two');
+      // Imported curriculum topics have source_reference but no legacy summary/description.
+      // They must use the validated lesson cache; raw source text is never used as a fallback.
+      const practiceContext=await fetch(base+'/sets', {
+        method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
+        body:JSON.stringify({topic_id:topic}),signal:AbortSignal.timeout(15000)
+      });
+      assert.equal(practiceContext.status,409);
+      assert.equal((await practiceContext.json()).code,'CURRICULUM_LESSON_REQUIRED');
+      const uncompletedContext=await fetch(base+'/sets', {
+        method:'POST',headers:{Authorization:'Bearer '+two,'Content-Type':'application/json'},
+        body:JSON.stringify({topic_id:topic}),signal:AbortSignal.timeout(15000)
+      });
+      assert.equal(uncompletedContext.status,403);
+
       const submit=async(setId:string,auth:string)=>{
         const response=await fetch(base+'/class-practice/sets/'+setId+'/submit',{
           method:'POST',headers:{Authorization:'Bearer '+auth,'Content-Type':'application/json'},
