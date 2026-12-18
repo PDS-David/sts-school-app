@@ -106,6 +106,7 @@ test('whole-class attendance and class-record reads enforce school and term owne
   let server: Server | undefined;
 
   try {
+    await query("UPDATE terms SET is_current=FALSE WHERE school_code IN ('primary','secondary')");
     const { rows: primaryTerms } = await query(
       `INSERT INTO terms(name,academic_year,school_code,days_opened,is_current)
        VALUES('1st Term',$1,'primary',20,TRUE) RETURNING id`,
