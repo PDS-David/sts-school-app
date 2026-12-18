@@ -6,7 +6,6 @@ export type CachedCurriculumLesson = {
   term_label: string;
   topic_title: string;
   lesson_json: unknown;
-  generated_at?: string | Date | null;
 };
 
 export type StudentPracticeContextInput = {
@@ -19,7 +18,6 @@ export type StudentPracticeContextInput = {
   };
   studentClassName: string;
   expectedTerm: string;
-  topicCompletedAt?: string | Date | null;
   cachedLesson?: CachedCurriculumLesson | null;
   lessonCacheAvailable: boolean;
 };
@@ -37,11 +35,7 @@ export type StudentPracticeContext =
 export function buildStudentPracticeContext(input: StudentPracticeContextInput): StudentPracticeContext {
   const { topic, studentClassName, expectedTerm, cachedLesson } = input;
   let lesson: CurriculumLesson | null = null;
-  const generatedAt = cachedLesson?.generated_at ? new Date(cachedLesson.generated_at).getTime() : NaN;
-  const completedAt = input.topicCompletedAt ? new Date(input.topicCompletedAt).getTime() : NaN;
-  const cachePredatesCompletion = !Number.isFinite(generatedAt) || !Number.isFinite(completedAt) || generatedAt <= completedAt;
   if (cachedLesson &&
-      cachePredatesCompletion &&
       cachedLesson.class_name === studentClassName &&
       cachedLesson.subject_name === (topic.subject_name || 'Subject not recorded') &&
       cachedLesson.term_label === expectedTerm &&
