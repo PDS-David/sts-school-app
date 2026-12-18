@@ -29,6 +29,13 @@ testRunner('administrator calendar configuration drives attendance dates and pre
   );
   const secondaryAdminId = String(secondaryUsers[0].id);
   const secondaryToken = signAccess({ id: secondaryAdminId, username: secondaryUsername, role: 'admin', school_code: 'secondary', assigned_class: null, assigned_subject_ids: [] });
+  const teacherUsername = 'attendance-calendar-teacher-' + suffix;
+  const { rows: teachers } = await query(
+    "INSERT INTO users(username,password_hash,role,full_name,school_code,is_active,pending_admin_review) VALUES($1,'test-hash','teacher','Calendar Teacher','primary',TRUE,FALSE) RETURNING id",
+    [teacherUsername],
+  );
+  const teacherId = String(teachers[0].id);
+  const teacherToken = signAccess({ id: teacherId, username: teacherUsername, role: 'teacher', school_code: 'primary', assigned_class: null, assigned_subject_ids: [] });
   const { rows: terms } = await query(
     "INSERT INTO terms(name,academic_year,school_code,start_date,end_date,days_opened,is_current) VALUES('1st Term',$1,'primary','2026-12-01','2026-12-31',0,FALSE) RETURNING id",
     ['ACAL/' + suffix.slice(0, 10)],
@@ -67,6 +74,13 @@ testRunner('administrator calendar configuration drives attendance dates and pre
     const calendarViewBody = await calendarView.json() as any;
     assert.equal(calendarViewBody.summary.days_opened, 1, 'only the past opening date counts as days already opened');
     assert.equal(calendarViewBody.summary.scheduled_open_days, 2, 'future opening dates remain scheduled, not already opened');
+    const teacherRead = await fetch(base + '/attendance-calendar?school_code=primary&term_id=' + termId, { headers: { authorization: 'Bearer ' + teacherToken } });
+    assert.equal(teacherRead.status, 403, 'teachers cannot read or administer school calendars');
+    const teacherWrite = await fetch(base + '/attendance-calendar', {
+      method: 'PUT', headers: { authorization: 'Bearer ' + teacherToken, 'content-type': 'application/json' },
+      body: JSON.stringify({ school_code: 'primary', term_id: termId, open_days: ['2026-12-18'], holidays: [] }),
+    });
+    assert.equal(teacherWrite.status, 403, 'teachers cannot change the approved calendar');
     const crossSchool = await fetch(base + '/attendance-calendar', {
       method: 'PUT', headers: headers(),
       body: JSON.stringify({ school_code: 'secondary', term_id: secondaryTermId, open_days: ['2026-12-18'], holidays: [] }),
@@ -133,13 +147,13 @@ testRunner('administrator calendar configuration drives attendance dates and pre
     assert.equal(preserved.rows[0]?.day_type, 'open');
   } finally {
     if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
-    await query('DELETE FROM audit_log WHERE actor_id=ANY($1::uuid[])', [[adminId, secondaryAdminId]]).catch(() => undefined);
+    await query('DELETE FROM audit_log WHERE actor_id=ANY($1::uuid[])', [[adminId, secondaryAdminId, teacherId]]).catch(() => undefined);
     await query('DELETE FROM attendance_idempotency_keys WHERE actor_id=$1', [adminId]).catch(() => undefined);
     await query('DELETE FROM attendance WHERE student_id=$1', [studentId]).catch(() => undefined);
     await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [studentId]).catch(() => undefined);
     await query('DELETE FROM students WHERE id=$1', [studentId]).catch(() => undefined);
     await query('DELETE FROM terms WHERE id=$1', [termId]).catch(() => undefined);
-    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[adminId, secondaryAdminId]]).catch(() => undefined);
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[adminId, secondaryAdminId, teacherId]]).catch(() => undefined);
     await query('DELETE FROM terms WHERE id=$1', [secondaryTermId]).catch(() => undefined);
   }
 });
