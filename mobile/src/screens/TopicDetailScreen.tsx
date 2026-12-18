@@ -196,7 +196,7 @@ export default function TopicDetailScreen({ route, navigation }: any) {
     setLoading(true);
     setNote(undefined);
     try {
-      const { data } = await api.post(`/learning/topics/${topic.id}/lesson`, undefined, { timeout: 90_000 });
+      const { data } = await api.post(`/learning/topics/${topic.id}/lesson`, undefined, { timeout: 90_000, _skipOfflineQueue: true } as any);
       if (!data?.lesson) {
         setPracticeAvailable(false);
         setNote(data?.note ?? 'This curriculum lesson is temporarily unavailable pending source review.');
@@ -222,7 +222,7 @@ export default function TopicDetailScreen({ route, navigation }: any) {
     if (completed || !generatedLesson) return;
     setLoading(true);
     try {
-      await api.post(`/learning/topics/${topic.id}/progress`);
+      await api.post(`/learning/topics/${topic.id}/progress`, undefined, { _skipOfflineQueue: true } as any);
       setCompleted(true);
       setTopic((current: any) => ({ ...current, completed: true }));
       setNote('Your lesson has been marked as complete.');
