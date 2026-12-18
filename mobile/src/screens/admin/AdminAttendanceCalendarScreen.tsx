@@ -76,7 +76,7 @@ export default function AdminAttendanceCalendarScreen() {
           <Text style={{ color: Colors.textSub, marginTop: 8 }}>Only explicitly listed opening days count. Weekends are not assumed open or closed. Holidays and other closed days are excluded.</Text>
           <Btn label={saving ? 'Saving calendar…' : 'Save approved calendar'} onPress={save} disabled={saving || !termId || !term?.start_date || !term?.end_date} style={{ marginTop: Spacing.md }} />
         </Card>
-        <Card><Text style={{ color: Colors.text, fontWeight: '800' }}>Attendance day summary</Text><Text style={{ color: Colors.textSub, marginTop: 6 }}>Approved opening days: {summary?.days_opened ?? 0} · Holidays: {summary?.holidays ?? 0} · Other closed days: {summary?.closed_days ?? 0}</Text><Text style={{ color: Colors.textSub, marginTop: 6 }}>The opening-day total is calculated from the approved calendar and updates the term automatically.</Text></Card>
+        <Card><Text style={{ color: Colors.text, fontWeight: '800' }}>Attendance day summary</Text><Text style={{ color: Colors.textSub, marginTop: 6 }}>Days already opened: {summary?.days_opened ?? 0} · Scheduled opening days: {summary?.scheduled_open_days ?? 0} · Holidays: {summary?.holidays ?? 0} · Other closed days: {summary?.closed_days ?? 0}</Text><Text style={{ color: Colors.textSub, marginTop: 6 }}>Days already opened are counted through today in Nigeria time; future opening dates remain scheduled and are not counted until their date arrives.</Text></Card>
       </>}
     </ScrollView>
   </View>;
