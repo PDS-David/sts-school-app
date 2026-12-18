@@ -27,8 +27,8 @@ export default function SubjectTopicsScreen({ route, navigation }: any) {
         setTopics(res.data.topics ?? []);
         setFromCache(!!res.fromCache);
       } else {
-        // A package-only subject has no subjects-table ID. Its lesson list
-        // comes from the server-side SS2/SS3 package registry instead.
+        // A package-only subject has no subjects-table ID, so it has no
+        // database topics. SS1 and SS2/SS3 lessons are still loaded below.
         setTopics([]);
         setFromCache(false);
       }
@@ -37,12 +37,10 @@ export default function SubjectTopicsScreen({ route, navigation }: any) {
     }
 
     try {
-      if (subjectId !== null && subjectId !== undefined) {
-        const packageRes: any = await api.get(`/learning/ss1/lessons?subject_name=${encodeURIComponent(subjectName)}`);
-        setPackageLessons(packageRes.data.lessons ?? []);
-      } else {
-        setPackageLessons([]);
-      }
+      // The package endpoint performs its own student/class and rights checks.
+      // Call it even for package-only subjects whose subjects-table ID is null.
+      const packageRes: any = await api.get(`/learning/ss1/lessons?subject_name=${encodeURIComponent(subjectName)}`);
+      setPackageLessons(packageRes.data.lessons ?? []);
     } catch {
       // Non-SS1 learners and subjects without certified SS1 package lessons retain the existing topic experience.
       setPackageLessons([]);
