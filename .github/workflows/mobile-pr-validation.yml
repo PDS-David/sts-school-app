@@ -47,6 +47,8 @@ jobs:
         run: npm run test:mobile:offline
       - name: Frontend contract regression tests
         run: npm run test:mobile:frontend-contracts
+      - name: Student learning subject discovery tests
+        run: node --import tsx --test tests/mobile/student-learning-subjects.test.mts
       - name: Mobile TypeScript validation
         working-directory: mobile
         run: npx tsc --noEmit -p tsconfig.json
