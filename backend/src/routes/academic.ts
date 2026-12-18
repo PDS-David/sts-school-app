@@ -10,6 +10,22 @@ import { normalizeNextTermBegins, validateDaysOpenedValue } from '../utils/termS
 import { normalizeTermDate, validateTermDateOrder } from '../utils/termDates.js';
 
 const router = Router();
+
+async function refreshCalendarDaysOpened(schoolCode: string | null): Promise<void> {
+  if (!schoolCode) return;
+  await query(
+    `UPDATE terms t SET days_opened=(
+       SELECT COUNT(*)::int FROM attendance_calendar_days d
+        WHERE d.term_id=t.id AND d.day_type='open'
+          AND d.calendar_date <= (now() AT TIME ZONE 'Africa/Lagos')::date
+     )
+     WHERE t.school_code=$1
+       AND EXISTS (SELECT 1 FROM attendance_calendar_days d WHERE d.term_id=t.id)`,
+    [schoolCode],
+  );
+}
+
+
 router.use(requireAuth);
 
 // ════════════════════════════════════════
@@ -59,6 +75,7 @@ router.get('/terms', async (req, res) => {
   } else if (user.role === 'finance_admin' && requested) {
     sc = requested;
   }
+  await refreshCalendarDaysOpened(sc);
   const { rows } = await query(
     'SELECT * FROM terms WHERE school_code=$1 ORDER BY academic_year DESC, id', [sc],
   );
@@ -85,6 +102,7 @@ router.get('/terms/current', async (req, res) => {
       sc = requested ?? null;
     }
   }
+  await refreshCalendarDaysOpened(sc);
   const { rows } = await query(
     'SELECT * FROM terms WHERE school_code=$1 AND is_current=TRUE LIMIT 1', [sc],
   );
