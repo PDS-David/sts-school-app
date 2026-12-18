@@ -56,7 +56,8 @@ test('class-practice API enforces ownership and serializes concurrent submission
       await client.query("INSERT INTO users(id,username,role,school_code,is_active) VALUES($1,'student-one','student',$3,true),($2,'student-two','student',$3,true)",[studentUser,otherUser,school]);
       await client.query("INSERT INTO students(id,user_id,school_code,class_name) VALUES($1,$2,$3,'SS 1'),($4,$5,$3,'SS 1')",[student,studentUser,school,otherStudent,otherUser]);
       await client.query("INSERT INTO subjects(id,name,school_code) VALUES(1,'Mathematics',$1)",[school]);
-      await client.query("INSERT INTO topics(id,title,subject_id,school_code,class_name,term_label,source_reference,learning_objectives) VALUES($1,'Linear and spatial reasoning',1,$2,'SS 1','First Term','Approved source text with no legacy summary or description.', '["Identify the pattern","Explain the relationship"]'::jsonb)",[topic,school]);
+      await client.query(`INSERT INTO topics(id,title,subject_id,school_code,class_name,term_label,source_reference,learning_objectives)
+        VALUES($1,'Linear and spatial reasoning',1,$2,'SS 1','First Term','Approved source text with no legacy summary or description.', '["Identify the pattern","Explain the relationship"]'::jsonb)`,[topic,school]);
       await client.query('INSERT INTO topic_completions(student_id,topic_id) VALUES($1,$2)',[student,topic]);
 
       const questions=(order:string[])=>order.map((concept,index)=>({id:'q'+index,concept,question:'Test '+concept,options:[{key:'A',text:'Yes'},{key:'B',text:'No'},{key:'C',text:'Maybe'},{key:'D',text:'None'}],correct_answer:'A',explanation:'Because the lesson establishes this result.',marks:1}));
