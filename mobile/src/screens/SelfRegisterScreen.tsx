@@ -34,6 +34,8 @@ export default function SelfRegisterScreen({ navigation }: any) {
   const [classes, setClasses] = useState<string[]>([]);
   const [loadingClasses, setLoadingClasses] = useState(false);
   const [classError, setClassError] = useState('');
+  const [classPickerOpen, setClassPickerOpen] = useState(false);
+  const [classRetry, setClassRetry] = useState(0);
   const [teacherType, setTeacherType] = useState<'class_teacher' | 'subject_teacher'>('class_teacher');
   const [teacherClasses, setTeacherClasses] = useState<string[]>([]);
   const [teacherSubjects, setTeacherSubjects] = useState<{ id: number; name: string }[]>([]);
@@ -77,6 +79,7 @@ export default function SelfRegisterScreen({ navigation }: any) {
     setClasses([]);
     setClassName('');
     setClassError('');
+    setClassPickerOpen(false);
     if (role !== 'student' || !schoolCode) {
       setLoadingClasses(false);
       return () => { active = false; };
@@ -93,7 +96,7 @@ export default function SelfRegisterScreen({ navigation }: any) {
       .catch(() => { if (active) setClassError('Could not load classes. Please reselect the school and try again.'); })
       .finally(() => { if (active) setLoadingClasses(false); });
     return () => { active = false; };
-  }, [role, schoolCode]);
+  }, [role, schoolCode, classRetry]);
 
   useEffect(() => {
     let active = true;
@@ -220,11 +223,49 @@ export default function SelfRegisterScreen({ navigation }: any) {
           {role === 'student' && (
             <>
               <Text style={styles.label}>Learning Class</Text>
-              <Picker selectedValue={className} onValueChange={(value) => setClassName(String(value))} style={styles.picker} enabled={!loadingClasses && classes.length > 0}>
-                <Picker.Item label={loadingClasses ? 'Loading classes…' : 'Select your learning class'} value="" />
-                {classes.map((name) => <Picker.Item key={name} label={name} value={name} />)}
-              </Picker>
-              {classError ? <Text style={styles.error}>{classError}</Text> : null}
+              <Pressable
+                onPress={() => setClassPickerOpen(open => !open)}
+                disabled={loadingClasses || classes.length === 0}
+                accessibilityRole="button"
+                accessibilityLabel="Choose your learning class"
+                accessibilityState={{ disabled: loadingClasses || classes.length === 0, expanded: classPickerOpen }}
+                style={[styles.classPickerTrigger, (loadingClasses || classes.length === 0) && styles.classPickerDisabled]}
+              >
+                <Text style={styles.classPickerValue}>
+                  {loadingClasses ? 'Loading classes…' : className || (classes.length ? 'Select your learning class' : 'No classes available')}
+                </Text>
+                <Text style={styles.classPickerChevron}>{classPickerOpen ? '▲' : '▼'}</Text>
+              </Pressable>
+              {classPickerOpen && classes.length > 0 ? (
+                <View style={styles.classPickerOptions}>
+                  {classes.map(name => (
+                    <Pressable
+                      key={name}
+                      onPress={() => {
+                        setClassName(name);
+                        setClassPickerOpen(false);
+                        setError('');
+                      }}
+                      accessibilityRole="radio"
+                      accessibilityLabel={name}
+                      accessibilityState={{ checked: className === name }}
+                      style={[styles.classPickerOption, className === name && styles.choiceSelected]}
+                    >
+                      <Text style={[styles.choiceText, className === name && styles.choiceTextSelected]}>
+                        {className === name ? '✓  ' : ''}{name}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
+              {classError ? (
+                <>
+                  <Text style={styles.error}>{classError}</Text>
+                  {classError.startsWith('Could not load') ? (
+                    <Btn label="Retry loading classes" variant="outline" onPress={() => setClassRetry(value => value + 1)} />
+                  ) : null}
+                </>
+              ) : null}
             </>
           )}
           {role === 'teacher' && (
@@ -326,6 +367,12 @@ const styles = StyleSheet.create({
   title:     { fontSize: Fonts.sizes.xl, fontWeight: '700', marginBottom: Spacing.sm, color: Colors.text },
   label:     { fontSize: Fonts.sizes.sm, fontWeight: '600', color: Colors.textSub, marginTop: Spacing.xs },
   picker:    { marginBottom: Spacing.xs },
+  classPickerTrigger: { minHeight: 52, paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: Colors.border, borderRadius: 8, marginTop: Spacing.xs, marginBottom: Spacing.xs, backgroundColor: Colors.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  classPickerDisabled: { opacity: 0.55 },
+  classPickerValue: { color: Colors.text, fontSize: Fonts.sizes.md, flex: 1 },
+  classPickerChevron: { color: Colors.textSub, marginLeft: Spacing.sm },
+  classPickerOptions: { borderWidth: 1, borderColor: Colors.border, borderRadius: 8, marginBottom: Spacing.sm, backgroundColor: Colors.card, overflow: 'hidden' },
+  classPickerOption: { minHeight: 48, justifyContent: 'center', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: Colors.border },
   helper:    { fontSize: Fonts.sizes.sm, color: Colors.textSub, marginBottom: Spacing.md },
   username:  { fontSize: Fonts.sizes.xl, fontWeight: '800', color: Colors.primary, marginBottom: Spacing.sm },
   error:     { color: Colors.error, fontSize: Fonts.sizes.sm, marginTop: Spacing.sm, marginBottom: Spacing.sm },
