@@ -21,7 +21,7 @@ function validateCalendarDate(value: unknown): string {
   return date;
 }
 async function assertOpenAttendanceDay(client: any, termId: number, attendanceDate: string): Promise<number | null> {
-  const { rows: terms } = await client.query('SELECT days_opened, school_code, start_date, end_date FROM terms WHERE id=$1 FOR UPDATE', [termId]);
+  const { rows: terms } = await client.query('SELECT days_opened, school_code, start_date, end_date FROM terms WHERE id=$1 FOR SHARE', [termId]);
   const term = terms[0];
   if (!term) throw Object.assign(new Error('Term not found.'), { statusCode: 404 });
   if (attendanceDate > lagosCalendarDate()) throw Object.assign(new Error('Attendance cannot be recorded for a future date.'), { statusCode: 400 });
@@ -39,9 +39,7 @@ async function assertOpenAttendanceDay(client: any, termId: number, attendanceDa
     "SELECT COUNT(*)::int AS days_opened FROM attendance_calendar_days WHERE term_id=$1 AND school_code=$2 AND day_type='open' AND calendar_date <= $3::date",
     [termId, term.school_code, today],
   );
-  const daysOpened = Number(openedRows[0]?.days_opened ?? 0);
-  if (term.days_opened !== daysOpened) await client.query('UPDATE terms SET days_opened=$1 WHERE id=$2', [daysOpened, termId]);
-  return daysOpened;
+  return Number(openedRows[0]?.days_opened ?? 0);
 }
 // T-003A-04: teacher authority here comes ONLY from approved teacher_assignments (central service).
 // Attendance and class-level report remarks are class-teacher operations, evaluated per class:
