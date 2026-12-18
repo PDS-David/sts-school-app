@@ -52,6 +52,7 @@ export default function ReportSubmissionInboxScreen() {
       if (Platform.OS === 'web') {
         const { data } = await api.get('/report-submissions/' + encodeURIComponent(item.id) + '/file', {
           params: { school_code: selectedSchoolCode },
+          headers: { 'x-school-code': selectedSchoolCode ?? '' },
           responseType: 'blob',
           timeout: 120000,
         });
