@@ -15,8 +15,11 @@ test('class-practice API enforces ownership and serializes concurrent submission
     await client.connect();
     const schema='class_practice_it_'+randomUUID().replace(/-/g,'');
     let server:any=null;
+    let aiServer:any=null;
     let pool:any=null;
     let ownsPublicSettingsFixture=false;
+    let ownsPublicRateLimitFixture=false;
+    const previousAiAgentServiceUrl=process.env.AI_AGENT_SERVICE_URL;
     try{
       await client.query('CREATE SCHEMA '+schema);
       await client.query('SET search_path TO '+schema);
@@ -26,6 +29,12 @@ test('class-practice API enforces ownership and serializes concurrent submission
         await client.query('CREATE TABLE public.learning_access_settings(id INTEGER PRIMARY KEY,free_launch_mode BOOLEAN,term_pin_enforced BOOLEAN,curriculum_sequence_enforced BOOLEAN)');
         await client.query('INSERT INTO public.learning_access_settings VALUES(1,true,false,false)');
         ownsPublicSettingsFixture=true;
+      }
+      const {rows:rateLimitFixture}=await client.query("SELECT to_regclass('public.rate_limit_counters') AS existing");
+      if(!rateLimitFixture[0].existing){
+        const rateLimitMigration=await readFile(new URL('../backend/migrations/0003_rate_limit_counters.sql',import.meta.url),'utf8');
+        await client.query(rateLimitMigration);
+        ownsPublicRateLimitFixture=true;
       }
       await client.query(`CREATE TABLE users(
         id UUID PRIMARY KEY,username TEXT,role TEXT,school_code TEXT,assigned_class TEXT,
@@ -79,6 +88,27 @@ test('class-practice API enforces ownership and serializes concurrent submission
       process.env.FREE_LAUNCH_MODE='true';
       process.env.NODE_ENV='test';
       const express=require('express');
+      const http=require('node:http');
+      let aiMode:'valid'|'malformed'='valid';
+      const generatedQuestions={
+        questions:[
+          {concept:'Linear and spatial reasoning',difficulty:'standard',question:'Which statement identifies the repeating pattern in the sequence?',options:[{key:'A',text:'The same rule repeats'},{key:'B',text:'Every item is unrelated'},{key:'C',text:'The sequence stops'},{key:'D',text:'The order is random'}],correct_answer:'A',explanation:'The same rule is applied repeatedly to produce the sequence.',marks:1},
+          {concept:'Identify the pattern',difficulty:'standard',question:'What should you inspect first when identifying a repeating pattern?',options:[{key:'A',text:'The repeated elements'},{key:'B',text:'The page colour'},{key:'C',text:'The font size'},{key:'D',text:'The paper width'}],correct_answer:'A',explanation:'Inspecting repeated elements helps reveal the rule that governs the pattern.',marks:1},
+          {concept:'Explain the relationship',difficulty:'standard',question:'Why is explaining a relationship useful in reasoning?',options:[{key:'A',text:'It describes how ideas connect'},{key:'B',text:'It removes all evidence'},{key:'C',text:'It changes the topic'},{key:'D',text:'It avoids a conclusion'}],correct_answer:'A',explanation:'An explanation states how the observed ideas or elements are connected.',marks:1},
+        ],
+      };
+      aiServer=http.createServer((req:any,res:any)=>{
+        let body='';
+        req.on('data',(chunk:any)=>body+=chunk);
+        req.on('end',()=>{
+          res.setHeader('Content-Type','application/json');
+          res.statusCode=200;
+          res.end(JSON.stringify({text:aiMode==='valid'?JSON.stringify(generatedQuestions):'{malformed json'}));
+        });
+      });
+      aiServer.listen(0);
+      await new Promise(resolve=>aiServer.once('listening',resolve));
+      process.env.AI_AGENT_SERVICE_URL='http://127.0.0.1:'+aiServer.address().port;
       const [{default:router},{signAccess},{pool:databasePool}]=await Promise.all([
         import('../backend/src/routes/classPractice.ts'),
         import('../backend/src/utils/jwt.ts'),
@@ -104,6 +134,59 @@ test('class-practice API enforces ownership and serializes concurrent submission
         body:JSON.stringify({topic_id:topic}),signal:AbortSignal.timeout(15000)
       });
       assert.equal(uncompletedContext.status,403);
+
+      const {curriculumLessonCacheKey}=await import('../backend/src/services/curriculumLessonCache.ts');
+      const cacheKey=curriculumLessonCacheKey(topic,school,'SS 1');
+      const validatedLesson={
+        title:'Linear and spatial reasoning',
+        introduction:'This lesson introduces patterns and spatial relationships and explains how careful observation helps learners describe the rules connecting ideas and shapes.',
+        sections:[
+          {heading:'Identify the pattern',content:'A pattern is an arrangement that follows a rule. To identify it, observe the elements in order, compare what changes, and look for a repeated or predictable relationship.'},
+          {heading:'Explain the relationship',content:'A relationship describes how two or more elements are connected. Explaining it means stating the rule clearly and supporting the statement with observations from the pattern.'},
+        ],
+        summary:'Patterns follow rules, and relationships explain how their elements are connected.',
+        practice_questions:Array.from({length:5},(_,index)=>({
+          stem:'Which statement best describes a pattern? Item '+(index+1),
+          options:[{key:'A',text:'An arrangement following a rule'},{key:'B',text:'A random collection'},{key:'C',text:'An unrelated list'},{key:'D',text:'A single isolated mark'}],
+          correct_keys:['A'],explanation:'A pattern follows a rule that can be observed and described.',
+        })),
+      };
+      await client.query(
+        `INSERT INTO curriculum_generated_lessons(cache_key,topic_id,class_name,subject_name,term_label,topic_title,lesson_json)
+         VALUES($1,$2,'SS 1','Mathematics','First Term','Linear and spatial reasoning',$3::jsonb)`,
+        [cacheKey,topic,JSON.stringify(validatedLesson)],
+      );
+      const generatedPractice=await fetch(base+'/class-practice/sets',{
+        method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
+        body:JSON.stringify({topic_id:topic}),signal:AbortSignal.timeout(15000),
+      });
+      assert.equal(generatedPractice.status,201);
+      const generatedPracticeBody=await generatedPractice.json();
+      assert.equal(generatedPracticeBody.questions.length,3);
+      assert.equal('correct_answer' in generatedPracticeBody.questions[0],false);
+      assert.equal('explanation' in generatedPracticeBody.questions[0],false);
+      const generatedSetId=generatedPracticeBody.set.id;
+      const generatedSubmit=await fetch(base+'/class-practice/sets/'+generatedSetId+'/submit',{
+        method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
+        body:JSON.stringify({answers:generatedPracticeBody.questions.map((q:any,index:number)=>({question_id:q.id,answer:index===1?'B':'A'}))}),
+        signal:AbortSignal.timeout(15000),
+      });
+      assert.equal(generatedSubmit.status,200);
+      const generatedResult=await generatedSubmit.json();
+      assert.equal(generatedResult.score,2);
+      assert.equal(generatedResult.total,3);
+      assert.equal(generatedResult.results[0].correct,true);
+      assert.equal(generatedResult.results[1].correct,false);
+      assert.ok(generatedResult.results[1].explanation.length>10);
+      const generatedRecovery=await fetch(base+'/class-practice/sets/'+generatedSetId,{headers:{Authorization:'Bearer '+one},signal:AbortSignal.timeout(15000)});
+      assert.equal(generatedRecovery.status,200);
+      assert.equal((await generatedRecovery.json()).result.submitted,true);
+      aiMode='malformed';
+      const malformedPractice=await fetch(base+'/class-practice/sets',{
+        method:'POST',headers:{Authorization:'Bearer '+one,'Content-Type':'application/json'},
+        body:JSON.stringify({topic_id:topic}),signal:AbortSignal.timeout(15000),
+      });
+      assert.equal(malformedPractice.status,502,'malformed AI JSON is rejected as a retryable generation failure');
 
       const submit=async(setId:string,auth:string)=>{
         const response=await fetch(base+'/class-practice/sets/'+setId+'/submit',{
@@ -145,9 +228,13 @@ test('class-practice API enforces ownership and serializes concurrent submission
       assert.equal(mismatchedSet.status,403,'practice set retrieval is denied for a mismatched school identity');
     } finally {
       if(server) await new Promise<void>(resolve=>server.close(()=>resolve()));
+      if(aiServer) await new Promise<void>(resolve=>aiServer.close(()=>resolve()));
       if(pool) await pool.end();
       await client.query('DROP SCHEMA IF EXISTS '+schema+' CASCADE');
       if(ownsPublicSettingsFixture)await client.query('DROP TABLE IF EXISTS public.learning_access_settings');
+      if(ownsPublicRateLimitFixture)await client.query('DROP TABLE IF EXISTS public.rate_limit_counters');
       await client.end();
+      if(previousAiAgentServiceUrl===undefined)delete process.env.AI_AGENT_SERVICE_URL;
+      else process.env.AI_AGENT_SERVICE_URL=previousAiAgentServiceUrl;
     }
   });
