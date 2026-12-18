@@ -992,7 +992,11 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
             completed,
             seqById.get(r.id) ?? { locked: true, sequence_position: null, is_sequence_first: false },
           );
-          return { ...r, ...sequence };
+          // Source references can contain teacher-only marking guidance and
+          // licensed source locators. Students use the lesson endpoint, never
+          // these raw source fields from the topic-list response.
+          const { source_reference: _sourceReference, source_file: _sourceFile, ...studentTopic } = r;
+          return { ...studentTopic, ...sequence };
         }),
       });
     }
@@ -1001,6 +1005,16 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
     return res.json({ topics: [] });
   }
 
+  if (viewerClasses) {
+    // Parents and students need topic navigation metadata, not raw source
+    // documents, teacher keys or internal source filenames.
+    return res.json({
+      topics: rows.map((row: any) => {
+        const { source_reference: _sourceReference, source_file: _sourceFile, ...safeTopic } = row;
+        return safeTopic;
+      }),
+    });
+  }
   return res.json({ topics: rows });
 });
 
