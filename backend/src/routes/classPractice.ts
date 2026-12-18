@@ -25,7 +25,7 @@ router.post('/sets', async (req, res) => {
   // Completion is the source of truth for "actually covered". Merely listing,
   // opening or requesting a topic never makes it eligible for practice.
   const { rows: covered } = await query(`
-    SELECT t.id,t.school_code,t.class_name,t.title,t.summary,t.description,
+    SELECT t.id,t.school_code,t.class_name,t.title,t.summary,t.description, tc.completed_at AS topic_completed_at,
            sub.name AS subject_name,
            COALESCE(to_jsonb(t)->>'term_label',term.name,'Unspecified term') AS term_label,
            COALESCE(to_jsonb(t)->>'term_label',term.name) AS curriculum_term_label,
@@ -53,7 +53,7 @@ router.post('/sets', async (req, res) => {
   let lessonCacheAvailable = true;
   try {
     const { rows: cachedRows } = await query(`
-      SELECT class_name,subject_name,term_label,topic_title,lesson_json
+      SELECT class_name,subject_name,term_label,topic_title,lesson_json,generated_at
         FROM curriculum_generated_lessons
        WHERE cache_key=$1 AND topic_id=$2
     `, [`topic:${topic.id}`, topic.id]);
@@ -66,6 +66,7 @@ router.post('/sets', async (req, res) => {
     topic,
     studentClassName: student.class_name,
     expectedTerm,
+    topicCompletedAt: topic.topic_completed_at,
     cachedLesson,
     lessonCacheAvailable,
   });
