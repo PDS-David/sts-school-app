@@ -273,12 +273,15 @@ test('rejected teachers are restored to review and cannot be approved from the g
 });
 
 
-test('term setup requires an explicit days-opened value and attendance explains missing configuration', () => {
+test('term setup requires approved dates and attendance calendar owns opening-day configuration', () => {
   const terms = read('mobile/src/screens/AcademicMgmtScreens.tsx');
+  const calendar = read('mobile/src/screens/admin/AdminAttendanceCalendarScreen.tsx');
   const attendance = read('mobile/src/screens/AttendanceScreen.tsx');
-  assert.ok(terms.includes('if (!form.days_opened.trim())'));
-  assert.ok(terms.includes('Days School Opened (required)'));
-  assert.ok(terms.includes('attendance cannot be recorded until an administrator configures at least 1 day'));
-  assert.ok(attendance.includes('Configure days school opened'));
-  assert.ok(attendance.includes('The administrator must configure Days School Opened to at least 1'));
+  assert.ok(terms.includes('if (!form.start_date.trim() || !form.end_date.trim())'), 'new terms require approved dates');
+  assert.ok(terms.includes('days_opened: 0'), 'new terms do not invent an opening-day count');
+  assert.ok(terms.includes('More → Attendance Calendar'), 'the admin is directed to configure approved opening dates after term creation');
+  assert.ok(calendar.includes('Approved term start date (YYYY-MM-DD)') && calendar.includes('Approved term end date (YYYY-MM-DD)'), 'the calendar can set approved dates for existing terms');
+  assert.ok(calendar.includes('Save approved calendar'));
+  assert.ok(attendance.includes('Configure approved opening days in More → Attendance Calendar'));
+  assert.ok(attendance.includes('The administrator must complete the Attendance Calendar'));
 });
