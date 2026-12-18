@@ -213,12 +213,7 @@ router.put('/terms/:id', requireRole('admin'), async (req, res) => {
   if (days_opened === null) {
     return res.status(400).json({ error: 'days_opened cannot be cleared; omit it to leave it unchanged.' });
   }
-  if (days_opened !== undefined) {
-    const { rows: calendarRows } = await query('SELECT COUNT(*)::int AS count FROM attendance_calendar_days WHERE term_id=$1', [termId]);
-    if (Number(calendarRows[0]?.count ?? 0) > 0) {
-      return res.status(409).json({ error: 'Days School Opened is calculated from the approved Attendance Calendar. Edit the calendar instead of changing this number directly.' });
-    }
-  }
+
   if (name !== undefined && !isValidSessionTermName(name)) {
     return res.status(400).json({
       error: `Term name must be one of: ${SESSION_TERM_NAMES.join(', ')}`,
@@ -261,6 +256,14 @@ router.put('/terms/:id', requireRole('admin'), async (req, res) => {
       return { ok: false as const, status: 404, error: 'Term not found' };
     }
 
+    // Serialize with calendar edits by checking the calendar only after the term row is locked.
+    if (days_opened !== undefined) {
+      const { rows: calendarRows } = await client.query('SELECT COUNT(*)::int AS count FROM attendance_calendar_days WHERE term_id=$1', [termId]);
+      if (Number(calendarRows[0]?.count ?? 0) > 0) {
+        return { ok: false as const, status: 409, error: 'Days School Opened is calculated from the approved Attendance Calendar. Edit the calendar instead of changing this number directly.' };
+      }
+    }
+
     if (start_date !== undefined || end_date !== undefined) {
       const existingStart = term.start_date == null ? null : new Date(String(term.start_date)).toISOString().slice(0, 10);
       const existingEnd = term.end_date == null ? null : new Date(String(term.end_date)).toISOString().slice(0, 10);
@@ -269,6 +272,17 @@ router.put('/terms/:id', requireRole('admin'), async (req, res) => {
         parsedEndDate.value ?? existingEnd,
       );
       if (dateRangeError) return { ok: false as const, status: 400, error: dateRangeError };
+      const { rows: calendarBounds } = await client.query(
+        'SELECT MIN(calendar_date)::text AS first_date, MAX(calendar_date)::text AS last_date FROM attendance_calendar_days WHERE term_id=$1',
+        [termId],
+      );
+      const firstCalendarDate = calendarBounds[0]?.first_date as string | null;
+      const lastCalendarDate = calendarBounds[0]?.last_date as string | null;
+      const nextStart = parsedStartDate.value ?? existingStart;
+      const nextEnd = parsedEndDate.value ?? existingEnd;
+      if ((firstCalendarDate && nextStart && firstCalendarDate < nextStart) || (lastCalendarDate && nextEnd && lastCalendarDate > nextEnd)) {
+        return { ok: false as const, status: 409, error: 'Term dates cannot exclude dates already recorded in the approved Attendance Calendar. Update the calendar first.' };
+      }
     }
 
     // days_opened is ONE value per (school, term), shared by every class in
