@@ -22,9 +22,12 @@ function validateCalendarDate(value: unknown): string {
   if (!isIsoCalendarDate(date)) throw Object.assign(new Error('attendance_date must be a real YYYY-MM-DD date.'), { statusCode: 400 });
   return date;
 }
-async function assertOpenAttendanceDay(client: any, termId: number, attendanceDate: string): Promise<number | null> {
-  const { rows: terms } = await client.query('SELECT days_opened, school_code, start_date, end_date FROM terms WHERE id=$1 FOR SHARE', [termId]);
+async function assertOpenAttendanceDay(client: any, termId: number, attendanceDate: string, actorRole: string): Promise<number | null> {
+  const { rows: terms } = await client.query('SELECT days_opened, school_code, start_date, end_date, is_current FROM terms WHERE id=$1 FOR SHARE', [termId]);
   const term = terms[0];
+  if (actorRole === 'teacher' && term.is_current !== true) {
+    throw Object.assign(new Error('Attendance can only be entered for the current term. Select the current term or contact the administrator if the term is incorrectly marked.'), { statusCode: 403, code: 'ATTENDANCE_TERM_NOT_CURRENT' });
+  }
   if (!term) throw Object.assign(new Error('Term not found.'), { statusCode: 404 });
   if (attendanceDate > lagosCalendarDate()) throw Object.assign(new Error('Attendance cannot be recorded for a future date. Check the device date and try again.'), { statusCode: 400, code: 'ATTENDANCE_FUTURE_DATE' });
   const termStart = normalizeDatabaseCalendarDate(term.start_date);
