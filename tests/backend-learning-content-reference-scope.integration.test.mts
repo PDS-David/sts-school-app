@@ -75,6 +75,11 @@ test('learning content writes and reads reject cross-school subject, term and qu
       );
       termIds.push(Number(rows[0].id));
     }
+    const { rows: sharedSubjectRows } = await query(
+      'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
+      ['primary', `BSEC19 Shared Topic ${suffix}`, `B19-SHARED-${suffix.slice(0, 6)}`],
+    );
+    const sharedSubjectId = Number(sharedSubjectRows[0].id);
 
     const { rows: students } = await query(
       `INSERT INTO students(full_name,class_name,school_code,admission_number,user_id)
@@ -89,8 +94,9 @@ test('learning content writes and reads reject cross-school subject, term and qu
       `INSERT INTO topics(school_code,subject_id,class_name,term_id,title)
        VALUES('primary',$1,'Primary 4',$2,'BSEC19 available topic'),
              ('primary',$3,'Primary 5',$2,'BSEC19 other-class topic'),
-             ('secondary',$4,'Primary 4',$5,'BSEC19 other-school topic')`,
-      [subjectIds[0], termIds[0], subjectIds[1], subjectIds[2], termIds[1]],
+             ('secondary',$4,'Primary 4',$5,'BSEC19 other-school topic'),
+             ('primary',$6,NULL,$2,'BSEC19 shared class topic')`,
+      [subjectIds[0], termIds[0], subjectIds[1], subjectIds[2], termIds[1], sharedSubjectId],
     );
 
     const { rows: primaryQuestion } = await query(
@@ -255,8 +261,17 @@ test('learning content writes and reads reject cross-school subject, term and qu
     const studentSubjectsResponse = await get('/subjects', student.token);
     assert.equal(studentSubjectsResponse.status, 200);
     const studentSubjectsPayload = await studentSubjectsResponse.json() as { subjects: Array<{ id: number; name: string }> };
-    assert.deepEqual(studentSubjectsPayload.subjects.map(subject => subject.id), [subjectIds[0]],
-      'student subject discovery must exclude other classes and other schools');
+    assert.deepEqual(studentSubjectsPayload.subjects.map(subject => subject.id), [subjectIds[0], sharedSubjectId],
+      'student subject discovery must include shared topics and exclude other classes and other schools');
+    const studyPlanResponse = await get('/study-plan', student.token);
+    assert.equal(studyPlanResponse.status, 200);
+    const studyPlanPayload = await studyPlanResponse.json() as { subjects: Array<{ subject_id: number; included: boolean }> };
+    assert.deepEqual(studyPlanPayload.subjects.map(subject => subject.subject_id).sort((a, b) => a - b), [subjectIds[0], sharedSubjectId].sort((a, b) => a - b),
+      'study plan must include subjects with shared class topics');
+    const sharedToggle = await fetch(`${started.baseUrl}/study-plan/subjects/${sharedSubjectId}`, {
+      method: 'PUT', headers: headers(student.token), body: JSON.stringify({ included: false }),
+    });
+    assert.equal(sharedToggle.status, 200, 'students can manage study-plan settings for shared class topics');
     const materialsResponse = await get('/materials', teacher.token);
     assert.equal(materialsResponse.status, 403, 'teacher accounts cannot browse learning materials');
     const adminMaterialsResponse = await get('/materials', admin.token);
