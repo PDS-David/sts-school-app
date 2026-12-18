@@ -63,7 +63,7 @@ export default function StudentLearningScreen({ navigation }: any) {
         <View style={styles.grid}>
           {subjects.length === 0 && (
             <Card style={{ marginHorizontal: Spacing.md, flex: 1 }}>
-              <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>No subjects assigned yet.</Text>
+              <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>No verified curriculum subjects are currently available for your class.</Text>
             </Card>
           )}
           {subjects.map((s) => (
