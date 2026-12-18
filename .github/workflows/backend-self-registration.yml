@@ -24,6 +24,7 @@ on:
       - "mobile/src/screens/student/StudentLearningScreen.tsx"
       - "mobile/src/screens/admin/RegistrationReviewScreen.tsx"
       - "tests/backend-self-registration.integration.test.mts"
+      - "tests/backend-student-self-claim-pending.integration.test.mts"
       - "tests/backend-admin-registration-decisions.integration.test.mts"
       - ".github/workflows/backend-self-registration.yml"
   pull_request:
@@ -41,6 +42,7 @@ on:
       - "backend/src/utils/registrationDecisions.ts"
       - "backend/migrations/0028_teacher_self_registration_assignments.sql"
       - "tests/backend-self-registration.integration.test.mts"
+      - "tests/backend-student-self-claim-pending.integration.test.mts"
       - "backend/src/routes/registrations.ts"
       - "mobile/src/screens/SelfRegisterScreen.tsx"
       - "mobile/src/screens/student/StudentLearningScreen.tsx"
@@ -93,6 +95,8 @@ jobs:
         run: npm run db:migrate --workspace=backend
       - name: Run public self-registration concurrency and rollback regressions
         run: node --import tsx --test tests/backend-self-registration.integration.test.mts
+      - name: Run student self-claim approval and pending-access regressions
+        run: node --import tsx --test tests/backend-student-self-claim-pending.integration.test.mts
       - name: Run teacher registration approval and assignment regressions
         run: node --import tsx --test tests/backend-admin-registration-decisions.integration.test.mts
       - name: Run T-003A-04 attendance and report-remark authorization regressions
