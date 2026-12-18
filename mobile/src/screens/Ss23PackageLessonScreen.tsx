@@ -29,7 +29,7 @@ export default function Ss23PackageLessonScreen({ route, navigation }: any) {
     setGenerating(true);
     setGenerationError(null);
     try {
-      const { data } = await api.post(`/learning/ss23/units/${encodeURIComponent(lesson.id)}/generate`);
+      const { data } = await api.post(`/learning/ss23/units/${encodeURIComponent(lesson.id)}/generate`, undefined, { timeout: 90_000 });
       if (!data?.ok || !data.lesson) throw new Error(data?.error ?? 'The AI lesson could not be generated.');
       setGeneratedLesson(data.lesson);
       setRevealed({});
