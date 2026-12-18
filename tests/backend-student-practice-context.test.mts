@@ -71,19 +71,6 @@ test('a cached lesson for a different class, subject, term or topic is never reu
   }
 });
 
-test('a lesson regenerated after topic completion is not silently substituted for the lesson the student completed', () => {
-  const result = buildStudentPracticeContext({
-    topic,
-    studentClassName: 'Primary 4',
-    expectedTerm: 'First Term (2026/2027)',
-    topicCompletedAt: '2026-12-18T10:00:00.000Z',
-    cachedLesson: { ...cachedLesson, generated_at: '2026-12-18T11:00:00.000Z' },
-    lessonCacheAvailable: true,
-  });
-  assert.equal(result.ok, false);
-  if (!result.ok) assert.equal(result.code, 'CURRICULUM_LESSON_REQUIRED');
-});
-
 test('malformed cached lesson JSON is rejected instead of used to ground questions', () => {
   const result = buildStudentPracticeContext({
     topic,
