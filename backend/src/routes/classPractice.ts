@@ -96,7 +96,7 @@ Difficulty rules:
 Do not add concepts or facts beyond this completed lesson. Do not mention student scores.
 Per-concept adaptive targets:
 ${JSON.stringify(adaptiveTargets)}
-Class: ${topic.class_name}; Subject: ${topic.subject_name}; Term: ${topic.term_label}; Lesson: ${topic.title}
+Class: ${student.class_name}; Subject: ${topic.subject_name}; Term: ${topic.term_label}; Lesson: ${topic.title}
 Lesson content:
 ${lessonText.slice(0, 14000)}
 Learning objectives:
