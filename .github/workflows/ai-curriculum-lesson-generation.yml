@@ -7,7 +7,6 @@ on:
       - "backend/src/services/curriculumLessonCache.ts"
       - "backend/src/routes/learning.ts"
       - "backend/src/routes/classPractice.ts"
-      - "backend/src/routes/learning.ts"
       - "backend/src/services/studentLearningSubjects.ts"
       - "backend/src/services/studentPracticeContext.ts"
       - "mobile/src/screens/student/StudentLearningScreen.tsx"
