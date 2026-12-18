@@ -18,10 +18,21 @@ router.get('/', async (req, res) => {
   const schoolCode = schoolForRequest(req, typeof req.query.school_code === 'string' ? req.query.school_code : undefined);
   if (!schoolCode) return res.status(400).json({ error: 'Select a school before viewing its attendance calendar.' });
   if (!Number.isSafeInteger(termId) || termId <= 0) return res.status(400).json({ error: 'A valid term_id is required.' });
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  await query(
+    `UPDATE terms t SET days_opened=(SELECT COUNT(*)::int FROM attendance_calendar_days d WHERE d.term_id=t.id AND d.day_type='open' AND d.calendar_date <= $2::date)
+      WHERE t.id=$1 AND EXISTS (SELECT 1 FROM attendance_calendar_days d WHERE d.term_id=t.id)`,
+    [termId, today],
+  );
   const { rows: terms } = await query('SELECT id, school_code, name, academic_year, start_date, end_date, days_opened, is_current FROM terms WHERE id=$1 AND school_code=$2', [termId, schoolCode]);
   if (!terms[0]) return res.status(404).json({ error: 'Term not found for the selected school.' });
   const { rows: days } = await query('SELECT calendar_date::text AS date, day_type, note FROM attendance_calendar_days WHERE term_id=$1 AND school_code=$2 ORDER BY calendar_date', [termId, schoolCode]);
-  const { rows: summary } = await query("SELECT COUNT(*) FILTER (WHERE day_type='open')::int AS days_opened, COUNT(*) FILTER (WHERE day_type='holiday')::int AS holidays, COUNT(*) FILTER (WHERE day_type='closed')::int AS closed_days FROM attendance_calendar_days WHERE term_id=$1 AND school_code=$2", [termId, schoolCode]);
+  const { rows: summary } = await query(`SELECT
+    COUNT(*) FILTER (WHERE day_type='open' AND calendar_date <= $3::date)::int AS days_opened,
+    COUNT(*) FILTER (WHERE day_type='open')::int AS scheduled_open_days,
+    COUNT(*) FILTER (WHERE day_type='holiday')::int AS holidays,
+    COUNT(*) FILTER (WHERE day_type='closed')::int AS closed_days
+    FROM attendance_calendar_days WHERE term_id=$1 AND school_code=$2`, [termId, schoolCode, today]);
   return res.json({ term: terms[0], days, summary: summary[0] ?? { days_opened: 0, holidays: 0, closed_days: 0 }, configured: days.length > 0 });
 });
 const calendarSchema = z.object({
@@ -56,7 +67,7 @@ router.put('/', async (req, res) => {
         if (oldPast.get(date) !== newPast.get(date)) return { ok: false as const, status: 409, error: `The calendar date ${date} cannot be changed because this term already has attendance history. Historical attendance and its calendar must remain unchanged.` };
       }
     }
-    const openCount = validated.days.filter(x => x.day_type === 'open').length;
+    const openCount = validated.days.filter(x => x.day_type === 'open' && x.date <= today).length;
     const highest = Number(attendanceRows[0]?.highest ?? 0);
     if (openCount < highest) return { ok: false as const, status: 409, error: `The calendar has ${openCount} open day(s), but existing attendance includes ${highest} day(s) present. Add the approved opening dates or correct attendance before reducing the calendar.` };
     await client.query('DELETE FROM attendance_calendar_days WHERE term_id=$1 AND school_code=$2', [d.term_id, schoolCode]);
