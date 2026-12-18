@@ -38,6 +38,15 @@ function adminSchool(req: any): string | null {
   return requested || null;
 }
 
+// Reporting deadlines live in teacher_report_deadlines (migration 0034). Submitting,
+// reviewing and downloading reports never depend on that table, so an environment
+// that has not applied 0034 yet must keep working with no deadline set instead of
+// failing the schedule screens with a database error.
+async function deadlinesTableAvailable(): Promise<boolean> {
+  const { rows } = await query("SELECT to_regclass('public.teacher_report_deadlines') IS NOT NULL AS available");
+  return rows[0]?.available === true;
+}
+
 // A teacher may submit only for a class/term covered by a currently approved
 // assignment. The server derives the school and report scope; client metadata
 // never grants a class or subject permission.
@@ -54,12 +63,13 @@ router.get('/mine/schedule', requireRole('teacher'), async (req, res) => {
   if (!className || !Number.isSafeInteger(termId) || termId <= 0) {
     return res.status(400).json({ error: 'Choose an assigned class and term to view its submission deadline.' });
   }
+  const hasDeadlines = await deadlinesTableAvailable();
   const { rows } = await query(
-    `SELECT d.due_at, t.name AS term_name, t.academic_year
+    `SELECT ${hasDeadlines ? 'd.due_at' : 'NULL::timestamptz AS due_at'}, t.name AS term_name, t.academic_year
        FROM teacher_assignments ta
        JOIN classes c ON c.id=ta.class_id AND c.school_code=ta.school_code
        JOIN terms t ON t.id=$4 AND t.school_code=ta.school_code
-       LEFT JOIN teacher_report_deadlines d ON d.school_code=ta.school_code AND d.term_id=t.id
+       ${hasDeadlines ? 'LEFT JOIN teacher_report_deadlines d ON d.school_code=ta.school_code AND d.term_id=t.id' : ''}
       WHERE ta.user_id=$1 AND ta.school_code=$2 AND c.name=$3 AND ta.status='approved'
       LIMIT 1`,
     [req.user!.id, req.user!.school_code, className, termId],
@@ -83,6 +93,7 @@ router.get('/schedule', requireRole('admin'), async (req, res) => {
     [termId, schoolCode],
   );
   if (!termRows[0]) return res.status(404).json({ error: 'The selected term was not found for this school.' });
+  const hasDeadlines = await deadlinesTableAvailable();
   const { rows: scheduleRows } = await query(
     `WITH expected AS (
        SELECT DISTINCT ta.user_id, c.name AS class_name, ta.school_code
@@ -91,11 +102,11 @@ router.get('/schedule', requireRole('admin'), async (req, res) => {
         WHERE ta.school_code=$1 AND ta.status='approved'
      )
      SELECT e.user_id AS teacher_id, u.full_name AS teacher_name, u.username AS teacher_username,
-            e.class_name, d.due_at, latest.id AS submission_id, latest.status AS submission_status,
+            e.class_name, ${hasDeadlines ? 'd.due_at' : 'NULL::timestamptz AS due_at'}, latest.id AS submission_id, latest.status AS submission_status,
             latest.submitted_at, latest.reviewed_at, latest.review_note
        FROM expected e
        JOIN users u ON u.id=e.user_id
-       LEFT JOIN teacher_report_deadlines d ON d.school_code=e.school_code AND d.term_id=$2
+       ${hasDeadlines ? 'LEFT JOIN teacher_report_deadlines d ON d.school_code=e.school_code AND d.term_id=$2' : ''}
        LEFT JOIN LATERAL (
          SELECT s.id, s.status, s.submitted_at, s.reviewed_at, s.review_note
            FROM teacher_report_submissions s
@@ -107,17 +118,16 @@ router.get('/schedule', requireRole('admin'), async (req, res) => {
       ORDER BY e.class_name, u.full_name, u.username`,
     [schoolCode, termId],
   );
-  const { rows: deadlineRows } = await query(
-    'SELECT due_at FROM teacher_report_deadlines WHERE school_code=$1 AND term_id=$2',
-    [schoolCode, termId],
-  );
+  const { rows: deadlineRows } = hasDeadlines
+    ? await query('SELECT due_at FROM teacher_report_deadlines WHERE school_code=$1 AND term_id=$2', [schoolCode, termId])
+    : { rows: [] as any[] };
   const dueAt = deadlineRows[0]?.due_at ?? null;
   const completed = scheduleRows.filter((row: any) => row.submission_status === 'accepted').length;
   const submitted = scheduleRows.filter((row: any) => row.submission_status === 'submitted').length;
   const returned = scheduleRows.filter((row: any) => row.submission_status === 'returned').length;
   const outstanding = scheduleRows.filter((row: any) => !row.submission_status || row.submission_status === 'returned').length;
   return res.json({
-    term: termRows[0], due_at: dueAt,
+    term: termRows[0], due_at: dueAt, deadlines_available: hasDeadlines,
     summary: { expected: scheduleRows.length, accepted: completed, awaiting_review: submitted, returned, outstanding },
     assignments: scheduleRows,
   });
@@ -148,6 +158,9 @@ router.put('/schedule', requireRole('admin'), async (req, res) => {
     [termId, schoolCode],
   );
   if (!terms[0]) return res.status(404).json({ error: 'The selected term was not found for this school.' });
+  if (!(await deadlinesTableAvailable())) {
+    return res.status(503).json({ error: 'Reporting deadlines are not available yet: the reporting-deadline database migration (0034) has not been applied. Report submission and review are not affected.' });
+  }
   const { rows } = await query(
     `INSERT INTO teacher_report_deadlines (school_code, term_id, due_at, updated_by, updated_at)
      VALUES ($1,$2,$3,$4,clock_timestamp())
