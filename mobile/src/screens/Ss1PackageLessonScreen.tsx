@@ -27,7 +27,7 @@ export default function Ss1PackageLessonScreen({ route, navigation }: any) {
     setGenerating(true);
     setGenerationError(null);
     try {
-      const { data } = await api.post(`/learning/ss1/lessons/${encodeURIComponent(lesson.id)}/generate`, undefined, { timeout: 90_000 });
+      const { data } = await api.post(`/learning/ss1/lessons/${encodeURIComponent(lesson.id)}/generate`, undefined, { timeout: 90_000, _skipOfflineQueue: true } as any);
       if (!data?.ok || !data.lesson) throw new Error(data?.error ?? 'The AI lesson could not be generated.');
       setGeneratedLesson(data.lesson);
       setRevealed({});
@@ -42,7 +42,7 @@ export default function Ss1PackageLessonScreen({ route, navigation }: any) {
     setCompleting(true);
     setProgressError(null);
     try {
-      const { data } = await api.post(`/learning/ss1/lessons/${encodeURIComponent(lesson.id)}/progress`);
+      const { data } = await api.post(`/learning/ss1/lessons/${encodeURIComponent(lesson.id)}/progress`, undefined, { _skipOfflineQueue: true } as any);
       setCompleted(!!data?.completed);
     } catch (error: any) {
       setProgressError(error?.response?.data?.error ?? 'Could not save lesson progress. Reconnect and try again.');
