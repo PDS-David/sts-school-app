@@ -16,7 +16,7 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
   const schoolCode = 'trsub_' + suffix.slice(0, 8);
   const className = 'Report Submission ' + suffix.slice(0, 8);
   const year = 'TRSUB-' + suffix.slice(0, 8);
-  const ids = { classId: 0, termId: 0, subjectId: 0, adminId: '', globalAdminId: '', classTeacherId: '', subjectTeacherId: '', outsiderId: '', pendingTeacherId: '', inactiveTeacherId: '', reviewRequiredTeacherId: '', mixedTeacherId: '' };
+  const ids = { classId: 0, termId: 0, subjectId: 0, adminId: '', globalAdminId: '', unscopedAdminId: '', classTeacherId: '', subjectTeacherId: '', outsiderId: '', pendingTeacherId: '', inactiveTeacherId: '', reviewRequiredTeacherId: '', mixedTeacherId: '' };
   const studentIds: string[] = [];
   let server: Server | undefined;
   try {
@@ -50,6 +50,12 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     );
     const globalAdmin = { id: String(globalAdmins[0].id), username: String(globalAdmins[0].username) };
     ids.globalAdminId = globalAdmin.id;
+    const { rows: unscopedAdmins } = await query(
+      "INSERT INTO users(username,password_hash,role,full_name,school_code,can_manage_all_schools,is_active,pending_admin_review) VALUES($1,'test-hash','admin',$2,NULL,FALSE,TRUE,FALSE) RETURNING id,username",
+      ['trsub-unscoped-admin-' + suffix, 'Report Submission Unscoped Admin'],
+    );
+    const unscopedAdmin = { id: String(unscopedAdmins[0].id), username: String(unscopedAdmins[0].username) };
+    ids.unscopedAdminId = unscopedAdmin.id;
     const classTeacher = await makeUser('class', 'teacher'); ids.classTeacherId = classTeacher.id;
     const subjectTeacher = await makeUser('subject', 'teacher'); ids.subjectTeacherId = subjectTeacher.id;
     const outsider = await makeUser('outsider', 'teacher'); ids.outsiderId = outsider.id;
@@ -88,6 +94,10 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     const adminToken = tokenFor(admin, 'admin');
     const globalAdminToken = signAccess({
       id: globalAdmin.id, username: globalAdmin.username, role: 'admin', school_code: null,
+      assigned_class: null, assigned_subject_ids: [],
+    });
+    const unscopedAdminToken = signAccess({
+      id: unscopedAdmin.id, username: unscopedAdmin.username, role: 'admin', school_code: null,
       assigned_class: null, assigned_subject_ids: [],
     });
 
@@ -224,6 +234,14 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
       headers: { Authorization: 'Bearer ' + globalAdminToken },
     });
     assert.equal(missingGlobalSchool.status, 400, 'global administrators must select a school before downloading');
+    const unscopedInbox = await fetch(base + '/report-submissions?school_code=' + schoolCode, {
+      headers: { Authorization: 'Bearer ' + unscopedAdminToken },
+    });
+    assert.equal(unscopedInbox.status, 400, 'an unbound admin without all-schools permission cannot select a tenant');
+    const unscopedDownload = await fetch(base + '/report-submissions/' + submissionId + '/file?school_code=' + schoolCode, {
+      headers: { Authorization: 'Bearer ' + unscopedAdminToken },
+    });
+    assert.equal(unscopedDownload.status, 400, 'an unbound admin without all-schools permission cannot download tenant files');
     const globalDownload = await fetch(base + '/report-submissions/' + submissionId + '/file?school_code=' + schoolCode, {
       headers: { Authorization: 'Bearer ' + globalAdminToken },
     });
@@ -313,7 +331,7 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
         [studentIds],
       ).catch(() => undefined);
     }
-    const userIds = [ids.adminId, ids.globalAdminId, ...teacherIds].filter(Boolean);
+    const userIds = [ids.adminId, ids.globalAdminId, ids.unscopedAdminId, ...teacherIds].filter(Boolean);
     if (userIds.length) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [userIds]).catch(() => undefined);
     if (ids.termId) await query('DELETE FROM terms WHERE id=$1', [ids.termId]).catch(() => undefined);
     if (ids.subjectId) await query('DELETE FROM subjects WHERE id=$1', [ids.subjectId]).catch(() => undefined);
