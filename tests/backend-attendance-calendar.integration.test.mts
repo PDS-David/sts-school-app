@@ -52,6 +52,15 @@ testRunner('administrator calendar configuration drives attendance dates and pre
   );
   const studentId = String(students[0].id);
   await query("INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,'Primary 1','Primary 1','active')", [studentId]);
+  const secondaryClassName = 'Calendar Secondary Class ' + suffix.slice(0, 8);
+  const { rows: secondaryClasses } = await query("INSERT INTO classes(school_code,name) VALUES('secondary',$1) RETURNING id", [secondaryClassName]);
+  const secondaryClassId = Number(secondaryClasses[0].id);
+  const { rows: secondaryStudents } = await query(
+    "INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES('Secondary Calendar Test Student',$1,'secondary',$2) RETURNING id",
+    [secondaryClassName, 'ACAL-SEC-' + suffix],
+  );
+  const secondaryStudentId = String(secondaryStudents[0].id);
+  await query("INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,$2,$2,'active')", [secondaryStudentId, secondaryClassName]);
 
   let server: Server | undefined;
   try {
@@ -93,6 +102,13 @@ testRunner('administrator calendar configuration drives attendance dates and pre
     });
     assert.equal(secondaryConfigured.status, 200, await secondaryConfigured.clone().text());
     assert.equal((await secondaryConfigured.json() as any).days_opened, 1);
+    const secondaryAttendance = await fetch(base + '/attendance', {
+      method: 'PUT',
+      headers: { authorization: 'Bearer ' + secondaryToken, 'content-type': 'application/json', 'Idempotency-Key': 'secondary-attendance-0001' },
+      body: JSON.stringify({ student_id: secondaryStudentId, term_id: secondaryTermId, days_present: 1, expected_version: 0, attendance_date: '2026-12-18' }),
+    });
+    assert.equal(secondaryAttendance.status, 200, await secondaryAttendance.clone().text());
+    assert.equal((await secondaryAttendance.json() as any).attendance.last_attendance_date, '2026-12-18');
     const crossSchoolRead = await fetch(base + '/attendance-calendar?school_code=secondary&term_id=' + secondaryTermId, { headers: headers() });
     assert.equal(crossSchoolRead.status, 400, 'a Primary administrator cannot read Secondary calendar data');
     const secondaryDayCount = await query('SELECT days_opened FROM terms WHERE id=$1', [secondaryTermId]);
@@ -148,10 +164,11 @@ testRunner('administrator calendar configuration drives attendance dates and pre
   } finally {
     if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
     await query('DELETE FROM audit_log WHERE actor_id=ANY($1::uuid[])', [[adminId, secondaryAdminId, teacherId]]).catch(() => undefined);
-    await query('DELETE FROM attendance_idempotency_keys WHERE actor_id=$1', [adminId]).catch(() => undefined);
-    await query('DELETE FROM attendance WHERE student_id=$1', [studentId]).catch(() => undefined);
-    await query('DELETE FROM report_roster_memberships WHERE student_id=$1', [studentId]).catch(() => undefined);
-    await query('DELETE FROM students WHERE id=$1', [studentId]).catch(() => undefined);
+    await query('DELETE FROM attendance_idempotency_keys WHERE actor_id=ANY($1::uuid[])', [[adminId, secondaryAdminId]]).catch(() => undefined);
+    await query('DELETE FROM attendance WHERE student_id=ANY($1::uuid[])', [[studentId, secondaryStudentId]]).catch(() => undefined);
+    await query('DELETE FROM report_roster_memberships WHERE student_id=ANY($1::uuid[])', [[studentId, secondaryStudentId]]).catch(() => undefined);
+    await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [[studentId, secondaryStudentId]]).catch(() => undefined);
+    await query('DELETE FROM classes WHERE id=$1', [secondaryClassId]).catch(() => undefined);
     await query('DELETE FROM terms WHERE id=$1', [termId]).catch(() => undefined);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[adminId, secondaryAdminId, teacherId]]).catch(() => undefined);
     await query('DELETE FROM terms WHERE id=$1', [secondaryTermId]).catch(() => undefined);
