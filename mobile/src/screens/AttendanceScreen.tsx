@@ -306,7 +306,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
   // days_opened is a school-wide setting only administrators may change; for a
   // teacher the field is read-only and is never sent, so the server's 403 can
   // never block their attendance save.
-  const daysChanged = isAdmin && daysOpened.trim() !== savedDaysText;
+  const daysChanged = false; // days_opened is derived from the approved attendance calendar.
   const nextTermChanged = isAdmin && nextTermBegins.trim() !== savedNextTerm;
 
   const handleSave = async () => {
@@ -319,11 +319,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
     if (!formReady) return;
 
     const termUpdate: { days_opened?: number; next_term_begins?: string | null } = {};
-    if (daysChanged) {
-      const parsed = parseDaysOpenedInput(daysOpened);
-      if (parsed.ok === false) { setInfoDialog({ title: 'Invalid school days', message: parsed.error }); return; }
-      termUpdate.days_opened = parsed.value;
-    }
+    // days_opened is maintained by the administrator-controlled attendance calendar.
     if (nextTermChanged) {
       // Blank means "clear the date"; anything else must be a sensible label.
       const normalized = normalizeNextTermBegins(nextTermBegins);
@@ -391,7 +387,7 @@ export default function AttendanceScreen({ navigation, route }: any) {
           namespace,
           termId,
           entries: payload,
-          put: (intentAt) => api.put('/attendance/bulk', { term_id: termId, entries: payload }, {
+          put: (intentAt) => api.put('/attendance/bulk', { term_id: termId, attendance_date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()), entries: payload }, {
             headers: {
               'Idempotency-Key': idempotencyKey,
               ...(effectiveSchoolCode ? { 'x-school-code': effectiveSchoolCode } : {}),
@@ -571,13 +567,13 @@ export default function AttendanceScreen({ navigation, route }: any) {
                 onChangeText={setDaysOpened}
                 keyboardType="numeric"
                 placeholder="e.g. 60"
-                editable={isAdmin}
+                editable={false}
               />
               {Number(daysOpened) <= 0 && (
                 <Text style={styles.loadError}>
                   {isAdmin
-                    ? 'Set the actual number of school days opened (at least 1) before recording attendance.'
-                    : 'The administrator must configure Days School Opened to at least 1 before attendance can be recorded.'}
+                    ? 'Configure approved opening days in More → Attendance Calendar before recording attendance.'
+                    : 'The administrator must complete the Attendance Calendar before attendance can be recorded.'}
                 </Text>
               )}
             </View>
