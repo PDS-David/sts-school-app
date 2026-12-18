@@ -24,7 +24,8 @@ on:
       - "tests/backend-attendance-calendar.integration.test.mts"
       - "tests/backend-attendance-version-idempotency.integration.test.mts"
       - "tests/backend-attendance-report-scope.integration.test.mts"
-      - "tests/backend-attendance-term-settings-safety.integration.test.mts"
+      - "tests/backend-attendance-term-settings-safety.integration.test.mts tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
+      - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
       - ".github/workflows/attendance-calendar-validation.yml"
   push:
     branches: [master]
@@ -52,6 +53,7 @@ on:
       - "tests/backend-attendance-version-idempotency.integration.test.mts"
       - "tests/backend-attendance-report-scope.integration.test.mts"
       - "tests/backend-attendance-term-settings-safety.integration.test.mts"
+      - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
       - ".github/workflows/attendance-calendar-validation.yml"
 permissions:
   contents: read
