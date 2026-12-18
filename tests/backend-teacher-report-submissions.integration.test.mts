@@ -256,6 +256,13 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     });
     assert.equal(widenedBoundAdminDownload.status, 400, 'a school-bound administrator cannot widen the selected school');
 
+    const unscopedReview = await fetch(base + '/report-submissions/' + submissionId + '/review', {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer ' + unscopedAdminToken, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ school_code: schoolCode, status: 'accepted', review_note: 'Must not be allowed.' }),
+    });
+    assert.equal(unscopedReview.status, 400, 'an unbound admin without all-schools permission cannot review tenant submissions');
+
     const returned = await fetch(base + '/report-submissions/' + submissionId + '/review', {
       method: 'PATCH',
       headers: { Authorization: 'Bearer ' + adminToken, 'Content-Type': 'application/json' },
