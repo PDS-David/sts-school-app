@@ -82,6 +82,25 @@ router.use((req, res, next) => {
   next();
 });
 
+type StudentLearningIdentity = { id: string; school_code: string; class_name: string };
+type StudentLearningIdentityResult =
+  | { student: StudentLearningIdentity }
+  | { status: 403 | 404; error: string };
+
+/** Resolve the learner from the authenticated account; never trust client IDs or a mismatched roster school. */
+async function resolveAuthenticatedStudent(user: AuthUser): Promise<StudentLearningIdentityResult> {
+  const { rows } = await query(
+    'SELECT id, school_code, class_name FROM students WHERE user_id=$1 AND deleted_at IS NULL LIMIT 1',
+    [user.id],
+  );
+  const student = rows[0] as StudentLearningIdentity | undefined;
+  if (!student) return { status: 404, error: 'No active student record for this account.' };
+  if (!user.school_code || student.school_code !== user.school_code) {
+    return { status: 403, error: 'Your student account is not correctly linked to its school. Contact the school administrator.' };
+  }
+  return { student };
+}
+
 type ContentReferenceError = { status: 400; error: string } | null;
 
 /**
@@ -160,13 +179,11 @@ function resolveLearningAssetSchool(
 // Existing database topics, term PINs and topic-completion sequencing remain unchanged.
 async function ss1StudentId(user: AuthUser): Promise<string | null> {
   if (user.role !== 'student') return null;
+  const identity = await resolveAuthenticatedStudent(user);
+  if ('status' in identity || identity.student.class_name !== 'SS 1') return null;
   const classes = await resolveViewerClassNames(user);
   if (!Array.isArray(classes) || !classes.includes('SS 1')) return null;
-  const { rows } = await query(
-    'SELECT id FROM students WHERE user_id=$1 AND class_name=$2 AND deleted_at IS NULL',
-    [user.id, 'SS 1'],
-  );
-  return rows[0]?.id ?? null;
+  return identity.student.id;
 }
 
 async function redeemedSs1Terms(studentId: string, policy?: LearningAccessPolicyState): Promise<Set<string>> {
@@ -409,16 +426,13 @@ router.get('/ss1/assets/:assetId', requirePerm('topics.read'), async (req, res) 
 // Class membership is resolved server-side; request parameters never select a class.
 async function ss23StudentContext(user: AuthUser): Promise<{ studentId: string; className: Ss23ClassName } | null> {
   if (user.role !== 'student') return null;
+  const identity = await resolveAuthenticatedStudent(user);
+  if ('status' in identity) return null;
   const classes = await resolveViewerClassNames(user);
   if (!Array.isArray(classes)) return null;
   const allowed = classes.filter((name): name is Ss23ClassName => name === 'SS 2' || name === 'SS 3');
-  if (allowed.length !== 1) return null;
-  const className = allowed[0];
-  const { rows } = await query(
-    'SELECT id FROM students WHERE user_id=$1 AND class_name=$2 AND deleted_at IS NULL',
-    [user.id, className],
-  );
-  return rows[0]?.id ? { studentId: rows[0].id, className } : null;
+  if (allowed.length !== 1 || identity.student.class_name !== allowed[0]) return null;
+  return { studentId: identity.student.id, className: allowed[0] };
 }
 
 async function redeemedSs23Terms(studentId: string, policy?: LearningAccessPolicyState): Promise<Set<string>> {
@@ -825,15 +839,9 @@ router.get('/achievements/me', requireRole('student'), async (req, res) => {
 
 router.get('/subjects', requirePerm('topics.read'), requireRole('student'), async (req, res) => {
   const user = req.user!;
-  const { rows: studentRows } = await query(
-    'SELECT id, school_code, class_name FROM students WHERE user_id=$1 AND deleted_at IS NULL LIMIT 1',
-    [user.id],
-  );
-  const student = studentRows[0];
-  if (!student) return res.status(404).json({ error: 'Active student record not found.' });
-  if (!user.school_code || student.school_code !== user.school_code) {
-    return res.status(403).json({ error: 'Your student account is not correctly linked to its school. Contact the school administrator.' });
-  }
+  const identity = await resolveAuthenticatedStudent(user);
+  if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
+  const student = identity.student;
 
   // Derive database subjects only from topics that survive the same student
   // delivery projection used by GET /topics. Do not expose the school-wide
@@ -871,6 +879,10 @@ router.get('/subjects', requirePerm('topics.read'), requireRole('student'), asyn
 router.get('/topics', requirePerm('topics.read'), async (req, res) => {
   const { subject_id, class_name, term_id, term_label, school_code } = req.query as Record<string, string>;
   const user = req.user!;
+  const studentIdentity = user.role === 'student' ? await resolveAuthenticatedStudent(user) : null;
+  if (studentIdentity && 'status' in studentIdentity) {
+    return res.status(studentIdentity.status).json({ error: studentIdentity.error });
+  }
   const sc = (school_code && user.role === 'admin') ? school_code : user.school_code;
 
   const viewerClasses = await resolveViewerClassNames(user);
@@ -937,8 +949,7 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
   //     not raw order_index arithmetic — real data has gaps) has been
   //     completed with passed=true.
   if (user.role === 'student' && rows.length) {
-    const { rows: stRows } = await query('SELECT id FROM students WHERE user_id=$1', [user.id]);
-    const studentId = stRows[0]?.id;
+    const studentId = studentIdentity && !('status' in studentIdentity) ? studentIdentity.student.id : null;
     if (studentId) {
       const { rows: compRows } = await query(
         'SELECT topic_id, passed FROM topic_completions WHERE student_id=$1 AND topic_id=ANY($2)',
@@ -1276,9 +1287,9 @@ router.delete('/topics/:id', requirePerm('topics.write'), async (req, res) => {
 // before any generation or content delivery.
 router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.read'), requireRole('student'), async (req, res) => {
   const user = req.user!;
-  const { rows: stRows } = await query('SELECT id, school_code, class_name FROM students WHERE user_id=$1 LIMIT 1', [user.id]);
-  const student = stRows[0];
-  if (!student) return res.status(404).json({ error: 'No student record for this user' });
+  const identity = await resolveAuthenticatedStudent(user);
+  if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
+  const student = identity.student;
 
   const { rows: tRows } = await query(`SELECT t.*, sub.name AS subject_name, COALESCE(to_jsonb(t)->>'term_label', term.name) AS curriculum_term_label, term.academic_year AS curriculum_academic_year, to_jsonb(t)->'learning_objectives' AS curriculum_learning_objectives FROM topics t LEFT JOIN subjects sub ON sub.id=t.subject_id LEFT JOIN terms term ON term.id=t.term_id AND term.school_code=t.school_code WHERE t.id=$1`, [req.params.id]);
   const topic = tRows[0];
@@ -1551,12 +1562,9 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
 
 router.post('/topics/:id/progress', requirePerm('topics.complete'), requireRole('student'), async (req, res) => {
   const user = req.user!;
-  const { rows: students } = await query(
-    'SELECT id, school_code, class_name FROM students WHERE user_id=$1 AND deleted_at IS NULL LIMIT 1',
-    [user.id],
-  );
-  const student = students[0];
-  if (!student) return res.status(404).json({ error: 'No active student record for this user' });
+  const identity = await resolveAuthenticatedStudent(user);
+  if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
+  const student = identity.student;
 
   const { rows: topics } = await query(
     `SELECT id, school_code, class_name, subject_id, term_label, order_index,
@@ -1589,9 +1597,9 @@ router.post('/topics/:id/progress', requirePerm('topics.complete'), requireRole(
  */
 router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, res) => {
   const user = req.user!;
-  const { rows: stRows } = await query('SELECT id, school_code, class_name FROM students WHERE user_id=$1 LIMIT 1', [user.id]);
-  const student = stRows[0];
-  if (!student) return res.status(404).json({ error: 'No student record for this user' });
+  const identity = await resolveAuthenticatedStudent(user);
+  if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
+  const student = identity.student;
 
   const { rows: tRows } = await query(`SELECT t.*, sub.name AS subject_name, COALESCE(to_jsonb(t)->>'term_label', term.name) AS curriculum_term_label, term.academic_year AS curriculum_academic_year, to_jsonb(t)->'learning_objectives' AS curriculum_learning_objectives FROM topics t LEFT JOIN subjects sub ON sub.id=t.subject_id LEFT JOIN terms term ON term.id=t.term_id AND term.school_code=t.school_code WHERE t.id=$1`, [req.params.id]);
   const topic = tRows[0];
@@ -1983,14 +1991,14 @@ router.post('/term-pins/redeem', requireRole('student'), async (req, res) => {
 const STUDY_WEIGHT_FLOOR = 15;   // even a 100%-scoring subject keeps some study time
 const STUDY_WEIGHT_NEUTRAL = 50; // no score yet — treat as moderate priority, not weak or strong
 
-async function resolveOwnStudent(userId: string) {
-  const { rows } = await query('SELECT id, class_name, school_code FROM students WHERE user_id=$1 LIMIT 1', [userId]);
-  return rows[0] as { id: string; class_name: string; school_code: string } | undefined;
+async function resolveOwnStudent(user: AuthUser) {
+  return resolveAuthenticatedStudent(user);
 }
 
 router.get('/study-plan', requireRole('student'), async (req, res) => {
-  const student = await resolveOwnStudent(req.user!.id);
-  if (!student) return res.status(404).json({ error: 'No student record for this user' });
+  const identity = await resolveOwnStudent(req.user!);
+  if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
+  const student = identity.student;
 
   const [settingsRes, subjectsRes, toggleRes, scoreRes] = await Promise.all([
     query('SELECT daily_minutes FROM student_study_settings WHERE student_id=$1', [student.id]),
@@ -2037,8 +2045,9 @@ router.get('/study-plan', requireRole('student'), async (req, res) => {
 });
 
 router.put('/study-plan/settings', requireRole('student'), async (req, res) => {
-  const student = await resolveOwnStudent(req.user!.id);
-  if (!student) return res.status(404).json({ error: 'No student record for this user' });
+  const identity = await resolveOwnStudent(req.user!);
+  if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
+  const student = identity.student;
 
   const { daily_minutes } = req.body as { daily_minutes?: number };
   const minutes = Number(daily_minutes);
@@ -2056,8 +2065,9 @@ router.put('/study-plan/settings', requireRole('student'), async (req, res) => {
 });
 
 router.put('/study-plan/subjects/:subject_id', requireRole('student'), async (req, res) => {
-  const student = await resolveOwnStudent(req.user!.id);
-  if (!student) return res.status(404).json({ error: 'No student record for this user' });
+  const identity = await resolveOwnStudent(req.user!);
+  if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
+  const student = identity.student;
 
   const subjectId = Number(req.params.subject_id);
   const { included } = req.body as { included?: boolean };
