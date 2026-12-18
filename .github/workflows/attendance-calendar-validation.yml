@@ -24,7 +24,7 @@ on:
       - "tests/backend-attendance-calendar.integration.test.mts"
       - "tests/backend-attendance-version-idempotency.integration.test.mts"
       - "tests/backend-attendance-report-scope.integration.test.mts"
-      - "tests/backend-attendance-term-settings-safety.integration.test.mts tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
+      - "tests/backend-attendance-term-settings-safety.integration.test.mts"
       - "tests/backend-attendance-remarks-teacher-authorization.integration.test.mts"
       - ".github/workflows/attendance-calendar-validation.yml"
   push:
@@ -93,7 +93,7 @@ jobs:
       - name: Calendar date and range regression tests
         run: node --import tsx --test tests/attendance-calendar.test.mts tests/backend-attendance-calendar.integration.test.mts
       - name: Existing attendance API and idempotency regression tests
-        run: node --import tsx --test tests/backend-attendance-bulk.integration.test.mts tests/backend-attendance-version-idempotency.integration.test.mts tests/backend-attendance-report-scope.integration.test.mts tests/backend-attendance-term-settings-safety.integration.test.mts
+        run: node --import tsx --test tests/backend-attendance-bulk.integration.test.mts tests/backend-attendance-version-idempotency.integration.test.mts tests/backend-attendance-report-scope.integration.test.mts tests/backend-attendance-term-settings-safety.integration.test.mts tests/backend-attendance-remarks-teacher-authorization.integration.test.mts
       - name: Existing mobile offline, retry and conflict recovery regressions
         run: npm run test:mobile:offline
       - name: Attendance authorization access regressions
