@@ -96,9 +96,11 @@ async function withFixture(
     const { rows: pt } = await query(
       `INSERT INTO terms(name,academic_year,school_code,days_opened,next_term_begins)
        VALUES('1st Term',$1,'primary',$2,$3) RETURNING id`, [year, daysOpened, nextTerm]);
+    await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) VALUES('primary',$1,'2026-12-18','open')", [pt[0].id]);
     const { rows: st } = await query(
       `INSERT INTO terms(name,academic_year,school_code,days_opened,next_term_begins)
        VALUES('1st Term',$1,'secondary',$2,'Secondary date') RETURNING id`, [year, daysOpened]);
+    await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) VALUES('secondary',$1,'2026-12-18','open')", [st[0].id]);
     const termId = Number(pt[0].id);
     const otherSchoolTermId = Number(st[0].id);
     termIds.push(termId, otherSchoolTermId);
@@ -155,7 +157,7 @@ async function withFixture(
           const { rows } = await query('SELECT version FROM attendance WHERE student_id=$1 AND term_id=$2', [entry.student_id, body.term_id]);
           return { ...entry, expected_version: entry.expected_version ?? Number(rows[0]?.version ?? 0) };
         }));
-        return fetch(`${baseUrl}/attendance/bulk`, { method: 'PUT', headers: { authorization: `Bearer ${actor.token}`, 'content-type': 'application/json', 'Idempotency-Key': randomUUID() }, body: JSON.stringify({ ...body, entries }) });
+        return fetch(`${baseUrl}/attendance/bulk`, { method: 'PUT', headers: { authorization: `Bearer ${actor.token}`, 'content-type': 'application/json', 'Idempotency-Key': randomUUID() }, body: JSON.stringify({ ...body, attendance_date: '2026-12-18', entries }) });
       },
       post: (actor, body) => send('POST', '/academic/terms', actor, body),
       term: async (id = termId) => {
