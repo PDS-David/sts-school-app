@@ -6,6 +6,11 @@ import { auditInTransaction, auditContextFromRequest } from '../utils/audit.js';
 import { validateAttendanceCalendar } from '../utils/attendanceCalendar.js';
 
 const router = Router();
+function lagosCalendarDate(): string {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const part = (type: string) => parts.find(item => item.type === type)?.value ?? '';
+  return part('year') + '-' + part('month') + '-' + part('day');
+}
 router.use(requireAuth);
 router.use(requireRole('admin'));
 function schoolForRequest(req: Express.Request, requested?: string): string | null {
@@ -18,7 +23,7 @@ router.get('/', async (req, res) => {
   const schoolCode = schoolForRequest(req, typeof req.query.school_code === 'string' ? req.query.school_code : undefined);
   if (!schoolCode) return res.status(400).json({ error: 'Select a school before viewing its attendance calendar.' });
   if (!Number.isSafeInteger(termId) || termId <= 0) return res.status(400).json({ error: 'A valid term_id is required.' });
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const today = lagosCalendarDate();
   await query(
     `UPDATE terms t SET days_opened=(SELECT COUNT(*)::int FROM attendance_calendar_days d WHERE d.term_id=t.id AND d.day_type='open' AND d.calendar_date <= $2::date)
       WHERE t.id=$1 AND EXISTS (SELECT 1 FROM attendance_calendar_days d WHERE d.term_id=t.id)`,
