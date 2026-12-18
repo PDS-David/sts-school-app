@@ -145,6 +145,18 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       [academicYear],
     );
     secondaryTermId = Number(secondaryTerms[0].id);
+    await query(
+      `INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type)
+       SELECT 'primary',$1,(now() AT TIME ZONE 'Africa/Lagos')::date - gs.n,'open'
+       FROM generate_series(0,29) AS gs(n)`,
+      [termId],
+    );
+    await query(
+      `INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type)
+       SELECT 'secondary',$1,(now() AT TIME ZONE 'Africa/Lagos')::date - gs.n,'open'
+       FROM generate_series(0,29) AS gs(n)`,
+      [secondaryTermId],
+    );
 
     const admissions = [
       `T003A04-P-${suffix}`, `T003A04-O-${suffix}`, `T003A04-S-${suffix}`, `T003A04-NP-${suffix}`,
