@@ -10,6 +10,7 @@ import { resolveViewerClassNames, checkTeacherContentScope } from '../utils/scop
 import { assignedTeacherClasses } from '../utils/studentRosterScope.js';
 import { generate, generateJSON } from '../utils/ai.js';
 import { getOrGenerateCurriculumLesson } from '../services/curriculumLessonCache.js';
+import { buildStudentLearningSubjects } from '../services/studentLearningSubjects.js';
 import { createRedisRateLimitStore } from '../utils/redisRateLimitStore.js';
 import { sendPushToClass } from '../utils/push.js';
 import type { AuthUser, LearningAccessPolicyState } from '../types/index.js';
@@ -821,6 +822,46 @@ router.get('/achievements/me', requireRole('student'), async (req, res) => {
 
 
 
+
+router.get('/subjects', requirePerm('topics.read'), requireRole('student'), async (req, res) => {
+  const user = req.user!;
+  const { rows: studentRows } = await query(
+    'SELECT id, school_code, class_name FROM students WHERE user_id=$1 AND deleted_at IS NULL LIMIT 1',
+    [user.id],
+  );
+  const student = studentRows[0];
+  if (!student) return res.status(404).json({ error: 'Active student record not found.' });
+
+  // Derive database subjects only from topics that survive the same student
+  // delivery projection used by GET /topics. Do not expose the school-wide
+  // subject catalogue as an availability list.
+  const { rows: rawTopics } = await query(`
+    SELECT t.*, sub.name AS subject_name
+      FROM topics t
+      JOIN subjects sub ON sub.id=t.subject_id AND sub.school_code=t.school_code
+     WHERE t.school_code=$1
+       AND (t.class_name IS NULL OR t.class_name=$2)
+  `, [student.school_code, student.class_name]);
+  const visibleTopics = rawTopics
+    .map((topic: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(topic))), user.role))))
+    .filter((topic: any) => topic.primary4_delivery?.hide_from_student !== true);
+  const topicSubjects = [...new Map(visibleTopics.map((topic: any) => [
+    Number(topic.subject_id),
+    { id: Number(topic.subject_id), name: String(topic.subject_name ?? '').trim() },
+  ]).values()].filter(subject => Number.isSafeInteger(subject.id) && subject.id > 0 && subject.name);
+
+  const ss1Lessons = student.school_code === 'secondary' && student.class_name === 'SS 1'
+    ? await listStudentSs1Lessons()
+    : [];
+  const ss23Subjects = student.school_code === 'secondary' &&
+      (student.class_name === 'SS 2' || student.class_name === 'SS 3')
+    ? await listStudentSs23Subjects(student.class_name as Ss23ClassName)
+    : [];
+
+  return res.json({
+    subjects: buildStudentLearningSubjects({ topicSubjects, ss1Lessons, ss23Subjects }),
+  });
+});
 
 router.get('/topics', requirePerm('topics.read'), async (req, res) => {
   const { subject_id, class_name, term_id, term_label, school_code } = req.query as Record<string, string>;
