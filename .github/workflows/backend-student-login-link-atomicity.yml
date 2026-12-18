@@ -5,6 +5,7 @@ on:
     branches: [master]
     paths:
       - "backend/src/routes/students.ts"
+      - "mobile/src/screens/student/StudentLearningScreen.tsx"
       - "tests/backend-student-login-link-atomicity.integration.test.mts"
       - ".github/workflows/backend-student-login-link-atomicity.yml"
 
