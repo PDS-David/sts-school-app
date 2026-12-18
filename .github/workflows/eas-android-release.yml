@@ -75,6 +75,39 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      # Pin the SDK manager and install the exact NDK required by the generated
+      # React Native Android project before Gradle attempts its own download.
+      - name: Set up Android SDK command-line tools
+        if: env.BUILD_TARGET == 'teacher-apk-local'
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 12266719
+          accept-android-sdk-licenses: true
+      - name: Install and verify the required Android NDK
+        if: env.BUILD_TARGET == 'teacher-apk-local'
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${ANDROID_HOME:?`ANDROID_HOME` was not configured by setup-android}"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          installed=false
+          for attempt in 1 2 3; do
+            if sdkmanager --sdk_root="$ANDROID_HOME" --install "ndk;27.1.12297006" --verbose; then
+              installed=true
+              break
+            fi
+            echo "NDK install attempt $attempt failed; clearing incomplete SDK download before retry."
+            rm -rf "$ANDROID_HOME/temp"/* "$ANDROID_HOME/ndk/27.1.12297006"
+            sleep 5
+          done
+          if [ "$installed" != true ]; then
+            echo "::error::Could not install NDK 27.1.12297006 after three clean attempts."
+            exit 1
+          fi
+          test -f "$ANDROID_HOME/ndk/27.1.12297006/source.properties"
+          grep -F "Pkg.Revision = 27.1.12297006" "$ANDROID_HOME/ndk/27.1.12297006/source.properties"
+          sdkmanager --sdk_root="$ANDROID_HOME" --list_installed | grep -F "ndk;27.1.12297006"
       - name: Build teacher APK locally on the runner
         if: env.BUILD_TARGET == 'teacher-apk-local'
         working-directory: mobile
@@ -120,6 +153,21 @@ jobs:
           }
           execFileSync('curl', ['--fail', '--location', '--silent', '--show-error', url, '--output', 'artifacts/sts-school-teacher-update.apk'], { stdio: 'inherit' });
           NODE
+      - name: Verify signed APK and application identity
+        if: env.BUILD_TARGET == 'teacher-apk-local' || env.BUILD_TARGET == 'teacher-apk'
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="artifacts/sts-school-teacher-update.apk"
+          test -s "$APK"
+          unzip -t "$APK"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -x "$BUILD_TOOLS/apksigner"
+          test -x "$BUILD_TOOLS/aapt"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee artifacts/apk-badging.txt
+          grep -F "package: name='ng.edu.sowtheseed.school'" artifacts/apk-badging.txt
+          echo "APK archive, Android signature, and package identity verified."
       - name: Upload APK and EAS build receipt
         if: always()
         uses: actions/upload-artifact@v4
