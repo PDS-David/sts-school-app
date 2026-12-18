@@ -122,3 +122,17 @@ test('DEF-004: free-launch mode never waives pending approval for any role', () 
   assert.match(auth, /approval_required: true/);
   assert.doesNotMatch(auth, /readLearningAccessPolicy/, 'routes/auth.ts has no remaining free-launch dependency');
 });
+
+
+test('student registration exposes a tappable Android learning-class selector and persists the chosen class', () => {
+  const screen = read('mobile/src/screens/SelfRegisterScreen.tsx');
+  const auth = read('backend/src/routes/auth.ts');
+  assert.match(screen, /accessibilityLabel="Choose your learning class"/);
+  assert.match(screen, /onPress=\{\(\) => setClassPickerOpen\(open => !open\)\}/);
+  assert.match(screen, /classes\.map\(name =>/);
+  assert.match(screen, /setClassName\(name\)/);
+  assert.match(screen, /class_name: className/);
+  assert.match(screen, /Retry loading classes/);
+  assert.match(auth, /router\.get\('\/self-claim\/classes'/);
+  assert.match(auth, /SELECT name FROM classes WHERE school_code=\$1 ORDER BY id/);
+});
