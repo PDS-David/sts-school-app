@@ -4,6 +4,7 @@ import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { query, withTransaction } from '../db/pool.js';
 import { generateJSON } from '../utils/ai.js';
 import { buildStudentPracticeContext } from '../services/studentPracticeContext.js';
+import { curriculumLessonCacheKey } from '../services/curriculumLessonCache.js';
 import { buildAdaptiveConceptTargets, cleanPracticeLabel, validateGeneratedPracticeQuestions, type GeneratedPracticeQuestion } from '../utils/classPracticeAdaptive.js';
 
 const router = Router();
@@ -52,11 +53,15 @@ router.post('/sets', async (req, res) => {
   let cachedLesson: any = null;
   let lessonCacheAvailable = true;
   try {
+    const scopedCacheKey = curriculumLessonCacheKey(topic.id, student.school_code, student.class_name);
+    const legacyCacheKey = `topic:${topic.id}`;
     const { rows: cachedRows } = await query(`
       SELECT class_name,subject_name,term_label,topic_title,lesson_json
         FROM curriculum_generated_lessons
-       WHERE cache_key=$1 AND topic_id=$2
-    `, [`topic:${topic.id}`, topic.id]);
+       WHERE cache_key=ANY($1::text[]) AND topic_id=$2
+       ORDER BY CASE WHEN cache_key=$3 THEN 0 ELSE 1 END
+       LIMIT 1
+    `, [[scopedCacheKey, legacyCacheKey], topic.id, scopedCacheKey]);
     cachedLesson = cachedRows[0] ?? null;
   } catch (error: any) {
     if (error?.code !== '42P01') throw error;
