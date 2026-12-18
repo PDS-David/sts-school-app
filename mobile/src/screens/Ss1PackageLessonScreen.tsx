@@ -27,7 +27,7 @@ export default function Ss1PackageLessonScreen({ route, navigation }: any) {
     setGenerating(true);
     setGenerationError(null);
     try {
-      const { data } = await api.post(`/learning/ss1/lessons/${encodeURIComponent(lesson.id)}/generate`);
+      const { data } = await api.post(`/learning/ss1/lessons/${encodeURIComponent(lesson.id)}/generate`, undefined, { timeout: 90_000 });
       if (!data?.ok || !data.lesson) throw new Error(data?.error ?? 'The AI lesson could not be generated.');
       setGeneratedLesson(data.lesson);
       setRevealed({});
