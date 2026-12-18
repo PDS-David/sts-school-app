@@ -18,9 +18,12 @@ export default function SubjectTopicsScreen({ route, navigation }: any) {
   const [refreshing, setRefreshing] = useState(false);
   const [fromCache, setFromCache] = useState(false);
   const [topicsError, setTopicsError] = useState('');
+  const [packageError, setPackageError] = useState('');
 
   const fetchTopics = useCallback(async () => {
     setTopicsError('');
+    setPackageError('');
+    let packageLoadError = '';
     try {
       if (subjectId !== null && subjectId !== undefined) {
         const res: any = await api.get(`/learning/topics?subject_id=${subjectId}`);
@@ -42,24 +45,34 @@ export default function SubjectTopicsScreen({ route, navigation }: any) {
       const packageRes: any = await api.get(`/learning/ss1/lessons?subject_name=${encodeURIComponent(subjectName)}`);
       setPackageLessons(packageRes.data.lessons ?? []);
     } catch {
-      // Non-SS1 learners and subjects without certified SS1 package lessons retain the existing topic experience.
+      // Non-SS1 learners receive an empty success response. A transport or
+      // server failure must not be mistaken for a subject with no lessons.
+      packageLoadError = 'Could not verify additional SS1 lessons.';
       setPackageLessons([]);
     }
 
     try {
-      const [ss2Res, ss3Res] = await Promise.all([
+      const [ss2Result, ss3Result] = await Promise.allSettled([
         api.get(`/learning/ss23/lessons?subject_name=${encodeURIComponent(subjectName)}`),
         api.get(`/learning/ss23/preparation?subject_name=${encodeURIComponent(subjectName)}`),
       ]);
-      setSs23Lessons([
-        ...(ss2Res.data.units ?? []),
-        ...(ss3Res.data.units ?? []),
-      ]);
+      const ss23Units = [
+        ...(ss2Result.status === 'fulfilled' ? ss2Result.value.data.units ?? [] : []),
+        ...(ss3Result.status === 'fulfilled' ? ss3Result.value.data.units ?? [] : []),
+      ];
+      setSs23Lessons(ss23Units);
+      if (ss2Result.status === 'rejected' || ss3Result.status === 'rejected') {
+        packageLoadError = packageLoadError
+          ? packageLoadError + ' Could not verify all SS2/SS3 package lessons.'
+          : 'Could not verify all SS2/SS3 package lessons.';
+      }
     } catch {
-      // SS23 delivery is optional for non-secondary classes and stays hidden
-      // if the server cannot confirm the package gate.
+      packageLoadError = packageLoadError
+        ? packageLoadError + ' Could not verify SS2/SS3 package lessons.'
+        : 'Could not verify SS2/SS3 package lessons.';
       setSs23Lessons([]);
     } finally {
+      setPackageError(packageLoadError);
       setLoading(false);
       setRefreshing(false);
     }
@@ -84,10 +97,13 @@ export default function SubjectTopicsScreen({ route, navigation }: any) {
 
   if (loading) return <Loader />;
 
-  if (topicsError) return (
+  const hasAnyLearningContent = topics.length > 0 || packageLessons.length > 0 || ss23Lessons.length > 0;
+  const combinedLoadError = [topicsError, packageError].filter(Boolean).join(' ');
+
+  if (combinedLoadError && !hasAnyLearningContent) return (
     <View style={{ flex: 1, backgroundColor: Colors.background, justifyContent: 'center', padding: Spacing.md }}>
-      <Empty message={topicsError} />
-      <Btn label="Retry loading topics" variant="outline" onPress={() => { setLoading(true); void fetchTopics(); }} />
+      <Empty message={combinedLoadError} />
+      <Btn label="Retry loading lessons" variant="outline" onPress={() => { setLoading(true); void fetchTopics(); }} />
     </View>
   );
 
@@ -96,6 +112,12 @@ export default function SubjectTopicsScreen({ route, navigation }: any) {
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
+      {!!combinedLoadError && (
+        <View style={styles.errorBanner}>
+          <Text style={styles.errorText}>{combinedLoadError}</Text>
+          <Btn label="Retry loading lessons" variant="outline" onPress={() => { setLoading(true); void fetchTopics(); }} />
+        </View>
+      )}
       {fromCache && (
         <View style={styles.offlineBanner}>
           <Ionicons name="cloud-offline-outline" size={14} color={Colors.textSub} />
@@ -210,6 +232,8 @@ export default function SubjectTopicsScreen({ route, navigation }: any) {
 const styles = StyleSheet.create({
   packageHeading: { fontSize: Fonts.sizes.md, fontWeight: '700', color: Colors.text, marginBottom: 4 },
   packageHint: { fontSize: Fonts.sizes.xs, color: Colors.textSub, marginBottom: Spacing.sm },
+  errorBanner: { backgroundColor: Colors.error + '12', padding: Spacing.md, gap: Spacing.xs },
+  errorText: { color: Colors.error, fontSize: Fonts.sizes.sm, lineHeight: 20 },
   offlineBanner: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFF3E0', padding: Spacing.sm, justifyContent: 'center' },
   offlineText: { fontSize: Fonts.sizes.xs, color: Colors.textSub },
   row: { flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.card, borderRadius: Radius.md, padding: Spacing.sm, marginBottom: Spacing.sm, elevation: 1, gap: Spacing.sm },
