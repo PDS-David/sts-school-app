@@ -50,7 +50,11 @@ export default function ReportSubmissionInboxScreen() {
     try {
       const fileName = safeFileName(item.file_name);
       if (Platform.OS === 'web') {
-        const { data } = await api.get('/report-submissions/' + encodeURIComponent(item.id) + '/file', { responseType: 'blob', timeout: 120000 });
+        const { data } = await api.get('/report-submissions/' + encodeURIComponent(item.id) + '/file', {
+          params: { school_code: selectedSchoolCode },
+          responseType: 'blob',
+          timeout: 120000,
+        });
         const objectUrl = URL.createObjectURL(data);
         const anchor = document.createElement('a');
         anchor.href = objectUrl;
@@ -75,7 +79,7 @@ export default function ReportSubmissionInboxScreen() {
       const token = await getAccessTokenForFileDownload();
       if (!token) throw new Error('Your session has expired. Sign in again before downloading this report.');
       const result = await FileSystem.downloadAsync(
-        BASE_URL + '/report-submissions/' + encodeURIComponent(item.id) + '/file',
+        BASE_URL + '/report-submissions/' + encodeURIComponent(item.id) + '/file?school_code=' + encodeURIComponent(selectedSchoolCode ?? ''),
         partialUri,
         { headers: { Authorization: 'Bearer ' + token } },
       );
