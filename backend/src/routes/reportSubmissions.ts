@@ -31,10 +31,14 @@ function cleanFileName(value: unknown): string {
   return safe.toLowerCase().endsWith('.pdf') ? safe : (safe || 'STS-class-report') + '.pdf';
 }
 
-function adminSchool(req: any): string | null {
+function adminSchool(req: any, selectedSchool?: unknown): string | null {
   if (req.user?.role !== 'admin') return null;
-  const requested = typeof req.query.school_code === 'string' ? req.query.school_code.trim() : '';
+  const raw = typeof selectedSchool === 'string' ? selectedSchool : req.query.school_code;
+  const requested = typeof raw === 'string' ? raw.trim() : '';
   if (req.user.school_code) return !requested || requested === req.user.school_code ? req.user.school_code : null;
+  // An unbound admin is not automatically a global admin. Require the explicit
+  // all-schools capability before accepting a client-selected tenant.
+  if (req.user.can_manage_all_schools !== true) return null;
   return requested || null;
 }
 
@@ -324,16 +328,18 @@ router.get('/', requireRole('admin'), async (req, res) => {
 
 router.get('/:id/file', requireRole('admin'), async (req, res) => {
   if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(404).json({ error: 'Report submission not found.' });
+  // Match inbox tenant selection for downloads too. A global administrator must
+  // explicitly select the school; a school-bound administrator cannot widen scope.
+  const schoolCode = adminSchool(req);
+  if (!schoolCode) return res.status(400).json({ error: 'Select a school before downloading report submissions.' });
   const { rows } = await query(
-    'SELECT school_code, file_name, report_pdf FROM teacher_report_submissions WHERE id=$1',
-    [req.params.id],
+    'SELECT file_name, report_pdf FROM teacher_report_submissions WHERE id=$1 AND school_code=$2',
+    [req.params.id, schoolCode],
   );
   const submission = rows[0];
   if (!submission) return res.status(404).json({ error: 'Report submission not found.' });
-  if (req.user!.school_code && req.user!.school_code !== submission.school_code) {
-    return res.status(404).json({ error: 'Report submission not found.' });
-  }
   res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Content-Disposition', `attachment; filename="${cleanFileName(submission.file_name)}"`);
   res.setHeader('Content-Length', String(submission.report_pdf.length));
   return res.send(submission.report_pdf);
@@ -341,12 +347,8 @@ router.get('/:id/file', requireRole('admin'), async (req, res) => {
 
 router.patch('/:id/review', requireRole('admin'), async (req, res) => {
   if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(404).json({ error: 'Report submission not found.' });
-  const schoolCode = req.user!.school_code ??
-    (typeof req.body?.school_code === 'string' ? req.body.school_code.trim() : '');
-  if (!schoolCode) return res.status(400).json({ error: 'Select a school before reviewing report submissions.' });
-  if (req.user!.school_code && schoolCode !== req.user!.school_code) {
-    return res.status(403).json({ error: "You can't review another school's submissions." });
-  }
+  const schoolCode = adminSchool(req, req.body?.school_code);
+  if (!schoolCode) return res.status(400).json({ error: 'Select a school before reviewing report submissions, and verify that your administrator account has access to that school.' });
   const status = req.body?.status;
   const note = typeof req.body?.review_note === 'string' ? req.body.review_note.trim() : '';
   if (!['accepted', 'returned'].includes(status)) return res.status(400).json({ error: 'Choose accepted or returned.' });

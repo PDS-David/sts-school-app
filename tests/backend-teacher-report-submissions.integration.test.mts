@@ -16,7 +16,7 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
   const schoolCode = 'trsub_' + suffix.slice(0, 8);
   const className = 'Report Submission ' + suffix.slice(0, 8);
   const year = 'TRSUB-' + suffix.slice(0, 8);
-  const ids = { classId: 0, termId: 0, subjectId: 0, adminId: '', classTeacherId: '', subjectTeacherId: '', outsiderId: '', pendingTeacherId: '', inactiveTeacherId: '', reviewRequiredTeacherId: '', mixedTeacherId: '' };
+  const ids = { classId: 0, termId: 0, subjectId: 0, adminId: '', globalAdminId: '', unscopedAdminId: '', classTeacherId: '', subjectTeacherId: '', outsiderId: '', pendingTeacherId: '', inactiveTeacherId: '', reviewRequiredTeacherId: '', mixedTeacherId: '' };
   const studentIds: string[] = [];
   let server: Server | undefined;
   try {
@@ -44,6 +44,18 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
       return { id: String(rows[0].id), username: String(rows[0].username) };
     };
     const admin = await makeUser('admin', 'admin'); ids.adminId = admin.id;
+    const { rows: globalAdmins } = await query(
+      "INSERT INTO users(username,password_hash,role,full_name,school_code,can_manage_all_schools,is_active,pending_admin_review) VALUES($1,'test-hash','admin',$2,NULL,TRUE,TRUE,FALSE) RETURNING id,username",
+      ['trsub-global-admin-' + suffix, 'Report Submission Global Admin'],
+    );
+    const globalAdmin = { id: String(globalAdmins[0].id), username: String(globalAdmins[0].username) };
+    ids.globalAdminId = globalAdmin.id;
+    const { rows: unscopedAdmins } = await query(
+      "INSERT INTO users(username,password_hash,role,full_name,school_code,can_manage_all_schools,is_active,pending_admin_review) VALUES($1,'test-hash','admin',$2,NULL,FALSE,TRUE,FALSE) RETURNING id,username",
+      ['trsub-unscoped-admin-' + suffix, 'Report Submission Unscoped Admin'],
+    );
+    const unscopedAdmin = { id: String(unscopedAdmins[0].id), username: String(unscopedAdmins[0].username) };
+    ids.unscopedAdminId = unscopedAdmin.id;
     const classTeacher = await makeUser('class', 'teacher'); ids.classTeacherId = classTeacher.id;
     const subjectTeacher = await makeUser('subject', 'teacher'); ids.subjectTeacherId = subjectTeacher.id;
     const outsider = await makeUser('outsider', 'teacher'); ids.outsiderId = outsider.id;
@@ -80,6 +92,14 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     const reviewRequiredToken = tokenFor(reviewRequiredTeacher, 'teacher');
     const mixedToken = tokenFor(mixedTeacher, 'teacher');
     const adminToken = tokenFor(admin, 'admin');
+    const globalAdminToken = signAccess({
+      id: globalAdmin.id, username: globalAdmin.username, role: 'admin', school_code: null,
+      assigned_class: null, assigned_subject_ids: [],
+    });
+    const unscopedAdminToken = signAccess({
+      id: unscopedAdmin.id, username: unscopedAdmin.username, role: 'admin', school_code: null,
+      assigned_class: null, assigned_subject_ids: [],
+    });
 
     const app = express();
     app.use(express.json({ limit: '5mb' }));
@@ -208,7 +228,40 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
     });
     assert.equal(download.status, 200);
     assert.equal(download.headers.get('content-type'), 'application/pdf');
+    assert.equal(download.headers.get('x-content-type-options'), 'nosniff');
     assert.deepEqual(Buffer.from(await download.arrayBuffer()), pdf);
+    const missingGlobalSchool = await fetch(base + '/report-submissions/' + submissionId + '/file', {
+      headers: { Authorization: 'Bearer ' + globalAdminToken },
+    });
+    assert.equal(missingGlobalSchool.status, 400, 'global administrators must select a school before downloading');
+    const unscopedInbox = await fetch(base + '/report-submissions?school_code=' + schoolCode, {
+      headers: { Authorization: 'Bearer ' + unscopedAdminToken },
+    });
+    assert.equal(unscopedInbox.status, 400, 'an unbound admin without all-schools permission cannot select a tenant');
+    const unscopedDownload = await fetch(base + '/report-submissions/' + submissionId + '/file?school_code=' + schoolCode, {
+      headers: { Authorization: 'Bearer ' + unscopedAdminToken },
+    });
+    assert.equal(unscopedDownload.status, 400, 'an unbound admin without all-schools permission cannot download tenant files');
+    const globalDownload = await fetch(base + '/report-submissions/' + submissionId + '/file?school_code=' + schoolCode, {
+      headers: { Authorization: 'Bearer ' + globalAdminToken },
+    });
+    assert.equal(globalDownload.status, 200, 'global administrators can download within the selected school');
+    assert.deepEqual(Buffer.from(await globalDownload.arrayBuffer()), pdf);
+    const wrongSchoolDownload = await fetch(base + '/report-submissions/' + submissionId + '/file?school_code=another-school', {
+      headers: { Authorization: 'Bearer ' + globalAdminToken },
+    });
+    assert.equal(wrongSchoolDownload.status, 404, 'a selected different school cannot retrieve this PDF');
+    const widenedBoundAdminDownload = await fetch(base + '/report-submissions/' + submissionId + '/file?school_code=another-school', {
+      headers: { Authorization: 'Bearer ' + adminToken },
+    });
+    assert.equal(widenedBoundAdminDownload.status, 400, 'a school-bound administrator cannot widen the selected school');
+
+    const unscopedReview = await fetch(base + '/report-submissions/' + submissionId + '/review', {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer ' + unscopedAdminToken, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ school_code: schoolCode, status: 'accepted', review_note: 'Must not be allowed.' }),
+    });
+    assert.equal(unscopedReview.status, 400, 'an unbound admin without all-schools permission cannot review tenant submissions');
 
     const returned = await fetch(base + '/report-submissions/' + submissionId + '/review', {
       method: 'PATCH',
@@ -285,7 +338,7 @@ test('teacher report PDFs upload with assignment scope, persist offline-created 
         [studentIds],
       ).catch(() => undefined);
     }
-    const userIds = [ids.adminId, ...teacherIds].filter(Boolean);
+    const userIds = [ids.adminId, ids.globalAdminId, ids.unscopedAdminId, ...teacherIds].filter(Boolean);
     if (userIds.length) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [userIds]).catch(() => undefined);
     if (ids.termId) await query('DELETE FROM terms WHERE id=$1', [ids.termId]).catch(() => undefined);
     if (ids.subjectId) await query('DELETE FROM subjects WHERE id=$1', [ids.subjectId]).catch(() => undefined);

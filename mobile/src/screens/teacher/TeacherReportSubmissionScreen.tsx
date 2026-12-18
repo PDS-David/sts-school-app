@@ -61,6 +61,7 @@ export default function TeacherReportSubmissionScreen() {
   const [termId, setTermId] = useState('');
   const [jobs, setJobs] = useState<LocalJob[]>([]);
   const [serverSubmissions, setServerSubmissions] = useState<any[]>([]);
+  const [refreshingHistory, setRefreshingHistory] = useState(false);
   const [reportDeadline, setReportDeadline] = useState<string | null>(null);
   const [scheduleError, setScheduleError] = useState('');
   const [prepared, setPrepared] = useState(false);
@@ -122,6 +123,19 @@ export default function TeacherReportSubmissionScreen() {
       setLoading(false);
     }
   }, [user?.id]);
+
+  const refreshSubmissionHistory = async () => {
+    setRefreshingHistory(true);
+    setError('');
+    try {
+      const { data } = await api.get('/report-submissions/mine');
+      setServerSubmissions(Array.isArray(data?.submissions) ? data.submissions : []);
+    } catch (e: any) {
+      setError(e?.response?.data?.error ?? e?.message ?? 'Could not refresh administrator review status. Check your connection and retry.');
+    } finally {
+      setRefreshingHistory(false);
+    }
+  };
 
   useEffect(() => { void load(); }, [load]);
 
@@ -378,7 +392,10 @@ export default function TeacherReportSubmissionScreen() {
             {job.status === 'ready_to_submit' && <Btn label={uploadingKey === job.submission_key ? 'Uploading…' : 'Submit report online'} onPress={() => submitJob(job)} disabled={!!uploadingKey} style={{ marginTop: Spacing.sm }} />}
           </Card>
         ))}
-        <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800', marginVertical: Spacing.sm }}>Server submission history</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: Spacing.sm }}>
+          <Text style={{ color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '800' }}>Server submission history</Text>
+          <Btn label={refreshingHistory ? 'Refreshing…' : 'Refresh status'} variant="outline" onPress={() => { void refreshSubmissionHistory(); }} disabled={refreshingHistory} />
+        </View>
         {serverSubmissions.length === 0 ? <Empty message="No report submissions have reached the administrator yet." /> : serverSubmissions.map(item => (
           <Card key={item.id} style={{ marginBottom: Spacing.xs }}>
             <Text style={{ color: Colors.text, fontWeight: '700' }}>{item.class_name} · {item.academic_year}</Text>
