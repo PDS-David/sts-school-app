@@ -17,16 +17,19 @@ router.post('/sets', async (req, res) => {
   }
 
   const { rows: students } = await query(
-    'SELECT id, school_code, class_name FROM students WHERE user_id=$1 LIMIT 1',
+    'SELECT id, school_code, class_name FROM students WHERE user_id=$1 AND deleted_at IS NULL LIMIT 1',
     [req.user!.id],
   );
   const student = students[0];
-  if (!student) return res.status(404).json({ error: 'Student record not found.' });
+  if (!student) return res.status(404).json({ error: 'Active student record not found.' });
+  if (!student.school_code || student.school_code !== req.user!.school_code) {
+    return res.status(403).json({ error: 'Your student account is not correctly linked to its school. Contact the school administrator.' });
+  }
 
   // Completion is the source of truth for "actually covered". Merely listing,
   // opening or requesting a topic never makes it eligible for practice.
   const { rows: covered } = await query(`
-    SELECT t.id,t.school_code,t.class_name,t.title,t.summary,t.description, tc.completed_at AS topic_completed_at,
+    SELECT t.id,t.school_code,t.class_name,t.title,t.summary,t.description,
            sub.name AS subject_name,
            COALESCE(to_jsonb(t)->>'term_label',term.name,'Unspecified term') AS term_label,
            COALESCE(to_jsonb(t)->>'term_label',term.name) AS curriculum_term_label,
