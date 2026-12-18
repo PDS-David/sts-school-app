@@ -38,7 +38,7 @@ router.get('/', async (req, res) => {
     COUNT(*) FILTER (WHERE day_type='holiday')::int AS holidays,
     COUNT(*) FILTER (WHERE day_type='closed')::int AS closed_days
     FROM attendance_calendar_days WHERE term_id=$1 AND school_code=$2`, [termId, schoolCode, today]);
-  return res.json({ term: terms[0], days, summary: summary[0] ?? { days_opened: 0, holidays: 0, closed_days: 0 }, configured: days.length > 0 });
+  return res.json({ term: terms[0], days, summary: summary[0] ?? { days_opened: 0, scheduled_open_days: 0, holidays: 0, closed_days: 0 }, configured: Number(summary[0]?.scheduled_open_days ?? 0) > 0 });
 });
 const calendarSchema = z.object({
   school_code: z.string().trim().min(1).max(50).optional(),
