@@ -27,7 +27,7 @@ test('learning subject API scopes active student, school and class before projec
 test('adaptive practice consumes validated cached lessons and never raw imported source_reference', async () => {
   const route = await readFile(new URL('../backend/src/routes/classPractice.ts', import.meta.url), 'utf8');
   assert.match(route, /FROM curriculum_generated_lessons/);
-  assert.match(route, /validate/);
+  assert.match(route, /buildStudentPracticeContext/);
   assert.doesNotMatch(route, /topic\.source_reference/);
   assert.match(route, /CURRICULUM_LESSON_CACHE_UNAVAILABLE/);
   assert.match(route, /CURRICULUM_LESSON_REQUIRED/);
