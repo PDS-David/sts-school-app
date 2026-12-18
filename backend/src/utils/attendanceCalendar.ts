@@ -28,6 +28,6 @@ export function validateAttendanceCalendar(input: AttendanceCalendarInput, start
 export function normalizeDatabaseCalendarDate(value: unknown): string | null {
   if (value === null || value === undefined || value === '') return null;
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.toISOString().slice(0, 10);
-  const match = String(value).match(/^(\\d{4}-\\d{2}-\\d{2})/);
+  const match = String(value).match(/^(\d{4}-\d{2}-\d{2})/);
   return match?.[1] ?? null;
 }
