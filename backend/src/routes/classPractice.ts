@@ -9,6 +9,18 @@ import { buildAdaptiveConceptTargets, cleanPracticeLabel, validateGeneratedPract
 
 const router = Router();
 router.use(requireAuth, requireRole('student'), requirePerm('topics.read'));
+router.use(async (req, res, next) => {
+  const { rows } = await query(
+    'SELECT school_code FROM students WHERE user_id=$1 AND deleted_at IS NULL LIMIT 1',
+    [req.user!.id],
+  );
+  const student = rows[0];
+  if (!student) return res.status(404).json({ error: 'Active student record not found.' });
+  if (!req.user!.school_code || student.school_code !== req.user!.school_code) {
+    return res.status(403).json({ error: 'Your student account is not correctly linked to its school. Contact the school administrator.' });
+  }
+  return next();
+});
 
 router.post('/sets', async (req, res) => {
   const topicId = Number(req.body?.topic_id);
