@@ -22,13 +22,15 @@ export default function ReportSubmissionInboxScreen() {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [statusFilter, setStatusFilter] = useState<SubmissionStatus>('submitted');
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [working, setWorking] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const load = useCallback(async () => {
-    if (!selectedSchoolCode) { setSubmissions([]); setLoading(false); return; }
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!selectedSchoolCode) { setSubmissions([]); setLoading(false); setRefreshing(false); return; }
+    if (silent) setRefreshing(true);
+    else setLoading(true);
     setError('');
     try {
       const { data } = await api.get('/report-submissions', {
@@ -37,7 +39,10 @@ export default function ReportSubmissionInboxScreen() {
       setSubmissions(Array.isArray(data?.submissions) ? data.submissions : []);
     } catch (e: any) {
       setError(e?.response?.data?.error ?? 'Could not load teacher report submissions.');
-    } finally { setLoading(false); }
+    } finally {
+      if (silent) setRefreshing(false);
+      else setLoading(false);
+    }
   }, [selectedSchoolCode, statusFilter]);
 
   useEffect(() => { void load(); }, [load]);
@@ -116,7 +121,7 @@ export default function ReportSubmissionInboxScreen() {
       await api.patch('/report-submissions/' + item.id + '/review', {
         school_code: selectedSchoolCode, status, review_note: note,
       });
-      await load();
+      await load(true);
       setNotice(status === 'accepted' ? 'The report was accepted.' : 'The report was returned. The teacher can submit a corrected version linked to this record.');
     } catch (e: any) {
       setError(e?.response?.data?.error ?? 'Could not update the submission.');
@@ -131,6 +136,7 @@ export default function ReportSubmissionInboxScreen() {
         {!selectedSchoolCode && <Empty message="Select a school to view its report submissions." />}
         {!!error && <Card style={{ marginBottom: Spacing.sm }}><Text accessibilityRole="alert" style={{ color: Colors.error }}>{error}</Text><Btn label="Retry" variant="outline" onPress={() => load()} /></Card>}
         {!!notice && <Card style={{ marginBottom: Spacing.sm }}><Text style={{ color: Colors.success }}>{notice}</Text></Card>}
+        {!!selectedSchoolCode && <Btn label={refreshing ? 'Refreshing inbox…' : 'Refresh inbox'} variant="outline" onPress={() => { void load(true); }} disabled={refreshing || !!working} style={{ marginBottom: Spacing.sm }} />}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs, marginBottom: Spacing.md }}>
           {FILTERS.map(filter => <Btn key={filter.value} label={filter.label} variant={statusFilter === filter.value ? 'primary' : 'outline'} onPress={() => setStatusFilter(filter.value)} />)}
         </View>
