@@ -80,6 +80,7 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
   const createdClassIds: number[] = [];
   let termId = 0;
   let secondaryTermId = 0;
+  let pastTermId = 0;
   let subjectId = 0;
   let otherSubjectId = 0;
   let server: Server | undefined;
@@ -145,6 +146,18 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       [academicYear],
     );
     secondaryTermId = Number(secondaryTerms[0].id);
+    const { rows: pastTerms } = await query(
+      `INSERT INTO terms(name,academic_year,school_code,days_opened,is_current)
+       VALUES('2nd Term',$1,'primary',30,FALSE) RETURNING id`,
+      [academicYear],
+    );
+    pastTermId = Number(pastTerms[0].id);
+    await query(
+      `INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type)
+       SELECT 'primary',$1,(now() AT TIME ZONE 'Africa/Lagos')::date - gs.n,'open'
+       FROM generate_series(0,29) AS gs(n)`,
+      [pastTermId],
+    );
     await query(
       `INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type)
        SELECT 'primary',$1,(now() AT TIME ZONE 'Africa/Lagos')::date - gs.n,'open'
@@ -280,6 +293,9 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
     assert.equal(demotedAttendance.status, 200, demotedAttendanceBody);
     assert.equal((await put('/class-records', classTeacher.token, { student_id: studentIds[3], term_id: termId, class_teacher_remark: 'Ready after demotion' })).status, 200,
       'class-teacher remarks proceed after a saved demotion');
+    const nonCurrentWrite = await put('/', classTeacher.token, { student_id: studentIds[0], term_id: pastTermId, days_present: 1, expected_version: 0 });
+    assert.equal(nonCurrentWrite.status, 403, 'teachers cannot enter attendance for a non-current term');
+    assert.equal((await nonCurrentWrite.json() as any).code, 'ATTENDANCE_TERM_NOT_CURRENT');
     assert.equal((await put('/', classTeacher.token, { student_id: studentIds[0], term_id: termId, days_present: 12, expected_version: 0 })).status, 200,
       'approved class teachers can write one attendance record');
     assert.equal((await put('/bulk', classTeacher.token, { term_id: termId, entries: [{ student_id: studentIds[0], days_present: 13, expected_version: 1 }] })).status, 200,
@@ -364,10 +380,11 @@ test('T-003A-04: attendance and report remarks require approved exact-class clas
       await query('DELETE FROM class_records WHERE student_id=ANY($1::uuid[])', [studentIds]);
       await query('UPDATE students SET deleted_at=COALESCE(deleted_at,now()) WHERE id=ANY($1::uuid[])', [studentIds]);
     }
-    if (termId || secondaryTermId) await query('DELETE FROM class_locks WHERE term_id=ANY($1::int[])', [[termId, secondaryTermId].filter(Boolean)]).catch(() => undefined);
+    if (termId || secondaryTermId) await query('DELETE FROM class_locks WHERE term_id=ANY($1::int[])', [[termId, secondaryTermId, pastTermId].filter(Boolean)]).catch(() => undefined);
     if (curriculumSourceIds.length) await query('DELETE FROM nerdc_curriculum_packages WHERE source_id=ANY($1::text[])', [curriculumSourceIds]).catch(() => undefined);
     if (termId) await query('DELETE FROM terms WHERE id=$1', [termId]).catch(() => undefined);
     if (secondaryTermId) await query('DELETE FROM terms WHERE id=$1', [secondaryTermId]).catch(() => undefined);
+    if (pastTermId) await query('DELETE FROM terms WHERE id=$1', [pastTermId]).catch(() => undefined);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[classTeacher.id, subjectTeacher.id, legacyOnly.id, unassigned.id, pending.id, revoked.id, admin.id]]).catch(() => undefined);
     if (subjectId || otherSubjectId) await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [[subjectId, otherSubjectId].filter(Boolean)]).catch(() => undefined);
     await query('DELETE FROM classes WHERE id=ANY($1::int[])', [createdClassIds]).catch(() => undefined);
