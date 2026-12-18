@@ -1503,7 +1503,7 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   let generatedLesson: Awaited<ReturnType<typeof getOrGenerateCurriculumLesson>>['lesson'];
   try {
     const generated = await getOrGenerateCurriculumLesson({
-      cacheKey: curriculumLessonCacheKey(topic.id, user.school_code!, student.class_name),
+      cacheKey: curriculumLessonCacheKey(topic.id, student.school_code, student.class_name),
       topicId: Number(topic.id),
       input: {
         className: student.class_name,
