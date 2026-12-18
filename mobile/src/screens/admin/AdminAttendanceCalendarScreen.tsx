@@ -13,6 +13,8 @@ export default function AdminAttendanceCalendarScreen() {
   const { selectedSchoolCode } = useAdminSchool();
   const [terms, setTerms] = useState<Term[]>([]);
   const [termId, setTermId] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [openDays, setOpenDays] = useState('');
   const [holidays, setHolidays] = useState('');
   const [closedDays, setClosedDays] = useState('');
@@ -30,10 +32,12 @@ export default function AdminAttendanceCalendarScreen() {
       const next: Term[] = Array.isArray(data.terms) ? data.terms : [];
       setTerms(next);
       const selected = next.find(t => String(t.id) === (preferredTermId ?? termId)) ?? next.find(t => t.is_current) ?? next[0];
-      if (!selected) { setTerm(null); setTermId(''); setOpenDays(''); setHolidays(''); setClosedDays(''); setSummary(null); return; }
+      if (!selected) { setTerm(null); setTermId(''); setStartDate(''); setEndDate(''); setOpenDays(''); setHolidays(''); setClosedDays(''); setSummary(null); return; }
       setTermId(String(selected.id));
       const result = await api.get('/attendance-calendar', { params: { school_code: selectedSchoolCode, term_id: selected.id } });
       setTerm(result.data.term);
+      setStartDate(String(result.data.term.start_date ?? '').slice(0,10));
+      setEndDate(String(result.data.term.end_date ?? '').slice(0,10));
       setOpenDays((result.data.days ?? []).filter((x: any) => x.day_type === 'open').map((x: any) => String(x.date).slice(0,10)).join('\n'));
       setHolidays((result.data.days ?? []).filter((x: any) => x.day_type === 'holiday').map((x: any) => String(x.date).slice(0,10)).join('\n'));
       setClosedDays((result.data.days ?? []).filter((x: any) => x.day_type === 'closed').map((x: any) => String(x.date).slice(0,10)).join('\n'));
@@ -47,8 +51,15 @@ export default function AdminAttendanceCalendarScreen() {
     if (!selectedSchoolCode || !termId) return;
     setSaving(true); setError(''); setNotice('');
     try {
+      const datePattern = /^\\d{4}-\\d{2}-\\d{2}$/;
+      if (!datePattern.test(startDate) || !datePattern.test(endDate)) {
+        setError('Enter the school-approved term start and end dates in YYYY-MM-DD format. No dates will be assumed.');
+        return;
+      }
+      const { data: termData } = await api.put(`/academic/terms/${termId}`, { start_date: startDate, end_date: endDate });
+      setTerm(termData.term);
       const { data } = await api.put('/attendance-calendar', { school_code: selectedSchoolCode, term_id: Number(termId), open_days: parseDates(openDays), holidays: parseDates(holidays), closed_days: parseDates(closedDays) });
-      setNotice(`Calendar saved. ${data.days_opened} approved opening day(s) now determine attendance totals for this term.`);
+      setNotice(`Calendar saved. ${data.days_opened} school day(s) have opened so far; future opening dates remain scheduled.`);
       await load(termId);
     } catch (e: any) { setError(e?.response?.data?.error ?? 'Could not save the attendance calendar. Check the dates and try again.'); }
     finally { setSaving(false); }
@@ -66,7 +77,10 @@ export default function AdminAttendanceCalendarScreen() {
           <Text style={{ color: Colors.textSub, marginTop: 5 }}>School: {selectedSchoolCode === 'primary' ? 'Primary' : 'Secondary'}</Text>
           <Picker selectedValue={termId} onValueChange={selectTerm}>{terms.map(t => <Picker.Item key={t.id} label={t.name + ' · ' + t.academic_year} value={String(t.id)} />)}</Picker>
           <Text style={{ color: Colors.textSub }}>Approved term dates: {term?.start_date ? String(term.start_date).slice(0,10) : 'Not set'} to {term?.end_date ? String(term.end_date).slice(0,10) : 'Not set'}</Text>
-          {(!term?.start_date || !term?.end_date) && <Text style={{ color: Colors.error, marginTop: 8 }}>Set the approved start and end dates in Term Settings first. No dates will be assumed.</Text>}
+                    <Text style={{ color: Colors.text, marginTop: 10, fontWeight: '800' }}>Approved term start date (YYYY-MM-DD)</Text>
+          <TextInput value={startDate} onChangeText={setStartDate} placeholder="Enter approved start date" style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: 8, padding: 10, color: Colors.text, marginTop: 6 }} />
+          <Text style={{ color: Colors.text, marginTop: 10, fontWeight: '800' }}>Approved term end date (YYYY-MM-DD)</Text>
+          <TextInput value={endDate} onChangeText={setEndDate} placeholder="Enter approved end date" style={{ borderWidth: 1, borderColor: Colors.border, borderRadius: 8, padding: 10, color: Colors.text, marginTop: 6 }} />
           <Text style={{ color: Colors.text, marginTop: 10, fontWeight: '800' }}>Opening days (YYYY-MM-DD, one per line)</Text>
           <TextInput multiline value={openDays} onChangeText={setOpenDays} placeholder={'2026-09-01\n2026-09-02'} style={{ minHeight: 110, borderWidth: 1, borderColor: Colors.border, borderRadius: 8, padding: 10, color: Colors.text, marginTop: 6 }} />
           <Text style={{ color: Colors.text, marginTop: 10, fontWeight: '800' }}>Holidays (YYYY-MM-DD, one per line)</Text>
@@ -75,7 +89,7 @@ export default function AdminAttendanceCalendarScreen() {
           <TextInput multiline value={closedDays} onChangeText={setClosedDays} placeholder={'2026-09-05'} style={{ minHeight: 70, borderWidth: 1, borderColor: Colors.border, borderRadius: 8, padding: 10, color: Colors.text, marginTop: 6 }} />
           <Text style={{ color: Colors.textSub, marginTop: 8 }}>Only explicitly listed opening days count. Weekends are not assumed open or closed. Holidays and other closed days are excluded.</Text>
           {!(Number(summary?.scheduled_open_days ?? 0) > 0) && <Text style={{ color: Colors.error, marginTop: 8 }}>No approved opening days are configured for this term. Attendance remains blocked until the administrator enters the school's approved dates.</Text>}
-          <Btn label={saving ? 'Saving calendar…' : 'Save approved calendar'} onPress={save} disabled={saving || !termId || !term?.start_date || !term?.end_date} style={{ marginTop: Spacing.md }} />
+          <Btn label={saving ? 'Saving calendar…' : 'Save approved calendar'} onPress={save} disabled={saving || !termId} style={{ marginTop: Spacing.md }} />
         </Card>
         <Card><Text style={{ color: Colors.text, fontWeight: '800' }}>Attendance day summary</Text><Text style={{ color: Colors.textSub, marginTop: 6 }}>Days already opened: {summary?.days_opened ?? 0} · Scheduled opening days: {summary?.scheduled_open_days ?? 0} · Holidays: {summary?.holidays ?? 0} · Other closed days: {summary?.closed_days ?? 0}</Text><Text style={{ color: Colors.textSub, marginTop: 6 }}>Days already opened are counted through today in Nigeria time; future opening dates remain scheduled and are not counted until their date arrives.</Text></Card>
       </>}
