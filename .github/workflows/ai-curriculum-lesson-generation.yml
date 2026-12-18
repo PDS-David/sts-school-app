@@ -6,7 +6,12 @@ on:
       - "backend/src/services/curriculumLessonGenerator.ts"
       - "backend/src/services/curriculumLessonCache.ts"
       - "backend/src/routes/learning.ts"
+      - "backend/src/routes/classPractice.ts"
+      - "backend/src/services/studentLearningSubjects.ts"
+      - "backend/src/services/studentPracticeContext.ts"
+      - "mobile/src/screens/student/StudentLearningScreen.tsx"
       - "mobile/src/screens/TopicDetailScreen.tsx"
+      - "mobile/src/screens/student/ClassPracticeScreen.tsx"
       - "mobile/src/screens/Ss1PackageLessonScreen.tsx"
       - "mobile/src/screens/Ss23PackageLessonScreen.tsx"
       - "mobile/src/screens/SubjectTopicsScreen.tsx"
@@ -24,6 +29,10 @@ on:
       - "tests/learning-access-policy.test.mts"
       - "backend/schema.sql"
       - "tests/backend-curriculum-lesson-generator.test.mts"
+      - "tests/backend-student-practice-context.test.mts"
+      - "tests/ai-class-practice.postgres.integration.test.mts"
+      - "tests/backend-student-learning-subjects.test.mts"
+      - "tests/student-learning-journey.static.test.mts"
       - "tests/backend-curriculum-lesson-flow.static.test.cjs"
       - "tests/student-launch.static.test.cjs"
       - "tests/jss3-supplement-revision.db.test.mts"
@@ -35,7 +44,13 @@ on:
       - "backend/src/services/curriculumLessonGenerator.ts"
       - "backend/src/services/curriculumLessonCache.ts"
       - "backend/src/routes/learning.ts"
+      - "backend/src/routes/classPractice.ts"
+      - "backend/src/routes/learning.ts"
+      - "backend/src/services/studentLearningSubjects.ts"
+      - "backend/src/services/studentPracticeContext.ts"
+      - "mobile/src/screens/student/StudentLearningScreen.tsx"
       - "mobile/src/screens/TopicDetailScreen.tsx"
+      - "mobile/src/screens/student/ClassPracticeScreen.tsx"
       - "mobile/src/screens/Ss1PackageLessonScreen.tsx"
       - "mobile/src/screens/Ss23PackageLessonScreen.tsx"
       - "mobile/src/screens/SubjectTopicsScreen.tsx"
@@ -53,6 +68,10 @@ on:
       - "tests/learning-access-policy.test.mts"
       - "backend/schema.sql"
       - "tests/backend-curriculum-lesson-generator.test.mts"
+      - "tests/backend-student-practice-context.test.mts"
+      - "tests/ai-class-practice.postgres.integration.test.mts"
+      - "tests/backend-student-learning-subjects.test.mts"
+      - "tests/student-learning-journey.static.test.mts"
       - "tests/backend-curriculum-lesson-flow.static.test.cjs"
       - "tests/student-launch.static.test.cjs"
       - "tests/jss3-supplement-revision.db.test.mts"
@@ -88,8 +107,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      - name: Validate generated lesson contract
-        run: node --import tsx --test tests/backend-curriculum-lesson-generator.test.mts
+      - name: Validate student curriculum lesson, subject discovery and adaptive-practice contracts
+        run: node --import tsx --test tests/backend-curriculum-lesson-generator.test.mts tests/backend-student-practice-context.test.mts tests/backend-student-learning-subjects.test.mts tests/student-learning-journey.static.test.mts
+      - name: Verify adaptive practice ownership, persistence and duplicate submission handling against PostgreSQL
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/jss3_test_ci
+        run: node --import tsx --test tests/ai-class-practice.postgres.integration.test.mts
       - name: Validate curriculum lesson flow and free-launch regressions
         run: node --test tests/backend-curriculum-lesson-flow.static.test.cjs tests/student-launch.static.test.cjs
       - name: Validate global learning access policy

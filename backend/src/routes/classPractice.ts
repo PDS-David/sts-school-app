@@ -3,10 +3,24 @@ import { randomUUID } from 'node:crypto';
 import { requireAuth, requirePerm, requireRole } from '../middleware/auth.js';
 import { query, withTransaction } from '../db/pool.js';
 import { generateJSON } from '../utils/ai.js';
+import { buildStudentPracticeContext } from '../services/studentPracticeContext.js';
+import { curriculumLessonCacheKey } from '../services/curriculumLessonCache.js';
 import { buildAdaptiveConceptTargets, cleanPracticeLabel, validateGeneratedPracticeQuestions, type GeneratedPracticeQuestion } from '../utils/classPracticeAdaptive.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('student'), requirePerm('topics.read'));
+router.use(async (req, res, next) => {
+  const { rows } = await query(
+    'SELECT school_code FROM students WHERE user_id=$1 AND deleted_at IS NULL LIMIT 1',
+    [req.user!.id],
+  );
+  const student = rows[0];
+  if (!student) return res.status(404).json({ error: 'Active student record not found.' });
+  if (!req.user!.school_code || student.school_code !== req.user!.school_code) {
+    return res.status(403).json({ error: 'Your student account is not correctly linked to its school. Contact the school administrator.' });
+  }
+  return next();
+});
 
 router.post('/sets', async (req, res) => {
   const topicId = Number(req.body?.topic_id);
@@ -15,11 +29,14 @@ router.post('/sets', async (req, res) => {
   }
 
   const { rows: students } = await query(
-    'SELECT id, school_code, class_name FROM students WHERE user_id=$1 LIMIT 1',
+    'SELECT id, school_code, class_name FROM students WHERE user_id=$1 AND deleted_at IS NULL LIMIT 1',
     [req.user!.id],
   );
   const student = students[0];
-  if (!student) return res.status(404).json({ error: 'Student record not found.' });
+  if (!student) return res.status(404).json({ error: 'Active student record not found.' });
+  if (!student.school_code || student.school_code !== req.user!.school_code) {
+    return res.status(403).json({ error: 'Your student account is not correctly linked to its school. Contact the school administrator.' });
+  }
 
   // Completion is the source of truth for "actually covered". Merely listing,
   // opening or requesting a topic never makes it eligible for practice.
@@ -27,10 +44,12 @@ router.post('/sets', async (req, res) => {
     SELECT t.id,t.school_code,t.class_name,t.title,t.summary,t.description,
            sub.name AS subject_name,
            COALESCE(to_jsonb(t)->>'term_label',term.name,'Unspecified term') AS term_label,
+           COALESCE(to_jsonb(t)->>'term_label',term.name) AS curriculum_term_label,
+           term.academic_year AS curriculum_academic_year,
            to_jsonb(t)->'learning_objectives' AS learning_objectives
       FROM topics t
       JOIN topic_completions tc ON tc.topic_id=t.id AND tc.student_id=$1
-      JOIN subjects sub ON sub.id=t.subject_id
+      JOIN subjects sub ON sub.id=t.subject_id AND sub.school_code=t.school_code
       LEFT JOIN terms term ON term.id=t.term_id AND term.school_code=t.school_code
      WHERE t.id=$2 AND t.school_code=$3
        AND (t.class_name IS NULL OR t.class_name=$4)
@@ -38,16 +57,51 @@ router.post('/sets', async (req, res) => {
   const topic = covered[0];
   if (!topic) return res.status(403).json({ error: 'Practice is available only for lessons/topics you have completed.' });
 
-  const lessonText = [topic.summary, topic.description].filter((v: any) => typeof v === 'string' && v.trim()).join('\n\n');
-  const objectives = Array.isArray(topic.learning_objectives) ? topic.learning_objectives : [];
-  const concepts = [...new Set([
-    topic.title,
-    ...objectives.map((v: any) => typeof v === 'string' ? v : v?.title ?? v?.description).filter(Boolean),
-  ].map((v: any) => String(v).trim()).filter(Boolean))].slice(0, 12);
-  if (!lessonText && !objectives.length) {
-    return res.status(409).json({ error: 'This completed topic has no lesson content or learning objectives to ground practice questions.' });
+  // Ingested curriculum topics keep their approved teaching source in
+  // source_reference, not summary/description. The lesson endpoint turns that
+  // source into a validated student-facing lesson and persists it separately.
+  // Adaptive practice must use that same learner lesson, never raw source text
+  // (which may contain teacher answer keys or marking guidance).
+  const expectedTerm = topic.curriculum_term_label
+    ? `${topic.curriculum_term_label}${topic.curriculum_academic_year ? ` (${topic.curriculum_academic_year})` : ''}`
+    : 'Term not recorded';
+  let cachedLesson: any = null;
+  let lessonCacheAvailable = true;
+  try {
+    const scopedCacheKey = curriculumLessonCacheKey(topic.id, student.school_code, student.class_name);
+    const legacyCacheKey = `topic:${topic.id}`;
+    const { rows: cachedRows } = await query(`
+      SELECT class_name,subject_name,term_label,topic_title,lesson_json
+        FROM curriculum_generated_lessons
+       WHERE cache_key=ANY($1::text[]) AND topic_id=$2
+         AND class_name=$4 AND subject_name=$5 AND term_label=$6 AND topic_title=$7
+       ORDER BY CASE WHEN cache_key=$3 THEN 0 ELSE 1 END
+       LIMIT 1
+    `, [
+      [scopedCacheKey, legacyCacheKey],
+      topic.id,
+      scopedCacheKey,
+      student.class_name,
+      topic.subject_name || 'Subject not recorded',
+      expectedTerm,
+      topic.title,
+    ]);
+    cachedLesson = cachedRows[0] ?? null;
+  } catch (error: any) {
+    if (error?.code !== '42P01') throw error;
+    lessonCacheAvailable = false;
   }
-
+  const practiceContext = buildStudentPracticeContext({
+    topic,
+    studentClassName: student.class_name,
+    expectedTerm,
+    cachedLesson,
+    lessonCacheAvailable,
+  });
+  if (!practiceContext.ok) {
+    return res.status(practiceContext.status).json({ error: practiceContext.error, code: practiceContext.code });
+  }
+  const { lessonText, objectives, concepts } = practiceContext;
   const { rows: history } = await query(`
     SELECT concept,attempts,correct_attempts,accuracy
       FROM class_practice_concept_performance
@@ -71,7 +125,7 @@ Difficulty rules:
 Do not add concepts or facts beyond this completed lesson. Do not mention student scores.
 Per-concept adaptive targets:
 ${JSON.stringify(adaptiveTargets)}
-Class: ${topic.class_name}; Subject: ${topic.subject_name}; Term: ${topic.term_label}; Lesson: ${topic.title}
+Class: ${student.class_name}; Subject: ${topic.subject_name}; Term: ${topic.term_label}; Lesson: ${topic.title}
 Lesson content:
 ${lessonText.slice(0, 14000)}
 Learning objectives:

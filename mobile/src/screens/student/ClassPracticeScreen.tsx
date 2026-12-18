@@ -87,7 +87,7 @@ export default function ClassPracticeScreen({ route }: any) {
     setGenerating(true);setError('');setResult(null);setPracticeSet(null);setQuestions([]);setAnswers({});
     const requestedTopicId=topic.id;
     try{
-      const {data}=await api.post('/class-practice/sets',{topic_id:Number(requestedTopicId)});
+      const {data}=await api.post('/class-practice/sets',{topic_id:Number(requestedTopicId)},{timeout:90_000,_skipOfflineQueue:true} as any);
       if(topicIdRef.current!==requestedTopicId)return;
       if(!data.set?.id||!Array.isArray(data.questions)||data.questions.length<3) throw new Error('The practice set is incomplete. Please retry.');
       setPracticeSet(data.set);setQuestions(data.questions);setAnswers({});

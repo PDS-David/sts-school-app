@@ -23,33 +23,11 @@ export default function StudentLearningScreen({ navigation }: any) {
     let cancelled = false;
     setLoading(true);
     setLoadError('');
-    api.get('/academic/subjects')
-      .then(async ({ data }) => {
-        const available = [...(data.subjects ?? [])];
-        try {
-          // SS2/SS3 subjects come from the same server-side package delivery
-          // gate as their lessons, not from an unverified database subject row.
-          const packageRes: any = await api.get('/learning/ss23/subjects');
-          const seen = new Set(available.map((subject: any) => String(subject.name ?? '').trim().toLocaleLowerCase('en')));
-          for (const subject of packageRes.data.subjects ?? []) {
-            const key = String(subject.canonical_subject ?? '').trim().toLocaleLowerCase('en');
-            if (key && !seen.has(key)) {
-              available.push({
-                id: null,
-                name: subject.canonical_subject,
-                subject_slug: subject.subject_slug,
-                delivery_mode: subject.delivery_mode,
-                class_name: subject.class_name,
-              });
-              seen.add(key);
-            }
-          }
-        } catch {
-          // Existing database subjects remain available if package discovery is offline.
-        }
-        if (!cancelled) setSubjects(available);
+    api.get('/learning/subjects')
+      .then(({ data }) => {
+        if (!cancelled) setSubjects(Array.isArray(data?.subjects) ? data.subjects : []);
       })
-      .catch(() => { if (!cancelled) setLoadError('Could not load your subjects. Check your connection and try again.'); })
+      .catch(() => { if (!cancelled) setLoadError('Could not verify your available subjects. Check your connection and try again.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [retry]);
@@ -85,7 +63,7 @@ export default function StudentLearningScreen({ navigation }: any) {
         <View style={styles.grid}>
           {subjects.length === 0 && (
             <Card style={{ marginHorizontal: Spacing.md, flex: 1 }}>
-              <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>No subjects assigned yet.</Text>
+              <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm }}>No verified curriculum subjects are currently available for your class.</Text>
             </Card>
           )}
           {subjects.map((s) => (

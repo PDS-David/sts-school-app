@@ -131,7 +131,7 @@ export function LessonImage({ asset, token, onRetry }: { asset: any; token: stri
   );
 }
 
-// POST /learning/topics/:id/complete is excluded from the offline outbox
+// POST /learning/topics/:id/progress is explicitly excluded from the offline outbox
 // (see api/client.ts) — it needs a live round trip and fails immediately,
 // honestly, when offline. Once it's been called successfully at least once
 // for a topic, though, the resulting `summary` comes back on every GET
@@ -153,6 +153,7 @@ export default function TopicDetailScreen({ route, navigation }: any) {
   const [loading, setLoading]       = useState(false);
   const [practice, setPractice]     = useState<any[]>([]);
   const [generatedLesson, setGeneratedLesson] = useState<any | null>(null);
+  const [practiceAvailable, setPracticeAvailable] = useState(true);
   const [completed, setCompleted] = useState(!!initialTopic.completed);
   const [revealed, setRevealed]     = useState<Record<number, boolean>>({});
   const [note, setNote]             = useState<string | undefined>(undefined);
@@ -195,11 +196,13 @@ export default function TopicDetailScreen({ route, navigation }: any) {
     setLoading(true);
     setNote(undefined);
     try {
-      const { data } = await api.post(`/learning/topics/${topic.id}/lesson`);
+      const { data } = await api.post(`/learning/topics/${topic.id}/lesson`, undefined, { timeout: 90_000, _skipOfflineQueue: true } as any);
       if (!data?.lesson) {
+        setPracticeAvailable(false);
         setNote(data?.note ?? 'This curriculum lesson is temporarily unavailable pending source review.');
         return;
       }
+      setPracticeAvailable(data.practice_available !== false);
       setGeneratedLesson(data.lesson);
       setPractice(data.lesson.practice_questions ?? []);
       setRevealed({});
@@ -219,7 +222,7 @@ export default function TopicDetailScreen({ route, navigation }: any) {
     if (completed || !generatedLesson) return;
     setLoading(true);
     try {
-      await api.post(`/learning/topics/${topic.id}/progress`);
+      await api.post(`/learning/topics/${topic.id}/progress`, undefined, { _skipOfflineQueue: true } as any);
       setCompleted(true);
       setTopic((current: any) => ({ ...current, completed: true }));
       setNote('Your lesson has been marked as complete.');
@@ -308,12 +311,14 @@ export default function TopicDetailScreen({ route, navigation }: any) {
             style={{ marginTop: Spacing.sm }}
           />
         ) : null}
-        {completed ? (
+        {completed && practiceAvailable ? (
           <Btn
             label="Adaptive AI Practice"
             onPress={() => navigation.navigate('AssessmentsTab', { screen: 'ClassPractice', params: { topic: { id: topic.id, title: topic.title, subject_name: topic.subject_name, class_name: topic.class_name } } })}
             style={{ marginTop: Spacing.sm }}
           />
+        ) : completed ? (
+          <Text style={styles.assetCaption}>This lesson is available to study, but its saved lesson context is not available for adaptive practice yet. Please contact your school administrator.</Text>
         ) : null}
 
         {note && (

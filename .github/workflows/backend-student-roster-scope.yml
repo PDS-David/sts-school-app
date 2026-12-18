@@ -5,6 +5,7 @@ on:
     branches: [master]
     paths:
       - "backend/src/routes/students.ts"
+      - "backend/src/routes/learning.ts"
       - "backend/src/utils/studentRosterScope.ts"
       - "backend/src/types/index.ts"
       - "tests/backend-student-roster-scope.test.mts"

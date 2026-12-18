@@ -58,7 +58,9 @@ test('learning content writes and reads reject cross-school subject, term and qu
   const materialIds: number[] = [];
   const assessmentIds: string[] = [];
   let studentId: string | undefined;
+  let mismatchedStudentId: string | undefined;
   let server: Server | undefined;
+  const mismatchedStudent = await createUser('school-mismatch', 'student', 'primary');
 
   try {
     for (const [school, label] of [['primary', 'Primary A'], ['primary', 'Primary B'], ['secondary', 'Secondary A']] as const) {
@@ -75,6 +77,12 @@ test('learning content writes and reads reject cross-school subject, term and qu
       );
       termIds.push(Number(rows[0].id));
     }
+    const { rows: sharedSubjectRows } = await query(
+      'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
+      ['primary', `BSEC19 Shared Topic ${suffix}`, `B19-SHARED-${suffix.slice(0, 6)}`],
+    );
+    const sharedSubjectId = Number(sharedSubjectRows[0].id);
+    subjectIds.push(sharedSubjectId);
 
     const { rows: students } = await query(
       `INSERT INTO students(full_name,class_name,school_code,admission_number,user_id)
@@ -82,6 +90,25 @@ test('learning content writes and reads reject cross-school subject, term and qu
       [`BSEC19-${suffix}`, student.id],
     );
     studentId = String(students[0].id);
+    const { rows: mismatchedStudents } = await query(
+      `INSERT INTO students(full_name,class_name,school_code,admission_number,user_id)
+       VALUES('BSEC19 Mismatched Student','Primary 4','secondary',$1,$2) RETURNING id`,
+      [`BSEC19-MISMATCH-${suffix}`, mismatchedStudent.id],
+    );
+    mismatchedStudentId = String(mismatchedStudents[0].id);
+
+    // Only a topic actually delivered to the student's class may make a
+    // school subject appear in the Learning picker.
+    const { rows: topicRows } = await query(
+      `INSERT INTO topics(school_code,subject_id,class_name,term_id,title,source_reference,source_file)
+       VALUES('primary',$1,'Primary 4',$2,'BSEC19 available topic','TEACHER-ONLY ANSWER KEY: never expose this raw source.','internal-source.pdf'),
+             ('primary',$3,'Primary 5',$2,'BSEC19 other-class topic',NULL,NULL),
+             ('secondary',$4,'Primary 4',$5,'BSEC19 other-school topic',NULL,NULL),
+             ('primary',$6,NULL,$2,'BSEC19 shared class topic',NULL,NULL)
+       RETURNING id, school_code`,
+      [subjectIds[0], termIds[0], subjectIds[1], subjectIds[2], termIds[1], sharedSubjectId],
+    );
+    const foreignSchoolTopicId = Number(topicRows.find((row: any) => row.school_code === 'secondary')?.id);
 
     const { rows: primaryQuestion } = await query(
       `INSERT INTO questions(school_code,subject_id,class_name,term_id,type,stem,options,correct_keys,marks,created_by)
@@ -242,6 +269,44 @@ test('learning content writes and reads reject cross-school subject, term and qu
     const get = (path: string, token: string) => fetch(`${started.baseUrl}${path}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
+    const topicListResponse = await get(`/topics?subject_id=${subjectIds[0]}`, student.token);
+    assert.equal(topicListResponse.status, 200);
+    const topicListPayload = await topicListResponse.json() as { topics: Array<Record<string, unknown>> };
+    assert.equal(topicListPayload.topics.length, 1);
+    assert.equal('source_reference' in topicListPayload.topics[0], false,
+      'raw curriculum source and teacher-only answer material must not be sent in the learner topic list');
+    assert.equal('source_file' in topicListPayload.topics[0], false,
+      'internal source filenames must not be sent in the learner topic list');
+
+    const mismatchedSchoolTopics = await get('/topics', mismatchedStudent.token);
+    assert.equal(mismatchedSchoolTopics.status, 403,
+      'a student with a roster school different from the authenticated account cannot browse either school curriculum');
+    const mismatchedStudyPlan = await get('/study-plan', mismatchedStudent.token);
+    assert.equal(mismatchedStudyPlan.status, 403,
+      'study-plan discovery must enforce the authenticated school association');
+    const mismatchedProgress = await fetch(started.baseUrl + '/topics/' + foreignSchoolTopicId + '/progress', {
+      method: 'POST', headers: headers(mismatchedStudent.token), body: JSON.stringify({}),
+    });
+    assert.equal(mismatchedProgress.status, 403,
+      'a student cannot mark a topic complete in a school different from the authenticated account');
+
+    const studentSubjectsResponse = await get('/subjects', student.token);
+    assert.equal(studentSubjectsResponse.status, 200);
+    const mismatchedSchoolSubjects = await get('/subjects', mismatchedStudent.token);
+    assert.equal(mismatchedSchoolSubjects.status, 403,
+      'a student profile whose school disagrees with its authenticated account must not select a different tenant');
+    const studentSubjectsPayload = await studentSubjectsResponse.json() as { subjects: Array<{ id: number; name: string }> };
+    assert.deepEqual(studentSubjectsPayload.subjects.map(subject => subject.id), [subjectIds[0], sharedSubjectId],
+      'student subject discovery must include shared topics and exclude other classes and other schools');
+    const studyPlanResponse = await get('/study-plan', student.token);
+    assert.equal(studyPlanResponse.status, 200);
+    const studyPlanPayload = await studyPlanResponse.json() as { subjects: Array<{ subject_id: number; included: boolean }> };
+    assert.deepEqual(studyPlanPayload.subjects.map(subject => subject.subject_id).sort((a, b) => a - b), [subjectIds[0], sharedSubjectId].sort((a, b) => a - b),
+      'study plan must include subjects with shared class topics');
+    const sharedToggle = await fetch(`${started.baseUrl}/study-plan/subjects/${sharedSubjectId}`, {
+      method: 'PUT', headers: headers(student.token), body: JSON.stringify({ included: false }),
+    });
+    assert.equal(sharedToggle.status, 200, 'students can manage study-plan settings for shared class topics');
     const materialsResponse = await get('/materials', teacher.token);
     assert.equal(materialsResponse.status, 403, 'teacher accounts cannot browse learning materials');
     const adminMaterialsResponse = await get('/materials', admin.token);
@@ -285,8 +350,9 @@ test('learning content writes and reads reject cross-school subject, term and qu
     if (materialIds.length) await query('DELETE FROM materials WHERE id=ANY($1::int[])', [materialIds]);
     if (questionIds.length) await query('DELETE FROM questions WHERE id=ANY($1::int[])', [questionIds]);
     if (studentId) await query('DELETE FROM students WHERE id=$1', [studentId]);
+    if (mismatchedStudentId) await query('DELETE FROM students WHERE id=$1', [mismatchedStudentId]);
     if (termIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]);
     if (subjectIds.length) await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [subjectIds]);
-    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[teacher.id, admin.id, student.id]]);
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[teacher.id, admin.id, student.id, mismatchedStudent.id]]);
   }
 });

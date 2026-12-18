@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateCurriculumLesson } from '../backend/src/services/curriculumLessonGenerator.ts';
+import { createServer } from 'node:http';
+import { generateCurriculumLesson, validateCurriculumLesson } from '../backend/src/services/curriculumLessonGenerator.ts';
 import { curriculumLessonContextHash } from '../backend/src/services/curriculumLessonCache.ts';
 
 const validLesson = {
@@ -61,4 +62,52 @@ test('lesson cache fingerprint is stable and invalidates when approved curriculu
     curriculumLessonContextHash({ ...input, sourceMaterial: 'Corrected approved source text.' }),
     first,
   );
+});
+
+test('curriculum lesson generation uses the configured provider, accepts valid lessons and rejects malformed output', async () => {
+  let mode: 'valid' | 'malformed-json' | 'invalid-lesson' = 'valid';
+  const server = createServer((_req, res) => {
+    const text = mode === 'valid'
+      ? JSON.stringify(validLesson)
+      : mode === 'malformed-json'
+        ? '{not valid JSON'
+        : JSON.stringify({ ...validLesson, practice_questions: [] });
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ text }));
+  });
+  server.listen(0, '127.0.0.1');
+  await new Promise<void>((resolve, reject) => {
+    server.once('listening', resolve);
+    server.once('error', reject);
+  });
+  const previousServiceUrl = process.env.AI_AGENT_SERVICE_URL;
+  process.env.AI_AGENT_SERVICE_URL = 'http://127.0.0.1:' + (server.address() as any).port;
+  try {
+    const input = {
+      className: 'Primary 4',
+      subject: 'Mathematics',
+      term: 'First Term',
+      topic: 'Fractions',
+      objectives: ['Identify a fraction', 'Compare simple fractions'],
+      sourceMaterial: 'Approved curriculum source text.',
+    };
+    const lesson = await generateCurriculumLesson(input, { userId: '', role: 'student' });
+    assert.deepEqual(lesson, validLesson);
+
+    mode = 'malformed-json';
+    await assert.rejects(
+      generateCurriculumLesson(input, { userId: '', role: 'student' }),
+      /wasn't valid JSON/,
+    );
+
+    mode = 'invalid-lesson';
+    await assert.rejects(
+      generateCurriculumLesson(input, { userId: '', role: 'student' }),
+      /did not pass curriculum content validation/,
+    );
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    if (previousServiceUrl === undefined) delete process.env.AI_AGENT_SERVICE_URL;
+    else process.env.AI_AGENT_SERVICE_URL = previousServiceUrl;
+  }
 });
