@@ -26,8 +26,8 @@ router.get('/', async (req, res) => {
   const today = lagosCalendarDate();
   await query(
     `UPDATE terms t SET days_opened=(SELECT COUNT(*)::int FROM attendance_calendar_days d WHERE d.term_id=t.id AND d.day_type='open' AND d.calendar_date <= $2::date)
-      WHERE t.id=$1 AND EXISTS (SELECT 1 FROM attendance_calendar_days d WHERE d.term_id=t.id)`,
-    [termId, today],
+      WHERE t.id=$1 AND t.school_code=$3 AND EXISTS (SELECT 1 FROM attendance_calendar_days d WHERE d.term_id=t.id)`,
+    [termId, today, schoolCode],
   );
   const { rows: terms } = await query('SELECT id, school_code, name, academic_year, start_date, end_date, days_opened, is_current FROM terms WHERE id=$1 AND school_code=$2', [termId, schoolCode]);
   if (!terms[0]) return res.status(404).json({ error: 'Term not found for the selected school.' });
@@ -64,7 +64,7 @@ router.put('/', async (req, res) => {
     const { rows: existing } = await client.query("SELECT calendar_date::text AS date, day_type FROM attendance_calendar_days WHERE term_id=$1 ORDER BY calendar_date FOR UPDATE", [d.term_id]);
     const { rows: attendanceRows } = await client.query('SELECT COUNT(*)::int AS count, COALESCE(MAX(days_present),0)::int AS highest FROM attendance WHERE term_id=$1', [d.term_id]);
     const hasAttendance = Number(attendanceRows[0]?.count ?? 0) > 0;
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const today = lagosCalendarDate();
     if (hasAttendance && existing.length > 0) {
       const oldPast = new Map(existing.filter((x: any) => String(x.date) <= today).map((x: any) => [String(x.date), x.day_type]));
       const newPast = new Map(validated.days.filter(x => x.date <= today).map(x => [x.date, x.day_type]));
