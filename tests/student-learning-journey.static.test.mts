@@ -70,3 +70,10 @@ test('lesson generation reports whether its cache persisted and the UI does not 
   assert.match(screen, /setPracticeAvailable\(data\.practice_available !== false\)/);
   assert.match(screen, /saved lesson context is not available for adaptive practice yet/);
 });
+
+test('all adaptive-practice endpoints reject a mismatched student account and roster school', async () => {
+  const route = await readFile(new URL('../backend/src/routes/classPractice.ts', import.meta.url), 'utf8');
+  assert.match(route, /SELECT school_code FROM students WHERE user_id=\$1 AND deleted_at IS NULL/);
+  assert.match(route, /student\.school_code !== req\.user!\.school_code/);
+  assert.match(route, /router\.use\(async \(req, res, next\)/);
+});
