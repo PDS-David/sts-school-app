@@ -6,7 +6,6 @@ import { Card, Loader, Empty, Btn } from '../../components/UI';
 import { Colors, Spacing, Fonts, Radius } from '../../theme';
 import { AppHeader } from '../../components/AppHeader';
 import { openNotifications } from '../../navigation/navigationRef';
-import { buildStudentLearningSubjects } from '../../api/studentLearningSubjects';
 
 const SHORTCUTS: { icon: keyof typeof Ionicons.glyphMap; label: string; typeFilter?: string; color: string }[] = [
   { icon: 'document-text', label: 'Resources', color: '#6A1B9A' },
@@ -24,39 +23,9 @@ export default function StudentLearningScreen({ navigation }: any) {
     let cancelled = false;
     setLoading(true);
     setLoadError('');
-    Promise.all([
-      api.get('/academic/subjects'),
-      // This endpoint already enforces the authenticated student's school and
-      // class. A school-wide catalogue entry alone is not proof that this
-      // learner has an available topic in that subject.
-      api.get('/learning/topics'),
-    ])
-      .then(async ([catalogue, topicResponse]) => {
-        let ss1Lessons: any[] = [];
-        let ss23Subjects: any[] = [];
-        try {
-          // The server returns only SS1 lessons from implemented, verified,
-          // rights-cleared packages for this student's SS1 profile.
-          const packageRes: any = await api.get('/learning/ss1/lessons');
-          ss1Lessons = packageRes.data.lessons ?? [];
-        } catch {
-          // Database-backed topics remain available if package discovery fails.
-        }
-        try {
-          // SS2/SS3 subjects are derived from the same package delivery gate as
-          // their lessons, not from an unverified database subject row.
-          const packageRes: any = await api.get('/learning/ss23/subjects');
-          ss23Subjects = packageRes.data.subjects ?? [];
-        } catch {
-          // Verified database topics and SS1 packages remain available.
-        }
-        const available = buildStudentLearningSubjects({
-          schoolSubjects: catalogue.data.subjects ?? [],
-          availableTopics: topicResponse.data.topics ?? [],
-          ss1Lessons,
-          ss23Subjects,
-        });
-        if (!cancelled) setSubjects(available);
+    api.get('/learning/subjects')
+      .then(({ data }) => {
+        if (!cancelled) setSubjects(Array.isArray(data?.subjects) ? data.subjects : []);
       })
       .catch(() => { if (!cancelled) setLoadError('Could not verify your available subjects. Check your connection and try again.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
