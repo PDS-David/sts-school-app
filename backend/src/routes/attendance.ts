@@ -108,7 +108,7 @@ router.put('/', requireRole('admin', 'teacher'), async (req, res) => {
       const { rows } = await client.query(
         "INSERT INTO attendance(student_id,term_id,days_present,version,last_attendance_date) SELECT $1,$2,$3,1,$5 WHERE $4=0 OR EXISTS (SELECT 1 FROM attendance WHERE student_id=$1 AND term_id=$2) " +
         "ON CONFLICT(student_id,term_id) DO UPDATE SET days_present=EXCLUDED.days_present, version=attendance.version+1, last_attendance_date=EXCLUDED.last_attendance_date " +
-        "WHERE attendance.version=$4 RETURNING id,student_id,term_id,days_present,version",
+        "WHERE attendance.version=$4 RETURNING id,student_id,term_id,days_present,version,last_attendance_date",
         [student_id, term_id, days_present, expected_version, attendanceDate],
       );
       if (!rows[0]) throw Object.assign(new Error('Attendance was changed by another request. Reload the latest version and try again.'), { statusCode: 409, code: 'ATTENDANCE_VERSION_CONFLICT' });
@@ -221,7 +221,7 @@ router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
         const { rows } = await client.query(
           "INSERT INTO attendance(student_id,term_id,days_present,version,last_attendance_date) SELECT $1,$2,$3,1,$5 WHERE $4=0 OR EXISTS (SELECT 1 FROM attendance WHERE student_id=$1 AND term_id=$2) " +
           "ON CONFLICT(student_id,term_id) DO UPDATE SET days_present=EXCLUDED.days_present, version=attendance.version+1, last_attendance_date=EXCLUDED.last_attendance_date " +
-          "WHERE attendance.version=$4 RETURNING id,student_id,term_id,days_present,version",
+          "WHERE attendance.version=$4 RETURNING id,student_id,term_id,days_present,version,last_attendance_date",
           [entry.student_id, term_id, entry.days_present, entry.expected_version, attendanceDate],
         );
         if (!rows[0]) throw Object.assign(new Error('Attendance for student ' + entry.student_id + ' was changed by another request. Reload the latest versions and try again.'), { statusCode: 409, code: 'ATTENDANCE_VERSION_CONFLICT' });
