@@ -77,3 +77,13 @@ test('all adaptive-practice endpoints reject a mismatched student account and ro
   assert.match(route, /student\.school_code !== req\.user!\.school_code/);
   assert.match(route, /router\.use\(async \(req, res, next\)/);
 });
+
+test('SS1 and SS2/SS3 package lesson routes are restricted to secondary-school student accounts', async () => {
+  const route = await readFile(new URL('../backend/src/routes/learning.ts', import.meta.url), 'utf8');
+  const ss1 = route.slice(route.indexOf('async function ss1StudentId'), route.indexOf('async function redeemedSs1Terms'));
+  const ss23 = route.slice(route.indexOf('async function ss23StudentContext'), route.indexOf('async function redeemedSs23Terms'));
+  assert.match(ss1, /user\.school_code !== 'secondary'/);
+  assert.match(ss23, /user\.school_code !== 'secondary'/);
+  assert.match(ss1, /resolveAuthenticatedStudent/);
+  assert.match(ss23, /resolveAuthenticatedStudent/);
+});
