@@ -314,7 +314,7 @@ export default function TopicDetailScreen({ route, navigation }: any) {
         {completed && practiceAvailable ? (
           <Btn
             label="Adaptive AI Practice"
-            onPress={() => navigation.navigate('AssessmentsTab', { screen: 'ClassPractice', params: { topic: { id: topic.id, title: topic.title, subject_name: topic.subject_name, class_name: topic.class_name } } })}
+            onPress={() => navigation.navigate('AssessmentsTab', { screen: 'ClassPractice', params: { topic: { id: topic.id, title: topic.title, subject_id: topic.subject_id, subject_name: topic.subject_name, class_name: topic.class_name } } })}
             style={{ marginTop: Spacing.sm }}
           />
         ) : completed ? (
