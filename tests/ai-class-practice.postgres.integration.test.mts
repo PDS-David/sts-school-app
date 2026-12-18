@@ -40,9 +40,9 @@ test('class-practice API enforces ownership and serializes concurrent submission
       await client.query('CREATE TABLE topics(id INTEGER PRIMARY KEY,title TEXT,subject_id INTEGER,school_code TEXT,class_name TEXT,term_id INTEGER,term_label TEXT,summary TEXT,description TEXT,source_reference TEXT,learning_objectives JSONB)');
       await client.query('CREATE TABLE subjects(id INTEGER PRIMARY KEY,name TEXT,school_code TEXT)');
       await client.query('CREATE TABLE terms(id INTEGER PRIMARY KEY,name TEXT,school_code TEXT,academic_year TEXT)');
-      await client.query('CREATE TABLE topic_completions(student_id UUID,topic_id INTEGER)');
+      await client.query('CREATE TABLE topic_completions(student_id UUID,topic_id INTEGER,completed_at TIMESTAMPTZ DEFAULT now())');
       await client.query(`CREATE TABLE curriculum_generated_lessons(
-        cache_key TEXT PRIMARY KEY,topic_id INTEGER,class_name TEXT,subject_name TEXT,term_label TEXT,topic_title TEXT,lesson_json JSONB)`);
+        cache_key TEXT PRIMARY KEY,topic_id INTEGER,class_name TEXT,subject_name TEXT,term_label TEXT,topic_title TEXT,lesson_json JSONB,generated_at TIMESTAMPTZ DEFAULT now())`);
       await client.query('CREATE TABLE scores(id BIGINT PRIMARY KEY,score NUMERIC)');
       await client.query('CREATE TABLE attendance(id BIGINT PRIMARY KEY,present BOOLEAN)');
       await client.query('CREATE TABLE report_remarks(id BIGINT PRIMARY KEY,remark TEXT)');
