@@ -31,6 +31,7 @@ import AdminDashboardHomeScreen from '../screens/admin/AdminDashboardHomeScreen'
 import AdminMoreScreen from '../screens/admin/AdminMoreScreen';
 import AdminAnnouncementsScreen from '../screens/admin/AdminAnnouncementsScreen';
 import AdminSchoolEventsScreen from '../screens/admin/AdminSchoolEventsScreen';
+import AdminAttendanceCalendarScreen from '../screens/admin/AdminAttendanceCalendarScreen';
 import AdminTermPinsScreen from '../screens/admin/AdminTermPinsScreen';
 import AdminLearningAccessScreen from '../screens/admin/AdminLearningAccessScreen';
 import AdminClassCodesScreen from '../screens/admin/AdminClassCodesScreen';
@@ -125,6 +126,7 @@ function MoreStackNavigator() {
           Log/Export Excel had no tap path to reach them at all. */}
       <MoreStack.Screen name="AdminMore" component={AdminMoreScreen} />
       <MoreStack.Screen name="SchoolEvents" component={AdminSchoolEventsScreen} options={{ headerShown: false }} />
+      <MoreStack.Screen name="AdminAttendanceCalendar" component={AdminAttendanceCalendarScreen} options={{ headerShown: false }} />
       <MoreStack.Screen name="AdminAnnouncements" component={AdminAnnouncementsScreen} />
       <MoreStack.Screen name="AdminUsers" component={AdminUsersScreen} options={{ headerShown: true, title: 'Users', ...opts }} />
       <MoreStack.Screen name="RegistrationReview" component={RegistrationReviewScreen} options={{ headerShown: true, title: 'Registration Review', ...opts }} />
