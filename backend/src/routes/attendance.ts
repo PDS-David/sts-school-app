@@ -9,7 +9,7 @@ import { auditContextFromRequest, auditInTransaction } from '../utils/audit.js';
 import { checkTermSchoolScope, checkTransactionalStudentWriteScope } from '../utils/scope.js';
 import { attendanceRequestHash, claimAttendanceIdempotency, completeAttendanceIdempotency } from '../utils/attendanceIdempotency.js';
 import { isTeacherAuthorized, loadTeacherGrants, type TeacherGrants, type TeacherOperation } from '../utils/teacherAuthorization.js';
-import { isIsoCalendarDate } from '../utils/attendanceCalendar.js';
+import { isIsoCalendarDate, normalizeDatabaseCalendarDate } from '../utils/attendanceCalendar.js';
 
 const router = Router();
 function lagosCalendarDate(): string {
@@ -27,7 +27,9 @@ async function assertOpenAttendanceDay(client: any, termId: number, attendanceDa
   const term = terms[0];
   if (!term) throw Object.assign(new Error('Term not found.'), { statusCode: 404 });
   if (attendanceDate > lagosCalendarDate()) throw Object.assign(new Error('Attendance cannot be recorded for a future date. Check the device date and try again.'), { statusCode: 400, code: 'ATTENDANCE_FUTURE_DATE' });
-  if ((term.start_date && attendanceDate < String(term.start_date).slice(0, 10)) || (term.end_date && attendanceDate > String(term.end_date).slice(0, 10))) {
+  const termStart = normalizeDatabaseCalendarDate(term.start_date);
+  const termEnd = normalizeDatabaseCalendarDate(term.end_date);
+  if ((termStart && attendanceDate < termStart) || (termEnd && attendanceDate > termEnd)) {
     throw Object.assign(new Error('Attendance date is outside the approved term dates.'), { statusCode: 409, code: 'ATTENDANCE_NON_SCHOOL_DAY' });
   }
   const { rows: days } = await client.query('SELECT day_type FROM attendance_calendar_days WHERE term_id=$1 AND school_code=$2 AND calendar_date=$3 FOR SHARE', [termId, term.school_code, attendanceDate]);
