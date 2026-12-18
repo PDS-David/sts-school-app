@@ -4,9 +4,12 @@ import { readFile } from 'node:fs/promises';
 
 test('student Learning screen loads subjects from the student-scoped learning API', async () => {
   const screen = await readFile(new URL('../mobile/src/screens/student/StudentLearningScreen.tsx', import.meta.url), 'utf8');
+  const subjectTopics = await readFile(new URL('../mobile/src/screens/SubjectTopicsScreen.tsx', import.meta.url), 'utf8');
   assert.match(screen, /api\.get\('\/learning\/subjects'\)/);
   assert.doesNotMatch(screen, /api\.get\('\/academic\/subjects'\)/);
   assert.match(screen, /Could not verify your available subjects/);
+  assert.match(subjectTopics, /Call it even for package-only subjects whose subjects-table ID is null/);
+  assert.match(subjectTopics, /api\.get\(\`\/learning\/ss1\/lessons\?subject_name=\$\{encodeURIComponent\(subjectName\)\}\`\)/);
 });
 
 test('learning subject API scopes active student, school and class before projecting verified content', async () => {
