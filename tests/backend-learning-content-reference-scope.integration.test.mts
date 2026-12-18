@@ -83,6 +83,16 @@ test('learning content writes and reads reject cross-school subject, term and qu
     );
     studentId = String(students[0].id);
 
+    // Only a topic actually delivered to the student's class may make a
+    // school subject appear in the Learning picker.
+    await query(
+      `INSERT INTO topics(school_code,subject_id,class_name,term_id,title)
+       VALUES('primary',$1,'Primary 4',$2,'BSEC19 available topic'),
+             ('primary',$3,'Primary 5',$2,'BSEC19 other-class topic'),
+             ('secondary',$4,'Primary 4',$5,'BSEC19 other-school topic')`,
+      [subjectIds[0], termIds[0], subjectIds[1], subjectIds[2], termIds[1]],
+    );
+
     const { rows: primaryQuestion } = await query(
       `INSERT INTO questions(school_code,subject_id,class_name,term_id,type,stem,options,correct_keys,marks,created_by)
        VALUES('primary',$1,'Primary 4',$2,'mcq','Primary question','[]'::jsonb,ARRAY['A'],1,$3) RETURNING id`,
@@ -242,6 +252,11 @@ test('learning content writes and reads reject cross-school subject, term and qu
     const get = (path: string, token: string) => fetch(`${started.baseUrl}${path}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
+    const studentSubjectsResponse = await get('/subjects', student.token);
+    assert.equal(studentSubjectsResponse.status, 200);
+    const studentSubjectsPayload = await studentSubjectsResponse.json() as { subjects: Array<{ id: number; name: string }> };
+    assert.deepEqual(studentSubjectsPayload.subjects.map(subject => subject.id), [subjectIds[0]],
+      'student subject discovery must exclude other classes and other schools');
     const materialsResponse = await get('/materials', teacher.token);
     assert.equal(materialsResponse.status, 403, 'teacher accounts cannot browse learning materials');
     const adminMaterialsResponse = await get('/materials', admin.token);
