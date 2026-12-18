@@ -9,7 +9,7 @@ import { requireAuth, requirePerm, requireRole, denyTeacherAccess } from '../mid
 import { resolveViewerClassNames, checkTeacherContentScope } from '../utils/scope.js';
 import { assignedTeacherClasses } from '../utils/studentRosterScope.js';
 import { generate, generateJSON } from '../utils/ai.js';
-import { getOrGenerateCurriculumLesson } from '../services/curriculumLessonCache.js';
+import { curriculumLessonCacheKey, getOrGenerateCurriculumLesson } from '../services/curriculumLessonCache.js';
 import { buildStudentLearningSubjects } from '../services/studentLearningSubjects.js';
 import { createRedisRateLimitStore } from '../utils/redisRateLimitStore.js';
 import { sendPushToClass } from '../utils/push.js';
@@ -1503,7 +1503,7 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   let generatedLesson: Awaited<ReturnType<typeof getOrGenerateCurriculumLesson>>['lesson'];
   try {
     const generated = await getOrGenerateCurriculumLesson({
-      cacheKey: `topic:${topic.id}`,
+      cacheKey: curriculumLessonCacheKey(topic.id, user.school_code!, student.class_name),
       topicId: Number(topic.id),
       input: {
         className: student.class_name,
