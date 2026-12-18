@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildStudentPracticeContext } from '../backend/src/services/studentPracticeContext.ts';
+import { curriculumLessonCacheKey } from '../backend/src/services/curriculumLessonCache.ts';
 
 const lesson = {
   title: 'Fractions',
@@ -121,4 +122,11 @@ test('a student must open the lesson before practice when no validated lesson ha
     assert.equal(result.status, 409);
     assert.equal(result.code, 'CURRICULUM_LESSON_REQUIRED');
   }
+});
+
+test('generated lesson cache keys are isolated by school and class but stable across class-name casing', () => {
+  const ss1 = curriculumLessonCacheKey(101, 'secondary', 'SS 1');
+  assert.equal(ss1, curriculumLessonCacheKey(101, 'SECONDARY', ' ss   1 '));
+  assert.notEqual(ss1, curriculumLessonCacheKey(101, 'secondary', 'SS 2'));
+  assert.notEqual(ss1, curriculumLessonCacheKey(101, 'primary', 'SS 1'));
 });
