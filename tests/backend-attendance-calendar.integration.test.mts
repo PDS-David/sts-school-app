@@ -79,6 +79,10 @@ testRunner('administrator calendar configuration drives attendance dates and pre
     });
     assert.equal(secondaryConfigured.status, 200, await secondaryConfigured.clone().text());
     assert.equal((await secondaryConfigured.json() as any).days_opened, 1);
+    const crossSchoolRead = await fetch(base + '/attendance-calendar?school_code=secondary&term_id=' + secondaryTermId, { headers: headers() });
+    assert.equal(crossSchoolRead.status, 400, 'a Primary administrator cannot read Secondary calendar data');
+    const secondaryDayCount = await query('SELECT days_opened FROM terms WHERE id=$1', [secondaryTermId]);
+    assert.equal(Number(secondaryDayCount.rows[0].days_opened), 1, 'a cross-school read cannot mutate the Secondary term');
     const { rows: termRows } = await query('SELECT days_opened FROM terms WHERE id=$1', [termId]);
     assert.equal(Number(termRows[0].days_opened), 1);
 
