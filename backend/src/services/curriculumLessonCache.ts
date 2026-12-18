@@ -18,7 +18,7 @@ export function curriculumLessonContextHash(input: CurriculumLessonInput): strin
 /** Keep generated lessons isolated when a shared topic is taught to multiple classes or schools. */
 export function curriculumLessonCacheKey(topicId: number, schoolCode: string, className: string): string {
   const school = String(schoolCode ?? '').trim().toLocaleLowerCase('en');
-  const classKey = encodeURIComponent(String(className ?? '').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en'));
+  const classKey = encodeURIComponent(String(className ?? '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en'));
   if (!Number.isSafeInteger(topicId) || topicId <= 0 || !school || !classKey) {
     throw new Error('Invalid curriculum lesson cache identity.');
   }
