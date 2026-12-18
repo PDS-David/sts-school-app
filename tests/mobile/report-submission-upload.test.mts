@@ -23,5 +23,5 @@ test('report submissions are never queued offline or reported as successful with
 });
 
 test('administrator web download of a stored PDF has a longer timeout too', () => {
-  assert.match(inbox, /responseType: 'blob',\\s*timeout: 120000/);
+  assert.match(inbox, /responseType: 'blob',\s*timeout: 120000/);
 });
