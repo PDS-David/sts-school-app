@@ -114,7 +114,7 @@ router.put('/', requireRole('admin', 'teacher'), async (req, res) => {
       const claim = await claimAttendanceIdempotency(client, req.user!.id, key, requestHash);
       if (claim.kind === 'replay') return { kind: 'response' as const, body: claim.response };
       if (claim.kind === 'mismatch') return { kind: 'mismatch' as const };
-      const daysOpened = await assertOpenAttendanceDay(client, term_id, attendanceDate);
+      const daysOpened = await assertOpenAttendanceDay(client, term_id, attendanceDate, req.user!.role);
       const validationError = validateDaysPresent(days_present, daysOpened);
       if (validationError) throw Object.assign(new Error(validationError), { statusCode: 400 });
       const { rows } = await client.query(
@@ -223,7 +223,7 @@ router.put('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
       const claim = await claimAttendanceIdempotency(client, req.user!.id, key, requestHash);
       if (claim.kind === 'replay') return { kind: 'response' as const, body: claim.response };
       if (claim.kind === 'mismatch') return { kind: 'mismatch' as const };
-      const daysOpened = await assertOpenAttendanceDay(client, term_id, attendanceDate);
+      const daysOpened = await assertOpenAttendanceDay(client, term_id, attendanceDate, req.user!.role);
       for (const entry of entries) {
         const validationError = validateDaysPresent(entry.days_present, daysOpened);
         if (validationError) throw Object.assign(new Error(validationError + ' (student ' + entry.student_id + ')'), { statusCode: 400 });
