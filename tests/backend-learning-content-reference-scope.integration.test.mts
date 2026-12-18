@@ -58,7 +58,9 @@ test('learning content writes and reads reject cross-school subject, term and qu
   const materialIds: number[] = [];
   const assessmentIds: string[] = [];
   let studentId: string | undefined;
+  let mismatchedStudentId: string | undefined;
   let server: Server | undefined;
+  const mismatchedStudent = await createUser('school-mismatch', 'student', 'primary');
 
   try {
     for (const [school, label] of [['primary', 'Primary A'], ['primary', 'Primary B'], ['secondary', 'Secondary A']] as const) {
@@ -88,6 +90,12 @@ test('learning content writes and reads reject cross-school subject, term and qu
       [`BSEC19-${suffix}`, student.id],
     );
     studentId = String(students[0].id);
+    const { rows: mismatchedStudents } = await query(
+      `INSERT INTO students(full_name,class_name,school_code,admission_number,user_id)
+       VALUES('BSEC19 Mismatched Student','Primary 4','secondary',$1,$2) RETURNING id`,
+      [`BSEC19-MISMATCH-${suffix}`, mismatchedStudent.id],
+    );
+    mismatchedStudentId = String(mismatchedStudents[0].id);
 
     // Only a topic actually delivered to the student's class may make a
     // school subject appear in the Learning picker.
@@ -270,6 +278,9 @@ test('learning content writes and reads reject cross-school subject, term and qu
 
     const studentSubjectsResponse = await get('/subjects', student.token);
     assert.equal(studentSubjectsResponse.status, 200);
+    const mismatchedSchoolSubjects = await get('/subjects', mismatchedStudent.token);
+    assert.equal(mismatchedSchoolSubjects.status, 403,
+      'a student profile whose school disagrees with its authenticated account must not select a different tenant');
     const studentSubjectsPayload = await studentSubjectsResponse.json() as { subjects: Array<{ id: number; name: string }> };
     assert.deepEqual(studentSubjectsPayload.subjects.map(subject => subject.id), [subjectIds[0], sharedSubjectId],
       'student subject discovery must include shared topics and exclude other classes and other schools');
@@ -325,8 +336,9 @@ test('learning content writes and reads reject cross-school subject, term and qu
     if (materialIds.length) await query('DELETE FROM materials WHERE id=ANY($1::int[])', [materialIds]);
     if (questionIds.length) await query('DELETE FROM questions WHERE id=ANY($1::int[])', [questionIds]);
     if (studentId) await query('DELETE FROM students WHERE id=$1', [studentId]);
+    if (mismatchedStudentId) await query('DELETE FROM students WHERE id=$1', [mismatchedStudentId]);
     if (termIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]);
     if (subjectIds.length) await query('DELETE FROM subjects WHERE id=ANY($1::int[])', [subjectIds]);
-    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[teacher.id, admin.id, student.id]]);
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[teacher.id, admin.id, student.id, mismatchedStudent.id]]);
   }
 });
