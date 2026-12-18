@@ -34,7 +34,7 @@ export async function getOrGenerateCurriculumLesson(args: {
   topicId?: number | null;
   input: CurriculumLessonInput;
   identity: { userId: string; role: string };
-}): Promise<{ lesson: CurriculumLesson; cached: boolean; contextHash: string }> {
+}): Promise<{ lesson: CurriculumLesson; cached: boolean; contextHash: string; persisted: boolean }> {
   if (!args.cacheKey.trim() || args.cacheKey.length > 240) {
     throw new Error('Invalid curriculum lesson cache key.');
   }
@@ -49,7 +49,7 @@ export async function getOrGenerateCurriculumLesson(args: {
     );
     const row = rows[0];
     if (row?.context_sha256 === contextHash && validateCurriculumLesson(row.lesson_json)) {
-      return { lesson: row.lesson_json, cached: true, contextHash };
+      return { lesson: row.lesson_json, cached: true, contextHash, persisted: true };
     }
   } catch (error) {
     if (!isMissingCacheTable(error)) throw error;
@@ -89,5 +89,5 @@ export async function getOrGenerateCurriculumLesson(args: {
     );
   }
 
-  return { lesson, cached: false, contextHash };
+  return { lesson, cached: false, contextHash, persisted: cacheAvailable };
 }
