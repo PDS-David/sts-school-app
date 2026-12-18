@@ -53,7 +53,7 @@ router.post('/sets', async (req, res) => {
   let lessonCacheAvailable = true;
   try {
     const { rows: cachedRows } = await query(`
-      SELECT class_name,subject_name,term_label,topic_title,lesson_json,generated_at
+      SELECT class_name,subject_name,term_label,topic_title,lesson_json
         FROM curriculum_generated_lessons
        WHERE cache_key=$1 AND topic_id=$2
     `, [`topic:${topic.id}`, topic.id]);
@@ -66,7 +66,6 @@ router.post('/sets', async (req, res) => {
     topic,
     studentClassName: student.class_name,
     expectedTerm,
-    topicCompletedAt: topic.topic_completed_at,
     cachedLesson,
     lessonCacheAvailable,
   });
