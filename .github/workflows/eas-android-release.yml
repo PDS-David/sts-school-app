@@ -119,7 +119,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx expo prebuild --platform android --non-interactive
+          CI=1 npx expo prebuild --platform android
           WRAPPER="android/gradle/wrapper/gradle-wrapper.properties"
           test -s "$WRAPPER"
           DIST_URL="$(sed -n 's/^distributionUrl=//p' "$WRAPPER" | sed 's/\\:/:/g')"
