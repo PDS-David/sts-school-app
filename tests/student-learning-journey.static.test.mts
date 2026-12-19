@@ -103,3 +103,27 @@ test('student AI lesson and adaptive-practice requests allow realistic generatio
   assert.match(ss23, /\/generate`, undefined, \{ timeout: 90_000, _skipOfflineQueue: true \}/);
   assert.match(ss23, /\/progress`, undefined, \{ _skipOfflineQueue: true \}/);
 });
+
+
+test('student home opens the verified curriculum independently of optional school resources', async () => {
+  const home = await readFile(new URL('../mobile/src/screens/student/StudentHomeScreen.tsx', import.meta.url), 'utf8');
+  const tabs = await readFile(new URL('../mobile/src/navigation/StudentTabs.tsx', import.meta.url), 'utf8');
+  assert.match(home, /api\\.get\\('\/learning\/subjects'\\)/);
+  assert.match(home, /Your curriculum is ready to explore/);
+  assert.match(home, /Open my learning subjects/);
+  assert.match(home, /navigate\\('LearningTab'\\)/);
+  assert.match(home, /No additional school resources have been shared yet/);
+  assert.match(tabs, /name="LearningHome" component=\\{StudentLearningScreen\\}/);
+});
+
+test('student home recent results use online learning submissions and never the physical report roster', async () => {
+  const home = await readFile(new URL('../mobile/src/screens/student/StudentHomeScreen.tsx', import.meta.url), 'utf8');
+  assert.match(home, /api\\.get\\('\/learning\/assessments'\\)/);
+  assert.match(home, /already_submitted/);
+  assert.match(home, /assessment\\.my_score/);
+  assert.match(home, /assessment\\.total_marks/);
+  assert.match(home, /Submitted — marking pending/);
+  assert.doesNotMatch(home, /scores\\/report/);
+  assert.doesNotMatch(home, /api\\.get\\('\/students\\/me'\\)/);
+  assert.match(home, /You have not submitted an online assessment yet/);
+});
