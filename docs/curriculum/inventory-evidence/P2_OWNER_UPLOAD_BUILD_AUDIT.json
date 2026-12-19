@@ -1,0 +1,62 @@
+{
+ "P2_ENGLISH": {
+  "topics": 16,
+  "bytes": 1396935,
+  "sha256": "37c154636cfd079b0a10352697e565875e5429ecc52d913e400b30bdc5c6a736",
+  "pdf_pages": 30,
+  "themes": {
+   "Reading": 5,
+   "Listening and Speaking": 3,
+   "Grammatical Accuracy": 7,
+   "Writing": 1
+  },
+  "footer_numbers_match_toc": true,
+  "missing_outcome": [],
+  "body_header_theme_differs": []
+ },
+ "P2_MATHEMATICS": {
+  "topics": 15,
+  "bytes": 1533614,
+  "sha256": "f19f2a42729c29d8e200449c70b8fa46822dc3af6c79d63253021a6923ade695",
+  "pdf_pages": 29,
+  "themes": {
+   "Number and Numeration": 2,
+   "Basic Operations": 3,
+   "Algebraic Processes": 1,
+   "Mensuration and Geometry": 8,
+   "Everyday Statistics": 1
+  },
+  "footer_numbers_match_toc": true,
+  "missing_outcome": [],
+  "body_header_theme_differs": []
+ },
+ "P2_YORUBA": {
+  "topics": 18,
+  "bytes": 1100316,
+  "sha256": "245fe62350872478edc753fc7cdd04a2e4a23871dd894134f39ad592604b1584",
+  "pdf_pages": 33,
+  "themes": {
+   "Ìgbáradì fún Ilé-ẹ̀kọ́": 1,
+   "Àṣà": 3,
+   "Èdè": 11,
+   "Gbígbọ́ àti sísọ": 3
+  },
+  "footer_numbers_match_toc": true,
+  "missing_outcome": [],
+  "body_header_theme_differs": []
+ },
+ "P2_HAUSA": {
+  "topics": 20,
+  "bytes": 793584,
+  "sha256": "21b174e7f06959a6e49a6b90b4f52c263d13db426462ae1ca8ec55f6ac6b2bb3",
+  "pdf_pages": 34,
+  "themes": {
+   "Shirin Fara Karatu": 1,
+   "Karatu da Rubutu": 8,
+   "Harshe": 11
+  },
+  "footer_numbers_match_toc": true,
+  "missing_outcome": [],
+  "body_header_theme_differs": []
+ }
+}

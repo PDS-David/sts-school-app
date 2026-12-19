@@ -1,0 +1,43 @@
+{
+ "P1_ARABIC": {
+  "topics": 5,
+  "bytes": 1933335,
+  "sha256": "71ffda7cedb4ee1e171d9dbd5e37f847ef2c6db80eda4aa2c7d728a732ca158a",
+  "footers_verified": true,
+  "missing_outcome": [],
+  "body_theme_differs": [
+   "\u0627\u0644\u0646\u0637\u0642 \u0628\u0627\u0644\u0623\u0635\u0648\u0627\u062a \u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+   "\u0627\u0644\u0623\u0639\u062f\u0627\u062f \u0628\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0639\u0631\u0628\u064a\u0629 \u0645\u0646 \u0661 - \u0665.",
+   "\u0627\u0644\u062d\u0631\u0643\u0627\u062a \u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+   "\u0627\u0644\u062a\u062d\u0627\u064a\u0627 \u0648\u0637\u0644\u0628 \u0627\u0644\u0627\u0633\u062a\u0626\u0630\u0627\u0646 \u0648\u0627\u0644\u062a\u0633\u0627\u0645\u062d",
+   "\u0627\u0644\u0623\u062d\u062c\u0627\u0645 \u0648\u0627\u0644\u0623\u0634\u0643\u0627\u0644 \u0648\u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u0648\u0623\u064a\u0627\u0645 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0648\u0623\u0634\u0647\u0631 \u0627\u0644\u0633\u0646\u0629"
+  ]
+ },
+ "P1_CCA": {
+  "topics": 16,
+  "bytes": 2199806,
+  "sha256": "14401149d1dd2249f1e443d40d771be2bf99dd83ce7536163311cfc2cc0bbe3b",
+  "footers_verified": true,
+  "missing_outcome": [],
+  "body_theme_differs": []
+ },
+ "P1_SOCIAL_CITIZENSHIP_STUDIES": {
+  "topics": 17,
+  "bytes": 952582,
+  "sha256": "b6cee0bd4336dc1ecf3b08ab6cc69264405266d1bfe81a986c82b04ade73b6c2",
+  "footers_verified": true,
+  "missing_outcome": [],
+  "body_theme_differs": []
+ },
+ "P1_NIGERIAN_HISTORY": {
+  "topics": 6,
+  "bytes": 5397143,
+  "sha256": "30e3b44f8a00b98e3916aee219b5c696624f576b7154881b8766346a974920ad",
+  "footers_verified": true,
+  "missing_outcome": [],
+  "body_theme_differs": [
+   "Traditional Rulers",
+   "The Local Government Chairperson"
+  ]
+ }
+}

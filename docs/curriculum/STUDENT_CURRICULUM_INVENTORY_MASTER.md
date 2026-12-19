@@ -1,0 +1,40 @@
+# Student curriculum inventory — MASTER REPORT
+
+**Branch:** `investigation/student-curriculum-inventory`
+**Master baseline SHA:** `eef381ddef8671e038ea3f8785570aa028db4f0c` (inspected 2026-12-19)
+**Overall status:** IN PROGRESS. Owner decision (2026-12-19): revised NERDC is the standard for every class. Primary 1 SOURCE-COMPLETE: all 13 offerings now have a revised NERDC source; staging, validation, approval and student-facing checks still UNVERIFIED. Primary 2 is PARTIALLY SOURCED (9 of 13 offerings). Primary 3 onward not started.
+
+## 1. Repository baseline (verified 2026-12-19)
+
+- Curriculum documentation: `docs/curriculum/` (Primary registers in `primary1-6/`, secondary TOC extractions in `secondary/`, source archives in `source-archives/primary/` and `sources/`, incoming JSS packages in `incoming/`, NERDC extractions in `nerdc-source-material/`).
+- Secondary packages: `backend/src/db/ss1/subjects/` (SS1), `backend/src/db/ss23/subjects/` (SS2/SS3), `curriculum-assets/jss3/` (JSS3 supplements/assets), `backend/src/db/data/` (JSS3 JSON).
+- Student delivery routes: `backend/src/routes/learning.ts` — Primary/JSS via `GET /learning/subjects`, `GET /learning/topics`, `POST /learning/topics/:id/lesson`, `POST /learning/topics/:id/progress`; SS1 via `/learning/ss1/lessons*`; SS2/SS3 via `/learning/ss23/*`.
+- Existing prior registers (inherited, NOT re-verified here): `FIRST_STUDENT_RELEASE_COVERAGE_REGISTER.md`, `PRODUCTION_STUDENT_CURRICULUM_SNAPSHOT_20261130.md`, `SS23_SOURCE_TO_STUDENT_DELIVERY_GAP_AUDIT.md`, `primary1-6/*`.
+
+## 2. Inherited findings relevant to the final request (status: INHERITED, to be re-verified)
+
+- Production snapshot of 2026-11-30 reports live topic rows only for Primary 1–6 (1,408 total) and zero for JSS1–3 and SS1–3. Source: `PRODUCTION_STUDENT_CURRICULUM_SNAPSHOT_20261130.md`. Production state may have changed since.
+- Revised NERDC grade-level sources: of 87 Primary class/subject offerings in `NERDC_PRIMARY1_6_SOURCE_STATUS.csv`, 83 are `SOURCE_NOT_RETRIEVED`; 1 is `TOPIC_AND_OUTCOME_VERIFIED` (P4 CRS), 1 `TOC_VERIFIED` (P4 Basic Digital Literacy), 2 `TOC_AND_OVERVIEW_VERIFIED` (P1 CCA, P4 English Studies).
+- Two different denominators exist for Primary: the revised NERDC offerings (87 rows) and the legacy archive baseline (`PRIMARY1_6_COVERAGE_BASELINE.csv`, 196 rows by class/subject/term). The final request must state which is used.
+
+## 3. Class-by-class summary
+
+| Class | Status | Notes |
+|---|---|---|
+| Primary 1 | SOURCES COMPLETE; DELIVERY UNVERIFIED | Standard fixed: revised NERDC. Sourced from owner uploads: English (24 topics), Mathematics (19), Yoruba (17), Igbo (14), Hausa (23), Basic Science (11), PHE (9), CRS (11), Islamic Studies (6), Arabic (5), CCA (16, full body), Social and Citizenship Studies (17), Nigerian History (6). No Primary 1 source is outstanding. Not done: revised-vs-legacy comparison for Basic Science, PHE and CCA; term allocation (none in any source). Student-facing checks UNVERIFIED. See FINDING-P1-ENG/MAT/YOR/IGB/HAU/BSC/PHE/CRS/ISL/ARA/CCA/SCS/HIS |
+| Primary 2 | PARTIAL SOURCES (9 of 13); DELIVERY UNVERIFIED | Sourced from owner uploads: English (16 topics), Mathematics (15), Yoruba (18), Hausa (20), Nigerian History (6 body topics; source TOC lists 7, owner to confirm), Islamic Studies (7), CRS (18), PHE (13), Basic Science (12). Still needing a revised NERDC source: Igbo, Social and Citizenship Studies, Cultural & Creative Arts, Arabic. Not done: revised-vs-legacy comparison; term allocation (none in any source). Student-facing checks UNVERIFIED. See FINDING-P2-ENG/MAT/YOR/HAU/HIS/ISL/CRS/PHE/BSC/ALL |
+| Primary 3–6 | NOT_STARTED (register seeded) | Not yet attempted |
+| JSS1–JSS3 | NOT_STARTED | Subject list NOT ESTABLISHED |
+| SS1–SS3 | NOT_STARTED | Subject list NOT ESTABLISHED |
+
+## 4. Outstanding work
+
+Every class-subject row. See the completion ledger. Student-facing availability is UNVERIFIED everywhere; running the API requires a database and was not attempted.
+
+## 5. Final missing-material request
+
+NOT YET PRODUCED. Do not produce it until all 12 classes are investigated.
+
+## 6. Records
+
+Register: `STUDENT_CURRICULUM_COVERAGE_REGISTER.csv` · Evidence: `STUDENT_CURRICULUM_EVIDENCE_LEDGER.md` · Completion: `STUDENT_CURRICULUM_COMPLETION_LEDGER.csv` · Handover: `STUDENT_CURRICULUM_RECOVERY_GUIDE.md`

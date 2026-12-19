@@ -1,0 +1,20 @@
+seq,revised_theme,revised_topic,official_page,legacy_match_level,legacy_candidate (title-level only),term_allocation
+1,Number and Numeration,Whole numbers 1-5,1,TITLE_MATCH,T1 'Whole number (1-5)',NOT_SPECIFIED
+2,Number and Numeration,Whole number 0 (Zero),2,TITLE_MATCH,T1 '0',NOT_SPECIFIED
+3,Number and Numeration,Whole numbers 6-9,3,TITLE_MATCH,T1 '6-9',NOT_SPECIFIED
+4,Number and Numeration,Whole number 10,4,TITLE_MATCH,T1 '10',NOT_SPECIFIED
+5,Number and Numeration,Whole Numbers 1-99,5,TITLE_MATCH,T1 '1-99',NOT_SPECIFIED
+6,Number and Numeration,Whole Numbers (Quantitative aptitude on Addition and Subtraction),6,NOT_FOUND,none identified,NOT_SPECIFIED
+7,Number and Numeration,Whole Numbers (Quantitative aptitude on ordering of number),7,NOT_FOUND,none identified,NOT_SPECIFIED
+8,Number and Numeration,Fractions,8,TITLE_MATCH,T1 'Fraction',NOT_SPECIFIED
+9,Basic Operations,Addition,9,TITLE_MATCH,T1 'Addition',NOT_SPECIFIED
+10,Basic Operations,Subtraction,10,NOT_FOUND,none identified,NOT_SPECIFIED
+11,Basic Operations,Open Sentences (1),11,NOT_FOUND,none identified,NOT_SPECIFIED
+12,Basic Operations,Open Sentence (2),12,NOT_FOUND,none identified,NOT_SPECIFIED
+13,Basic Operations,Money,13,PARTIAL,T3 'Nigerian coins (revision)',NOT_SPECIFIED
+14,Mensuration and Geometry,Length,14,TITLE_MATCH,T3 'Length',NOT_SPECIFIED
+15,Mensuration and Geometry,Time,15,NOT_FOUND,none identified,NOT_SPECIFIED
+16,Mensuration and Geometry,Weight,16,TITLE_MATCH,T3 'Weight',NOT_SPECIFIED
+17,Mensuration and Geometry,Three dimensional shapes,17,TITLE_MATCH,T2 (flagged duplicate) / T3 '3D',NOT_SPECIFIED
+18,Mensuration and Geometry,Two dimensional shapes,18,TITLE_MATCH,T2 (flagged duplicate) / T3 '2D',NOT_SPECIFIED
+19,Mensuration and Geometry,Data Collection,19,PARTIAL,T2 'Data collection' (flagged duplicate) / T3 'Everyday statistics',NOT_SPECIFIED
