@@ -128,7 +128,7 @@ jobs:
             *) echo "::error::Unexpected Gradle distribution URL in $WRAPPER: $DIST_URL"; exit 1 ;;
           esac
           DIST_NAME="${DIST_URL##*/}"
-          if [[ ! "$DIST_NAME" =~ ^gradle-[0-9][A-Za-z0-9._-]*-bin\\.zip$ ]]; then
+          if [[ "$DIST_NAME" != gradle-*-bin.zip ]]; then
             echo "::error::Could not establish Gradle version from wrapper URL: $DIST_NAME"
             exit 1
           fi
