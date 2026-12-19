@@ -1,0 +1,57 @@
+{
+ "P2_CCA": {
+  "topics": 18,
+  "bytes": 1282937,
+  "sha256": "4482028ef5b886f7229d05204fc9228c0bc46f001bd03772f6b11784daa1fed7",
+  "pdf_pages": 31,
+  "themes": {
+   "Arts and Crafts": 10,
+   "Culture and Traditions": 2,
+   "Performing Arts and Entertainment": 6
+  },
+  "footer_numbers_match": true,
+  "warnings": [],
+  "missing_outcome": [],
+  "body_header_theme_differs": [
+   "Basic Shapes",
+   "Lines",
+   "Colouring",
+   "Cultural Ceremonies in Nigeria"
+  ]
+ },
+ "P2_SOCIAL_CITIZENSHIP_STUDIES": {
+  "topics": 22,
+  "bytes": 674526,
+  "sha256": "3c262baecd0fc25b66b2a6f88c65a004f2826aecbbc60b1101c34dc45b5a12c9",
+  "pdf_pages": 37,
+  "themes": {
+   "Civic Responsibilities and Social Justice": 7,
+   "Culture and Identity": 6,
+   "Governance": 6,
+   "Digital Economy and Financial Literacy": 2,
+   "Globalisation and International Relations": 1
+  },
+  "footer_numbers_match": true,
+  "warnings": [],
+  "missing_outcome": [],
+  "body_header_theme_differs": []
+ },
+ "P4_ENGLISH": {
+  "topics": 19,
+  "bytes": 1214109,
+  "sha256": "5178716024e91a9f1b81b474d32724bbc60dbf4ec045940e621a5c3509f6e8a0",
+  "pdf_pages": 31,
+  "themes": {
+   "Listening and Speaking": 7,
+   "Grammatical Accuracy": 7,
+   "Reading": 3,
+   "Writing": 2
+  },
+  "footer_numbers_match": true,
+  "warnings": [
+   "topic 1: first word of title not in topic text"
+  ],
+  "missing_outcome": [],
+  "body_header_theme_differs": []
+ }
+}

@@ -184,3 +184,25 @@ Format per finding: ID, class, subject, finding, paths, commit, verification dat
 ## FINDING-P2-ALL-002
 - Finding: Of the 13 Primary 2 offerings, 9 now have a revised NERDC source (English, Mathematics, Yoruba, Hausa, Nigerian History, Islamic Studies, CRS, PHE, Basic Science). Four still have none: Igbo, Social and Citizenship Studies, Cultural & Creative Arts, Arabic. Staging, validation, approval and student-facing checks for all nine remain UNVERIFIED (no database or API access).
 - Evidence: `STUDENT_CURRICULUM_COVERAGE_REGISTER.csv` (Primary 2 rows). Status: VERIFIED (register state).
+
+## FINDING-P2-SCS-001
+- Class: Primary 2. Subject: Social and Citizenship Studies.
+- Finding: Owner-uploaded source: 37 PDF pages, 22 topics in 5 themes (Civic Responsibilities and Social Justice 7, Culture and Identity 6, Governance 6, Digital Economy and Financial Literacy 2, Globalisation and International Relations 1); two topics run over two pages (Indigenous Nigerian Foods and nutritional value 11-12; Healthy cooking 13-14); no term allocation. SHA-256 `3c262baecd0fc25b66b2a6f88c65a004f2826aecbbc60b1101c34dc45b5a12c9`. Legacy 'Social Studies' Primary 2 row seen (1st Term); title comparison NOT done.
+- Evidence: `nerdc-source-material/P2_SOCIAL_CITIZENSHIP_STUDIES.json`; `inventory-evidence/build_owner_upload_bundles_batch3.py`; `inventory-evidence/OWNER_UPLOAD_BUILD_AUDIT_BATCH3.json`. Status: VERIFIED for extraction (every body page 1-24 carries the expected printed footer; physical = printed + 12; every topic has a learning outcome).
+- Uncertainty: continuation pages have no header, so their topic assignment rests on the TOC start pages.
+
+## FINDING-P2-CCA-001
+- Class: Primary 2. Subject: Cultural & Creative Arts.
+- Finding: Owner-uploaded source: 31 PDF pages, 18 topics in 3 themes (Arts and Crafts 10, Culture and Traditions 2, Performing Arts and Entertainment 6), one page per topic; no term allocation. SHA-256 `4482028ef5b886f7229d05204fc9228c0bc46f001bd03772f6b11784daa1fed7`. Legacy Primary 2 CCA rows exist for 3 terms; title comparison NOT done.
+- Evidence: `nerdc-source-material/P2_CCA.json`; batch-3 builder and audit. Status: VERIFIED for extraction (printed pages 1-18 footers checked; physical = printed + 12).
+- Uncertainty: body theme headers vary in wording on four pages (body_header_theme recorded); TOC themes used.
+
+## FINDING-P4-ENG-001
+- Class: Primary 4. Subject: English Studies.
+- Finding: The owner-uploaded PDF is byte-identical (SHA-256 `5178716024e91a9f1b81b474d32724bbc60dbf4ec045940e621a5c3509f6e8a0`) to the official file already fingerprinted in `primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv`, which had only the TOC (19 topics). The bundle now adds full per-topic tables for all 19 topics (31 PDF pages; Listening and Speaking 7, Grammatical Accuracy 7, Reading 3, Writing 2); topic set and order match the earlier TOC register; no term allocation. Five topics share printed pages 7-8 (idioms/homophones; tenses/nouns/adjectives) and are split at their table rows.
+- Evidence: `nerdc-source-material/P4_ENGLISH.json`; batch-3 builder and audit. Status: VERIFIED for extraction at topic/page level (printed pages 1-17 footers checked; physical = printed + 13).
+- Uncertainty: for topics on shared pages, learning outcome and focal competency are the page-level values (the source states them once per page).
+
+## FINDING-P2-ALL-003
+- Finding: Of the 13 Primary 2 offerings, 11 now have a revised NERDC source (adds Social and Citizenship Studies and Cultural & Creative Arts). Two still have none: Igbo and Arabic. Staging, validation, approval and student-facing checks remain UNVERIFIED (no database or API access). Primary 4: English Studies is now source-detailed (1 of 16 rows); the other Primary 4 rows are untouched.
+- Evidence: `STUDENT_CURRICULUM_COVERAGE_REGISTER.csv`. Status: VERIFIED (register state).

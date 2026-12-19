@@ -22,8 +22,8 @@ Primary 2,Physical & Health Education,chat-agent-3,FINDINGS_SAVED,yes,yes,yes,se
 Primary 2,CRS (For Christian Pupils Only) [CRS],chat-agent-3,FINDINGS_SAVED,yes,yes,yes,see branch HEAD,Source ingested to bundle. Remaining: owner term allocation; staging/approval; student-facing checks UNVERIFIED (no DB)
 Primary 2,IS (For Muslim Pupils Only) [IS],chat-agent-3,FINDINGS_SAVED,yes,yes,yes,see branch HEAD,Source ingested to bundle. Remaining: owner term allocation; staging/approval; student-facing checks UNVERIFIED (no DB)
 Primary 2,Nigerian History,chat-agent-3,FINDINGS_SAVED,yes,yes,yes,see branch HEAD,Source ingested to bundle; TOC/body topic-count mismatch needs owner confirmation. Remaining: owner term allocation; staging/approval; student-facing checks UNVERIFIED (no DB)
-Primary 2,Social and Citizenship Studies,,NOT_STARTED,no,no,seeded-only,,"Inspect packages, validation, approval, API, lesson, practice for this subject"
-Primary 2,Cultural & Creative Arts (CCA),,NOT_STARTED,no,no,seeded-only,,"Inspect packages, validation, approval, API, lesson, practice for this subject"
+Primary 2,Social and Citizenship Studies,chat-agent-4,FINDINGS_SAVED,yes,yes,yes,see branch HEAD,Source ingested to bundle. Remaining: owner term allocation; staging/approval; student-facing checks UNVERIFIED (no DB)
+Primary 2,Cultural & Creative Arts (CCA),chat-agent-4,FINDINGS_SAVED,yes,yes,yes,see branch HEAD,Source ingested to bundle. Remaining: owner term allocation; staging/approval; student-facing checks UNVERIFIED (no DB)
 Primary 2,Arabic Language (Optional),,NOT_STARTED,no,no,seeded-only,,"Inspect packages, validation, approval, API, lesson, practice for this subject"
 Primary 3,English Studies,,NOT_STARTED,no,no,seeded-only,,"Inspect packages, validation, approval, API, lesson, practice for this subject"
 Primary 3,Mathematics,,NOT_STARTED,no,no,seeded-only,,"Inspect packages, validation, approval, API, lesson, practice for this subject"
@@ -38,7 +38,7 @@ Primary 3,Nigerian History,,NOT_STARTED,no,no,seeded-only,,"Inspect packages, va
 Primary 3,Social and Citizenship Studies,,NOT_STARTED,no,no,seeded-only,,"Inspect packages, validation, approval, API, lesson, practice for this subject"
 Primary 3,Cultural & Creative Arts (CCA),,NOT_STARTED,no,no,seeded-only,,"Inspect packages, validation, approval, API, lesson, practice for this subject"
 Primary 3,Arabic Language (Optional),,NOT_STARTED,no,no,seeded-only,,"Inspect packages, validation, approval, API, lesson, practice for this subject"
-Primary 4,English Studies,,NOT_STARTED,no,no,seeded-only,,"Inspect packages, validation, approval, API, lesson, practice for this subject"
+Primary 4,English Studies,chat-agent-4,FINDINGS_SAVED,yes,yes,yes,see branch HEAD,Source ingested to bundle. Remaining: owner term allocation; staging/approval; student-facing checks UNVERIFIED (no DB)
 Primary 4,Mathematics,,NOT_STARTED,no,no,seeded-only,,"Inspect packages, validation, approval, API, lesson, practice for this subject"
 Primary 4,Nigerian Languages (One Nigerian Language) [Yoruba],,NOT_STARTED,no,no,seeded-only,,"Inspect packages, validation, approval, API, lesson, practice for this subject"
 Primary 4,Nigerian Languages (One Nigerian Language) [Igbo],,NOT_STARTED,no,no,seeded-only,,"Inspect packages, validation, approval, API, lesson, practice for this subject"
