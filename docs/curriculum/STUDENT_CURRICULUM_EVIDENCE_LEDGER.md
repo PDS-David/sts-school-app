@@ -105,7 +105,7 @@ Format per finding: ID, class, subject, finding, paths, commit, verification dat
 ## FINDING-P1-CCA-001
 - Class: Primary 1. Subject: Cultural & Creative Arts.
 - Finding: Revised NERDC source, 29 PDF pages, 16 topics in 3 themes (Arts and Crafts 10, Culture and Tradition 3, Performing Arts and Entertainment 3); no term allocation. SHA-256 `14401149d1dd2249f1e443d40d771be2bf99dd83ce7536163311cfc2cc0bbe3b`, identical to the official-URL file already fingerprinted as P1_CCA, so the earlier TOC-only extraction is now backed by full body pages. A legacy archive package exists (21 historical topic rows); comparison NOT done.
-- Evidence: `nerdc-source-material/P1_CCA.json`; builder and audit as above. Status: VERIFIED for extraction at topic/page level. The earlier register note said 15 TOC rows; the TOC and bundle have 16.
+- Evidence: pre-existing canonical bundle `nerdc-source-material/P1_CCA.json` (16 topics, official-URL extraction; kept unchanged); new page-mapped cross-check `inventory-evidence/P1_CCA_PAGEMAP.json` (adds physical pages and footer verification); builder and audit as above. Both agree on the 16 titles, themes and page order. Status: VERIFIED for extraction at topic/page level. Note: an earlier commit in this session overwrote the canonical file by mistake; it was restored from the previous commit. The earlier register note said 15 TOC rows; the TOC and bundle have 16.
 - Uncertainty: none beyond source typos listed in the bundle.
 
 ## FINDING-P1-SCS-001

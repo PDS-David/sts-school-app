@@ -184,7 +184,8 @@ def main(pdf_dir, out_dir):
                   "binary_sha256": meta["sha"], "binary_bytes": os.path.getsize(pdf), "pdf_pages": pages,
                   "extraction_method": "pdftotext -layout per physical page, NFC-normalised; " + meta["method_extra"] + "; every mapped page's footer number was checked against its printed number; no term allocation guessed",
                   "topic_count": len(topics), "known_source_inconsistencies": meta["incons"], "topics": topics}
-        with open(os.path.join(out_dir, sid + ".json"), "w", encoding="utf-8") as f:
+        fname = sid + ("_PAGEMAP" if sid == "P1_CCA" else "") + ".json"  # never overwrite the existing canonical P1_CCA.json
+        with open(os.path.join(out_dir, fname), "w", encoding="utf-8") as f:
             json.dump(bundle, f, ensure_ascii=False, indent=1); f.write("\n")
         audit[sid] = dict(topics=len(topics), bytes=bundle["binary_bytes"], sha256=meta["sha"], footers_verified=True,
                           missing_outcome=[t["topic"] for t in topics if t["pdf_learning_outcome"] == "NOT_FOUND_ON_PAGE"],
