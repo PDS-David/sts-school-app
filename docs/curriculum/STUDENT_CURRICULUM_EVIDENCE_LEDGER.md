@@ -68,3 +68,30 @@ Format per finding: ID, class, subject, finding, paths, commit, verification dat
 
 ## FINDING-P1-ALL-001
 - Finding: Student-facing availability (API, lesson, practice) and approval state for these four subjects were NOT checked: no database or API access in this environment. They remain UNVERIFIED.
+
+## FINDING-P1-BSC-001
+- Class: Primary 1. Subject: Basic Science.
+- Finding: Owner-uploaded revised NERDC source: 25 PDF pages, 11 topics in 4 themes (Our Environment 5, Living and Non-living Matter 2, Energy 1, Science, Technology and Development 3); no term allocation. SHA-256 `8b74b33aa464eedc40059efb75eef127d6fbed9ed68a2f7cd621f6cb1262a0ef`. A legacy archive package exists (20 historical topic rows); title-level comparison NOT done.
+- Evidence: `nerdc-source-material/P1_BASIC_SCIENCE.json`; `inventory-evidence/build_p1_owner_upload_bundles_batch2.py`; `inventory-evidence/P1_OWNER_UPLOAD_BUILD_AUDIT_BATCH2.json`. Status: VERIFIED for extraction at topic/page level (physical = printed + 13).
+- Uncertainty: TOC page numbers do not match body footers; some header/knowledge lines in the source are truncated or copied between topics (listed in `known_source_inconsistencies`).
+
+## FINDING-P1-PHE-001
+- Class: Primary 1. Subject: Physical and Health Education.
+- Finding: Owner-uploaded revised NERDC source: 21 PDF pages, 9 topics in 6 themes; no term allocation. SHA-256 `7d8279146d054418a28e227d07c95a7176c1331a08cba66a92c182521f77761b`. A legacy archive package exists (12 historical topic rows); comparison NOT done.
+- Evidence: `nerdc-source-material/P1_PHYSICAL_HEALTH_EDUCATION.json`; builder and audit as above. Status: VERIFIED for extraction at topic/page level (physical = printed + 11).
+- Uncertainty: physical pages 4-9 (foreword/preface) have no text layer; last topic page has no printed number (taken as 9).
+
+## FINDING-P1-CRS-001
+- Class: Primary 1. Subject: Christian Religious Studies.
+- Finding: Owner-uploaded revised NERDC source: 24 PDF pages, 11 topics in 3 themes; no term allocation. SHA-256 `c2e7cd753e86a204fbc83db5fc551c5d9654a17808025ec102302d0be5e626a2`. No legacy package found, so the package is MISSING; the source now exists. Printed footers run 1-4, 6-12 (no 5); mapping is explicit.
+- Evidence: `nerdc-source-material/P1_CRS.json`; builder and audit as above. Status: VERIFIED for extraction at topic/page level.
+- Uncertainty: the TOC omits 'God the Creator' and repeats 'God's Gift of His Son'; the overview table and body agree on 11 topics.
+
+## FINDING-P1-ISL-001
+- Class: Primary 1. Subject: Islamic Studies.
+- Finding: Owner-uploaded revised NERDC source: 19 PDF pages, 6 topics in 5 themes; no term allocation. SHA-256 `fee8a091d21fccd9386b6da1224af07e7aa6a3939dd6145b92fdebadfbe3cec0`. No legacy package found, so the package is MISSING; the source now exists.
+- Evidence: `nerdc-source-material/P1_ISLAMIC_STUDIES.json`; builder and audit as above. Status: VERIFIED for extraction at topic/page level (physical = printed + 12).
+- Uncertainty: Arabic text-layer ordering/shaping is unreliable (PDF is the authority). Two text-layer observations are NOT visually confirmed: the alphabet list shows ذ twice with no د, and the names-of-Allah list has 35 entries against 33 stated. The source states 5 prophets in the objectives but 3 in the evaluation guide.
+
+## FINDING-P1-ALL-002
+- Finding: These four bundles are source material only. Staging, validation, approval and student-facing availability remain UNVERIFIED (no database or API access here). Owner-upload fingerprints are recorded in the bundles and above, not in `NERDC_OFFICIAL_PDF_FINGERPRINTS.csv`, which the owner restricted to official URLs in commit 544fd34. The Mathematics register row still cites that CSV (stale reference, left untouched as another agent's row).

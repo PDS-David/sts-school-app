@@ -2,7 +2,7 @@
 
 **Branch:** `investigation/student-curriculum-inventory`
 **Master baseline SHA:** `eef381ddef8671e038ea3f8785570aa028db4f0c` (inspected 2026-12-19)
-**Overall status:** IN PROGRESS. Owner decision (2026-12-19): revised NERDC is the standard for every class. Primary 1 partially investigated: 5 of 12 offerings sourced from owner uploads; 7 still need sources. Primary 2 onward not started.
+**Overall status:** IN PROGRESS. Owner decision (2026-12-19): revised NERDC is the standard for every class. Primary 1 partially investigated: 9 of 12 offerings sourced from owner uploads; 3 still need sources (Nigerian History, Social and Citizenship Studies, Arabic). Primary 2 onward not started.
 
 ## 1. Repository baseline (verified 2026-12-19)
 
@@ -21,7 +21,7 @@
 
 | Class | Status | Notes |
 |---|---|---|
-| Primary 1 | PARTIALLY INVESTIGATED | Standard fixed: revised NERDC. Sourced from owner uploads: English (24 topics), Mathematics (19), Yoruba (17), Igbo (14), Hausa (23). CCA TOC only. Still without a revised source: Basic Science, PHE, CRS, IS, Nigerian History, Social and Citizenship Studies, Arabic (7). Student-facing checks UNVERIFIED. See FINDING-P1-ENG/MAT/YOR/IGB/HAU |
+| Primary 1 | PARTIALLY INVESTIGATED | Standard fixed: revised NERDC. Sourced from owner uploads: English (24 topics), Mathematics (19), Yoruba (17), Igbo (14), Hausa (23), Basic Science (11), PHE (9), CRS (11), Islamic Studies (6). CCA TOC only. Still without a revised source: Nigerian History, Social and Citizenship Studies, Arabic (3). Student-facing checks UNVERIFIED. See FINDING-P1-ENG/MAT/YOR/IGB/HAU/BSC/PHE/CRS/ISL |
 | Primary 2–6 | NOT_STARTED (register seeded) | Not yet attempted |
 | JSS1–JSS3 | NOT_STARTED | Subject list NOT ESTABLISHED |
 | SS1–SS3 | NOT_STARTED | Subject list NOT ESTABLISHED |
