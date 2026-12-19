@@ -43,3 +43,28 @@ Format per finding: ID, class, subject, finding, paths, commit, verification dat
 ## FINDING-P1-ENG-002
 - Finding: Legacy English package vs revised, title level: {'PARTIAL': 13, 'CLOSE': 2, 'TITLE_MATCH': 6, 'NOT_FOUND': 3}. 3 revised topics have no legacy counterpart; legacy 2nd term follows the old curriculum layout.
 - Evidence: `docs/curriculum/inventory-evidence/P1_ENGLISH_REVISED_VS_LEGACY.csv/.md`. Status: VERIFIED at title level; content-level comparison not done.
+
+## FINDING-P1-MAT-001
+- Class: Primary 1. Subject: Mathematics.
+- Finding: Owner-uploaded revised NERDC source: 32 PDF pages, 19 topics in 3 themes (Number and Numeration 8, Basic Operations 5, Mensuration and Geometry 6); no term allocation. SHA-256 `fc2c4084a2d8657c8c973d9edc6ee29dfaf52edaf93490f347ea6448ef34c7bb`. Title-level comparison with the legacy package: 11 TITLE_MATCH, 2 PARTIAL, 6 NOT_FOUND; legacy-only Capacity and Area.
+- Evidence: `nerdc-source-material/P1_MATHEMATICS.json`; `inventory-evidence/P1_MATHEMATICS_REVISED_VS_LEGACY.csv/.md`; `inventory-evidence/build_p1_owner_upload_bundles.py`. Status: VERIFIED for extraction (page mapping spot-checked visually); comparison is title-level only.
+- Uncertainty: TOC is an image (read visually); several outcomes repeat the same wording across consecutive topics as printed in the source; legacy files are image-heavy.
+
+## FINDING-P1-YOR-001
+- Class: Primary 1. Subject: Nigerian Languages (Yoruba).
+- Finding: Owner-uploaded source: 31 PDF pages, 17 topics in 4 themes. SHA-256 `34bd37d7df722948e834679752d1a80ca1db67e54c020a6b881e9f062d5eda89`. No legacy package exists, so the package is MISSING; the source now exists. Two TOC entries share the title 'Alífábẹ́ẹ̀tì èdè Yorùbá' and are disambiguated as (1) and (2).
+- Evidence: `nerdc-source-material/P1_YORUBA.json`. Status: VERIFIED for extraction at topic/page level.
+- Uncertainty: the text layer detaches some tone marks (diacritics may be incomplete in extracted text); the PDF is the authority.
+
+## FINDING-P1-IGB-001
+- Class: Primary 1. Subject: Nigerian Languages (Igbo).
+- Finding: Owner-uploaded source: 28 PDF pages, 14 topics. SHA-256 `2a39b8153b2cacac24f9ba1c426a88c2e0ff9ee46c7842918b8f7d0840aedea9`. No legacy package exists (package MISSING; source exists). Two near-duplicate TOC titles ('Ọgụgụ na Odide Mkpụrụedemede' and '.../abịịchịị') are kept as printed.
+- Evidence: `nerdc-source-material/P1_IGBO.json`. Status: VERIFIED for extraction at topic/page level.
+
+## FINDING-P1-HAU-001
+- Class: Primary 1. Subject: Nigerian Languages (Hausa).
+- Finding: Owner-uploaded source: 42 PDF pages, 23 topics in 4 themes (per the overview table image). SHA-256 `59d020b7f049f1b466fee02da7b080c377d9cec34fd5a23871d6311a7cd2e76e`. No legacy package exists (package MISSING; source exists). Body page headers label most pages 'Karatu da Rubutu'; recorded as `body_header_theme`, with the overview table used for grouping.
+- Evidence: `nerdc-source-material/P1_HAUSA.json`. Status: VERIFIED for extraction at topic/page level.
+
+## FINDING-P1-ALL-001
+- Finding: Student-facing availability (API, lesson, practice) and approval state for these four subjects were NOT checked: no database or API access in this environment. They remain UNVERIFIED.
