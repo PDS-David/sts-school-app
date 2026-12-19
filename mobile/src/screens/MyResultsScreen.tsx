@@ -25,6 +25,7 @@ export default function MyResultsScreen({ route, navigation }: any) {
 
   const [report,    setReport]    = useState<any>(null);
   const [onlineAssessments, setOnlineAssessments] = useState<any[]>([]);
+  const [studentHasPhysicalReport, setStudentHasPhysicalReport] = useState(false);
   const [loading,   setLoading]   = useState(true);
   const [refreshing,setRefreshing]= useState(false);
   const [error,     setError]     = useState('');
@@ -46,14 +47,22 @@ export default function MyResultsScreen({ route, navigation }: any) {
         setError('Select a child on the Dashboard first.');
         return;
       } else if (user?.role === 'student') {
-        // Students' learning results are their own online assessment submissions.
-        // Physical teacher report cards are a separate workflow and must not
-        // determine whether an online learner can view assessment results.
-        const { data } = await api.get('/learning/assessments');
-        const assessments = Array.isArray(data.assessments) ? data.assessments : [];
-        setOnlineAssessments(assessments.filter((item: any) => item.already_submitted));
-        setReport(null);
-        return;
+        // Keep official physical report cards available to rostered students,
+        // but never require that separate roster for online-learning results.
+        const { data: studentData } = await api.get('/students/me');
+        const myStudent = studentData.students?.[0];
+        if (!myStudent) { setError('No student record linked to your account.'); return; }
+        if (myStudent.has_physical_report_roster) {
+          setStudentHasPhysicalReport(true);
+          url = `/scores/report/${myStudent.id}`;
+        } else {
+          setStudentHasPhysicalReport(false);
+          const { data } = await api.get('/learning/assessments');
+          const assessments = Array.isArray(data.assessments) ? data.assessments : [];
+          setOnlineAssessments(assessments.filter((item: any) => item.already_submitted));
+          setReport(null);
+          return;
+        }
       } else if ((user?.role === 'admin' || user?.role === 'teacher') && parentStudentId) {
         url = `/scores/report/${parentStudentId}`;
       } else if (user?.role === 'admin' || user?.role === 'teacher') {
@@ -74,7 +83,7 @@ export default function MyResultsScreen({ route, navigation }: any) {
 
   if (loading) return <Loader />;
 
-  if (user?.role === 'student' && !error) {
+  if (user?.role === 'student' && !error && !studentHasPhysicalReport) {
     return (
       <ScrollView
         style={styles.container}
