@@ -2,7 +2,7 @@
 
 **Branch:** `investigation/student-curriculum-inventory`
 **Master baseline SHA:** `eef381ddef8671e038ea3f8785570aa028db4f0c` (inspected 2026-12-19)
-**Overall status:** IN PROGRESS. Owner decision (2026-12-19): revised NERDC is the standard for every class. Primary 1 partially investigated: 9 of 12 offerings sourced from owner uploads; 3 still need sources (Nigerian History, Social and Citizenship Studies, Arabic). Primary 2 onward not started.
+**Overall status:** IN PROGRESS. Owner decision (2026-12-19): revised NERDC is the standard for every class. Primary 1 SOURCE-COMPLETE: all 13 offerings now have a revised NERDC source; staging, validation, approval and student-facing checks still UNVERIFIED. Primary 2 onward not started.
 
 ## 1. Repository baseline (verified 2026-12-19)
 
@@ -21,7 +21,7 @@
 
 | Class | Status | Notes |
 |---|---|---|
-| Primary 1 | PARTIALLY INVESTIGATED | Standard fixed: revised NERDC. Sourced from owner uploads: English (24 topics), Mathematics (19), Yoruba (17), Igbo (14), Hausa (23), Basic Science (11), PHE (9), CRS (11), Islamic Studies (6). CCA TOC only. Still without a revised source: Nigerian History, Social and Citizenship Studies, Arabic (3). Student-facing checks UNVERIFIED. See FINDING-P1-ENG/MAT/YOR/IGB/HAU/BSC/PHE/CRS/ISL |
+| Primary 1 | SOURCES COMPLETE; DELIVERY UNVERIFIED | Standard fixed: revised NERDC. Sourced from owner uploads: English (24 topics), Mathematics (19), Yoruba (17), Igbo (14), Hausa (23), Basic Science (11), PHE (9), CRS (11), Islamic Studies (6), Arabic (5), CCA (16, full body), Social and Citizenship Studies (17), Nigerian History (6). No Primary 1 source is outstanding. Not done: revised-vs-legacy comparison for Basic Science, PHE and CCA; term allocation (none in any source). Student-facing checks UNVERIFIED. See FINDING-P1-ENG/MAT/YOR/IGB/HAU/BSC/PHE/CRS/ISL/ARA/CCA/SCS/HIS |
 | Primary 2–6 | NOT_STARTED (register seeded) | Not yet attempted |
 | JSS1–JSS3 | NOT_STARTED | Subject list NOT ESTABLISHED |
 | SS1–SS3 | NOT_STARTED | Subject list NOT ESTABLISHED |

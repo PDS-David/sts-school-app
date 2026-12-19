@@ -95,3 +95,30 @@ Format per finding: ID, class, subject, finding, paths, commit, verification dat
 
 ## FINDING-P1-ALL-002
 - Finding: These four bundles are source material only. Staging, validation, approval and student-facing availability remain UNVERIFIED (no database or API access here). Owner-upload fingerprints are recorded in the bundles and above, not in `NERDC_OFFICIAL_PDF_FINGERPRINTS.csv`, which the owner restricted to official URLs in commit 544fd34. The Mathematics register row still cites that CSV (stale reference, left untouched as another agent's row).
+
+## FINDING-P1-ARA-001
+- Class: Primary 1. Subject: Arabic Language (Optional).
+- Finding: Owner-uploaded revised NERDC source: 22 PDF pages, 5 topics in 2 themes (TOC: Pronunciation 3, Expression 2); no term allocation. SHA-256 `71ffda7cedb4ee1e171d9dbd5e37f847ef2c6db80eda4aa2c7d728a732ca158a`. No legacy package found, so the package is MISSING; the source now exists. Topics 1, 3, 4, 5 span two pages each.
+- Evidence: `nerdc-source-material/P1_ARABIC.json`; `inventory-evidence/build_p1_owner_upload_bundles_batch3.py`; `inventory-evidence/P1_OWNER_UPLOAD_BUILD_AUDIT_BATCH3.json`. Status: VERIFIED for extraction at topic/page level (TOC and the numbers page rendered and read visually; footers checked; physical = printed + 12).
+- Uncertainty: the Arabic text layer is garbled (ligature/ordering artefacts), so `source_material` is NOT reliable for wording; the PDF is the authority. Topic 2's title says numbers 1-5 while its content runs to 50. Only pages 12 and 15 were viewed as images; the other body pages were read from the text layer and mapped by footer numbers.
+
+## FINDING-P1-CCA-001
+- Class: Primary 1. Subject: Cultural & Creative Arts.
+- Finding: Revised NERDC source, 29 PDF pages, 16 topics in 3 themes (Arts and Crafts 10, Culture and Tradition 3, Performing Arts and Entertainment 3); no term allocation. SHA-256 `14401149d1dd2249f1e443d40d771be2bf99dd83ce7536163311cfc2cc0bbe3b`, identical to the official-URL file already fingerprinted as P1_CCA, so the earlier TOC-only extraction is now backed by full body pages. A legacy archive package exists (21 historical topic rows); comparison NOT done.
+- Evidence: `nerdc-source-material/P1_CCA.json`; builder and audit as above. Status: VERIFIED for extraction at topic/page level. The earlier register note said 15 TOC rows; the TOC and bundle have 16.
+- Uncertainty: none beyond source typos listed in the bundle.
+
+## FINDING-P1-SCS-001
+- Class: Primary 1. Subject: Social and Citizenship Studies.
+- Finding: Owner-uploaded revised NERDC source: 30 PDF pages, 17 topics in 5 themes (Civic Responsibilities and Social Justice 5, Culture and Identity 7, Life Skills 1, Environment and Sustainability 3, Digital Economy and Financial Literacy 1); no term allocation. SHA-256 `b6cee0bd4336dc1ecf3b08ab6cc69264405266d1bfe81a986c82b04ade73b6c2`. No legacy package found, so the package is MISSING; the source now exists.
+- Evidence: `nerdc-source-material/P1_SOCIAL_CITIZENSHIP_STUDIES.json`; builder and audit as above. Status: VERIFIED for extraction at topic/page level (footers checked; physical = printed + 12).
+- Uncertainty: pages were read from the text layer, not as images; titles match the TOC and overview table except 'Attitude and Values' in the body.
+
+## FINDING-P1-HIS-001
+- Class: Primary 1. Subject: Nigerian History.
+- Finding: Owner-uploaded revised NERDC source: 19 PDF pages, 6 topics in 4 themes (Concept of History, Origins and Peopling, Heroes and Heroines in Nigeria, Political Developments 3); no term allocation. SHA-256 `30e3b44f8a00b98e3916aee219b5c696624f576b7154881b8766346a974920ad`. No legacy package found, so the package is MISSING; the source now exists.
+- Evidence: `nerdc-source-material/P1_NIGERIAN_HISTORY.json`; builder and audit as above. Status: VERIFIED for extraction at topic/page level (footers 1-6 checked).
+- Uncertainty: physical pages 4-9 have no text layer and no raster images (vector-drawn). Page 4 was viewed (NERDC office addresses); pages 5-9 (foreword/preface) were NOT read.
+
+## FINDING-P1-ALL-003
+- Finding: With these four bundles, every one of the 13 Primary 1 offerings in the register has a revised NERDC source (English, Mathematics, Yoruba, Igbo, Hausa, Basic Science, PHE, CRS, Islamic Studies, Arabic, CCA, Social and Citizenship Studies, Nigerian History). Staging, validation, approval and student-facing availability remain UNVERIFIED for all of them (no database or API access here).
