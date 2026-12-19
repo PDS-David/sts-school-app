@@ -21,7 +21,7 @@
 
 | Class | Status | Notes |
 |---|---|---|
-| Primary 1 | IN_PROGRESS / BLOCKED on sources | Standard fixed: revised NERDC. 12 of 13 offerings have no retrieved revised source; CCA TOC only. See FINDING-P1-001/002 |
+| Primary 1 | IN_PROGRESS / BLOCKED on sources | Standard fixed: revised NERDC. English Studies now sourced (24 topics, bundle saved); CCA TOC only; 11 offerings still without a revised source. See FINDING-P1-001/002 |
 | Primary 2–6 | NOT_STARTED (register seeded) | Not yet attempted |
 | JSS1–JSS3 | NOT_STARTED | Subject list NOT ESTABLISHED |
 | SS1–SS3 | NOT_STARTED | Subject list NOT ESTABLISHED |

@@ -33,3 +33,13 @@ Format per finding: ID, class, subject, finding, paths, commit, verification dat
 - Class: Primary 1.
 - Finding: Legacy archive baseline has rows for English Language, Mathematics, Basic Science, Basic Technology, Civic Education, Computer Studies, Cultural & Creative Arts, Home Economics, Agricultural Science, Physical & Health Education and Social Studies. It has no rows for Nigerian Languages, CRS/IS, Nigerian History or Arabic. Basic Technology, Computer Studies, Home Economics, Agricultural Science, Civic Education and Social Studies are not revised Primary 1 subjects; Social & Citizenship Studies has no approved mapping.
 - Evidence: `docs/curriculum/primary1-6/PRIMARY1_6_COVERAGE_BASELINE.csv` @ master eef381d. Status: VERIFIED for the file contents; package contents not inspected.
+
+## FINDING-P1-ENG-001
+- Class: Primary 1. Subject: English Studies.
+- Finding: Revised NERDC source obtained from owner. 37 pages, 24 topics in 5 themes, full objectives/content/activities/resources/evaluation per topic; no term allocation. SHA-256 `3a70834c94502d645a53f5ab00737e9492eba15564eb2071e2ead04307843253`.
+- Evidence: `docs/curriculum/nerdc-source-material/P1_ENGLISH.json`; `docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv`. Status: VERIFIED (extraction; page numbers cross-checked).
+- Uncertainty: source has internal inconsistencies (duplicate 'Concept of Print', incomplete overview table); TOC/body treated as authoritative.
+
+## FINDING-P1-ENG-002
+- Finding: Legacy English package vs revised, title level: {'PARTIAL': 13, 'CLOSE': 2, 'TITLE_MATCH': 6, 'NOT_FOUND': 3}. 3 revised topics have no legacy counterpart; legacy 2nd term follows the old curriculum layout.
+- Evidence: `docs/curriculum/inventory-evidence/P1_ENGLISH_REVISED_VS_LEGACY.csv/.md`. Status: VERIFIED at title level; content-level comparison not done.
