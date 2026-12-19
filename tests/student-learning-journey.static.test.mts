@@ -127,3 +127,16 @@ test('student home recent results use online learning submissions and never the 
   assert.doesNotMatch(home, /api\\.get\\('\/students\\/me'\\)/);
   assert.match(home, /You have not submitted an online assessment yet/);
 });
+
+
+test('student Results screen shows online assessment submissions without requiring physical report-roster membership', async () => {
+  const screen = await readFile(new URL('../mobile/src/screens/MyResultsScreen.tsx', import.meta.url), 'utf8');
+  const studentBranch = screen.slice(screen.indexOf("} else if (user?.role === 'student')"), screen.indexOf("} else if ((user?.role === 'admin' || user?.role === 'teacher')"));
+  assert.match(studentBranch, /api\\.get\\('\/learning\/assessments'\\)/);
+  assert.match(studentBranch, /already_submitted/);
+  assert.doesNotMatch(studentBranch, /students\\/me|scores\\/report/);
+  assert.match(screen, /My Online Assessment Results/);
+  assert.match(screen, /Physical school report cards are managed separately/);
+  assert.match(screen, /Marking pending/);
+  assert.match(screen, /Go to assessments/);
+});
