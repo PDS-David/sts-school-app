@@ -2,7 +2,7 @@
 
 **Branch:** `investigation/student-curriculum-inventory`
 **Master baseline SHA:** `eef381ddef8671e038ea3f8785570aa028db4f0c` (inspected 2026-12-19)
-**Overall status:** IN PROGRESS — baseline established; per-subject investigation NOT yet performed for any class.
+**Overall status:** IN PROGRESS. Owner decision (2026-12-19): revised NERDC is the standard for every class. Primary 1 attempted; blocked on source retrieval (see FINDING-P1-001).
 
 ## 1. Repository baseline (verified 2026-12-19)
 
@@ -21,7 +21,8 @@
 
 | Class | Status | Notes |
 |---|---|---|
-| Primary 1–6 | NOT_STARTED (register seeded) | 87 offering rows seeded as UNVERIFIED |
+| Primary 1 | IN_PROGRESS / BLOCKED on sources | Standard fixed: revised NERDC. 12 of 13 offerings have no retrieved revised source; CCA TOC only. See FINDING-P1-001/002 |
+| Primary 2–6 | NOT_STARTED (register seeded) | Not yet attempted |
 | JSS1–JSS3 | NOT_STARTED | Subject list NOT ESTABLISHED |
 | SS1–SS3 | NOT_STARTED | Subject list NOT ESTABLISHED |
 

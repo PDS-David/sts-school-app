@@ -23,3 +23,13 @@ Format per finding: ID, class, subject, finding, paths, commit, verification dat
 ## FINDING-BASE-004
 - Finding: Student learning routes exist in `backend/src/routes/learning.ts` for Primary/JSS (`/topics`), SS1 (`/ss1/lessons`) and SS2/SS3 (`/ss23/*`). Existence of routes does not show any package is returned.
 - Commit: `eef381ddef8671e038ea3f8785570aa028db4f0c`. Status: VERIFIED (static read of route registration only).
+
+## FINDING-P1-001
+- Class: Primary 1. Subject: all.
+- Finding: Revised-NERDC (Sept 2025) per-subject PDFs are hosted at `lmis.nerdcportals.com.ng/pry_1/necurrdc/<n>.pdf` (only n=12, CCA, previously retrieved). From the 2026-12-19 investigation environment `lmis.nerdcportals.com.ng` and `www.nerdc.gov.ng` do not resolve (curl exit 6) and the web-fetch tool refuses URLs not returned by search; web search surfaced only the 2012 `nerdc.gov.ng/content_manager/primary/pri1-3_*.pdf` curriculum (NOT the revised standard) and third-party schemes of work. No new revised Primary 1 source was obtained.
+- Evidence: curl test + search results, 2026-12-19. Status: VERIFIED (environment limitation); sources remain NOT RETRIEVED.
+
+## FINDING-P1-002
+- Class: Primary 1.
+- Finding: Legacy archive baseline has rows for English Language, Mathematics, Basic Science, Basic Technology, Civic Education, Computer Studies, Cultural & Creative Arts, Home Economics, Agricultural Science, Physical & Health Education and Social Studies. It has no rows for Nigerian Languages, CRS/IS, Nigerian History or Arabic. Basic Technology, Computer Studies, Home Economics, Agricultural Science, Civic Education and Social Studies are not revised Primary 1 subjects; Social & Citizenship Studies has no approved mapping.
+- Evidence: `docs/curriculum/primary1-6/PRIMARY1_6_COVERAGE_BASELINE.csv` @ master eef381d. Status: VERIFIED for the file contents; package contents not inspected.
