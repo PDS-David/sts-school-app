@@ -122,3 +122,31 @@ Format per finding: ID, class, subject, finding, paths, commit, verification dat
 
 ## FINDING-P1-ALL-003
 - Finding: With these four bundles, every one of the 13 Primary 1 offerings in the register has a revised NERDC source (English, Mathematics, Yoruba, Igbo, Hausa, Basic Science, PHE, CRS, Islamic Studies, Arabic, CCA, Social and Citizenship Studies, Nigerian History). Staging, validation, approval and student-facing availability remain UNVERIFIED for all of them (no database or API access here).
+
+## FINDING-P2-ENG-001
+- Class: Primary 2. Subject: English Studies.
+- Finding: Owner-uploaded revised NERDC source: 30 PDF pages, 16 topics in 4 themes (Reading 5, Listening and Speaking 3, Grammatical Accuracy 7, Writing 1); no term allocation. SHA-256 `37c154636cfd079b0a10352697e565875e5429ecc52d913e400b30bdc5c6a736`. Legacy 'English Language' Primary 2 files exist for 3 terms in the archive baseline; revised-vs-legacy title comparison NOT done.
+- Evidence: `nerdc-source-material/P2_ENGLISH.json`; `inventory-evidence/build_p2_owner_upload_bundles.py`; `inventory-evidence/P2_OWNER_UPLOAD_BUILD_AUDIT.json`. Status: VERIFIED for extraction at topic/page level (printed footer number on every topic page equals its TOC number; physical = printed + 13).
+- Uncertainty: source copy-paste inconsistencies are listed in the bundle (e.g. continuous-tenses activities copied from the simple-tenses topic; IPA symbols garbled in the text layer).
+
+## FINDING-P2-MAT-001
+- Class: Primary 2. Subject: Mathematics.
+- Finding: Owner-uploaded revised NERDC source: 29 PDF pages, 15 topics in 5 themes (Number and Numeration 2, Basic Operations 3, Algebraic Processes 1, Mensuration and Geometry 8, Everyday Statistics 1); no term allocation. SHA-256 `f19f2a42729c29d8e200449c70b8fa46822dc3af6c79d63253021a6923ade695`. Legacy Primary 2 Mathematics files exist for 3 terms; the 3rd-term legacy file is flagged BLOCKED_CROSS_CLASS_DUPLICATE in the baseline. Title comparison NOT done.
+- Evidence: `nerdc-source-material/P2_MATHEMATICS.json`; builder and audit as above. Status: VERIFIED for extraction at topic/page level (physical = printed + 13).
+- Uncertainty: fraction numerators/denominators fall on separate lines in the text layer; the PDF is the authority.
+
+## FINDING-P2-YOR-001
+- Class: Primary 2. Subject: Nigerian Languages (Yoruba).
+- Finding: Owner-uploaded source: 33 PDF pages, 18 topics in 4 themes (Ìgbáradì fún Ilé-ẹ̀kọ́ 1, Àṣà 3, Èdè 11, Gbígbọ́ àti sísọ 3); no term allocation. SHA-256 `245fe62350872478edc753fc7cdd04a2e4a23871dd894134f39ad592604b1584`. No legacy Primary 2 Yoruba rows in the archive baseline, so the package is MISSING; the source now exists.
+- Evidence: `nerdc-source-material/P2_YORUBA.json`; builder and audit as above. Status: VERIFIED for extraction at topic/page level (physical = printed + 14; TOC and body footer numbers agree).
+- Uncertainty: the introduction's overview table lists topics that do not match the Primary 2 TOC and body (TOC and body used); the text layer detaches some tone marks, so the PDF is the authority for diacritics.
+
+## FINDING-P2-HAU-001
+- Class: Primary 2. Subject: Nigerian Languages (Hausa).
+- Finding: Owner-uploaded source: 34 PDF pages, 20 topics in 3 themes (Shirin Fara Karatu 1, Karatu da Rubutu 8, Harshe 11); one body page per topic; no term allocation. SHA-256 `21b174e7f06959a6e49a6b90b4f52c263d13db426462ae1ca8ec55f6ac6b2bb3`. No legacy Primary 2 Hausa rows in the archive baseline (package MISSING; source exists). Two TOC entries share the title 'Sauƙaƙan Jumloli' and are disambiguated as (1) and (2).
+- Evidence: `nerdc-source-material/P2_HAUSA.json`; builder and audit as above. Status: VERIFIED for extraction at topic/page level (physical = printed + 13; body themes agree with the overview-table image, checked visually).
+- Uncertainty: printed 17 and 18 carry identical outcome wording as printed in the source.
+
+## FINDING-P2-ALL-001
+- Finding: Of the 13 Primary 2 offerings in the register, 4 now have a revised NERDC source (English, Mathematics, Yoruba, Hausa). Nine have no source yet: Igbo, Basic Science, Physical & Health Education, CRS, Islamic Studies, Nigerian History, Social and Citizenship Studies, Cultural & Creative Arts, Arabic. Staging, validation, approval and student-facing availability (API, lesson, practice) for the four were NOT checked: no database or API access in this environment. They remain UNVERIFIED.
+- Evidence: `STUDENT_CURRICULUM_COVERAGE_REGISTER.csv` (Primary 2 rows). Status: VERIFIED (register state).
