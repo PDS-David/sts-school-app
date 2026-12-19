@@ -162,7 +162,7 @@ jobs:
                       del lines[index]
               else:
                   lines.append(f"{key}={value}")
-          path.write_text("\\n".join(lines) + "\\n")
+          path.write_text(chr(10).join(lines) + chr(10))
           PY
           grep -E '^(distributionUrl|distributionSha256Sum|networkTimeout)=' "$WRAPPER"
           echo "Configured Gradle Wrapper with a 120000 ms download timeout and the official SHA-256."
