@@ -103,3 +103,41 @@ test('student AI lesson and adaptive-practice requests allow realistic generatio
   assert.match(ss23, /\/generate`, undefined, \{ timeout: 90_000, _skipOfflineQueue: true \}/);
   assert.match(ss23, /\/progress`, undefined, \{ _skipOfflineQueue: true \}/);
 });
+
+
+
+test('student home opens the verified curriculum independently of optional school resources', async () => {
+  const home = await readFile(new URL('../mobile/src/screens/student/StudentHomeScreen.tsx', import.meta.url), 'utf8');
+  const tabs = await readFile(new URL('../mobile/src/navigation/StudentTabs.tsx', import.meta.url), 'utf8');
+  assert.ok(home.includes("api.get('/learning/subjects')"));
+  assert.ok(home.includes('Your curriculum is ready to explore'));
+  assert.ok(home.includes('Open my learning subjects'));
+  assert.ok(home.includes("navigate('LearningTab')"));
+  assert.ok(home.includes('No additional school resources have been shared yet'));
+  assert.ok(tabs.includes('name="LearningHome" component={StudentLearningScreen}'));
+});
+
+test('student home recent results use online learning submissions and never the physical report roster', async () => {
+  const home = await readFile(new URL('../mobile/src/screens/student/StudentHomeScreen.tsx', import.meta.url), 'utf8');
+  assert.ok(home.includes("api.get('/learning/assessments')"));
+  assert.ok(home.includes('already_submitted'));
+  assert.ok(home.includes('assessment.my_score'));
+  assert.ok(home.includes('assessment.total_marks'));
+  assert.ok(home.includes('Submitted — marking pending'));
+  assert.equal(home.includes('/scores/report/'), false);
+  assert.equal(home.includes("api.get('/students/me')"), false);
+  assert.ok(home.includes('You have not submitted an online assessment yet'));
+});
+
+test('student Results screen shows online assessment submissions without requiring physical report-roster membership', async () => {
+  const screen = await readFile(new URL('../mobile/src/screens/MyResultsScreen.tsx', import.meta.url), 'utf8');
+  const studentBranch = screen.slice(screen.indexOf("} else if (user?.role === 'student')"), screen.indexOf("} else if ((user?.role === 'admin' || user?.role === 'teacher')"));
+  assert.ok(studentBranch.includes("api.get('/students/me')"));
+  assert.ok(studentBranch.includes('has_physical_report_roster'));
+  assert.ok(studentBranch.includes("api.get('/learning/assessments')"));
+  assert.ok(studentBranch.includes('/scores/report/'));
+  assert.ok(screen.includes('My Online Assessment Results'));
+  assert.ok(screen.includes('Physical school report cards are managed separately'));
+  assert.ok(screen.includes('Marking pending'));
+  assert.ok(screen.includes('Go to assessments'));
+});

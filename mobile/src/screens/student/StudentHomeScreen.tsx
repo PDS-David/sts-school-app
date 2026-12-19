@@ -17,9 +17,11 @@ export default function StudentHomeScreen({ navigation }: any) {
   const announcements = notifications.filter(n => n.kind === 'announcement').slice(0, 3);
   const [tasks, setTasks] = useState<any[]>([]);
   const [materials, setMaterials] = useState<any[]>([]);
+  const [curriculumSubjects, setCurriculumSubjects] = useState<any[]>([]);
   const [recentScores, setRecentScores] = useState<any[]>([]);
   const [tasksError, setTasksError] = useState('');
   const [materialsError, setMaterialsError] = useState('');
+  const [curriculumError, setCurriculumError] = useState('');
   const [scoresError, setScoresError] = useState('');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -27,35 +29,37 @@ export default function StudentHomeScreen({ navigation }: any) {
   const load = useCallback(async () => {
     setTasksError('');
     setMaterialsError('');
+    setCurriculumError('');
     setScoresError('');
+
+    // Student dashboard tasks and recent results must come from the online
+    // learning assessment API, not the physical teacher-report roster.
     try {
       const { data } = await api.get('/learning/assessments');
-      setTasks((data.assessments ?? []).filter((x: any) => x.status === 'open').slice(0, 4));
+      const assessments = Array.isArray(data.assessments) ? data.assessments : [];
+      setTasks(assessments.filter((item: any) => item.status === 'open' && !item.already_submitted).slice(0, 4));
+      setRecentScores(assessments.filter((item: any) => item.already_submitted).slice(0, 3));
     } catch (e: any) {
-      setTasksError(e?.response?.data?.error ?? 'Could not refresh open assessments.');
+      setTasksError(e?.response?.data?.error ?? 'Could not refresh your online assessments.');
+      setScoresError(e?.response?.data?.error ?? 'Could not load your online assessment results.');
     }
+
+    // Curriculum subjects are delivered through /learning/subjects. They are
+    // distinct from optional school-uploaded files in /learning/materials.
+    try {
+      const { data } = await api.get('/learning/subjects');
+      setCurriculumSubjects(Array.isArray(data.subjects) ? data.subjects : []);
+    } catch (e: any) {
+      setCurriculumError(e?.response?.data?.error ?? 'Could not verify the curriculum available to your class.');
+    }
+
     try {
       const { data } = await api.get('/learning/materials');
       setMaterials((data.materials ?? []).slice(0, 4));
     } catch (e: any) {
-      setMaterialsError(e?.response?.data?.error ?? 'Could not refresh learning materials.');
+      setMaterialsError(e?.response?.data?.error ?? 'Could not refresh school resources.');
     }
-    try {
-      const s = await api.get('/students/me');
-      if (s.data.students?.length > 1) {
-        console.warn('[StudentHomeScreen] /students/me returned more than one linked student — using the first.');
-      }
-      const mine = s.data.students?.[0];
-      if (!mine) {
-        setRecentScores([]);
-        setScoresError('No student record is linked to this account yet. Contact the school administrator.');
-      } else {
-        const r = await api.get(`/scores/report/${mine.id}`);
-        setRecentScores((r.data.scores ?? []).slice(0, 3));
-      }
-    } catch (e: any) {
-      setScoresError(e?.response?.data?.error ?? 'Could not load recent results.');
-    }
+
     await refreshNotifications();
     setLoading(false);
   }, [refreshNotifications]);
@@ -100,14 +104,36 @@ export default function StudentHomeScreen({ navigation }: any) {
           </TouchableOpacity>
         ))}
 
-        <Text style={styles.sectionLabel}>Learning Materials</Text>
+        <Text style={styles.sectionLabel}>Start Learning</Text>
+        <Card style={styles.emptyCard}>
+          {curriculumError ? (
+            <Text style={styles.emptyText}>{curriculumError}</Text>
+          ) : curriculumSubjects.length > 0 ? (
+            <>
+              <Text style={styles.rowTitle}>Your curriculum is ready to explore</Text>
+              <Text style={styles.emptyText}>
+                {curriculumSubjects.slice(0, 4).map((subject: any) => subject.name).filter(Boolean).join(' · ')}
+                {curriculumSubjects.length > 4 ? ` · +${curriculumSubjects.length - 4} more subjects` : ''}
+              </Text>
+            </>
+          ) : (
+            <Text style={styles.emptyText}>No verified curriculum subjects are currently available for your class. Please contact your school administrator.</Text>
+          )}
+          <Btn label="Open my learning subjects" onPress={() => navigation.getParent()?.navigate('LearningTab')} style={{ marginTop: Spacing.sm }} />
+          {curriculumError ? <Btn label="Retry curriculum" variant="outline" onPress={() => load()} style={{ marginTop: Spacing.xs }} /> : null}
+        </Card>
+
+        <Text style={styles.sectionLabel}>School Resources</Text>
         {materialsError ? (
           <Card style={styles.emptyCard}>
-            <Text style={styles.emptyText}>{materials.length ? 'Could not refresh materials. Showing the last available items.' : materialsError}</Text>
-            <Btn label="Retry materials" variant="outline" onPress={() => load()} style={{ marginTop: Spacing.sm }} />
+            <Text style={styles.emptyText}>{materials.length ? 'Could not refresh school resources. Showing the last available items.' : materialsError}</Text>
+            <Btn label="Retry resources" variant="outline" onPress={() => load()} style={{ marginTop: Spacing.sm }} />
           </Card>
         ) : materials.length === 0 ? (
-          <Card style={styles.emptyCard}><Text style={styles.emptyText}>No learning materials are available yet.</Text></Card>
+          <Card style={styles.emptyCard}>
+            <Text style={styles.emptyText}>No additional school resources have been shared yet. Your curriculum lessons are under Learning.</Text>
+            <Btn label="Browse learning resources" variant="outline" onPress={() => navigation.getParent()?.navigate('LearningTab', { screen: 'Materials' })} style={{ marginTop: Spacing.sm }} />
+          </Card>
         ) : materials.map((item) => (
           <TouchableOpacity key={item.id} onPress={() => navigation.getParent()?.navigate('LearningTab', { screen: 'Materials' })}>
             <Card style={styles.rowCard}>
@@ -124,23 +150,31 @@ export default function StudentHomeScreen({ navigation }: any) {
         <Text style={styles.sectionLabel}>Recent Results</Text>
         {scoresError ? (
           <Card style={styles.emptyCard}>
-            <Text style={styles.emptyText}>{recentScores.length ? 'Could not refresh results. Showing the last available marks.' : scoresError}</Text>
+            <Text style={styles.emptyText}>{scoresError}</Text>
             <Btn label="Retry results" variant="outline" onPress={() => load()} style={{ marginTop: Spacing.sm }} />
           </Card>
         ) : recentScores.length === 0 ? (
-          <Card style={styles.emptyCard}><Text style={styles.emptyText}>No scores have been published yet.</Text></Card>
-        ) : recentScores.map((score) => (
-          <TouchableOpacity key={score.subject_id} onPress={() => navigation.navigate('AssessmentsTab', { screen: 'MyResults' })}>
-            <Card style={styles.rowCard}>
-              <View style={[styles.rowIcon, { backgroundColor: Colors.success + '20' }]}><Ionicons name="bar-chart" size={20} color={Colors.success} /></View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.rowTitle}>{score.subject_name}</Text>
-                <Text style={styles.rowMeta}>Total: {score.total ?? '—'} · Grade: {score.grade ?? '—'}</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={Colors.textSub} />
-            </Card>
-          </TouchableOpacity>
-        ))}
+          <Card style={styles.emptyCard}>
+            <Text style={styles.emptyText}>You have not submitted an online assessment yet. Your online results will appear here after you complete an assessment.</Text>
+            <Btn label="View assessments" variant="outline" onPress={() => navigation.getParent()?.navigate('AssessmentsTab')} style={{ marginTop: Spacing.sm }} />
+          </Card>
+        ) : (
+          <>
+            {recentScores.map((assessment) => (
+              <TouchableOpacity key={assessment.id} onPress={() => navigation.getParent()?.navigate('AssessmentsTab', { screen: 'Assessments' })}>
+                <Card style={styles.rowCard}>
+                  <View style={[styles.rowIcon, { backgroundColor: Colors.success + '20' }]}><Ionicons name="bar-chart" size={20} color={Colors.success} /></View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.rowTitle}>{assessment.title}</Text>
+                    <Text style={styles.rowMeta}>{assessment.subject_name} · {assessment.my_score == null ? 'Submitted — marking pending' : `Score: ${assessment.my_score} / ${assessment.total_marks}`}</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={Colors.textSub} />
+                </Card>
+              </TouchableOpacity>
+            ))}
+            <Btn label="View all assessments" variant="outline" onPress={() => navigation.getParent()?.navigate('AssessmentsTab')} style={{ marginHorizontal: Spacing.md, marginTop: Spacing.xs }} />
+          </>
+        )}
 
         {/* Announcements are loaded from the school/class/role-scoped API feed. */}
         <Text style={styles.sectionLabel}>Announcements</Text>
