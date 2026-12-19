@@ -1,0 +1,38 @@
+# Student curriculum inventory — MASTER REPORT
+
+**Branch:** `investigation/student-curriculum-inventory`
+**Master baseline SHA:** `eef381ddef8671e038ea3f8785570aa028db4f0c` (inspected 2026-12-19)
+**Overall status:** IN PROGRESS — baseline established; per-subject investigation NOT yet performed for any class.
+
+## 1. Repository baseline (verified 2026-12-19)
+
+- Curriculum documentation: `docs/curriculum/` (Primary registers in `primary1-6/`, secondary TOC extractions in `secondary/`, source archives in `source-archives/primary/` and `sources/`, incoming JSS packages in `incoming/`, NERDC extractions in `nerdc-source-material/`).
+- Secondary packages: `backend/src/db/ss1/subjects/` (SS1), `backend/src/db/ss23/subjects/` (SS2/SS3), `curriculum-assets/jss3/` (JSS3 supplements/assets), `backend/src/db/data/` (JSS3 JSON).
+- Student delivery routes: `backend/src/routes/learning.ts` — Primary/JSS via `GET /learning/subjects`, `GET /learning/topics`, `POST /learning/topics/:id/lesson`, `POST /learning/topics/:id/progress`; SS1 via `/learning/ss1/lessons*`; SS2/SS3 via `/learning/ss23/*`.
+- Existing prior registers (inherited, NOT re-verified here): `FIRST_STUDENT_RELEASE_COVERAGE_REGISTER.md`, `PRODUCTION_STUDENT_CURRICULUM_SNAPSHOT_20261130.md`, `SS23_SOURCE_TO_STUDENT_DELIVERY_GAP_AUDIT.md`, `primary1-6/*`.
+
+## 2. Inherited findings relevant to the final request (status: INHERITED, to be re-verified)
+
+- Production snapshot of 2026-11-30 reports live topic rows only for Primary 1–6 (1,408 total) and zero for JSS1–3 and SS1–3. Source: `PRODUCTION_STUDENT_CURRICULUM_SNAPSHOT_20261130.md`. Production state may have changed since.
+- Revised NERDC grade-level sources: of 87 Primary class/subject offerings in `NERDC_PRIMARY1_6_SOURCE_STATUS.csv`, 83 are `SOURCE_NOT_RETRIEVED`; 1 is `TOPIC_AND_OUTCOME_VERIFIED` (P4 CRS), 1 `TOC_VERIFIED` (P4 Basic Digital Literacy), 2 `TOC_AND_OVERVIEW_VERIFIED` (P1 CCA, P4 English Studies).
+- Two different denominators exist for Primary: the revised NERDC offerings (87 rows) and the legacy archive baseline (`PRIMARY1_6_COVERAGE_BASELINE.csv`, 196 rows by class/subject/term). The final request must state which is used.
+
+## 3. Class-by-class summary
+
+| Class | Status | Notes |
+|---|---|---|
+| Primary 1–6 | NOT_STARTED (register seeded) | 87 offering rows seeded as UNVERIFIED |
+| JSS1–JSS3 | NOT_STARTED | Subject list NOT ESTABLISHED |
+| SS1–SS3 | NOT_STARTED | Subject list NOT ESTABLISHED |
+
+## 4. Outstanding work
+
+Every class-subject row. See the completion ledger. Student-facing availability is UNVERIFIED everywhere; running the API requires a database and was not attempted.
+
+## 5. Final missing-material request
+
+NOT YET PRODUCED. Do not produce it until all 12 classes are investigated.
+
+## 6. Records
+
+Register: `STUDENT_CURRICULUM_COVERAGE_REGISTER.csv` · Evidence: `STUDENT_CURRICULUM_EVIDENCE_LEDGER.md` · Completion: `STUDENT_CURRICULUM_COMPLETION_LEDGER.csv` · Handover: `STUDENT_CURRICULUM_RECOVERY_GUIDE.md`
