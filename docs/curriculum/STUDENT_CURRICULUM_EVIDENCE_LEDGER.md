@@ -150,3 +150,37 @@ Format per finding: ID, class, subject, finding, paths, commit, verification dat
 ## FINDING-P2-ALL-001
 - Finding: Of the 13 Primary 2 offerings in the register, 4 now have a revised NERDC source (English, Mathematics, Yoruba, Hausa). Nine have no source yet: Igbo, Basic Science, Physical & Health Education, CRS, Islamic Studies, Nigerian History, Social and Citizenship Studies, Cultural & Creative Arts, Arabic. Staging, validation, approval and student-facing availability (API, lesson, practice) for the four were NOT checked: no database or API access in this environment. They remain UNVERIFIED.
 - Evidence: `STUDENT_CURRICULUM_COVERAGE_REGISTER.csv` (Primary 2 rows). Status: VERIFIED (register state).
+
+## FINDING-P2-HIS-001
+- Class: Primary 2. Subject: Nigerian History.
+- Finding: Owner-uploaded source: 19 PDF pages; the table of contents lists 7 topics but the body has 6 topic pages (printed 1-6) in 3 themes (Origins and Peopling 2, Geography and Environment 1, Political Developments in Nigeria 3). The TOC entry 'Early Heroes and Heroines in Nigeria 1' has no body page, and from the fourth entry on the TOC page numbers are one higher than the body footers. SHA-256 `4f748d83467637be60c9cefa99b498f71f08ecb27bb95bc4b4869033d9ef8d11`. No legacy Primary 2 Nigerian History rows exist in the archive baseline. Status: PARTIAL pending owner confirmation (possible missing topic page).
+- Evidence: `nerdc-source-material/P2_NIGERIAN_HISTORY.json` (field `toc_note` on topic 4; `known_source_inconsistencies`); `inventory-evidence/build_p2_owner_upload_bundles_batch2.py`; `inventory-evidence/P2_OWNER_UPLOAD_BUILD_AUDIT_BATCH2.json`. Extraction VERIFIED at topic/page level (physical = printed + 12).
+- Uncertainty: whether the missing TOC topic was dropped from the body or is the same topic as printed 4 under another title.
+
+## FINDING-P2-ISL-001
+- Class: Primary 2. Subject: Islamic Studies.
+- Finding: Owner-uploaded source: 21 PDF pages, 7 topics in 5 themes (Qur’an and Tajwid 3, Tauhid 1, Fiqh 1, Sirah 1, Tahdhib 1); no term allocation. SHA-256 `27b1353c9726cd70f1f24ba6dddad6e2b7627afd364bbed893eac98a8142759c`. No legacy Primary 2 Islamic Studies rows in the archive baseline (package MISSING; source exists).
+- Evidence: `nerdc-source-material/P2_ISLAMIC_STUDIES.json`; batch-2 builder and audit. Status: VERIFIED for extraction at topic/page level (physical = printed + 13).
+- Uncertainty: Arabic script is partly embedded and may be reversed or dropped in the text layer; the PDF is the authority.
+
+## FINDING-P2-CRS-001
+- Class: Primary 2. Subject: Christian Religious Studies.
+- Finding: Owner-uploaded source: 38 PDF pages, 18 topics in 3 themes (Talking to God Through Jesus Christ 6, The Life of Jesus Christ 7, The Story of Salvation 5); topics span 1-2 pages; no term allocation. SHA-256 `5eb92dce6301b13d7f6d70cf80d2e2e2784357e5783733ad2da476a5f8f8efa2`. No legacy Primary 2 CRS rows in the archive baseline (package MISSING; source exists).
+- Evidence: `nerdc-source-material/P2_CRS.json`; batch-2 builder and audit. Status: VERIFIED for extraction (every page in each topic span carries the expected printed footer; physical = printed + 13).
+- Uncertainty: page overflow cells are kept with the topic that started on the previous page.
+
+## FINDING-P2-PHE-001
+- Class: Primary 2. Subject: Physical & Health Education.
+- Finding: Owner-uploaded source: 27 PDF pages, 13 topics in 6 themes using body headers (Motor Skills Development 2, Athletics 2, Team Sports 2, Aquatic Sports 1, Health and Wellness 1, Safety and Emergency Preparedness 5); no term allocation. SHA-256 `339943bd9bac6c1675e91011b76b250d673292a6a34f3d7ea8071953f1fdebac`. Legacy Primary 2 PHE files exist for 3 terms in the archive baseline; title comparison NOT done.
+- Evidence: `nerdc-source-material/P2_PHE.json`; batch-2 builder and audit. Status: VERIFIED for extraction at topic/page level (physical = printed + 13).
+- Uncertainty: the TOC layout groups two topics differently from the body headers; body headers used.
+
+## FINDING-P2-BSC-001
+- Class: Primary 2. Subject: Basic Science.
+- Finding: Owner-uploaded source: 30 PDF pages, 12 topics in 4 themes (Our Environment 7, Living and Non-living Matter 2, Energy 1, Science, Technology and Development 2); seven topics run over two pages; no term allocation. SHA-256 `88f3c2eaa8adf7657325ae0d1d90dae7258c303d50cf7eeb7aaa774baac6922c`. Legacy Primary 2 Basic Science files exist for 3 terms; title comparison NOT done.
+- Evidence: `nerdc-source-material/P2_BASIC_SCIENCE.json`; batch-2 builder and audit. Status: VERIFIED for extraction (physical = printed + 12; spans from TOC start pages, every page footer checked).
+- Uncertainty: continuation pages have no header, so their topic assignment rests on the TOC start pages.
+
+## FINDING-P2-ALL-002
+- Finding: Of the 13 Primary 2 offerings, 9 now have a revised NERDC source (English, Mathematics, Yoruba, Hausa, Nigerian History, Islamic Studies, CRS, PHE, Basic Science). Four still have none: Igbo, Social and Citizenship Studies, Cultural & Creative Arts, Arabic. Staging, validation, approval and student-facing checks for all nine remain UNVERIFIED (no database or API access).
+- Evidence: `STUDENT_CURRICULUM_COVERAGE_REGISTER.csv` (Primary 2 rows). Status: VERIFIED (register state).
