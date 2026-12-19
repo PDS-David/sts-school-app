@@ -24,6 +24,7 @@ export default function MyResultsScreen({ route, navigation }: any) {
   const effectiveWardId = parentStudentId ?? selectedWardId;
 
   const [report,    setReport]    = useState<any>(null);
+  const [onlineAssessments, setOnlineAssessments] = useState<any[]>([]);
   const [loading,   setLoading]   = useState(true);
   const [refreshing,setRefreshing]= useState(false);
   const [error,     setError]     = useState('');
@@ -45,22 +46,14 @@ export default function MyResultsScreen({ route, navigation }: any) {
         setError('Select a child on the Dashboard first.');
         return;
       } else if (user?.role === 'student') {
-        // Fetch own student record first to get id
-        const s = await api.get('/students/me');
-        // students.user_id is UNIQUE at the DB level (added specifically to
-        // guarantee this), so more than one row here should be impossible —
-        // this is just a canary in case that's ever somehow bypassed, so it
-        // shows up in logs instead of silently picking [0] with no trace.
-        if (s.data.students?.length > 1) {
-          console.warn('[MyResultsScreen] /students/me returned more than one linked student — using the first.');
-        }
-        const myStudent = s.data.students[0];
-        if (!myStudent) { setError('No student record linked to your account.'); return; }
-        if (!myStudent.has_physical_report_roster) {
-          setError('No physical report is linked to this online-learning account. Your learning access is unaffected; use the Learning area to continue.');
-          return;
-        }
-        url = `/scores/report/${myStudent.id}`;
+        // Students' learning results are their own online assessment submissions.
+        // Physical teacher report cards are a separate workflow and must not
+        // determine whether an online learner can view assessment results.
+        const { data } = await api.get('/learning/assessments');
+        const assessments = Array.isArray(data.assessments) ? data.assessments : [];
+        setOnlineAssessments(assessments.filter((item: any) => item.already_submitted));
+        setReport(null);
+        return;
       } else if ((user?.role === 'admin' || user?.role === 'teacher') && parentStudentId) {
         url = `/scores/report/${parentStudentId}`;
       } else if (user?.role === 'admin' || user?.role === 'teacher') {
@@ -80,6 +73,37 @@ export default function MyResultsScreen({ route, navigation }: any) {
   useEffect(() => { fetchReport(); }, [effectiveWardId]);
 
   if (loading) return <Loader />;
+
+  if (user?.role === 'student' && !error) {
+    return (
+      <ScrollView
+        style={styles.container}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchReport(); }} />}
+        contentContainerStyle={{ paddingBottom: Spacing.xl }}
+      >
+        <Card>
+          <SectionHeader title="My Online Assessment Results" />
+          <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.sm, marginBottom: Spacing.sm }}>
+            These are results from assessments you submitted in the Learning app. Physical school report cards are managed separately.
+          </Text>
+          {onlineAssessments.length === 0 ? (
+            <Empty message="You have not submitted an online assessment yet. Complete an assessment and your result will appear here after marking." />
+          ) : onlineAssessments.map((assessment) => (
+            <View key={assessment.id} style={styles.tableRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.studentName, { color: Colors.text }]}>{assessment.title}</Text>
+                <Text style={{ color: Colors.textSub, fontSize: Fonts.sizes.xs }}>{assessment.subject_name} · {assessment.class_name ?? 'Your class'}</Text>
+              </View>
+              <Text style={[styles.tdCell, { fontWeight: '700' }]}>
+                {assessment.my_score == null ? 'Marking pending' : `${assessment.my_score} / ${assessment.total_marks}`}
+              </Text>
+            </View>
+          ))}
+        </Card>
+        <Btn label="Go to assessments" onPress={() => navigation.navigate('Assessments')} style={{ marginTop: Spacing.md }} />
+      </ScrollView>
+    );
+  }
   if (error) {
     const retryable = !error.startsWith('Select a child') &&
       !error.startsWith('No student record') && !error.startsWith('No physical report') &&
