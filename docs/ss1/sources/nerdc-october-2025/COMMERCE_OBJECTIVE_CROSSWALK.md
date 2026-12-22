@@ -386,6 +386,21 @@ The current Commerce package has no corresponding Partnership lesson. Existing l
 - **Legacy candidate:** First Term scheme Week 3 “Production”; legacy source also includes division of labour, specialization and exchange.
 - **Disposition:** **Partial candidate.** The legacy scheme has a production topic, but the revised automation/robotics/ICT, simulation, quality-control and supply-chain practicals are not demonstrated by the existing Commerce lesson.
 
+#### First Term Weeks Three–Four objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the types and importance of production. | Week Three defines production as creation of utility and classifies it as primary, secondary and tertiary production. It describes the production process and completion at the final consumer. A distinct, structured explanation of the importance of production is not clearly developed. | Partial. |
+| Describe the factors of production. | Week Three defines land, labour, capital and entrepreneur, gives examples and identifies their rewards; it also lists functions of the entrepreneur. | Direct content overlap. |
+| Apply automation, robotics and ICT in production processes. | The source mentions machines and technology in the context of production/division of labour, but does not teach or demonstrate automation, robotics or ICT applications. | Missing. |
+| Demonstrate a classroom simulation of efficient production. | No production-line simulation, group production task, timing/efficiency exercise or learner performance record is present. | Missing. |
+| Create a quality-control checklist for a simple class-made product. | The source mentions grading/quality checks only in a different wholesaling context; no production quality-control checklist or class-made product task is taught. | Missing. |
+| Design a simple supply-chain diagram for a chosen product. | Week Three describes production stages and the movement of goods to final consumers; Week Four explains division of labour, specialization and exchange. Neither provides a learner task to design a product-specific supply-chain diagram. | Partial concept only; practical objective missing. |
+
+**Assessment evidence:** Week Three includes evaluation questions on producer/consumer goods, factors of production and the entrepreneur; a weekend assignment on factor rewards and production; theory questions on production and factors; and a general-evaluation block. Week Four includes evaluation, weekend and theory questions on division of labour, specialization and exchange. These assess descriptive knowledge, not the revised technology, simulation, quality-control or supply-chain performance objectives.
+
+The current Commerce package has no corresponding Production lesson. First Term Week Four is supporting context for division of labour/specialization, not a substitute for the revised practicals.
+
 ### 14. Business Communication
 - **NERDC locator:** PDF 26; printed footer 14.
 - **Theme / outcome:** Institutions and services that facilitate commercial activities; identify and utilize services that support commercial activities to carry out basic business operations.
