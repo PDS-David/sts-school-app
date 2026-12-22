@@ -269,6 +269,7 @@ jobs:
           npm test
           npm run typecheck
 
+      # The intake builder is idempotent; only deterministic evidence is committed.
       - name: Commit source forensics to the branch
         run: |
           git config user.name "github-actions[bot]"
