@@ -71,9 +71,22 @@ jobs:
         working-directory: backend
         run: npm run test:question-bank
 
+      - name: Create isolated JSS2 learning API database
+        run: createdb -h localhost -U postgres jss2_test_ci
+        env:
+          PGPASSWORD: postgres
+
+      - name: Apply backend migrations to isolated JSS2 database
+        working-directory: backend
+        run: npm run db:migrate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/jss2_test_ci
+
       - name: Run adaptive class-practice regression tests
         working-directory: backend
         run: npm run test:class-practice
+        env:
+          JSS2_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/jss2_test_ci
 
       - name: Prepare isolated PostgreSQL class-practice schema
         run: |
