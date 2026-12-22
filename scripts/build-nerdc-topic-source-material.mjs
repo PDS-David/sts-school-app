@@ -192,11 +192,19 @@ for (const source of sources) {
       const pageMaterial = pdfPage.blocks.map(block => block.source_material).join('\n\n');
       return findTopicHeading(pageMaterial.split(/\r?\n/), matchTitle) >= 0;
     });
-    if (matchingPages.length !== 1) {
+    // A short topic label can legitimately recur in explanatory text on another
+    // page. When that happens, prefer the unique page whose printed page number
+    // agrees with the official TOC page; otherwise retain strict unique matching.
+    const printedPageMatches = matchingPages.filter(pdfPage =>
+      String(pdfPage.printed_page ?? '').trim() === String(tocPage).trim()
+    );
+    const selectedPages = printedPageMatches.length === 1 ? printedPageMatches : matchingPages;
+    if (selectedPages.length !== 1) {
       throw new Error(source.id + ': topic "' + topic + '" on TOC page ' + tocPage +
-        ' matched ' + matchingPages.length + ' PDF pages by exact topic-column heading. Refusing ambiguous or missing mapping.');
+        ' matched ' + matchingPages.length + ' PDF pages by exact topic-column heading and ' +
+        printedPageMatches.length + ' by printed-page number. Refusing ambiguous or missing mapping.');
     }
-    return { row, pageMaterial: matchingPages[0], matchTitle };
+    return { row, pageMaterial: selectedPages[0], matchTitle };
   });
 
   const pageGroups = new Map();
