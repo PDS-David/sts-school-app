@@ -701,8 +701,20 @@ The verified Commerce source bodies contain no definition of ethics in commerce,
   3. Identify ways entrepreneurs use creativity and innovation to improve products and services.
   4. Identify common challenges faced by entrepreneurs in Nigeria and how to overcome them.
   5. Explain recent trends in global entrepreneurship.
-- **Legacy candidate:** Possible overlap with the old career/occupation and business-ownership material; no verified entrepreneurship lesson.
-- **Disposition:** **Partial / unclear.** Career choice, occupation and forms of business do not prove coverage of entrepreneurial mindset, innovation, Nigerian challenges and global trends.
+- **Legacy candidate:** First Term Week Three “Production” (functions of the entrepreneur); Third Term Weeks One–Three (sole proprietorship and partnership characteristics/formation).
+- **Disposition:** **Partial candidate.** The legacy source explains selected entrepreneurial functions and business forms, but does not cover the full entrepreneurial mindset, innovation or global-trends objectives.
+
+#### First Term Week Three / Third Term business-ownership objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning and importance of entrepreneurship. | Week Three defines the entrepreneur as the factor that organizes/co-ordinates production factors and lists functions; sole-proprietor/partnership lessons describe business ownership. No distinct, full explanation of entrepreneurship and its importance is provided. | Partial. |
+| Describe the qualities and functions of successful entrepreneurs. | Week Three lists risk-bearing, decision-making, co-ordination, capital provision, business initiation and research as functions. The source does not systematically teach qualities of successful entrepreneurs. | Partial: functions are covered, qualities are not. |
+| Identify ways entrepreneurs use creativity and innovation to improve products and services. | The source mentions machines/technology in production and division of labour, but no entrepreneur-led creativity, innovation or product/service improvement activity. | Missing. |
+| Identify common challenges faced by entrepreneurs in Nigeria and how to overcome them. | The source lists factors that delayed Commerce development in Nigeria/West Africa and disadvantages of sole proprietorship/partnership. It does not connect these to a structured analysis of entrepreneurial challenges and remedies. | Partial context only. |
+| Explain recent trends in global entrepreneurship. | No global entrepreneurship trends, case studies or current trend analysis appear. | Missing. |
+
+**Assessment evidence:** Week Three asks learners to list entrepreneur functions; sole-proprietorship and partnership sections assess business characteristics, advantages/disadvantages and finance. None assesses innovation, Nigeria-specific entrepreneurial challenges with remedies or global trends. The current Commerce package has no dedicated Overview of Entrepreneurship lesson.
 
 ### 27. Entrepreneurial Opportunities in Commerce
 - **NERDC locator:** PDF 39; printed footer 27.
@@ -714,8 +726,20 @@ The verified Commerce source bodies contain no definition of ethics in commerce,
   3. Identify entrepreneurial opportunities in commerce.
   4. Explain the criteria for selecting a viable business opportunity.
   5. Select a viable business opportunity for commercial activities.
-- **Legacy candidate:** No exact dedicated legacy Commerce lesson identified; possible contextual overlap with occupation and business-ownership content.
-- **Disposition:** **Partial / unclear.** Requires an opportunity-identification and selection activity with explicit viability criteria; do not treat the Week Two occupation lesson as full coverage.
+- **Legacy candidate:** First Term Weeks Five–Eight retail setup/trends, Week Nine wholesaling, Week Ten warehousing; Third Term Weeks One–Three business ownership and finance.
+- **Disposition:** **Partial contextual overlap only.** Legacy material lists business activities and setup factors, but does not teach opportunity discovery, feasibility evaluation or learner selection of a viable commercial opportunity.
+
+#### Legacy-source objective-to-opportunity evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning of entrepreneurial opportunities. | No definition of entrepreneurial opportunity appears. | Missing. |
+| Identify sources of entrepreneurial opportunities. | The source describes occupations, retail/wholesale activities, storage and business forms, but does not teach a method for finding opportunities from customer needs, market gaps, resources or trends. | Missing / partial context only. |
+| Identify entrepreneurial opportunities in commerce. | Commercial occupations, retail formats, wholesaling and business ownership are described, but no activity identifies and justifies specific new commercial opportunities. | Partial context only. |
+| Explain the criteria for selecting a viable business opportunity. | Retail/warehouse setup factors, business-form suitability and some business challenges are listed, but no integrated feasibility criteria (customer demand, competition, resources, costs, risk, legal requirements) are taught. | Partial context only. |
+| Select a viable business opportunity for commercial activities. | No learner task compares options against explicit criteria and selects/defends one opportunity. | Missing. |
+
+**Assessment evidence:** the legacy sources assess occupation categories, retail/wholesale features, setup factors and business ownership. They do not require learners to discover, evaluate and select a viable commercial opportunity. The current Commerce package has no dedicated Entrepreneurial Opportunities lesson.
 
 ## 3. Consolidated first-pass mapping
 
