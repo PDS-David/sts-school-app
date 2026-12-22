@@ -51,8 +51,24 @@ jobs:
           const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
           const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
           const totals = report.metadata?.vulnerabilities ?? {};
-          const high = [];
-          const critical = [];
+          const approvedHigh = new Map([
+            ['@expo/cli', new Set(['56.1.27'])],
+            ['@expo/config', new Set(['56.0.15'])],
+            ['@expo/config-plugins', new Set(['56.0.17'])],
+            ['@expo/inline-modules', new Set(['0.0.16'])],
+            ['@expo/local-build-cache-provider', new Set(['56.0.12'])],
+            ['@expo/metro-config', new Set(['56.0.20'])],
+            ['@expo/prebuild-config', new Set(['56.0.24'])],
+            ['expo', new Set(['56.0.24'])],
+            ['expo-sharing', new Set(['56.0.27'])],
+            ['expo-splash-screen', new Set(['56.0.16'])],
+            ['image-size', new Set(['1.2.1'])],
+            ['plist', new Set(['3.1.1'])],
+            ['simple-plist', new Set(['1.3.1'])],
+            ['xcode', new Set(['4.0.0'])],
+            ['zod', new Set(['3.25.76'])],
+          ]);
+          const unexpectedHigh = [];
 
           console.log('Full dependency audit totals:', JSON.stringify(totals));
           for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
@@ -61,16 +77,22 @@ jobs:
               path,
               version: lock.packages?.[path]?.version ?? 'unknown',
             }));
-            console.log(`${item.severity.toUpperCase()} ${name}: ${JSON.stringify(installed)}`);
-            if (item.severity === 'critical') critical.push(name);
-            else high.push(name);
+            const allowedVersions = approvedHigh.get(name);
+            const approved = item.severity === 'high'
+              && allowedVersions
+              && installed.length > 0
+              && installed.every((entry) => allowedVersions.has(entry.version));
+            console.log(
+              `${item.severity.toUpperCase()} ${name}: ${JSON.stringify(installed)}${approved ? ' [reviewed Expo SDK 56 exception]' : ''}`,
+            );
+            if (!approved) unexpectedHigh.push(name);
           }
 
-          if ((totals.critical ?? 0) > 0 || critical.length > 0) {
-            console.error('Critical dependency advisories remain:', critical);
+          if ((totals.critical ?? 0) > 0 || unexpectedHigh.length > 0) {
+            console.error('Unapproved critical/high dependency advisories remain:', unexpectedHigh);
             process.exit(1);
           }
-          console.log('Full-tree audit report: no critical advisories; high findings are reported for triage. The backend production dependency gate below independently enforces the runtime dependency policy.');
+          console.log('Full-tree policy passed: no critical advisories; remaining high findings are limited to the exact version-pinned Expo SDK 56 toolchain exception. The backend production dependency gate below must also pass.');
           NODE
       - name: Gate backend production dependencies
         run: npm audit --workspace=backend --omit=dev --audit-level=moderate
