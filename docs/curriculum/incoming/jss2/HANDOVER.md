@@ -74,3 +74,10 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - Actual importer dry-run parsed 381 JSS 2 rows from 42 source files; no database connection or write was made.
 - Computer Studies First Term contributes nine lesson sections from the PPTX. Eleven scheme-table rows remain held separately; Revision and Examination are placeholders.
 - Source week anomalies and missing source material remain visible for owner review; no week labels or lesson content were invented.
+
+
+## 2026-12-22 importer refresh
+
+- Actual importer dry-run parsed 381 JSS 2 rows from 42 source files; no database connection or write was made.
+- Computer Studies First Term contributes nine lesson sections from the PPTX. Eleven scheme-table rows remain held separately; Revision and Examination are placeholders.
+- Source week anomalies and missing source material remain visible for owner review; no week labels or lesson content were invented.

@@ -107,3 +107,11 @@ No production or other database connection was made, no credentials other than a
 - Computer Studies First Term contributes nine lesson sections parsed from the 94-slide PPTX. Eleven scheme-table entries remain held separately.
 - Missing English First Term weeks and all source week anomalies remain documented; no content or labels were inferred.
 - No production database, migration, seed, import, or deployment was used.
+
+
+## 2026-12-22 importer refresh
+
+- The importer dry-run JSON report is the source of truth for all 381 import-ready JSS 2 rows.
+- Computer Studies First Term contributes nine lesson sections parsed from the 94-slide PPTX. Eleven scheme-table entries remain held separately.
+- Missing English First Term weeks and all source week anomalies remain documented; no content or labels were inferred.
+- No production database, migration, seed, import, or deployment was used.
