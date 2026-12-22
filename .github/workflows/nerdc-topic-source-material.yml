@@ -11,6 +11,14 @@ on:
       - 'scripts/build-nerdc-topic-source-material.mjs'
       - 'docs/curriculum/**/NERDC_*_TOC.csv'
       - 'tests/nerdc-topic-source-material.test.mjs'
+  pull_request:
+    branches:
+      - master
+    paths:
+      - '.github/workflows/nerdc-topic-source-material.yml'
+      - 'scripts/build-nerdc-topic-source-material.mjs'
+      - 'scripts/audit_jss2_source_archive.py'
+      - 'docs/curriculum/**'
 
 permissions:
   contents: write
@@ -21,13 +29,14 @@ concurrency:
 
 jobs:
   extract-verified-topic-source-material:
+    if: github.event_name != 'pull_request' || github.head_ref == 'curriculum/jss2-complete-integration-20261222'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Check out source branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
           persist-credentials: true
 
       - name: Set up Node.js
@@ -87,8 +96,9 @@ jobs:
             echo "No generated source-material changes to commit."
           else
             git commit -m "docs(curriculum): add verified NERDC topic source material [skip ci]"
-            git pull --rebase origin "$GITHUB_REF_NAME"
-            git push origin "HEAD:$GITHUB_REF_NAME"
+            target_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+            git pull --rebase origin "$target_branch"
+            git push origin "HEAD:$target_branch"
           fi
 
       - name: Upload source material audit and bundles
@@ -100,7 +110,7 @@ jobs:
 
   audit-jss2-source-archive:
     needs: extract-verified-topic-source-material
-    if: github.ref_name == 'curriculum/jss2-complete-integration-20261222'
+    if: (github.event_name == 'pull_request' && github.head_ref == 'curriculum/jss2-complete-integration-20261222') || (github.event_name == 'push' && github.ref_name == 'curriculum/jss2-complete-integration-20261222')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -149,6 +159,7 @@ jobs:
           git add docs/curriculum/verification/jss2-source-forensics/
           if ! git diff --cached --quiet; then
             git commit -m "docs(curriculum): add verified JSS2 source forensics [skip ci]"
-            git pull --rebase origin "$GITHUB_REF_NAME"
-            git push origin "HEAD:$GITHUB_REF_NAME"
+            target_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+            git pull --rebase origin "$target_branch"
+            git push origin "HEAD:$target_branch"
           fi
