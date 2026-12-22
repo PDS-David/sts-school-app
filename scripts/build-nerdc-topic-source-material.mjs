@@ -174,9 +174,15 @@ const sources = [
   { id: 'SS2_VISUAL_ARTS', csv: 'docs/curriculum/secondary/ss2/NERDC_SS2_VISUAL_ARTS_TOC.csv', count: 22 },
 ];
 
+const onlyIds = value('--only', '').split(',').map(item => item.trim()).filter(Boolean);
+const selectedSources = onlyIds.length ? sources.filter(source => onlyIds.includes(source.id)) : sources;
+if (onlyIds.length && selectedSources.length !== onlyIds.length) {
+  const found = new Set(selectedSources.map(source => source.id));
+  throw new Error('Unknown --only source id(s): ' + onlyIds.filter(id => !found.has(id)).join(', '));
+}
 mkdirSync(outputDir, { recursive: true });
 const audit = [];
-for (const source of sources) {
+for (const source of selectedSources) {
   const rows = parseCsv(readFileSync(source.csv, 'utf8'));
   const [header, ...data] = rows;
   const index = Object.fromEntries(header.map((name, position) => [name, position]));
