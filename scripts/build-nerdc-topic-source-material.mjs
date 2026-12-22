@@ -94,7 +94,7 @@ function findTopicHeading(lines, title) {
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
     const fragments = [];
-    for (let end = start; end < Math.min(cells.length, start + 8); end++) {
+    for (let end = start; end < Math.min(cells.length, start + 16); end++) {
       if (cells[end]) fragments.push(cells[end]);
       const candidate = normalize(fragments.join(' '));
       const compactCandidate = candidate.replace(/\s/g, '');
