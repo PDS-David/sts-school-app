@@ -5,6 +5,7 @@ root="${RUNNER_TEMP:-/tmp}/nerdc-primary45-discovery"
 out_dir="docs/curriculum/inventory-evidence/primary4-primary5-official-toc"
 manifest="docs/curriculum/inventory-evidence/NERDC_PRIMARY4_PRIMARY5_PORTAL_DISCOVERY.csv"
 mkdir -p "$root/rows" "$out_dir"
+rm -f "$out_dir/"*.txt
 rm -f "$root/rows/"*.csv
 printf 'class,file_id,folder,subject_label,edition,pdf_pages,file_bytes,sha256,source_url,toc_extract\n' > "$manifest"
 
