@@ -11,21 +11,21 @@ Import-preparation contribution only. No database was accessed or modified.
 
 ## Topic counts by subject and term (importer-ready)
 
-| Subject | T1 | T2 | T3 | Total | In 24-subject secondary catalogue |
+| Subject | T1 | T2 | T3 | Total | In updated canonical secondary catalogue |
 |---|--:|--:|--:|--:|---|
 | Agricultural Science | 6 | 9 | 5 | 20 | yes |
-| Basic Science | 9 | 10 | 9 | 28 | no |
-| Basic Technology | 10 | 11 | 9 | 30 | no |
-| Business Studies | 10 | 10 | 9 | 29 | no |
+| Basic Science | 9 | 10 | 9 | 28 | yes |
+| Basic Technology | 10 | 11 | 9 | 30 | yes |
+| Business Studies | 10 | 10 | 9 | 29 | yes |
 | Civic Education | 10 | 10 | 6 | 26 | yes |
 | Computer Studies | 0 | 9 | 8 | 17 | yes |
-| Cultural & Creative Arts | 11 | 9 | 10 | 30 | no |
+| Cultural & Creative Arts | 11 | 9 | 10 | 30 | yes |
 | English Language | 4 | 9 | 11 | 24 | yes |
 | French | 9 | 9 | 9 | 27 | yes |
-| Home Economics | 9 | 11 | 10 | 30 | no |
+| Home Economics | 9 | 11 | 10 | 30 | yes |
 | Mathematics | 9 | 7 | 6 | 22 | yes |
 | Physical & Health Education | 8 | 9 | 11 | 28 | yes |
-| Social Studies | 9 | 10 | 10 | 29 | no |
+| Social Studies | 9 | 10 | 10 | 29 | yes |
 | Yoruba | 10 | 10 | 12 | 32 | yes |
 | **Total** | **114** | **133** | **125** | **372** | |
 
@@ -73,3 +73,29 @@ Not run: full `npm test`, typecheck and DB-backed suites (dependencies not fully
 ## Safety
 
 No production or other database connection was made, no credentials other than a GitHub token for pushing the branch were used, no migrations/seeds/imports were run, nothing was deployed or merged.
+
+
+## 2026-12-22 revalidation and integration update
+
+### Verified in this turn
+
+- The committed `JSS2-original.zip` archive's SHA-256 matches `SHA256SUMS`: `c11ac3cc76b958f6b20f3ba21f44077a89ef4a82a192443fae5266f672076627`.
+- The uploaded revised NERDC `JS2.zip` has 18 PDF members. All 18 member hashes, byte sizes and page counts were reproduced locally from the upload. Seventeen match existing LMIS candidate fingerprints; the Trade 5 Computer Hardware/GSM PDF has no prior official JSS2 listing URL and remains owner-supplied evidence only.
+- The Nigerian History bundle contains 7 topics, with non-empty source material, ordered to match the TOC register. Registered and PDF-extracted outcomes match after case normalization.
+- The English Studies TOC register contains 20 ordered topics with non-empty outcomes. The official source PDF URL is reachable and the recorded fingerprint/cover evidence is consistent. The generated `JSS2_ENGLISH.json` bundle is absent; this is an open extraction/build gap.
+- The code-level canonical secondary catalogue now includes all 14 legacy JSS 2 subject names. Five names were added without changing or merging revised NERDC subject identities. The inventory/coverage flags have been updated accordingly.
+
+### Added, not yet executed
+
+- `scripts/audit_jss2_source_archive.py` verifies the archive's individual source-file hashes against `source_reconciliation.csv`, compares nested term-zip copies, extracts the Computer Studies PPTX slide text, checks the 11 held scheme titles, and indexes source week markers.
+- Automated tests cover the 14-subject/three-term counts, order, held PPTX rows, manifest hashes, canonical subject aliases, and the two revised NERDC source registers.
+- A CI job was added to the existing NERDC workflow to run the read-only source forensics. No run/check result has been returned for this branch; do not treat these checks as passed.
+
+### Still unresolved
+
+- The 94-slide Computer Studies PPTX has not yet been extracted/reviewed in this branch; the 11 scheme rows remain held and lesson slides 3–94 have not been assessed.
+- The corrupt 162-byte Mathematics DOCX remains corrupt. The sibling document yields 9 rows (Weeks 1&2–10), but its completeness as the intended source has not been proven.
+- English Language first-term source search across the full archive remains pending.
+- English second-term, Computer Studies second-term, PHE first-term, and all other inventory anomalies remain uncorrected pending source-level review.
+- The individual source-member hashes, full importer dry-run, full unit/integration suite, typecheck and student API retrieval tests have not been run in this branch.
+- No production database write/import, migration, deployment, merge or student-facing release occurred.
