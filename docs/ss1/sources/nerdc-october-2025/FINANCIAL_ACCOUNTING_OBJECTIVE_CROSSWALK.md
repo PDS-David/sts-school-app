@@ -401,8 +401,19 @@ All five revised objectives therefore require new, clearly labelled content and 
   2. Discuss the importance of income statements.
   3. Explain the concepts in income statement.
   4. Prepare an income statement.
-- **Legacy candidate:** No current authored lesson identified.
-- **Disposition:** **New / unclear.** Confirm the exact income-statement structure and the source's intended relationship to trading account.
+- **Legacy candidate:** Third Term Weeks Three–Four “Final Accounts of a Sole Trader”, specifically the Profit and Loss Account (horizontal and vertical formats).
+- **Disposition:** **Strong legacy-source overlap; no current package lesson.** The source defines the Profit and Loss Account, explains its purpose and concepts, and provides worked preparation. The terminology/format should be reconciled with the revised “Income Statement” wording.
+
+#### Third Term Weeks Three–Four objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning of income statement. | The source defines the Profit and Loss Account as the account prepared to determine net profit or net loss for a period. | Direct conceptual overlap; terminology mapping required. |
+| Discuss the importance of income statements. | The source explains that the account determines net profit/loss and shows the effect of expenses and other income on the business result. | Direct content overlap. |
+| Explain the concepts in an income statement. | The source explains gross profit brought down from the Trading Account, other income, expenses and net profit/loss; it gives the formula net profit = gross profit + other income – expenses. | Direct content overlap for the concepts described. |
+| Prepare an income statement. | The source demonstrates horizontal and vertical Profit and Loss Account formats with numerical examples and transfers gross profit from the Trading Account. | Direct content overlap; format should be checked against the revised expected presentation. |
+
+**Assessment evidence:** the source includes evaluation questions on the Profit and Loss Account, its similarities/differences from the Trading Account, weekend calculations and theory questions. No answer key or mark allocation is supplied. The current Financial Accounting package has no Income Statement lesson.
 
 ### 15. Adjustments in Income Statement
 - **Locator:** PDF 29; printed footer 18.
