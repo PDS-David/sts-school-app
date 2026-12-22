@@ -357,6 +357,21 @@ No learner assessment or practical trading activity for the five revised objecti
 - **Legacy candidate:** Third Term forms of business units / partnership.
 - **Disposition:** **Candidate overlap.** Verify partnership types, deed drafting and capital sources. A source topic title does not demonstrate the practical deed objective.
 
+#### Third Term Weeks Two–Three objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning of partnership. | Week Two gives two definitions of partnership as two or more persons carrying on a business in common for profit and contributing skills/money to own and manage the business. | Direct content overlap; the source's numerical membership statement requires current legal review. |
+| Discuss types of partnership. | Week Three identifies ordinary/general and limited partnerships and describes their characteristics. It also discusses types of ordinary partners and limited partners. | Direct content overlap for the types actually taught. |
+| Draft a simple partnership deed. | Week Two defines a partnership deed and lists its contents: firm/partner names, nature of business, capital contributions, profit/loss sharing, duration, dissolution circumstances/procedure, admission of partners and dispute settlement. No completed specimen or learner drafting activity is provided. | Partial: content for deed components exists, but the drafting performance objective is not evidenced. |
+| Discuss the characteristics of partnership. | Week Two lists ownership, capital contribution, profit/loss sharing, unlimited liability, lack of separate legal personality, formation, agency, profit motive and partner management; Week Three expands ordinary and limited partnership characteristics. | Direct content overlap, subject to current legal review. |
+| Identify the sources of capital for partnership business. | Week Two lists partners' contributions, partner loans, bank loans/overdrafts, trade credit, retained profits, hire purchase/leasing and government grants/loans. | Direct content overlap. |
+| Discuss the advantages and disadvantages of partnership. | Week Two gives separate lists of advantages and disadvantages, including pooled capital, shared decisions/risks, specialization, liability, continuity and disagreement. | Direct content overlap. |
+
+**Assessment evidence:** the source contains review questions on partnership formation, mutual benefits, dissolution and rights; weekend questions on sources of capital, membership, profit sharing and deed contents; and theory questions on reasons for forming partnerships and partner rights. None requires learners to draft a simple partnership deed from a scenario. The source also contains legal statements about membership limits and formation formalities; those must be checked against current Nigerian law before approval and should not be silently modernized in the source record.
+
+The current Commerce package has no corresponding Partnership lesson. Existing legacy content is a strong candidate for the knowledge objectives, but it does not close the deed-drafting practical.
+
 ### 13. Production
 - **NERDC locator:** PDF 25; printed footer 13.
 - **Theme / outcome:** Fundamentals of Commerce; analyze simple business scenarios to determine suitable ownership forms and production needs.
