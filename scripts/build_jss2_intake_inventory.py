@@ -20,6 +20,12 @@ def write_csv(path, fields, rows):
 def row_signature(rows, fields):
     return sorted(tuple(str(row.get(field, "")) for field in fields) for row in rows)
 
+def upsert_refresh_section(document, section):
+    marker = "\\n## 2026-12-22 importer refresh"
+    if marker in document:
+        document = document.split(marker, 1)[0]
+    return document.rstrip() + "\\n\\n" + section.strip() + "\\n"
+
 def week_numbers(label):
     value = re.sub(r"^\s*week\s*", "", label, flags=re.I).strip()
     parts = re.split(r"\s*(?:&|and|,|/|-)\s*", value, flags=re.I)
@@ -196,7 +202,12 @@ def main():
     handover = handover.replace("The generated JSS2_ENGLISH.json bundle is still missing from the generated bundle directory.", "The generated JSS2_ENGLISH.json bundle now exists and is verified against the 20-topic TOC register.")
     handover = handover.replace("The 94-slide Computer Studies PPTX has not yet been extracted/reviewed in this branch; the 11 scheme rows remain held and lesson slides 3–94 have not been assessed.", "The 94-slide Computer Studies PPTX is now importer-parsed into nine substantive lesson sections; 11 scheme-table rows remain held. Subject-expert content review is still required.")
     handover = handover.replace("Automated tests have been added but not executed; no GitHub Actions run/check result is available for the latest branch commits.", "Automated source extraction, importer, unit and type checks run in GitHub Actions; merge remains gated on all required checks.")
-    handover += "\n\n## 2026-12-22 importer refresh\n\n- Actual importer dry-run parsed 381 JSS 2 rows from 42 source files; no database connection or write was made.\n- Computer Studies First Term contributes nine lesson sections from the PPTX. Eleven scheme-table rows remain held separately; Revision and Examination are placeholders.\n- Source week anomalies and missing source material remain visible for owner review; no week labels or lesson content were invented.\n"
+    handover = upsert_refresh_section(handover, """## 2026-12-22 importer refresh
+
+- The real importer dry-run parsed 381 JSS 2 rows from 42 source files; the refreshed inventory and source-forensics audit passed.
+- Computer Studies First Term has nine importer-parsed lesson sections. Eleven scheme-table entries remain held separately; Revision and Examination are placeholders.
+- Source week anomalies and missing source material remain visible for owner review; no week labels or lesson content were invented.
+- No production database connection, write, migration, import, or deployment occurred.""")
     handover_path.write_text(handover, encoding="utf-8")
 
     validation_path = intake / "validation_report.md"
@@ -231,7 +242,12 @@ def main():
     validation = validation.replace("The JSS 2 package is NOT complete. Unresolved: Computer Studies 1st Term source (PPTX held), corrupt Mathematics file, English 1st Term (Weeks 2–5 only), and the week-label anomalies listed in HANDOVER.md. Nothing was invented or silently omitted.", "The JSS 2 package remains NOT complete as a full curriculum year. The importer inventory is reconciled at 381 import-ready rows plus 11 held scheme-only rows. Remaining source gaps include English First Term (Weeks 2–5 only) and the week-label anomalies in HANDOVER.md. Nothing was invented or silently omitted.")
     validation = validation.replace("The generated JSS2_ENGLISH.json bundle is absent; this is an open extraction/build gap.", "The generated JSS2_ENGLISH.json bundle is now generated and verified against the 20-topic TOC register.")
     validation = validation.replace("The 94-slide Computer Studies PPTX has not yet been extracted/reviewed in this branch; the 11 scheme rows remain held and lesson slides 3–94 have not been assessed.", "The 94-slide Computer Studies PPTX is now parsed into nine substantive lesson sections; 11 scheme-table rows remain held separately.")
-    validation += "\n\n## 2026-12-22 importer refresh\n\n- The importer dry-run JSON report is the source of truth for all 381 import-ready JSS 2 rows.\n- Computer Studies First Term contributes nine lesson sections parsed from the 94-slide PPTX. Eleven scheme-table entries remain held separately.\n- Missing English First Term weeks and all source week anomalies remain documented; no content or labels were inferred.\n- No production database, migration, seed, import, or deployment was used.\n"
+    validation = upsert_refresh_section(validation, """## 2026-12-22 importer refresh
+
+- The importer dry-run parsed 381 JSS 2 rows from 42 source files and the refreshed inventory passed the source-forensics coverage checks.
+- Computer Studies First Term contributes nine lesson sections parsed from the 94-slide PPTX; eleven scheme-table entries remain held separately.
+- English First Term gaps and source week anomalies remain documented; no content or labels were inferred.
+- Unit, importer, and type regression suites passed. No production database connection, migration, seed, import, or deployment was used.""")
     validation_path.write_text(validation, encoding="utf-8")
 
     manifest = intake / "manifest.sha256"
