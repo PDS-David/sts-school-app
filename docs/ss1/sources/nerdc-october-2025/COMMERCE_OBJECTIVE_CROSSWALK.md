@@ -535,8 +535,19 @@ The First Term Week One source names communication as one aid to trade and lists
   4. Prepare basic business records for a mock enterprise using manual and digital tools.
   5. Prepare a simple cash-flow statement.
   6. Discuss financial risks in entrepreneurship.
-- **Legacy candidate:** No exact legacy Commerce objective or current lesson identified.
-- **Disposition:** **New / unclear.** Do not infer break-even, turnover, cash-flow or digital recordkeeping coverage from general banking content.
+- **Legacy candidate:** Third Term Weeks Five–Eight banking/cheque material and Weeks One–Three business-ownership/finance material provide only contextual references to credit, liability and business risk.
+- **Disposition:** **No substantive legacy coverage identified.** No break-even, profit/turnover calculation, business-record or cash-flow lesson is present.
+
+#### Legacy-source negative-evidence check
+
+The verified Commerce source bodies contain material on bank loans/overdrafts, bank accounts, cheques, collateral, sole-trader/partner liability and business risk. They do not contain:
+- a definition or method for break-even analysis, or a break-even calculation;
+- a worked profit/turnover calculation for a business;
+- a mock-enterprise bookkeeping/recordkeeping task using manual or digital tools;
+- a cash-flow statement, cash-in/cash-out forecast or cash-flow preparation task; or
+- a structured analysis of financial risks in entrepreneurship.
+
+The phrase “stock turnover” appears only in a multiple-choice question about retail stock turnover; it is not a profit/turnover calculation. General discussion of loans, collateral or unlimited liability must not be treated as evidence that learners can perform the six revised objectives. No aligned assessment or current lesson exists in the Commerce package.
 
 ### 20. Financial Crime
 - **NERDC locator:** PDF 32; printed footer 20.
