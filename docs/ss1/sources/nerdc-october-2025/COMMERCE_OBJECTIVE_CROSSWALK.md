@@ -508,8 +508,21 @@ The First Term Week One source names communication as one aid to trade and lists
   4. Explain the meaning and importance of financial goals.
   5. Prepare a simple business plan following identified steps.
   6. Create a monthly budget for a small business idea.
-- **Legacy candidate:** Third Term money/business forms and financial-institution material may contain related content; no exact objective mapping established.
-- **Disposition:** **New / unclear.** A general capital or banking topic is not equivalent to a business plan and business-budget practical.
+- **Legacy candidate:** Third Term Weeks One–Three sole proprietorship/partnership sources of capital and Weeks Five–Six Central Bank/commercial-bank finance.
+- **Disposition:** **Partial candidate.** Sources of business finance are taught, but entrepreneurial-finance concepts, financial goals, business-plan preparation and business budgeting are not established.
+
+#### Third Term business-finance objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| State the meaning and importance of entrepreneurial finance. | The source discusses capital/finance for sole proprietors and partnerships and explains bank lending/services, but does not define entrepreneurial finance as a discipline or process. | Partial context only. |
+| Differentiate between personal finance and business finance. | No structured comparison of personal and business finance appears in the legacy Commerce source. | Missing. |
+| Identify the sources of business finance. | Third Term Week One lists sole-proprietor sources; Week Two lists partnership sources; Week Six explains commercial-bank loans, overdrafts and other credit facilities. | Direct content overlap for the sources actually taught. |
+| Explain the meaning and importance of financial goals. | No lesson on financial goals, target setting or financial planning for a business is present. | Missing. |
+| Prepare a simple business plan following identified steps. | No business-plan structure, market/customer analysis, operations plan, cost/revenue projection or learner-prepared plan appears in the legacy source. | Missing. |
+| Create a monthly budget for a small business idea. | No business budget, monthly income/expense projection or learner budget exercise is present. | Missing. |
+
+**Assessment evidence:** the legacy source asks learners to identify sources of capital, discuss bank advances and collateral, and explain factors a bank manager considers before granting a loan. It does not assess business-plan preparation, financial goals or a monthly business budget. The current Commerce package has no dedicated Entrepreneurial Finance I lesson.
 
 ### 19. Entrepreneurial Finance II
 - **NERDC locator:** PDF 31; printed footer 19.
