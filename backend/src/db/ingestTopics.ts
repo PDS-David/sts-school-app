@@ -400,7 +400,7 @@ async function extractText(filePath: string): Promise<string> {
 // table-vs-real-content limitation this implies.
 const WEEK_NUMBER_WORD = 'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen';
 const WEEK_MARKER = new RegExp(
-  `^[ \\t]*week\s*[:.\\-]*\s*((?:\\d+(?:\s*(?:&|and|,|-|/)\s*\\d+)?)|(?:${WEEK_NUMBER_WORD})(?:\s*(?:&|and|,|-|/)\s*(?:${WEEK_NUMBER_WORD}))?)`,
+  `^[ \\t]*week\\s*[:.\\-]*\\s*((?:\\d+(?:\\s*(?:&|and|,|-|/)\\s*\\d+)?)|(?:${WEEK_NUMBER_WORD})(?:\\s*(?:&|and|,|-|/)\\s*(?:${WEEK_NUMBER_WORD}))?)`,
   'gim',
 );
 
