@@ -5,11 +5,20 @@ on:
     branches:
       - curriculum/nerdc-topic-source-material-20261130
       - curriculum/nerdc-source-material-import-20261130
+      - curriculum/jss2-complete-integration-20261222
     paths:
       - '.github/workflows/nerdc-topic-source-material.yml'
       - 'scripts/build-nerdc-topic-source-material.mjs'
       - 'docs/curriculum/**/NERDC_*_TOC.csv'
       - 'tests/nerdc-topic-source-material.test.mjs'
+  pull_request:
+    branches:
+      - master
+    paths:
+      - '.github/workflows/nerdc-topic-source-material.yml'
+      - 'scripts/build-nerdc-topic-source-material.mjs'
+      - 'scripts/audit_jss2_source_archive.py'
+      - 'docs/curriculum/**'
 
 permissions:
   contents: write
@@ -20,13 +29,14 @@ concurrency:
 
 jobs:
   extract-verified-topic-source-material:
+    if: github.event_name != 'pull_request' || github.head_ref == 'curriculum/jss2-complete-integration-20261222'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Check out source branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
           persist-credentials: true
 
       - name: Set up Node.js
@@ -86,8 +96,9 @@ jobs:
             echo "No generated source-material changes to commit."
           else
             git commit -m "docs(curriculum): add verified NERDC topic source material [skip ci]"
-            git pull --rebase origin "$GITHUB_REF_NAME"
-            git push origin "HEAD:$GITHUB_REF_NAME"
+            target_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+            git pull --rebase origin "$target_branch"
+            git push origin "HEAD:$target_branch"
           fi
 
       - name: Upload source material audit and bundles
@@ -96,3 +107,59 @@ jobs:
           name: nerdc-topic-source-material
           path: docs/curriculum/nerdc-source-material/
           if-no-files-found: error
+
+  audit-jss2-source-archive:
+    needs: extract-verified-topic-source-material
+    if: (github.event_name == 'pull_request' && github.head_ref == 'curriculum/jss2-complete-integration-20261222') || (github.event_name == 'push' && github.ref_name == 'curriculum/jss2-complete-integration-20261222')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out JSS2 integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Install legacy Word extraction utility
+        run: sudo apt-get update && sudo apt-get install -y antiword
+
+      - name: Run source archive forensics
+        run: python3 scripts/audit_jss2_source_archive.py --archive docs/curriculum/sources/JSS2-original.zip --root . --output docs/curriculum/verification/jss2-source-forensics
+
+      - name: Assert source integrity and inventory coverage
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('docs/curriculum/verification/jss2-source-forensics/forensics_summary.json').read_text())
+          assert report['archive']['hash_match'], 'JSS2 archive hash mismatch'
+          assert report['archive']['source_file_hashes_match'] == report['archive']['source_file_hashes_total'], report['archive']['source_file_hash_mismatches']
+          assert report['legacy_inventory']['subjects'] == 14
+          assert report['legacy_inventory']['total_import_ready_rows'] == 372
+          assert report['legacy_inventory']['coverage_checks_pass'], report['legacy_inventory']['coverage_mismatches']
+          assert report['held_computer_studies']['rows'] == 11
+          assert report['held_computer_studies']['slide_count'] == 94
+          assert report['held_computer_studies']['held_titles_found_on_scheme_slide'] == 11
+          assert report['held_computer_studies']['lesson_slides_with_text'] > 0
+          assert report['nested_zip_copy_mismatches'] == [], report['nested_zip_copy_mismatches']
+          assert report['nested_member_relations'].get('identical') == 41
+          assert report['nested_member_relations'].get('different') == 1
+          assert report['topic_source_reference_checks']['rows'] == 383
+          assert report['topic_source_reference_checks']['mismatches'] == []
+          assert report['intake_manifest_checks']['files'] == 10
+          assert report['intake_manifest_checks']['mismatches'] == []
+          assert report['source_anomaly_evidence']['corrupt_mathematics']['bytes'] == 162
+          assert report['source_anomaly_evidence']['mathematics_sibling']['text_chars'] > 0
+          PY
+
+      - name: Commit source forensics to the branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/curriculum/verification/jss2-source-forensics/
+          if ! git diff --cached --quiet; then
+            git commit -m "docs(curriculum): add verified JSS2 source forensics [skip ci]"
+            target_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+            git pull --rebase origin "$target_branch"
+            git push origin "HEAD:$target_branch"
+          fi
