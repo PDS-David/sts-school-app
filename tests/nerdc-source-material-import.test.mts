@@ -144,21 +144,27 @@ test('package activation is rejected until a separate reviewed approval workflow
 });
 
 
-test('the staging importer loads the seven committed Primary/JSS bundles and all 117 topic records', async () => {
+test('the staging importer loads the eight committed Primary/JSS bundles and all 139 topic records', async () => {
   const sourceDir = fileURLToPath(new URL('../docs/curriculum/nerdc-source-material/', import.meta.url));
   const documents = await readDocuments(sourceDir);
   assert.deepEqual(documents.map(item => item.source_id), [
     'P1_CCA',
     'P4_CRS',
     'P4_ENGLISH',
+    'P4_MATHEMATICS',
     'JSS1_PHE',
     'JSS1_ENGLISH',
     'JSS1_SOCIAL_CITIZENSHIP',
     'JSS2_NIGERIAN_HISTORY',
   ]);
-  assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 117);
+  assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 139);
   const p4English = documents.find(item => item.source_id === 'P4_ENGLISH');
   assert.equal(p4English?.topic_count, 19);
   assert.equal(p4English?.topics[0].topic, 'Simple Conversations/dialogues using appropriate modal auxiliaries');
   assert.match(p4English?.topics[0].source_material ?? '', /PERFORMANCE/);
+  const p4Mathematics = documents.find(item => item.source_id === 'P4_MATHEMATICS');
+  assert.equal(p4Mathematics?.topic_count, 22);
+  assert.equal(p4Mathematics?.topics[0].topic, 'Whole Numbers');
+  assert.match(p4Mathematics?.topics[0].source_material ?? '', /Counting to million/);
+  assert.equal(p4Mathematics?.topics[0].pdf_printed_page, '1');
 });
