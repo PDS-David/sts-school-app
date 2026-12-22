@@ -197,11 +197,24 @@ for (const source of selectedSources) {
       const pageMaterial = pdfPage.blocks.map(block => block.source_material).join('\n\n');
       return findTopicHeading(pageMaterial.split(/\r?\n/), matchTitle) >= 0;
     });
-    if (matchingPages.length !== 1) {
+    // When a heading is repeated elsewhere in the PDF, prefer the page
+    // explicitly cited by the source TOC. This is an evidence-based tie-break:
+    // never choose by occurrence order or silently assign a neighbouring page.
+    const tocPageMatches = matchingPages.filter(pdfPage =>
+      pdfPage.printed_page !== null &&
+      Number(pdfPage.printed_page) === Number(tocPage)
+    );
+    const resolvedPages = tocPageMatches.length === 1 ? tocPageMatches : matchingPages;
+    if (resolvedPages.length !== 1) {
+      const candidates = matchingPages.map(page =>
+        'printed=' + page.printed_page + ',pdf-index=' + page.pdf_page_index
+      ).join('; ');
       throw new Error(source.id + ': topic "' + topic + '" on TOC page ' + tocPage +
-        ' matched ' + matchingPages.length + ' PDF pages by exact topic-column heading. Refusing ambiguous or missing mapping.');
+        ' matched ' + matchingPages.length + ' PDF pages by exact topic-column heading; ' +
+        'TOC-page matches=' + tocPageMatches.length + '; candidates=[' + candidates +
+        ']. Refusing ambiguous or missing mapping.');
     }
-    return { row, pageMaterial: matchingPages[0], matchTitle };
+    return { row, pageMaterial: resolvedPages[0], matchTitle };
   });
 
   const pageGroups = new Map();
