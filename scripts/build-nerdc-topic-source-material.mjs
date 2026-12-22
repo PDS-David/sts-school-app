@@ -141,7 +141,7 @@ function splitPageBlock(block, rows, sourceId, page, index) {
   }
   const ordered = [...starts].sort((a, b) => a.lineIndex - b.lineIndex);
   const outcomes = lines.map((line, lineIndex) => ({ lineIndex, text: line }))
-    .filter(item => /^\s*Learning\s+Outcome\s*:/i.test(item.text));
+    .filter(item => /^\s*Learning\\s+Outcomes?\\s*:/i.test(item.text));
   return starts.map(item => {
     const position = ordered.findIndex(candidate => candidate.lineIndex === item.lineIndex);
     const nextStart = ordered[position + 1]?.lineIndex ?? lines.length;
@@ -158,7 +158,7 @@ function extractPdfPages(source) {
   const pages = [];
   let globalBlockIndex = 0;
   for (const [pdfPageIndex, pageText] of source.split('\f').entries()) {
-    const matches = [...pageText.matchAll(/^\s*Learning\s+Outcome\s*:/gim)];
+    const matches = [...pageText.matchAll(/^\s*Learning\\s+Outcomes?\\s*:/gim)];
     if (matches.length === 0) continue;
     const footer = pageText.trimEnd().match(/(?:^|\n)\s*(\d{1,3})\s*$/);
     const blocks = matches.map((match, index) => {
@@ -249,7 +249,7 @@ for (const source of sources) {
     for (const item of mapped) {
       const row = item.row;
       const topic = row[index.topic];
-      const outcomeMatches = [...item.sourceMaterial.matchAll(/^\s*Learning\s+Outcome\s*:\s*([^\r\n]+)/gim)];
+      const outcomeMatches = [...item.sourceMaterial.matchAll(/^\s*Learning\\s+Outcomes?\\s*:\s*([^\r\n]+)/gim)];
       const pdfOutcome = [...new Set(outcomeMatches.map(match => match[1].trim()).filter(Boolean))].join('; ');
       if (!pdfOutcome) throw new Error(source.id + ': missing PDF learning outcome for ' + topic);
       topics.push({
