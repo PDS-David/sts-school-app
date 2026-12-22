@@ -161,6 +161,12 @@ export function resolveJss2SubjectName<T extends { name: string; fallback: boole
   const canonical = resolveJss2LegacySubjectAlias(subjectName.name);
   if (canonical) return { ...subjectName, name: canonical, fallback: false };
 
+  // Exact source identity: the first-term PowerPoint filename contains no
+  // subject token, but its scheme slide and lesson slides identify Computer Studies.
+  if (termLabel === '1st Term' && /^E- note Jss 2\\.pptx$/i.test(basename)) {
+    return { ...subjectName, name: 'Computer Studies', fallback: false };
+  }
+
   // The reviewed T3 Fine Art scheme preamble is removed before inference, so
   // its filename is the remaining source evidence for Cultural & Creative Arts.
   if (termLabel === '3rd Term' && basename === 'FINE ART.docx') {
