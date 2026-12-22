@@ -26,3 +26,5 @@ You need no earlier conversation. The repository is the source of truth.
 - Do not start Primary 5. Do not merge into master. No DB, migrations, deployment, curriculum approval or student-access changes.
 
 - Final checked repository state for this recovery pass: master `4a5ac66c12d4a37071d9ff7931b18ff4d5da1f2c`; inventory branch `ac07887c5b674ed52b4c4c9ac7e4e86639025cca` (ahead 9, behind 2 relative to master). The branch was not merged; master was not modified.
+
+- Legacy Mathematics correction (commit `8d8f337a29616326ebc078ec2594d7fe0ed2a574`): `sourceManifest.json` contains 31 P4 Mathematics export records (11/11/9 by term; 24 CONTENT_PRESENT, 7 SHORT_SOURCE_REVIEW). Primary 4 resolver and student topic/lesson/practice routes exist; live availability was not queried. See `FINDING-P4-MAT-LEGACY-001`.
