@@ -40,7 +40,7 @@ Habitat means the environment in which an animal normally lives or is raised.
 
 - **Terrestrial animals:** live mainly on land. Examples include cattle, sheep, goats, pigs, rabbits and chickens.
 - **Aquatic animals:** live in water. Examples include tilapia, catfish, carp and many prawns.
-- **Semi-aquatic animals:** use both land and water environments. Ducks are commonly raised in terrestrial settings but use water for feeding and behaviour; some other farmed species also use both environments.
+- **Semi-aquatic animals:** use both land and water environments for important activities. Some duck species use both environments, but do not classify every duck as semi-aquatic automatically; describe the species and production context being considered.
 
 Habitat is not the same as the place where a farmer temporarily keeps an animal. A fish kept in a tank is still an aquatic animal.
 
@@ -183,6 +183,17 @@ These questions are newly authored for this draft and are not represented as ver
 | 6 | Any two explained challenges, e.g. crossbred offspring have mixed traits/uncertain breed identity; variation in size, purpose, age, sex or performance makes species-only classification inadequate; incomplete parentage records weaken breeding decisions. | 3 |
 
 **Total: 20 marks.** Accept equivalent scientifically accurate responses. Learners must state the classification basis; an animal name alone is not a classification.
+
+
+## Objective-level traceability
+
+| Objective ID | NERDC performance objective | Draft lesson evidence | Evidence still required |
+|---|---|---|---|
+| AG2-NERDC-PO-22-01 | Explain the meaning and identify bases of animal classification. | Sections 1–5; activities 1–2; authored classification questions. | Subject lead confirms the intended meaning of “reproductive system” and approves the classification matrix. |
+| AG2-NERDC-PO-22-02 | Describe the importance of animal classification. | Section 6; assessment question on identification, management and breeding programmes. | Marked learner response and animal-science review. |
+| AG2-NERDC-PO-22-03 | Identify challenges in animal classification. | Section 7; assessment question on crossbreeding and within-species variation. | Local examples and marked learner response. |
+
+**NERDC competencies/values:** collaboration and ICT/digital competence are proposed through group classification and teacher-approved online research. Learners should record their source and explain the basis used. A farm visit is optional and requires permission, biosecurity, supervision and animal-welfare controls.
 
 ## Evidence and approval required before package integration
 
