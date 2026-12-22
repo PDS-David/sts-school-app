@@ -2,7 +2,7 @@
 
 **Branch:** `investigation/student-curriculum-inventory`
 **Master baseline SHA:** `eef381ddef8671e038ea3f8785570aa028db4f0c` (inspected 2026-12-19)
-**Overall status:** IN PROGRESS. Owner decision (2026-12-19): revised NERDC is the standard for every class. Primary 1 SOURCE-COMPLETE: all 13 offerings now have a revised NERDC source; staging, validation, approval and student-facing checks still UNVERIFIED. Primary 2 is PARTIALLY SOURCED (9 of 13 offerings). Primary 3 onward not started.
+**Overall status:** IN PROGRESS. Owner decision (2026-12-19): revised NERDC is the standard for every class. Primary 1 SOURCE-COMPLETE: all 13 offerings now have a revised NERDC source; staging, validation, approval and student-facing checks still UNVERIFIED. Primary 2 is PARTIALLY SOURCED (11 of 13 offerings); Igbo and Arabic remain SOURCE MATERIAL REQUIRED — OWNER DOES NOT HAVE DOCUMENT. Their app delivery readiness is separately UNVERIFIED. Primary 4 English Studies is source-detailed (19 topics; owner-uploaded PDF fingerprint reverified 2026-12-22); Primary 4 Mathematics is source-detailed (22 topics; owner-uploaded September 2025 PDF fingerprinted and page extraction archived). A separate legacy Primary 4 Mathematics export contains 31 records (11/11/9 across terms; 24 CONTENT_PRESENT, 7 SHORT_SOURCE_REVIEW); no one-to-one revised-NERDC mapping or live DB availability is claimed. Primary 4 Yoruba, Igbo and Hausa remain blocked because their expected PDFs were not available in the 2026-12-22 execution context. Primary 3 and the remaining Primary 4–6 offerings otherwise not started.
 
 ## 1. Repository baseline (verified 2026-12-19)
 
@@ -22,8 +22,8 @@
 | Class | Status | Notes |
 |---|---|---|
 | Primary 1 | SOURCES COMPLETE; DELIVERY UNVERIFIED | Standard fixed: revised NERDC. Sourced from owner uploads: English (24 topics), Mathematics (19), Yoruba (17), Igbo (14), Hausa (23), Basic Science (11), PHE (9), CRS (11), Islamic Studies (6), Arabic (5), CCA (16, full body), Social and Citizenship Studies (17), Nigerian History (6). No Primary 1 source is outstanding. Not done: revised-vs-legacy comparison for Basic Science, PHE and CCA; term allocation (none in any source). Student-facing checks UNVERIFIED. See FINDING-P1-ENG/MAT/YOR/IGB/HAU/BSC/PHE/CRS/ISL/ARA/CCA/SCS/HIS |
-| Primary 2 | PARTIAL SOURCES (9 of 13); DELIVERY UNVERIFIED | Sourced from owner uploads: English (16 topics), Mathematics (15), Yoruba (18), Hausa (20), Nigerian History (6 body topics; source TOC lists 7, owner to confirm), Islamic Studies (7), CRS (18), PHE (13), Basic Science (12). Still needing a revised NERDC source: Igbo, Social and Citizenship Studies, Cultural & Creative Arts, Arabic. Not done: revised-vs-legacy comparison; term allocation (none in any source). Student-facing checks UNVERIFIED. See FINDING-P2-ENG/MAT/YOR/HAU/HIS/ISL/CRS/PHE/BSC/ALL |
-| Primary 3–6 | NOT_STARTED (register seeded) | Not yet attempted |
+| Primary 2 | PARTIAL SOURCES (11 of 13); DELIVERY UNVERIFIED | Sourced from owner uploads: English (16 topics), Mathematics (15), Yoruba (18), Hausa (20), Nigerian History (6 body topics; source TOC lists 7, owner to confirm), Islamic Studies (7), CRS (18), PHE (13), Basic Science (12), Social and Citizenship Studies (22), Cultural & Creative Arts (18). Still needing a revised NERDC source: Igbo and Arabic (owner confirms neither Primary 2 document is available; see FINDING-P2-IGB-ARA-001). Not done: revised-vs-legacy comparison; term allocation (none in any source). Student-facing checks UNVERIFIED. See FINDING-P2-ENG/MAT/YOR/HAU/HIS/ISL/CRS/PHE/BSC/SCS/CCA/ALL |
+| Primary 3–6 | PARTIAL SOURCE INTAKE | Primary 4 English Studies: 19 topics (FINDING-P4-ENG-001; fingerprint reverified). Primary 4 Mathematics: 22 topics (FINDING-P4-MAT-001). Primary 4 Yoruba/Igbo/Hausa: expected PDFs unavailable in this execution; owner-reported anomalies recorded but not independently verified (FINDING-P4-LANGUAGE-SOURCE-BLOCK-001). Student delivery remains UNVERIFIED. Other Primary 3–6 rows not yet attempted |
 | JSS1–JSS3 | NOT_STARTED | Subject list NOT ESTABLISHED |
 | SS1–SS3 | NOT_STARTED | Subject list NOT ESTABLISHED |
 
@@ -38,3 +38,11 @@ NOT YET PRODUCED. Do not produce it until all 12 classes are investigated.
 ## 6. Records
 
 Register: `STUDENT_CURRICULUM_COVERAGE_REGISTER.csv` · Evidence: `STUDENT_CURRICULUM_EVIDENCE_LEDGER.md` · Completion: `STUDENT_CURRICULUM_COMPLETION_LEDGER.csv` · Handover: `STUDENT_CURRICULUM_RECOVERY_GUIDE.md`
+
+
+## Primary 5 language owner-upload intake (2026-12-22)
+Partial intake only; not subject completion. See `inventory-evidence/FINDING-P5-LANGUAGE-INTAKE-001.md`.
+- Yoruba: source PDF received (30 pages; SHA-256 recorded in finding); 13 overview entries observed, but full topic extraction and original-page character verification remain incomplete.
+- Igbo: PDF absent from supplied ZIP; fingerprint and topic extraction unavailable.
+- Hausa: source PDF received (34 pages; SHA-256 recorded in finding); 19 overview entries observed, but full topic extraction remains incomplete. Primary 5 heading on PDF page 18 confirmed; fifth Waƙa evaluation item is populated as printed.
+- These files are Primary 5, not Primary 4. No runtime readiness, validation or curriculum approval is claimed. Preserve all Primary 4 records.
