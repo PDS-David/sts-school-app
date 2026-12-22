@@ -331,6 +331,18 @@ No learner assessment or practical trading activity for the five revised objecti
 - **Legacy candidate:** Third Term forms of business units / sole proprietorship.
 - **Disposition:** **Candidate overlap.** Verify sources of capital and the business-idea practical. The topic must not be marked covered solely because the legacy scheme mentions business units.
 
+#### Third Term Week One objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy Week One evidence | Disposition |
+|---|---|---|
+| Explain the meaning of sole proprietorship. | The source defines sole proprietorship as a business established and controlled by one person who provides the capital and bears the risks. | Direct content overlap. |
+| Discuss the characteristics of sole proprietorship. | The source lists ownership/management/control by one person, unlimited liability, lack of separate legal personality, lack of perpetual existence, owner-provided capital, risk bearing, limited formalities, sole profit entitlement, common small-business use and profit motive. | Direct content overlap; legal statements should be checked against current Nigerian law before approval. |
+| Identify the sources of capital for a sole proprietorship business. | The source lists personal savings, loans from friends/relatives, bank loans/overdrafts, trade credit, retained profits, grants and other credit facilities. | Direct content overlap. |
+| Discuss the advantages and disadvantages of sole proprietorship. | The source gives separate lists of advantages (ease of setup/management, small capital, quick decisions, flexibility, sole profit, privacy, independence, customer/worker relationships) and disadvantages (capital limits, unlimited liability, no separate legal entity, risk, expansion/continuity and competition limits). | Direct content overlap. |
+| Prepare a basic business idea for a small business enterprise. | No learner task asks students to identify a need, define a product/service, identify customers, assess competitors, estimate start-up/working capital, set prices or present a basic business idea. | Missing; requires a new, clearly labelled practical activity and assessment. |
+
+**Assessment evidence:** the source includes review questions on characteristics, advantages, disadvantages and sources of capital; weekend multiple-choice items on sole-trader identity, start-up capital, features and sources; theory questions on factors affecting business form and limitations of sole traders; and a general-evaluation block. These assess descriptive knowledge but do not assess preparation of a business idea. The current Commerce package has no corresponding Sole Proprietorship lesson, and no implementation or approval status is changed by this crosswalk.
+
 ### 12. Partnership
 - **NERDC locator:** PDF 24; printed footer 12.
 - **Theme / outcome:** Fundamentals of Commerce; analyze simple business scenarios to determine suitable ownership forms and production needs.
