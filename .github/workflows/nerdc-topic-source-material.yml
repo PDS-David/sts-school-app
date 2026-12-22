@@ -273,7 +273,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/curriculum/verification/jss2-source-forensics/ docs/curriculum/incoming/jss2/
+          # Keep timestamped importer_dryrun_log.txt as CI-only diagnostics; commit deterministic evidence only.
+          git add docs/curriculum/verification/jss2-source-forensics/computer_studies_first_term_slides.json
+          git add docs/curriculum/verification/jss2-source-forensics/forensics_summary.json
+          git add docs/curriculum/verification/jss2-source-forensics/importer_dryrun_rows.json
+          git add docs/curriculum/verification/jss2-source-forensics/source_week_markers.csv
+          git add docs/curriculum/verification/jss2-source-forensics/targeted_source_excerpts.md
+          git add docs/curriculum/incoming/jss2/
           if ! git diff --cached --quiet; then
             git commit -m "docs(curriculum): add verified JSS2 source forensics"
             target_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
