@@ -64,6 +64,19 @@ Learners may identify loose/missing fasteners on a decommissioned display or dia
 
 Implements may require adjustment of depth, height, angle, tension or alignment for the task. Incorrect adjustment can damage equipment, injure people, waste inputs or produce poor field results. Adjustments must follow the equipment manual and be made only after the implement is lowered, secured and energy-isolated. Powered, hydraulic and PTO-linked adjustments are professional/competent-person tasks.
 
+### Routine maintenance planning
+
+Maintenance is more reliable when it is planned and recorded. The exact timing must come from the equipment manual and actual operating conditions; the table below gives categories, not universal intervals.
+
+| Maintenance point | Examples of checks | Boundary |
+|---|---|---|
+| Before use | Visual condition, guards, obvious leaks, tyres/tracks, loose/missing parts, clean air intake where visible | A trained operator completes the pre-use inspection; learners may identify items on a diagram/display. |
+| After use | Remove soil/crop residues, inspect for new damage, clean and store securely | Learners may observe or help with safe cleaning of an unpowered hand implement only under teacher supervision. |
+| Scheduled service | Specified lubrication, filters, fasteners, wear parts, calibration and safety-device checks | Competent personnel follow the manual and record the service. |
+| Seasonal/long-term storage | Clean and dry equipment, protect against corrosion/weather, secure cutting edges and prevent unauthorised use | A competent adult prepares and stores machinery safely. |
+
+A maintenance log should identify the machine/implement, date, operating hours where relevant, observation, work carried out, parts used, responsible person and next service point. Do not invent service intervals or lubricant grades.
+
 ## 3. Machinery safety awareness
 
 Before any machinery is used:
@@ -149,3 +162,11 @@ The activity assesses maintenance awareness and safe inspection. It does not cer
 - No term/week allocation is inferred; package integration requires owner/subject-lead approval.
 
 **Disposition:** This supplement addresses the NERDC maintenance topics through explanations and safe inspection evidence. It does not authorise learner maintenance of powered equipment or close practical skills without approved evidence. No package JSON, source registry, database, deployment or student-delivery state has changed. Agricultural Science remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.
+
+
+## References
+
+- NERDC, SS2 Agricultural Science curriculum, physical PDF page 32.
+- International Labour Organization, *Safety and Health in Agriculture*: machinery hazards and safe work practices. https://www.ilo.org/publications/safety-and-health-agriculture
+- Manufacturer's operator and service manuals for the specific equipment. A general lesson cannot replace equipment-specific schedules, lubricant specifications or safety procedures.
+
