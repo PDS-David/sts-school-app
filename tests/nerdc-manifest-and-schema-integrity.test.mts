@@ -74,6 +74,7 @@ test('importer-supported sources are an explicit subset of the manifest with ide
   const p4MathAudit = JSON.parse(read('docs/curriculum/inventory-evidence/OWNER_UPLOAD_BUILD_AUDIT_P4.json'));
   const ownerUploadAudit = {
     ...JSON.parse(read('docs/curriculum/inventory-evidence/P1_OWNER_UPLOAD_BUILD_AUDIT.json')),
+    P1_ENGLISH: { sha256: '3a70834c94502d645a53f5ab00737e9492eba15564eb2071e2ead04307843253', topics: 24 }, // Owner-uploaded bundle carries its pinned source PDF fingerprint; no separate audit sidecar exists.
     ...JSON.parse(read('docs/curriculum/inventory-evidence/P1_OWNER_UPLOAD_BUILD_AUDIT_BATCH2.json')),
     ...JSON.parse(read('docs/curriculum/inventory-evidence/P1_OWNER_UPLOAD_BUILD_AUDIT_BATCH3.json')),
     ...JSON.parse(read('docs/curriculum/inventory-evidence/P2_OWNER_UPLOAD_BUILD_AUDIT.json')),
