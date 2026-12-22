@@ -18,7 +18,7 @@ Import-preparation contribution only. No database was accessed or modified.
 | Basic Technology | 10 | 11 | 9 | 30 | yes |
 | Business Studies | 10 | 10 | 9 | 29 | yes |
 | Civic Education | 10 | 10 | 6 | 26 | yes |
-| Computer Studies | 0 | 9 | 8 | 17 | yes |
+| Computer Studies | 9 | 9 | 8 | 26 | yes |
 | Cultural & Creative Arts | 11 | 9 | 10 | 30 | yes |
 | English Language | 4 | 9 | 11 | 24 | yes |
 | French | 9 | 9 | 9 | 27 | yes |
@@ -27,7 +27,7 @@ Import-preparation contribution only. No database was accessed or modified.
 | Physical & Health Education | 8 | 9 | 11 | 28 | yes |
 | Social Studies | 9 | 10 | 10 | 29 | yes |
 | Yoruba | 10 | 10 | 12 | 32 | yes |
-| **Total** | **114** | **133** | **125** | **372** | |
+| **Total** | **123** | **133** | **125** | **381** | |
 
 Held (not import-ready): Computer Studies 1st Term, 11 scheme rows from `E- note Jss 2.pptx`.
 
@@ -35,10 +35,10 @@ Held (not import-ready): Computer Studies 1st Term, 11 scheme rows from `E- note
 
 | Check | Result |
 |---|---|
-| Every subject in archive represented | 14 subjects represented. Computer Studies 1st Term has **no importer-readable source** (PPTX only, held). |
-| All readable files processed | 41 of 41 DOCX/DOC files parsed. **2 files not processed by the importer**: corrupt `2 MATHEMATICS.docx` (unreadable), `E- note Jss 2.pptx` (unsupported format; read separately with extract-text for the held rows). |
+| Every subject in archive represented | 14 subjects represented. Computer Studies First Term now has nine importer-parsed lesson sections; 11 scheme-only rows remain held. |
+| All readable files processed | 41 of 41 readable DOCX/DOC files parsed; the exact 162-byte Mathematics file was skipped after sibling verification; the Computer Studies PPTX was parsed into nine substantive lesson sections; 11 scheme-table rows remain held. |
 | Independent re-extraction | All files re-extracted with mammoth/word-extractor; per-file week markers compared with importer sections. Differences are listed in `topic_inventory.csv` flags and `subject_coverage_report.csv`. |
-| Order / sequence | `order_index` is contiguous 1..n in every one of the 41 class/subject/term buckets; record ids unique. Source order preserved. |
+| Order / sequence | `order_index` is contiguous 1..n in every one of the 42 class/subject/term buckets; record ids unique. Source order preserved. |
 | Missing weeks | Reported per subject/term in `subject_coverage_report.csv` (within observed range, and Weeks up to 12 not supplied). Many sources stop at Week 10 or have no Revision/Exam weeks; this is reported, not filled. |
 | Exact duplicates | Nested-zip copies: 41 of 42 are byte-identical to the top-level copy. Within rows: one identical-content pair (Home Economics 2nd/3rd Term "REVISION OF LAST TERM'S WORK" — a short placeholder row). Importer reported no duplicate-content blocker. |
 | Possible duplicates | Repeated titles across/within terms (e.g. Yoruba "EKA ISE: EDE/ASA" strand headings, Home Economics "Care of family clothing…", PHE "Tennis", Basic Technology "Angles") are listed in HANDOVER.md; content differs, none altered. |
@@ -51,7 +51,7 @@ Held (not import-ready): Computer Studies 1st Term, 11 scheme rows from `E- note
 Command (dry-run only):
 `cd backend && npx tsx src/db/ingestTopics.ts --root <extracted archive> --school-code secondary`
 
-Result: 372 rows parsed from 41 files, 14 subjects, **AUDIT BLOCKED** by exactly two conditions: 1 file failed to read (`2 MATHEMATICS.docx`) and 1 unsupported format (`E- note Jss 2.pptx`). No duplicate, fallback-subject, collision or suspicious-title blockers. Log: `import_ready/importer_dryrun_log.txt`. The importer will keep blocking until those two files are resolved or excluded by the owner.
+Result: 381 rows parsed from 42 source files, 14 subjects. The importer dry-run passes after the exact Mathematics sibling exception and PPTX extraction. Nine substantive PPTX lesson sections are import-ready; 11 scheme-table rows remain held. No production database connection or write was made. Log: import_ready/importer_dryrun_log.txt.
 Also: 24 rows have source text under 60 characters (scheme-style entries, mostly Revision/Examination weeks and short PHE/Basic Technology items); importer reports them as spot-check items.
 
 ## Existing tests run
@@ -93,9 +93,17 @@ No production or other database connection was made, no credentials other than a
 
 ### Still unresolved
 
-- The 94-slide Computer Studies PPTX has not yet been extracted/reviewed in this branch; the 11 scheme rows remain held and lesson slides 3–94 have not been assessed.
+- The 94-slide Computer Studies PPTX is now parsed into nine substantive lesson sections; 11 scheme-table rows remain held separately.
 - The corrupt 162-byte Mathematics DOCX remains corrupt. The sibling document yields 9 rows (Weeks 1&2–10), but its completeness as the intended source has not been proven.
 - English Language first-term source search across the full archive remains pending.
 - English second-term, Computer Studies second-term, PHE first-term, and all other inventory anomalies remain uncorrected pending source-level review.
 - The individual source-member hashes, full importer dry-run, full unit/integration suite, typecheck and student API retrieval tests have not been run in this branch.
 - No production database write/import, migration, deployment, merge or student-facing release occurred.
+
+
+## 2026-12-22 importer refresh
+
+- The importer dry-run JSON report is the source of truth for all 381 import-ready JSS 2 rows.
+- Computer Studies First Term contributes nine lesson sections parsed from the 94-slide PPTX. Eleven scheme-table entries remain held separately.
+- Missing English First Term weeks and all source week anomalies remain documented; no content or labels were inferred.
+- No production database, migration, seed, import, or deployment was used.

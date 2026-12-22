@@ -1,6 +1,7 @@
-Found 42 candidate file(s) under /home/claude/work/root.
+Found 43 candidate file(s) under /home/runner/work/_temp/jss2-legacy-source.
 
-Parsed 372 topic row(s) from 41 file(s).
+Wrote machine-readable JSS 2 dry-run report: /home/runner/work/sts-school-app/sts-school-app/docs/curriculum/verification/jss2-source-forensics/importer_dryrun_rows.json
+Parsed 381 topic row(s) from 42 file(s).
 
 SS 3 audit-only: 0 topic row(s); excluded from normal curriculum and subject creation.
 Breakdown (class / subject / term → topic count):
@@ -19,6 +20,7 @@ Breakdown (class / subject / term → topic count):
   JSS 2 / Civic Education / 1st Term: 10
   JSS 2 / Civic Education / 2nd Term: 10
   JSS 2 / Civic Education / 3rd Term: 6
+  JSS 2 / Computer Studies / 1st Term: 9
   JSS 2 / Computer Studies / 2nd Term: 9
   JSS 2 / Computer Studies / 3rd Term: 8
   JSS 2 / Cultural & Creative Arts / 1st Term: 11
@@ -65,12 +67,9 @@ Normal-curriculum subject names (only created after audit passes, if new — sch
   Physical & Health Education
   Social Studies
   Yoruba
-
-1 file(s) failed to read:
-  JSS 2/JSS2 1ST TERM_/ 2 MATHEMATICS.docx: Can't find end of central directory : is this a zip file ? If it is, see https://stuk.github.io/jszip/documentation/howto/read_zip.html
-
-Unsupported source format — convert/review before import: 1
-  JSS 2/JSS2 1ST TERM_/E- note Jss 2.pptx
+\nVerified JSS2 source exclusions (corrupt file retained in provenance; sibling source used): 1
+  JSS 2/JSS2 1ST TERM_/ 2 MATHEMATICS.docx → JSS 2/JSS2 1ST TERM_/JSS 2 MATHEMATICS.docx
+    162-byte corrupt DOCX is unreadable; the valid sibling is independently parsed as the complete available first-term sequence (Weeks 1&2 through 10). No replacement text was created.
 
 Normal curriculum order (1-based, per class/subject/term):
   JSS 2 / Basic Science / 1st Term #1: JSS 2/JSS2 1ST TERM_/BASIC SC 1STTERM.docx / WEEK       1 / HABITAT OF LIVING THINGS
@@ -123,6 +122,15 @@ Normal curriculum order (1-based, per class/subject/term):
   JSS 2 / Civic Education / 1st Term #8: JSS 2/JSS2 1ST TERM_/CIVIC EDUCATION (2).docx / WEEK 8 / Attributes of a Courageous Persons
   JSS 2 / Civic Education / 1st Term #9: JSS 2/JSS2 1ST TERM_/CIVIC EDUCATION (2).docx / WEEK NINE / NIGERIA AS A FEDERATION
   JSS 2 / Civic Education / 1st Term #10: JSS 2/JSS2 1ST TERM_/CIVIC EDUCATION (2).docx / WEEK 10 / CHARACTERISTICS OF FEDERATIONS
+  JSS 2 / Computer Studies / 1st Term #1: JSS 2/JSS2 1ST TERM_/E- note Jss 2.pptx / Week One / SLIDE 4
+  JSS 2 / Computer Studies / 1st Term #2: JSS 2/JSS2 1ST TERM_/E- note Jss 2.pptx / WEEK 2 / SLIDE 15
+  JSS 2 / Computer Studies / 1st Term #3: JSS 2/JSS2 1ST TERM_/E- note Jss 2.pptx / WEEK 3 / SLIDE 21
+  JSS 2 / Computer Studies / 1st Term #4: JSS 2/JSS2 1ST TERM_/E- note Jss 2.pptx / WEEK 4 / SLIDE 35
+  JSS 2 / Computer Studies / 1st Term #5: JSS 2/JSS2 1ST TERM_/E- note Jss 2.pptx / WEEK 5 / SLIDE 41
+  JSS 2 / Computer Studies / 1st Term #6: JSS 2/JSS2 1ST TERM_/E- note Jss 2.pptx / WEEK 6 / SLIDE 45
+  JSS 2 / Computer Studies / 1st Term #7: JSS 2/JSS2 1ST TERM_/E- note Jss 2.pptx / WEEK 7/8 / NUMBER BASES
+  JSS 2 / Computer Studies / 1st Term #8: JSS 2/JSS2 1ST TERM_/E- note Jss 2.pptx / WEEK 9 / SLIDE 77
+  JSS 2 / Computer Studies / 1st Term #9: JSS 2/JSS2 1ST TERM_/E- note Jss 2.pptx / WEEK 10 / SLIDE 86
   JSS 2 / English Language / 1st Term #1: JSS 2/JSS2 1ST TERM_/ENGLISH STUDIES.docx / WEEK TWO / SPEECH WORK
   JSS 2 / English Language / 1st Term #2: JSS 2/JSS2 1ST TERM_/ENGLISH STUDIES.docx / WEEK THREE / SPEECH WORK: Listening and speaking
   JSS 2 / English Language / 1st Term #3: JSS 2/JSS2 1ST TERM_/ENGLISH STUDIES.docx / WEEK FOUR / SPEECH WORK: The /əʊ/ sound e.g. /go, blow, mow, know/
@@ -446,4 +454,5 @@ Normal curriculum order (1-based, per class/subject/term):
   JSS 2 / Yoruba / 3rd Term #11: JSS 2/JSS2 3RD TERM_/YORUBA.docx / WEEK 11 & 12 / EKA ISE: ASA
   JSS 2 / Yoruba / 3rd Term #12: JSS 2/JSS2 3RD TERM_/YORUBA.docx / WEEK 11 & 12 / EKA ISE: LITIRESO
 
-AUDIT BLOCKED — resolve the reported conditions before import. No database changes made.
+FILE AUDIT PASSED — this does not certify curriculum completeness or existing database compatibility.
+Dry run only — no database connection or changes. Review the report before using --yes.

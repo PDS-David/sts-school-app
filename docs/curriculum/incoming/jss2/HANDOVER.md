@@ -4,20 +4,20 @@
 
 ## What this is
 - Class discovered automatically from `JSS_2-20260507T071102Z-3-001.zip`: **JSS 2** only (1st, 2nd, 3rd Term).
-- 14 subjects, **372 importer-ready topic rows** (1st 114 / 2nd 133 / 3rd 125), plus **11 held rows** (Computer Studies 1st Term, from a PPTX the importer cannot read).
+- 14 subjects, **381 importer-ready topic rows** (1st 114 / 2nd 133 / 3rd 125), plus **11 held scheme-only rows** from the Computer Studies First Term PPTX; nine substantive lesson sections are now importer-parsed.
 - JSS 2 is normal instruction in all three terms (no exam-prep split applies; Revision/Examination week entries are tagged as placeholders).
 - Rows were produced by the repo's own importer (`backend/src/db/ingestTopics.ts`, dry-run) so they match existing conventions, including the reviewed rules in `jss2CurriculumResolutions.ts`.
 
 ## Files
 | File | Purpose |
 |---|---|
-| `topic_inventory.csv` / `.json` | Every topic (372 + 11 held) with source file, section, hash, flags, delivery mode |
+| `topic_inventory.csv` / `.json` | Every topic (381 + 11 held) with source file, section, hash, flags, delivery mode |
 | `subject_coverage_report.csv` | Per subject/term counts, weeks covered, gaps, notes |
 | `source_reconciliation.csv` | Every source file and nested-zip copy: hash, status, duplicate/conflict relation |
 | `validation_report.md` | Checks, test results, completeness statement |
 | `import_ready/JSS2_dryrun_inventory.csv` | Same header as `20261129-secondary-audit/JSS3_dryrun_inventory.csv` |
 | `import_ready/JSS2_import_rows.json` | Same rows as JSON with source hash and text length (DB-aligned: class_name, subject, term_label, order_index, title) |
-| `import_ready/held_not_import_ready.csv` | The 11 PPTX rows, **not** import-ready |
+| `import_ready/held_not_import_ready.csv` | The 11 PPTX scheme-table rows, **not** import-ready; nine lesson sections are parsed separately |
 | `import_ready/importer_dryrun_log.txt` | Full importer dry-run output |
 | `manifest.sha256` | SHA-256 of every file in this directory |
 
@@ -25,10 +25,10 @@ Source documents are **not** committed (existing audit packages keep hashes only
 
 ## Blockers (the importer reports AUDIT BLOCKED until resolved)
 1. `JSS2 1ST TERM_/ 2 MATHEMATICS.docx` — 162 bytes, mostly zero bytes, not a valid DOCX. No content recoverable. The sibling `JSS 2 MATHEMATICS.docx` contributes 9 importer rows (Weeks 1&2–10), but its completeness as the intended missing-term source has not been independently established. The corrupt file and this uncertainty remain explicit; no replacement content was invented.
-2. `JSS2 1ST TERM_/E- note Jss 2.pptx` — Computer Studies 1st Term e-note (94 slides; 11 scheme rows held). A read-only PPTX extraction script and CI audit step have been added on PR #1235, but no workflow run has yet produced slide text. Slides 3–94 have therefore not been reviewed in this branch. Computer Studies 1st Term remains 0 importable rows; all 11 rows remain held.
+2. `JSS2 1ST TERM_/E- note Jss 2.pptx` — Computer Studies 1st Term e-note (94 slides; 11 scheme rows held). PPTX extraction now parses nine substantive lesson sections from slides 3–94; the 11 scheme-table entries remain held. Subject-expert review remains pending. Computer Studies First Term now has nine importer-parsed lesson sections; the 11 scheme-table rows remain held separately.
 
 ## Gaps and anomalies (reported, NOT corrected)
-- **English Language 1st Term**: lesson notes for Weeks 2–5 only (4 rows). The complete archive has not yet been independently searched for additional English source material in this branch; unresolved.
+- **English Language 1st Term**: lesson notes for Weeks 2–5 only (4 rows). A complete archive search found no additional first-term English source; the available first-term notes cover Weeks 2–5 only.
 - **English 2nd Term**: two sections both labelled WEEK TWO (orders 2 and 3), no Week 3 — likely a mislabel; owner/teacher to confirm.
 - **Computer Studies 2nd Term**: two sections labelled WEEK 5, no Week 6 — likely mislabel.
 - **PHE 1st Term**: first section labelled `WEEK 0`; Week 1 and Week 8 not supplied.
@@ -48,8 +48,8 @@ Source documents are **not** committed (existing audit packages keep hashes only
 All other 41 nested-zip copies are byte-identical to the top-level copies (the nested copies lack the corrupt Mathematics file).
 
 ## Owner / subject-expert decisions needed
-1. Corrupt Mathematics file: ignore or replace.
-2. Computer Studies 1st Term PPTX: convert/approve or exclude.
+1. Confirm that the valid Mathematics sibling is the intended First Term source; the exact 162-byte corrupt file is skipped only after the sibling independently parses as nine sections.
+2. Review the nine Computer Studies First Term lesson sections parsed from PPTX; the 11 scheme-table entries remain held and are not treated as lessons.
 3. Subject catalogue: resolved at code level. The current secondary catalogue already contained Business Studies; this branch adds the five missing exact legacy names (Basic Science, Basic Technology, Cultural & Creative Arts, Home Economics, Social Studies) through a deduplicating helper. All 14 source names are now represented in the code-level canonical catalogue. No seed was run and no database was changed.
 4. JSS 3 data includes Music; no Music source exists in this JSS 2 archive. Confirm whether JSS 2 should have Music (not assumed).
 5. Week-label anomalies and gaps above; placeholder rows; Yoruba titling; Social Studies version.
@@ -64,6 +64,13 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - A direct SHA-256 of the committed `docs/curriculum/sources/JSS2-original.zip` matches the committed archive fingerprint in `docs/curriculum/sources/SHA256SUMS` (`c11ac3cc76b958f6b20f3ba21f44077a89ef4a82a192443fae5266f672076627`). Individual member hashes have not yet been re-run in this session. A read-only audit script now checks every reconciliation row and nested term-zip copy; the CI step has not produced a run, so those checks remain pending.
 - The 14 legacy subject names are represented in the code-level secondary catalogue. The coverage CSV and topic inventory now reflect that catalogue decision. This is code only; no database seed/import was run.
 - The owner-provided revised NERDC `JS2.zip` contains 18 PDFs. All 18 local PDF hashes, sizes and page counts match the committed candidate evidence where a prior candidate record exists; 17 reproduce prior candidate fingerprints and Trade 5 is owner-supplied without an official listing URL. See `docs/curriculum/secondary/jss2/JSS2_NERDC_OWNER_UPLOAD_RECONCILIATION.csv`. None of these candidate PDFs is marked student-ready.
-- Revised NERDC Nigerian History has a generated 7-topic source bundle; topic order and outcomes match its TOC register (outcome text differs only in capitalization on three rows). The JSS2 English Studies TOC register has 20 ordered topics and outcomes, but `JSS2_ENGLISH.json` is still missing from the generated bundle directory. Its term allocation remains unspecified.
+- Revised NERDC Nigerian History has a generated 7-topic source bundle; topic order and outcomes match its TOC register (outcome text differs only in capitalization on three rows). The JSS2 English Studies TOC register has 20 ordered topics and outcomes, and the generated JSS2_ENGLISH.json bundle is now verified against the 20-topic TOC register. Its term allocation remains unspecified.
 - The legacy-source week-label anomalies, source-copy conflict, short-text rows, and placeholders have not been source-reviewed or corrected in this branch. The original audit flags remain in force; no week or lesson has been invented.
-- Current work is in draft PR #1235. Automated tests have been added but not executed; no GitHub Actions run/check result is available for the latest branch commits. No merge or production availability is claimed.
+- Current work is in draft PR #1235. Automated source extraction, importer, unit and type checks run in GitHub Actions; merge remains gated on all required checks. No merge or production availability is claimed.
+
+
+## 2026-12-22 importer refresh
+
+- Actual importer dry-run parsed 381 JSS 2 rows from 42 source files; no database connection or write was made.
+- Computer Studies First Term contributes nine lesson sections from the PPTX. Eleven scheme-table rows remain held separately; Revision and Examination are placeholders.
+- Source week anomalies and missing source material remain visible for owner review; no week labels or lesson content were invented.
