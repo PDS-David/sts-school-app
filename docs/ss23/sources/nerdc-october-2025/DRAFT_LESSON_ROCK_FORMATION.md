@@ -152,7 +152,7 @@ These questions are newly authored for this draft and are not represented as ver
 
 **Question 4 (2 marks).** Give two reasons why knowledge of rocks and their formation is important to agriculture or environmental management.
 
-**Question 5 (3 marks).** A learner observes (a) a rock with interlocking visible crystals, (b) a rock with visible layers of cemented grains, and (c) a rock with mineral bands formed by heat and pressure. Give the most likely rock group for each and one reason.
+**Question 5 (3 marks).** A learner observes (a) a rock with interlocking visible crystals, (b) a rock with visible layers of cemented grains, and (c) a rock with mineral bands formed by heat and pressure. Give the most likely rock group for each and one reason.\n\n**Question 6 (2 marks).** Explain why the rock cycle has no single starting point and give one example of a rock changing through a pathway other than the simplified sequence in the diagram.
 
 ### Suggested answer key and marking guide
 
@@ -162,9 +162,9 @@ These questions are newly authored for this draft and are not represented as ver
 | 2 | Igneous: cooling/solidification of magma or lava (1); sedimentary: accumulation and lithification/precipitation of sediments (1); metamorphic: change of existing rock under heat/pressure/fluids without complete melting (1). | 3 |
 | 3 | Weathering breaks rock down and erosion/transport moves material (1); deposition settles sediment (1); burial/compaction presses sediment and cementation binds grains into rock (1). | 3 |
 | 4 | Any two distinct explanations, e.g. parent material affects soil minerals/properties; helps understand fertility/texture/drainage; informs erosion/land-use decisions; helps water or farm-infrastructure planning. | 2 |
-| 5 | (a) igneous — interlocking crystals (1); (b) sedimentary — cemented grains/layers (1); (c) metamorphic — banding/foliation from metamorphic change (1). | 3 |
+| 5 | (a) igneous — interlocking crystals (1); (b) sedimentary — cemented grains/layers (1); (c) metamorphic — banding/foliation from metamorphic change (1). | 3 |\n| 6 | Rocks can follow different paths and the cycle can begin from any existing rock/material (1); e.g. igneous rock can become metamorphic directly under heat/pressure, or any rock can weather into sediment (1). | 2 |
 
-**Total: 13 marks.** Accept equivalent scientifically accurate wording. Do not require a particular local rock name unless the specimen has been independently identified.
+**Total: 15 marks.** Accept equivalent scientifically accurate wording. Do not require a particular local rock name unless the specimen has been independently identified.
 
 ## Evidence and approval required before package integration
 
@@ -177,3 +177,11 @@ These questions are newly authored for this draft and are not represented as ver
 ## Status
 
 This is an authored, unsequenced draft for NERDC Topic 3. It does not change the package JSON, source registry, database, deployment or student-delivery state. The existing SS2 Agricultural Science package remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.
+
+
+## References
+
+- U.S. Geological Survey, *Collecting Rocks*: characteristics and formation of igneous, sedimentary and metamorphic rocks. https://pubs.usgs.gov/gip/collect1/collectgip.html
+- U.S. Geological Survey, *The Rock Cycle*: pathways and processes among rock types. https://pubs.usgs.gov/of/1994/0636/report.pdf
+- British Geological Survey, *Rocks and Minerals*: rock definitions and formation processes. https://www.bgs.ac.uk/discovering-geology/rocks-and-minerals/
+
