@@ -197,3 +197,14 @@ These questions are newly authored for this draft and are not represented as ver
 ## Status
 
 This is an authored, unsequenced draft for NERDC Topic 20. It does not change the package JSON, source registry, database, deployment or student-delivery state. The existing SS2 Agricultural Science package remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.
+
+
+## References
+
+- NERDC, SS2 Agricultural Science curriculum, physical PDF page 33.
+- FAO, *Sustainable Agricultural Mechanization: A Framework for Africa*: appropriate mechanization, access models, services, sustainability and smallholder constraints. https://www.fao.org/3/ca1136en/CA1136EN.pdf
+- FAO, *Agricultural Mechanization: A Key Input for Sub-Saharan African Smallholders*: machinery selection, service provision, finance and sustainable mechanization. https://www.fao.org/3/i8121en/I8121EN.pdf
+- International Labour Organization, *Safety and Health in Agriculture*: machinery hazards, operator training and safe work practices. https://www.ilo.org/publications/safety-and-health-agriculture
+
+These sources support general mechanization and safety principles. Any current Nigerian policy, financing scheme, machinery subsidy or performance statistic must be verified from an up-to-date official source before inclusion.
+
