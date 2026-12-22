@@ -60,7 +60,7 @@ test('JSS 2 English Studies TOC preserves all 20 source topics and outcomes', ()
   assert.equal(source.source_url, english[0].source_url);
   const builder = readFileSync(path.join(root, 'scripts/build-nerdc-topic-source-material.mjs'), 'utf8');
   assert.match(builder, /JSS2_ENGLISH/);
-  assert.match(builder, /officialPage === 18/);
+  assert.match(builder, /officialPage === ['"]18['"]/);
   assert.match(builder, /Reading and Appreciating class-appropriate plays/);
 });
 
