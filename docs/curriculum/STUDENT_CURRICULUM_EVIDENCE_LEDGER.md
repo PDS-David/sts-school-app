@@ -219,3 +219,27 @@ Format per finding: ID, class, subject, finding, paths, commit, verification dat
 - Evidence paths: `docs/curriculum/primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv`; `docs/curriculum/primary1-6/NERDC_PRIMARY1_6_SUBJECT_OFFERINGS.csv`; `docs/curriculum/nerdc-source-material/P1_IGBO.json`; `docs/curriculum/nerdc-source-material/P1_ARABIC.json`; `docs/curriculum/nerdc-source-material/README.md`; `docs/curriculum/STUDENT_CURRICULUM_COVERAGE_REGISTER.csv`; `docs/curriculum/STUDENT_CURRICULUM_COMPLETION_LEDGER.csv`; `backend/src/db/primaryCurriculumResolutions.ts`; `backend/src/services/studentLearningSubjects.ts`; `backend/src/routes/learning.ts`.
 - Next action: owner must supply authoritative revised NERDC Primary 2 Igbo and Primary 2 Arabic documents (or identify an authorised official source location). After receipt, inspect the actual source and record edition, pages, topics, subtopics and outcomes. Do not infer content from Primary 1, legacy records or general knowledge.
 - Status: SOURCE MATERIAL REQUIRED — OWNER DOES NOT HAVE DOCUMENT. Inventory finding recorded; curriculum intake cannot be completed until authoritative source material is available.
+
+
+## FINDING-P4-ENG-REVERIFY-001
+- Class: Primary 4. Subject: English Studies.
+- Reverification date: 2026-12-22.
+- The owner-uploaded PDF is byte-identical to the existing `docs/curriculum/nerdc-source-material/P4_ENGLISH.json` source bundle: SHA-256 `5178716024e91a9f1b81b474d32724bbc60dbf4ec045940e621a5c3509f6e8a0`, 1,214,109 bytes, 31 physical pages. Existing bundle contains 19 topics and detailed per-topic tables. The prior inventory record is retained; no duplicate topic entry or source bundle was created.
+- Existing source-ingestion commit: `cfab3472854489d2e4a715d67eb5069aabf56bc8`.
+- Status: source fingerprint and existing 19-topic extraction reverified. Term allocation remains unspecified; student package, validation, approval and subject-specific student delivery remain separate/unverified.
+
+## FINDING-P4-MAT-001
+- Class: Primary 4. Subject: Mathematics.
+- Source: owner-uploaded `MATHEMATICS FOR PRIMARY 4`, NERDC New Revised Basic Education Curriculum, September 2025; 36 physical PDF pages (physical page 36 is blank); 5,517,557 bytes; SHA-256 `88722082b7f69af82cc7a1575488a4fad3917906c30620811037a45a859e7697`.
+- The overview table on physical page 11 contains 22 topic rows. The 22 body tables run in sequence on physical pages 14–35. Topic titles, page-level learning outcomes and focal competencies are indexed in `nerdc-source-material/P4_MATHEMATICS.json`; the page-layout text extraction for physical pages 10, 11 and 14–35 is preserved in `inventory-evidence/P4-MATHEMATICS-PDF-TEXT.json.gz`. No term allocation is specified.
+- Topic sequence: Whole Numbers; Whole Numbers (Contd.); Whole Numbers (Contd.); Fractions; Addition and Subtraction; Addition and Subtraction continued; Addition and Subtraction continued; Multiplication (1); Multiplication (2); Division; Estimation; Open sentence; Money 1; Money 2; Length; Weight; Time; Area; Capacity; Plane shapes; Three dimensional shapes; Bar graph.
+- Source anomalies retained without correction: (1) physical page 10 (printed ix) says “BST curriculum” in the overview sentence; (2) physical page 30 (printed 17), Time performance objectives are numbered 1, 3, 4, 5, 6, with item 2 absent. The original page images for physical pages 10, 11, 14 and 30 were inspected.
+- Repository check: no P4 Mathematics source bundle or student package was found in the inspected `nerdc-source-material` or `backend/src/db/primary4` paths. The new JSON is a source inventory, not a student package. Generic Primary/JSS learning routes exist in the repository, but this class/subject's live API availability is not established. Package validation, curriculum approval, AI lesson availability and practice availability remain UNVERIFIED; no database/API access was used.
+- Validation: source fingerprint recomputed; 22 overview rows matched 22 body-page records; page sequence 14–35 is contiguous; no missing topic row in the extracted inventory. No importer/package validation or live student test was run.
+- Status: FINDINGS_SAVED; inventory-only. Owner term allocation and approval are outstanding.
+
+## FINDING-P4-LANGUAGE-SOURCE-BLOCK-001
+- Class: Primary 4. Subjects: Yoruba, Igbo and Hausa.
+- The user assignment expected these three PDFs, but only the P4 English Studies and P4 Mathematics PDFs were available in this execution context. No Yoruba, Igbo or Hausa binary was accessible to fingerprint or inspect; no topic count, page sequence or extraction is claimed for them.
+- Owner-reported anomalies are preserved as unverified leads, not source findings: Yoruba garbled tone marks/letters (requires original page-image inspection); Igbo includes numbers 1–500 and addition/subtraction in the language curriculum; Hausa has a Primary 5 heading on PDF page 18 and an empty fifth Waƙa assessment item.
+- Status: BLOCKED_SOURCE_NOT_AVAILABLE_IN_SESSION. Re-upload each exact Primary 4 PDF; do not substitute another class, legacy curriculum or general knowledge, and do not silently correct the reported anomalies.
