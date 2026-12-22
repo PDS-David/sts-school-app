@@ -582,8 +582,20 @@ The phrase “stock turnover” appears only in a multiple-choice question about
   3. Discuss the responsibilities of investors in the capital market.
   4. Explain the benefits and challenges of investing in different types of securities.
   5. State the meaning and importance of stock-market information.
-- **Legacy candidate:** No exact legacy Commerce topic or current lesson identified.
-- **Disposition:** **New / unclear.** Keep educational explanations distinct from personal investment advice and avoid promoting products or guaranteeing returns.
+- **Legacy candidate:** Third Term Week Ten “Other Financial Institutions” (merchant/development banks, issuing houses, unit-trust managers and securities underwriting); Third Term Week Six lists shares/securities as possible collateral.
+- **Disposition:** **Partial contextual overlap only.** The legacy source names some capital-market institutions/instruments but does not teach investing or investor decision-making.
+
+#### Third Term financial-institution objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Describe the various investments that can be made in the capital market. | The source mentions shares/securities as collateral, merchant banks acting as issuing houses to assist public share sales, unit-trust managers, development banks underwriting securities and treasury bills. | Partial context only; no systematic investor options lesson or participation procedure. |
+| State the meaning and types of derivatives. | No explanation or classification of derivatives appears in the legacy source. | Missing. |
+| Discuss the responsibilities of investors in the capital market. | No investor-rights/responsibilities, due diligence, risk tolerance, diversification, disclosure or market-conduct lesson appears. | Missing. |
+| Explain the benefits and challenges of investing in different types of securities. | The source discusses bank/security collateral and financial institutions' services, not the benefits/risks of securities investment from an investor's perspective. | Missing. |
+| State the meaning and importance of stock-market information. | No lesson on stock-market information, price quotations, market indices, company disclosures or investor research appears. The phrase “sold on the stock exchange” occurs only as a multiple-choice distractor. | Missing. |
+
+**Assessment evidence:** the source assesses merchant-bank/development-bank functions and some banking instruments. It does not assess capital-market investment options, derivatives, investor responsibilities, securities risk/benefit analysis or stock-market information. The current Commerce package has no Investing in the Capital Market lesson. Keep this educational comparison separate from personal investment recommendations.
 
 ### 22. Financial Technology
 - **NERDC locator:** PDF 34; printed footer 22.
