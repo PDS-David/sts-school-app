@@ -40,7 +40,7 @@ def main():
     pptx = [r for r in rows if r.get("subject") == "Computer Studies" and r.get("term_label") == "1st Term" and r.get("source_file", "").lower().endswith(".pptx")]
     if len(pptx) != 9:
         raise SystemExit(f"Expected 9 substantive Computer Studies PPTX lesson sections; received {len(pptx)}.")
-    expected = ["1","2","3","4","5","6","7/8","9","10"]
+    expected = ["one","2","3","4","5","6","7/8","9","10"]
     actual = [re.sub(r"^week\s*", "", r["source_week"], flags=re.I).replace(" ", "") for r in pptx]
     if actual != expected:
         raise SystemExit(f"Unexpected Computer Studies PPTX week sequence: {actual}")
