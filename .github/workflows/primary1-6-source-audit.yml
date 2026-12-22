@@ -150,6 +150,10 @@ jobs:
           verify_zip "1cb76583aaa8ecf145e1cd394a3c72be06c34432f625b45c61f6d3af4fe8e4b4" "$src/BASIC_FIVE-20260506T172525Z-3-001.zip"
           verify_zip "59d6cbebc0542f5d6edded151c18499658c101a208fc6c362bec2a2645d2a466" "$src/BASIC_SIX-20260507T065850Z-3-001.zip"
 
+          echo "BASIC_FIVE_ARCHIVE_MEMBERS_BEGIN"
+          unzip -l "$src/BASIC_FIVE-20260506T172525Z-3-001.zip"
+          echo "BASIC_FIVE_ARCHIVE_MEMBERS_END"
+
           {
             echo "### Primary archive integrity"
             echo
