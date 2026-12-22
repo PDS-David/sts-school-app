@@ -97,8 +97,22 @@ The First-Term source has no explicit subject line and the Third-Term source use
   5. Distinguish between nutrient-deficiency and excess disorders.
   6. Select appropriate food based on its nutrients.
   7. Identify diet-related diseases and their prevention.
-- **Legacy candidate:** No authored lesson or verified objective-level coverage.
-- **Disposition:** **New / unclear.** The revised topic requires nutrient classes, sources, functions, deficiency and excess disorders, food selection and diet-related disease prevention. Verify the exact legacy source body before finalizing a missing-content claim.
+- **Legacy candidate:** First Term Weeks Four–Eight (basic food nutrients, carbohydrates, proteins, fats/oils, vitamins, minerals and water); Second Term food tests.
+- **Disposition:** **Strong legacy-source overlap for classes, sources and functions; partial for excess disorders, food selection and disease prevention.** No current package lesson exists, and multiple nutrient/health claims require fact review.
+
+#### First Term Weeks Four–Eight / Second Term objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain food and food nutrients. | Week One defines food and nutrients; Weeks Four–Eight explain macro- and micronutrients and nutrient groups. | Direct content overlap. |
+| Identify the various classes of food nutrients. | The source covers carbohydrates, proteins, fats/oils, vitamins, minerals and water and distinguishes macro/micronutrients. | Direct content overlap; source classification terminology needs review. |
+| Discuss sources of food nutrients. | Each nutrient section lists food sources, including grains/tubers, legumes, animal products, oils, fruits, vegetables, dairy and water. Second Term food tests add practical identification of nutrient groups. | Direct content overlap; local examples and accuracy need review. |
+| Explain the functions of food nutrients in the body. | Weeks Four–Eight describe energy, growth, tissue repair, immunity, blood formation, bone/teeth development, regulation and other nutrient functions. | Direct content overlap; some claims require qualified review. |
+| Distinguish between nutrient-deficiency and excess disorders. | The source describes protein-deficiency disorders (kwashiorkor/marasmus), vitamin/mineral deficiency effects and obesity from excess fat intake. It does not systematically compare deficiency and excess disorders across all nutrient groups. | Partial. |
+| Select appropriate food based on its nutrients. | The source provides nutrient-source lists but no structured food-selection scenario or meal-choice activity based on nutrient requirements. | Partial. |
+| Identify diet-related diseases and their prevention. | The source names selected deficiency disorders and obesity but does not systematically cover diet-related diseases and prevention strategies. | Partial. |
+
+**Assessment and source-quality evidence:** the source includes questions on nutrient classes, sources, functions and selected deficiency disorders; Second Term food tests provide practical identification. No complete answer key or food-selection/disease-prevention assessment is supplied. Nutrient classifications and health claims (including some vitamin/mineral statements) require qualified fact review before reuse. The current Food and Nutrition package has no authored Concept of Food Nutrients lesson.
 
 ### 3. Local Nigerian Foods and Their Nutritive Values
 - **Locator:** PDF 15; printed footer 4.
