@@ -64,7 +64,6 @@ type SourceTopic = {
   registered_learning_outcome?: string;
   pdf_learning_outcome: string;
   source_material: string;
-  pdf_physical_page?: number | null;
 };
 
 type SourceDocument = {
