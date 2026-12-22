@@ -424,8 +424,19 @@ All five revised objectives therefore require new, clearly labelled content and 
   2. Identify the adjustments in income statement.
   3. Discuss the effects of adjustments on income statement.
   4. Prepare an income statement with adjustments.
-- **Legacy candidate:** No current authored lesson identified.
-- **Disposition:** **New / unclear.** Requires explicit treatment of adjustments and their effects; do not assume that an unadjusted income statement covers this topic.
+- **Legacy candidate:** Third Term Weeks Three–Four “Final Accounts of a Sole Trader” includes closing-stock adjustment and additional information used in preparing the Trading and Profit and Loss Accounts.
+- **Disposition:** **Partial legacy-source overlap; no current package lesson.** The source demonstrates closing-stock adjustment but does not systematically cover the full range of income-statement adjustments or their effects.
+
+#### Third Term Weeks Three–Four objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| State the importance of adjustment in an income statement. | The source explains that additional information accompanying a trial balance may require adjustments and that each note may be used twice in the financial statements. | Partial. |
+| Identify the adjustments in an income statement. | The worked example adjusts closing stock; the source also refers generally to additional information/notes. It does not provide a structured list of accruals, prepayments, depreciation, bad debts or provisions. | Partial; closing stock only is demonstrated. |
+| Discuss the effects of adjustments on an income statement. | The source explains the effect of closing stock on cost of goods sold and asks what happens to profit when closing stock is understated. | Partial. |
+| Prepare an income statement with adjustments. | The worked Trading and Profit and Loss Account includes a closing-stock adjustment from additional information. | Partial; only a narrow adjustment example is supplied. |
+
+**Assessment evidence:** the source includes a weekend question on the effect of understated closing stock and exercises on cost of goods sold and financial statements. No answer key or full adjustment schedule is supplied. The current Financial Accounting package has no Adjustments in Income Statement lesson.
 
 ### 16. Statement of Financial Position
 - **Locator:** PDF 30; printed footer 19.
