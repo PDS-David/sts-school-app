@@ -205,6 +205,22 @@ These questions are newly authored for this draft and are not represented as ver
 
 Teacher records **Observed / Needs support / Not observed** for each item and adds brief comments. This checklist is a proposed assessment tool and requires subject-lead approval.
 
+
+## Objective-level traceability
+
+The following stable IDs correspond to the objective register. This mapping is a draft locator, not evidence that the objectives have been verified or approved.
+
+| Objective ID | NERDC performance objective | Draft lesson evidence | Evidence still required |
+|---|---|---|---|
+| AG2-NERDC-PO-06-01 | Explain the meaning of a nursery and its importance to agriculture. | Sections 1 and 2; authored Question 1. | Subject-lead review and a checked learner response. |
+| AG2-NERDC-PO-06-02 | Describe the factors to consider when establishing a nursery. | Section 3; site-selection group activity; authored Question 3. | Local site/crop validation and a marked site-selection task. |
+| AG2-NERDC-PO-06-03 | Mention the methods of propagation in the nursery. | Section 6; propagation-card activity; authored Question 4. | Verify local crop examples and assess learner classification. |
+| AG2-NERDC-PO-06-04 | Perform transplanting. | Section 7; supervised transplanting activity and observation checklist. | A dated, teacher-signed observation record of actual learner performance. A written response or model-only exercise does not close this skill objective. |
+
+**NERDC competencies/values:** entrepreneurship and collaboration. The group site-selection and nursery-record activities provide proposed opportunities to practise these; the teacher must observe and record the relevant behaviour rather than infer competence from participation alone.
+
+**NERDC learning activities/resources:** the draft uses group discussion, site-selection research/case study, nursery observation (or visual substitute where a visit is unavailable), and supervised transplanting. Proposed resources include pictures/charts/video, a nursery site or model, seedlings, containers, suitable growing medium, water and age-appropriate tools. A real visit and practical remain subject to permission, risk assessment and supervision.
+
 ## Evidence and approval required before package integration
 
 - Confirm crop-specific seedling age, propagation method, growing medium and transplanting depth with a local horticulture specialist; do not apply one rule to every crop.
