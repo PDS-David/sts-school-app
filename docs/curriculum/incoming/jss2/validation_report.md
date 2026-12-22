@@ -82,14 +82,14 @@ No production or other database connection was made, no credentials other than a
 - The committed `JSS2-original.zip` archive's SHA-256 matches `SHA256SUMS`: `c11ac3cc76b958f6b20f3ba21f44077a89ef4a82a192443fae5266f672076627`.
 - The uploaded revised NERDC `JS2.zip` has 18 PDF members. All 18 member hashes, byte sizes and page counts were reproduced locally from the upload. Seventeen match existing LMIS candidate fingerprints; the Trade 5 Computer Hardware/GSM PDF has no prior official JSS2 listing URL and remains owner-supplied evidence only.
 - The Nigerian History bundle contains 7 topics, with non-empty source material, ordered to match the TOC register. Registered and PDF-extracted outcomes match after case normalization.
-- The English Studies TOC register contains 20 ordered topics with non-empty outcomes. The official source PDF URL is reachable and the recorded fingerprint/cover evidence is consistent. The generated `JSS2_ENGLISH.json` bundle is absent; this is an open extraction/build gap.
+- The English Studies TOC register contains 20 ordered topics with non-empty outcomes. The official source PDF URL is reachable and the recorded fingerprint/cover evidence is consistent. The generated `JSS2_ENGLISH.json` bundle exists and is verified against the 20-topic TOC register; its term allocation remains unspecified.
 - The code-level canonical secondary catalogue now includes all 14 legacy JSS 2 subject names. Five names were added without changing or merging revised NERDC subject identities. The inventory/coverage flags have been updated accordingly.
 
-### Added, not yet executed
+### Automated checks executed
 
 - `scripts/audit_jss2_source_archive.py` verifies the archive's individual source-file hashes against `source_reconciliation.csv`, compares nested term-zip copies, extracts the Computer Studies PPTX slide text, checks the 11 held scheme titles, and indexes source week markers.
 - Automated tests cover the 14-subject/three-term counts, order, held PPTX rows, manifest hashes, canonical subject aliases, and the two revised NERDC source registers.
-- A CI job was added to the existing NERDC workflow to run the read-only source forensics. No run/check result has been returned for this branch; do not treat these checks as passed.
+- The NERDC workflow executed the read-only source forensics, real importer dry-run, inventory refresh, source-reference reconciliation, unit/importer regression suite, and typecheck successfully. The run made no production database changes.
 
 ### Still unresolved
 
@@ -97,37 +97,12 @@ No production or other database connection was made, no credentials other than a
 - The corrupt 162-byte Mathematics DOCX remains corrupt. The sibling document yields 9 rows (Weeks 1&2–10), but its completeness as the intended source has not been proven.
 - English Language first-term source search across the full archive remains pending.
 - English second-term, Computer Studies second-term, PHE first-term, and all other inventory anomalies remain uncorrected pending source-level review.
-- The individual source-member hashes, full importer dry-run, full unit/integration suite, typecheck and student API retrieval tests have not been run in this branch.
+- The individual source-member hashes, full importer dry-run, refreshed inventory checks, unit/importer regression suite, and typecheck passed in CI. Student API retrieval coverage remains a separate delivery gate.
 - No production database write/import, migration, deployment, merge or student-facing release occurred.
 
-
 ## 2026-12-22 importer refresh
 
-- The importer dry-run JSON report is the source of truth for all 381 import-ready JSS 2 rows.
-- Computer Studies First Term contributes nine lesson sections parsed from the 94-slide PPTX. Eleven scheme-table entries remain held separately.
-- Missing English First Term weeks and all source week anomalies remain documented; no content or labels were inferred.
-- No production database, migration, seed, import, or deployment was used.
-
-
-## 2026-12-22 importer refresh
-
-- The importer dry-run JSON report is the source of truth for all 381 import-ready JSS 2 rows.
-- Computer Studies First Term contributes nine lesson sections parsed from the 94-slide PPTX. Eleven scheme-table entries remain held separately.
-- Missing English First Term weeks and all source week anomalies remain documented; no content or labels were inferred.
-- No production database, migration, seed, import, or deployment was used.
-
-
-## 2026-12-22 importer refresh
-
-- The importer dry-run JSON report is the source of truth for all 381 import-ready JSS 2 rows.
-- Computer Studies First Term contributes nine lesson sections parsed from the 94-slide PPTX. Eleven scheme-table entries remain held separately.
-- Missing English First Term weeks and all source week anomalies remain documented; no content or labels were inferred.
-- No production database, migration, seed, import, or deployment was used.
-
-
-## 2026-12-22 importer refresh
-
-- The importer dry-run JSON report is the source of truth for all 381 import-ready JSS 2 rows.
-- Computer Studies First Term contributes nine lesson sections parsed from the 94-slide PPTX. Eleven scheme-table entries remain held separately.
-- Missing English First Term weeks and all source week anomalies remain documented; no content or labels were inferred.
-- No production database, migration, seed, import, or deployment was used.
+- The importer dry-run parsed 381 JSS 2 rows from 42 source files and the refreshed inventory passed source-forensics coverage checks.
+- Computer Studies First Term contributes nine lesson sections parsed from the 94-slide PPTX; eleven scheme-table entries remain held separately.
+- English First Term gaps and source week anomalies remain documented; no content or labels were inferred.
+- The source archive audit, refreshed inventory assertions, unit/importer regression tests, and typecheck passed in GitHub Actions. No production database connection, migration, seed, import, or deployment was used.
