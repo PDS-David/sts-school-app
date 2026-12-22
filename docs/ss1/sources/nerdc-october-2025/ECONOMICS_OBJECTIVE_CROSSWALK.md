@@ -210,8 +210,19 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
   2. Outline the different forms of business organization.
   3. State the merits and demerits of each form of business organization.
   4. Outline the steps involved in registering business organizations in Nigeria.
-- **Legacy candidate:** Third Term forms of business units, sole proprietorship, partnership and related ownership material.
-- **Disposition:** **Candidate overlap, not verified.** Verify all ownership forms, merits/demerits and Nigeria-specific registration steps. A general list of business forms does not establish the registration objective.
+- **Legacy candidate:** Second Term Weeks Four–Seven “Firm and Industry”, “Business Organization”, “Joint Stock Companies”, “Co-operative Society” and “Public Enterprises”; Third Term sole proprietorship and partnership.
+- **Disposition:** **Strong legacy-source overlap for forms and merits/demerits; registration objective missing.** The source body covers several business forms but does not teach current Nigerian registration steps.
+
+#### Second Term / Third Term objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning of business organization. | Second Term Week Five introduces business organization and forms; Third Term defines sole proprietorship and partnership. | Direct content overlap. |
+| Outline the different forms of business organization. | The source covers sole proprietorship, partnership, joint-stock companies, co-operative societies and public enterprises. | Direct content overlap for the forms listed. |
+| State the merits and demerits of each form of business organization. | The source gives advantages/disadvantages of sole proprietorship and partnership and discusses merits/demerits of joint-stock, co-operative and public-enterprise forms. | Strong content overlap; verify completeness across every form before assessment approval. |
+| Outline the steps involved in registering business organizations in Nigeria. | The source mentions that limited partnerships are formed/registered under a Limited Partnership Act, but does not provide a current step-by-step Nigerian business-name/company registration process or identify the relevant current agency procedure. | Missing; requires current official Nigerian legal/agency sources and subject-lead approval. |
+
+**Assessment evidence:** the source includes questions on forms, characteristics, merits/demerits, ownership and partner rights. It does not assess the current registration process. The current Economics package has no dedicated Business Organization lesson; the presence of several legacy business-form topics does not establish registration coverage.
 
 ### 8. Population I
 - **Locator:** PDF 19; printed footer 8.
