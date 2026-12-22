@@ -404,8 +404,19 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
   2. Identify the role of ICT in economic activities.
   3. Discuss the merits and demerits of ICT in economic activities.
   4. Interpret the behaviour of a given set of data.
-- **Legacy candidate:** No exact current authored lesson identified.
-- **Disposition:** **New / unclear.** Verify the ICT/data-collection activity and interpretation of real economic data. Do not substitute general computer literacy or a separate Data Processing package without an approved subject mapping.
+- **Legacy candidate:** First Term Weeks Six–Seven “Tools of Economic Analysis” and “Data Collection and Presentation” provide manual statistical/data-interpretation context only.
+- **Disposition:** **No substantive ICT coverage; partial data-interpretation context.** The legacy Economics sources do not teach ICT, digital data collection or digital analysis.
+
+#### Legacy-source evidence check
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning of ICT. | No definition of information and communication technology appears. | Missing. |
+| Identify the role of ICT in economic activities. | No role of ICT in production, trade, finance, services or economic decision-making is taught. | Missing. |
+| Discuss the merits and demerits of ICT in economic activities. | No benefits, risks or limitations of ICT in economic activity are discussed. | Missing. |
+| Interpret the behaviour of a given set of data. | First Term Weeks Six–Seven teach manual tables, graphs, charts, frequency distributions and measures of central tendency. | Partial context: data interpretation is present, but no ICT use is involved. |
+
+**Source-use caution:** the word “computer” appears only as an example of a durable consumer good, not as instruction in ICT. No spreadsheet, database, software, online source or digital data-collection tool is taught or assessed. The current Economics package has no ICT lesson.
 
 ## 3. Consolidated first-pass mapping
 
