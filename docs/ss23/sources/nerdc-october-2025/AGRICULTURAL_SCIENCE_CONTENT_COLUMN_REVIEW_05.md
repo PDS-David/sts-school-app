@@ -86,7 +86,7 @@ This pass compares the NERDC page columns with the current 19-unit school packag
 **Resources:** charts, posters, flashcards, grasses, legumes, hay and silage.  
 **Evaluation guide:** definition/importance; feeds/sources/functions; diet types/uses; balanced diet; malnutrition causes/symptoms/prevention.
 
-**Existing package evidence:** T3 W9–10 covers feed classes, nutrient functions, balanced rations, maintenance/production rations and feed examples. It distinguishes concentrates, roughages, succulents and supplements, and notes species/age/production-stage dependence. Existing open items `AG2-T3-WEED-NOMENCLATURE` is unrelated; the relevant animal-nutrition blockers are `AG2-T3-FEED-THRESHOLD-ANTIBIOTICS` and `AG2-T3-ASSESSMENT-KEYS`.
+**Existing package evidence:** T3 W9–10 covers feed classes, nutrient functions, balanced rations, maintenance/production rations and feed examples. It distinguishes concentrates, roughages, succulents and supplements, and notes species/age/production-stage dependence. The relevant animal-nutrition blockers are `AG2-T3-FEED-THRESHOLD-ANTIBIOTICS` and `AG2-T3-ASSESSMENT-KEYS`.
 
 **Gap / action:** this is a strong candidate match, but verify the full NERDC content against species-specific feed sources/functions, diet types and uses, malnutrition causes/symptoms/prevention, and the practical formulation skill. Do not claim that a general balanced-ration explanation proves a feed-formulation practical. Retain the blocker on fibre thresholds and antibiotic content: do not present antibiotics as nutrients or routine growth-promoting feed additives. Any formulation exercise must use safe, accurately identified feedstuffs and teacher-approved calculations.
 
