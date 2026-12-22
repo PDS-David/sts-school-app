@@ -213,6 +213,18 @@ For a pasture plan/model activity, record whether the learner:
 - includes a grazing/rest or cut-and-carry management plan; and
 - identifies one risk of overgrazing and a suitable control.
 
+
+## Objective-level traceability
+
+| Objective ID | NERDC performance objective | Supplement evidence | Evidence still required |
+|---|---|---|---|
+| AG2-NERDC-PO-13-01 | Explain the meaning and uses of pasture and forage crops. | Section 1; authored Question 1. | Subject-lead review and marked learner response. |
+| AG2-NERDC-PO-13-02 | Describe types and characteristics of pasture and forage crops. | Sections 2–3; authored Question 2. | Confirm full NERDC type/characteristic list and mark learner comparison. |
+| AG2-NERDC-PO-13-03 | Identify common grasses and legumes for grazing. | Section 3; species table and grass/legume sorting activity. | Local specimen/cultivar confirmation and dated learner identification record. |
+| AG2-NERDC-PO-13-04 | Discuss the establishment and management of pasture. | Sections 4–7; establishment sequence, grazing/cut-and-carry, renovation and conservation; Questions 3–6. | Forage/agronomy and animal-nutrition review; approved field/model record where practical skill is claimed. |
+
+The botanical names are reconciled in `DECISION_PASTURE_FORAGE_SPECIES.md`; a Kew accepted name does not establish local presence, cultivar identity or safe feed value.
+
 ## Evidence and approval required before package integration
 
 - Subject lead confirms the intended pasture-type classification and local species list.
