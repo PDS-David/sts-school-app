@@ -296,8 +296,22 @@ All five revised objectives therefore require new, clearly labelled content and 
   5. Prepare and record entries in a petty cash book.
   6. Post totals from the petty cash book to the ledger.
   7. Explain the advantages of the petty cash book.
-- **Legacy candidate:** No current authored lesson identified.
-- **Disposition:** **New / unclear.** Verify types, imprest, expense analysis, recording and ledger posting.
+- **Legacy candidate:** First Term Weeks Nine–Ten “Subsidiary Books” defines the petty cash book as a record of low-value cash payments.
+- **Disposition:** **Partial source overlap only.** The source names and defines the petty cash book but does not teach the seven revised preparation/management objectives.
+
+#### First Term Weeks Nine–Ten objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| State the meaning and purpose of a petty cash book. | The source defines it as a subsidiary book used to record minor/low-value cash payments. | Direct content overlap. |
+| Discuss the different types of petty cash book. | No types or analysis-column formats are described. | Missing. |
+| Describe the imprest system. | The word/concept “imprest” and its replenishment procedure do not appear in the source. | Missing. |
+| Identify expenses recorded in the petty cash book. | The source does not list or classify typical petty expenses. | Missing. |
+| Prepare and record entries in a petty cash book. | No petty-cash format, worked entry or exercise is supplied. | Missing. |
+| Post totals from the petty cash book to the ledger. | No posting of petty-cash analysis-column totals to ledger accounts is demonstrated. | Missing. |
+| Explain the advantages of the petty cash book. | The source gives no structured advantages list beyond identifying the book's use for minor payments. | Partial purpose only. |
+
+**Assessment evidence:** petty cash appears in multiple-choice items as a type of subsidiary book, but there is no imprest, analysis-column, entry-preparation or ledger-posting assessment. The current package has no Petty Cash Book lesson.
 
 ### 11. Bank Reconciliation Statement
 - **Locator:** PDF 23; printed footer 12.
