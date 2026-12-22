@@ -172,6 +172,19 @@ These questions are newly authored for this draft and are not represented as ver
 
 **Total: 20 marks.** The marking guide should award identification and description separately, consistent with the NERDC objective/evaluation wording.
 
+
+## Objective-level traceability
+
+| Objective ID | NERDC performance objective | Draft lesson evidence | Evidence still required |
+|---|---|---|---|
+| AG2-NERDC-PO-20-01 | Discuss problems of agricultural mechanization. | Lesson sections classify technical, economic and environmental problems; authored Questions 1–2. | Subject-lead review of local examples and marked learner explanation. |
+| AG2-NERDC-PO-20-02 | Outline consequences of these problems on agricultural productivity. | Problem-to-productivity links in lesson content and case questions; authored Question 3. | Marked learner response linking each selected problem to a realistic productivity effect. |
+| AG2-NERDC-PO-20-03 | Identify possible solutions. | Solution section and scenario questions; source verb discrepancy is handled in DECISION_MECHANIZATION_SOLUTIONS_VERB_LEVEL.md. | Award identification separately from description; subject lead confirms the two-stage interpretation and checks local feasibility. |
+
+**NERDC competencies/values:** information literacy and ICT/digital competence are proposed through research, source evaluation and comparison of options. Learners should cite the source they used and explain why a proposed solution fits the farm's scale and constraints.
+
+**NERDC learning activities/resources:** individual research, group discussion/presentation, video, posters and flip charts are represented in the draft activities. The lesson is unsequenced and does not prescribe machinery purchases, brands or costs.
+
 ## Evidence and approval required before package integration
 
 - Subject lead reviews the problem categories and locally relevant examples.
