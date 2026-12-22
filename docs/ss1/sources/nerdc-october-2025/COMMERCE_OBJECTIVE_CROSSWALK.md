@@ -558,8 +558,19 @@ The phrase “stock turnover” appears only in a multiple-choice question about
   2. Identify types of financial crime.
   3. Discuss the consequences of engaging in financial crime.
   4. Develop a code of financial ethics.
-- **Legacy candidate:** No exact legacy Commerce topic or current lesson identified.
-- **Disposition:** **New / unclear.** This topic needs a current, age-appropriate and Nigeria-specific treatment; do not assume the general ethics topic covers financial crime.
+- **Legacy candidate:** Third Term Weeks Seven–Eight “The Cheque System” contains narrow material on cheque fraud prevention and safeguards.
+- **Disposition:** **Partial candidate, narrow cheque-fraud subset.** The legacy source does not define financial crime or cover its wider types, consequences or a financial-ethics code.
+
+#### Third Term cheque-system objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| State the meaning of financial crime. | The source mentions preventing fraud through stopped payments and cheque crossing but gives no definition of financial crime. | Missing. |
+| Identify types of financial crime. | The source covers cheque-related risks (fraudulent use, alteration, forgery implications, dishonoured cheques and suspicious payment instructions). It does not classify wider financial crimes such as identity theft, money laundering, investment fraud or digital scams. | Partial only for cheque-related misuse. |
+| Discuss the consequences of engaging in financial crime. | The source explains dishonoured-cheque reasons and risks of open cheques, but does not explain legal, financial, personal or social consequences of financial crime. | Missing / partial context only. |
+| Develop a code of financial ethics. | The source recommends safer cheque practices (crossing, special crossing, stop-payment and safeguards) but provides no ethical code or learner-created code. | Partial safety practice; code-development objective missing. |
+
+**Assessment evidence:** the Week Seven–Eight review questions ask for safeguards against fraudulent cheque use, and the theory block asks for reasons banks dishonour cheques. These are narrow cheque-security assessments, not a complete financial-crime assessment. The current Commerce package has no Financial Crime lesson; a current, age-appropriate and Nigeria-specific treatment is still required.
 
 ### 21. Investing in the Capital Market
 - **NERDC locator:** PDF 33; printed footer 21.
