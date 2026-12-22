@@ -48,6 +48,10 @@ function containsTopicTitle(block, topic) {
 }
 
 function sourceHeadingFor(sourceId, topic, officialPage) {
+  // The Primary 4 BDL PDF text layer splits the final letter of "Programming"
+  // into a separate cell fragment on printed page 16; preserve the TOC title
+  // while matching that exact source-layout extraction.
+  if (sourceId === 'P4_BDL' && officialPage === '17' && topic === 'Programming a Game environment') return 'Programmin g a Game environment';
   if (sourceId === 'JSS2_ENGLISH' && officialPage === '18') return 'Reading and Appreciating class-appropriate plays';
   if (sourceId === 'JSS2_ENGLISH' && officialPage === '19') return 'Skit-making';
   if (sourceId === 'SS1_ENGLISH' && officialPage === '31' && topic === 'Comprehension: Cyber Security/Online Safety') return 'Comprehensio n: Cyber Security/Online Safety';
@@ -63,6 +67,7 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
 
 function findTopicHeading(lines, title) {
   const wanted = normalize(title);
+  const compactWanted = wanted.replace(/\s+/g, '');
   const direct = lines.findIndex(line => {
     const candidate = normalize(line);
     if (!candidate) return false;
@@ -94,7 +99,21 @@ function findTopicHeading(lines, title) {
     for (let end = start; end < Math.min(cells.length, start + 8); end++) {
       if (cells[end]) fragments.push(cells[end]);
       const candidate = normalize(fragments.join(' '));
-      if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '))) return start;
+      const compactCandidate = candidate.replace(/\s+/g, '');
+      if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' ')) || compactCandidate === compactWanted || compactCandidate.startsWith(compactWanted)) return start;
+    }
+  }
+  // Some NERDC PDF text layers split a single word across adjacent cells
+  // (for example, "Basic s of Robotics"). If the table-column pass cannot
+  // locate the heading, retry across a short sequence of adjacent lines with
+  // whitespace removed; page-level uniqueness and printed-page checks still
+  // prevent ambiguous topic mappings.
+  for (let start = 0; start < lines.length; start++) {
+    const fragments = [];
+    for (let end = start; end < Math.min(lines.length, start + 6); end++) {
+      if (lines[end].trim()) fragments.push(lines[end].trim());
+      const candidate = normalize(fragments.join(' ')).replace(/\s+/g, '');
+      if (candidate.startsWith(compactWanted)) return start;
     }
   }
   return -1;
@@ -122,7 +141,7 @@ function splitPageBlock(block, rows, sourceId, page, index) {
   }
   const ordered = [...starts].sort((a, b) => a.lineIndex - b.lineIndex);
   const outcomes = lines.map((line, lineIndex) => ({ lineIndex, text: line }))
-    .filter(item => /^\s*Learning\s+Outcome\s*:/i.test(item.text));
+    .filter(item => /Learning\s+Outcomes?\s*:/i.test(item.text));
   return starts.map(item => {
     const position = ordered.findIndex(candidate => candidate.lineIndex === item.lineIndex);
     const nextStart = ordered[position + 1]?.lineIndex ?? lines.length;
@@ -139,7 +158,7 @@ function extractPdfPages(source) {
   const pages = [];
   let globalBlockIndex = 0;
   for (const [pdfPageIndex, pageText] of source.split('\f').entries()) {
-    const matches = [...pageText.matchAll(/^\s*Learning\s+Outcome\s*:/gim)];
+    const matches = [...pageText.matchAll(/Learning\s+Outcomes?\s*:/gim)];
     if (matches.length === 0) continue;
     const footer = pageText.trimEnd().match(/(?:^|\n)\s*(\d{1,3})\s*$/);
     const blocks = matches.map((match, index) => {
@@ -153,6 +172,7 @@ function extractPdfPages(source) {
     pages.push({
       printed_page: footer ? String(Number(footer[1])) : null,
       pdf_page_index: pdfPageIndex + 1,
+      page_text: pageText.trim(),
       blocks,
     });
   }
@@ -188,14 +208,31 @@ for (const source of sources) {
     const tocPage = row[index.official_page];
     const matchTitle = sourceHeadingMatchFor(source.id, topic, tocPage);
     const matchingPages = pdfPages.filter(pdfPage => {
-      const pageMaterial = pdfPage.blocks.map(block => block.source_material).join('\n\n');
-      return findTopicHeading(pageMaterial.split(/\r?\n/), matchTitle) >= 0;
+      return findTopicHeading(pdfPage.page_text.split(/\r?\n/), matchTitle) >= 0;
     });
-    if (matchingPages.length !== 1) {
+    // A short topic label can legitimately recur in explanatory text on another
+    // page. When that happens, prefer the unique page whose printed page number
+    // agrees with the official TOC page; otherwise retain strict unique matching.
+    const printedPageMatches = matchingPages.filter(pdfPage =>
+      String(pdfPage.printed_page ?? '').trim() === String(tocPage).trim()
+    );
+    const previousPrintedPageMatches = matchingPages.filter(pdfPage =>
+      Number(pdfPage.printed_page) === Number(tocPage) - 1
+    );
+    const nextPrintedPageMatches = matchingPages.filter(pdfPage =>
+      Number(pdfPage.printed_page) === Number(tocPage) + 1
+    );
+    const selectedPages = printedPageMatches.length === 1 ? printedPageMatches
+      : previousPrintedPageMatches.length === 1 ? previousPrintedPageMatches
+      : nextPrintedPageMatches.length === 1 ? nextPrintedPageMatches
+      : matchingPages;
+    if (selectedPages.length !== 1) {
       throw new Error(source.id + ': topic "' + topic + '" on TOC page ' + tocPage +
-        ' matched ' + matchingPages.length + ' PDF pages by exact topic-column heading. Refusing ambiguous or missing mapping.');
+        ' matched ' + matchingPages.length + ' PDF pages by exact topic-column heading; printed-page matches: ' +
+        printedPageMatches.length + ' exact, ' + previousPrintedPageMatches.length + ' one page earlier, ' +
+        nextPrintedPageMatches.length + ' one page later. Refusing ambiguous or missing mapping.');
     }
-    return { row, pageMaterial: matchingPages[0], matchTitle };
+    return { row, pageMaterial: selectedPages[0], matchTitle };
   });
 
   const pageGroups = new Map();
@@ -213,7 +250,7 @@ for (const source of sources) {
     const pageMaterial = assignments[0].pageMaterial;
     const pageRows = assignments.map(assignment => assignment.row);
     const tocPage = pageRows[0][index.official_page];
-    const combinedMaterial = pageMaterial.blocks.map(block => block.source_material).join('\n\n');
+    const combinedMaterial = pageMaterial.page_text;
     const mapped = splitPageBlock(combinedMaterial, pageRows, source.id, tocPage, index);
     const blockIndices = pageMaterial.blocks.map(block => block.source_block_index);
     blockIndices.forEach(blockIndex => mappedBlockIndices.add(blockIndex));
@@ -221,7 +258,7 @@ for (const source of sources) {
     for (const item of mapped) {
       const row = item.row;
       const topic = row[index.topic];
-      const outcomeMatches = [...item.sourceMaterial.matchAll(/^\s*Learning\s+Outcome\s*:\s*([^\r\n]+)/gim)];
+      const outcomeMatches = [...item.sourceMaterial.matchAll(/^\s*Learning\s+Outcomes?\s*:\s*([^\r\n]+)/gim)];
       const pdfOutcome = [...new Set(outcomeMatches.map(match => match[1].trim()).filter(Boolean))].join('; ');
       if (!pdfOutcome) throw new Error(source.id + ': missing PDF learning outcome for ' + topic);
       topics.push({
