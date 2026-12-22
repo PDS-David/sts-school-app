@@ -103,7 +103,7 @@ def main() -> None:
         for info in nested.infolist():
             if info.is_dir(): continue
             file_count += 1; inner_data = nested.read(info.filename)
-            term_match = re.search(r"(1ST|2ND|3RD)\\s+TERM", Path(zip_path).name, re.I)
+            term_match = re.search(r"(1ST|2ND|3RD)\s+TERM", Path(zip_path).name, re.I)
             term_key = term_match.group(1).upper() if term_match else None
             top_folder = next((row["term_folder"] for row in reconciliation
                                if term_key and term_key in row["term_folder"].upper()), None)
@@ -129,7 +129,7 @@ def main() -> None:
     for row in reconciliation:
         if row["archive_path"].lower().endswith(".zip"):
             continue
-        term = re.search(r"(1ST|2ND|3RD)\\s+TERM", row["term_folder"], re.I)
+        term = re.search(r"(1ST|2ND|3RD)\s+TERM", row["term_folder"], re.I)
         nested = nested_zip_by_term.get(term.group(1).upper()) if term else None
         expected_hash = row["nested_zip_copy_sha256"]
         matching_members = []
