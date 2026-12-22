@@ -100,17 +100,27 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          target_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/curriculum/nerdc-source-material/
-          if git diff --cached --quiet; then
-            echo "No generated source-material changes to commit."
-          else
+          for attempt in 1 2 3; do
+            git fetch origin "$target_branch"
+            git reset --hard "origin/$target_branch"
+            node scripts/build-nerdc-topic-source-material.mjs --text-dir "$NERDC_TEXT_DIR" --output-dir docs/curriculum/nerdc-source-material --only JSS2_ENGLISH,JSS2_NIGERIAN_HISTORY
+            node --import tsx --test tests/jss2-nerdc-source-register.test.mts
+            git add docs/curriculum/nerdc-source-material/
+            if git diff --cached --quiet; then
+              echo "Generated source material already matches the latest branch."
+              exit 0
+            fi
             git commit -m "docs(curriculum): add verified NERDC topic source material [skip ci]"
-            target_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
-            git pull --rebase origin "$target_branch"
-            git push origin "HEAD:$target_branch"
-          fi
+            if git push origin "HEAD:$target_branch"; then
+              exit 0
+            fi
+            echo "Branch moved during source-material commit; retrying against latest branch (attempt $attempt)." >&2
+          done
+          echo "Could not publish generated source material after three safe retries." >&2
+          exit 1
 
       - name: Upload source material audit and bundles
         uses: actions/upload-artifact@v4
