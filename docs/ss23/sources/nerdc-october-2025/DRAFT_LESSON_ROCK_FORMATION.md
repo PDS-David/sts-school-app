@@ -162,7 +162,8 @@ These questions are newly authored for this draft and are not represented as ver
 | 2 | Igneous: cooling/solidification of magma or lava (1); sedimentary: accumulation and lithification/precipitation of sediments (1); metamorphic: change of existing rock under heat/pressure/fluids without complete melting (1). | 3 |
 | 3 | Weathering breaks rock down and erosion/transport moves material (1); deposition settles sediment (1); burial/compaction presses sediment and cementation binds grains into rock (1). | 3 |
 | 4 | Any two distinct explanations, e.g. parent material affects soil minerals/properties; helps understand fertility/texture/drainage; informs erosion/land-use decisions; helps water or farm-infrastructure planning. | 2 |
-| 5 | (a) igneous — interlocking crystals (1); (b) sedimentary — cemented grains/layers (1); (c) metamorphic — banding/foliation from metamorphic change (1). | 3 |\n| 6 | Rocks can follow different paths and the cycle can begin from any existing rock/material (1); e.g. igneous rock can become metamorphic directly under heat/pressure, or any rock can weather into sediment (1). | 2 |
+| 5 | (a) igneous — interlocking crystals (1); (b) sedimentary — cemented grains/layers (1); (c) metamorphic — banding/foliation from metamorphic change (1). | 3 |
+| 6 | Rocks can follow different paths and the cycle can begin from any existing rock/material (1); e.g. igneous rock can become metamorphic directly under heat/pressure, or any rock can weather into sediment (1). | 2 |
 
 **Total: 15 marks.** Accept equivalent scientifically accurate wording. Do not require a particular local rock name unless the specimen has been independently identified.
 
