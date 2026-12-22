@@ -47,12 +47,21 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run build
+      - name: Create isolated JSS2 learning API database
+        run: createdb -h localhost -U postgres jss2_test_ci
+        env:
+          PGPASSWORD: postgres
+      - name: Apply backend migrations to isolated JSS2 database
+        run: npm run db:migrate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/jss2_test_ci
       - run: npm run test:online-exams
         env:
           TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/online_exam_test
       - run: npm run test:class-practice
         env:
           TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/online_exam_test
+          JSS2_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/jss2_test_ci
 
   mobile-typecheck:
     runs-on: ubuntu-latest
