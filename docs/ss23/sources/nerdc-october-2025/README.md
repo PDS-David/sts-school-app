@@ -1,0 +1,68 @@
+# SS2 October 2025 NERDC source intake
+
+**Received:** 2026-12-22  
+**Archive:** owner-uploaded `SS2.zip`  
+**Archive SHA-256:** `16be992d5bb390744be23db58b5c0c4ee239dc41d85cde61fbdd0533a1388db7`
+
+## Intake verification
+
+- 31 PDF files; all 31 extracted successfully.
+- 1,122 PDF pages.
+- 4,448,873 characters extracted using `pdftotext -layout`; all files produced non-empty text.
+- 31 per-file SHA-256 values and byte counts are recorded in `manifest.csv`.
+- 696 pages contain a subject curriculum theme and topic-table structure. A first-pass column extraction found 611 candidate topic labels; 85 pages are continuation pages or did not yield a reliable first-column label. These are page-level locator counts, **not a verified count of unique curriculum topics**.
+- Contents-page locators are recorded in the manifest. Some tables span a continuation page.
+
+The original PDFs are not copied into the repository by this intake. The manifest fingerprints identify the owner-supplied files without redistributing them.
+
+## Relationship to existing SS2 materials
+
+The repository's legacy SS2 source register contains 61 source members across 21 subject slugs. The new NERDC set has 16 exact subject-name overlaps with that legacy register:
+
+Agricultural Science, Biology, Catering and Craft Practice, Chemistry, Commerce, Economics, English, Financial Accounting, Food and Nutrition, French, Geography, Government, Literature-in-English, Mathematics, Physics, and Technical Drawing.
+
+One mapping is a candidate alias only: **Citizenship and Heritage Studies** may relate to the existing **Civic Education** package/source slug. It is not silently treated as an exact subject equivalence.
+
+Fourteen NERDC subjects have no exact subject match in the legacy source register: Christian Religious Studies, Digital Technologies, Health Education, Home Management, Islamic Studies, Marketing, Nigerian History, Computer Hardware and GSM Repairs, Beauty and Cosmetology, Crop Production and Horticulture, Livestock Production, Solar PV Systems, Fashion Design and Garment Making, and Visual Arts.
+
+The legacy source register has known source-availability and identity issues that remain in force until independently resolved: Catering Craft has only one SS2 term source (Term 2); Technical Drawing has only Terms 2 and 3; the apparent SS2 Food and Nutrition Term 2 duplicate is actually identical to Term 1 and carries a First-Term header; and SS2 Geography Term 2 has a document-header SS3 mismatch. The new NERDC PDFs do not silently repair or replace those legacy source records.
+
+## Existing SS2 package snapshot on master
+
+All seven existing packages are `PENDING`; their units remain drafts and none is cleared for student delivery.
+
+| Package | Units (T1/T2/T3) | Coverage rows | Open items | Blocking |
+|---|---:|---:|---:|---:|
+| Agricultural Science | 19 (8/6/5) | 116 | 47 | 46 |
+| Biology | 25 (9/8/8) | 38 | 7 | 7 |
+| Chemistry | 28 (10/9/9) | 28 | 4 | 4 |
+| Civic Education | 26 (9/9/8) | 8 | 7 | 7 |
+| Government | 30 (10/10/10) | 6 | 7 | 7 |
+| Mathematics | 31 (10/11/10) | 35 | 9 | 9 |
+| Physics | 26 (8/8/10) | 29 | 3 | 3 |
+
+The six exact package overlaps are Agricultural Science, Biology, Chemistry, Government, Mathematics and Physics. Citizenship and Heritage Studies/Civic Education is the one candidate alias. The new PDFs do not alter any package content, approval state, source registry, database, or deployment.
+
+## Source cover and identity review flags
+
+- Citizenship and Heritage Studies, Commerce, and Digital Technologies have cover-series wording **“NEW REVISED BASIC EDUCATION CURRICULUM”** while their cover class labels say SSS 2. Preserve the printed wording and request source-owner confirmation before classifying the discrepancy.
+- The Citizenship and Heritage Studies and Commerce covers are copyright September 2025; Geography is also September 2025. The other supplied covers are October 2025.
+- The Fashion Design and Garment Making cover prints **“FAHION”**. The manifest preserves the printed cover line and uses the filename/title-page subject candidate separately.
+- The Nigerian History filename says Nigerian History, while the cover title line says **“HISTORY SSS 2”**.
+- Solar's cover uses **“SS 2”** rather than the “SSS 2” spelling used by most other PDFs. Its full title is Solar Photovoltaic (PV) System Installation and Maintenance.
+- The archive contains no non-PDF files.
+
+These are transcription/identity review flags, not evidence that a document is the wrong curriculum.
+
+## Work boundary and next sequence
+
+This is source receipt, fingerprinting, contents-page location and a first-pass comparison with the existing source/package register. It is **not** an objective-level audit, a term/week timetable, or approval to import content.
+
+The active SS23 checkpoint requires Agricultural Science source-fidelity, assessment, practical/safety, rights and subject-lead approval gates to be completed before starting SS2 Biology. Therefore:
+
+1. Reconcile the new NERDC Agricultural Science SS2 PDF topic pages, outcomes, competencies, teaching activities and evaluation guide against the existing SS2 Agricultural Science package and all three legacy term sources.
+2. Resolve source/version and coverage conflicts without inventing week allocations or replacing legacy content silently.
+3. Complete the existing Agricultural Science blockers and approval workflow.
+4. Only then proceed to Biology and the remaining SS2 subjects in the established sequence.
+
+No new SS2 lessons are authored by this intake. The detailed topic-page extraction and outcome-by-outcome reconciliation remain the next work stage.
