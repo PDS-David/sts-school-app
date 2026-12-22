@@ -38,3 +38,11 @@ NOT YET PRODUCED. Do not produce it until all 12 classes are investigated.
 ## 6. Records
 
 Register: `STUDENT_CURRICULUM_COVERAGE_REGISTER.csv` · Evidence: `STUDENT_CURRICULUM_EVIDENCE_LEDGER.md` · Completion: `STUDENT_CURRICULUM_COMPLETION_LEDGER.csv` · Handover: `STUDENT_CURRICULUM_RECOVERY_GUIDE.md`
+
+
+## Primary 5 language owner-upload intake (2026-12-22)
+Partial intake only; not subject completion. See `inventory-evidence/FINDING-P5-LANGUAGE-INTAKE-001.md`.
+- Yoruba: source PDF received (30 pages; SHA-256 recorded in finding); 13 overview entries observed, but full topic extraction and original-page character verification remain incomplete.
+- Igbo: PDF absent from supplied ZIP; fingerprint and topic extraction unavailable.
+- Hausa: source PDF received (34 pages; SHA-256 recorded in finding); 19 overview entries observed, but full topic extraction remains incomplete. Primary 5 heading on PDF page 18 confirmed; fifth Waƙa evaluation item is populated as printed.
+- These files are Primary 5, not Primary 4. No runtime readiness, validation or curriculum approval is claimed. Preserve all Primary 4 records.
