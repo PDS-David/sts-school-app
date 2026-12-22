@@ -1,0 +1,1275 @@
+{
+  "archive": {
+    "path": "docs/curriculum/sources/JSS2-original.zip",
+    "bytes": 17788058,
+    "sha256": "c11ac3cc76b958f6b20f3ba21f44077a89ef4a82a192443fae5266f672076627",
+    "expected_sha256": "c11ac3cc76b958f6b20f3ba21f44077a89ef4a82a192443fae5266f672076627",
+    "hash_match": true,
+    "member_count": 46,
+    "source_reconciliation_rows": 46,
+    "source_file_hashes_match": 46,
+    "source_file_hashes_total": 46,
+    "source_file_hash_mismatches": []
+  },
+  "nested_zips": [
+    {
+      "archive": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "member_count": 14,
+      "zip_sha256": "839ba1baa542fb89c0fef50948ffccf28ee9a16a0921c4c0d3c31bc13de4fcc2"
+    },
+    {
+      "archive": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "member_count": 14,
+      "zip_sha256": "2df9219a0785060b1b9e59962516e656bf8849baecdaea66923a7a93bbf85d0d"
+    },
+    {
+      "archive": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "member_count": 14,
+      "zip_sha256": "3b8c83f28a7e3d5a30cbffe912d1c68191335ad75c667e2ff342796893c929f4"
+    }
+  ],
+  "nested_member_count": 42,
+  "nested_member_relations": {
+    "no_top_level_copy": 42
+  },
+  "nested_member_differences": [
+    {
+      "nested_archive": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "member": "JSS2 3RD TERM /CIVIC.docx",
+      "top_level_path": "JSS 2/JSS2 3RD TERM /CIVIC.docx",
+      "nested_sha256": "c52ee06a447e4de48f7de2f692c9faf860c76e12aa263f6593e71e65ebe110b8",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "member": "JSS2 3RD TERM /SOCIAL STUDIES.docx",
+      "top_level_path": "JSS 2/JSS2 3RD TERM /SOCIAL STUDIES.docx",
+      "nested_sha256": "b9930f3a07f26fad182044528e3fb0785509961db286c6812082855d2b8b014e",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "member": "JSS2 3RD TERM /COMPUTER.docx",
+      "top_level_path": "JSS 2/JSS2 3RD TERM /COMPUTER.docx",
+      "nested_sha256": "cbf0507562330d2bf458a1f4292b2eed67ca654245362935623289c1c1f39b93",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "member": "JSS2 3RD TERM /AGRIC.docx",
+      "top_level_path": "JSS 2/JSS2 3RD TERM /AGRIC.docx",
+      "nested_sha256": "7b984c12f746d7cc1a8bff653cc13b6b3575311de7ace9cc9c3110a3c7bad6b9",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "member": "JSS2 3RD TERM /MATHS.docx",
+      "top_level_path": "JSS 2/JSS2 3RD TERM /MATHS.docx",
+      "nested_sha256": "43586317d5e3c2d4a890e06e12d3facdb5ec09ce2d3c68ea88b3ec3fccc62896",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "member": "JSS2 3RD TERM /HOME ECONS-1.docx",
+      "top_level_path": "JSS 2/JSS2 3RD TERM /HOME ECONS-1.docx",
+      "nested_sha256": "6fb0ac097d5f332ef53faaa04802a8abbe39f5173ba11d0207f8856539d81786",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "member": "JSS2 3RD TERM /BUSINESS STUDIES.docx",
+      "top_level_path": "JSS 2/JSS2 3RD TERM /BUSINESS STUDIES.docx",
+      "nested_sha256": "6ff831cb3e9a387754eb289546b7dd665650d21ec8b9cac561dac52557d22257",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "member": "JSS2 3RD TERM /BASIC TECHNOLOGY.docx",
+      "top_level_path": "JSS 2/JSS2 3RD TERM /BASIC TECHNOLOGY.docx",
+      "nested_sha256": "f677da9ce6e4fe553a115c8e19fdb9a03d7711392ae1507bf90033b87c00768f",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "member": "JSS2 3RD TERM /FRENCH-1.docx",
+      "top_level_path": "JSS 2/JSS2 3RD TERM /FRENCH-1.docx",
+      "nested_sha256": "d2b5826ba4a242133ee2d980285322806a9ff91502682e681c635c52ad367f79",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "member": "JSS2 3RD TERM /PHE.docx",
+      "top_level_path": "JSS 2/JSS2 3RD TERM /PHE.docx",
+      "nested_sha256": "3018c142ff68780bbfd7c50efb28ca28bae7b3e471908255cdae6a1e2be0db51",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "member": "JSS2 3RD TERM /FINE ART.docx",
+      "top_level_path": "JSS 2/JSS2 3RD TERM /FINE ART.docx",
+      "nested_sha256": "853f6ae1cc80c0b649eeb8c86ea5c9baeb46a2735cbbb1c985a34e8b3a09ab06",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "member": "JSS2 3RD TERM /BASIC SCIENCE.docx",
+      "top_level_path": "JSS 2/JSS2 3RD TERM /BASIC SCIENCE.docx",
+      "nested_sha256": "8776872f6399a8edc97c0f9d00f6ae141dbf88f10f89cc7b62e1e6a866578183",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "member": "JSS2 3RD TERM /ENGLISH.docx",
+      "top_level_path": "JSS 2/JSS2 3RD TERM /ENGLISH.docx",
+      "nested_sha256": "4bdc6d11370f35900fdbd507505429eac31d1ea63e2465cd0f57a3228022d50a",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "member": "JSS2 3RD TERM /YORUBA.docx",
+      "top_level_path": "JSS 2/JSS2 3RD TERM /YORUBA.docx",
+      "nested_sha256": "3c29326548560b816140a4768e4b9e70aedeb6294bfb71c3b77672d81f2d1b1d",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "member": "JSS2 2ND TERM /Jss 2 civic edu.docx",
+      "top_level_path": "JSS 2/JSS2 2ND TERM /Jss 2 civic edu.docx",
+      "nested_sha256": "29745e5cbbf5c0ec330f48d39689cb5a8a0b9305a3cb1fbe7f3d84b4ac1009e4",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "member": "JSS2 2ND TERM /jss 2 computer.doc",
+      "top_level_path": "JSS 2/JSS2 2ND TERM /jss 2 computer.doc",
+      "nested_sha256": "a288d30bf6b93a41a29ce32f5847f1de3c7f6430a8c8dfd082627c634d4775c9",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "member": "JSS2 2ND TERM /PHE JS_2.docx",
+      "top_level_path": "JSS 2/JSS2 2ND TERM /PHE JS_2.docx",
+      "nested_sha256": "21379b73dfae87734fa1642a8f01f46bcfad7892a18722772b96d7cab96a5860",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "member": "JSS2 2ND TERM /2ND TERM E-NOTE SOCIAL STUDIES.docx",
+      "top_level_path": "JSS 2/JSS2 2ND TERM /2ND TERM E-NOTE SOCIAL STUDIES.docx",
+      "nested_sha256": "2e512b98e70d26f2f010e6837933620a83b5fec2c9aa57984c339de60402eaf8",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "member": "JSS2 2ND TERM /MATHS.docx",
+      "top_level_path": "JSS 2/JSS2 2ND TERM /MATHS.docx",
+      "nested_sha256": "a1d8911568528cad3a6f6276af324cd8beac6a6ecd56cb53773c62242f76df60",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "member": "JSS2 2ND TERM /JSS 2 SECOND TERM AGRIC SCIENCE (1).docx",
+      "top_level_path": "JSS 2/JSS2 2ND TERM /JSS 2 SECOND TERM AGRIC SCIENCE (1).docx",
+      "nested_sha256": "1b894a07884e47c82024b04a09f67635507e568620f9ad925da6e0d4c7011026",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "member": "JSS2 2ND TERM /BASIC SC 2ND TERM E-NOTE.dox 2.docx",
+      "top_level_path": "JSS 2/JSS2 2ND TERM /BASIC SC 2ND TERM E-NOTE.dox 2.docx",
+      "nested_sha256": "caf96147bca6bb843bf594241a17684eeac8ab8ed4a2ed0e40a7b919ccca137b",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "member": "JSS2 2ND TERM /E-NOTES FOR J.S.S. TWO  H ECONS.docx",
+      "top_level_path": "JSS 2/JSS2 2ND TERM /E-NOTES FOR J.S.S. TWO  H ECONS.docx",
+      "nested_sha256": "bf1c4443e432cd263af84db1ad42d92af37fd327fd9c2f89059a5a8c6ec27720",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "member": "JSS2 2ND TERM /JS 2 FRENCH.docx",
+      "top_level_path": "JSS 2/JSS2 2ND TERM /JS 2 FRENCH.docx",
+      "nested_sha256": "51d746692f4623dec2583c8ee9ef3bb7da12907430803fbf3a61f4bf5e9c9509",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "member": "JSS2 2ND TERM /business_studies JSS2.docx",
+      "top_level_path": "JSS 2/JSS2 2ND TERM /business_studies JSS2.docx",
+      "nested_sha256": "d76e548cdf0527d513fa83a469203feff3b577c33721d2f1c96b65e3bab254e8",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "member": "JSS2 2ND TERM /basic tech.docx",
+      "top_level_path": "JSS 2/JSS2 2ND TERM /basic tech.docx",
+      "nested_sha256": "dd1fb23579dc16e0f89e3263685b6bd1934ff6cd30dac50ada8f412a3d9a8865",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "member": "JSS2 2ND TERM /2. 2nd term YORUBA e note js   2017.docx",
+      "top_level_path": "JSS 2/JSS2 2ND TERM /2. 2nd term YORUBA e note js   2017.docx",
+      "nested_sha256": "97eed492a4ec72ca5947e9af51e11dc4cb3d131e22164a377662bd5bf4ad3953",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "member": "JSS2 2ND TERM /english.js 2.docx",
+      "top_level_path": "JSS 2/JSS2 2ND TERM /english.js 2.docx",
+      "nested_sha256": "6b4a8d8ba2f4e884a98bf6f0565321025206e8d2eb3235e7110f39e9b1024d4a",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "member": "JSS2 2ND TERM /JS 2 FINE ART.docx",
+      "top_level_path": "JSS 2/JSS2 2ND TERM /JS 2 FINE ART.docx",
+      "nested_sha256": "b568f1690a44d1f3a05e89fe35a1f6f30dd47099cabbc0c0958bb8f37e03214d",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "member": "JSS2 1ST TERM /Jss2 Agric.doc",
+      "top_level_path": "JSS 2/JSS2 1ST TERM /Jss2 Agric.doc",
+      "nested_sha256": "acc59ddc78a98ffdf74a41b7cbbcf9729c7c01e5a79ea3fe101bfb2979747956",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "member": "JSS2 1ST TERM /CCA  jss2 ALP 2018.docx",
+      "top_level_path": "JSS 2/JSS2 1ST TERM /CCA  jss2 ALP 2018.docx",
+      "nested_sha256": "eaeb7e308e1ed20f5672c28166b4aab87792d98e1d3cf6d0da888daa2a07e6ec",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "member": "JSS2 1ST TERM /CIVIC EDUCATION (2).docx",
+      "top_level_path": "JSS 2/JSS2 1ST TERM /CIVIC EDUCATION (2).docx",
+      "nested_sha256": "b1b84773945f9ea30d1b3199e6ea52a56a7354dd45c6a00799f9b8a6acb0cbff",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "member": "JSS2 1ST TERM /BUSINESS STUDIES.docx",
+      "top_level_path": "JSS 2/JSS2 1ST TERM /BUSINESS STUDIES.docx",
+      "nested_sha256": "73bb05a5ba2b39cb827eef3c955f6abe144482d36dd8eacab633e127067053c7",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "member": "JSS2 1ST TERM /PHE JS2.docx",
+      "top_level_path": "JSS 2/JSS2 1ST TERM /PHE JS2.docx",
+      "nested_sha256": "400f9104089f78508e35f9d5c6a2ef69844fa12df626d6ea34b4ce8b73ad028b",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "member": "JSS2 1ST TERM /ENGLISH STUDIES.docx",
+      "top_level_path": "JSS 2/JSS2 1ST TERM /ENGLISH STUDIES.docx",
+      "nested_sha256": "093e4e4183a9a97b69f2cd490dd0cb476ff3f3a5284d54e9d5b95b37f10ff7c7",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "member": "JSS2 1ST TERM /HOME ECONS JS 2.docx",
+      "top_level_path": "JSS 2/JSS2 1ST TERM /HOME ECONS JS 2.docx",
+      "nested_sha256": "1518fe07c899b3fa313d428db6d5c5503bb2b153b6d051fd5ee771d3f11f137d",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "member": "JSS2 1ST TERM /JSS 2 MATHEMATICS.docx",
+      "top_level_path": "JSS 2/JSS2 1ST TERM /JSS 2 MATHEMATICS.docx",
+      "nested_sha256": "e45e6c89ce0a940c2e657ed11a660077fce95ef7f071d8b11aeacac60e0c5e72",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "member": "JSS2 1ST TERM /FRENCH Jss2.docx",
+      "top_level_path": "JSS 2/JSS2 1ST TERM /FRENCH Jss2.docx",
+      "nested_sha256": "7342bba0cc513ddf6fa7e3429affbd80b1191f4bbb0e7746a6906e7646d78fdf",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "member": "JSS2 1ST TERM /ENOTE SOCIAL STUDIES JSS2 1ST TERM.docx",
+      "top_level_path": "JSS 2/JSS2 1ST TERM /ENOTE SOCIAL STUDIES JSS2 1ST TERM.docx",
+      "nested_sha256": "da37a04a1e19221e1b98844a06df113d1ecd89cdede641ac626fb0d58bccbb42",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "member": "JSS2 1ST TERM /BASIC TECH.docx",
+      "top_level_path": "JSS 2/JSS2 1ST TERM /BASIC TECH.docx",
+      "nested_sha256": "7ed9ee8de6b8b1cb19e355f0438dca3f4474d203907676361ff7a6a7ea8251a6",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "member": "JSS2 1ST TERM /BASIC SC 1STTERM.docx",
+      "top_level_path": "JSS 2/JSS2 1ST TERM /BASIC SC 1STTERM.docx",
+      "nested_sha256": "b6c9449647a90af2ac73fe0f21699d18afe50becad2ea1398ff9e3f726b2f357",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "member": "JSS2 1ST TERM /E- note Jss 2.pptx",
+      "top_level_path": "JSS 2/JSS2 1ST TERM /E- note Jss 2.pptx",
+      "nested_sha256": "055791a007d36d0a3b8217821a293fcdc6874b855563ffba72649c26554ba77c",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    },
+    {
+      "nested_archive": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "member": "JSS2 1ST TERM /YORUBA.docx",
+      "top_level_path": "JSS 2/JSS2 1ST TERM /YORUBA.docx",
+      "nested_sha256": "c19aea649a75286e5fcbb45cda9a9f9e1070cabec584357b909ff06dd166b3fe",
+      "top_level_sha256": null,
+      "relation": "no_top_level_copy"
+    }
+  ],
+  "legacy_inventory": {
+    "subjects": 14,
+    "subject_names": [
+      "Agricultural Science",
+      "Basic Science",
+      "Basic Technology",
+      "Business Studies",
+      "Civic Education",
+      "Computer Studies",
+      "Cultural & Creative Arts",
+      "English Language",
+      "French",
+      "Home Economics",
+      "Mathematics",
+      "Physical & Health Education",
+      "Social Studies",
+      "Yoruba"
+    ],
+    "term_rows": {
+      "1st Term": 114,
+      "2nd Term": 133,
+      "3rd Term": 125
+    },
+    "total_import_ready_rows": 372,
+    "subject_totals": {
+      "Basic Science": 28,
+      "Basic Technology": 30,
+      "Business Studies": 29,
+      "Cultural & Creative Arts": 30,
+      "Civic Education": 26,
+      "English Language": 24,
+      "Social Studies": 29,
+      "French": 27,
+      "Home Economics": 30,
+      "Mathematics": 22,
+      "Agricultural Science": 20,
+      "Physical & Health Education": 28,
+      "Yoruba": 32,
+      "Computer Studies": 17
+    },
+    "coverage_checks_pass": true,
+    "coverage_mismatches": [],
+    "rows_by_subject_term": {
+      "Agricultural Science|1st Term": 6,
+      "Agricultural Science|2nd Term": 9,
+      "Agricultural Science|3rd Term": 5,
+      "Basic Science|1st Term": 9,
+      "Basic Science|2nd Term": 10,
+      "Basic Science|3rd Term": 9,
+      "Basic Technology|1st Term": 10,
+      "Basic Technology|2nd Term": 11,
+      "Basic Technology|3rd Term": 9,
+      "Business Studies|1st Term": 10,
+      "Business Studies|2nd Term": 10,
+      "Business Studies|3rd Term": 9,
+      "Civic Education|1st Term": 10,
+      "Civic Education|2nd Term": 10,
+      "Civic Education|3rd Term": 6,
+      "Computer Studies|2nd Term": 9,
+      "Computer Studies|3rd Term": 8,
+      "Cultural & Creative Arts|1st Term": 11,
+      "Cultural & Creative Arts|2nd Term": 9,
+      "Cultural & Creative Arts|3rd Term": 10,
+      "English Language|1st Term": 4,
+      "English Language|2nd Term": 9,
+      "English Language|3rd Term": 11,
+      "French|1st Term": 9,
+      "French|2nd Term": 9,
+      "French|3rd Term": 9,
+      "Home Economics|1st Term": 9,
+      "Home Economics|2nd Term": 11,
+      "Home Economics|3rd Term": 10,
+      "Mathematics|1st Term": 9,
+      "Mathematics|2nd Term": 7,
+      "Mathematics|3rd Term": 6,
+      "Physical & Health Education|1st Term": 8,
+      "Physical & Health Education|2nd Term": 9,
+      "Physical & Health Education|3rd Term": 11,
+      "Social Studies|1st Term": 9,
+      "Social Studies|2nd Term": 10,
+      "Social Studies|3rd Term": 10,
+      "Yoruba|1st Term": 10,
+      "Yoruba|2nd Term": 10,
+      "Yoruba|3rd Term": 12
+    }
+  },
+  "held_computer_studies": {
+    "rows": 11,
+    "pptx_path": "JSS 2/JSS2 1ST TERM_/E- note Jss 2.pptx",
+    "pptx_sha256": "055791a007d36d0a3b8217821a293fcdc6874b855563ffba72649c26554ba77c",
+    "slide_count": 94,
+    "slides_with_text": 93,
+    "scheme_slide_text": "FIRST TERM SCHEME OF WORK FOR JSS TWO  \nWEEKS\ncontent \n1\nREVISION\n / CLASSIFICATION OF COMPUTERS\n2\nTHE COMPUTER SYSTEM\n3\nHARDWARE COMPONENTS\n4\nSOFTWARE\n5\nPEOPLE\n WARE\n6\nOPERATING SYSTEM \n7-8\nNUMBER BASES\n9\nCONVERSION OF NUMBER BASES\n10\nUNITS OF STORAGE IN COMPUTER\n11\nREVISION\n12\nEXAMINATION \nCOMPUTER STUDIES",
+    "held_titles_found_on_scheme_slide": 11,
+    "held_title_checks": [
+      {
+        "title": "REVISION / CLASSIFICATION OF COMPUTERS",
+        "found_on_scheme_slide": true
+      },
+      {
+        "title": "THE COMPUTER SYSTEM",
+        "found_on_scheme_slide": true
+      },
+      {
+        "title": "HARDWARE COMPONENTS",
+        "found_on_scheme_slide": true
+      },
+      {
+        "title": "SOFTWARE",
+        "found_on_scheme_slide": true
+      },
+      {
+        "title": "PEOPLE WARE",
+        "found_on_scheme_slide": true
+      },
+      {
+        "title": "OPERATING SYSTEM",
+        "found_on_scheme_slide": true
+      },
+      {
+        "title": "NUMBER BASES",
+        "found_on_scheme_slide": true
+      },
+      {
+        "title": "CONVERSION OF NUMBER BASES",
+        "found_on_scheme_slide": true
+      },
+      {
+        "title": "UNITS OF STORAGE IN COMPUTER",
+        "found_on_scheme_slide": true
+      },
+      {
+        "title": "REVISION",
+        "found_on_scheme_slide": true
+      },
+      {
+        "title": "EXAMINATION",
+        "found_on_scheme_slide": true
+      }
+    ],
+    "lesson_slides_with_text": 92
+  },
+  "english_source_search": {
+    "candidate_count": 2,
+    "candidates": [
+      {
+        "source_file": "JSS 2/JSS2 1ST TERM_/ENGLISH STUDIES.docx",
+        "chars": 28731,
+        "week_markers": [
+          "week 2",
+          "week 4",
+          "WEEK TWO",
+          "WEEK FOUR",
+          "WEEK THREE",
+          "WEEK FOUR",
+          "WEEK FIVE"
+        ]
+      },
+      {
+        "source_file": "JSS 2/JSS2 3RD TERM_/ENGLISH.docx",
+        "chars": 36864,
+        "week_markers": [
+          "week 1",
+          "Week 2",
+          "week 3",
+          "week 4",
+          "WEEK ONE",
+          "WEEK TWO",
+          "WEEK THREE",
+          "WEEK FOUR",
+          "WEEK FIVE",
+          "week 1",
+          "WEEK SIX",
+          "WEEK SEVEN",
+          "WEEK EIGHT",
+          "WEEK NINE",
+          "week four",
+          "WEEK TEN",
+          "WEEK ELEVEN"
+        ]
+      }
+    ]
+  },
+  "week_marker_rows": 446,
+  "extraction_errors": [
+    {
+      "path": "JSS 2/JSS2 1ST TERM_/ 2 MATHEMATICS.docx",
+      "error": "File is not a zip file"
+    }
+  ],
+  "source_hash_checks": [
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM_/ 2 MATHEMATICS.docx",
+      "expected_sha256": "98cb11b52861f75ad6ebbfb0a3471a1717f850dd417598c9cd5b224b48bfd332",
+      "actual_sha256": "98cb11b52861f75ad6ebbfb0a3471a1717f850dd417598c9cd5b224b48bfd332",
+      "expected_bytes": 162,
+      "actual_bytes": 162,
+      "match": true,
+      "process_status": "failed_unreadable"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM_/BASIC SC 1STTERM.docx",
+      "expected_sha256": "b6c9449647a90af2ac73fe0f21699d18afe50becad2ea1398ff9e3f726b2f357",
+      "actual_sha256": "b6c9449647a90af2ac73fe0f21699d18afe50becad2ea1398ff9e3f726b2f357",
+      "expected_bytes": 821001,
+      "actual_bytes": 821001,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM_/BASIC TECH.docx",
+      "expected_sha256": "7ed9ee8de6b8b1cb19e355f0438dca3f4474d203907676361ff7a6a7ea8251a6",
+      "actual_sha256": "7ed9ee8de6b8b1cb19e355f0438dca3f4474d203907676361ff7a6a7ea8251a6",
+      "expected_bytes": 544648,
+      "actual_bytes": 544648,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM_/BUSINESS STUDIES.docx",
+      "expected_sha256": "73bb05a5ba2b39cb827eef3c955f6abe144482d36dd8eacab633e127067053c7",
+      "actual_sha256": "73bb05a5ba2b39cb827eef3c955f6abe144482d36dd8eacab633e127067053c7",
+      "expected_bytes": 33561,
+      "actual_bytes": 33561,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM_/CCA  jss2 ALP 2018.docx",
+      "expected_sha256": "eaeb7e308e1ed20f5672c28166b4aab87792d98e1d3cf6d0da888daa2a07e6ec",
+      "actual_sha256": "eaeb7e308e1ed20f5672c28166b4aab87792d98e1d3cf6d0da888daa2a07e6ec",
+      "expected_bytes": 1026616,
+      "actual_bytes": 1026616,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM_/CIVIC EDUCATION (2).docx",
+      "expected_sha256": "b1b84773945f9ea30d1b3199e6ea52a56a7354dd45c6a00799f9b8a6acb0cbff",
+      "actual_sha256": "b1b84773945f9ea30d1b3199e6ea52a56a7354dd45c6a00799f9b8a6acb0cbff",
+      "expected_bytes": 29538,
+      "actual_bytes": 29538,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM_/E- note Jss 2.pptx",
+      "expected_sha256": "055791a007d36d0a3b8217821a293fcdc6874b855563ffba72649c26554ba77c",
+      "actual_sha256": "055791a007d36d0a3b8217821a293fcdc6874b855563ffba72649c26554ba77c",
+      "expected_bytes": 976186,
+      "actual_bytes": 976186,
+      "match": true,
+      "process_status": "unsupported_format"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM_/ENGLISH STUDIES.docx",
+      "expected_sha256": "093e4e4183a9a97b69f2cd490dd0cb476ff3f3a5284d54e9d5b95b37f10ff7c7",
+      "actual_sha256": "093e4e4183a9a97b69f2cd490dd0cb476ff3f3a5284d54e9d5b95b37f10ff7c7",
+      "expected_bytes": 51076,
+      "actual_bytes": 51076,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM_/ENOTE SOCIAL STUDIES JSS2 1ST TERM.docx",
+      "expected_sha256": "083eb7fa705a6080a0bdabe36eadabca582075af79d69a60ee87c1c7c8b3a0d9",
+      "actual_sha256": "083eb7fa705a6080a0bdabe36eadabca582075af79d69a60ee87c1c7c8b3a0d9",
+      "expected_bytes": 26424,
+      "actual_bytes": 26424,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM_/FRENCH Jss2.docx",
+      "expected_sha256": "7342bba0cc513ddf6fa7e3429affbd80b1191f4bbb0e7746a6906e7646d78fdf",
+      "actual_sha256": "7342bba0cc513ddf6fa7e3429affbd80b1191f4bbb0e7746a6906e7646d78fdf",
+      "expected_bytes": 134158,
+      "actual_bytes": 134158,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM_/HOME ECONS JS 2.docx",
+      "expected_sha256": "1518fe07c899b3fa313d428db6d5c5503bb2b153b6d051fd5ee771d3f11f137d",
+      "actual_sha256": "1518fe07c899b3fa313d428db6d5c5503bb2b153b6d051fd5ee771d3f11f137d",
+      "expected_bytes": 37369,
+      "actual_bytes": 37369,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM_/JSS 2 MATHEMATICS.docx",
+      "expected_sha256": "e45e6c89ce0a940c2e657ed11a660077fce95ef7f071d8b11aeacac60e0c5e72",
+      "actual_sha256": "e45e6c89ce0a940c2e657ed11a660077fce95ef7f071d8b11aeacac60e0c5e72",
+      "expected_bytes": 43537,
+      "actual_bytes": 43537,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM_/Jss2 Agric.doc",
+      "expected_sha256": "acc59ddc78a98ffdf74a41b7cbbcf9729c7c01e5a79ea3fe101bfb2979747956",
+      "actual_sha256": "acc59ddc78a98ffdf74a41b7cbbcf9729c7c01e5a79ea3fe101bfb2979747956",
+      "expected_bytes": 41984,
+      "actual_bytes": 41984,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM_/PHE JS2.docx",
+      "expected_sha256": "400f9104089f78508e35f9d5c6a2ef69844fa12df626d6ea34b4ce8b73ad028b",
+      "actual_sha256": "400f9104089f78508e35f9d5c6a2ef69844fa12df626d6ea34b4ce8b73ad028b",
+      "expected_bytes": 25102,
+      "actual_bytes": 25102,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM_/YORUBA.docx",
+      "expected_sha256": "c19aea649a75286e5fcbb45cda9a9f9e1070cabec584357b909ff06dd166b3fe",
+      "actual_sha256": "c19aea649a75286e5fcbb45cda9a9f9e1070cabec584357b909ff06dd166b3fe",
+      "expected_bytes": 67402,
+      "actual_bytes": 67402,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 2ND TERM_/2. 2nd term YORUBA e note js   2017.docx",
+      "expected_sha256": "97eed492a4ec72ca5947e9af51e11dc4cb3d131e22164a377662bd5bf4ad3953",
+      "actual_sha256": "97eed492a4ec72ca5947e9af51e11dc4cb3d131e22164a377662bd5bf4ad3953",
+      "expected_bytes": 61595,
+      "actual_bytes": 61595,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 2ND TERM_/2ND TERM E-NOTE SOCIAL STUDIES.docx",
+      "expected_sha256": "2e512b98e70d26f2f010e6837933620a83b5fec2c9aa57984c339de60402eaf8",
+      "actual_sha256": "2e512b98e70d26f2f010e6837933620a83b5fec2c9aa57984c339de60402eaf8",
+      "expected_bytes": 35121,
+      "actual_bytes": 35121,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 2ND TERM_/BASIC SC 2ND TERM E-NOTE.dox 2.docx",
+      "expected_sha256": "caf96147bca6bb843bf594241a17684eeac8ab8ed4a2ed0e40a7b919ccca137b",
+      "actual_sha256": "caf96147bca6bb843bf594241a17684eeac8ab8ed4a2ed0e40a7b919ccca137b",
+      "expected_bytes": 138979,
+      "actual_bytes": 138979,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 2ND TERM_/E-NOTES FOR J.S.S. TWO  H ECONS.docx",
+      "expected_sha256": "bf1c4443e432cd263af84db1ad42d92af37fd327fd9c2f89059a5a8c6ec27720",
+      "actual_sha256": "bf1c4443e432cd263af84db1ad42d92af37fd327fd9c2f89059a5a8c6ec27720",
+      "expected_bytes": 33985,
+      "actual_bytes": 33985,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 2ND TERM_/JS 2 FINE ART.docx",
+      "expected_sha256": "b568f1690a44d1f3a05e89fe35a1f6f30dd47099cabbc0c0958bb8f37e03214d",
+      "actual_sha256": "b568f1690a44d1f3a05e89fe35a1f6f30dd47099cabbc0c0958bb8f37e03214d",
+      "expected_bytes": 950819,
+      "actual_bytes": 950819,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 2ND TERM_/JS 2 FRENCH.docx",
+      "expected_sha256": "51d746692f4623dec2583c8ee9ef3bb7da12907430803fbf3a61f4bf5e9c9509",
+      "actual_sha256": "51d746692f4623dec2583c8ee9ef3bb7da12907430803fbf3a61f4bf5e9c9509",
+      "expected_bytes": 24001,
+      "actual_bytes": 24001,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 2ND TERM_/JSS 2 SECOND TERM AGRIC SCIENCE (1).docx",
+      "expected_sha256": "1b894a07884e47c82024b04a09f67635507e568620f9ad925da6e0d4c7011026",
+      "actual_sha256": "1b894a07884e47c82024b04a09f67635507e568620f9ad925da6e0d4c7011026",
+      "expected_bytes": 43365,
+      "actual_bytes": 43365,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 2ND TERM_/Jss 2 civic edu.docx",
+      "expected_sha256": "29745e5cbbf5c0ec330f48d39689cb5a8a0b9305a3cb1fbe7f3d84b4ac1009e4",
+      "actual_sha256": "29745e5cbbf5c0ec330f48d39689cb5a8a0b9305a3cb1fbe7f3d84b4ac1009e4",
+      "expected_bytes": 28401,
+      "actual_bytes": 28401,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 2ND TERM_/MATHS.docx",
+      "expected_sha256": "a1d8911568528cad3a6f6276af324cd8beac6a6ecd56cb53773c62242f76df60",
+      "actual_sha256": "a1d8911568528cad3a6f6276af324cd8beac6a6ecd56cb53773c62242f76df60",
+      "expected_bytes": 116574,
+      "actual_bytes": 116574,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 2ND TERM_/PHE JS_2.docx",
+      "expected_sha256": "21379b73dfae87734fa1642a8f01f46bcfad7892a18722772b96d7cab96a5860",
+      "actual_sha256": "21379b73dfae87734fa1642a8f01f46bcfad7892a18722772b96d7cab96a5860",
+      "expected_bytes": 16931,
+      "actual_bytes": 16931,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 2ND TERM_/basic tech.docx",
+      "expected_sha256": "dd1fb23579dc16e0f89e3263685b6bd1934ff6cd30dac50ada8f412a3d9a8865",
+      "actual_sha256": "dd1fb23579dc16e0f89e3263685b6bd1934ff6cd30dac50ada8f412a3d9a8865",
+      "expected_bytes": 263224,
+      "actual_bytes": 263224,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 2ND TERM_/business_studies JSS2.docx",
+      "expected_sha256": "d76e548cdf0527d513fa83a469203feff3b577c33721d2f1c96b65e3bab254e8",
+      "actual_sha256": "d76e548cdf0527d513fa83a469203feff3b577c33721d2f1c96b65e3bab254e8",
+      "expected_bytes": 54679,
+      "actual_bytes": 54679,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 2ND TERM_/english.js 2.docx",
+      "expected_sha256": "6b4a8d8ba2f4e884a98bf6f0565321025206e8d2eb3235e7110f39e9b1024d4a",
+      "actual_sha256": "6b4a8d8ba2f4e884a98bf6f0565321025206e8d2eb3235e7110f39e9b1024d4a",
+      "expected_bytes": 44232,
+      "actual_bytes": 44232,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 2ND TERM_/jss 2 computer.doc",
+      "expected_sha256": "a288d30bf6b93a41a29ce32f5847f1de3c7f6430a8c8dfd082627c634d4775c9",
+      "actual_sha256": "a288d30bf6b93a41a29ce32f5847f1de3c7f6430a8c8dfd082627c634d4775c9",
+      "expected_bytes": 795136,
+      "actual_bytes": 795136,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 3RD TERM_/AGRIC.docx",
+      "expected_sha256": "7b984c12f746d7cc1a8bff653cc13b6b3575311de7ace9cc9c3110a3c7bad6b9",
+      "actual_sha256": "7b984c12f746d7cc1a8bff653cc13b6b3575311de7ace9cc9c3110a3c7bad6b9",
+      "expected_bytes": 31959,
+      "actual_bytes": 31959,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 3RD TERM_/BASIC SCIENCE.docx",
+      "expected_sha256": "8776872f6399a8edc97c0f9d00f6ae141dbf88f10f89cc7b62e1e6a866578183",
+      "actual_sha256": "8776872f6399a8edc97c0f9d00f6ae141dbf88f10f89cc7b62e1e6a866578183",
+      "expected_bytes": 105203,
+      "actual_bytes": 105203,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 3RD TERM_/BASIC TECHNOLOGY.docx",
+      "expected_sha256": "f677da9ce6e4fe553a115c8e19fdb9a03d7711392ae1507bf90033b87c00768f",
+      "actual_sha256": "f677da9ce6e4fe553a115c8e19fdb9a03d7711392ae1507bf90033b87c00768f",
+      "expected_bytes": 341926,
+      "actual_bytes": 341926,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 3RD TERM_/BUSINESS STUDIES.docx",
+      "expected_sha256": "6ff831cb3e9a387754eb289546b7dd665650d21ec8b9cac561dac52557d22257",
+      "actual_sha256": "6ff831cb3e9a387754eb289546b7dd665650d21ec8b9cac561dac52557d22257",
+      "expected_bytes": 75732,
+      "actual_bytes": 75732,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 3RD TERM_/CIVIC.docx",
+      "expected_sha256": "c52ee06a447e4de48f7de2f692c9faf860c76e12aa263f6593e71e65ebe110b8",
+      "actual_sha256": "c52ee06a447e4de48f7de2f692c9faf860c76e12aa263f6593e71e65ebe110b8",
+      "expected_bytes": 21452,
+      "actual_bytes": 21452,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 3RD TERM_/COMPUTER.docx",
+      "expected_sha256": "cbf0507562330d2bf458a1f4292b2eed67ca654245362935623289c1c1f39b93",
+      "actual_sha256": "cbf0507562330d2bf458a1f4292b2eed67ca654245362935623289c1c1f39b93",
+      "expected_bytes": 281714,
+      "actual_bytes": 281714,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 3RD TERM_/ENGLISH.docx",
+      "expected_sha256": "4bdc6d11370f35900fdbd507505429eac31d1ea63e2465cd0f57a3228022d50a",
+      "actual_sha256": "4bdc6d11370f35900fdbd507505429eac31d1ea63e2465cd0f57a3228022d50a",
+      "expected_bytes": 84317,
+      "actual_bytes": 84317,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 3RD TERM_/FINE ART.docx",
+      "expected_sha256": "853f6ae1cc80c0b649eeb8c86ea5c9baeb46a2735cbbb1c985a34e8b3a09ab06",
+      "actual_sha256": "853f6ae1cc80c0b649eeb8c86ea5c9baeb46a2735cbbb1c985a34e8b3a09ab06",
+      "expected_bytes": 863335,
+      "actual_bytes": 863335,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 3RD TERM_/FRENCH-1.docx",
+      "expected_sha256": "d2b5826ba4a242133ee2d980285322806a9ff91502682e681c635c52ad367f79",
+      "actual_sha256": "d2b5826ba4a242133ee2d980285322806a9ff91502682e681c635c52ad367f79",
+      "expected_bytes": 31244,
+      "actual_bytes": 31244,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 3RD TERM_/HOME ECONS-1.docx",
+      "expected_sha256": "6fb0ac097d5f332ef53faaa04802a8abbe39f5173ba11d0207f8856539d81786",
+      "actual_sha256": "6fb0ac097d5f332ef53faaa04802a8abbe39f5173ba11d0207f8856539d81786",
+      "expected_bytes": 29930,
+      "actual_bytes": 29930,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 3RD TERM_/MATHS.docx",
+      "expected_sha256": "43586317d5e3c2d4a890e06e12d3facdb5ec09ce2d3c68ea88b3ec3fccc62896",
+      "actual_sha256": "43586317d5e3c2d4a890e06e12d3facdb5ec09ce2d3c68ea88b3ec3fccc62896",
+      "expected_bytes": 564153,
+      "actual_bytes": 564153,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 3RD TERM_/PHE.docx",
+      "expected_sha256": "3018c142ff68780bbfd7c50efb28ca28bae7b3e471908255cdae6a1e2be0db51",
+      "actual_sha256": "3018c142ff68780bbfd7c50efb28ca28bae7b3e471908255cdae6a1e2be0db51",
+      "expected_bytes": 38549,
+      "actual_bytes": 38549,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 3RD TERM_/SOCIAL STUDIES.docx",
+      "expected_sha256": "b9930f3a07f26fad182044528e3fb0785509961db286c6812082855d2b8b014e",
+      "actual_sha256": "b9930f3a07f26fad182044528e3fb0785509961db286c6812082855d2b8b014e",
+      "expected_bytes": 32376,
+      "actual_bytes": 32376,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 3RD TERM_/YORUBA.docx",
+      "expected_sha256": "3c29326548560b816140a4768e4b9e70aedeb6294bfb71c3b77672d81f2d1b1d",
+      "actual_sha256": "3c29326548560b816140a4768e4b9e70aedeb6294bfb71c3b77672d81f2d1b1d",
+      "expected_bytes": 71443,
+      "actual_bytes": 71443,
+      "match": true,
+      "process_status": "parsed"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 1ST TERM -20230730T165357Z-001.zip",
+      "expected_sha256": "3b8c83f28a7e3d5a30cbffe912d1c68191335ad75c667e2ff342796893c929f4",
+      "actual_sha256": "3b8c83f28a7e3d5a30cbffe912d1c68191335ad75c667e2ff342796893c929f4",
+      "expected_bytes": 3827437,
+      "actual_bytes": 3827437,
+      "match": true,
+      "process_status": "expanded_and_compared"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 2ND TERM -20230730T165400Z-001.zip",
+      "expected_sha256": "2df9219a0785060b1b9e59962516e656bf8849baecdaea66923a7a93bbf85d0d",
+      "actual_sha256": "2df9219a0785060b1b9e59962516e656bf8849baecdaea66923a7a93bbf85d0d",
+      "expected_bytes": 2487612,
+      "actual_bytes": 2487612,
+      "match": true,
+      "process_status": "expanded_and_compared"
+    },
+    {
+      "archive_path": "JSS 2/JSS2 3RD TERM -20230730T165403Z-001.zip",
+      "expected_sha256": "839ba1baa542fb89c0fef50948ffccf28ee9a16a0921c4c0d3c31bc13de4fcc2",
+      "actual_sha256": "839ba1baa542fb89c0fef50948ffccf28ee9a16a0921c4c0d3c31bc13de4fcc2",
+      "expected_bytes": 2576944,
+      "actual_bytes": 2576944,
+      "match": true,
+      "process_status": "expanded_and_compared"
+    }
+  ],
+  "coverage_checks": [
+    {
+      "subject": "Agricultural Science",
+      "term": "1st Term",
+      "expected": 6,
+      "actual": 6,
+      "match": true
+    },
+    {
+      "subject": "Agricultural Science",
+      "term": "2nd Term",
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    {
+      "subject": "Agricultural Science",
+      "term": "3rd Term",
+      "expected": 5,
+      "actual": 5,
+      "match": true
+    },
+    {
+      "subject": "Basic Science",
+      "term": "1st Term",
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    {
+      "subject": "Basic Science",
+      "term": "2nd Term",
+      "expected": 10,
+      "actual": 10,
+      "match": true
+    },
+    {
+      "subject": "Basic Science",
+      "term": "3rd Term",
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    {
+      "subject": "Basic Technology",
+      "term": "1st Term",
+      "expected": 10,
+      "actual": 10,
+      "match": true
+    },
+    {
+      "subject": "Basic Technology",
+      "term": "2nd Term",
+      "expected": 11,
+      "actual": 11,
+      "match": true
+    },
+    {
+      "subject": "Basic Technology",
+      "term": "3rd Term",
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    {
+      "subject": "Business Studies",
+      "term": "1st Term",
+      "expected": 10,
+      "actual": 10,
+      "match": true
+    },
+    {
+      "subject": "Business Studies",
+      "term": "2nd Term",
+      "expected": 10,
+      "actual": 10,
+      "match": true
+    },
+    {
+      "subject": "Business Studies",
+      "term": "3rd Term",
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    {
+      "subject": "Civic Education",
+      "term": "1st Term",
+      "expected": 10,
+      "actual": 10,
+      "match": true
+    },
+    {
+      "subject": "Civic Education",
+      "term": "2nd Term",
+      "expected": 10,
+      "actual": 10,
+      "match": true
+    },
+    {
+      "subject": "Civic Education",
+      "term": "3rd Term",
+      "expected": 6,
+      "actual": 6,
+      "match": true
+    },
+    {
+      "subject": "Computer Studies",
+      "term": "1st Term",
+      "expected": 0,
+      "actual": 0,
+      "match": true
+    },
+    {
+      "subject": "Computer Studies",
+      "term": "2nd Term",
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    {
+      "subject": "Computer Studies",
+      "term": "3rd Term",
+      "expected": 8,
+      "actual": 8,
+      "match": true
+    },
+    {
+      "subject": "Cultural & Creative Arts",
+      "term": "1st Term",
+      "expected": 11,
+      "actual": 11,
+      "match": true
+    },
+    {
+      "subject": "Cultural & Creative Arts",
+      "term": "2nd Term",
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    {
+      "subject": "Cultural & Creative Arts",
+      "term": "3rd Term",
+      "expected": 10,
+      "actual": 10,
+      "match": true
+    },
+    {
+      "subject": "English Language",
+      "term": "1st Term",
+      "expected": 4,
+      "actual": 4,
+      "match": true
+    },
+    {
+      "subject": "English Language",
+      "term": "2nd Term",
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    {
+      "subject": "English Language",
+      "term": "3rd Term",
+      "expected": 11,
+      "actual": 11,
+      "match": true
+    },
+    {
+      "subject": "French",
+      "term": "1st Term",
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    {
+      "subject": "French",
+      "term": "2nd Term",
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    {
+      "subject": "French",
+      "term": "3rd Term",
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    {
+      "subject": "Home Economics",
+      "term": "1st Term",
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    {
+      "subject": "Home Economics",
+      "term": "2nd Term",
+      "expected": 11,
+      "actual": 11,
+      "match": true
+    },
+    {
+      "subject": "Home Economics",
+      "term": "3rd Term",
+      "expected": 10,
+      "actual": 10,
+      "match": true
+    },
+    {
+      "subject": "Mathematics",
+      "term": "1st Term",
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    {
+      "subject": "Mathematics",
+      "term": "2nd Term",
+      "expected": 7,
+      "actual": 7,
+      "match": true
+    },
+    {
+      "subject": "Mathematics",
+      "term": "3rd Term",
+      "expected": 6,
+      "actual": 6,
+      "match": true
+    },
+    {
+      "subject": "Physical & Health Education",
+      "term": "1st Term",
+      "expected": 8,
+      "actual": 8,
+      "match": true
+    },
+    {
+      "subject": "Physical & Health Education",
+      "term": "2nd Term",
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    {
+      "subject": "Physical & Health Education",
+      "term": "3rd Term",
+      "expected": 11,
+      "actual": 11,
+      "match": true
+    },
+    {
+      "subject": "Social Studies",
+      "term": "1st Term",
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    {
+      "subject": "Social Studies",
+      "term": "2nd Term",
+      "expected": 10,
+      "actual": 10,
+      "match": true
+    },
+    {
+      "subject": "Social Studies",
+      "term": "3rd Term",
+      "expected": 10,
+      "actual": 10,
+      "match": true
+    },
+    {
+      "subject": "Yoruba",
+      "term": "1st Term",
+      "expected": 10,
+      "actual": 10,
+      "match": true
+    },
+    {
+      "subject": "Yoruba",
+      "term": "2nd Term",
+      "expected": 10,
+      "actual": 10,
+      "match": true
+    },
+    {
+      "subject": "Yoruba",
+      "term": "3rd Term",
+      "expected": 12,
+      "actual": 12,
+      "match": true
+    }
+  ]
+}
