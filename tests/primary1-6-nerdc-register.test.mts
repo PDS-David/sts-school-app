@@ -93,10 +93,12 @@ test('Primary 1 and Primary 2 owner-uploaded bundles are reconciled without over
   const p1 = rows.slice(1).filter(row => row[0] === 'Primary 1' && row[7] === 'TOPIC_AND_OUTCOME_VERIFIED');
   const p2 = rows.slice(1).filter(row => row[0] === 'Primary 2' && row[7] === 'TOPIC_AND_OUTCOME_VERIFIED');
   assert.equal(p1.length, 13);
-  assert.equal(p2.length, 9);
+  assert.equal(p2.length, 11);
   assert.equal(status('Primary 2', 'Nigerian Languages (One Nigerian Language)', 'Igbo')?.[7], 'SOURCE_NOT_RETRIEVED');
-  assert.equal(status('Primary 2', 'Cultural & Creative Arts (CCA)')?.[7], 'SOURCE_NOT_RETRIEVED');
-  assert.equal(status('Primary 2', 'Social and Citizenship Studies')?.[7], 'SOURCE_NOT_RETRIEVED');
+  assert.equal(status('Primary 2', 'Cultural & Creative Arts (CCA)')?.[7], 'TOPIC_AND_OUTCOME_VERIFIED');
+  assert.equal(status('Primary 2', 'Cultural & Creative Arts (CCA)')?.[12], 'OWNER_UPLOAD_AUDIT_ONLY');
+  assert.equal(status('Primary 2', 'Social and Citizenship Studies')?.[7], 'TOPIC_AND_OUTCOME_VERIFIED');
+  assert.equal(status('Primary 2', 'Social and Citizenship Studies')?.[12], 'OWNER_UPLOAD_AUDIT_ONLY');
   assert.equal(status('Primary 2', 'Arabic Language (Optional)')?.[7], 'SOURCE_NOT_RETRIEVED');
   for (const row of [...p1, ...p2]) {
     assert.match(row[10], /^[a-f0-9]{64}$/);
