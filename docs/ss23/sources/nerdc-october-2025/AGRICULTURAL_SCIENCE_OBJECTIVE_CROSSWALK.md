@@ -370,13 +370,13 @@ These titles do not appear in the 27-topic NERDC SS2 contents list. They remain 
 2. **Topic 1 and 2 span existing soil units.** Avoid duplicate coverage and ensure soil meaning/composition and formation/profile outcomes have one clear lesson and assessment home.
 3. **Irrigation and drainage are separate NERDC topics.** The existing combined school unit must be mapped to both topics independently.
 4. **Machinery, maintenance, mechanization problems and farm power are four separate NERDC topics.** A single broad machinery unit title cannot establish complete coverage.
-5. **Crop production and animal-production content are major gaps.** Nursery, crop classification/cultivation, animal classification, anatomy, reproduction, livestock management and entrepreneurship have no distinct existing school unit.
-6. **Assessment provenance matters.** Source-provided assessment prompts, authored supplements and authored model answers must remain separately labelled. Existing second- and third-term assessment-key blockers are not cleared by this objective register.
-7. **Rights and practical safety remain independent gates.** A topic match does not approve diagrams, photographs, third-party assets, fieldwork, machinery operation, pesticide use or animal handling.
+5. **Source objective/evaluation wording discrepancy:** PDF page 33 performance objective 3 says “identify possible solutions”, while the evaluation guide says “describe possible solutions”. Do not normalize one to the other without subject-lead decision.\n6. **Crop production and animal-production content are major gaps.** Nursery, crop classification/cultivation, animal classification, anatomy, reproduction, livestock management and entrepreneurship have no distinct existing school unit.
+7. **Assessment provenance matters.** Source-provided assessment prompts, authored supplements and authored model answers must remain separately labelled. Existing second- and third-term assessment-key blockers are not cleared by this objective register.
+8. **Rights and practical safety remain independent gates.** A topic match does not approve diagrams, photographs, third-party assets, fieldwork, machinery operation, pesticide use or animal handling.
 
 ## Required next work before this package can pass
 
-- Verify every objective above against the rendered NERDC page image, especially the narrow performance-objective column and the page 33 text.
+- A rendered page-image check of PDF page 33 confirms the three performance objectives, including objective 3 (“identify possible solutions”); the evaluation guide on that same page instead says “describe possible solutions”. Preserve this objective/evaluation wording difference for subject-lead disposition. The remaining 26 topic pages still require full visual-column review before import.
 - For all 108 objectives, record the exact school lesson locator, source lesson locator, assessment locator and a status of verified / partial / missing / not applicable with evidence. Do not promote candidate matches to verified based on title similarity.
 - Reconcile detailed NERDC knowledge/skills, key competencies/values, learning activities, teaching/learning resources and evaluation guides—not only the performance-objective column.
 - Resolve legacy-only topic disposition with the owner/subject lead.
