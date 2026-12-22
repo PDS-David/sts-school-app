@@ -41,7 +41,7 @@ def main():
     if len(pptx) != 9:
         raise SystemExit(f"Expected 9 substantive Computer Studies PPTX lesson sections; received {len(pptx)}.")
     expected = ["one","2","3","4","5","6","7/8","9","10"]
-    actual = [re.sub(r"^week\s*", "", r["source_week"], flags=re.I).replace(" ", "") for r in pptx]
+    actual = [re.sub(r"^week\s*", "", r["source_week"], flags=re.I).replace(" ", "").casefold() for r in pptx]
     if actual != expected:
         raise SystemExit(f"Unexpected Computer Studies PPTX week sequence: {actual}")
 
