@@ -123,6 +123,15 @@ jobs:
       - name: Install legacy Word extraction utility
         run: sudo apt-get update && sudo apt-get install -y antiword
 
+      - name: Set up Node.js for importer dry-run
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install locked repository dependencies
+        run: npm ci
+
       - name: Run source archive forensics
         run: python3 scripts/audit_jss2_source_archive.py --archive docs/curriculum/sources/JSS2-original.zip --root . --output docs/curriculum/verification/jss2-source-forensics
 
@@ -152,6 +161,29 @@ jobs:
           assert report['source_anomaly_evidence']['corrupt_mathematics']['bytes'] == 162
           assert report['source_anomaly_evidence']['mathematics_sibling']['text_chars'] > 0
           PY
+
+      - name: Run the real JSS2 importer in dry-run mode
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive_root="$RUNNER_TEMP/jss2-legacy-source"
+          mkdir -p "$archive_root"
+          python3 - "$archive_root" <<'PY'
+          import sys, zipfile
+          from pathlib import Path
+          target = Path(sys.argv[1])
+          with zipfile.ZipFile('docs/curriculum/sources/JSS2-original.zip') as archive:
+              archive.extractall(target)
+          PY
+          mkdir -p docs/curriculum/verification/jss2-source-forensics
+          set +e
+          (cd backend && npx tsx src/db/ingestTopics.ts --root "$archive_root" --school-code secondary) 2>&1 | tee ../docs/curriculum/verification/jss2-source-forensics/importer_dryrun_log.txt
+          status=${PIPESTATUS[0]}
+          set -e
+          if [[ "$status" -ne 0 ]]; then
+            echo "JSS2 importer dry-run blocked; inspect importer_dryrun_log.txt" >&2
+            exit "$status"
+          fi
 
       - name: Commit source forensics to the branch
         run: |
