@@ -185,6 +185,11 @@ jobs:
             exit "$status"
           fi
 
+      - name: Run unit, importer, and type regression suites
+        run: |
+          npm test
+          npm run typecheck
+
       - name: Commit source forensics to the branch
         run: |
           git config user.name "github-actions[bot]"
