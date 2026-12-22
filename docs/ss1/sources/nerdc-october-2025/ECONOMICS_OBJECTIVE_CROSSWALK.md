@@ -379,8 +379,21 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
   4. Discuss the distribution channels in trade.
   5. Demonstrate how buying and selling (trade activities) are conducted.
   6. Draw and discuss the distribution channels in trade.
-- **Legacy candidate:** First/Second Term trade and foreign-trade source material.
-- **Disposition:** **Candidate overlap, not verified.** Verify distribution channels and practical buying/selling separately. Foreign-trade coverage alone is not equivalent to all distributive trade outcomes.
+- **Legacy candidate:** Third Term Week One “Distributive Trade” and Week Two “Middlemen”.
+- **Disposition:** **Strong source overlap for distribution channels and intermediaries; partial for the broader trade objectives.** The source explains the distribution chain, wholesaler/retailer functions and middlemen, but does not fully teach domestic/foreign trade differences or practical buying/selling.
+
+#### Third Term Weeks One–Two objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning of trade and its types. | Week One defines distributive trade as the chain through which finished goods move from producers to consumers. It does not provide a full classification of trade into domestic and foreign forms. | Partial. |
+| Discuss the importance (merits and demerits) of domestic and foreign trade to the economy. | Week One explains functions of wholesalers/retailers and the distribution process; Week Two discusses the survival/elimination/bypassing of middlemen and distribution problems. It does not compare domestic and foreign trade merits/demerits. | Partial context only. |
+| Explain the differences between domestic and foreign trade. | No structured domestic/foreign trade comparison appears in these weeks. | Missing. |
+| Discuss the distribution channels in trade. | Week One shows producer–wholesaler–retailer–consumer and explains middlemen, transport, advertising and warehousing; Week Two discusses bypassing middlemen and distribution channels. | Direct content overlap. |
+| Demonstrate how buying and selling (trade activities) are conducted. | The source describes the chain and intermediary functions but contains no learner role-play, supervised buying/selling transaction or transaction record. | Missing practical. |
+| Draw and discuss the distribution channels in trade. | Week One presents a channel diagram and identifies common routes; the weekend assignment asks learners to identify the normal channel. | Partial-to-direct knowledge overlap; no clear learner-drawn channel assessment is supplied. |
+
+**Assessment evidence:** Week One includes evaluation questions on distributive trade, the process of distribution and wholesaler/retailer roles, plus weekend and theory questions. Week Two assesses middlemen, elimination/bypassing and distribution problems. No answer key or practical buying/selling performance record is supplied. The current Economics package has no dedicated Distributive Trade lesson.
 
 ### 15. Introduction to the Use of Information and Communication Technology (ICT)
 - **Locator:** PDF 26; printed footer 15.
