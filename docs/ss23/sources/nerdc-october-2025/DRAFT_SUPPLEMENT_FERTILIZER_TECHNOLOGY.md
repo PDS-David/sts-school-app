@@ -212,9 +212,9 @@ Do not use real fertilizer for learner mixing or application. No chemical produc
 
 These questions are newly authored for this draft and are not represented as verbatim NERDC or textbook questions.
 
-**Question 1 (2 marks).** Define fertilizer and state two reasons fertilizers may be used in crop production.
+**Question 1 (3 marks).** Define fertilizer and state two reasons fertilizers may be used in crop production.
 
-**Question 2 (4 marks).** Classify the following by source/origin and by nutrient composition: composted manure, urea, single superphosphate and NPK 15-15-15.
+**Question 2 (8 marks).** For composted manure, urea, single superphosphate (SSP) and NPK 15-15-15, state the source/origin class of each. For urea, SSP and NPK 15-15-15, also state the nutrient-composition class. Explain why the available information does not support assigning composted manure a straight/compound NPK class.
 
 **Question 3 (3 marks).** Explain what the three numbers in an NPK 15-15-15 grade represent.
 
@@ -228,14 +228,14 @@ These questions are newly authored for this draft and are not represented as ver
 
 | Question | Expected answer | Marks |
 |---|---|---:|
-| 1 | Material supplying plant nutrients (1); any two valid purposes such as correcting deficiency, replacing nutrients removed/lost or supporting crop growth (1). | 2 |
-| 2 | Composted manure—organic (1); urea—mineral/inorganic and straight N fertilizer (1); SSP—mineral/inorganic straight P fertilizer (1); NPK 15-15-15—mineral/inorganic compound/complex fertilizer (1). | 4 |
+| 1 | Material added to soil, plants or a growing medium to supply one or more plant nutrients (1); any two valid reasons, such as correcting a diagnosed deficiency, replacing nutrients removed in harvest or supporting crop growth (1 each). | 3 |
+| 2 | Source/origin: composted manure—organic (1); urea—mineral/inorganic (1); SSP—mineral/inorganic (1); NPK 15-15-15—mineral/inorganic (1). Nutrient composition: urea—straight N fertilizer (1); SSP—straight P fertilizer (1); NPK 15-15-15—compound/complex fertilizer (1). Composted manure's nutrient analysis varies; without a guaranteed analysis it should not be forced into a straight/compound NPK class (1). | 8 |
 | 3 | 15% N, 15% P₂O₅ and 15% K₂O by weight (1 each). | 3 |
 | 4 | Any four accurately described methods: broadcasting, band/row placement, side-dressing, spot/ring placement, foliar application, fertigation (1 each). | 4 |
 | 5 | Any four: dry covered ventilated secure store; original labelled containers; separate from food/feed/seed/medicines/pesticides; protect from moisture; keep stock records; prevent spills; use PPE/label/SDS; wash hands; never reuse bags/containers. | 4 |
 | 6 | Any three explained effects: crop injury/leaf or root burn; nutrient leaching/runoff/water pollution; soil acidity/salinity/nutrient imbalance; harm to people/animals; wasted cost/poor nutrient-use efficiency. | 3 |
 
-**Total: 20 marks.** The assessment tests source and nutrient-composition classification. It does not close the NERDC “according to purpose” objective; that requires the subject-lead decision and a separately approved assessment item.
+**Total: 25 marks.** The assessment tests source and nutrient-composition classification. It does not close the NERDC “according to purpose” objective; that requires the subject-lead decision and a separately approved assessment item.
 
 ## Evidence and approval required before package integration
 
