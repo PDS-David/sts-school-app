@@ -163,8 +163,18 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
   1. Explain the meaning and evolution of money.
   2. State the classification of money.
   3. Discuss the characteristics and functions of money.
-- **Legacy candidate:** Third Term money, banking and financial-institution material.
-- **Disposition:** **Candidate overlap, not verified.** No current authored lesson demonstrates these objectives. Verify the source's treatment of barter, forms/evolution, characteristics and functions; do not substitute a commercial-bank topic for money itself.
+- **Legacy candidate:** Third Term Week Three “Money” (barter, definition/origin, qualities, functions and kinds/types of money).
+- **Disposition:** **Strong legacy-source overlap; no current package lesson.** The source covers all three revised objective areas, but its classifications and examples require fact-checking before approval.
+
+#### Third Term Week Three objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Current package evidence | Disposition |
+|---|---|---|---|
+| Explain the meaning and evolution of money. | The source defines money as a generally acceptable medium of exchange, traces its origin to the problems of barter, and describes commodity money, precious metals, goldsmith receipts, paper money and recent forms. | No Money lesson is in `lessons[]`. | Direct source content; package lesson missing. |
+| State the classification of money. | The source lists commodity money, metal coin, bank deposits, representative money, paper money, legal tender, token money, fiat money, fiduciary notes and plastic money. | No Money lesson is in `lessons[]`. | Direct source content; the classification and examples need technical review before teaching. |
+| Discuss the characteristics and functions of money. | The source lists qualities (acceptability, homogeneity, recognizability, divisibility, portability, scarcity, durability, stability, storability and controllable supply) and functions (medium of exchange, unit of account, measure of value, store of value and standard for deferred payment). | No Money lesson is in `lessons[]`. | Direct source content; package lesson missing. |
+
+**Assessment evidence:** the source includes evaluation questions on barter, origin, characteristics, functions and types of money; weekend multiple-choice items; and theory questions on barter and money functions. No answer key or mark allocation is supplied. The source's classification of bank deposits, representative money, legal tender, fiat/fiduciary and plastic money should be reviewed for accuracy and overlap before an authored lesson adopts it.
 
 ### 6. Savings
 - **Locator:** PDF 17; printed footer 6.
