@@ -165,6 +165,10 @@ def main():
             validation_lines[index] = line.replace("41 class/subject/term buckets", "42 class/subject/term buckets")
         elif line.startswith("Result:"):
             validation_lines[index] = "Result: 381 rows parsed from 42 source files, 14 subjects. The importer dry-run passes after the exact Mathematics sibling exception and PPTX extraction. Nine substantive PPTX lesson sections are import-ready; 11 scheme-table rows remain held. No production database connection or write was made. Log: import_ready/importer_dryrun_log.txt."
+        elif line.startswith("Not run: full npm test"):
+            validation_lines[index] = "The full npm test and typecheck run in the PR workflow. The DB-backed student-route integration test remains pending until a dedicated disposable JSS2_TEST_DATABASE_URL is available; the test never falls back to DATABASE_URL."
+        elif line.startswith("The JSS 2 package is NOT complete."):
+            validation_lines[index] = "The JSS 2 package remains NOT complete as a full curriculum year. The importer inventory is reconciled at 381 import-ready rows plus 11 held scheme-only rows. Remaining source gaps include English First Term (Weeks 2–5 only) and the week-label anomalies in HANDOVER.md. Nothing was invented or silently omitted."
         elif line.startswith("The importer will keep blocking"):
             validation_lines[index] = "The exact corrupt Mathematics file is skipped only by its source-specific exception after sibling verification; the PPTX is now supported. Source completeness and week anomalies still require owner review."
     validation = "\n".join(validation_lines) + "\n"
