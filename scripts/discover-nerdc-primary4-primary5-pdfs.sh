@@ -9,11 +9,11 @@ printf 'class,file_id,folder,subject_label,edition,pdf_pages,file_bytes,sha256,s
 declare -A seen_sha
 
 for class in 4 5; do
-  for file_id in $(seq 1 25); do
+  for file_id in $(seq 1 16); do
     for folder in necurrdc web; do
       pdf="$root/P${class}_${folder}_${file_id}.pdf"
       url="https://lmis.nerdcportals.com.ng/pry_${class}/${folder}/${file_id}.pdf"
-      status="$(curl -L -sS --retry 1 --connect-timeout 8 --max-time 45 -A 'Mozilla/5.0' -w '%{http_code}' -o "$pdf" "$url" || true)"
+      status="$(curl -L -sS --connect-timeout 5 --max-time 12 -A 'Mozilla/5.0' -w '%{http_code}' -o "$pdf" "$url" || true)"
       if [[ "$status" != "200" ]] || ! head -c 5 "$pdf" | grep -q '^%PDF-'; then
         rm -f "$pdf"
         continue
@@ -48,6 +48,6 @@ PY
       printf '"Primary %s",%s,%s,"%s","%s",%s,%s,%s,%s,%s\n' "$class" "$file_id" "$folder" "${subject//\"/\"\"}" "${edition//\"/\"\"}" "$pages" "$bytes" "$sha" "$url" "$escaped_toc" >> "$manifest"
       rm -f "$pdf"
     done
-    sleep 0.15
+    sleep 0.1
   done
 done
