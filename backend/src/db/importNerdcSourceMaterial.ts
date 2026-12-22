@@ -21,6 +21,8 @@ import { pool, withTransaction } from './pool.js';
 const SOURCES = [
   'P1_CCA',
   'P4_CRS',
+  'P4_ENGLISH',
+  'P4_MATHEMATICS',
   'JSS1_PHE',
   'JSS1_ENGLISH',
   'JSS1_SOCIAL_CITIZENSHIP',
@@ -40,6 +42,7 @@ type SourceTopic = {
   registered_learning_outcome?: string;
   pdf_learning_outcome: string;
   source_material: string;
+  pdf_physical_page?: number | null;
 };
 
 type SourceDocument = {
@@ -85,6 +88,8 @@ type ExistingStagedTopic = {
 const EXPECTED_SOURCE_IDENTITY: Record<SourceId, { class: string; subject: string }> = {
   P1_CCA: { class: 'Primary 1', subject: 'Cultural & Creative Arts' },
   P4_CRS: { class: 'Primary 4', subject: 'Christian Religious Studies' },
+  P4_ENGLISH: { class: 'Primary 4', subject: 'English Studies' },
+  P4_MATHEMATICS: { class: 'Primary 4', subject: 'Mathematics' },
   JSS1_PHE: { class: 'JSS1', subject: 'Physical & Health Education' },
   JSS1_ENGLISH: { class: 'JSS1', subject: 'English Studies' },
   JSS1_SOCIAL_CITIZENSHIP: { class: 'JSS1', subject: 'Social and Citizenship Studies' },
@@ -94,6 +99,8 @@ const EXPECTED_SOURCE_IDENTITY: Record<SourceId, { class: string; subject: strin
 const EXPECTED_SOURCE_SHA256: Record<SourceId, string> = {
   P1_CCA: '14401149d1dd2249f1e443d40d771be2bf99dd83ce7536163311cfc2cc0bbe3b',
   P4_CRS: 'e446b1a7c6adae310d520cc4696de4a060a4b9260391ed05e4c3771866e3f3bc',
+  P4_ENGLISH: '5178716024e91a9f1b81b474d32724bbc60dbf4ec045940e621a5c3509f6e8a0',
+  P4_MATHEMATICS: '88722082b7f69af82cc7a1575488a4fad3917906c30620811037a45a859e7697',
   JSS1_PHE: 'ad9529230f2ddedb64c35accfdd3b00f5f9967626ff4f987360b23d4e8dfc18a',
   JSS1_ENGLISH: 'b7d866a706627d80429a88c0c35654a3138605d8b764d3d57e87f073085673b5',
   JSS1_SOCIAL_CITIZENSHIP: 'f5ec1c33caf64ebc5cac6bd8cc1de00dff5414007dbc734f2127c490ef413aab',
@@ -112,6 +119,7 @@ export function canonicalClassName(value: string): string {
   const known: Record<string, string> = {
     primary1: 'Primary 1',
     primary4: 'Primary 4',
+    primary5: 'Primary 5',
     jss1: 'JSS 1',
     jss2: 'JSS 2',
   };
@@ -143,7 +151,7 @@ export function sourceMaterialFor(document: SourceDocument, topic: SourceTopic):
     'Topic: ' + topic.topic,
     'Official TOC page: ' + topic.official_page,
     'PDF printed page: ' + (topic.pdf_printed_page || 'Not captured'),
-    'PDF physical page index: ' + (topic.pdf_page_index ?? 'Not captured'),
+    'PDF physical page index: ' + (topic.pdf_page_index ?? (topic.pdf_physical_page ? topic.pdf_physical_page - 1 : 'Not captured')),
     'Learning outcome: ' + topic.pdf_learning_outcome,
     'Official source URL: ' + document.source_url,
     'Verified source PDF SHA-256: ' + document.binary_sha256,
@@ -195,7 +203,7 @@ export function classifyExistingStagedTopics(
       existing.theme !== (source.theme || null) ||
       existing.official_page !== String(source.official_page) ||
       existing.pdf_printed_page !== (source.pdf_printed_page || null) ||
-      existing.pdf_page_index !== (source.pdf_page_index ?? null) ||
+      existing.pdf_page_index !== (source.pdf_page_index ?? (source.pdf_physical_page ? source.pdf_physical_page - 1 : null)) ||
       existing.learning_outcome !== source.pdf_learning_outcome ||
       existing.registered_learning_outcome !== (source.registered_learning_outcome || null) ||
       existing.source_material !== sourceMaterialFor(document, source)
@@ -226,7 +234,9 @@ export async function readDocuments(sourceDir: string): Promise<SourceDocument[]
       doc.source_id !== sourceId ||
       doc.class !== expected.class ||
       doc.subject !== expected.subject ||
-      !/^https:\/\/lmis\.nerdcportals\.com\.ng\//.test(doc.source_url) ||
+      !(/^https:\/\/lmis\.nerdcportals\.com\.ng\//.test(doc.source_url) ||
+        (sourceId === 'P4_ENGLISH' && doc.source_url === 'OWNER_UPLOADED_2026-12-19 (original portal file number not stated)') ||
+        (sourceId === 'P4_MATHEMATICS' && doc.source_url === 'OWNER_UPLOADED_2026-12-22 (original portal file number not stated)')) ||
       doc.binary_sha256 !== EXPECTED_SOURCE_SHA256[sourceId] ||
       !Array.isArray(doc.topics) ||
       doc.topic_count !== doc.topics.length
