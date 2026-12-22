@@ -68,30 +68,9 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - The legacy-source week-label anomalies, source-copy conflict, short-text rows, and placeholders have not been source-reviewed or corrected in this branch. The original audit flags remain in force; no week or lesson has been invented.
 - Current work is in draft PR #1235. Automated source extraction, importer, unit and type checks run in GitHub Actions; merge remains gated on all required checks. No merge or production availability is claimed.
 
-
 ## 2026-12-22 importer refresh
 
-- Actual importer dry-run parsed 381 JSS 2 rows from 42 source files; no database connection or write was made.
-- Computer Studies First Term contributes nine lesson sections from the PPTX. Eleven scheme-table rows remain held separately; Revision and Examination are placeholders.
+- The real importer dry-run parsed 381 JSS 2 rows from 42 source files; the refreshed inventory and source-forensics audit passed.
+- Computer Studies First Term has nine importer-parsed lesson sections. Eleven scheme-table entries remain held separately; Revision and Examination are placeholders.
 - Source week anomalies and missing source material remain visible for owner review; no week labels or lesson content were invented.
-
-
-## 2026-12-22 importer refresh
-
-- Actual importer dry-run parsed 381 JSS 2 rows from 42 source files; no database connection or write was made.
-- Computer Studies First Term contributes nine lesson sections from the PPTX. Eleven scheme-table rows remain held separately; Revision and Examination are placeholders.
-- Source week anomalies and missing source material remain visible for owner review; no week labels or lesson content were invented.
-
-
-## 2026-12-22 importer refresh
-
-- Actual importer dry-run parsed 381 JSS 2 rows from 42 source files; no database connection or write was made.
-- Computer Studies First Term contributes nine lesson sections from the PPTX. Eleven scheme-table rows remain held separately; Revision and Examination are placeholders.
-- Source week anomalies and missing source material remain visible for owner review; no week labels or lesson content were invented.
-
-
-## 2026-12-22 importer refresh
-
-- Actual importer dry-run parsed 381 JSS 2 rows from 42 source files; no database connection or write was made.
-- Computer Studies First Term contributes nine lesson sections from the PPTX. Eleven scheme-table rows remain held separately; Revision and Examination are placeholders.
-- Source week anomalies and missing source material remain visible for owner review; no week labels or lesson content were invented.
+- No production database connection, write, migration, import, or deployment occurred.
