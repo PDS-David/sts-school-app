@@ -377,8 +377,20 @@ All five revised objectives therefore require new, clearly labelled content and 
   3. Identify items included in the trading account.
   4. Discuss common errors in the trading account.
   5. Prepare a trading account from a given trial balance.
-- **Legacy candidate:** No current authored lesson identified.
-- **Disposition:** **New / unclear.** Verify the source's treatment of trading account components, gross profit and preparation from trial balance.
+- **Legacy candidate:** Third Term Weeks Three–Four “Final Accounts of a Sole Trader” (Trading Account contents/preparation and gross profit).
+- **Disposition:** **Strong legacy-source overlap; no current package lesson.** The source gives components, formulas, horizontal/vertical formats and worked preparation from a trial balance. Common-error treatment is limited.
+
+#### Third Term Weeks Three–Four objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning of a trading account. | The source defines the Trading Account as the statement prepared to ascertain gross profit or gross loss for a trading period. | Direct content overlap. |
+| State the importance of a trading account. | The source explains its role in calculating gross profit/loss and transferring gross profit to the Profit and Loss Account. | Direct content overlap. |
+| Identify items included in a trading account. | The source explains sales/net sales, opening stock, net purchases, returns outwards, carriage inwards, closing stock and cost of goods sold. | Direct content overlap. |
+| Discuss common errors in a trading account. | The source gives a question on the effect of understated closing stock and treatment of carriage inwards/outwards, but no systematic common-error analysis. | Partial. |
+| Prepare a trading account from a given trial balance. | The source demonstrates horizontal and vertical formats and provides full numerical examples from a trial balance. | Direct content overlap. |
+
+**Assessment evidence:** the source includes evaluation questions on Trading Account features and contents, worked horizontal/vertical examples, weekend calculations of gross profit/cost of goods sold, and theory questions comparing Trading and Profit and Loss Accounts. No answer key or mark allocation is supplied. The current Financial Accounting package has no Trading Account lesson.
 
 ### 14. Income Statement
 - **Locator:** PDF 28; printed footer 17.
