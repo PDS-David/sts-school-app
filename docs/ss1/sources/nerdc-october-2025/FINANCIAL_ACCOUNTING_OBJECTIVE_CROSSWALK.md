@@ -172,8 +172,21 @@ All five revised objectives therefore require new, clearly labelled content and 
   4. Fill out sample business documents correctly.
   5. Interpret sample business documents.
   6. Demonstrate ethical use of business documents.
-- **Legacy candidate:** First Term source may include source documents; no current authored lesson identified.
-- **Disposition:** **New / unclear.** Verify document types, completion and interpretation exercises. Ethical handling is a distinct objective.
+- **Legacy candidate:** First Term Week Eight “Source Documents: Purpose, Characteristics and Functions”.
+- **Disposition:** **Strong legacy-source overlap for meaning/types/purpose; partial for completion/interpretation; ethical-use objective missing.** The current package has no dedicated Business Documents lesson.
+
+#### First Term Week Eight objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| State the meaning of business document. | The source defines source documents as original written evidence of business transactions used to prepare and verify accounting records. | Direct content overlap. |
+| Identify the types of business documents. | The source lists receipts, invoices, cheques/cheque stubs, bank paying-in slips, debit notes, credit notes, statements of account and vouchers. | Direct content overlap for the listed types. |
+| State the purpose of each document and its uses. | The source explains uses/features for receipts, invoices, cheques, paying-in slips, debit/credit notes, statements and vouchers, including correcting over/undercharges and authorizing payments. | Direct content overlap for the documents explained. |
+| Fill out sample business documents correctly. | The source lists information required on an invoice and describes cheque/paying-in-slip features, but no completed learner form-filling task or marking model is supplied. | Partial; completion performance is not demonstrated. |
+| Interpret sample business documents. | Evaluation tasks ask learners to order documents in a credit transaction, explain debit/credit-note use and identify information on statements of account. | Partial-to-direct knowledge overlap; no worked interpretation of a complete document set is supplied. |
+| Demonstrate ethical use of business documents. | The source explains evidence, audit and authorization uses but does not teach confidentiality, accurate/non-fraudulent completion, safe handling of customer data or ethical document use. | Missing. |
+
+**Assessment evidence:** Week Eight includes evaluation questions on features of receipts/cheques, purposes of documents, document sequence, statement information, weekend multiple-choice items and theory questions. No answer key or mark allocation is supplied. The current Financial Accounting package has no dedicated Business Documents lesson.
 
 ### 6. Books of Prime Entry
 - **Locator:** PDF 17; printed footer 6.
