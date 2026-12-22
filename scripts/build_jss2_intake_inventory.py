@@ -62,8 +62,14 @@ def main():
                             and r.get("term_label") == "1st Term"
                             and r.get("source_file", "").lower().endswith(".pptx")]
     if existing_import_rows:
-        if row_signature(existing_import_rows, import_fields) != row_signature(pptx_import_rows, import_fields):
-            raise SystemExit("Existing Computer Studies PPTX import rows differ from the verified importer report.")
+        identity_fields = ["class_name", "subject", "term_label", "order_index", "source_week", "source_file"]
+        if row_signature(existing_import_rows, identity_fields) != row_signature(pptx_import_rows, identity_fields):
+            raise SystemExit("Existing Computer Studies PPTX import row identities differ from the verified importer report.")
+        # The dry-run report is authoritative for derived title/hash/character-count metadata.
+        imported = [r for r in imported if not (
+            r.get("subject") == "Computer Studies" and r.get("term_label") == "1st Term"
+            and r.get("source_file", "").lower().endswith(".pptx")
+        )] + pptx_import_rows
     else:
         imported.extend(pptx_import_rows)
     imported.sort(key=lambda r: (r["subject"], TERMS[r["term_label"]], int(r["order_index"])))
@@ -82,8 +88,14 @@ def main():
     existing_dry_rows = [r for r in dry_rows if r.get("subject") == "Computer Studies"
                          and r.get("term") == "1st Term" and r.get("source_file", "").lower().endswith(".pptx")]
     if existing_dry_rows:
-        if row_signature(existing_dry_rows, dry_fields_to_compare) != row_signature(pptx_dry_rows, dry_fields_to_compare):
-            raise SystemExit("Existing Computer Studies PPTX dry-run rows differ from the verified importer report.")
+        identity_fields = ["class_name", "subject", "term", "order_index", "source_week", "source_file"]
+        if row_signature(existing_dry_rows, identity_fields) != row_signature(pptx_dry_rows, identity_fields):
+            raise SystemExit("Existing Computer Studies PPTX dry-run row identities differ from the verified importer report.")
+        # Replace derived columns from the fresh dry-run while preserving unrelated subject rows.
+        dry_rows = [r for r in dry_rows if not (
+            r.get("subject") == "Computer Studies" and r.get("term") == "1st Term"
+            and r.get("source_file", "").lower().endswith(".pptx")
+        )] + pptx_dry_rows
     else:
         dry_rows.extend(pptx_dry_rows)
     dry_rows.sort(key=lambda r: (r["subject"], TERMS[r["term"]], int(r["order_index"])))
@@ -118,8 +130,14 @@ def main():
         and topic.get("source_kind") == "pptx_lesson_slides (importer-parsed)"
     ]
     if existing_pptx_topics:
-        if row_signature(existing_pptx_topics, topic_fields) != row_signature(pptx_topics, topic_fields):
-            raise SystemExit("Existing Computer Studies PPTX lesson topics differ from the verified importer report.")
+        identity_fields = ["record_id", "source_file", "week_numbers"]
+        if row_signature(existing_pptx_topics, identity_fields) != row_signature(pptx_topics, identity_fields):
+            raise SystemExit("Existing Computer Studies PPTX lesson topic identities differ from the verified importer report.")
+        # Refresh derived slide-title/hash/character-count metadata from the current report.
+        topics = [t for t in topics if not (
+            t.get("record_id", "").startswith("JSS2-CMP-T1-")
+            and t.get("source_kind") == "pptx_lesson_slides (importer-parsed)"
+        )] + pptx_topics
     else:
         topics.extend(pptx_topics)
     held_path = intake / "import_ready/held_not_import_ready.csv"
