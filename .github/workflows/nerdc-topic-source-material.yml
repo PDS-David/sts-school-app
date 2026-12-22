@@ -80,10 +80,10 @@ jobs:
           echo "NERDC_TEXT_DIR=$text_dir" >> "$GITHUB_ENV"
 
       - name: Build per-topic source material bundles
-        run: node scripts/build-nerdc-topic-source-material.mjs --text-dir "$NERDC_TEXT_DIR" --output-dir docs/curriculum/nerdc-source-material
+        run: node scripts/build-nerdc-topic-source-material.mjs --text-dir "$NERDC_TEXT_DIR" --output-dir docs/curriculum/nerdc-source-material --only JSS2_ENGLISH,JSS2_NIGERIAN_HISTORY
 
       - name: Validate generated source material
-        run: node --test tests/nerdc-topic-source-material.test.mjs
+        run: node --import tsx --test tests/jss2-nerdc-source-register.test.mts
 
       - name: Commit generated source material to this branch
         shell: bash
