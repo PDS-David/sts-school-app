@@ -172,6 +172,7 @@ function extractPdfPages(source) {
     pages.push({
       printed_page: footer ? String(Number(footer[1])) : null,
       pdf_page_index: pdfPageIndex + 1,
+      page_text: pageText.trim(),
       blocks,
     });
   }
@@ -208,8 +209,7 @@ for (const source of sources) {
     const tocPage = row[index.official_page];
     const matchTitle = sourceHeadingMatchFor(source.id, topic, tocPage);
     const matchingPages = pdfPages.filter(pdfPage => {
-      const pageMaterial = pdfPage.blocks.map(block => block.source_material).join('\n\n');
-      return findTopicHeading(pageMaterial.split(/\r?\n/), matchTitle) >= 0;
+      return findTopicHeading(pdfPage.page_text.split(/\r?\n/), matchTitle) >= 0;
     });
     // A short topic label can legitimately recur in explanatory text on another
     // page. When that happens, prefer the unique page whose printed page number
@@ -251,7 +251,7 @@ for (const source of sources) {
     const pageMaterial = assignments[0].pageMaterial;
     const pageRows = assignments.map(assignment => assignment.row);
     const tocPage = pageRows[0][index.official_page];
-    const combinedMaterial = pageMaterial.blocks.map(block => block.source_material).join('\n\n');
+    const combinedMaterial = pageMaterial.page_text;
     const mapped = splitPageBlock(combinedMaterial, pageRows, source.id, tocPage, index);
     const blockIndices = pageMaterial.blocks.map(block => block.source_block_index);
     blockIndices.forEach(blockIndex => mappedBlockIndices.add(blockIndex));
