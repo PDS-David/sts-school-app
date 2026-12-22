@@ -100,6 +100,20 @@ This check confirms page-level objective counts and source-page locators. It doe
 - **Legacy candidate:** First Term Week 2 “Occupation”; current lesson is “Occupations: meaning, classification and factors that influence choice”.
 - **Disposition:** **Partial candidate.** The lesson defines occupation, covers divisions of occupation and factors affecting occupational choice. It does not demonstrate the revised career-field assessment, emerging technology/AI opportunities or resume-creation objectives. The topic title is not an exact equivalence.
 
+#### First Term Week Two objective-to-lesson evidence map
+
+| Revised NERDC objective | Legacy Week Two / current lesson evidence | Disposition |
+|---|---|---|
+| State the meaning of career and career opportunities. | The source and current lesson define **occupation** as lawful work undertaken to earn a living. They do not separately define career or career opportunities. | Partial; related terminology is present, but the revised terms are not explicitly taught. |
+| Assess the career fields in commerce. | The source gives six occupation divisions and examples; the commercial division includes transport, insurance, advertising, warehousing, communication, banking and finance. | Partial; this is a classification of occupations, not an assessment of career fields, pathways, qualifications or roles in Commerce. |
+| Predict emerging and future opportunities in technology and AI-driven commerce. | No Week Two source section or current lesson activity addresses emerging technology or AI-driven commerce opportunities. | Missing; requires new, clearly labelled and school-approved content/activity. |
+| Explain factors to consider when choosing a career in commerce. | The source lists education/training, skills/talent, remuneration, government policy, interest, job availability, age, sex, customs/family background, geography and natural resources. The current lesson explains these factors and cautions against discriminatory assumptions. | Partial; the factors are taught, but the revised objective's Commerce-specific career decision context is not fully developed. |
+| Create a personal resume in response to a given opportunity. | No resume format, drafting instruction, sample or learner activity appears in the legacy Week Two source or current lesson. | Missing; requires an authored resume task and an approved scenario. |
+
+**Assessment and package-state evidence:** the source's first evaluation asks for examples of extractive and commercial occupations; the second asks for a six-division diagram and a direct/indirect-services distinction; the theory block asks for employment factors and commercial-occupation examples. None assesses technology/AI career forecasting or resume creation. The Week Two weekend multiple-choice item on direct-service providers is ambiguous under the source's own examples; the current lesson correctly excludes the original item from scoring and supplies a clearly labelled replacement. The Week Two general-evaluation questions extend beyond the occupation lesson and remain a scope issue.
+
+The current `SUP-SS1-COMMERCE-T1-W02-OCCUPATIONS` lesson is recorded as `implementation: IMPLEMENTED`, `content_approval: PENDING`, and `verification: DEFERRED`. Its existing 8 practice items do not close the five revised Career Opportunities objectives. Do not reclassify it as a completed Topic 2 lesson or release it on that basis.
+
 ### 3. Business Documents
 - **NERDC locator:** PDF 15; printed footer 3.
 - **Theme / outcome:** Fundamentals of Commerce; demonstrate good understanding of the nature, scope and role of commerce in economic development.
