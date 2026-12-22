@@ -30,3 +30,12 @@ You need no earlier conversation. The repository is the source of truth.
 - Legacy Mathematics correction (commit `8d8f337a29616326ebc078ec2594d7fe0ed2a574`): `sourceManifest.json` contains 31 P4 Mathematics export records (11/11/9 by term; 24 CONTENT_PRESENT, 7 SHORT_SOURCE_REVIEW). Primary 4 resolver and student topic/lesson/practice routes exist; live availability was not queried. See `FINDING-P4-MAT-LEGACY-001`.
 
 - Extraction archive scope clarification commit: `b440f428b581a625ce3027dedca69ff101a1f26f`. The gzip archive contains physical pages 14–35 only; physical pages 10 and 11 were visually inspected and their anomalies are recorded in the evidence notes.
+
+
+## Primary 5 language intake checkpoint (2026-12-22)
+- Branch: `investigation/student-curriculum-inventory`.
+- Partial intake evidence committed: `df45e38d943f123e52b1831fd1a9ece4b48a8e2c` (`FINDING-P5-LANGUAGE-INTAKE-001.md`).
+- This checkpoint is explicitly NOT subject completion. The five inventory records were then updated to point to the partial evidence; their individual GitHub content-update commits follow this intake commit in branch history.
+- Yoruba and Hausa PDFs were received; their SHA-256 fingerprints and page counts are in the evidence finding. Full page-by-page extraction and verification are still outstanding.
+- Igbo PDF was absent from the ZIP; no fingerprint or topic count is claimed. Obtain the exact P5 Igbo source.
+- Keep Primary 4 records intact. Do not start Primary 6. Do not merge to master.
