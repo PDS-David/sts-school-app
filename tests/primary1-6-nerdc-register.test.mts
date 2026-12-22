@@ -138,12 +138,12 @@ test('Primary 4 Basic Digital Literacy TOC preserves the official 23-topic seque
   assert.equal(data.length, 23);
   const pageByTopic = new Map(data.map(row => [row[3], row[4]]));
   assert.equal(pageByTopic.get('Digital Content Creation'), '10');
-  assert.equal(pageByTopic.get('Safety and Protection'), '11');
+  assert.equal(pageByTopic.get('Online Safety'), '11');
   assert.equal(pageByTopic.get('Safe Internet Use'), '12');
   assert.equal(pageByTopic.get('Phishing'), '13');
   assert.equal(pageByTopic.get('Cyberbullying'), '14');
   assert.equal(pageByTopic.get('Artificial Intelligence (AI)'), '24');
-  assert.equal(pageByTopic.has('Online Safety'), false, 'theme label must not be imported as a topic');
+  assert.equal(pageByTopic.has('Safety and Protection'), false, 'theme label must not be imported as a topic');
 });
 
 test('Primary 1-6 source status register covers all 87 NERDC subject-option rows', () => {
