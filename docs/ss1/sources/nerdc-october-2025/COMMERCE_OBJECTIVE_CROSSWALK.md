@@ -1,0 +1,437 @@
+# SS1 Commerce — October 2025 NERDC performance-objective crosswalk
+
+**NERDC source:** `NERDC-COMMERCE-SS1-curriculum.pdf`  
+**PDF SHA-256:** `116507b65970803b718b52804782f3ff5a6cc0cd76ebbbb56bc62b27c6a5e2a9`  
+**Source pages:** PDF 13–39; printed topic footers 1–27.  
+**Existing package inspected:** `backend/src/db/ss1/subjects/commerce.json` on master `17fcd2d31fc15fe74624a4b0eafaf7692446dce1`.
+
+## 1. Scope and evidence standard
+
+This working audit transcribes the NERDC performance objectives for all 27 topic pages and records the most plausible legacy source/package alignment. It is an objective inventory and first-pass crosswalk, not proof that the existing source or lesson meets the revised objectives.
+
+The 27 NERDC topics contain **144 performance-objective statements**. The objective wording below is transcribed from the performance-objective column with line wrapping normalized. A complete final source-fidelity pass must inspect the rendered page images for all 27 pages, and compare each objective against exact legacy lesson text, package coverage entries, assessments and lesson bodies.
+
+**Current package snapshot on master**
+- Package status: `PENDING`.
+- One authored lesson: `SUP-SS1-COMMERCE-T1-W02-OCCUPATIONS` (“Occupations: meaning, classification and factors that influence choice”).
+- 57 coverage rows: 19 `IMPLEMENTED_EQUIVALENT`, 20 `PARTIAL`, 18 `UNRESOLVED`.
+- 21 open items, 16 delivery-blocking.
+- The Week One source coverage is not deliverable: the 14 coverage entries include seven partial and seven unresolved; the Week One scope objective is unresolved. The second- and third-term source aliases also remain owner-approval holds.
+- No revised NERDC objective is marked verified by this document.
+
+Candidate overlap means only that a legacy week/topic may be relevant. It does not prove objective equivalence. “New/unclear” means no exact legacy teaching or approved lesson has yet been evidenced; it is not authority to create a new package or remove existing content.
+
+## 2. NERDC topics and performance objectives
+
+### 1. Introduction to Commerce
+- **NERDC locator:** PDF 13; printed footer 1.
+- **Theme / outcome:** Fundamentals of Commerce; demonstrate good understanding of the nature, scope and role of commerce in economic development.
+- **Focal competency:** Applying commercial concepts to real-life situations for enhanced economic awareness.
+- **Performance objectives:**
+  1. State the meaning of commerce.
+  2. Identify key terminologies in commerce.
+  3. Describe the scope of commerce.
+  4. Discuss the role of commerce in promoting economic development in Nigeria.
+  5. Trace the origin and development of commerce in Nigeria.
+  6. Discuss the major factors influencing the growth of commerce in Nigeria.
+- **Legacy candidate:** First Term Week 1 “Meaning, Scope and Functions of Commerce”.
+- **Disposition:** **Partial / unresolved.** The legacy Week One source teaches a definition, functions, history stages, delayed/growth factors and divisions, but its stated scope objective is not actually explained in the body. The current package records seven partial and seven unresolved Week One coverage entries and no Week One lesson. The revised topic adds explicit economic-development and Nigeria-history outcomes. Do not treat the Week Two occupation lesson as coverage of this topic.
+
+### 2. Career Opportunities in Commerce
+- **NERDC locator:** PDF 14; printed footer 2.
+- **Theme / outcome:** Fundamentals of Commerce; demonstrate good understanding of the nature, scope and role of commerce in economic development.
+- **Focal competence:** Evaluating and planning career paths in Commerce.
+- **Performance objectives:**
+  1. State the meaning of career and career opportunities.
+  2. Assess the career fields in commerce.
+  3. Predict emerging and future opportunities in technology and artificial intelligence-driven commerce.
+  4. Explain the factors to consider in choosing a career in commerce.
+  5. Create a personal resume in response to a given opportunity.
+- **Legacy candidate:** First Term Week 2 “Occupation”; current lesson is “Occupations: meaning, classification and factors that influence choice”.
+- **Disposition:** **Partial candidate.** The lesson defines occupation, covers divisions of occupation and factors affecting occupational choice. It does not demonstrate the revised career-field assessment, emerging technology/AI opportunities or resume-creation objectives. The topic title is not an exact equivalence.
+
+### 3. Business Documents
+- **NERDC locator:** PDF 15; printed footer 3.
+- **Theme / outcome:** Fundamentals of Commerce; demonstrate good understanding of the nature, scope and role of commerce in economic development.
+- **Focal competency:** Preparing and using business documents to facilitate commercial transactions.
+- **Performance objectives:**
+  1. Explain the meaning of business document.
+  2. Identify the documents used in commerce.
+  3. Describe the features and uses of business documents.
+  4. Prepare business documents for different commercial transactions.
+- **Legacy candidate:** No verified dedicated legacy unit or current lesson.
+- **Disposition:** **New / unclear.** A general trade or transaction topic is not evidence that learners can identify, explain and prepare invoices, receipts, purchase orders, letters/emails, trade terms, payment documents and digital contracts.
+
+### 4. Introduction to Trade
+- **NERDC locator:** PDF 16; printed footer 4.
+- **Theme / outcome:** Fundamentals of Commerce; demonstrate good understanding of the nature, scope and role of commerce in economic development.
+- **Focal competency:** Engaging in trade activities that contribute to economic development.
+- **Performance objectives:**
+  1. State the meaning and importance of trade.
+  2. Explain the purpose of trade in economic development.
+  3. Distinguish among home trade, foreign trade and digital trade.
+  4. Discuss the advantages and disadvantages of each form of trade.
+  5. Buy and sell goods at home and abroad.
+- **Legacy candidate:** First Term Week 1 divisions of commerce and the legacy scheme's exchange/trade content; Second Term foreign-trade material.
+- **Disposition:** **Partial candidate.** The legacy Week One material names trade and aids to trade but does not fully establish the NERDC trade forms, advantages/disadvantages or buying/selling practical. Second Term foreign trade can support one portion only.
+
+### 5. Retail Trade
+- **NERDC locator:** PDF 17; printed footer 5.
+- **Theme / outcome:** Fundamentals of Commerce; apply basic trade practices to develop simple marketing or sales strategies.
+- **Focal competence:** Managing and performing retail operations.
+- **Performance objectives:**
+  1. State the meaning of retailing.
+  2. Explain the characteristics and functions of various types of retail trade.
+  3. Discuss the factors to consider in setting up a retail trade.
+  4. Describe customer relationship management in retailing.
+  5. Set up and manage a small retail store.
+  6. Use digital technology in retailing.
+- **Legacy candidate:** First Term scheme Weeks 5–8 (Retail Trade, Small Scale Retailing, Large Scale Retailing, Modern Trends in Retailing); Second Term retail-trade material.
+- **Disposition:** **Candidate overlap, not verified.** The legacy scheme names related topics, but the current package has no corresponding authored lessons or verified objective rows for these weeks. Revised customer relationship management, store setup and digital retailing need explicit evidence.
+
+### 6. Wholesale Trade
+- **NERDC locator:** PDF 18; printed footer 6.
+- **Theme / outcome:** Fundamentals of Commerce; apply basic trade practices to develop simple marketing or sales strategies.
+- **Focal competence:** Setting up and arranging a wholesale space.
+- **Performance objectives:**
+  1. State the meaning of wholesaling and wholesalers.
+  2. Discuss the types and functions of wholesalers.
+  3. Explain the channels of distribution in wholesaling.
+  4. Differentiate between wholesaling and retailing.
+  5. Discuss the environmental issues in wholesaling.
+  6. Use digital technology in performing wholesale functions.
+- **Legacy candidate:** First Term scheme Week 9 “Wholesale Trade”; Second Term source includes wholesale/retail and distribution comparisons.
+- **Disposition:** **Candidate overlap, not verified.** Confirm channels, environmental issues and digital wholesale functions against the actual source body and assessment, not just the scheme title.
+
+### 7. International (Foreign) Trade
+- **NERDC locator:** PDF 19; printed footer 7.
+- **Theme / outcome:** Fundamentals of Commerce; apply basic trade practices to develop simple marketing or sales strategies.
+- **Focal competence:** Identifying trade opportunities, preparing trade documents and managing import and export operations.
+- **Performance objectives:**
+  1. Explain the core concepts in international trade.
+  2. Discuss the benefits of international trade.
+  3. Explain the barriers in international trade.
+  4. Describe international payment systems.
+  5. Explain the roles of WTO, IMF and World Bank in managing international trade.
+  6. Discuss the role of e-commerce in international trade.
+- **Legacy candidate:** Second Term Week 2 foreign trade; legacy source also includes export procedures/documents, customs/excise, export promotion, ports/airports authorities and transportation.
+- **Disposition:** **Candidate overlap, not verified.** The existing coverage entries are all PARTIAL. Verify the international institutions, payment systems and e-commerce objectives separately. The existing foreign-trade table also has factual limitations recorded in the package open items; do not reproduce its universal currency/measurement claims as settled facts.
+
+### 8. E-commerce
+- **NERDC locator:** PDF 20; printed footer 8.
+- **Theme / outcome:** Fundamentals of Commerce; apply basic trade practices to develop simple marketing or sales strategies.
+- **Focal competency:** Utilizing digital tools and platforms for commercial purposes.
+- **Performance objectives:**
+  1. Explain the meaning and forms of e-commerce.
+  2. Trace the historical development of e-commerce from traditional trade to digital trade.
+  3. Describe the major components of e-commerce.
+  4. Explain the benefits and challenges of e-commerce.
+  5. Use digital tools for commercial activities.
+- **Legacy candidate:** No distinct verified e-commerce unit in the current package.
+- **Disposition:** **New / unclear.** Do not assume the legacy “Modern Trends in Retailing” scheme heading covers e-commerce concepts, components, risks and digital use.
+
+### 9. Commodity Exchange
+- **NERDC locator:** PDF 21; printed footer 9.
+- **Theme / outcome:** Fundamentals of Commerce; apply commodity exchange and capital resource principles to make basic business decisions.
+- **Focal competency:** Identifying trading opportunities in commodity markets.
+- **Performance objectives:**
+  1. State the meaning and importance of commodity exchange.
+  2. Explain the characteristics of a commodity exchange.
+  3. State the types of commodities traded on a commodity exchange.
+  4. Explain the functions of a commodity exchange.
+  5. Discuss the different methods of trading in the commodity exchange.
+- **Legacy candidate:** No exact legacy topic or current lesson identified.
+- **Disposition:** **New / unclear.** The existing “trade” and “foreign trade” material does not prove coverage of commodity exchanges, traded commodities, exchange functions or trading methods.
+
+### 10. Capital
+- **NERDC locator:** PDF 22; printed footer 10.
+- **Theme / outcome:** Fundamentals of Commerce; apply commodity exchange and capital resource principles to make basic business decisions.
+- **Focal competence:** Estimating and sourcing capital requirements for different business activities.
+- **Performance objectives:**
+  1. State the meaning of capital.
+  2. Identify types of capital.
+  3. Explain the sources of capital.
+  4. Discuss the importance of working capital.
+  5. Calculate working capital for a given business.
+- **Legacy candidate:** Third Term business-ownership/financial-institution material may contain related references; exact source-row match not established.
+- **Disposition:** **Partial / unclear.** Do not infer working-capital calculation coverage from a general money or business-ownership topic. Locate the exact legacy section and assessment or record a gap.
+
+### 11. Sole Proprietorship
+- **NERDC locator:** PDF 23; printed footer 11.
+- **Theme / outcome:** Fundamentals of Commerce; analyze simple business scenarios to determine suitable ownership forms and production needs.
+- **Focal competency:** Applying the principles of a one-man business to successfully set up, sustain and manage an entire business.
+- **Performance objectives:**
+  1. Explain the meaning of sole proprietorship.
+  2. Discuss the characteristics of sole proprietorship.
+  3. Identify the sources of capital for a sole proprietorship business.
+  4. Discuss the advantages and disadvantages of sole proprietorship.
+  5. Prepare a basic business idea for a small business enterprise.
+- **Legacy candidate:** Third Term forms of business units / sole proprietorship.
+- **Disposition:** **Candidate overlap.** Verify sources of capital and the business-idea practical. The topic must not be marked covered solely because the legacy scheme mentions business units.
+
+### 12. Partnership
+- **NERDC locator:** PDF 24; printed footer 12.
+- **Theme / outcome:** Fundamentals of Commerce; analyze simple business scenarios to determine suitable ownership forms and production needs.
+- **Focal competency:** Applying the principles of partnership in establishing, managing and evaluating a jointly owned business enterprise.
+- **Performance objectives:**
+  1. Explain the meaning of partnership.
+  2. Discuss types of partnership.
+  3. Draft a simple partnership deed.
+  4. Discuss the characteristics of partnership.
+  5. Identify the sources of capital for partnership business.
+  6. Discuss the advantages and disadvantages of partnership.
+- **Legacy candidate:** Third Term forms of business units / partnership.
+- **Disposition:** **Candidate overlap.** Verify partnership types, deed drafting and capital sources. A source topic title does not demonstrate the practical deed objective.
+
+### 13. Production
+- **NERDC locator:** PDF 25; printed footer 13.
+- **Theme / outcome:** Fundamentals of Commerce; analyze simple business scenarios to determine suitable ownership forms and production needs.
+- **Focal competency:** Applying technology, creativity and sustainability practices in production processes.
+- **Performance objectives:**
+  1. Explain the types and importance of production.
+  2. Describe the factors of production.
+  3. Apply automation, robotics and ICT in production processes.
+  4. Demonstrate a classroom simulation of efficient production.
+  5. Create a quality-control checklist for a simple class-made product.
+  6. Design a simple supply-chain diagram for a chosen product.
+- **Legacy candidate:** First Term scheme Week 3 “Production”; legacy source also includes division of labour, specialization and exchange.
+- **Disposition:** **Partial candidate.** The legacy scheme has a production topic, but the revised automation/robotics/ICT, simulation, quality-control and supply-chain practicals are not demonstrated by the existing Commerce lesson.
+
+### 14. Business Communication
+- **NERDC locator:** PDF 26; printed footer 14.
+- **Theme / outcome:** Institutions and services that facilitate commercial activities; identify and utilize services that support commercial activities to carry out basic business operations.
+- **Focal competency:** Applying appropriate methods and technologies to convey information accurately, clearly and ethically in business contexts.
+- **Performance objectives:**
+  1. Explain the meaning of communication.
+  2. State the purpose and importance of communication in business and daily life.
+  3. Classify the different media of communication.
+  4. Use different communication media effectively.
+  5. Apply digital tools in communication.
+- **Legacy candidate:** Possible references in the commercial-support-services material; no exact package coverage row has been verified.
+- **Disposition:** **New / unclear.** Do not conflate business communication with the general mention of communication as an aid to trade.
+
+### 15. Warehousing
+- **NERDC locator:** PDF 27; printed footer 15.
+- **Theme / outcome:** Institutions and services that facilitate commercial activities; identify and utilize services that support commercial activities to carry out basic business operations.
+- **Focal competence:** Organizing and managing the storage of goods for effective distribution.
+- **Performance objectives:**
+  1. Explain the meaning of warehousing.
+  2. Describe types of warehousing and their unique features.
+  3. Discuss the functions of warehousing.
+  4. Manage inventory.
+  5. Store goods.
+  6. Dispatch and deliver goods.
+- **Legacy candidate:** First Term scheme Week 10 “Warehousing”; Second Term source includes warehousing as a commercial-support service.
+- **Disposition:** **Candidate overlap.** The existing Commerce package has no authored warehousing lesson. Verify inventory management, storage, dispatch and delivery practicals.
+
+### 16. Transportation
+- **NERDC locator:** PDF 28; printed footer 16.
+- **Theme / outcome:** Institutions and services that facilitate commercial activities; identify and utilize services that support commercial activities to carry out basic business operations.
+- **Focal competence:** Choosing appropriate modes of transportation and routes for goods and services.
+- **Performance objectives:**
+  1. Explain the meaning and role of transportation in commerce.
+  2. Explain the modes of transportation and their advantages and disadvantages.
+  3. Identify the documents used in transportation in commerce.
+  4. Choose the best transportation mode and route for products.
+  5. Use technology in transportation management.
+- **Legacy candidate:** Second Term foreign-trade material includes transportation, ports and airports authorities; First Term Week One lists transport among aids to trade but does not teach it in detail.
+- **Disposition:** **Partial / unclear.** Verify transport documents, route/mode selection and technology management. A mention in an aids-to-trade list is not objective coverage.
+
+### 17. Personal Finance Management
+- **NERDC locator:** PDF 29; printed footer 17.
+- **Theme / outcome:** Financial and Digital Proficiency; apply financial principles and digital tools to make sound personal and business financial decisions.
+- **Focal competency:** Preparing and maintaining a personal budget.
+- **Performance objectives:**
+  1. Explain the meaning and importance of personal finance management.
+  2. State the components of personal finance.
+  3. Identify the various sources of personal income.
+  4. Prepare a simple monthly budget based on a given income scenario.
+  5. Set a personal savings goal for one month and record progress weekly.
+- **Legacy candidate:** No exact legacy Commerce topic or current lesson identified.
+- **Disposition:** **New / unclear.** The existing business/financial-institution topics do not establish personal budgeting and savings practice.
+
+### 18. Entrepreneurial Finance I
+- **NERDC locator:** PDF 30; printed footer 18.
+- **Theme / outcome:** Financial and digital proficiency; apply financial principles and digital tools to make sound personal and business financial decisions.
+- **Focal competence:** Managing and growing the financial aspects of a business effectively.
+- **Performance objectives:**
+  1. State the meaning and importance of entrepreneurial finance.
+  2. Differentiate between personal finance and business finance.
+  3. Identify the sources of business finance.
+  4. Explain the meaning and importance of financial goals.
+  5. Prepare a simple business plan following identified steps.
+  6. Create a monthly budget for a small business idea.
+- **Legacy candidate:** Third Term money/business forms and financial-institution material may contain related content; no exact objective mapping established.
+- **Disposition:** **New / unclear.** A general capital or banking topic is not equivalent to a business plan and business-budget practical.
+
+### 19. Entrepreneurial Finance II
+- **NERDC locator:** PDF 31; printed footer 19.
+- **Theme / outcome:** Financial and digital proficiency; apply financial principles and digital tools to make sound personal and business financial decisions.
+- **Focal competence:** Managing and growing the financial aspects of a business effectively.
+- **Performance objectives:**
+  1. Explain the meaning and purpose of break-even analysis.
+  2. Calculate break-even point.
+  3. Calculate profits and turnover.
+  4. Prepare basic business records for a mock enterprise using manual and digital tools.
+  5. Prepare a simple cash-flow statement.
+  6. Discuss financial risks in entrepreneurship.
+- **Legacy candidate:** No exact legacy Commerce objective or current lesson identified.
+- **Disposition:** **New / unclear.** Do not infer break-even, turnover, cash-flow or digital recordkeeping coverage from general banking content.
+
+### 20. Financial Crime
+- **NERDC locator:** PDF 32; printed footer 20.
+- **Theme / outcome:** Financial and digital proficiency; demonstrate safe financial practices and promote fair participation in the capital market.
+- **Focal competency:** Avoiding involvement in financial crimes.
+- **Performance objectives:**
+  1. State the meaning of financial crime.
+  2. Identify types of financial crime.
+  3. Discuss the consequences of engaging in financial crime.
+  4. Develop a code of financial ethics.
+- **Legacy candidate:** No exact legacy Commerce topic or current lesson identified.
+- **Disposition:** **New / unclear.** This topic needs a current, age-appropriate and Nigeria-specific treatment; do not assume the general ethics topic covers financial crime.
+
+### 21. Investing in the Capital Market
+- **NERDC locator:** PDF 33; printed footer 21.
+- **Theme / outcome:** Financial and digital proficiency; demonstrate safe financial practices and promote fair participation in the capital market.
+- **Focal competency:** Identifying and evaluating various investment options in the capital market for informed decision making.
+- **Performance objectives:**
+  1. Describe the various investments that can be made in the capital market.
+  2. State the meaning and types of derivatives.
+  3. Discuss the responsibilities of investors in the capital market.
+  4. Explain the benefits and challenges of investing in different types of securities.
+  5. State the meaning and importance of stock-market information.
+- **Legacy candidate:** No exact legacy Commerce topic or current lesson identified.
+- **Disposition:** **New / unclear.** Keep educational explanations distinct from personal investment advice and avoid promoting products or guaranteeing returns.
+
+### 22. Financial Technology
+- **NERDC locator:** PDF 34; printed footer 22.
+- **Theme / outcome:** Financial and digital proficiency; apply digital tools and technologies to conduct financial and commercial activities.
+- **Focal competency:** Using digital financial technology safely and responsibly in managing money.
+- **Performance objectives:**
+  1. State the meaning of financial technology.
+  2. Identify digital tools for managing money.
+  3. Describe the benefits of digital finance.
+  4. Discuss the dangers of poor digital-finance habits.
+  5. Explain safe online financial practices.
+  6. Use digital financial technology tools in commercial activities.
+- **Legacy candidate:** No exact legacy Commerce topic or current lesson identified.
+- **Disposition:** **New / unclear.** Digital safety, fraud awareness and practical use need explicit coverage and school-approved safeguards.
+
+### 23. E-commerce and digital marketing platforms
+- **NERDC locator:** PDF 35; printed footer 23.
+- **Theme / outcome:** Financial and digital proficiency; apply digital tools and technologies to conduct financial and commercial activities.
+- **Focal competency:** Exhibiting creativity, digital literacy and ethical behaviour in using digital platforms for trade and marketing.
+- **Performance objectives:**
+  1. Create a simple mock e-commerce interface.
+  2. Set up a payment page using free templates.
+  3. Create a feedback form or customer-review section for a mock business.
+  4. Create online advertisements to promote an e-commerce platform.
+- **Legacy candidate:** No exact legacy Commerce topic or current lesson identified.
+- **Disposition:** **New / unclear.** Practical activities should use mock interfaces and safe, non-transactional environments; no real payment collection or personal-data exposure is implied by the curriculum objective.
+
+### 24. Ethics in Commerce
+- **NERDC locator:** PDF 36; printed footer 24.
+- **Theme / outcome:** Ethical standards and social responsibility in commercial activities; develop and implement strategies that encourage ethical behaviour and corporate social responsibility in commercial activities.
+- **Focal competence:** Applying ethical and legal principles that guide commercial activities.
+- **Performance objectives:**
+  1. State the meaning of ethics in commerce.
+  2. Discuss the ethical standards in commercial activities.
+  3. Explain unethical business practices and their effects.
+  4. State the importance of ethical standards in commercial activities.
+  5. Apply ethical practices in carrying out commercial activities.
+- **Legacy candidate:** No exact dedicated legacy Commerce unit identified.
+- **Disposition:** **New / unclear.** The revised objective requires application, not only a list of business services or general statements about fair dealing.
+
+### 25. Ethical Regulations in Commerce
+- **NERDC locator:** PDF 37; printed footer 25.
+- **Theme / outcome:** Ethical standards and social responsibility in commercial activities; develop and implement strategies that encourage ethical behaviour and corporate social responsibility in commercial activities.
+- **Focal competence:** Applying ethical and legal principles that guide commercial activities.
+- **Performance objectives:**
+  1. Explain the meaning of ethical regulation.
+  2. Identify the key legal frameworks in commerce.
+  3. Discuss the importance of ethical regulations in commerce.
+  4. Identify major areas covered by ethical regulations in commerce.
+  5. Discuss the roles of government regulatory agencies in enforcing ethical business.
+  6. Apply ethical practices in carrying out commercial activities.
+- **Legacy candidate:** No exact dedicated legacy Commerce unit identified.
+- **Disposition:** **New / unclear.** Legal frameworks and regulatory-agency roles require current Nigeria-specific primary-source checking and should not be inferred from general ethics.
+
+### 26. Overview of Entrepreneurship
+- **NERDC locator:** PDF 38; printed footer 26.
+- **Theme / outcome:** Entrepreneurship; develop awareness and positive entrepreneurial mindset.
+- **Focal competence:** Applying entrepreneurial thinking to generate business ideas creatively.
+- **Performance objectives:**
+  1. Explain the meaning and importance of entrepreneurship.
+  2. Describe the qualities and functions of successful entrepreneurs.
+  3. Identify ways entrepreneurs use creativity and innovation to improve products and services.
+  4. Identify common challenges faced by entrepreneurs in Nigeria and how to overcome them.
+  5. Explain recent trends in global entrepreneurship.
+- **Legacy candidate:** Possible overlap with the old career/occupation and business-ownership material; no verified entrepreneurship lesson.
+- **Disposition:** **Partial / unclear.** Career choice, occupation and forms of business do not prove coverage of entrepreneurial mindset, innovation, Nigerian challenges and global trends.
+
+### 27. Entrepreneurial Opportunities in Commerce
+- **NERDC locator:** PDF 39; printed footer 27.
+- **Theme / outcome:** Entrepreneurship; develop awareness and positive entrepreneurial mindset.
+- **Focal competence:** Identifying and selecting viable business opportunities in the commercial environment.
+- **Performance objectives:**
+  1. Explain the meaning of entrepreneurial opportunities.
+  2. Identify sources of entrepreneurial opportunities.
+  3. Identify entrepreneurial opportunities in commerce.
+  4. Explain the criteria for selecting a viable business opportunity.
+  5. Select a viable business opportunity for commercial activities.
+- **Legacy candidate:** No exact dedicated legacy Commerce lesson identified; possible contextual overlap with occupation and business-ownership content.
+- **Disposition:** **Partial / unclear.** Requires an opportunity-identification and selection activity with explicit viability criteria; do not treat the Week Two occupation lesson as full coverage.
+
+## 3. Consolidated first-pass mapping
+
+| NERDC topic | Legacy candidate | First-pass disposition |
+|---|---|---|
+| 1 Introduction to Commerce | T1 W1 meaning/scope/functions | Partial; scope gap and no lesson |
+| 2 Career Opportunities in Commerce | T1 W2 Occupation | Partial; no resume/emerging-AI objectives |
+| 3 Business Documents | None verified | New/unclear |
+| 4 Introduction to Trade | T1 W1 divisions; T2 foreign trade | Partial |
+| 5 Retail Trade | T1 W5–8 retail topics; T2 retail | Candidate overlap |
+| 6 Wholesale Trade | T1 W9; T2 wholesale | Candidate overlap |
+| 7 International (Foreign) Trade | T2 W2 foreign trade/export | Candidate overlap; current rows partial |
+| 8 E-commerce | None verified | New/unclear |
+| 9 Commodity Exchange | None verified | New/unclear |
+| 10 Capital | T3 money/business-finance context | Partial/unclear |
+| 11 Sole Proprietorship | T3 business ownership | Candidate overlap |
+| 12 Partnership | T3 business ownership | Candidate overlap |
+| 13 Production | T1 W3 production | Partial |
+| 14 Business Communication | None verified | New/unclear |
+| 15 Warehousing | T1 W10 warehousing | Candidate overlap |
+| 16 Transportation | T2 transport/ports/airports | Partial/unclear |
+| 17 Personal Finance Management | None verified | New/unclear |
+| 18 Entrepreneurial Finance I | None verified | New/unclear |
+| 19 Entrepreneurial Finance II | None verified | New/unclear |
+| 20 Financial Crime | None verified | New/unclear |
+| 21 Investing in the Capital Market | None verified | New/unclear |
+| 22 Financial Technology | None verified | New/unclear |
+| 23 E-commerce and digital marketing platforms | None verified | New/unclear |
+| 24 Ethics in Commerce | None verified | New/unclear |
+| 25 Ethical Regulations in Commerce | None verified | New/unclear |
+| 26 Overview of Entrepreneurship | Possible occupation/business-ownership context | Partial/unclear |
+| 27 Entrepreneurial Opportunities in Commerce | Possible occupation/business-ownership context | Partial/unclear |
+
+## 4. Source discrepancies and package blockers retained
+
+1. **TOC/topic title discrepancy:** the TOC prints topic 5 as “Retain Trade”; the topic page prints “Retail Trade”. The topic-page title is the direct instructional heading, but the source mismatch remains recorded. Do not silently rewrite the TOC.
+2. **Legacy Week One scope gap:** the legacy scheme and topic line promise “Meaning, Scope and Functions of Commerce”; the Week One body does not define or enumerate the scope. The package's `COMMERCE-T1-W01-SCOPE-GAP` remains blocking.
+3. **Legacy Week One assessment scope:** the Week One GENERAL EVALUATION contains questions that depend on other weeks or untaught content. The package's assessment/scope blockers remain.
+4. **Legacy Week One history:** the source gives historical stages and factors without dates or explanatory evidence. Do not invent a chronology or teach bare claims as verified history.
+5. **Legacy textbook rights:** external textbook assignments are only pointers; exact editions and reuse permissions remain unverified. Do not reproduce or summarise unavailable pages.
+6. **Legacy foreign-trade table:** the source table's currency and measurement claims have known factual limits documented in the package. Preserve the source claim and corrected explanation separately.
+7. **Subject aliases:** First-, second- and third-term source headings have alias rules whose owner approval references remain pending. No alias approval is fabricated.
+8. **Package implementation:** the current single Week Two occupation lesson has content approval PENDING and verification DEFERRED. Its implementation state is not approval to release.
+
+## 5. Required next steps
+
+- Inspect all 27 rendered NERDC topic pages and confirm each objective, topic heading, outcome, focal competence, detailed content, learning activities, resources and evaluation guide.
+- For each of the 144 objectives, record the exact legacy source member/term/week/line locator, current package coverage ID (if any), lesson objective/body locator, assessment locator and disposition: verified / partial / missing / conflicting / unresolved. No topic-title-only match can become “verified”.
+- Read and reconcile the actual legacy source bodies for the First-, Second- and Third-Term candidate topics; distinguish scheme headings from taught content and assessment.
+- Resolve the current package's 16 blocking items and source-alias owner actions without inventing approvals or altering original source text.
+- Prepare a separate owner decision register for any new/revised topics that require school adoption, term/week placement, subject-expert authorship or safe mock digital activities.
+- Keep package status PENDING and student delivery disabled until the source-fidelity, content, assessment, rights, approval and verification gates pass.
+
+**Current decision:** this crosswalk is a working audit aid. It does not approve or create lessons, establish term/week placement, clear package blockers, alter package JSON, import database rows or authorize student delivery.
