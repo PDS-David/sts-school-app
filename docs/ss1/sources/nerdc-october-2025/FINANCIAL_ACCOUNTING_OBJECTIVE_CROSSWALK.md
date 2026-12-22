@@ -492,29 +492,29 @@ All five revised objectives therefore require new, clearly labelled content and 
 
 **Scheme/body and assessment boundary:** the scheme lists Week Four dissolution and settlement-account work, but the extracted file contains no dedicated dissolution body section or realization/settlement-account worked example. The admission/retirement source includes review questions, worked schedules and theory exercises, but no answer key. Do not treat the scheme-only dissolution heading as taught content.
 
-## 3. Consolidated first-pass mapping
+## 3. Consolidated objective-to-legacy mapping status — 2026-12-22
 
-| NERDC topic | Candidate legacy source area | First-pass disposition |
+| NERDC topic | Verified legacy candidate(s) | Current disposition |
 |---|---|---|
-| 1 Double Entry System | T1 W3 ledger/journal | Candidate overlap; verify full principles and transaction range |
-| 2 Assets, Liabilities and Equity | T1 W1 accounting concepts | Partial / unclear |
-| 3 Accounting Concepts | T1 W1 concepts | Partial / unclear |
-| 4 Accounting Standards | None verified | New / unclear |
-| 5 Business Documents | Source-document material, not yet verified | New / unclear |
-| 6 Books of Prime Entry | T1 W3 journal | Partial |
-| 7 The Ledger | T1 W3 ledger/journal | Candidate overlap |
-| 8 Cash Book (I) | None verified | New / unclear |
-| 9 Cash Book (II) | None verified | New / unclear |
-| 10 Petty Cash Book | None verified | New / unclear |
-| 11 Bank Reconciliation Statement | None verified | New / unclear |
-| 12 Trial Balance | None verified | New / unclear |
-| 13 Trading Account | None verified | New / unclear |
-| 14 Income Statement | None verified | New / unclear |
-| 15 Adjustments in Income Statement | None verified | New / unclear |
-| 16 Statement of Financial Position | None verified | New / unclear |
-| 17 Partnership Account | None verified | New / unclear |
+| 1 Double Entry System | T1 W3 ledger/journal; T1 W4–5 double entry | Strong source overlap; package implementation partial |
+| 2 Assets, Liabilities and Equity | T3 W5–8 balance sheet/opening entries | Strong source overlap; no current topic lesson |
+| 3 Accounting Concepts | T2 non-profit accounts: accrual, prudence, matching | Partial contextual coverage |
+| 4 Accounting Standards | No substantive legacy source | Missing |
+| 5 Business Documents | T1 W8 source documents | Strong meaning/types/purpose; partial completion/interpretation; ethics missing |
+| 6 Books of Prime Entry | T1 W3 journal; T1 W9–10 subsidiary books | Strong source overlap; package implementation partial |
+| 7 The Ledger | T1 W3–7 ledger, double entry, balancing/trial balance | Strong source overlap; current lesson partial |
+| 8 Cash Book (I) | T1 W9–10 cash-book definition | Partial; no formats/preparation/recording |
+| 9 Cash Book (II) | T1 W9–10 cash-book definition; T3 W2 bank reconciliation | Partial context; no cash-book posting/balancing/contra entries |
+| 10 Petty Cash Book | T1 W9–10 petty-cash definition | Partial; no imprest/types/analysis/recording/posting |
+| 11 Bank Reconciliation Statement | T3 W2 bank reconciliation | Strong source overlap; no current package lesson |
+| 12 Trial Balance | T1 W6–7 trial balance | Strong meaning/format/preparation; limitations/error correction partial |
+| 13 Trading Account of a Sole Trader | T3 W3–4 final accounts | Strong source overlap; common-error treatment partial |
+| 14 Income Statement | T3 W3–4 Profit and Loss Account | Strong source overlap; terminology/format reconciliation needed |
+| 15 Adjustments in Income Statement | T3 W3–4 closing-stock adjustment | Partial; no systematic adjustment set |
+| 16 Statement of Financial Position | T3 W5–6 balance sheet; W7–8 final accounts | Strong source overlap; common-error treatment missing |
+| 17 Partnership Account | T2 W1–3 goodwill/admission/retirement/partner accounts | Strong admission/account preparation; agreement/revaluation partial; general-vs-limited and dissolution body gaps |
 
-The first-pass comparison identifies only a narrow overlap around double entry, journal and ledger work. It does not claim that the remaining 15 topics are absent from all legacy source material; those source sections must be inspected before a final missing/new classification is recorded.
+All 17 revised topics now have an objective-level evidence/disposition map against the extracted legacy sources and available assessment material. This is a source reconciliation, not proof that all topics are implemented or deliverable: the current package still contains only two authored lessons, and the relevant approval/verification gates remain open.
 
 ## 4. Source/package discrepancies and blockers retained
 
