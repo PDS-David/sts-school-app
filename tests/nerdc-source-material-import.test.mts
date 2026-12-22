@@ -105,6 +105,7 @@ test('staged source material preserves official PDF provenance and extracted con
   assert.match(value, /Official TOC page: 1/);
   assert.match(value, /PDF printed page: 2/);
   assert.match(sourceMaterialFor(document, { ...sourceTopic, pdf_page_index: undefined, pdf_physical_page: 15 }), /PDF physical page index: 14/);
+  assert.match(sourceMaterialFor(document, { ...sourceTopic, pdf_page_index: undefined, pdf_physical_page: 15 }), /PDF physical page index: 14/);
   assert.match(value, new RegExp(document.binary_sha256));
   assert.match(value, /Performance objectives and learning activities/);
 });
