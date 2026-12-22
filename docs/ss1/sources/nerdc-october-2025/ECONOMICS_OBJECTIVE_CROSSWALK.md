@@ -233,8 +233,19 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
   2. Explain the classifications of population.
   3. State the merits and demerits of population growth.
   4. Identify the factors affecting population growth and distribution.
-- **Legacy candidate:** No current authored lesson identified.
-- **Disposition:** **New / unclear.** Verify whether population is actually taught in the legacy Economics source; do not infer coverage from a geography or general demographic reference.
+- **Legacy candidate:** Second Term Week Eight “Population” and Week Ten “Theories of Population” / population distribution.
+- **Disposition:** **Strong legacy-source overlap; no current package lesson.** The source covers definition, growth, classifications, merits/demerits and factors, but several examples/data are dated or require sensitive/factual review.
+
+#### Second Term Weeks Eight and Ten objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Define population and population growth. | Week Eight defines population and explains population growth using birth rate, death rate and net migration. | Direct content overlap. |
+| Explain the classifications of population. | Week Ten explains age, sex, occupational and geographical distribution; Week Eight discusses increasing, ageing and declining populations. | Direct content overlap. |
+| State the merits and demerits of population growth. | Week Eight describes consequences of rapid growth and advantages/disadvantages of declining population; Week Ten explains under-, optimum- and over-population. | Direct content overlap, subject to current data/fact review. |
+| Identify the factors affecting population growth and distribution. | Week Eight covers birth rate, death rate and migration and lists determinants; Week Ten covers age/sex/occupational/geographical distribution and related factors. | Direct content overlap; the source's examples and generalizations require careful review. |
+
+**Assessment and source-quality evidence:** the source includes population-growth calculations using historical 1980/1996 data, questions on migration and population implications, and exercises on age/sex/occupational/geographical distribution. The data and age bands are dated and should not be presented as current. A religious-belief example in the birth-rate section is generalized and requires review; do not reproduce it as a universal claim. No marking key is supplied, and the current Economics package has no Population I lesson.
 
 ### 9. Population II
 - **Locator:** PDF 20; printed footer 9.
@@ -244,8 +255,18 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
   1. Explain the meaning of population census.
   2. Discuss the reasons for conducting population census.
   3. Identify the challenges of conducting population census.
-- **Legacy candidate:** No current authored lesson identified.
-- **Disposition:** **New / unclear.** Population growth/distribution and population census are separate topics; a possible Population I match would not automatically cover census.
+- **Legacy candidate:** Second Term Week Nine “Population Census”; Week Ten distribution/theory material provides related demographic context.
+- **Disposition:** **Strong legacy-source overlap; no current package lesson.** The source defines census, explains its types, purposes and challenges, but the package has no authored lesson or marking key.
+
+#### Second Term Week Nine objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning of population census. | Week Nine defines a population census as a head-count of people and describes de facto and de jure methods. | Direct content overlap. |
+| Discuss the reasons for conducting population census. | Week Nine explains population-size measurement, forecasting future needs, resource distribution and economic planning. | Direct content overlap. |
+| Identify the challenges of conducting population census. | Week Nine lists cost, shortage of trained personnel, illiteracy, customary/religious barriers, inadequate transport and communication. | Direct content overlap; the examples require current, non-stereotyping review. |
+
+**Assessment evidence:** the source includes review questions on the meaning, importance and problems of census and links census to population distribution. The current Economics package has no Population II lesson and no answer key. The source's historical examples and generalized statements about religious/customary barriers must be checked before reuse.
 
 ### 10. Structure of the Nigerian Economy
 - **Locator:** PDF 21; printed footer 10.
