@@ -1,0 +1,291 @@
+# SS1 Financial Accounting — October 2025 NERDC performance-objective crosswalk
+
+**NERDC source:** `NERDC-FA-SS1-curriculum.pdf`  
+**PDF SHA-256:** `ace211b9c02d7a96219a1ac2f981a995bc1e379f7817a3d7112074f42851091d`  
+**Source pages:** PDF 12–32; printed topic footers 1–21 (the TOC skips some printed page numbers).  
+**Existing package inspected:** `backend/src/db/ss1/subjects/financial-accounting.json` on master `17fcd2d31fc15fe74624a4b0eafaf7692446dce1`.
+
+## 1. Scope and evidence standard
+
+This working register transcribes the NERDC performance objectives for all 17 topics. The topic pages contain **87 performance-objective statements**. The source text has been line-wrap normalized. The objective lists must still be checked against all rendered topic-page images; the complete content, competencies, learning activities, resources and evaluation guides also require page-by-page verification.
+
+A candidate legacy alignment is not proof of equivalence. The current package has only two authored lessons; neither the scheme heading nor the presence of an indexed coverage row establishes that a revised objective is taught and assessed.
+
+**Current package snapshot on master**
+- Package status: `PENDING`.
+- Two authored lessons: `SUP-SS1-FINANCIAL-ACCOUNTING-T1-W02-TRANSACTIONS` and `SUP-SS1-FINANCIAL-ACCOUNTING-T1-W03-LEDGER-JOURNAL`.
+- 33 coverage rows: 15 `IMPLEMENTED_EQUIVALENT`, 10 `PARTIAL`, 8 `UNRESOLVED`.
+- 16 open items, 12 delivery-blocking.
+- First Term Week One has no lesson; several dated claims, unanswered assessment items, assessment keys and textbook-reading rights remain blocked.
+- Week Two has an unresolved source diagram and external-reading rights hold. Week Three has teacher approval and external-reading holds.
+- First- and Third-Term source alias approvals remain pending. Package verification remains deferred.
+
+## 2. Topic-by-topic performance objectives
+
+### 1. Double Entry System of Accounting
+- **Locator:** PDF 12; printed footer 1.
+- **Theme / outcome:** Accounting regulations and governance; explain the fundamental accounting concepts and principles.
+- **Focal competency:** Applying double-entry principles to record business transactions.
+- **Performance objectives:**
+  1. Explain double entry in accounting.
+  2. State the purpose of double entry in accounting.
+  3. State the principles of double entry in accounting.
+  4. Differentiate between debit and credit entry.
+  5. Record transactions using double-entry principles.
+- **Legacy candidate:** First Term Week 3 ledger/journal and double-entry teaching.
+- **Disposition:** **Candidate overlap, partial.** The existing lesson explains debit/credit and double entry in a ledger/journal context. Verify the full principles and transaction-recording range, including whether the source's Week Three lesson covers every NERDC objective and all required transaction types.
+
+### 2. Assets, Liabilities and Equity
+- **Locator:** PDF 13; printed footer 2.
+- **Theme / outcome:** Accounting regulations and governance; explain the fundamental accounting concepts and principles.
+- **Focal competency:** Identifying and classifying assets, liabilities and equity.
+- **Performance objectives:**
+  1. Explain assets, liabilities and equity.
+  2. Identify different types of assets and liabilities.
+  3. State the accounting equation and its purpose.
+  4. Explain the relationship between assets, liabilities and equity.
+  5. Classify transactions into assets, liabilities or equity correctly.
+- **Legacy candidate:** First Term Week One accounting concepts/source material; no dedicated authored lesson.
+- **Disposition:** **Partial / unclear.** Verify the exact legacy section and whether it teaches the accounting equation and transaction classification. Do not infer full coverage from general bookkeeping definitions.
+
+### 3. Accounting Concepts
+- **Locator:** PDF 14; printed footer 3.
+- **Theme / outcome:** Accounting regulations and governance; explain the fundamental accounting concepts and principles.
+- **Focal competency:** Applying accounting concepts and principles in recording transactions.
+- **Performance objectives:**
+  1. State the meaning of accounting concept.
+  2. Explain the forms of accounting concepts.
+  3. Differentiate among the various forms of accounting concepts.
+  4. Record and interpret business transactions using appropriate accounting concepts.
+- **Legacy candidate:** First Term Week One accounting-concepts material; no current authored lesson.
+- **Disposition:** **Partial / unclear.** The package has no lesson for the topic. Identify the source's specific concepts and verify whether transaction applications are present.
+
+### 4. Accounting Standards
+- **Locator:** PDF 15; printed footer 4.
+- **Theme / outcome:** Accounting regulations and governance; explain the fundamental accounting concepts and principles.
+- **Focal competency:** Preparing financial reports in accordance with accounting standards.
+- **Performance objectives:**
+  1. Explain the meaning of accounting standards.
+  2. Discuss the importance of accounting standards.
+  3. State the objectives of accounting standards.
+  4. Differentiate between International Financial Reporting Standards (IFRS) and International Public Sector Accounting Standards (IPSAS).
+  5. Prepare a simple financial report using accounting standards.
+- **Legacy candidate:** No current authored lesson identified.
+- **Disposition:** **New / unclear.** Verify whether the legacy source teaches IFRS/IPSAS and report preparation. Do not infer standards coverage from accounting concepts.
+
+### 5. Business Documents
+- **Locator:** PDF 16; printed footer 5.
+- **Theme / outcome:** Journal, ledger and cash accounts; record, classify and analyze business financial transactions.
+- **Focal competency:** Identifying and using business documents in accounting.
+- **Performance objectives:**
+  1. State the meaning of business document.
+  2. Identify the types of business documents.
+  3. State the purpose of each document and its uses.
+  4. Fill out sample business documents correctly.
+  5. Interpret sample business documents.
+  6. Demonstrate ethical use of business documents.
+- **Legacy candidate:** First Term source may include source documents; no current authored lesson identified.
+- **Disposition:** **New / unclear.** Verify document types, completion and interpretation exercises. Ethical handling is a distinct objective.
+
+### 6. Books of Prime Entry
+- **Locator:** PDF 17; printed footer 6.
+- **Theme / outcome:** Journal, ledger and cash accounts; record, classify and analyze business financial transactions.
+- **Focal competency:** Recording business transactions in appropriate books of prime entry.
+- **Performance objectives:**
+  1. State the meaning of books of prime entry.
+  2. Explain the purpose and uses of books of prime entry.
+  3. Identify various books of prime entry.
+  4. Accurately record transactions in appropriate books of prime entry.
+- **Legacy candidate:** First Term Week 3 journal/book-of-original-entry lesson.
+- **Disposition:** **Partial candidate.** The current lesson covers the journal as a book of original entry, but full coverage of the range of books of prime entry and recording in each has not been verified.
+
+### 7. The Ledger
+- **Locator:** PDF 18; printed footer 7.
+- **Theme / outcome:** Journal, ledger and cash accounts; record, classify and analyze business financial transactions.
+- **Focal competency:** Posting and classifying transactions in ledger accounts.
+- **Performance objectives:**
+  1. Explain the meaning and importance of ledger in accounting.
+  2. Differentiate the types of ledgers.
+  3. Classify different types of ledger accounts.
+  4. Describe the relationship between ledger accounts and books of prime entry.
+  5. Draw a simple ledger account using the T-account structure.
+  6. Post entries from books of prime entry/journal to ledger accounts applying the rule of double entry.
+- **Legacy candidate:** First Term Week 3 “Books of Accounts: The Ledger and the Journal”.
+- **Disposition:** **Candidate overlap.** The current lesson addresses the ledger and journal, debit/credit, posting and double entry. Verify ledger types and account classification against the NERDC objectives and lesson body.
+
+### 8. The Cash Book (I)
+- **Locator:** PDF 20; printed footer 9.
+- **Theme / outcome:** Journal, ledger and cash accounts; record, classify and analyze business financial transactions.
+- **Focal competency:** Preparing and using cash books to record cash and bank transactions.
+- **Performance objectives:**
+  1. State the meaning and uses of a cash book.
+  2. Differentiate between types of cash books.
+  3. Prepare different types of cash books.
+  4. Record sample transactions into a cash book correctly.
+- **Legacy candidate:** No current authored lesson identified.
+- **Disposition:** **New / unclear.** Verify cash-book types and preparation/recording practice in the legacy source. Do not assume that ledger/journal coverage is equivalent.
+
+### 9. The Cash Book (II)
+- **Locator:** PDF 21; printed footer 10.
+- **Theme / outcome:** Journal, ledger and cash accounts; record, classify and analyze business financial transactions.
+- **Focal competency:** Reconciling cash-book and ledger entries.
+- **Performance objectives:**
+  1. Differentiate between a cash book and a ledger.
+  2. Post entries from the cash book into the ledger.
+  3. Balance a cash book accurately.
+  4. Record contra entries.
+- **Legacy candidate:** No current authored lesson identified.
+- **Disposition:** **New / unclear.** These are distinct from the general ledger lesson and require cash-book balancing and contra-entry evidence.
+
+### 10. Petty Cash Book
+- **Locator:** PDF 22; printed footer 11.
+- **Theme / outcome:** Journal, ledger and cash accounts; record, classify and analyze business financial transactions.
+- **Focal competency:** Preparing and maintaining petty cash records.
+- **Performance objectives:**
+  1. State the meaning and purpose of a petty cash book.
+  2. Discuss the different types of petty cash book.
+  3. Describe the imprest system.
+  4. Identify expenses recorded in the petty cash book.
+  5. Prepare and record entries in a petty cash book.
+  6. Post totals from the petty cash book to the ledger.
+  7. Explain the advantages of the petty cash book.
+- **Legacy candidate:** No current authored lesson identified.
+- **Disposition:** **New / unclear.** Verify types, imprest, expense analysis, recording and ledger posting.
+
+### 11. Bank Reconciliation Statement
+- **Locator:** PDF 23; printed footer 12.
+- **Theme / outcome:** Journal, ledger and cash accounts; record, classify and analyze business financial transactions.
+- **Focal competency:** Reconciling cash-book balances with bank statements.
+- **Performance objectives:**
+  1. State the meaning and importance of bank reconciliation.
+  2. Identify documents used in bank reconciliation and their importance.
+  3. Explain the reasons for discrepancy between the cash book and bank statement.
+  4. Prepare an adjusted cash book.
+  5. Prepare a bank reconciliation statement.
+- **Legacy candidate:** No current authored lesson identified.
+- **Disposition:** **New / unclear.** Requires document identification, adjusted cash-book work and a complete reconciliation statement; do not infer from cash-book coverage.
+
+### 12. The Trial Balance
+- **Locator:** PDF 24; printed footer 13.
+- **Theme / outcome:** Journal, ledger and cash accounts; record, classify and analyze business financial transactions.
+- **Focal competency:** Preparing and interpreting a trial balance.
+- **Performance objectives:**
+  1. Explain the meaning and purpose of the trial balance.
+  2. State the items found in a trial balance.
+  3. Draw the trial balance table.
+  4. Discuss the limitations of the trial balance.
+  5. Prepare a trial balance from given ledger balances.
+  6. Explain the errors that affect trial balance.
+  7. Correct trial-balance errors.
+- **Legacy candidate:** No current authored lesson identified.
+- **Disposition:** **New / unclear.** Verify the full preparation and error-correction sequence; a ledger lesson is a prerequisite, not equivalent coverage.
+
+### 13. Trading Account of a Sole Trader
+- **Locator:** PDF 26; printed footer 15.
+- **Theme / outcome:** Final accounts and special accounts; use financial records to prepare financial statements of a sole trader.
+- **Focal competency:** Preparing a trading account from accounting records.
+- **Performance objectives:**
+  1. Explain the meaning of trading account.
+  2. State the importance of trading account.
+  3. Identify items included in the trading account.
+  4. Discuss common errors in the trading account.
+  5. Prepare a trading account from a given trial balance.
+- **Legacy candidate:** No current authored lesson identified.
+- **Disposition:** **New / unclear.** Verify the source's treatment of trading account components, gross profit and preparation from trial balance.
+
+### 14. Income Statement
+- **Locator:** PDF 28; printed footer 17.
+- **Theme / outcome:** Final accounts and special accounts; expose students to the preparation of financial statements.
+- **Focal competency:** Preparing an income statement.
+- **Performance objectives:**
+  1. Explain the meaning of income statement.
+  2. Discuss the importance of income statements.
+  3. Explain the concepts in income statement.
+  4. Prepare an income statement.
+- **Legacy candidate:** No current authored lesson identified.
+- **Disposition:** **New / unclear.** Confirm the exact income-statement structure and the source's intended relationship to trading account.
+
+### 15. Adjustments in Income Statement
+- **Locator:** PDF 29; printed footer 18.
+- **Theme / outcome:** Final accounts and special accounts; expose students to the preparation of financial statements.
+- **Focal competency:** Applying adjustments when preparing an income statement.
+- **Performance objectives:**
+  1. State the importance of adjustment in income statement.
+  2. Identify the adjustments in income statement.
+  3. Discuss the effects of adjustments on income statement.
+  4. Prepare an income statement with adjustments.
+- **Legacy candidate:** No current authored lesson identified.
+- **Disposition:** **New / unclear.** Requires explicit treatment of adjustments and their effects; do not assume that an unadjusted income statement covers this topic.
+
+### 16. Statement of Financial Position
+- **Locator:** PDF 30; printed footer 19.
+- **Theme / outcome:** Final accounts and special accounts; expose students to the preparation of financial statements.
+- **Focal competency:** Preparing a statement of financial position.
+- **Performance objectives:**
+  1. State the meaning and importance of statement of financial position.
+  2. Identify the components of the statement of financial position.
+  3. Explain the adjustments that affect the statement of financial position.
+  4. Explain common errors to avoid.
+  5. Prepare a statement of financial position.
+- **Legacy candidate:** No current authored lesson identified.
+- **Disposition:** **New / unclear.** Verify components, adjustments and preparation. The NERDC topic is not demonstrated by the current journal/ledger lesson.
+
+### 17. Partnership Account
+- **Locator:** PDF 32; printed footer 21.
+- **Theme / outcome:** Final accounts and special accounts; expose students to the preparation of financial statements.
+- **Focal competency:** Preparing partnership accounts.
+- **Performance objectives:**
+  1. State the meaning of partnership.
+  2. Explain the contents of a partnership agreement.
+  3. Distinguish between general and limited partnership.
+  4. Discuss the treatment of admission of new members.
+  5. Prepare partners’ capital and current accounts.
+  6. Prepare final accounts of partnerships.
+  7. Prepare a revaluation account.
+- **Legacy candidate:** No current authored lesson identified.
+- **Disposition:** **New / unclear.** Verify partnership agreement content, partner admission, capital/current accounts, final accounts and revaluation account.
+
+## 3. Consolidated first-pass mapping
+
+| NERDC topic | Candidate legacy source area | First-pass disposition |
+|---|---|---|
+| 1 Double Entry System | T1 W3 ledger/journal | Candidate overlap; verify full principles and transaction range |
+| 2 Assets, Liabilities and Equity | T1 W1 accounting concepts | Partial / unclear |
+| 3 Accounting Concepts | T1 W1 concepts | Partial / unclear |
+| 4 Accounting Standards | None verified | New / unclear |
+| 5 Business Documents | Source-document material, not yet verified | New / unclear |
+| 6 Books of Prime Entry | T1 W3 journal | Partial |
+| 7 The Ledger | T1 W3 ledger/journal | Candidate overlap |
+| 8 Cash Book (I) | None verified | New / unclear |
+| 9 Cash Book (II) | None verified | New / unclear |
+| 10 Petty Cash Book | None verified | New / unclear |
+| 11 Bank Reconciliation Statement | None verified | New / unclear |
+| 12 Trial Balance | None verified | New / unclear |
+| 13 Trading Account | None verified | New / unclear |
+| 14 Income Statement | None verified | New / unclear |
+| 15 Adjustments in Income Statement | None verified | New / unclear |
+| 16 Statement of Financial Position | None verified | New / unclear |
+| 17 Partnership Account | None verified | New / unclear |
+
+The first-pass comparison identifies only a narrow overlap around double entry, journal and ledger work. It does not claim that the remaining 15 topics are absent from all legacy source material; those source sections must be inspected before a final missing/new classification is recorded.
+
+## 4. Source/package discrepancies and blockers retained
+
+1. **Dated historical claims:** the legacy source includes dated claims about Luca Pacioli, the Royal Niger Company, ICAN and ANAN, plus regulator abbreviations. They remain unverified under `FINANCIAL-ACCOUNTING-T1-W01-DATED-CLAIMS`.
+2. **Assessment keys:** Week One and Week Three source assessments lack source-provided answer keys/mark allocations. Authored answers remain separate supplements pending teacher/owner approval.
+3. **Unanswerable or ambiguous source items:** several Week One weekend questions depend on definitions or expected answers not supplied by the teaching body. Do not infer a correct option.
+4. **External textbook rights:** Week One, Week Two and Week Three reading assignments refer to a textbook that was not supplied; exact edition and reuse rights remain unresolved. Keep the pointers only.
+5. **Week Two diagram:** the classification diagram's connectors were not preserved in text extraction; the original DrawingML visual needs inspection before a student-facing diagram is claimed.
+6. **Week Two transaction ambiguity:** “Sold goods to Akinyemi N7,000” omits payment timing. The original remains ungraded; explicit teacher-created cash and credit variants are separate practice.
+7. **Source aliases:** First- and Third-Term source alias approvals remain pending. Do not invent approval references.
+8. **Verification:** package verification remains deferred. No importer/plan run or final delivery approval is claimed.
+
+## 5. Required next steps
+
+- Visually verify all 17 NERDC topic-page objective columns and their content, competencies, activities, resources and evaluation guides.
+- For each of the 87 objectives, record the exact legacy source member/term/week/line locator, package coverage ID, lesson objective/body locator, assessment locator and disposition: verified / partial / missing / conflicting / unresolved.
+- Inspect the complete legacy Financial Accounting source to establish whether the remaining topics are present in the school source even though no authored lesson currently exists.
+- Resolve the 12 delivery-blocking open items, dated claims, source assessment keys, diagram, external-reading rights and alias approvals.
+- Keep package status PENDING and student delivery disabled until source-fidelity, assessment, rights, approval and verification gates pass.
+
+**Current decision:** this crosswalk is an audit aid only. It does not approve or create lessons, establish term/week placement, clear package blockers, alter package JSON, import database rows or authorize student delivery.
