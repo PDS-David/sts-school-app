@@ -48,4 +48,6 @@ The revised curriculum's term/week allocation is not inferred. No subject packag
 
 ## Topic-page extraction update — 2026-12-22
 
-The row-level `topic-outcome-index.csv` now records 481 TOC topics with candidate page references and learning-outcome text, retaining both TOC themes and topic-page themes. Extraction checks found 249 exact topic-title matches and 232 offset-fallback rows requiring manual page verification. Forty-nine TOC/footer page-number differences are flagged for review. All 20 Further Mathematics topic pages are labelled SS2 internally despite the SS1 filename/TOC. These are source-review blockers, not grounds to rewrite or import content.
+The row-level `topic-outcome-index.csv` now records 481 TOC topics, candidate PDF page locations, and 481 extracted learning-outcome fields, retaining both TOC themes and topic-page themes. One TOC/footer page-number mismatch is flagged and manually mapped to the correct English topic page; ten theme differences require review. All 20 Further Mathematics topic pages are labelled SS2 internally despite the SS1 filename/TOC. These are source-review blockers, not grounds to rewrite or import content.
+
+The priority subject comparison is recorded in `PRIORITY_SUBJECT_RECONCILIATION.md` for Commerce, Economics, Financial Accounting, and Food and Nutrition.
