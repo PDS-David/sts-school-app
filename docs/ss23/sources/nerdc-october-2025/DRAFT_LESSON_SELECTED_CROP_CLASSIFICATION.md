@@ -104,21 +104,32 @@ Use labelled crop specimens or photographs, posters, charts, teacher-approved vi
 
 ## Assessment — authored practice supplement
 
-1. State four use-based crop groups and give one example of each.
-2. Distinguish annual, biennial and perennial crops. What caution is needed when using “ephemeral”?
-3. Classify maize and cowpea by morphology and state two features used to distinguish monocots from dicots.
-4. A farmer grows cassava for storage roots and cocoa for beans. Classify each crop by use, life cycle and morphology.
-5. Explain why the same crop can belong to different groups in different classification tables.
-6. A learner classifies carrot as an annual crop because the farmer harvests the root in the first season. Explain why this answer may be incomplete.
+These questions are newly authored for this draft and are not represented as verbatim NERDC or textbook questions.
 
-### Suggested answer guide
+**Question 1 (4 marks).** State four use-based crop groups named in the NERDC source and give one correct example of each.
 
-1. Cereals—maize; pulses—cowpea; roots/tubers—cassava or yam; vegetables—tomato or leafy amaranth. Accept other correct examples.
-2. Annual: completes life cycle in one season/year; biennial: usually two growing seasons; perennial: lives more than two years. “Ephemeral” can vary by classification convention; use the locally approved definition and a verified example.
-3. Maize is a monocot; cowpea is a dicot. Features include one versus two cotyledons, typical parallel versus net-like venation, and typical fibrous versus taproot systems.
-4. Cassava: root crop; perennial; dicot. Cocoa: beverage/industrial crop (state the chosen use basis); perennial; dicot. Accept a justified use label consistent with the lesson's grouping.
-5. Classification depends on the basis: use, life cycle or morphology; each describes a different feature.
-6. Carrot is biologically biennial when grown through its seed-production cycle, although farmers commonly harvest its storage root in the first season. State whether the question refers to harvest duration or biological life cycle.
+**Question 2 (4 marks).** Distinguish annual, biennial, perennial and ephemeral crops. For ephemeral, state why the teacher must use the approved school definition/example.
+
+**Question 3 (4 marks).** Classify maize and cowpea by morphology and state two typical features used to distinguish monocotyledonous and dicotyledonous crops.
+
+**Question 4 (4 marks).** Classify cassava and cocoa by use, life cycle and morphology, stating the basis used for each classification.
+
+**Question 5 (2 marks).** Explain why a crop can belong to different groups in different classification tables.
+
+**Question 6 (2 marks).** A learner calls carrot an annual crop because the farmer harvests its storage root in the first season. Explain why this answer may be incomplete.
+
+### Suggested answer guide and marking rubric
+
+| Question | Expected answer | Marks |
+|---|---|---:|
+| 1 | Cereals—maize/rice/sorghum; pulses—cowpea/bean/pigeon pea; roots and tubers—cassava/yam/sweet potato; vegetables—tomato/okra/leafy amaranth. One mark for each valid group/example pair. | 4 |
+| 2 | Annual: completes life cycle in one growing season/year (1); biennial: normally requires two seasons (1); perennial: lives for more than two years (1); ephemeral: use the approved school definition/example because the term's use can vary among classifications (1). | 4 |
+| 3 | Maize—monocot; cowpea—dicot (2); two typical distinctions such as one versus two cotyledons, parallel versus net-like venation, or fibrous versus taproot systems (2). State that these are typical patterns, not exception-free rules. | 4 |
+| 4 | Cassava: root crop (use), perennial (life cycle), dicot (morphology) (2); cocoa: beverage/industrial crop (state the use basis), perennial, dicot (2). | 4 |
+| 5 | Classification depends on the characteristic being considered—use, life cycle or morphology—and one crop can have all three descriptions simultaneously. | 2 |
+| 6 | Carrot is biologically biennial when grown through its seed-production cycle, even though farmers commonly harvest the storage root in the first season; distinguish harvest stage from the full biological life cycle. | 2 |
+
+**Total: 20 marks.** Accept equivalent scientifically accurate answers. Do not accept an ephemeral example as definitive until the subject lead confirms the intended school convention.
 
 ## Objective-level traceability
 
@@ -143,3 +154,12 @@ Use labelled crop specimens or photographs, posters, charts, teacher-approved vi
 - No term/week allocation is inferred. Package integration requires owner/subject-lead approval.
 
 **Disposition:** This is an unsequenced authored draft for review. It does not change package JSON, source registry, database, deployment or student-delivery state. Agricultural Science remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.
+
+
+## References
+
+- NERDC, SS2 Agricultural Science curriculum, physical PDF page 23.
+- FAO, *Land Cover Classification System*: crop-use groups including cereals, roots and tubers, pulses, vegetables, fodder and beverages; classification is based on the main harvested product. https://www.fao.org/4/x0596e/x0596e02.htm
+- Oregon State University Extension, *Know the Life Cycles of Plants — Annuals, Biennials and Perennials*. https://extension.oregonstate.edu/catalog/em-9899-know-life-cycles-plants-annuals-biennials-perennials
+- National Open University of Nigeria, *Access Biology*: monocotyledonous and dicotyledonous crop morphology. https://nou.edu.ng/coursewarecontent/BIO%20001%20Access%20Biology.PDF
+
