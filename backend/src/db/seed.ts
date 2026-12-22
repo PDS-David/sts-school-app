@@ -8,6 +8,7 @@ import bcrypt from 'bcryptjs';
 import { pool, query, withTransaction } from './pool.js';
 import { seedDefaultAdmin } from './seedAdmin.js';
 import dotenv from 'dotenv';
+import { extendSecondarySubjectCatalogue } from './jss2SubjectCatalogue.js';
 dotenv.config();
 
 const PRIMARY_SUBJECTS = [
@@ -16,11 +17,10 @@ const PRIMARY_SUBJECTS = [
   'Cultural & Creative Arts', 'Computer Studies', 'Home Economics',
 ];
 
-// Canonical secondary catalogue: the 16 established seed subjects plus
-// the eight additional subjects identified by the SS1 source-package audit.
-// Keep audit aliases ("English", "Literature") mapped to the canonical names
-// "English Language" and "Literature-in-English"; do not seed duplicate rows.
-const SECONDARY_SUBJECTS = [
+// Extend the existing canonical secondary catalogue with the exact legacy
+// JSS 2 source subjects. Revised NERDC subject labels remain separately staged.
+// The helper deduplicates names using the same normalized alias convention.
+const SECONDARY_SUBJECTS = extendSecondarySubjectCatalogue([
   'Agricultural Science',
   'Biology',
   'Bookkeeping',
@@ -47,7 +47,7 @@ const SECONDARY_SUBJECTS = [
   'Physics',
   'Technical Drawing',
   'Yoruba',
-];
+]);
 
 // Canonical primary names are Primary 1–6. Existing databases should use
 // renameClassNaming.ts to migrate legacy Grade/PRY names before reseeding.
