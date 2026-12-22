@@ -27,9 +27,25 @@ Feed classification depends on composition and analytical convention. The legacy
 
 ## 2. Diet/ration types and uses
 
+The following are common teaching categories. The exact diet-type list expected by the school should be checked against the full NERDC source and the original school notes before this section is treated as the final prescribed classification.
+
 - **Maintenance ration:** supplies nutrients needed for normal body functions when the animal is not under a major production demand.
-- **Production ration:** supplies nutrients for additional demands such as growth, pregnancy, lactation, egg production, work or fattening.
-- **Balanced ration:** provides required nutrients in suitable amounts and proportions for the animal's species, age, body size, condition and production stage.
+- **Production ration:** supplies additional nutrients for growth, pregnancy, lactation, egg production, work or finishing/fattening.
+- **Balanced ration:** provides essential nutrients in suitable amounts and proportions for the animal's species, age, body size, condition and production stage.
+- **Complete ration/feed:** formulated to supply the required nutrients when fed as intended for a named species and production stage. It must not be assumed suitable for a different species or stage.
+- **Supplementary ration/feed:** added to a basal diet to supply nutrients that may be deficient, such as energy, protein, minerals or vitamins. The supplement must match the basal feed and animal requirement.
+
+Some livestock sectors also use stage-specific terms such as starter, grower, finisher and layer diets. These are production-stage formulations, not interchangeable universal diets.
+
+### Species-specific feeding considerations
+
+| Animal group | General feeding consideration | Important caution |
+|---|---|---|
+| Cattle, sheep and goats (ruminants) | Suitable forage/roughage is an important base; additional energy, protein or mineral supplements depend on age, body condition and production stage. | Sudden major changes to the ration or excessive rapidly fermentable feed can cause digestive disorders. Do not supply a generic concentrate percentage. |
+| Poultry | Complete feeds are commonly formulated for stages such as chick/starter, grower, broiler or layer production. | Nutrient requirements change with age and purpose; do not feed a layer ration to every poultry class. |
+| Pigs | Rations are formulated for growth, maintenance and reproduction using appropriate energy, amino-acid/protein, mineral and vitamin sources. | Ingredient quality, digestibility and stage-specific requirements matter; use specialist-approved values. |
+| Rabbits | Suitable high-fibre forage/hay and a balanced ration support normal digestion; clean water is essential. | Avoid sudden feed changes and mouldy feed; feeding advice must match age and production stage. |
+| Farmed fish | Feed form and composition must match the species, size, feeding behaviour and water system. | Uneaten feed pollutes water; avoid overfeeding and use species-specific technical guidance. |
 
 A ration suitable for one species or production stage may be unsuitable for another. Feed formulation must use current, reliable feed-composition values and appropriate nutrient requirements. A general school example must not be represented as a complete commercial feed formula.
 
@@ -107,9 +123,12 @@ This is a paper-based calculation exercise. The subject specialist must supply a
 
 For a simple two-ingredient classroom example, the nutrient concentration of the mixture is the weighted average of the ingredient concentrations:
 
-[
-C_{mix} = \frac{(w_1 C_1)+(w_2 C_2)}{w_1+w_2}
-]
+```
+Mixture nutrient concentration =
+((ingredient 1 weight × ingredient 1 nutrient concentration)
+ + (ingredient 2 weight × ingredient 2 nutrient concentration))
+÷ total ingredient weight
+```
 
 where (w_1) and (w_2) are ingredient weights on the same basis, and (C_1) and (C_2) are the corresponding nutrient concentrations. The same dry-matter or as-fed basis must be used consistently. This simplified calculation does not account for all nutrient requirements, digestibility, amino-acid balance, mineral interactions, anti-nutritional factors, palatability or legal feed-safety requirements.
 
