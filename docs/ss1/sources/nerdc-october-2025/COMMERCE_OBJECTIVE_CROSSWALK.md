@@ -537,7 +537,7 @@ The domestic/foreign comparison table states that different currencies and weigh
 | 5 Retail Trade | T1 W5–8 retail topics; T2 retail | Candidate overlap |
 | 6 Wholesale Trade | T1 W9; T2 wholesale | Candidate overlap |
 | 7 International (Foreign) Trade | T2 W2 foreign trade/export | Candidate overlap; current rows partial |
-| 8 E-commerce | None verified | New/unclear |
+| 8 E-commerce | T1 W8 / T2 W1 electronic retailing | Partial candidate; no full components/history/digital-use coverage |
 | 9 Commodity Exchange | None verified | New/unclear |
 | 10 Capital | T3 money/business-finance context | Partial/unclear |
 | 11 Sole Proprietorship | T3 business ownership | Candidate overlap |
