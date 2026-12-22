@@ -75,8 +75,20 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
   3. Explain the basic concepts of Economics.
   4. State the importance of Economics.
   5. Explain why Economics is a science.
-- **Legacy candidate:** First Term Week 1 “Why we study Economics” and Week 2 “Economics as a science”.
-- **Disposition:** **Partial candidate.** The existing Week One lesson covers the source's seven reasons for studying economics and its limited opening statement; it does not establish full coverage of the NERDC definition, micro/macro distinction and basic concepts. The legacy Week Two science material has unresolved classification wording and no authored lesson. Do not claim the revised topic is covered by the single Week One lesson.
+- **Legacy candidate:** First Term Week One “Meaning and Scope of Economics” (definitions, scope, branches and importance); Week Two “Economics as a Science, Arts or Social Subject”; Week Three “Basic Concepts of Economics”.
+- **Disposition:** **Strong legacy-source overlap across Weeks One–Three; partial package implementation.** The legacy body contains material for all five objectives, but the package currently has only the Week One “Why we study Economics” lesson (objective 4) and a separate Week Four opportunity-cost lesson. Definitions/attributions, the science/social-science classification, Week Three basic-concept gaps and assessments remain unresolved. Do not claim Topic 1 is deliverable from the single Week One lesson.
+
+#### First Term Weeks One–Three objective-to-source/package evidence map
+
+| Revised NERDC objective | Legacy source evidence | Current package evidence | Disposition |
+|---|---|---|---|
+| Define economics. | Week One gives definitions attributed to Adam Smith, John Stuart Mill, Alfred Marshall (printed “Marshal”), H. J. Davenport (printed “Daven Port”), Edwin Cannan (printed “Edvins Canon”), A. C. Pigou and Lionel Robbins (printed “Robins”). | No dedicated definition lesson is in `lessons[]`; the existing Week One supplement is “Why we study Economics”. | Source content exists, but the seven quotations, names, dates and “most acceptable” claim remain under `ECONOMICS-T1-W01-DEFINITION-ATTRIBUTIONS`; not approved as verified facts. |
+| Differentiate between microeconomics and macroeconomics. | Week One “Branches of Economics” defines microeconomics and macroeconomics and gives examples. | No dedicated branches lesson is in `lessons[]`. | Source content exists; package lesson missing. |
+| Explain the basic concepts of Economics. | Week Three “Basic Concepts” covers wants, scarcity, choice, scale of preference and opportunity cost. | The package has a separate Week Four opportunity-cost application lesson, but no complete Week Three basic-concepts lesson. | Partial package coverage; Week Three money-cost, economic-goods sequencing and other open items remain. |
+| State the importance of Economics. | Week One “Why do we study Economics?” lists seven reasons. | `SUP-SS1-ECONOMICS-T1-W01-WHY-STUDY` is the one existing lesson and maps to this bounded section only. | Covered by that supplement only; Week One as a whole remains blocked by other open items. |
+| Explain why Economics is a science. | Week Two discusses scientific method and concludes that Economics is a social science, while also using “science subject” language and offering an “art” option. | No Week Two science lesson is in `lessons[]`. | Source content exists but the classification wording requires teacher decision; no package lesson/approved answer yet. |
+
+**Assessment and package boundary:** Week One contains unanswered general-evaluation questions, duplicate questions, unverified definition attributions and a reading-rights issue. Week Two contains an unresolved “art” classification, contradictory science/social-science wording, unanswered terms and no answer key. Week Three contains an unprovided money-cost definition and economic-goods questions that precede their teaching in Week Eight. These blockers remain in the package open items; the source's presence does not make the lessons or assessments deliverable.
 
 ### 2. Basic Economic Problems
 - **Locator:** PDF 13; printed footer 2.
