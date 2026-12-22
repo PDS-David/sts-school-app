@@ -79,12 +79,13 @@ Seven of the 16 matching packages currently carry `IMPLEMENTED`; nine remain `PE
 A second pass added `topic-outcome-index.csv`. It carries 481 TOC topics, their TOC page references, candidate PDF page locations, TOC theme, topic-page theme, and extracted learning-outcome text.
 
 Extraction diagnostics:
-- 481/481 rows have a non-empty candidate learning-outcome field.
-- 249/481 topic titles were exact matches in the expected nearby topic-page window.
-- 232/481 were assigned by the TOC page-offset fallback because the topic title was not confirmed exactly in that window. These rows require manual page verification before any coverage decision.
-- 49/481 rows have a TOC topic-page number that differs from the extracted printed page footer. These are review flags, not automatically confirmed PDF errors.
+- 481/481 topic rows have a candidate learning-outcome field extracted from the corresponding topic-page position.
+- The index uses the TOC page offset, with a manual correction for the English “Antonyms and Synonyms” row after checking the topic page itself.
+- 1/481 TOC topic-page number differs from the matching topic-page footer: English Language lists “Antonyms and Synonyms” at page 18, but the matching page is printed page 17; printed page 18 is “Collocation”.
 - 10 rows have a strong TOC-theme versus topic-page-theme difference requiring review.
 - All 20 Further Mathematics topic pages are internally labelled `SS 2`, although the uploaded filename and TOC identify the source as SS1. Treat this as a blocking source/class discrepancy until the owner confirms whether the PDF is mislabelled or contains the wrong class content.
+
+The companion `PRIORITY_SUBJECT_RECONCILIATION.md` records first-pass detailed comparisons for Commerce, Economics, Financial Accounting, and Food and Nutrition. The outcome text is still an extraction aid, not a teacher-approved statement or verified objective-to-lesson mapping.
 
 ### Specific source discrepancies to resolve
 
