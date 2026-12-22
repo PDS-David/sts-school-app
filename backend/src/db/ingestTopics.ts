@@ -526,15 +526,17 @@ function parseArgs(argv: string[]) {
   const scIdx = argv.indexOf('--school-code');
   const termIdx = argv.indexOf('--default-term');
   const subjectIdx = argv.indexOf('--ss1-subject-slug');
+  const jsonReportIdx = argv.indexOf('--json-report');
   const root = rootIdx >= 0 ? argv[rootIdx + 1] : undefined;
   const schoolCode = scIdx >= 0 ? argv[scIdx + 1] : undefined;
   const defaultTerm = termIdx >= 0 ? argv[termIdx + 1] : undefined;
   const ss1SubjectSlug = subjectIdx >= 0 ? argv[subjectIdx + 1] : undefined;
-  return { root, schoolCode, yes, defaultTerm, ss1SubjectSlug, primary4Supplements };
+  const jsonReportPath = jsonReportIdx >= 0 ? argv[jsonReportIdx + 1] : undefined;
+  return { root, schoolCode, yes, defaultTerm, ss1SubjectSlug, primary4Supplements, jsonReportPath };
 }
 
 async function main() {
-  const { root, schoolCode, yes, defaultTerm, ss1SubjectSlug, primary4Supplements } = parseArgs(process.argv.slice(2));
+  const { root, schoolCode, yes, defaultTerm, ss1SubjectSlug, primary4Supplements, jsonReportPath } = parseArgs(process.argv.slice(2));
   if (!root || !schoolCode || !['primary', 'secondary'].includes(schoolCode)) {
     console.log(`Usage:
   npx tsx src/db/ingestTopics.ts --root <path> --school-code primary|secondary [--default-term "1st Term"] [--ss1-reviewed --ss1-plan <output> [--ss1-subject-slug <slug>]] [--jss3-supplements] [--primary4-supplements] [--yes]
@@ -548,6 +550,12 @@ correspondence/documentation), not as a guess.
 Always run once WITHOUT --yes first to see the full breakdown.`);
     process.exitCode = 1;
     return;
+  }
+  if (process.argv.includes('--json-report') && (!jsonReportPath || jsonReportPath.startsWith('--'))) {
+    throw new Error('--json-report requires a new output filename');
+  }
+  if (jsonReportPath && yes) {
+    throw new Error('--json-report is a dry-run audit output and cannot be combined with --yes');
   }
   if (process.argv.includes('--default-term') && !['1st Term', '2nd Term', '3rd Term'].includes(defaultTerm ?? '')) {
     console.log(`--default-term must be exactly "1st Term", "2nd Term", or "3rd Term" (got "${defaultTerm}").`);
@@ -1099,6 +1107,35 @@ Always run once WITHOUT --yes first to see the full breakdown.`);
     ...unconfirmedJss3PendingEntries(jss3PendingFilesSeen, jss3PendingHeldKeys),
   ];
   const subjectTokensSeen = new Set(normalRows.map(r => r.subjectName));
+
+  // Optional machine-readable dry-run export. This is an audit artifact only:
+  // it is written before the blocker decision and never opens a database connection.
+  if (jsonReportPath) {
+    const reportRows = normalRows.filter(row => row.className === 'JSS 2').map(row => {
+      const sourceReferenceHash = createHash('sha256').update(row.sourceReference).digest('hex');
+      const slideNumbers = [...row.sourceReference.matchAll(/SLIDE\\s+(\\d+)/g)].map(match => Number(match[1]));
+      return {
+        class_name: row.className,
+        subject: row.subjectName,
+        term_label: row.termLabel,
+        order_index: row.orderIndex,
+        title: row.title,
+        source_week: row.weekLabel,
+        source_file: sourceIdentity(row.filePath),
+        source_content_sha256: sourceReferenceHash,
+        source_text_chars: row.sourceReference.length,
+        source_slide_start: slideNumbers.length ? Math.min(...slideNumbers) : null,
+        source_slide_end: slideNumbers.length ? Math.max(...slideNumbers) : null,
+      };
+    });
+    writeSs1Plan(path.resolve(jsonReportPath), JSON.stringify({
+      schema_version: 'curriculum-import-dry-run-v1',
+      class_name: 'JSS 2',
+      row_count: reportRows.length,
+      rows: reportRows,
+    }, null, 2) + '\\n', { flag: 'wx', mode: 0o600 });
+    console.log('Wrote machine-readable JSS 2 dry-run report: ' + path.resolve(jsonReportPath));
+  }
 
   // ── Report ──────────────────────────────────────────────────────────────
   console.log(`Parsed ${rows.length} topic row(s) from ${parsedFiles.size} file(s).\n`);
