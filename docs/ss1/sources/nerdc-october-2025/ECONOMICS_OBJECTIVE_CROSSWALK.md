@@ -45,6 +45,24 @@ All 15 rendered topic pages (physical PDF pages 12–26; printed footers 1–15)
 
 This check confirms page-level objective counts and source-page locators. It does not replace a word-for-word transcription check or the separate objective-to-legacy-lesson, package-coverage and assessment evidence review.
 
+## Legacy source archive and scheme/body verification — 2026-12-22
+
+The original 61-member legacy archive was inspected. Its SHA-256 is `024487129a86c3a89e55293b3ad71b0dfe8b8969ea55bbc64dbfdc17565c9a3e`. The three Economics source members below were extracted and independently hashed; each hash matches the corresponding `sources[]` record in the current `economics.json` package on `master`.
+
+| Term | Exact archive member | Package source ID | SHA-256 match |
+|---|---|---|---|
+| First | `SSS 1/1st Term SS1_/1ST TERM S1 ECONOMICS (1) (1).doc` | `SS1-SRC-2ab0c50bcab6` | `8ad05c78b18edee3d6a011391d6ae057af457ab27f68a1ff05381d9c32e962bc` |
+| Second | `SSS 1/2nd Term SS1_/ECONOMICS.docx` | `SS1-SRC-03d0cac39679` | `7f353ce448daaeb3de68f9f40fc1deb0694e9a0c998d8ad5759eb0b87927020e` |
+| Third | `SSS 1/3rd Term SS1_/3RD TERM S1 ECONOMICS.doc` | `SS1-SRC-6a6ff668d5a9` | `9e257c8b25ec5e7ae0ce8c6f9fa325f82ee3d5d327c587450811b877c5ea185d` |
+
+**Scheme/body findings:**
+
+- **First Term:** the scheme covers Economics meaning/scope, Economics as a science, basic concepts, opportunity cost, basic economic problems, economic tools/data, theory of production, land and labour as factors. Corresponding week sections are present in the extracted source body.
+- **Second Term:** the scheme covers capital/entrepreneurship, division of labour and specialization, scale of production, firm/industry, business organizations, joint-stock companies, co-operative societies, public enterprises, population, census, population theories and the labour market. The source body contains both co-operative-society and public-enterprise material. The scheme labels both co-operative society and public enterprises as Week 7; preserve this duplicate week number rather than silently renumbering it.
+- **Third Term:** the scheme covers distributive trade and middlemen, money, financial institutions, demand, supply, equilibrium price, the Nigerian economy, agriculture and mining. The extracted source body contains corresponding sections.
+
+The three source-alias approval references remain `PENDING-OWNER`. Hash confirmation and scheme/body inspection do not constitute owner approval, teacher approval or revised-curriculum equivalence.
+
 ## 2. NERDC topic-by-topic objectives
 
 ### 1. Concepts of Economics
@@ -269,7 +287,7 @@ The current package has only two authored lessons. Candidate matches to legacy s
 
 - Visually verify all 15 topic-page objective columns and the associated content, competency, activity, resource and evaluation columns.
 - For each of the 63 NERDC objectives, record the exact legacy source member/term/week/line locator, package coverage ID, lesson objective/body locator, assessment locator and disposition: verified / partial / missing / conflicting / unresolved.
-- Inspect the full legacy Economics source for candidate money, savings, business organization, population, Nigerian economy, agriculture, production, demand/supply, distributive trade and ICT sections. Distinguish scheme headings from actual taught content.
+- Complete the objective-by-objective mapping from the now hash-verified First-, Second- and Third-Term source bodies to exact NERDC objectives, package coverage IDs, lesson sections and assessment evidence; distinguish scheme headings from taught content and assessment.
 - Resolve the 20 delivery-blocking open items, the source-alias approvals and assessment/reading/definition issues through the established queue.
 - Keep package status PENDING and student delivery disabled until the source-fidelity, assessment, rights, approval and verification gates pass.
 
