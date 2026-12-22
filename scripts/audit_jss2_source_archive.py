@@ -103,11 +103,20 @@ def main() -> None:
         for info in nested.infolist():
             if info.is_dir(): continue
             file_count += 1; inner_data = nested.read(info.filename)
-            top_path = f"JSS 2/{info.filename}"; top_data = members.get(top_path)
+            term_match = re.search(r"(1ST|2ND|3RD)\\s+TERM", Path(zip_path).name, re.I)
+            term_key = term_match.group(1).upper() if term_match else None
+            top_folder = next((row["term_folder"] for row in reconciliation
+                               if term_key and term_key in row["term_folder"].upper()), None)
+            top_candidates = [(path, data) for path, data in members.items()
+                              if top_folder and path.startswith(f"JSS 2/{top_folder}/") and not path.lower().endswith(".zip")]
+            nested_hash = sha256(inner_data)
+            matching_top = next(((path, data) for path, data in top_candidates if sha256(data) == nested_hash), None)
             nested_files.append({
-                "nested_archive": zip_path, "member": info.filename, "top_level_path": top_path,
-                "nested_sha256": sha256(inner_data), "top_level_sha256": sha256(top_data) if top_data is not None else None,
-                "relation": "identical" if top_data is not None and inner_data == top_data else ("different" if top_data is not None else "no_top_level_copy"),
+                "nested_archive": zip_path, "member": info.filename,
+                "top_level_path": matching_top[0] if matching_top else None,
+                "nested_sha256": nested_hash,
+                "top_level_sha256": sha256(matching_top[1]) if matching_top else None,
+                "relation": "identical" if matching_top else ("different" if top_candidates else "no_top_level_copy"),
             })
         nested_zip_checks.append({"archive": zip_path, "member_count": file_count, "zip_sha256": sha256(members[zip_path])})
     relation_counts = Counter(item["relation"] for item in nested_files)
@@ -120,21 +129,24 @@ def main() -> None:
     for row in reconciliation:
         if row["archive_path"].lower().endswith(".zip"):
             continue
-        relative = row["archive_path"].removeprefix("JSS 2/")
-        term = re.search(r"(1ST|2ND|3RD)\s+TERM", row["term_folder"], re.I)
+        term = re.search(r"(1ST|2ND|3RD)\\s+TERM", row["term_folder"], re.I)
         nested = nested_zip_by_term.get(term.group(1).upper()) if term else None
-        present = nested is not None and relative in nested.namelist()
+        expected_hash = row["nested_zip_copy_sha256"]
+        matching_members = []
+        if nested is not None and expected_hash:
+            matching_members = [name for name in nested.namelist()
+                                if not name.endswith("/") and sha256(nested.read(name)) == expected_hash]
         if row["nested_zip_copy_relation"] == "absent":
-            nested_copy_checks.append({"archive_path": row["archive_path"], "expected_relation": "absent", "actual_present": present, "match": not present})
+            nested_copy_checks.append({"archive_path": row["archive_path"], "expected_relation": "absent",
+                                       "actual_matches": len(matching_members), "match": not matching_members})
         else:
-            nested_data = nested.read(relative) if present else None
-            actual_hash = sha256(nested_data) if nested_data is not None else None
             nested_copy_checks.append({
                 "archive_path": row["archive_path"],
                 "expected_relation": row["nested_zip_copy_relation"],
-                "expected_sha256": row["nested_zip_copy_sha256"],
-                "actual_sha256": actual_hash,
-                "match": present and actual_hash == row["nested_zip_copy_sha256"],
+                "expected_sha256": expected_hash,
+                "matching_nested_members": matching_members,
+                "actual_sha256": expected_hash if matching_members else None,
+                "match": len(matching_members) == 1,
             })
     nested_copy_mismatches = [item for item in nested_copy_checks if not item["match"]]
 
