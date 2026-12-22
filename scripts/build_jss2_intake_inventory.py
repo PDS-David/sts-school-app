@@ -17,6 +17,9 @@ def write_csv(path, fields, rows):
         writer.writeheader()
         writer.writerows(rows)
 
+def row_signature(rows, fields):
+    return sorted(tuple(str(row.get(field, "")) for field in fields) for row in rows)
+
 def week_numbers(label):
     value = re.sub(r"^\s*week\s*", "", label, flags=re.I).strip()
     parts = re.split(r"\s*(?:&|and|,|/|-)\s*", value, flags=re.I)
@@ -47,36 +50,54 @@ def main():
 
     import_path = intake / "import_ready/JSS2_import_rows.json"
     imported = json.loads(import_path.read_text(encoding="utf-8"))
-    if any(r.get("subject") == "Computer Studies" and r.get("term_label") == "1st Term" for r in imported):
-        raise SystemExit("Computer Studies T1 rows already exist; refusing duplicate append.")
-    imported.extend({
+    import_fields = ["class_name", "subject", "term_label", "order_index", "title", "source_week",
+                     "source_file", "source_content_sha256", "source_text_chars"]
+    pptx_import_rows = [{
         "class_name": r["class_name"], "subject": r["subject"], "term_label": r["term_label"],
         "order_index": r["order_index"], "title": r["title"], "source_week": r["source_week"],
         "source_file": r["source_file"], "source_content_sha256": r["source_content_sha256"],
         "source_text_chars": r["source_text_chars"],
-    } for r in pptx)
+    } for r in pptx]
+    existing_import_rows = [r for r in imported if r.get("subject") == "Computer Studies"
+                            and r.get("term_label") == "1st Term"
+                            and r.get("source_file", "").lower().endswith(".pptx")]
+    if existing_import_rows:
+        if row_signature(existing_import_rows, import_fields) != row_signature(pptx_import_rows, import_fields):
+            raise SystemExit("Existing Computer Studies PPTX import rows differ from the verified importer report.")
+    else:
+        imported.extend(pptx_import_rows)
     imported.sort(key=lambda r: (r["subject"], TERMS[r["term_label"]], int(r["order_index"])))
     import_path.write_text(json.dumps(imported, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     dry_path = intake / "import_ready/JSS2_dryrun_inventory.csv"
     dry_fields, dry_rows = read_csv(dry_path)
-    dry_rows.extend({
+    pptx_dry_rows = [{
         "class_name": r["class_name"], "subject": r["subject"], "term": r["term_label"],
         "order_index": r["order_index"], "source_week": r["source_week"], "topic_title": r["title"],
         "source_file": r["source_file"], "source_folder_term": "1ST",
         "source_kind": "pptx_lesson_slides (importer-parsed)",
-    } for r in pptx)
+    } for r in pptx]
+    dry_fields_to_compare = ["class_name", "subject", "term", "order_index", "source_week", "topic_title",
+                             "source_file", "source_folder_term", "source_kind"]
+    existing_dry_rows = [r for r in dry_rows if r.get("subject") == "Computer Studies"
+                         and r.get("term") == "1st Term" and r.get("source_file", "").lower().endswith(".pptx")]
+    if existing_dry_rows:
+        if row_signature(existing_dry_rows, dry_fields_to_compare) != row_signature(pptx_dry_rows, dry_fields_to_compare):
+            raise SystemExit("Existing Computer Studies PPTX dry-run rows differ from the verified importer report.")
+    else:
+        dry_rows.extend(pptx_dry_rows)
     dry_rows.sort(key=lambda r: (r["subject"], TERMS[r["term"]], int(r["order_index"])))
     write_csv(dry_path, dry_fields, dry_rows)
 
     inventory_path = intake / "topic_inventory.json"
     inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
     topics = inventory["topics"]
+    pptx_topics = []
     for r in pptx:
         order = int(r["order_index"])
         start, end = r.get("source_slide_start"), r.get("source_slide_end")
         slides = f"slides {start}-{end}" if start and end else "lesson slides"
-        topics.append({
+        pptx_topics.append({
             "record_id": f"JSS2-CMP-T1-{order:03d}", "class_name": "JSS 2", "class_slug": "jss2",
             "subject": "Computer Studies", "subject_in_canonical_secondary_catalogue": "yes",
             "term": "1st Term", "order_index": order, "source_week_label": r["source_week"],
@@ -89,6 +110,14 @@ def main():
             "review_status": "unverified_pending_owner_review",
             "flags": "scheme_title_differs_from_lesson_heading" if week_numbers(r["source_week"]) == "9" else "",
         })
+    topic_fields = ["record_id", "source_week_label", "topic_title_as_parsed", "source_file",
+                    "source_content_sha256", "source_text_chars"]
+    existing_pptx_topics = [topic for topic in topics if topic.get("record_id", "").startswith("JSS2-CMP-T1-")]
+    if existing_pptx_topics:
+        if row_signature(existing_pptx_topics, topic_fields) != row_signature(pptx_topics, topic_fields):
+            raise SystemExit("Existing Computer Studies PPTX topic inventory differs from the verified importer report.")
+    else:
+        topics.extend(pptx_topics)
     held_path = intake / "import_ready/held_not_import_ready.csv"
     held_fields, held_rows = read_csv(held_path)
     held_by_id = {}
@@ -115,7 +144,7 @@ def main():
     fields, coverage = read_csv(coverage_path)
     c = next(r for r in coverage if r["subject"] == "Computer Studies")
     c.update({"T1_topics":"9", "T1_weeks_covered":"1,2,3,4,5,6,7,8,9,10", "T1_weeks_missing_within_range":"",
-              "T1_source_files":"E- note Jss 2.pptx", "total_topics":str(int(c["total_topics"])+9),
+              "T1_source_files":"E- note Jss 2.pptx", "total_topics":str(sum(1 for topic in topics if topic.get("subject") == "Computer Studies")),
               "T1_weeks_not_supplied_up_to_12":"11,12", "status":"PARTIAL - gaps/anomalies need owner review",
               "notes":"T1 has nine importer-parsed PPTX lesson sections; scheme-only Revision/Examination rows remain held. Week 9 scheme title differs from lesson heading. T2 Week 6 remains absent."})
     write_csv(coverage_path, fields, coverage)
