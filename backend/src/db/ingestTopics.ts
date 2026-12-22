@@ -1113,7 +1113,7 @@ Always run once WITHOUT --yes first to see the full breakdown.`);
   if (jsonReportPath) {
     const reportRows = normalRows.filter(row => row.className === 'JSS 2').map(row => {
       const sourceReferenceHash = createHash('sha256').update(row.sourceReference).digest('hex');
-      const slideNumbers = [...row.sourceReference.matchAll(/SLIDE\\s+(\\d+)/g)].map(match => Number(match[1]));
+      const slideNumbers = [...row.sourceReference.matchAll(/SLIDE\s+(\d+)/g)].map(match => Number(match[1]));
       return {
         class_name: row.className,
         subject: row.subjectName,
@@ -1133,7 +1133,7 @@ Always run once WITHOUT --yes first to see the full breakdown.`);
       class_name: 'JSS 2',
       row_count: reportRows.length,
       rows: reportRows,
-    }, null, 2) + '\\n', { flag: 'wx', mode: 0o600 });
+    }, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
     console.log('Wrote machine-readable JSS 2 dry-run report: ' + path.resolve(jsonReportPath));
   }
 
