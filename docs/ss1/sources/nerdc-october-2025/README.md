@@ -62,6 +62,14 @@ All 12 First-, Second- and Third-Term legacy source members for these four subje
 
 This confirms topic-page counts, source locators and legacy source-member identity for these four priority subjects. It does not establish word-for-word accuracy for every transcribed objective or equivalence to legacy lesson bodies, package coverage and assessments. Those detailed comparisons, the remaining 12 subject matches, and owner decisions for the 14 unmatched subjects remain open. Source pagination anomalies and duplicate/continuation pages are recorded in the individual crosswalks.
 
+## Commerce objective-to-legacy evidence mapping — 2026-12-22
+
+All 27 revised NERDC Commerce topics now have an objective-level evidence/disposition section in `COMMERCE_OBJECTIVE_CROSSWALK.md`. Each objective is compared with the hash-verified legacy term/week material and any available assessment evidence; dispositions distinguish direct content overlap, partial/contextual overlap and missing practical or knowledge coverage.
+
+The crosswalk records specific gaps including the missing Week Ten transportation-documents body, the Week Three export-procedure scheme/body mismatch, missing digital/practical competencies, and topics with no substantive legacy source. This is a reconciliation record, not approval to import or deliver content. The Commerce package JSON and database were not changed; its existing Occupations lesson remains `content_approval: PENDING` and `verification: DEFERRED`, and source-alias owner approvals remain pending.
+
+The equivalent objective-level legacy mapping for Economics, Financial Accounting and Food and Nutrition remains outstanding, as do the remaining 12 matching subjects and owner decisions for the 14 unmatched subjects.
+
 ## Topic-page extraction update — 2026-12-22
 
 The row-level `topic-outcome-index.csv` now records 481 TOC topics, candidate PDF page locations, and 481 extracted learning-outcome fields, retaining both TOC themes and topic-page themes. One TOC/footer page-number mismatch is flagged and manually mapped to the correct English topic page; ten theme differences require review. All 20 Further Mathematics topic pages are labelled SS2 internally despite the SS1 filename/TOC. These are source-review blockers, not grounds to rewrite or import content.
