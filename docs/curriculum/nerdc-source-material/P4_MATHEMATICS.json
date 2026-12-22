@@ -308,5 +308,23 @@
       "topic": "Bar graph",
       "pdf_physical_page": 35
     }
-  ]
+  ],
+  "repository_context": {
+    "legacy_primary4_math_manifest": "backend/src/db/primary4/sourceManifest.json",
+    "legacy_record_count": 31,
+    "legacy_records_by_term": {
+      "1st Term": 11,
+      "2nd Term": 11,
+      "3rd Term": 9
+    },
+    "legacy_review_flags": {
+      "CONTENT_PRESENT": 24,
+      "SHORT_SOURCE_REVIEW": 7
+    },
+    "delivery_resolver": "backend/src/utils/primary4Delivery.ts",
+    "student_topic_route": "backend/src/routes/learning.ts — GET /topics",
+    "student_lesson_route": "backend/src/routes/learning.ts — POST /topics/:id/lesson",
+    "student_practice_route": "backend/src/routes/classPractice.ts — POST /sets",
+    "interpretation": "Legacy exported records and generic delivery routes exist. The legacy records have not been mapped one-to-one to the revised September 2025 NERDC 22-topic inventory. Live database row availability and live student delivery were not checked."
+  }
 }
