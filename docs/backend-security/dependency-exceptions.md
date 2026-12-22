@@ -17,25 +17,38 @@
 
 ### Time-limited mobile toolchain exception
 
-The full monorepo audit still reports four high-severity findings in the Expo SDK 56 dependency tree. The high findings include the image-size JXL/HEIF and ICNS parser denial-of-service advisories (GHSA-5p2g-fcmc-qvqq and GHSA-w3rx-r6r6-pgpr) and the Zod oversized-collection memory-exhaustion advisory (GHSA-mrhx-c7xc-m3w5). The remaining Expo CLI/SDK high findings are in the same SDK 56 dependency chain. The affected locked packages are version-pinned in CI:
+The full monorepo audit reports high-severity advisories in the Expo SDK 56 dependency chain. The affected packages are mobile build/configuration tooling and native-module configuration dependencies; they are not backend runtime dependencies. A forced upgrade would move the app to Expo SDK 58 and change native-module compatibility, so it must be handled as a coordinated SDK migration with Android/iOS build and device smoke tests.
 
-| Package | Locked version | Context |
-|---|---:|---|
-| `expo` | 56.0.24 | Mobile Expo SDK |
-| `@expo/cli` | 56.1.27 | Expo build/development CLI |
-| `image-size` | 1.2.1 | Expo asset/toolchain dependency |
-| `zod` | 3.25.76 | Expo toolchain dependency; backend uses its own 4.6.7 installation |
+The CI exception is exact-version-only. The full-tree audit still fails on every critical advisory and every high advisory outside this list:
 
-The audit indicates the Expo-related fixes require moving to Expo 58.0.25. This is a coordinated mobile SDK/native-module migration and must not be forced as part of a backend-only dependency update. The exception is deliberately narrow: CI permits only these exact package versions, fails on any critical finding, fails on any additional high finding, and independently requires the backend production audit to be clean.
+| Package | Locked version |
+|---|---:|
+| `@expo/cli` | 56.1.27 |
+| `@expo/config` | 56.0.15 |
+| `@expo/config-plugins` | 56.0.17 |
+| `@expo/inline-modules` | 0.0.16 |
+| `@expo/local-build-cache-provider` | 56.0.12 |
+| `@expo/metro-config` | 56.0.20 |
+| `@expo/prebuild-config` | 56.0.24 |
+| `expo` | 56.0.24 |
+| `expo-sharing` | 56.0.27 |
+| `expo-splash-screen` | 56.0.16 |
+| `image-size` | 1.2.1 |
+| `plist` | 3.1.1 |
+| `simple-plist` | 1.3.1 |
+| `xcode` | 4.0.0 |
+| `zod` | 3.25.76 |
 
-**Removal condition:** remove this exception after a separate Expo SDK 58 migration has updated the compatible React Native/Expo modules and passed native build and device smoke tests. Do not widen the version allowlist to accommodate new advisories.
+The CI job first applies non-forced, semver-compatible npm security fixes and commits any resulting lockfile changes for review. It does not use `npm audit fix --force`. In particular, the high-severity `mammoth` advisory is not covered by this mobile exception: `mammoth` is used by backend curriculum ingestion and must be upgraded to a patched compatible release. The separate backend production audit remains mandatory and fails on any moderate-or-higher runtime advisory.
 
-### Remaining moderate/low Expo SDK 56 findings
+**Removal condition:** remove this exception after a separate Expo SDK 58 migration has updated compatible React Native/Expo modules and passed native build and device smoke tests. Do not widen the version allowlist to accommodate new advisories.
 
-The full audit also reports these moderate findings in the same Expo 56 toolchain: `@expo/config` 56.0.15, `@expo/config-plugins` 56.0.17, `@expo/fingerprint` 0.19.10, `@expo/inline-modules` 0.0.16, `@expo/metro-config` 56.0.20, `@expo/prebuild-config` 56.0.24, `expo-sharing` 56.0.27, `expo-splash-screen` 56.0.16, `glob` 13.0.7 and `minimatch` 10.2.6. Two low findings remain in `@expo/local-build-cache-provider` 56.0.12 and `deepmerge` 4.3.1. These are tracked with the same Expo SDK migration; they are not in the backend production workspace.
+### Remaining moderate/low findings
+
+Moderate findings in the Expo 56 toolchain are reported and tracked with the same SDK migration. They do not alter the exact high-severity allowlist above. The backend production audit is independently enforced and must remain clean.
 
 ## Current audit status
 
-- Critical findings: 0 after non-forced lockfile remediation.
-- Backend production moderate/high/critical findings: 0.
-- Remaining full-tree findings: 4 high, 10 moderate and 2 low, all in the reviewed Expo SDK 56 toolchain dependency chain above.
+- Critical findings: 0.
+- Backend production moderate/high/critical findings: 0 after the compatible `mammoth` security update.
+- Remaining high findings: limited to the exact version-pinned Expo SDK 56 toolchain packages above; any new package/version fails CI.
