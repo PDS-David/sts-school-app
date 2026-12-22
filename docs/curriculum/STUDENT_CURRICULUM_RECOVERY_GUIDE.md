@@ -21,6 +21,8 @@ You need no earlier conversation. The repository is the source of truth.
 - Repository: `PDS-David/sts-school-app`; working branch: `investigation/student-curriculum-inventory`.
 - Baseline at recovery start: master `4a5ac66c12d4a37071d9ff7931b18ff4d5da1f2c`; inventory branch `3b9e7d14b5ef18749567f9c6ca64b4dab35f1e1e`.
 - Primary 4 English Studies was reverified against the attached owner PDF: exact SHA-256 match with existing `P4_ENGLISH.json`; do not duplicate it. Original source commit: `cfab3472854489d2e4a715d67eb5069aabf56bc8`.
-- Primary 4 Mathematics source inventory commit: `16b633df40c9d96de5b843362bbb8a8fbe0250cb` (subject intake; separate ledger-closeout commit follows). It contains 22 rows; see `P4_MATHEMATICS.json` and `P4-MATHEMATICS-PDF-TEXT.json.gz`. Source-only; no app package, validation, approval or student delivery confirmed.
+- Primary 4 Mathematics source inventory commit: `16b633df40c9d96de5b843362bbb8a8fbe0250cb`; its compressed page-text archive was corrected and verified in `ac07887c5b674ed52b4c4c9ac7e4e86639025cca`; the completion-ledger SHA closeout is `6ffc59fdfcd278fc5463447e856cd50359fb198e`. It contains 22 rows; see `P4_MATHEMATICS.json` and `P4-MATHEMATICS-PDF-TEXT.json.gz`. Source-only; no app package, validation, approval or student delivery confirmed.
 - Primary 4 Yoruba, Igbo and Hausa PDFs were not available in the current execution context. Their reported anomalies are in the evidence ledger as unverified. Next action: owner re-uploads those three exact PDFs, then continue with Yoruba, Igbo and Hausa independently.
 - Do not start Primary 5. Do not merge into master. No DB, migrations, deployment, curriculum approval or student-access changes.
+
+- Final checked repository state for this recovery pass: master `4a5ac66c12d4a37071d9ff7931b18ff4d5da1f2c`; inventory branch `ac07887c5b674ed52b4c4c9ac7e4e86639025cca` (ahead 9, behind 2 relative to master). The branch was not merged; master was not modified.
