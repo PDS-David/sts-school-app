@@ -131,6 +131,11 @@ For each of the 195 items:
 
 ## 8. Disposition
 
-This inventory completes a metadata/structure pass over the 195 existing practice items. It does **not** complete source transcription verification, answer-key correctness review, objective mapping, practical evidence or subject-lead approval. The original source assessment and marking-evidence gate remains open.
+This inventory completes a metadata pass over all 195 existing practice items and records first-pass item-level objective mapping or legacy/enrichment disposition for all 19 units. It does **not** complete source transcription verification, approved objective mapping, answer-key correctness review, practical evidence or subject-lead approval. The original source assessment and marking-evidence gate remains open.
 
 No package JSON, source registry, database, deployment or student-delivery state is changed by this inventory. Agricultural Science remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled; SS2 Biology remains gated.
+
+
+## 9. Global marking/stimulus audit
+
+`AGRICULTURAL_SCIENCE_ASSESSMENT_MARKING_STRUCTURE_AUDIT.md` records the mechanical audit: all 195 items have unique IDs, non-empty questions/answers/marking arrays and numeric marking totals matching the declared marks. It also records the four exact duplicate prompt groups, five diagram/table stimulus dependencies and the distinction between question-origin labels and authored answer origins. Numeric mark agreement does not prove rubric completeness or technical correctness.
