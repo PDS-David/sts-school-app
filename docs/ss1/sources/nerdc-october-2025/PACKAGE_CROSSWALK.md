@@ -72,3 +72,26 @@ Seven of the 16 matching packages currently carry `IMPLEMENTED`; nine remain `PE
 4. Preserve the five unmatched legacy packages. Do not infer term/week allocations: the revised PDFs' TOCs do not specify school term/week placement.
 5. Do not author or import lessons, change package approval/verification states, or run a database importer from this source intake alone. Any later implementation must follow `docs/ss1/contracts/CONTRACT.md` and the subject task queue.
 
+
+
+## Topic-page and learning-outcome extraction — 2026-12-22
+
+A second pass added `topic-outcome-index.csv`. It carries 481 TOC topics, their TOC page references, candidate PDF page locations, TOC theme, topic-page theme, and extracted learning-outcome text.
+
+Extraction diagnostics:
+- 481/481 rows have a non-empty candidate learning-outcome field.
+- 249/481 topic titles were exact matches in the expected nearby topic-page window.
+- 232/481 were assigned by the TOC page-offset fallback because the topic title was not confirmed exactly in that window. These rows require manual page verification before any coverage decision.
+- 49/481 rows have a TOC topic-page number that differs from the extracted printed page footer. These are review flags, not automatically confirmed PDF errors.
+- 10 rows have a strong TOC-theme versus topic-page-theme difference requiring review.
+- All 20 Further Mathematics topic pages are internally labelled `SS 2`, although the uploaded filename and TOC identify the source as SS1. Treat this as a blocking source/class discrepancy until the owner confirms whether the PDF is mislabelled or contains the wrong class content.
+
+### Specific source discrepancies to resolve
+
+1. **Agricultural Science:** TOC pages 3–4 place “Importance of Agriculture” and “Agricultural Laws and Reforms” under “Agricultural Management”; their topic-page headers say “Fundamentals of Agriculture”.
+2. **English Language:** the TOC assigns “Antonyms and Synonyms” to printed page 18, but the matching topic page is printed page 17. Its topic-page theme is “Vocabulary Development”; the adjacent printed page 18 is “Collocation” under “Grammatical Accuracy”. Do not bind the wrong page's outcome to the topic.
+3. **Chemistry:** the TOC places “Carbon and its compounds” under “The chemistry of life”; the topic page header says “The chemistry and the Environment”.
+4. **Further Mathematics:** all 20 topic-page headers say `SS 2`; this is not consistent with the SS1 source title/TOC and must not be normalized away.
+5. **Catering Craft:** the TOC theme cell is merged across “Catering for career prospects” and “Safety precautions”; the topic pages separate these themes. Preserve the topic-page theme rather than treating the merged TOC cell as one theme.
+
+The extraction intentionally retains both TOC and topic-page fields so discrepancies remain visible. The outcome text is a candidate extraction, not a teacher-approved statement or verified objective-to-lesson mapping. No lesson package has been changed.
