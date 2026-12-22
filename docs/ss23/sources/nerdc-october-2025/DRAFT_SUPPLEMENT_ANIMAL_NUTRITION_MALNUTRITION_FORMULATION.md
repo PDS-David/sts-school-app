@@ -130,7 +130,7 @@ Mixture nutrient concentration =
 ÷ total ingredient weight
 ```
 
-where (w_1) and (w_2) are ingredient weights on the same basis, and (C_1) and (C_2) are the corresponding nutrient concentrations. The same dry-matter or as-fed basis must be used consistently. This simplified calculation does not account for all nutrient requirements, digestibility, amino-acid balance, mineral interactions, anti-nutritional factors, palatability or legal feed-safety requirements.
+Here, each ingredient weight is multiplied by its nutrient concentration, and the contributions are divided by the total ingredient weight. All weights and nutrient concentrations must use the same dry-matter or as-fed basis. This simplified calculation does not account for all nutrient requirements, digestibility, amino-acid balance, mineral interactions, anti-nutritional factors, palatability or legal feed-safety requirements.
 
 Learners should:
 1. identify the species and production stage;
@@ -193,3 +193,13 @@ The legacy school passage about antibiotics remains subject to the subject-lead 
 - No term/week allocation is inferred; package integration requires owner/subject-lead approval.
 
 **Disposition:** This is an unsequenced authored supplement. It does not close the animal-nutrition blockers or authorise a real ration. No package JSON, source registry, database, deployment or student-delivery state has changed. Agricultural Science remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.
+
+
+## References
+
+- FAO, *Feed and Water for Ruminants*: nutrient needs, daily rations, roughages, concentrates and fodder. https://www.fao.org/4/T0690E/t0690e05.htm
+- FAO, *On-farm Production and Use of Feed and Feed Ingredients*: feed quality and safety practices, including matching feed to species, age, body weight, lactation, production and climate. https://www.fao.org/4/i1379e/i1379e04.pdf
+- CGIAR, *Good Manufacturing Practices and Quality Assurance Handbook for Small- and Medium-sized Feed Mills in Uganda*: feed-formulation and quality-assurance principles. https://cgspace.cgiar.org/server/api/core/bitstreams/38a2d481-b50d-492d-9977-925f9da0cf07/content
+- World Health Organization, *Guidelines on Use of Medically Important Antimicrobials in Food-Producing Animals* (2017): restriction of medically important antibiotics for growth promotion and routine prevention in healthy animals. https://www.who.int/publications/i/item/9789241550130
+
+These references support general teaching principles; they do not replace current Nigerian feed standards, species-specific requirements or local specialist approval.
