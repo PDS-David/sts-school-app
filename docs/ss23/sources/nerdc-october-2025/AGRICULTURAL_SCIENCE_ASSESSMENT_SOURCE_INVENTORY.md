@@ -89,8 +89,9 @@ The supplied `/mnt/data/SS2.zip` contains 31 NERDC curriculum PDFs; it does not 
 | T3 W3–4 Crop improvement | 4 | `ASSESSMENT_OBJECTIVE_MAP_T3_W03_04_CROP_IMPROVEMENT_LEGACY.md` | All four items are authored; no standalone NERDC SS2 crop-improvement objective exists. Owner/subject-lead legacy/enrichment disposition remains open. |
 | T3 W5–6 Basic agricultural economics | 5 | `ASSESSMENT_OBJECTIVE_MAP_T3_W05_06_AGRICULTURAL_ECONOMICS_LEGACY.md` | All five items are authored; no standalone NERDC SS2 economics objective exists. Three table-dependent calculation items lack embedded stimuli; owner/subject-lead legacy disposition remains open. |
 | T3 W7–8 Farm records/accounts | 4 | `ASSESSMENT_OBJECTIVE_MAP_T3_W07_08_FARM_RECORDS_LEGACY.md` | All four items are authored; no standalone NERDC SS2 farm-records objective exists. The Segun Farms table/MCQ stimulus is missing and accounting terminology needs review. |
+| T3 W9–10 Animal nutrition | 4 | `ASSESSMENT_OBJECTIVE_MAP_T3_W09_10_ANIMAL_NUTRITION.md` | All four items are authored; PO-26-05 malnutrition and species-specific feed-formulation assessment are missing from package questions; specialist review remains open. |
 
-The first eighteen units account for 191 of the 195 practice items. The remaining 4 items have not yet received item-by-item NERDC objective mappings or legacy-scope dispositions. Do not infer that the 108-objective matrix alone completes question-level coverage.
+All 19 existing units and all 195 practice items now have a first-pass item-level assessment disposition: direct/supporting NERDC mapping where applicable, or explicit legacy/enrichment status where no direct objective exists. Source-page fidelity, answer-key correctness, practical evidence and approvals remain open. Do not infer that the 108-objective matrix alone completes question-level coverage.
 
 ## 5. Repeated original-source question text requiring review
 
