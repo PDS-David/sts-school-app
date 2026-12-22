@@ -123,8 +123,19 @@ The current `SUP-SS1-COMMERCE-T1-W02-OCCUPATIONS` lesson is recorded as `impleme
   2. Identify the documents used in commerce.
   3. Describe the features and uses of business documents.
   4. Prepare business documents for different commercial transactions.
-- **Legacy candidate:** No verified dedicated legacy unit or current lesson.
-- **Disposition:** **New / unclear.** A general trade or transaction topic is not evidence that learners can identify, explain and prepare invoices, receipts, purchase orders, letters/emails, trade terms, payment documents and digital contracts.
+- **Legacy candidate:** Second Term Week Four, “Documents used in Foreign Trade”; no current package lesson is dedicated to the revised Business Documents topic.
+- **Disposition:** **Partial candidate, narrow foreign-trade subset.** The legacy unit identifies and describes selected foreign-trade documents, but does not cover the full range of business documents or the preparation competency.
+
+#### Second Term Week Four objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy Week Four evidence | Disposition |
+|---|---|---|
+| Explain the meaning of business document. | The source gives no general definition of a business document; it begins with a list of foreign-trade documents. | Partial / unresolved. |
+| Identify the documents used in commerce. | The source lists bill of lading, airway bill, indent, certificate of insurance, consular invoice, ship manifest, “make receipt”, certificate of origin, weight note, “dock lading account”, export/import licence, customs specification, dock warrant, export invoice, ship report, freight note, bill of health and shipping note. | Partial: a substantial but foreign-trade-specific list; retain the source's wording and spelling anomalies for audit. |
+| Describe the features and uses of business documents. | Descriptions are supplied for selected items, including bill of lading, airway bill, certificate of origin, consular invoice, weight note, indent, certificate of insurance, export/import licence, dock warrant, freight note, shipping-agent instructions, export invoice and customs specification. Several listed items receive no corresponding explanation in the body. | Partial: selected document functions/features only. |
+| Prepare business documents for different commercial transactions. | No document templates, completion exercise, transaction scenario or learner preparation task is present in the Week Four body. | Missing. |
+
+**Assessment and scope boundary:** the Second Term Week Four body contains no explicit evaluation, assignment or marking guide. The scheme separately lists Week Ten “Documents involved in transportation”, but the supplied Second Term file has no Week Ten body section. Do not treat the Week Four foreign-trade list as evidence that the Week Ten transportation-document objective was taught, and do not treat a list/description as document-preparation practice.
 
 ### 4. Introduction to Trade
 - **NERDC locator:** PDF 16; printed footer 4.
