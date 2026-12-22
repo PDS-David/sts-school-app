@@ -400,7 +400,7 @@ async function extractText(filePath: string): Promise<string> {
 // table-vs-real-content limitation this implies.
 const WEEK_NUMBER_WORD = 'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen';
 const WEEK_MARKER = new RegExp(
-  `^[ \\t]*week\\s*[:.\\-]*\\s*((?:\\d+(?:\\s*(?:&|and|,|-|/)\\s*\\d+)?)|(?:${WEEK_NUMBER_WORD})(?:\\s*(?:&|and|,|-|/)\\s*(?:${WEEK_NUMBER_WORD}))?)`,
+  `^[ \\t]*week\s*[:.\\-]*\s*((?:\\d+(?:\s*(?:&|and|,|-|/)\s*\\d+)?)|(?:${WEEK_NUMBER_WORD})(?:\s*(?:&|and|,|-|/)\s*(?:${WEEK_NUMBER_WORD}))?)`,
   'gim',
 );
 
@@ -657,8 +657,8 @@ Always run once WITHOUT --yes first to see the full breakdown.`);
           const siblingTopics = parseTopics(siblingText);
           if (
             siblingTopics.length === 9
-            && /^week\\s*1\\s*&\\s*2$/i.test(siblingTopics[0].weekLabel)
-            && /^week\\s*10$/i.test(siblingTopics.at(-1)!.weekLabel)
+            && /^week\s*1\s*&\s*2$/i.test(siblingTopics[0].weekLabel)
+            && /^week\s*10$/i.test(siblingTopics.at(-1)!.weekLabel)
           ) {
             sourceExclusions.push({
               file: sourceIdentity(filePath),
