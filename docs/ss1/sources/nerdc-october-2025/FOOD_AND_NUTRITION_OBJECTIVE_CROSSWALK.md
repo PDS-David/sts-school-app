@@ -69,8 +69,21 @@ The First-Term source has no explicit subject line and the Third-Term source use
   4. Identify the function of foods in the body.
   5. Identify consequences of poor nutrition.
   6. Identify nutrition-related career opportunities.
-- **Legacy candidate:** First Term Week One food/nutrition definitions and importance; First Term Week Two career list.
-- **Disposition:** **Partial / unclear.** Existing package coverage is PARTIAL and no lesson exists. The source's Week One factors and health claims are thinly explained and require fact review. The Week Two careers are listed without duties, qualifications or pathways. Do not mark the NERDC objectives covered by a legacy list alone.
+- **Legacy candidate:** First Term Week One “Introduction to Food and Nutrition”; Weeks Four–Eight nutrient content; Week Two career list; Second Term malnutrition material.
+- **Disposition:** **Strong source overlap for meaning, importance, food functions and nutrition-related careers; partial for food classification and nutrition solutions.** No current package lesson exists, and several source health claims require qualified review.
+
+#### First Term Weeks One–Eight / Second Term objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning and importance of foods and nutrition. | Week One defines food and nutrition and lists the importance of human nutrition, including health, growth/intellectual development and dietary needs. | Direct content overlap; health claims need review. |
+| Classify foods based on origin, nutrient content and functions. | Weeks Four–Eight classify macro/micronutrients and describe animal/plant sources and functions. Week One does not provide a clear three-way classification of foods by origin, nutrient content and function. | Partial; the nutrient classification is present, but the full requested food classification is not. |
+| Analyse effects of poor nutrition and propose solutions. | Weeks Five–Eight describe selected deficiency consequences; Second Term discusses malnutrition, over-/under-nutrition and related effects. The source does not provide a structured analysis with practical solutions across the full objective. | Partial-to-strong content overlap; solution component needs development. |
+| Identify the function of foods in the body. | Week One gives general food functions (energy, growth, tissue repair and regulation); Weeks Four–Eight explain nutrient-specific functions. | Direct content overlap. |
+| Identify consequences of poor nutrition. | Weeks Five–Eight describe selected deficiency disorders and effects of excess fat; Second Term includes malnutrition/over- and under-nutrition. | Direct content overlap for examples taught; verify completeness and accuracy. |
+| Identify nutrition-related career opportunities. | Week Two lists teaching, dietetics, hospitality/tourism, food science/technology, food engineering, hotel/catering management, research, community/clinical nutrition and media. | Direct list overlap; duties, qualifications and pathways are not explained. |
+
+**Assessment and source-quality evidence:** Week One includes an evaluation question on the importance of nutrition; later nutrient weeks contain questions on sources/functions/deficiencies, and Second Term includes food tests and malnutrition material. No complete answer key or career-pathway assessment is supplied. Several health/nutrient statements in the legacy text (including vitamin-deficiency and vitamin-source claims) require qualified fact review before reuse. The current Food and Nutrition package has no authored lesson for this topic.
 
 ### 2. Concept of Food Nutrients
 - **Locator:** PDF 14; printed footer 3.
