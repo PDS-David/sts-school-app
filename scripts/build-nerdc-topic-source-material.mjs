@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const args = process.argv.slice(2);
@@ -302,7 +302,14 @@ for (const source of selectedSources) {
   audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: topics.length, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: outputPath });
 }
 
-writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JSON.stringify({
+const auditPath = path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json');
+if (onlyIds.length && existsSync(auditPath)) {
+  const previousAudit = JSON.parse(readFileSync(auditPath, 'utf8'));
+  const generatedIds = new Set(audit.map(source => source.source_id));
+  const preserved = (previousAudit.sources ?? []).filter(source => !generatedIds.has(source.source_id));
+  audit.splice(0, audit.length, ...preserved, ...audit);
+}
+writeFileSync(auditPath, JSON.stringify({
   schema_version: 'nerdc-topic-source-material-audit-v1',
   generated_at: new Date().toISOString(),
   source_count: audit.length,
