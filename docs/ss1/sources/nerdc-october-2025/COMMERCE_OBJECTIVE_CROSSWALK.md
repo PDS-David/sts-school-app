@@ -434,6 +434,19 @@ The First Term Week One source names communication as one aid to trade and lists
 - **Legacy candidate:** First Term scheme Week 10 “Warehousing”; Second Term source includes warehousing as a commercial-support service.
 - **Disposition:** **Candidate overlap.** The existing Commerce package has no authored warehousing lesson. Verify inventory management, storage, dispatch and delivery practicals.
 
+#### First Term Week Ten / Second Term port-authority objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning of warehousing. | First Term Week Ten defines warehousing as storing goods produced or bought until they are needed and defines a warehouse. | Direct content overlap. |
+| Describe types of warehousing and their unique features. | Week Ten covers ordinary warehouses (including wholesaler, manufacturer and public), bonded warehouses and state/government warehouses, with distinguishing features. | Direct content overlap for the types described. |
+| Discuss the functions of warehousing. | Week Ten explains protection/security, production ahead of demand, price stabilization, repackaging/branding, steady supply, employment and income; it also describes bonded-warehouse functions in foreign trade. | Direct content overlap. |
+| Manage inventory. | The source mentions steady supply, storage and warehouse documents but does not teach stock records, stock cards, stocktaking, inventory valuation, reorder levels or inventory-control procedures. | Missing / partial only; storage is not inventory management. |
+| Store goods. | The source discusses warehouse types, security, location/siting factors and bonded storage. It does not provide a supervised goods-receipt, handling, stacking, preservation or storage-condition practical. | Partial; practical storage performance is not evidenced. |
+| Dispatch and deliver goods. | The source identifies dock warrants and delivery orders; the Second Term port-authority material mentions port warehouses and cargo facilities. No end-to-end dispatch/delivery procedure or learner task is taught. | Partial; document awareness and facilities are not proof of dispatch/delivery performance. |
+
+**Assessment evidence:** Week Ten includes evaluation questions on types/importance of warehousing, dock warrants/delivery orders and warehouse siting; weekend multiple-choice questions and theory questions on the meaning and importance of warehousing; and a general-evaluation block. No answer key or practical inventory/storage/dispatch assessment is supplied. The current Commerce package has no authored Warehousing lesson.
+
 ### 16. Transportation
 - **NERDC locator:** PDF 28; printed footer 16.
 - **Theme / outcome:** Institutions and services that facilitate commercial activities; identify and utilize services that support commercial activities to carry out basic business operations.
