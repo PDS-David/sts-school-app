@@ -20,6 +20,27 @@ import { pool, withTransaction } from './pool.js';
 
 const SOURCES = [
   'P1_CCA',
+  'P1_ENGLISH',
+  'P1_MATHEMATICS',
+  'P1_YORUBA',
+  'P1_IGBO',
+  'P1_HAUSA',
+  'P1_BASIC_SCIENCE',
+  'P1_PHYSICAL_HEALTH_EDUCATION',
+  'P1_CRS',
+  'P1_ISLAMIC_STUDIES',
+  'P1_ARABIC',
+  'P1_SOCIAL_CITIZENSHIP_STUDIES',
+  'P1_NIGERIAN_HISTORY',
+  'P2_ENGLISH',
+  'P2_MATHEMATICS',
+  'P2_YORUBA',
+  'P2_HAUSA',
+  'P2_NIGERIAN_HISTORY',
+  'P2_ISLAMIC_STUDIES',
+  'P2_CRS',
+  'P2_PHE',
+  'P2_BASIC_SCIENCE',
   'P4_CRS',
   'P4_ENGLISH',
   'P4_MATHEMATICS',
@@ -39,10 +60,10 @@ type SourceTopic = {
   official_page: string;
   pdf_printed_page?: string | null;
   pdf_page_index?: number | null;
+  pdf_physical_page?: number | null;
   registered_learning_outcome?: string;
   pdf_learning_outcome: string;
   source_material: string;
-  pdf_physical_page?: number | null;
 };
 
 type SourceDocument = {
@@ -87,6 +108,27 @@ type ExistingStagedTopic = {
 
 const EXPECTED_SOURCE_IDENTITY: Record<SourceId, { class: string; subject: string }> = {
   P1_CCA: { class: 'Primary 1', subject: 'Cultural & Creative Arts' },
+  P1_ENGLISH: { class: 'Primary 1', subject: 'English Studies' },
+  P1_MATHEMATICS: { class: 'Primary 1', subject: 'Mathematics' },
+  P1_YORUBA: { class: 'Primary 1', subject: 'Nigerian Languages — Yoruba' },
+  P1_IGBO: { class: 'Primary 1', subject: 'Nigerian Languages — Igbo' },
+  P1_HAUSA: { class: 'Primary 1', subject: 'Nigerian Languages — Hausa' },
+  P1_BASIC_SCIENCE: { class: 'Primary 1', subject: 'Basic Science' },
+  P1_PHYSICAL_HEALTH_EDUCATION: { class: 'Primary 1', subject: 'Physical and Health Education' },
+  P1_CRS: { class: 'Primary 1', subject: 'Christian Religious Studies' },
+  P1_ISLAMIC_STUDIES: { class: 'Primary 1', subject: 'Islamic Studies' },
+  P1_ARABIC: { class: 'Primary 1', subject: 'Arabic Language (Optional)' },
+  P1_SOCIAL_CITIZENSHIP_STUDIES: { class: 'Primary 1', subject: 'Social and Citizenship Studies' },
+  P1_NIGERIAN_HISTORY: { class: 'Primary 1', subject: 'Nigerian History' },
+  P2_ENGLISH: { class: 'Primary 2', subject: 'English Studies' },
+  P2_MATHEMATICS: { class: 'Primary 2', subject: 'Mathematics' },
+  P2_YORUBA: { class: 'Primary 2', subject: 'Nigerian Languages — Yoruba' },
+  P2_HAUSA: { class: 'Primary 2', subject: 'Nigerian Languages — Hausa' },
+  P2_NIGERIAN_HISTORY: { class: 'Primary 2', subject: 'Nigerian History' },
+  P2_ISLAMIC_STUDIES: { class: 'Primary 2', subject: 'Islamic Studies (IRK)' },
+  P2_CRS: { class: 'Primary 2', subject: 'Christian Religious Studies' },
+  P2_PHE: { class: 'Primary 2', subject: 'Physical & Health Education' },
+  P2_BASIC_SCIENCE: { class: 'Primary 2', subject: 'Basic Science' },
   P4_CRS: { class: 'Primary 4', subject: 'Christian Religious Studies' },
   P4_ENGLISH: { class: 'Primary 4', subject: 'English Studies' },
   P4_MATHEMATICS: { class: 'Primary 4', subject: 'Mathematics' },
@@ -98,6 +140,27 @@ const EXPECTED_SOURCE_IDENTITY: Record<SourceId, { class: string; subject: strin
 
 const EXPECTED_SOURCE_SHA256: Record<SourceId, string> = {
   P1_CCA: '14401149d1dd2249f1e443d40d771be2bf99dd83ce7536163311cfc2cc0bbe3b',
+  P1_ENGLISH: '3a70834c94502d645a53f5ab00737e9492eba15564eb2071e2ead04307843253',
+  P1_MATHEMATICS: 'fc2c4084a2d8657c8c973d9edc6ee29dfaf52edaf93490f347ea6448ef34c7bb',
+  P1_YORUBA: '34bd37d7df722948e834679752d1a80ca1db67e54c020a6b881e9f062d5eda89',
+  P1_IGBO: '2a39b8153b2cacac24f9ba1c426a88c2e0ff9ee46c7842918b8f7d0840aedea9',
+  P1_HAUSA: '59d020b7f049f1b466fee02da7b080c377d9cec34fd5a23871d6311a7cd2e76e',
+  P1_BASIC_SCIENCE: '8b74b33aa464eedc40059efb75eef127d6fbed9ed68a2f7cd621f6cb1262a0ef',
+  P1_PHYSICAL_HEALTH_EDUCATION: '7d8279146d054418a28e227d07c95a7176c1331a08cba66a92c182521f77761b',
+  P1_CRS: 'c2e7cd753e86a204fbc83db5fc551c5d9654a17808025ec102302d0be5e626a2',
+  P1_ISLAMIC_STUDIES: 'fee8a091d21fccd9386b6da1224af07e7aa6a3939dd6145b92fdebadfbe3cec0',
+  P1_ARABIC: '71ffda7cedb4ee1e171d9dbd5e37f847ef2c6db80eda4aa2c7d728a732ca158a',
+  P1_SOCIAL_CITIZENSHIP_STUDIES: 'b6cee0bd4336dc1ecf3b08ab6cc69264405266d1bfe81a986c82b04ade73b6c2',
+  P1_NIGERIAN_HISTORY: '30e3b44f8a00b98e3916aee219b5c696624f576b7154881b8766346a974920ad',
+  P2_ENGLISH: '37c154636cfd079b0a10352697e565875e5429ecc52d913e400b30bdc5c6a736',
+  P2_MATHEMATICS: 'f19f2a42729c29d8e200449c70b8fa46822dc3af6c79d63253021a6923ade695',
+  P2_YORUBA: '245fe62350872478edc753fc7cdd04a2e4a23871dd894134f39ad592604b1584',
+  P2_HAUSA: '21b174e7f06959a6e49a6b90b4f52c263d13db426462ae1ca8ec55f6ac6b2bb3',
+  P2_NIGERIAN_HISTORY: '4f748d83467637be60c9cefa99b498f71f08ecb27bb95bc4b4869033d9ef8d11',
+  P2_ISLAMIC_STUDIES: '27b1353c9726cd70f1f24ba6dddad6e2b7627afd364bbed893eac98a8142759c',
+  P2_CRS: '5eb92dce6301b13d7f6d70cf80d2e2e2784357e5783733ad2da476a5f8f8efa2',
+  P2_PHE: '339943bd9bac6c1675e91011b76b250d673292a6a34f3d7ea8071953f1fdebac',
+  P2_BASIC_SCIENCE: '88f3c2eaa8adf7657325ae0d1d90dae7258c303d50cf7eeb7aaa774baac6922c',
   P4_CRS: 'e446b1a7c6adae310d520cc4696de4a060a4b9260391ed05e4c3771866e3f3bc',
   P4_ENGLISH: '5178716024e91a9f1b81b474d32724bbc60dbf4ec045940e621a5c3509f6e8a0',
   P4_MATHEMATICS: '88722082b7f69af82cc7a1575488a4fad3917906c30620811037a45a859e7697',
@@ -106,6 +169,8 @@ const EXPECTED_SOURCE_SHA256: Record<SourceId, string> = {
   JSS1_SOCIAL_CITIZENSHIP: 'f5ec1c33caf64ebc5cac6bd8cc1de00dff5414007dbc734f2127c490ef413aab',
   JSS2_NIGERIAN_HISTORY: 'c38882f938eb5bf2e9ffe31b0496f612270f72d5e3e5fa04b9c15b31ca16f048',
 };
+
+const OWNER_UPLOADED_SOURCE_IDS = new Set<SourceId>(['P1_ENGLISH', 'P1_MATHEMATICS', 'P1_YORUBA', 'P1_IGBO', 'P1_HAUSA', 'P1_BASIC_SCIENCE', 'P1_PHYSICAL_HEALTH_EDUCATION', 'P1_CRS', 'P1_ISLAMIC_STUDIES', 'P1_ARABIC', 'P1_SOCIAL_CITIZENSHIP_STUDIES', 'P1_NIGERIAN_HISTORY', 'P2_ENGLISH', 'P2_MATHEMATICS', 'P2_YORUBA', 'P2_HAUSA', 'P2_NIGERIAN_HISTORY', 'P2_ISLAMIC_STUDIES', 'P2_CRS', 'P2_PHE', 'P2_BASIC_SCIENCE']);
 
 export function normalizeCurriculumLabel(value: string): string {
   return value.normalize('NFKC').toLocaleLowerCase('en')
@@ -118,6 +183,7 @@ export function canonicalClassName(value: string): string {
   const normalized = normalizeCurriculumLabel(value).replace(/\s/g, '');
   const known: Record<string, string> = {
     primary1: 'Primary 1',
+    primary2: 'Primary 2',
     primary4: 'Primary 4',
     primary5: 'Primary 5',
     jss1: 'JSS 1',
@@ -129,8 +195,17 @@ export function canonicalClassName(value: string): string {
 }
 
 export function canonicalSubjectName(sourceId: SourceId, sourceSubject: string): string {
-  if (sourceId === 'P4_CRS') return 'CRS';
-  return sourceSubject;
+  const canonical: Partial<Record<SourceId, string>> = {
+    P4_CRS: 'CRS',
+    P1_YORUBA: 'Yoruba', P2_YORUBA: 'Yoruba',
+    P1_IGBO: 'Igbo',
+    P1_HAUSA: 'Hausa', P2_HAUSA: 'Hausa',
+    P1_PHYSICAL_HEALTH_EDUCATION: 'Physical & Health Education', P2_PHE: 'Physical & Health Education',
+    P1_CRS: 'CRS', P2_CRS: 'CRS',
+    P1_ISLAMIC_STUDIES: 'Islamic Studies', P2_ISLAMIC_STUDIES: 'Islamic Studies',
+    P1_ARABIC: 'Arabic Language',
+  };
+  return canonical[sourceId] ?? sourceSubject;
 }
 
 export function schoolCodeForClass(className: string): 'primary' | 'secondary' {
@@ -234,7 +309,7 @@ export async function readDocuments(sourceDir: string): Promise<SourceDocument[]
       doc.source_id !== sourceId ||
       doc.class !== expected.class ||
       doc.subject !== expected.subject ||
-      !(/^https:\/\/lmis\.nerdcportals\.com\.ng\//.test(doc.source_url) ||
+      !(/^https:\/\/lmis\.nerdcportals\.com\.ng\//.test(doc.source_url) || (OWNER_UPLOADED_SOURCE_IDS.has(sourceId) && /^OWNER_UPLOADED_2026-12-19/.test(doc.source_url)) ||
         (sourceId === 'P4_ENGLISH' && doc.source_url === 'OWNER_UPLOADED_2026-12-19 (original portal file number not stated)') ||
         (sourceId === 'P4_MATHEMATICS' && doc.source_url === 'OWNER_UPLOADED_2026-12-22 (original portal file number not stated)')) ||
       doc.binary_sha256 !== EXPECTED_SOURCE_SHA256[sourceId] ||
