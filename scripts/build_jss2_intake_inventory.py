@@ -21,11 +21,10 @@ def row_signature(rows, fields):
     return sorted(tuple(str(row.get(field, "")) for field in fields) for row in rows)
 
 def upsert_refresh_section(document, section):
-    marker = "\\n## 2026-12-22 importer refresh"
+    marker = "\n## 2026-12-22 importer refresh"
     if marker in document:
         document = document.split(marker, 1)[0]
-    return document.rstrip() + "\\n\\n" + section.strip() + "\\n"
-
+    return document.rstrip() + "\n\n" + section.strip() + "\n"
 def week_numbers(label):
     value = re.sub(r"^\s*week\s*", "", label, flags=re.I).strip()
     parts = re.split(r"\s*(?:&|and|,|/|-)\s*", value, flags=re.I)
