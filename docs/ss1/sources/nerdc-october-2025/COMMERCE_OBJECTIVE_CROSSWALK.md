@@ -205,6 +205,21 @@ The current Commerce package has no corresponding authored Retail Trade lesson. 
 - **Legacy candidate:** First Term scheme Week 9 “Wholesale Trade”; Second Term source includes wholesale/retail and distribution comparisons.
 - **Disposition:** **Candidate overlap, not verified.** Confirm channels, environmental issues and digital wholesale functions against the actual source body and assessment, not just the scheme title.
 
+#### First Term Week Nine objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy Week Nine evidence | Disposition |
+|---|---|---|
+| State the meaning of wholesaling and wholesalers. | The body defines wholesale trade as buying goods in large quantities from producers/manufacturers and reselling in smaller quantities to retailers; it defines a wholesaler. | Direct content overlap. |
+| Discuss the types and functions of wholesalers. | The body lists functions to manufacturers and retailers and identifies general, specialist, cash-and-carry wholesalers, factors, brokers, jobbers, del credere agents, auctioneers, manufacturer representatives and commission agents. | Direct content overlap, subject to review of source accuracy and completeness. |
+| Explain the channels of distribution in wholesaling. | The body gives five channels (producer–wholesaler–retailer–consumer; producer–wholesaler–consumer; producer–retailer–consumer; producer–agent–retailer–consumer; producer–agent–consumer), factors in channel choice and reasons middlemen may be omitted. | Direct content overlap. |
+| Differentiate between wholesaling and retailing. | The body contrasts wholesale and retail functions/quantities and asks learners to state differences between a wholesaler and retailer. | Direct content overlap. |
+| Discuss the environmental issues in wholesaling. | The source discusses warehousing, storage, deterioration and distribution risks, but does not explicitly teach environmental impacts, waste, packaging, energy use, emissions or sustainable wholesale operations. | Missing / unresolved; storage and deterioration alone are not environmental-issues coverage. |
+| Use digital technology in performing wholesale functions. | No digital inventory, ordering, warehouse, logistics, payment or data-management tool is taught or practised in Week Nine. | Missing. |
+
+**Assessment and source-quality evidence:** Week Nine includes evaluation questions on wholesaler services, wholesaler/retailer differences, definition and functions; a second evaluation on channel choice and middlemen; weekend multiple-choice and theory questions; and a general-evaluation block. No marking key is supplied. The function list to retailers contains the incomplete source fragment “The wholesaler sometimes” with no completed action; preserve it as a source defect and do not invent the missing function.
+
+The current Commerce package has no corresponding authored Wholesale Trade lesson. The legacy Week Nine is a substantial content candidate, but it does not close the environmental or digital-technology objectives and does not provide practical wholesale-space setup evidence.
+
 ### 7. International (Foreign) Trade
 - **NERDC locator:** PDF 19; printed footer 7.
 - **Theme / outcome:** Fundamentals of Commerce; apply basic trade practices to develop simple marketing or sales strategies.
