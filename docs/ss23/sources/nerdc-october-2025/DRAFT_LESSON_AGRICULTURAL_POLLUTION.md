@@ -181,6 +181,22 @@ For the safe runoff model, record whether the learner:
 
 The model illustrates sediment movement only. It does not simulate pesticide, nutrient or pathogen pollution and must not be described as proof of water safety.
 
+
+## Objective-level traceability
+
+The stable IDs below match the 108-objective evidence matrix. This is a draft mapping, not verification or approval.
+
+| Objective ID | NERDC performance objective | Draft lesson evidence | Evidence still required |
+|---|---|---|---|
+| AG2-NERDC-PO-08-01 | Explain the meaning of agricultural pollution. | Section 1; authored assessment Q1. | Subject-lead review and marked learner response. |
+| AG2-NERDC-PO-08-02 | Identify the types of pollution. | Section 2 separates affected media from pollutant/source classifications; authored assessment Q2. | Subject-lead confirmation that the classification framework is age-appropriate and a marked classification task. |
+| AG2-NERDC-PO-08-03 | Discuss the causes and effect of agricultural pollution. | Sections 3–4; farm-scenario assessment Q3 and Q5. | Verify local examples and assess a learner's explanation linking source, pathway and effect. |
+| AG2-NERDC-PO-08-04 | Discuss how to prevent and control agricultural pollution. | Section 5; scenario activity and safe runoff-model checklist; authored assessment Q4–Q5. | Teacher-observed safe model activity or approved case-study evidence, plus a marked prevention/control response. |
+
+**NERDC focal competence:** applying techniques in preventing pollution on agricultural lands. The proposed clean-water runoff model demonstrates observation and reasoning about sediment movement only; it does not demonstrate control of chemical, nutrient or pathogen pollution on a real farm.
+
+**NERDC competencies/values, activities and resources:** the group discussion, farm-scenario work, research and safe model activity are proposed ways to develop problem-solving, environmental literacy and collaboration. Visual aids, clean water, soil trays and cover material are proposed resources. Any field visit requires prior permission, risk assessment and supervision; learners must not visit or handle a polluted site or hazardous substance.
+
 ## Evidence and approval required before package integration
 
 - Subject lead reviews the classification approach (environmental medium versus pollutant/source) and the local examples.
