@@ -1,7 +1,7 @@
 # SS1 Commerce — October 2025 NERDC performance-objective crosswalk
 
 **NERDC source:** `NERDC-COMMERCE-SS1-curriculum.pdf`  
-**PDF SHA-256:** `116507b65970803b718b52804782f3ff5a6cc0cd76ebbbb56bc62b27c6a5e2a9`  
+**PDF SHA-256:** `7ab77dea636ef839c33f0e1755e09f6cde1400958f7eee96fd05fdec2fa35aa8`  
 **Source pages:** PDF 13–39; printed topic footers 1–27.  
 **Existing package inspected:** `backend/src/db/ss1/subjects/commerce.json` on master `17fcd2d31fc15fe74624a4b0eafaf7692446dce1`.
 
@@ -9,7 +9,7 @@
 
 This working audit transcribes the NERDC performance objectives for all 27 topic pages and records the most plausible legacy source/package alignment. It is an objective inventory and first-pass crosswalk, not proof that the existing source or lesson meets the revised objectives.
 
-The 27 NERDC topics contain **144 performance-objective statements**. The objective wording below is transcribed from the performance-objective column with line wrapping normalized. A complete final source-fidelity pass must inspect the rendered page images for all 27 pages, and compare each objective against exact legacy lesson text, package coverage entries, assessments and lesson bodies.
+The 27 NERDC topics contain **143 performance-objective statements**. The objective wording below is transcribed from the performance-objective column with line wrapping normalized. A complete final source-fidelity pass must inspect the rendered page images for all 27 pages, and compare each objective against exact legacy lesson text, package coverage entries, assessments and lesson bodies.
 
 **Current package snapshot on master**
 - Package status: `PENDING`.
