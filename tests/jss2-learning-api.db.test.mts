@@ -9,12 +9,17 @@ import express from 'express';
 import { after, mock, test } from 'node:test';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { pool, query } from '../backend/src/db/pool.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
 
 if (process.env.NODE_ENV === 'production') {
   throw new Error('Refusing to run JSS2 learning API integration tests in production.');
 }
+const testDatabaseUrl = process.env.JSS2_TEST_DATABASE_URL?.trim();
+if (!testDatabaseUrl) {
+  throw new Error('Set JSS2_TEST_DATABASE_URL to a dedicated disposable test database; DATABASE_URL is never used by this test.');
+}
+process.env.DATABASE_URL = testDatabaseUrl;
+const { pool, query } = await import('../backend/src/db/pool.js');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const generatedInputs: Array<Record<string, unknown>> = [];
