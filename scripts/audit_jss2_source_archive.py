@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Read-only forensic audit of the committed JSS2 source archive."""
+from __future__ import annotations
+import argparse, csv, hashlib, io, json, re, subprocess, tempfile, zipfile
+import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
+
+NS = {
+    "w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+    "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
+}
+WEEK_RE = re.compile(r"\bWEEK\s*[:.\-]?\s*(?:\d{1,2}(?:\s*(?:&|AND|TO|\-)\s*\d{1,2})?|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE|THIRTEEN|FOURTEEN|FIFTEEN)\b", re.I)
+TARGET_NAMES = (
+    "ENGLISH STUDIES.docx", "english.js 2.docx", "jss 2 computer.doc",
+    "PHE JS2.docx", "HOME ECONS JS 2.docx", " 2 MATHEMATICS.docx",
+    "JSS 2 MATHEMATICS.docx", "ENOTE SOCIAL STUDIES JSS2 1ST TERM.docx",
+    "BASIC SC 1STTERM.docx", "BASIC TECH.docx", "CIVIC.docx",
+    "FINE ART.docx", "YORUBA.docx",
+)
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+def normalize(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", value.casefold())
+
+def read_docx(data: bytes) -> str:
+    with zipfile.ZipFile(io.BytesIO(data)) as doc:
+        root = ET.fromstring(doc.read("word/document.xml"))
+    paragraphs = []
+    for paragraph in root.findall(".//w:p", NS):
+        parts = []
+        for node in paragraph.iter():
+            if node.tag == f"{{{NS['w']}}}t": parts.append(node.text or "")
+            elif node.tag == f"{{{NS['w']}}}tab": parts.append("\t")
+            elif node.tag == f"{{{NS['w']}}}br": parts.append("\n")
+        value = "".join(parts).strip()
+        if value: paragraphs.append(value)
+    return "\n".join(paragraphs)
+
+def read_doc(data: bytes, label: str) -> str:
+    with tempfile.NamedTemporaryFile(suffix=".doc") as temp:
+        temp.write(data); temp.flush()
+        result = subprocess.run(["antiword", temp.name], capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        raise RuntimeError(f"antiword failed for {label}: {result.stderr[:500]}")
+    return result.stdout
+
+def read_pptx(data: bytes) -> list[dict]:
+    with zipfile.ZipFile(io.BytesIO(data)) as ppt:
+        names = [name for name in ppt.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", name)]
+        names.sort(key=lambda name: int(re.search(r"slide(\d+)", name).group(1)))
+        slides = []
+        for name in names:
+            root = ET.fromstring(ppt.read(name))
+            text = [node.text or "" for node in root.findall(".//a:t", NS)]
+            slides.append({"slide": int(re.search(r"slide(\d+)", name).group(1)), "text": "\n".join(x for x in text if x.strip())})
+    return slides
+
+def read_csv(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--archive", type=Path, required=True)
+    parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    root = args.root.resolve()
+    archive_path = (root / args.archive).resolve() if not args.archive.is_absolute() else args.archive
+    output = args.output if args.output.is_absolute() else root / args.output
+    output.mkdir(parents=True, exist_ok=True)
+    intake = root / "docs/curriculum/incoming/jss2"
+    reconciliation = read_csv(intake / "source_reconciliation.csv")
+    inventory = json.loads((intake / "import_ready/JSS2_import_rows.json").read_text(encoding="utf-8"))
+    held = read_csv(intake / "import_ready/held_not_import_ready.csv")
+    coverage = read_csv(intake / "subject_coverage_report.csv")
+    archive_bytes = archive_path.read_bytes()
+    archive_hash = sha256(archive_bytes)
+    sums = (root / "docs/curriculum/sources/SHA256SUMS").read_text(encoding="utf-8")
+    expected_archive_hash = next(line.split()[0] for line in sums.splitlines() if line.strip().endswith("JSS2-original.zip"))
+    archive = zipfile.ZipFile(io.BytesIO(archive_bytes))
+    members = {info.filename: archive.read(info.filename) for info in archive.infolist() if not info.is_dir()}
+
+    source_hash_checks = []
+    for row in reconciliation:
+        path = row["archive_path"]; data = members.get(path)
+        actual_hash = sha256(data) if data is not None else None
+        actual_size = len(data) if data is not None else None
+        source_hash_checks.append({
+            "archive_path": path, "expected_sha256": row["sha256"], "actual_sha256": actual_hash,
+            "expected_bytes": int(row["size_bytes"]), "actual_bytes": actual_size,
+            "match": data is not None and actual_hash == row["sha256"] and actual_size == int(row["size_bytes"]),
+            "process_status": row["process_status"],
+        })
+
+    nested_zip_checks, nested_files = [], []
+    for zip_path in [p for p in members if p.lower().endswith(".zip")]:
+        nested = zipfile.ZipFile(io.BytesIO(members[zip_path])); file_count = 0
+        for info in nested.infolist():
+            if info.is_dir(): continue
+            file_count += 1; inner_data = nested.read(info.filename)
+            top_path = f"JSS 2/{info.filename}"; top_data = members.get(top_path)
+            nested_files.append({
+                "nested_archive": zip_path, "member": info.filename, "top_level_path": top_path,
+                "nested_sha256": sha256(inner_data), "top_level_sha256": sha256(top_data) if top_data is not None else None,
+                "relation": "identical" if top_data is not None and inner_data == top_data else ("different" if top_data is not None else "no_top_level_copy"),
+            })
+        nested_zip_checks.append({"archive": zip_path, "member_count": file_count, "zip_sha256": sha256(members[zip_path])})
+    relation_counts = Counter(item["relation"] for item in nested_files)
+
+    row_counts = Counter((row["subject"], row["term_label"]) for row in inventory)
+    subject_counts = Counter(row["subject"] for row in inventory)
+    term_counts = Counter(row["term_label"] for row in inventory)
+    coverage_checks = []
+    for row in coverage:
+        for key, term in (("T1_topics", "1st Term"), ("T2_topics", "2nd Term"), ("T3_topics", "3rd Term")):
+            actual = row_counts[(row["subject"], term)]; expected = int(row[key])
+            coverage_checks.append({"subject": row["subject"], "term": term, "expected": expected, "actual": actual, "match": expected == actual})
+
+    pptx_path = next(path for path in members if path.lower().endswith(".pptx"))
+    slides = read_pptx(members[pptx_path])
+    slide2 = next((slide["text"] for slide in slides if slide["slide"] == 2), "")
+    held_title_checks = [{"title": row["topic_title_as_parsed"], "found_on_scheme_slide": normalize(row["topic_title_as_parsed"]) in normalize(slide2)} for row in held]
+
+    extracted, all_text, extraction_errors = {}, {}, []
+    for path, data in members.items():
+        lower = path.lower()
+        try:
+            if lower.endswith(".docx"): text = read_docx(data)
+            elif lower.endswith(".doc"): text = read_doc(data, path)
+            elif lower.endswith(".pptx"): text = "\n\n".join(f"SLIDE {s['slide']}\n{s['text']}" for s in slides)
+            else: continue
+            all_text[path] = text
+            if any(path.endswith(name) for name in TARGET_NAMES): extracted[path] = text
+        except Exception as error:
+            extraction_errors.append({"path": path, "error": str(error)})
+
+    week_rows = []
+    for path, text in sorted(all_text.items()):
+        for line_no, line in enumerate(text.splitlines(), 1):
+            for match in WEEK_RE.finditer(line):
+                week_rows.append({"source_file": path, "line": line_no, "marker": match.group(0).strip(), "context": line.strip()[:260]})
+    with (output / "source_week_markers.csv").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["source_file", "line", "marker", "context"])
+        writer.writeheader(); writer.writerows(week_rows)
+
+    english_candidates = []
+    for path, text in sorted(all_text.items()):
+        if re.search(r"\benglish\s+(?:language|studies)\b", text, re.I) or re.search(r"\bsubject\s*[:;]\s*english\b", text, re.I):
+            english_candidates.append({"source_file": path, "chars": len(text), "week_markers": [m.group(0) for m in WEEK_RE.finditer(text)]})
+
+    (output / "computer_studies_first_term_slides.json").write_text(
+        json.dumps({"source_file": pptx_path, "source_sha256": sha256(members[pptx_path]),
+                    "slide_count": len(slides), "slides_with_text": sum(bool(s["text"].strip()) for s in slides),
+                    "slides": slides}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    excerpts = []
+    for path, text in sorted(extracted.items()):
+        excerpts.append(f"\n## {path}\n"); lines = text.splitlines(); selected = set()
+        for index, line in enumerate(lines):
+            if WEEK_RE.search(line): selected.update(range(max(0, index - 1), min(len(lines), index + 4)))
+        if not selected: excerpts.extend(lines[:100])
+        else:
+            last = -2
+            for index in sorted(selected):
+                if index > last + 1: excerpts.append("…")
+                excerpts.append(f"{index + 1}: {lines[index]}"); last = index
+    (output / "targeted_source_excerpts.md").write_text("\n".join(excerpts), encoding="utf-8")
+
+    summary = {
+        "archive": {"path": str(archive_path.relative_to(root)), "bytes": len(archive_bytes), "sha256": archive_hash,
+                    "expected_sha256": expected_archive_hash, "hash_match": archive_hash == expected_archive_hash,
+                    "member_count": len(members), "source_reconciliation_rows": len(reconciliation),
+                    "source_file_hashes_match": sum(x["match"] for x in source_hash_checks),
+                    "source_file_hashes_total": len(source_hash_checks),
+                    "source_file_hash_mismatches": [x for x in source_hash_checks if not x["match"]]},
+        "nested_zips": nested_zip_checks, "nested_member_count": len(nested_files),
+        "nested_member_relations": dict(relation_counts),
+        "nested_member_differences": [x for x in nested_files if x["relation"] != "identical"],
+        "legacy_inventory": {"subjects": len(subject_counts), "subject_names": sorted(subject_counts),
+                             "term_rows": dict(term_counts), "total_import_ready_rows": len(inventory),
+                             "subject_totals": dict(subject_counts), "coverage_checks_pass": all(x["match"] for x in coverage_checks),
+                             "coverage_mismatches": [x for x in coverage_checks if not x["match"]],
+                             "rows_by_subject_term": {f"{s}|{t}": n for (s, t), n in sorted(row_counts.items())}},
+        "held_computer_studies": {"rows": len(held), "pptx_path": pptx_path, "pptx_sha256": sha256(members[pptx_path]),
+                                  "slide_count": len(slides), "slides_with_text": sum(bool(s["text"].strip()) for s in slides),
+                                  "scheme_slide_text": slide2, "held_titles_found_on_scheme_slide": sum(x["found_on_scheme_slide"] for x in held_title_checks),
+                                  "held_title_checks": held_title_checks,
+                                  "lesson_slides_with_text": sum(bool(s["text"].strip()) for s in slides if s["slide"] >= 3)},
+        "english_source_search": {"candidate_count": len(english_candidates), "candidates": english_candidates},
+        "week_marker_rows": len(week_rows), "extraction_errors": extraction_errors,
+        "source_hash_checks": source_hash_checks, "coverage_checks": coverage_checks,
+    }
+    (output / "forensics_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"archive_hash_match": summary["archive"]["hash_match"],
+                      "source_hashes": f'{summary["archive"]["source_file_hashes_match"]}/{summary["archive"]["source_file_hashes_total"]}',
+                      "subjects": summary["legacy_inventory"]["subjects"], "import_rows": summary["legacy_inventory"]["total_import_ready_rows"],
+                      "held_rows": summary["held_computer_studies"]["rows"], "pptx_slides": summary["held_computer_studies"]["slide_count"],
+                      "pptx_text_slides": summary["held_computer_studies"]["slides_with_text"],
+                      "nested_member_relations": summary["nested_member_relations"],
+                      "english_source_candidates": summary["english_source_search"]["candidate_count"],
+                      "extraction_errors": len(extraction_errors)}, ensure_ascii=False, indent=2))
+
+if __name__ == "__main__":
+    main()
