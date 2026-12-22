@@ -460,6 +460,18 @@ The First Term Week One source names communication as one aid to trade and lists
 - **Legacy candidate:** Second Term foreign-trade material includes transportation, ports and airports authorities; First Term Week One lists transport among aids to trade but does not teach it in detail.
 - **Disposition:** **Partial / unclear.** Verify transport documents, route/mode selection and technology management. A mention in an aids-to-trade list is not objective coverage.
 
+#### Second Term Weeks Seven–Ten objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning and role of transportation in commerce. | Week Nine defines transportation as moving people/goods by water, road, rail or air and lists its importance (distribution, trade, living standards, employment, market expansion and reduced spoilage). Weeks Seven/Eight describe port and airport functions. | Direct content overlap for meaning and broad role. |
+| Explain the modes of transportation and their advantages and disadvantages. | Week Nine names road, rail, water and air but gives detailed advantages/disadvantages mainly for road and brief description of rail. Weeks Seven/Eight describe seaport/airport facilities and functions, not a complete mode-by-mode comparison. | Partial. |
+| Identify the documents used in transportation in commerce. | The Second Term scheme lists Week Ten “Documents involved in transportation”, but the source file contains no Week Ten body section. Week Four foreign-trade documents include some transport-related documents (for example bill of lading, airway bill and freight note), but are not a complete transportation-document lesson. | Partial / unresolved; Week Ten delivery gap remains. |
+| Choose the best transportation mode and route for products. | The source explains some mode characteristics and port/airport functions but contains no product-based mode/route selection scenario, cost/time/risk comparison or learner decision task. | Missing / partial only. |
+| Use technology in transportation management. | No GPS, tracking, route-planning, fleet, digital booking, logistics or transport-management technology is taught or practised. | Missing. |
+
+**Scheme/body and assessment boundaries:** the Second Term scheme's Week Ten transportation-documents row has no corresponding lesson body. The Week Nine transport text is present but ends after road and rail discussion; it does not provide full water/air mode comparisons. The supplied Second Term file has no aligned evaluation, assignment or marking guide for Week Nine/Week Ten. Foreign-trade documents from Week Four must not be treated as complete transport-document coverage.
+
 ### 17. Personal Finance Management
 - **NERDC locator:** PDF 29; printed footer 17.
 - **Theme / outcome:** Financial and Digital Proficiency; apply financial principles and digital tools to make sound personal and business financial decisions.
