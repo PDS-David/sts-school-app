@@ -209,3 +209,13 @@ The stable IDs below match the 108-objective evidence matrix. This is a draft ma
 ## Status
 
 This is an authored, unsequenced draft for NERDC Topic 8. It does not change the package JSON, source registry, database, deployment or student-delivery state. The existing SS2 Agricultural Science package remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.
+
+
+## References
+
+- FAO, *Control of Water Pollution from Agriculture*: agricultural pollutant sources, pathways and prevention of runoff, sedimentation, nutrient, pesticide and pathogen pollution. https://www.fao.org/4/w2598e/w2598e04.htm
+- FAO, *Water Quality*: integrated approaches to agricultural water-quality management, nutrient management and nature-based buffers. https://www.fao.org/land-water/water/agricultural-water-management/water-quality/en
+- FAO, *The State of Food and Agriculture 2020*: diffuse agricultural pollution pathways, including nutrients, pesticides, salts, sediments and pathogens. https://www.fao.org/3/cb1447en/cb1447en.pdf
+- United Nations Environment Programme, *Beat Nitrogen Pollution*: nutrient management and prevention of nitrogen pollution. https://www.unep.org/interactives/beat-nitrogen-pollution/
+
+These references support general pollution pathways and prevention principles. Any local legal requirement or specific regulatory limit must be checked against current Nigerian authority guidance before inclusion in student-facing material.
