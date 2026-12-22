@@ -137,12 +137,12 @@ test('Primary 4 Basic Digital Literacy TOC preserves the official 23-topic seque
   assert.deepEqual(header, ['class','subject','theme','topic','official_page','source_title','edition','source_url','topic_status','outcome_status','binary_sha256','term_allocation']);
   assert.equal(data.length, 23);
   const pageByTopic = new Map(data.map(row => [row[3], row[4]]));
-  assert.equal(pageByTopic.get('Digital Content Creation'), '9');
-  assert.equal(pageByTopic.get('Safety and Protection'), '10');
-  assert.equal(pageByTopic.get('Safe Internet Use'), '11');
-  assert.equal(pageByTopic.get('Phishing'), '12');
-  assert.equal(pageByTopic.get('Cyberbullying'), '13');
-  assert.equal(pageByTopic.get('Artificial Intelligence (AI)'), '23');
+  assert.equal(pageByTopic.get('Digital Content Creation'), '10');
+  assert.equal(pageByTopic.get('Safety and Protection'), '11');
+  assert.equal(pageByTopic.get('Safe Internet Use'), '12');
+  assert.equal(pageByTopic.get('Phishing'), '13');
+  assert.equal(pageByTopic.get('Cyberbullying'), '14');
+  assert.equal(pageByTopic.get('Artificial Intelligence (AI)'), '24');
   assert.equal(pageByTopic.has('Online Safety'), false, 'theme label must not be imported as a topic');
 });
 
