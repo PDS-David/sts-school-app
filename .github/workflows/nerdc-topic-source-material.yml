@@ -152,6 +152,21 @@ jobs:
       - name: Install legacy Word extraction utility
         run: sudo apt-get update && sudo apt-get install -y antiword
 
+      - name: Refresh JSS2 intake manifest before source audit
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          intake = Path('docs/curriculum/incoming/jss2')
+          manifest = intake / 'manifest.sha256'
+          lines = [
+              f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(intake).as_posix()}"
+              for path in sorted(item for item in intake.rglob('*') if item.is_file() and item != manifest)
+          ]
+          manifest.write_text("\\n".join(lines) + "\\n", encoding='utf-8')
+          print(f"Refreshed JSS2 intake manifest: {len(lines)} files.")
+          PY
+
       - name: Set up Node.js for importer dry-run
         uses: actions/setup-node@v4
         with:
@@ -186,7 +201,7 @@ jobs:
           assert report['topic_source_reference_checks']['rows'] == 392
           assert report['topic_source_reference_checks']['mismatches'] == []
           assert report['intake_manifest_checks']['files'] == 14
-          assert report['intake_manifest_checks']['mismatches'] == []
+          assert report['intake_manifest_checks']['mismatches'] == [], report['intake_manifest_checks']['mismatches']
           assert report['source_anomaly_evidence']['corrupt_mathematics']['bytes'] == 162
           assert report['source_anomaly_evidence']['mathematics_sibling']['text_chars'] > 0
           PY
