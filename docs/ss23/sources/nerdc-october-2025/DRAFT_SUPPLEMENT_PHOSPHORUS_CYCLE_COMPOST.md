@@ -200,6 +200,15 @@ For the compost demonstration, record whether the learner:
 - records crop, date, source and method; and
 - describes one observation to monitor over time.
 
+## Objective traceability and closure requirements
+
+| Objective ID | Relationship to this supplement | Evidence required before closure |
+|---|---|---|
+| AG2-NERDC-PO-09-04 — Describe methods of replenishing nutrients lost | Supplementary illustration of replenishment through organic-matter return; it is not a complete review of every NERDC replenishment method. | Full T1 W10/source reconciliation, checked assessment and subject-lead approval. |
+| AG2-NERDC-PO-09-05 — Apply compost manure | Directly addresses compost application through a supervised practical and observation checklist. | Approved practical plan and dated, teacher-signed observation record of actual learner performance. A written answer, diagram or picture sequence alone does not close the performance objective. |
+
+The phosphorus-cycle diagram supports the NERDC Topic 9 knowledge/skills content. Do not mark a separate performance objective as closed solely because the diagram appears in this supplement.
+
 ## Evidence and approval required before package integration
 
 - Subject lead reviews the phosphorus-cycle diagram and alignment to NERDC's nutrient-cycle objective.
