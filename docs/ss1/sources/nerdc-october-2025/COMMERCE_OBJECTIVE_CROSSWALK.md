@@ -428,7 +428,7 @@ Candidate overlap means only that a legacy week/topic may be relevant. It does n
 ## 5. Required next steps
 
 - Inspect all 27 rendered NERDC topic pages and confirm each objective, topic heading, outcome, focal competence, detailed content, learning activities, resources and evaluation guide.
-- For each of the 144 objectives, record the exact legacy source member/term/week/line locator, current package coverage ID (if any), lesson objective/body locator, assessment locator and disposition: verified / partial / missing / conflicting / unresolved. No topic-title-only match can become “verified”.
+- For each of the 143 objectives, record the exact legacy source member/term/week/line locator, current package coverage ID (if any), lesson objective/body locator, assessment locator and disposition: verified / partial / missing / conflicting / unresolved. No topic-title-only match can become “verified”.
 - Read and reconcile the actual legacy source bodies for the First-, Second- and Third-Term candidate topics; distinguish scheme headings from taught content and assessment.
 - Resolve the current package's 16 blocking items and source-alias owner actions without inventing approvals or altering original source text.
 - Prepare a separate owner decision register for any new/revised topics that require school adoption, term/week placement, subject-expert authorship or safe mock digital activities.
