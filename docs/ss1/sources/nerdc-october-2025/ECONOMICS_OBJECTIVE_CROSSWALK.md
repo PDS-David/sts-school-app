@@ -353,8 +353,20 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
   3. Draw and label demand and supply curves, showing the relationship between price and quantity.
   4. State the laws of demand and supply with the aid of diagrams and explain factors that affect demand and supply.
   5. Using a given set of data, determine the equilibrium price and quantity of a given product.
-- **Legacy candidate:** No current authored lesson identified.
-- **Disposition:** **New / unclear.** Do not assume that opportunity-cost applications or general choice theory establish demand/supply schedules, curves, laws or equilibrium calculations.
+- **Legacy candidate:** Third Term Weeks Five–Seven “Concept of Demand”, “Concept of Supply” and “Equilibrium Price/Price Determination”.
+- **Disposition:** **Strong legacy-source overlap; no current package lesson.** The source includes definitions, laws, schedules, curves, factors, abnormal cases and equilibrium calculations. Worked examples and assessment keys need numerical review.
+
+#### Third Term Weeks Five–Seven objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Define demand and supply. | Week Five defines demand/effective demand; Week Six defines supply/effective supply and distinguishes supply from total stock. | Direct content overlap. |
+| Construct and interpret demand and supply schedules. | Weeks Five–Six include individual and market schedules/tables and exercises. | Direct content overlap. |
+| Draw and label demand and supply curves, showing the relationship between price and quantity. | Weeks Five–Six explain demand/supply curves, axis placement, slopes and diagrams based on schedules. | Direct content overlap; verify the numerical tables/plots before reuse. |
+| State the laws of demand and supply with diagrams and explain factors that affect them. | Weeks Five–Six state the laws, provide curves, list factors affecting demand/supply and discuss exceptional/abnormal cases. | Direct content overlap. |
+| Determine equilibrium price and quantity from a given data set. | Week Seven covers equilibrium price, hypothetical schedules/graphs and calculations using demand and supply equations where (Q_d=Q_s). | Direct content overlap; worked calculations require independent checking. |
+
+**Assessment evidence:** Weeks Five–Seven include evaluation questions, weekend assignments and theory tasks on definitions, schedules, curves, laws, factors and equilibrium calculations. No answer key or mark allocation is supplied. The current Economics package has no dedicated Theory of Demand and Supply lesson; the two existing lessons cover Week One importance and Week Four opportunity-cost applications only.
 
 ### 14. Distributive Trade
 - **Locator:** PDF 25; printed footer 14.
