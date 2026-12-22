@@ -186,8 +186,20 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
   3. State and explain the components of savings.
   4. Discuss the determinants of savings.
   5. Explain the importance of savings.
-- **Legacy candidate:** No exact authored lesson identified; third-term money/banking material may include related references.
-- **Disposition:** **New / unclear.** Do not infer personal or household savings coverage from general banking content. Identify the exact source section and practical/assessment evidence.
+- **Legacy candidate:** Second Term “Underdevelopment and Economic Development” includes low savings/government savings as macroeconomic factors; Third Term “Money” explains store of value.
+- **Disposition:** **No substantive savings lesson identified.** The source mentions savings in macroeconomic context but does not teach the five revised savings objectives.
+
+#### Legacy-source evidence check
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning of savings. | The source mentions low savings and government savings in discussions of underdevelopment/economic development, but gives no standalone definition of savings. | Missing / context only. |
+| Discuss the different types of savings. | No classification of household, personal, business, public or other savings is taught. | Missing. |
+| State and explain the components of savings. | No components or structured savings framework is presented. | Missing. |
+| Discuss the determinants of savings. | Low savings is named as a macroeconomic condition, but no determinants of household/personal savings are explained. | Missing / context only. |
+| Explain the importance of savings. | The source links low savings to underdevelopment and mentions government savings as a source of capital; the Money lesson explains store of value. It does not systematically teach the importance of savings to an individual or household. | Partial context only. |
+
+**Assessment evidence:** the legacy source assesses underdevelopment and economic-development factors and the functions of money; it contains no savings-specific assessment, savings plan or learner task. The current Economics package has no dedicated Savings lesson. Do not treat a macroeconomic mention of low savings as coverage of the five objectives.
 
 ### 7. Business Organization
 - **Locator:** PDF 18; printed footer 7.
