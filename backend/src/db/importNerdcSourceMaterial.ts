@@ -199,7 +199,7 @@ export function classifyExistingStagedTopics(
       existing.theme !== (source.theme || null) ||
       existing.official_page !== String(source.official_page) ||
       existing.pdf_printed_page !== (source.pdf_printed_page || null) ||
-      existing.pdf_page_index !== (source.pdf_page_index ?? null) ||
+      existing.pdf_page_index !== (source.pdf_page_index ?? (source.pdf_physical_page ? source.pdf_physical_page - 1 : null)) ||
       existing.learning_outcome !== source.pdf_learning_outcome ||
       existing.registered_learning_outcome !== (source.registered_learning_outcome || null) ||
       existing.source_material !== sourceMaterialFor(document, source)
