@@ -38,3 +38,7 @@ No revised NERDC term/week allocation is inferred from PDF order. The NERDC PDF'
 4. Keep source-provided assessment questions distinct from authored equivalents and authored answers.
 5. Do not reproduce NERDC figures or textbook material in student assets until rights/reuse is cleared.
 6. No database changes, production import, deployment, or student release are part of this source-intake PR.
+
+## Agricultural Science — detailed first pass
+
+The 27-topic NERDC contents list and the 19-unit school package are reconciled in `AGRICULTURAL_SCIENCE_RECONCILIATION.md`. The NERDC contents page has a one-page TOC/footer offset for topics 5–27. The existing package has 46 blocking open items and remains PENDING. This source comparison identifies several new or unclear topic areas and five legacy school topics not listed in the NERDC SS2 contents. It does not approve deletion, movement, import or delivery.
