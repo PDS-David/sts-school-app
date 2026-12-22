@@ -152,8 +152,14 @@ The First- and Third-Term source-alias approval references remain `PENDING-OWNER
   3. State the objectives of accounting standards.
   4. Differentiate between International Financial Reporting Standards (IFRS) and International Public Sector Accounting Standards (IPSAS).
   5. Prepare a simple financial report using accounting standards.
-- **Legacy candidate:** No current authored lesson identified.
-- **Disposition:** **New / unclear.** Verify whether the legacy source teaches IFRS/IPSAS and report preparation. Do not infer standards coverage from accounting concepts.
+- **Legacy candidate:** No substantive legacy Financial Accounting unit identified. First Term Week One names accounting bodies/regulators (ICAN, ANAN, CBN, NDIC, SEC, CAC and NSE) but does not teach accounting standards.
+- **Disposition:** **Missing / new content required.** The verified term files contain no accounting-standards lesson or IFRS/IPSAS treatment.
+
+#### Legacy-source negative-evidence check
+
+A search of all three legacy term documents found no substantive reference to accounting standards, IFRS, IPSAS, GAAP or standard-setting. First Term Week One's list of professional bodies/regulators is not evidence that learners can explain accounting standards, compare IFRS with IPSAS or prepare a standards-compliant report. No aligned assessment or report-preparation exercise is present.
+
+All five revised objectives therefore require new, clearly labelled content and assessment, supported by current authoritative standards material and qualified teacher review. The current package has no Accounting Standards lesson.
 
 ### 5. Business Documents
 - **Locator:** PDF 16; printed footer 5.
