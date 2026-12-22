@@ -61,6 +61,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ -s docs/curriculum/nerdc-source-material/JSS2_ENGLISH.json && -s docs/curriculum/nerdc-source-material/JSS2_NIGERIAN_HISTORY.json ]]; then
+            echo "NERDC_BUNDLES_PREVERIFIED=true" >> "$GITHUB_ENV"
+            echo "Reusing committed JSS2 source bundles; the following source-register test verifies their topic counts and PDF fingerprints."
+            exit 0
+          fi
           pdf_dir="$RUNNER_TEMP/nerdc-source-pdfs"
           text_dir="$RUNNER_TEMP/nerdc-source-text"
           mkdir -p "$pdf_dir" "$text_dir"
@@ -88,6 +93,7 @@ jobs:
           echo "NERDC_TEXT_DIR=$text_dir" >> "$GITHUB_ENV"
 
       - name: Build per-topic source material bundles
+        if: env.NERDC_BUNDLES_PREVERIFIED != 'true'
         run: node scripts/build-nerdc-topic-source-material.mjs --text-dir "$NERDC_TEXT_DIR" --output-dir docs/curriculum/nerdc-source-material --only JSS2_ENGLISH,JSS2_NIGERIAN_HISTORY
 
       - name: Install locked repository dependencies for TypeScript tests
@@ -106,7 +112,9 @@ jobs:
           for attempt in 1 2 3; do
             git fetch origin "$target_branch"
             git reset --hard "origin/$target_branch"
-            node scripts/build-nerdc-topic-source-material.mjs --text-dir "$NERDC_TEXT_DIR" --output-dir docs/curriculum/nerdc-source-material --only JSS2_ENGLISH,JSS2_NIGERIAN_HISTORY
+            if [[ "${NERDC_BUNDLES_PREVERIFIED:-false}" != "true" ]]; then
+              node scripts/build-nerdc-topic-source-material.mjs --text-dir "$NERDC_TEXT_DIR" --output-dir docs/curriculum/nerdc-source-material --only JSS2_ENGLISH,JSS2_NIGERIAN_HISTORY
+            fi
             node --import tsx --test tests/jss2-nerdc-source-register.test.mts
             git add docs/curriculum/nerdc-source-material/
             if git diff --cached --quiet; then
