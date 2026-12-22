@@ -259,8 +259,20 @@ The domestic/foreign comparison table states that different currencies and weigh
   3. Describe the major components of e-commerce.
   4. Explain the benefits and challenges of e-commerce.
   5. Use digital tools for commercial activities.
-- **Legacy candidate:** No distinct verified e-commerce unit in the current package.
-- **Disposition:** **New / unclear.** Do not assume the legacy “Modern Trends in Retailing” scheme heading covers e-commerce concepts, components, risks and digital use.
+- **Legacy candidate:** First Term Week Eight “Modern Trends in Retailing” and Second Term Week One “Modern Trends in Retail Trade”; both include electronic retailing, alongside other modern retail methods.
+- **Disposition:** **Partial candidate.** The legacy material describes electronic retailing and selected advantages, but does not establish the full revised e-commerce concept, historical development, components or practical digital-tool competency.
+
+#### First/Second Term modern-retailing objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning and forms of e-commerce. | First Term Week Eight and Second Term Week One describe electronic retailing as internet-based direct retail shopping. This is one retail form, not a full explanation of e-commerce and its forms. | Partial. |
+| Trace the historical development of e-commerce from traditional trade to digital trade. | The source calls electronic retailing a new development but provides no historical timeline or stages from traditional trade to digital trade. | Missing. |
+| Describe the major components of e-commerce. | No structured coverage of the parties, digital storefront/platform, product catalogue, order processing, payment, fulfilment/delivery, customer service, data protection or security components is evidenced. | Missing. |
+| Explain the benefits and challenges of e-commerce. | The source lists selected advantages of electronic retailing (including continuous access, information and increased sales) and some disadvantages of other retail trends. It does not provide a balanced e-commerce-specific analysis of fraud, privacy, cybersecurity, delivery, returns, access or platform risks. | Partial. |
+| Use digital tools for commercial activities. | The source describes electronic retailing but contains no supervised learner activity using a digital storefront, catalogue, payment tool, order system or marketing platform. | Missing. |
+
+**Source-use caution:** the examples and technology references in the legacy text are historical source evidence, not automatically current recommendations. Verify platform availability, safety, legal requirements and suitability before reusing examples. A description of e-retailing is not evidence of practical digital competence.
 
 ### 9. Commodity Exchange
 - **NERDC locator:** PDF 21; printed footer 9.
