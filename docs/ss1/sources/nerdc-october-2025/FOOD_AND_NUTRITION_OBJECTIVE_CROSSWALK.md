@@ -123,8 +123,19 @@ The First-Term source has no explicit subject line and the Third-Term source use
   2. Classify Nigerian foods based on their role in the body.
   3. Explain major nutrients in different types of Nigerian foods.
   4. Relate food-nutrition knowledge to familiar, culturally relevant foods.
-- **Legacy candidate:** No authored lesson or verified objective-level coverage.
-- **Disposition:** **New / unclear.** This is a local-food application topic; do not treat generic nutrient lists as coverage of Nigerian foods and their nutrient roles.
+- **Legacy candidate:** First Term Weeks Four–Eight nutrient-source lists; Third Term Weeks Four–Ten cereals/grains, legumes/pulses, vegetables, fruits, meat and practical local dishes.
+- **Disposition:** **Strong local-food source overlap; partial for explicit nutritive-value analysis.** The legacy sources name many familiar foods and nutrient sources but do not provide a complete food-by-food nutrient-value reference or a systematic role classification.
+
+#### First/Third Term objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Identify different types of Nigerian foods. | First Term nutrient sections list yam, rice, bread, cassava, maize, cocoyam, millet, plantain, beans, groundnut, fish, meat, poultry, milk, eggs, fruits and vegetables. Third Term covers cereals/grains, legumes/pulses, vegetables, fruits and meat cookery. | Direct source overlap for food examples/groups. |
+| Classify Nigerian foods based on their role in the body. | First Term explains nutrient functions and sources; Third Term groups foods by cereals, legumes, vegetables, fruits and meat. The source does not consistently classify the local foods into energy-giving, body-building and protective roles. | Partial. |
+| Explain the major nutrients in different types of Nigerian foods. | First Term lists nutrient sources and functions; Third Term names local food groups and preparation examples. It does not provide complete nutrient quantities/values for each Nigerian food. | Partial. |
+| Relate food-nutrition knowledge to familiar, culturally relevant foods. | Third Term cooking-method and food-group lessons include local cereals, legumes, vegetables, fruits and meat dishes; First Term examples include common Nigerian staples. | Direct contextual overlap; explicit nutrient analysis for each local dish remains incomplete. |
+
+**Assessment evidence:** the legacy source includes nutrient-source questions, food-group exercises and practical cooking tasks. No complete Nigerian-food nutrient-value chart or assessment requiring learners to classify local foods by body role is supplied. The current Food and Nutrition package has no authored Local Nigerian Foods lesson.
 
 ### 4. An Adequate Diet
 - **Locator:** PDF 16–17; printed footer 5.
