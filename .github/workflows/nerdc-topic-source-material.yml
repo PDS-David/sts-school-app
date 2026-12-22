@@ -173,7 +173,7 @@ jobs:
           assert report['archive']['hash_match'], 'JSS2 archive hash mismatch'
           assert report['archive']['source_file_hashes_match'] == report['archive']['source_file_hashes_total'], report['archive']['source_file_hash_mismatches']
           assert report['legacy_inventory']['subjects'] == 14
-          assert report['legacy_inventory']['total_import_ready_rows'] == 372
+          assert report['legacy_inventory']['total_import_ready_rows'] == 381
           assert report['legacy_inventory']['coverage_checks_pass'], report['legacy_inventory']['coverage_mismatches']
           assert report['held_computer_studies']['rows'] == 11
           assert report['held_computer_studies']['slide_count'] == 94
@@ -183,7 +183,7 @@ jobs:
           assert report['nested_member_relations'].get('identical') == 41, report['nested_member_relations']
           assert report['nested_member_relations'].get('different') == 1, report['nested_member_relations']
           assert report['nested_zip_copy_mismatches'] == [], report['nested_zip_copy_mismatches']
-          assert report['topic_source_reference_checks']['rows'] == 383
+          assert report['topic_source_reference_checks']['rows'] == 392
           assert report['topic_source_reference_checks']['mismatches'] == []
           assert report['intake_manifest_checks']['files'] == 10
           assert report['intake_manifest_checks']['mismatches'] == []
