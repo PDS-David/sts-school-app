@@ -141,8 +141,19 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
   2. Describe data using frequency distributions, graphs and tables.
   3. Demonstrate changing raw data into infographics.
   4. Compute the measures of central tendency.
-- **Legacy candidate:** Scale-of-preference and opportunity-cost material may be related to economic decision tools, but is not equivalent to statistical data collection and presentation.
-- **Disposition:** **New / unclear.** Verify whether the legacy source includes statistical tables, frequency distributions, charts, infographics and mean/median/mode. The current opportunity-cost lesson does not establish these objectives.
+- **Legacy candidate:** First Term Week Six “Tools of Economic Analysis” and Week Seven “Data Collection and Presentation”.
+- **Disposition:** **Strong legacy-source overlap; no current package lesson.** The source teaches tables, graphs, bar/pie charts, frequency distributions and mean/median/mode. Data-collection methods and infographic creation are not clearly taught.
+
+#### First Term Weeks Six–Seven objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain data-collection methods. | Week Seven begins with raw-data tabulation and frequency tables but does not explain methods such as observation, interview, questionnaire, sampling or primary/secondary data collection. | Missing / partial only. |
+| Describe data using frequency distributions, graphs and tables. | Week Six teaches tables, graphs, bar charts (simple/component/multiple) and pie charts; Week Seven teaches frequency tables for ungrouped data. | Direct content overlap. |
+| Demonstrate changing raw data into infographics. | The source teaches tabulation and graphical/chart presentation, but no infographic design or learner-created infographic task. | Partial presentation context; infographic objective missing. |
+| Compute the measures of central tendency. | Week Seven defines and calculates mean, median and mode with worked examples and exercises. | Direct content overlap; numerical examples and marking keys still require checking. |
+
+**Assessment evidence:** Week Six has evaluation questions on tables/graphs and weekend/theory tasks involving charts; Week Seven includes worked mean/median/mode examples, evaluation questions, practice calculations and weekend assignments. The source does not provide a marking key. The current Economics package has no dedicated Basic Economic Tools lesson; the Week Four opportunity-cost supplement is unrelated to statistical tools.
 
 ### 5. Money
 - **Locator:** PDF 16; printed footer 5.
