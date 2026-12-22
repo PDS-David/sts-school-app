@@ -163,7 +163,7 @@ export function resolveJss2SubjectName<T extends { name: string; fallback: boole
 
   // Exact source identity: the first-term PowerPoint filename contains no
   // subject token, but its scheme slide and lesson slides identify Computer Studies.
-  if (termLabel === '1st Term' && /^E- note Jss 2\\.pptx$/i.test(basename)) {
+  if (termLabel === '1st Term' && /^E- note Jss 2\.pptx$/i.test(basename)) {
     return { ...subjectName, name: 'Computer Studies', fallback: false };
   }
 
