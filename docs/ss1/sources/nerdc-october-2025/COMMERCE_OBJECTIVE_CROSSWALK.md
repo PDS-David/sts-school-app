@@ -285,7 +285,13 @@ The domestic/foreign comparison table states that different currencies and weigh
   4. Explain the functions of a commodity exchange.
   5. Discuss the different methods of trading in the commodity exchange.
 - **Legacy candidate:** No exact legacy topic or current lesson identified.
-- **Disposition:** **New / unclear.** The existing “trade” and “foreign trade” material does not prove coverage of commodity exchanges, traded commodities, exchange functions or trading methods.
+- **Disposition:** **Missing / no substantive legacy coverage identified.** The existing “trade” and “foreign trade” material does not prove coverage of commodity exchanges, traded commodities, exchange functions or trading methods.
+
+#### Legacy-source negative-evidence check
+
+A search of all three Commerce term bodies found no lesson on commodity exchange, commodity markets or commodity-exchange trading methods. The Third Term material contains the phrase “sold on the stock exchange” only as a multiple-choice distractor in questions about discounting a bill of exchange; this is not instruction on a stock exchange and is not evidence of a commodity exchange topic. References to an ordinary “commodity” as a good being traded are likewise not evidence of an organized commodity exchange.
+
+No learner assessment or practical trading activity for the five revised objectives is present in the verified legacy Commerce sources. Treat this topic as requiring new, clearly labelled teaching and assessment if the school adopts it; do not manufacture a legacy match.
 
 ### 10. Capital
 - **NERDC locator:** PDF 22; printed footer 10.
