@@ -70,3 +70,5 @@ No new SS2 lessons are authored by this intake. The detailed topic-page extracti
 ## First subject reconciliation — Agricultural Science
 
 The first detailed subject pass is recorded in `AGRICULTURAL_SCIENCE_RECONCILIATION.md`. The NERDC contents list contains 27 topics. Its TOC page references are one page ahead of the printed topic-page footers for topics 5–27 (23 of 27 topics); the topic pages themselves are present. The existing school package has 19 draft units, 116 coverage rows, 47 open items (46 blocking), and remains PENDING. The crosswalk identifies strong overlaps, partial/new topic areas and five school-package topic titles not listed in the NERDC SS2 contents. No package content or approval state was changed.
+
+The companion `AGRICULTURAL_SCIENCE_TOPIC_INDEX.csv` records all 27 NERDC topic titles, themes, learning outcomes, focal competences, PDF pages, printed footer numbers and TOC/footer offsets. It preserves the exact header wording and makes the one-page offset machine-checkable.
