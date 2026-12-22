@@ -46,6 +46,20 @@ The TOC pass identified 481 topic rows across all 30 PDFs. It is a locator/index
 
 The revised curriculum's term/week allocation is not inferred. No subject package, approval state, database record, or deployment was changed by this comparison.
 
+## Priority subject source-page visual and objective-count checks — 2026-12-22
+
+The original PDF pages for the four priority crosswalks have now been visually inspected. Their numbered performance-objective entries were independently counted from the PDF text layer and checked against each topic's crosswalk list.
+
+| Priority subject | Topic pages/groups checked | Source objectives | Crosswalk objectives |
+|---|---:|---:|---:|
+| Commerce | 27 | 143 | 143 |
+| Economics | 15 | 63 | 63 |
+| Financial Accounting | 17 | 87 | 87 |
+| Food and Nutrition | 7 | 33 | 33 |
+| **Total** | **66** | **326** | **326** |
+
+This confirms topic-page counts and source locators for these four priority subjects. It does not establish word-for-word accuracy for every transcribed objective or equivalence to legacy lesson bodies, package coverage and assessments. Those detailed comparisons, the remaining 12 subject matches, and owner decisions for the 14 unmatched subjects remain open. Source pagination anomalies and duplicate/continuation pages are recorded in the individual crosswalks.
+
 ## Topic-page extraction update — 2026-12-22
 
 The row-level `topic-outcome-index.csv` now records 481 TOC topics, candidate PDF page locations, and 481 extracted learning-outcome fields, retaining both TOC themes and topic-page themes. One TOC/footer page-number mismatch is flagged and manually mapped to the correct English topic page; ten theme differences require review. All 20 Further Mathematics topic pages are labelled SS2 internally despite the SS1 filename/TOC. These are source-review blockers, not grounds to rewrite or import content.
