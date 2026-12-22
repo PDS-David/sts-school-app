@@ -189,6 +189,22 @@ For a supervised planting-material demonstration, record whether the learner:
 
 A classroom demonstration can assess identification and planning. It does not establish that learners have independently performed field cultivation.
 
+
+## Objective-level traceability
+
+The stable IDs below match the 108-objective evidence matrix. This mapping is provisional and does not verify the objectives or resolve the source wording discrepancy.
+
+| Objective ID | NERDC performance objective | Draft lesson evidence | Evidence still required |
+|---|---|---|---|
+| AG2-NERDC-PO-11-01 | Demonstrate how to carry out cultivation of the crops. | Crop-production sequence and supervised planting-material/model activity; practical observation checklist. | Subject lead confirms crop list; local agronomist verifies crop-specific operations; actual field cultivation must be observed before claiming practical competence. |
+| AG2-NERDC-PO-11-02 | Discuss the relevance of agrochemical requirements to crop production. | Responsible input-management section and crop-scenario assessment. | Subject lead resolves “agrochemical” objective versus “agronomical” knowledge-content wording. Any named product requires current Nigerian registration and exact crop/target label verification. |
+| AG2-NERDC-PO-11-03 | Explain climatic requirements in crop production. | Crop profile and climate comparison activity. | Confirm selected crops/varieties and verify local climatic requirements with an agronomy/extension source; mark a learner comparison. |
+| AG2-NERDC-PO-11-04 | Describe the methods of propagation for selected crops. | Seed and vegetative propagation comparison, using maize and cassava as provisional examples. | Subject lead confirms these selected crops; verify local variety and propagation guidance and assess learner explanation/demonstration. |
+
+**NERDC competencies/values:** entrepreneurship and environmental literacy are addressed through crop-production planning, resource/input decisions and environmental safeguards. Teacher observation and marked work are required; they are not established by the lesson text alone.
+
+**NERDC learning activities/resources:** group discussion, approved video/research, crop-profile comparison and a supervised farm/model activity are proposed. Posters, videos, internet/projector and farming tools are listed by NERDC; local crop specimens and tools require teacher approval, permission and risk assessment.
+
 ## Evidence and approval required before package integration
 
 - Subject lead resolves “agrochemical” versus “agronomical” wording in the NERDC objective/content mismatch.
