@@ -184,3 +184,78 @@ Format per finding: ID, class, subject, finding, paths, commit, verification dat
 ## FINDING-P2-ALL-002
 - Finding: Of the 13 Primary 2 offerings, 9 now have a revised NERDC source (English, Mathematics, Yoruba, Hausa, Nigerian History, Islamic Studies, CRS, PHE, Basic Science). Four still have none: Igbo, Social and Citizenship Studies, Cultural & Creative Arts, Arabic. Staging, validation, approval and student-facing checks for all nine remain UNVERIFIED (no database or API access).
 - Evidence: `STUDENT_CURRICULUM_COVERAGE_REGISTER.csv` (Primary 2 rows). Status: VERIFIED (register state).
+
+## FINDING-P2-SCS-001
+- Class: Primary 2. Subject: Social and Citizenship Studies.
+- Finding: Owner-uploaded source: 37 PDF pages, 22 topics in 5 themes (Civic Responsibilities and Social Justice 7, Culture and Identity 6, Governance 6, Digital Economy and Financial Literacy 2, Globalisation and International Relations 1); two topics run over two pages (Indigenous Nigerian Foods and nutritional value 11-12; Healthy cooking 13-14); no term allocation. SHA-256 `3c262baecd0fc25b66b2a6f88c65a004f2826aecbbc60b1101c34dc45b5a12c9`. Legacy 'Social Studies' Primary 2 row seen (1st Term); title comparison NOT done.
+- Evidence: `nerdc-source-material/P2_SOCIAL_CITIZENSHIP_STUDIES.json`; `inventory-evidence/build_owner_upload_bundles_batch3.py`; `inventory-evidence/OWNER_UPLOAD_BUILD_AUDIT_BATCH3.json`. Status: VERIFIED for extraction (every body page 1-24 carries the expected printed footer; physical = printed + 12; every topic has a learning outcome).
+- Uncertainty: continuation pages have no header, so their topic assignment rests on the TOC start pages.
+
+## FINDING-P2-CCA-001
+- Class: Primary 2. Subject: Cultural & Creative Arts.
+- Finding: Owner-uploaded source: 31 PDF pages, 18 topics in 3 themes (Arts and Crafts 10, Culture and Traditions 2, Performing Arts and Entertainment 6), one page per topic; no term allocation. SHA-256 `4482028ef5b886f7229d05204fc9228c0bc46f001bd03772f6b11784daa1fed7`. Legacy Primary 2 CCA rows exist for 3 terms; title comparison NOT done.
+- Evidence: `nerdc-source-material/P2_CCA.json`; batch-3 builder and audit. Status: VERIFIED for extraction (printed pages 1-18 footers checked; physical = printed + 12).
+- Uncertainty: body theme headers vary in wording on four pages (body_header_theme recorded); TOC themes used.
+
+## FINDING-P4-ENG-001
+- Class: Primary 4. Subject: English Studies.
+- Finding: The owner-uploaded PDF is byte-identical (SHA-256 `5178716024e91a9f1b81b474d32724bbc60dbf4ec045940e621a5c3509f6e8a0`) to the official file already fingerprinted in `primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv`, which had only the TOC (19 topics). The bundle now adds full per-topic tables for all 19 topics (31 PDF pages; Listening and Speaking 7, Grammatical Accuracy 7, Reading 3, Writing 2); topic set and order match the earlier TOC register; no term allocation. Five topics share printed pages 7-8 (idioms/homophones; tenses/nouns/adjectives) and are split at their table rows.
+- Evidence: `nerdc-source-material/P4_ENGLISH.json`; batch-3 builder and audit. Status: VERIFIED for extraction at topic/page level (printed pages 1-17 footers checked; physical = printed + 13).
+- Uncertainty: for topics on shared pages, learning outcome and focal competency are the page-level values (the source states them once per page).
+
+## FINDING-P2-ALL-003
+- Finding: Of the 13 Primary 2 offerings, 11 now have a revised NERDC source (adds Social and Citizenship Studies and Cultural & Creative Arts). Two still have none: Igbo and Arabic. Staging, validation, approval and student-facing checks remain UNVERIFIED (no database or API access). Primary 4: English Studies is now source-detailed (1 of 16 rows); the other Primary 4 rows are untouched.
+- Evidence: `STUDENT_CURRICULUM_COVERAGE_REGISTER.csv`. Status: VERIFIED (register state).
+
+
+## FINDING-P2-IGB-ARA-001
+- Class: Primary 2. Subjects: Nigerian Languages (One Nigerian Language) [Igbo] and Arabic Language (Optional).
+- Owner source availability: Owner explicitly reports that neither Primary 2 Igbo nor Primary 2 Arabic curriculum document is available to attach. Record both as **SOURCE MATERIAL REQUIRED — OWNER DOES NOT HAVE DOCUMENT**. No topic titles, subtopics, objectives, sequence or topic counts can be established from an authoritative grade-specific source; none have been invented.
+- Authoritative offering evidence: `primary1-6/NERDC_PRIMARY1_6_SUBJECT_OFFERINGS.csv` records Primary 2 Igbo as a choice under Nigerian Languages (required one-of) and Arabic Language as optional, citing the NERDC approved subject offerings notice dated 2025-09-08. This notice establishes subject offering only, not Primary 2 topic content.
+- Grade-specific source status: `primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv` records both Primary 2 options as `SOURCE_NOT_RETRIEVED`, with zero verified topics, no verified outcomes, no retrieved binary fingerprint and term allocation `NOT_SPECIFIED`.
+- Repository search: no `P2_IGBO.json` or `P2_ARABIC.json` exists in `nerdc-source-material/`; no Primary 2 Igbo or Arabic grade-specific curriculum package was found in the repository tree. The repository contains `P1_IGBO.json` and `P1_ARABIC.json`; these are Primary 1 sources and are not substitutes. Primary 2 Islamic Studies source content may mention Arabic script/letters but is a different subject and is not an Arabic Language curriculum.
+- Legacy distinction: the historical Primary 1–6 archive baseline contains no Primary 2 Igbo or Arabic subject rows. That baseline is an 11-subject legacy crosswalk, not the revised NERDC offering denominator; its absence is not proof that an old curriculum never existed. No older or other-class material has been adopted.
+- Implementation readiness: no Primary 2 Igbo/Arabic source bundle or exact-grade package is present in the inspected repository. Package validation, curriculum approval, student API availability, AI lesson availability and practice/exercise availability are **UNVERIFIED**; no database/API access was used to establish live availability. Source absence and app readiness are separate findings.
+- Evidence paths: `docs/curriculum/primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv`; `docs/curriculum/primary1-6/NERDC_PRIMARY1_6_SUBJECT_OFFERINGS.csv`; `docs/curriculum/nerdc-source-material/P1_IGBO.json`; `docs/curriculum/nerdc-source-material/P1_ARABIC.json`; `docs/curriculum/nerdc-source-material/README.md`; `docs/curriculum/STUDENT_CURRICULUM_COVERAGE_REGISTER.csv`; `docs/curriculum/STUDENT_CURRICULUM_COMPLETION_LEDGER.csv`; `backend/src/db/primaryCurriculumResolutions.ts`; `backend/src/services/studentLearningSubjects.ts`; `backend/src/routes/learning.ts`.
+- Next action: owner must supply authoritative revised NERDC Primary 2 Igbo and Primary 2 Arabic documents (or identify an authorised official source location). After receipt, inspect the actual source and record edition, pages, topics, subtopics and outcomes. Do not infer content from Primary 1, legacy records or general knowledge.
+- Status: SOURCE MATERIAL REQUIRED — OWNER DOES NOT HAVE DOCUMENT. Inventory finding recorded; curriculum intake cannot be completed until authoritative source material is available.
+
+
+## FINDING-P4-ENG-REVERIFY-001
+- Class: Primary 4. Subject: English Studies.
+- Reverification date: 2026-12-22.
+- The owner-uploaded PDF is byte-identical to the existing `docs/curriculum/nerdc-source-material/P4_ENGLISH.json` source bundle: SHA-256 `5178716024e91a9f1b81b474d32724bbc60dbf4ec045940e621a5c3509f6e8a0`, 1,214,109 bytes, 31 physical pages. Existing bundle contains 19 topics and detailed per-topic tables. The prior inventory record is retained; no duplicate topic entry or source bundle was created.
+- Existing source-ingestion commit: `cfab3472854489d2e4a715d67eb5069aabf56bc8`.
+- Status: source fingerprint and existing 19-topic extraction reverified. Term allocation remains unspecified; student package, validation, approval and subject-specific student delivery remain separate/unverified.
+
+## FINDING-P4-MAT-001
+- Class: Primary 4. Subject: Mathematics.
+- Source: owner-uploaded `MATHEMATICS FOR PRIMARY 4`, NERDC New Revised Basic Education Curriculum, September 2025; 36 physical PDF pages (physical page 36 is blank); 5,517,557 bytes; SHA-256 `88722082b7f69af82cc7a1575488a4fad3917906c30620811037a45a859e7697`.
+- The overview table on physical page 11 contains 22 topic rows. The 22 body tables run in sequence on physical pages 14–35. Topic titles, page-level learning outcomes and focal competencies are indexed in `nerdc-source-material/P4_MATHEMATICS.json`; the body-page text extraction for physical pages 14–35 is preserved in `inventory-evidence/P4-MATHEMATICS-PDF-TEXT.json.gz`. No term allocation is specified.
+- Topic sequence: Whole Numbers; Whole Numbers (Contd.); Whole Numbers (Contd.); Fractions; Addition and Subtraction; Addition and Subtraction continued; Addition and Subtraction continued; Multiplication (1); Multiplication (2); Division; Estimation; Open sentence; Money 1; Money 2; Length; Weight; Time; Area; Capacity; Plane shapes; Three dimensional shapes; Bar graph.
+- Source anomalies retained without correction: (1) physical page 10 (printed ix) says “BST curriculum” in the overview sentence; (2) physical page 30 (printed 17), Time performance objectives are numbered 1, 3, 4, 5, 6, with item 2 absent. The original page images for physical pages 10, 11, 14 and 30 were inspected.
+- Repository check correction: an existing legacy P4 Mathematics export is present in `backend/src/db/primary4/sourceManifest.json`: 31 records (11 first term, 11 second term, 9 third term), with 24 `CONTENT_PRESENT` and 7 `SHORT_SOURCE_REVIEW`. `backend/src/utils/primary4Delivery.ts` resolves these export records by exact identity and source-text hash. Generic student `GET /topics` and `POST /topics/:id/lesson` routes are present in `backend/src/routes/learning.ts`; student practice `POST /sets` is present in `backend/src/routes/classPractice.ts` and requires a completed topic plus generated learner lesson. These are implementation and legacy-export findings only: the 31 legacy records have not been mapped one-to-one to the revised 22-topic NERDC source, and live database row availability was not checked. Revised NERDC package validation and curriculum approval remain UNVERIFIED; AI lesson and practice live availability remain UNVERIFIED. No database/API calls were made.
+- Validation: source fingerprint recomputed; 22 overview rows matched 22 body-page records; page sequence 14–35 is contiguous; no missing topic row in the extracted inventory. No importer/package validation or live student test was run.
+- Status: FINDINGS_SAVED; inventory-only. Owner term allocation and approval are outstanding.
+
+## FINDING-P4-LANGUAGE-SOURCE-BLOCK-001
+- Class: Primary 4. Subjects: Yoruba, Igbo and Hausa.
+- The user assignment expected these three PDFs, but only the P4 English Studies and P4 Mathematics PDFs were available in this execution context. No Yoruba, Igbo or Hausa binary was accessible to fingerprint or inspect; no topic count, page sequence or extraction is claimed for them.
+- Owner-reported anomalies are preserved as unverified leads, not source findings: Yoruba garbled tone marks/letters (requires original page-image inspection); Igbo includes numbers 1–500 and addition/subtraction in the language curriculum; Hausa has a Primary 5 heading on PDF page 18 and an empty fifth Waƙa assessment item.
+- Status: BLOCKED_SOURCE_NOT_AVAILABLE_IN_SESSION. Re-upload each exact Primary 4 PDF; do not substitute another class, legacy curriculum or general knowledge, and do not silently correct the reported anomalies.
+
+
+## FINDING-P4-MAT-LEGACY-001 — existing Primary 4 Mathematics export and delivery implementation
+- Repository inspection correction, 2026-12-22: `backend/src/db/primary4/sourceManifest.json` contains 31 legacy Mathematics records: 11 first term, 11 second term, 9 third term. Review flags: 24 `CONTENT_PRESENT`, 7 `SHORT_SOURCE_REVIEW`.
+- `backend/src/utils/primary4Delivery.ts` contains the Primary 4 source resolver. For export rows it checks topic identity and source-reference SHA-256; records with `SHORT_SOURCE_REVIEW` remain flagged for review. Existing Primary 4 source-delivery and source-resolution tests are present in `tests/primary4/`, but were not executed in this remote inspection.
+- Student implementation exists: `backend/src/routes/learning.ts` provides `GET /topics` and `POST /topics/:id/lesson`; `backend/src/routes/classPractice.ts` provides `POST /sets`, gated on an already completed topic and generated learner lesson.
+- These legacy records are not proven to be an exact match for the September 2025 revised NERDC source and were not mapped one-to-one to the new 22-topic sequence. No DB query was made, so current student-visible Mathematics topics, generated lesson availability and practice availability remain UNVERIFIED.
+
+
+## FINDING-P5-LANGUAGE-INTAKE-001 — Primary 5 Yoruba, Igbo and Hausa owner upload
+See `inventory-evidence/FINDING-P5-LANGUAGE-INTAKE-001.md` for file sizes, fingerprints, intake findings and limitations.
+- Yoruba and Hausa PDFs were present in the owner ZIP; Igbo was absent. The documents are identified as Primary 5, not Primary 4.
+- Yoruba: 30 pages; 13 overview entries only; tone-mark extraction requires original-page verification.
+- Hausa: 34 pages; 19 overview entries only; Primary 5 heading on PDF page 18 confirmed; fifth Waƙa assessment item on PDF page 23 is populated and preserved verbatim.
+- Igbo: no fingerprint or topic count possible; reported number/addition anomaly remains unverified.
+- All three subjects remain incomplete. No source bundle, runtime package, validation, approval or student-facing readiness is claimed.
