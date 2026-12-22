@@ -741,37 +741,37 @@ The verified Commerce source bodies contain no definition of ethics in commerce,
 
 **Assessment evidence:** the legacy sources assess occupation categories, retail/wholesale features, setup factors and business ownership. They do not require learners to discover, evaluate and select a viable commercial opportunity. The current Commerce package has no dedicated Entrepreneurial Opportunities lesson.
 
-## 3. Consolidated first-pass mapping
+## 3. Consolidated objective-to-legacy mapping status — 2026-12-22
 
-| NERDC topic | Legacy candidate | First-pass disposition |
+| NERDC topic | Verified legacy candidate(s) | Current disposition |
 |---|---|---|
-| 1 Introduction to Commerce | T1 W1 meaning/scope/functions | Partial; scope gap and no lesson |
-| 2 Career Opportunities in Commerce | T1 W2 Occupation | Partial; no resume/emerging-AI objectives |
-| 3 Business Documents | None verified | New/unclear |
-| 4 Introduction to Trade | T1 W1 divisions; T2 foreign trade | Partial |
-| 5 Retail Trade | T1 W5–8 retail topics; T2 retail | Candidate overlap |
-| 6 Wholesale Trade | T1 W9; T2 wholesale | Candidate overlap |
-| 7 International (Foreign) Trade | T2 W2 foreign trade/export | Candidate overlap; current rows partial |
-| 8 E-commerce | T1 W8 / T2 W1 electronic retailing | Partial candidate; no full components/history/digital-use coverage |
-| 9 Commodity Exchange | None verified | New/unclear |
-| 10 Capital | T3 money/business-finance context | Partial/unclear |
-| 11 Sole Proprietorship | T3 business ownership | Candidate overlap |
-| 12 Partnership | T3 business ownership | Candidate overlap |
-| 13 Production | T1 W3 production | Partial |
-| 14 Business Communication | None verified | New/unclear |
-| 15 Warehousing | T1 W10 warehousing | Candidate overlap |
-| 16 Transportation | T2 transport/ports/airports | Partial/unclear |
-| 17 Personal Finance Management | None verified | New/unclear |
-| 18 Entrepreneurial Finance I | None verified | New/unclear |
-| 19 Entrepreneurial Finance II | None verified | New/unclear |
-| 20 Financial Crime | None verified | New/unclear |
-| 21 Investing in the Capital Market | None verified | New/unclear |
-| 22 Financial Technology | None verified | New/unclear |
-| 23 E-commerce and digital marketing platforms | None verified | New/unclear |
-| 24 Ethics in Commerce | None verified | New/unclear |
-| 25 Ethical Regulations in Commerce | None verified | New/unclear |
-| 26 Overview of Entrepreneurship | Possible occupation/business-ownership context | Partial/unclear |
-| 27 Entrepreneurial Opportunities in Commerce | Possible occupation/business-ownership context | Partial/unclear |
+| 1 Introduction to Commerce | T1 W1 meaning/scope/functions | Partial; scope/history evidence and aligned assessment gaps |
+| 2 Career Opportunities in Commerce | T1 W2 Occupation | Partial; no resume or emerging-AI career objectives |
+| 3 Business Documents | T2 W4 foreign-trade documents | Partial narrow subset; no general business-document preparation |
+| 4 Introduction to Trade | T1 W1 divisions; T2 W2–3 foreign trade | Partial; no complete home/foreign/digital comparison or buying/selling practical |
+| 5 Retail Trade | T1 W5–8 retail topics; T2 W1 modern trends | Substantial knowledge candidate; CRM/store-management/digital practical gaps |
+| 6 Wholesale Trade | T1 W9 wholesaling | Substantial knowledge candidate; environmental/digital practical gaps |
+| 7 International (Foreign) Trade | T2 W2–3 foreign trade; W4 documents | Partial; payment systems, institutional roles and cross-border e-commerce gaps |
+| 8 E-commerce | T1 W8 / T2 W1 electronic retailing | Partial context; history/components/practical digital use missing |
+| 9 Commodity Exchange | None substantive | Missing |
+| 10 Capital | T3 W1–3 business finance | Partial; no capital types or working-capital calculation |
+| 11 Sole Proprietorship | T3 W1 business ownership | Strong knowledge candidate; business-idea practical missing |
+| 12 Partnership | T3 W2–3 partnership | Strong knowledge candidate; deed-drafting practical missing |
+| 13 Production | T1 W3–4 production/division of labour | Partial; automation/robotics/ICT and practicals missing |
+| 14 Business Communication | Incidental mentions only | No substantive legacy coverage |
+| 15 Warehousing | T1 W10 warehousing; T2 W7 port facilities | Strong knowledge candidate; inventory/storage/dispatch practical gaps |
+| 16 Transportation | T2 W7–9 ports/airports/transport | Partial; Week10 documents body absent; mode/route/technology gaps |
+| 17 Personal Finance Management | T3 W4–8 money/banking | Partial context only; no budget/savings-goal practice |
+| 18 Entrepreneurial Finance I | T3 W1–3 sources of business finance; W5–6 banks | Partial; no financial goals/business plan/business budget |
+| 19 Entrepreneurial Finance II | No substantive candidate | Missing; no break-even, cash-flow or business-record practice |
+| 20 Financial Crime | T3 W7–8 cheque safeguards | Partial narrow cheque-fraud subset |
+| 21 Investing in the Capital Market | T3 W10 merchant/development banks; securities references | Partial context only; no investor decision-making or derivatives |
+| 22 Financial Technology | T3 W6–8 conventional bank transfers/cheques | No substantive fintech coverage |
+| 23 E-commerce and digital marketing platforms | T1 W8 / T2 W1 e-retailing | No substantive platform-building practical coverage |
+| 24 Ethics in Commerce | Incidental legal/safety references only | No substantive ethics coverage |
+| 25 Ethical Regulations in Commerce | T2 W5–8 agencies; T3 W5–6/W10 financial institutions | Partial agency context; no ethical-regulation framework |
+| 26 Overview of Entrepreneurship | T1 W3 entrepreneur functions; T3 W1–3 business ownership | Partial; innovation/global-trend objectives missing |
+| 27 Entrepreneurial Opportunities in Commerce | T1 W5–10 commercial activities; T3 W1–3 business ownership | Partial context; no opportunity-feasibility/selection task |
 
 ## Legacy source archive and scheme/body verification — 2026-12-22
 
