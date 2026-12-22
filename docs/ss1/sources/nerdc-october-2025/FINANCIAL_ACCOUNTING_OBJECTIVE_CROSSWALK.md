@@ -448,8 +448,20 @@ All five revised objectives therefore require new, clearly labelled content and 
   3. Explain the adjustments that affect the statement of financial position.
   4. Explain common errors to avoid.
   5. Prepare a statement of financial position.
-- **Legacy candidate:** No current authored lesson identified.
-- **Disposition:** **New / unclear.** Verify components, adjustments and preparation. The NERDC topic is not demonstrated by the current journal/ledger lesson.
+- **Legacy candidate:** Third Term Weeks Five–Six “Balance Sheet” and Weeks Seven–Eight “Final Accounts of a Sole Trader” (balance-sheet preparation and opening entries).
+- **Disposition:** **Strong legacy-source overlap for meaning, components and preparation; partial for adjustments; common-error objective missing.** The current package has no Statement of Financial Position lesson.
+
+#### Third Term Weeks Five–Eight objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| State the meaning and importance of statement of financial position. | Week Five–Six defines the Balance Sheet as a statement of a business's financial position at a particular date and contrasts it with period statements. | Direct content overlap. |
+| Identify the components of the statement of financial position. | The source groups fixed assets, current assets, current liabilities, long-term liabilities and capital; it defines each and gives examples. | Direct content overlap. |
+| Explain adjustments that affect the statement of financial position. | The source explains the use of closing stock, net profit and drawings in arriving at closing capital and the balance sheet; it does not systematically cover all statement adjustments. | Partial. |
+| Explain common errors to avoid when preparing a statement of financial position. | No structured common-error list or error-correction lesson is supplied. | Missing. |
+| Prepare a statement of financial position. | The source provides horizontal and vertical formats and a worked balance sheet from the final-accounts trial-balance example; it explains net current assets/working capital and the accounting equation. | Direct content overlap. |
+
+**Assessment evidence:** the source includes worked balance-sheet preparation, evaluation questions on financial position and components, weekend multiple-choice items and theory questions on account classifications and capital. No answer key or mark allocation is supplied. The current Financial Accounting package has no Statement of Financial Position lesson.
 
 ### 17. Partnership Account
 - **Locator:** PDF 32; printed footer 21.
