@@ -65,7 +65,7 @@ The active SS23 checkpoint requires Agricultural Science source-fidelity, assess
 3. Complete the existing Agricultural Science blockers and approval workflow.
 4. Only then proceed to Biology and the remaining SS2 subjects in the established sequence.
 
-No new SS2 lessons are authored by this intake. The detailed topic-page extraction and outcome-by-outcome reconciliation remain in progress. `AGRICULTURAL_SCIENCE_CONTENT_COLUMN_REVIEW_01.md` records a page-column comparison for topics 1–5, and `AGRICULTURAL_SCIENCE_CONTENT_COLUMN_REVIEW_02.md` does the same for topics 6–10. Both cover competencies, activities, resources and evaluation guides against current school units, and distinguish actual lesson evidence from legacy coverage labels.
+No new SS2 lessons are authored by this intake. The detailed topic-page extraction and outcome-by-outcome reconciliation remain in progress. `AGRICULTURAL_SCIENCE_CONTENT_COLUMN_REVIEW_01.md`, `_02.md` and `_03.md` record page-column comparisons for topics 1–15, respectively. Both cover competencies, activities, resources and evaluation guides against current school units, and distinguish actual lesson evidence from legacy coverage labels.
 
 ## First subject reconciliation — Agricultural Science
 
