@@ -77,8 +77,9 @@ The supplied `/mnt/data/SS2.zip` contains 31 NERDC curriculum PDFs; it does not 
 | T1 W4–5 Farm survey/planning | 16 | `ASSESSMENT_OBJECTIVE_MAP_T1_W04_05_FARM_SURVEY.md` | Objective links are provisional; full MCQ options unavailable; no GPS practical and no actual theodolite use is evidenced. |
 | T1 W6 Irrigation/drainage | 19 | `ASSESSMENT_OBJECTIVE_MAP_T1_W06_IRRIGATION_DRAINAGE.md` | Objective links are provisional; irrigation method classification and method-by-method advantages/disadvantages remain incomplete; sprinkler/drainage practical evidence is absent. |
 | T1 W7 Environmental factors | 18 | `ASSESSMENT_OBJECTIVE_MAP_T1_W07_ENVIRONMENTAL_FACTORS.md` | Objective links are provisional; socio-economic factors are absent from this unit; humidity/rainfall explanation and cross-topic irrigation item need review. |
+| T1 W8–9 Plant nutrients/cycles | 21 | `ASSESSMENT_OBJECTIVE_MAP_T1_W08_09_PLANT_NUTRIENTS.md` | Objective links are provisional; full carbon/phosphorus-cycle assessment and observed compost application are missing; nitrogen-cycle terminology needs review. |
 
-The first six units account for 107 of the 195 practice items. The remaining 88 items have not yet received item-by-item NERDC objective mappings. Do not infer that the 108-objective matrix alone completes question-level coverage.
+The first seven units account for 128 of the 195 practice items. The remaining 67 items have not yet received item-by-item NERDC objective mappings. Do not infer that the 108-objective matrix alone completes question-level coverage.
 
 ## 5. Repeated original-source question text requiring review
 
