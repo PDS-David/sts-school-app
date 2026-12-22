@@ -81,8 +81,9 @@ The supplied `/mnt/data/SS2.zip` contains 31 NERDC curriculum PDFs; it does not 
 | T1 W10 Farming practices/soil nutrient management | 22 | `ASSESSMENT_OBJECTIVE_MAP_T1_W10_FARMING_PRACTICES.md` | Objective links are provisional; crop-rotation duplicate prompts, lime/gypsum MCQ options and actual compost-application evidence remain open. |
 | T2 W1–2 Pasture/forage | 4 | `ASSESSMENT_OBJECTIVE_MAP_T2_W01_02_PASTURE.md` | All four items are authored; local grass/legume identity, forage safety and pasture establishment evidence remain open. |
 | T2 W3 Forest management | 4 | `ASSESSMENT_OBJECTIVE_MAP_T2_W03_FOREST_LEGACY.md` | All four items are authored; no direct NERDC SS2 objective exists. Owner/subject-lead legacy/enrichment disposition remains open. |
+| T2 W4 Floriculture | 4 | `ASSESSMENT_OBJECTIVE_MAP_T2_W04_FLORICULTURE_LEGACY.md` | All four items are authored; no direct NERDC SS2 objective exists. Botanical/MCQ answer-key corrections and owner/subject-lead legacy disposition remain open. |
 
-The first ten units account for 158 of the 195 practice items. The remaining 37 items have not yet received item-by-item NERDC objective mappings or legacy-scope dispositions. Do not infer that the 108-objective matrix alone completes question-level coverage.
+The first eleven units account for 162 of the 195 practice items. The remaining 33 items have not yet received item-by-item NERDC objective mappings or legacy-scope dispositions. Do not infer that the 108-objective matrix alone completes question-level coverage.
 
 ## 5. Repeated original-source question text requiring review
 
