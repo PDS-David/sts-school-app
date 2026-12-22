@@ -7,7 +7,7 @@
 
 ## 1. Scope and evidence standard
 
-This register transcribes the performance objectives for all 15 NERDC topics and records candidate legacy alignments. The 15 topics contain **63 performance-objective statements**. The objective text is transcribed from the narrow performance-objective column; line wrapping is normalized, and obvious line-break artifacts are not treated as separate objectives. The remaining 15 topic-page images and their detailed content, learning activities, resources and evaluation guides must still be visually checked before any revised objective is treated as verified.
+This register transcribes the performance objectives for all 15 NERDC topics and records candidate legacy alignments. The 15 topics contain **63 performance-objective statements**. The objective text is transcribed from the narrow performance-objective column; line wrapping is normalized, and obvious line-break artifacts are not treated as separate objectives. The rendered page images for all 15 topic pages have now been inspected for layout and locator discrepancies. The numbered performance-objective entries were independently counted from the PDF text layer by page, with the page images used to resolve numbering extraction artifacts; all 15 page-level counts match the crosswalk and total 63. This verifies topic-page count structure, not yet every transcribed word or equivalence to legacy lesson text, package coverage, assessments and lesson bodies; those comparisons remain separate work.
 
 A candidate legacy alignment is not proof of equivalence. A lesson title, scheme-of-work heading or lexical match cannot by itself establish that the revised objective is taught and assessed.
 
@@ -19,6 +19,31 @@ A candidate legacy alignment is not proof of equivalence. A lesson title, scheme
 - The Week One “Why we study Economics” lesson upgrades only its own narrow coverage row; the other Week One teaching/assessment/reading entries remain partial or unresolved. The Week Two source also remains not deliverable.
 - The Week Four opportunity-cost lesson is a focused supplement; it does not prove coverage of the full revised NERDC topic sequence.
 - All three term-source alias approvals remain pending. Package verification remains deferred.
+
+## Source-page visual and objective-count check — 2026-12-22
+
+All 15 rendered topic pages (physical PDF pages 12–26; printed footers 1–15) were inspected. The source PDF text layer has numbering extraction artifacts on some pages; the rendered pages were used to confirm the numbered performance-objective entries. The source and crosswalk counts match for every topic.
+
+| Topic | Printed footer / PDF page | Source objectives | Crosswalk objectives |
+|---:|---:|---:|---:|
+| 1 | 1 / 12 | 5 | 5 |
+| 2 | 2 / 13 | 2 | 2 |
+| 3 | 3 / 14 | 4 | 4 |
+| 4 | 4 / 15 | 4 | 4 |
+| 5 | 5 / 16 | 3 | 3 |
+| 6 | 6 / 17 | 5 | 5 |
+| 7 | 7 / 18 | 4 | 4 |
+| 8 | 8 / 19 | 4 | 4 |
+| 9 | 9 / 20 | 3 | 3 |
+| 10 | 10 / 21 | 4 | 4 |
+| 11 | 11 / 22 | 5 | 5 |
+| 12 | 12 / 23 | 5 | 5 |
+| 13 | 13 / 24 | 5 | 5 |
+| 14 | 14 / 25 | 6 | 6 |
+| 15 | 15 / 26 | 4 | 4 |
+| **Total** | **15 pages** | **63** | **63** |
+
+This check confirms page-level objective counts and source-page locators. It does not replace a word-for-word transcription check or the separate objective-to-legacy-lesson, package-coverage and assessment evidence review.
 
 ## 2. NERDC topic-by-topic objectives
 
