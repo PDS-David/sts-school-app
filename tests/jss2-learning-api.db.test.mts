@@ -125,7 +125,7 @@ test('JSS 2 student can discover topics, open a lesson with practice, and comple
     const topics = await query(
       'INSERT INTO topics ' +
       '(school_code,subject_id,class_name,term_id,title,description,term_label,order_index,source_reference,source_file,created_by) ' +
-      'VALUES($1,$2,\'JSS 2\',$3,\'Number Bases\',\'A source-backed JSS 2 mathematics topic\',\'1st Term\',1,' +
+      'VALUES($1,$2,\'JSS 2\',$3,\'Number Bases\',\'Verified JSS2 source material for number bases\',\'1st Term\',1,' +
       '\'Verified JSS2 source material for number bases.\',\'JSS2 1ST TERM/MATHEMATICS.docx\',$4) RETURNING id',
       [schoolCode, subjectId, termId, userId],
     );
