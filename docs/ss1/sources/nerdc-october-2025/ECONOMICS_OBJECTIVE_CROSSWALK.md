@@ -328,8 +328,20 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
   3. Explain the difference between division of labour and specialization.
   4. Identify the merits and demerits of division of labour.
   5. Differentiate between small- and large-scale production.
-- **Legacy candidate:** First Term source includes a production topic; exact legacy week and objective coverage need confirmation.
-- **Disposition:** **Candidate overlap, not verified.** Verify factors and rewards, types of production, division of labour, specialization and scale. The current two authored lessons do not establish this topic.
+- **Legacy candidate:** First Term Weeks Eight–Ten “Production”, “Land as a Factor of Production” and “Labour as a Factor of Production”; Second Term Weeks One–Three “Capital”, “Division of Labour and Specialization”, and “Scale of Production”.
+- **Disposition:** **Strong legacy-source overlap across terms; no current package lesson.** The source covers production/types, factors/rewards, division of labour/specialization and scale. Some factor characteristics and current examples need review.
+
+#### First Term Weeks Eight–Ten / Second Term Weeks One–Three objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Define production and explain the types of production. | First Term Week Eight defines production as creation of goods/services and utility, distinguishes direct/indirect production, and classifies primary, secondary and tertiary production. | Direct content overlap. |
+| Identify the factors of production and their characteristics. | Week Eight identifies land, labour, capital and entrepreneurship and their rewards; Weeks Nine–Ten explain land/labour characteristics; Second Term Week One covers capital/entrepreneurship context. | Strong content overlap; check that characteristics for all four factors are taught consistently. |
+| Explain the difference between division of labour and specialization. | Second Term Week Two defines division of labour and specialization and explains their relationship. | Direct content overlap. |
+| Identify the merits and demerits of division of labour. | Second Term Week Two lists advantages and disadvantages of division of labour/specialization. | Direct content overlap. |
+| Differentiate between small- and large-scale production. | Second Term Week Three explains scale of production and economies/diseconomies of scale, with small/large-scale distinctions. | Direct content overlap; verify examples and numerical/terminology accuracy. |
+
+**Assessment evidence:** First Term Week Eight includes evaluation questions on production, factors and rewards, plus weekend/theory questions; Weeks Nine–Ten assess factor characteristics and rewards. Second Term Week Two assesses division of labour/specialization and merits/demerits; Week Three assesses scale/economies of scale. No marking keys are supplied. The current Economics package has no Theory of Production lesson; the two existing lessons cover Week One importance and Week Four opportunity-cost applications only.
 
 ### 13. Theory of Demand and Supply
 - **Locator:** PDF 24; printed footer 13.
