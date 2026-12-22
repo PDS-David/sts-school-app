@@ -234,6 +234,21 @@ The current Commerce package has no corresponding authored Wholesale Trade lesso
 - **Legacy candidate:** Second Term Week 2 foreign trade; legacy source also includes export procedures/documents, customs/excise, export promotion, ports/airports authorities and transportation.
 - **Disposition:** **Candidate overlap, not verified.** The existing coverage entries are all PARTIAL. Verify the international institutions, payment systems and e-commerce objectives separately. The existing foreign-trade table also has factual limitations recorded in the package open items; do not reproduce its universal currency/measurement claims as settled facts.
 
+#### Second Term Weeks Two–Four objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the core concepts in international trade. | Week Two defines international/foreign trade and covers bilateral/multilateral trade, visible/invisible imports and exports. Week Three covers terms of trade, balance of trade/payments and balance-of-payments deficit. | Direct content overlap for the concepts actually taught. |
+| Discuss the benefits of international trade. | Week Two lists interdependence among nations, revenue and redistribution of natural resources as advantages. | Direct but limited content overlap; the source list is brief and requires a sourced, balanced treatment. |
+| Explain the barriers in international trade. | Week Two lists currency differences, tariffs/artificial barriers, distance/freight costs, cultural problems and language differences. | Direct content overlap; the factual explanation needs review before teaching. |
+| Describe international payment systems. | Week Three explains terms of trade and balance of payments and mentions borrowing from the IMF and World Bank as a response to a deficit. It does not teach international payment mechanisms or settlement systems. | Missing / partial only at the macroeconomic balance-of-payments level; do not equate that with payment systems. |
+| Explain the roles of WTO, IMF and World Bank in managing international trade. | IMF and World Bank are named as possible lending institutions in the Week Three deficit-correction list. The source does not explain their mandates or roles; WTO is not identified in the Week Two/Three body. | Partial at most; the institutions' roles are not taught or assessed. |
+| Discuss the role of e-commerce in international trade. | Week Two/Three do not teach cross-border e-commerce. Second Term Week One discusses electronic retailing, but as a retail trend rather than international trade operations. | Missing for this objective. |
+
+**Scheme/body and assessment boundaries:** the Second Term scheme labels Week Three “Export procedure involved in foreign trade”, while the actual Week Three body is headed “Concepts of International Trade” and covers terms of trade and balance-of-payments topics. Do not claim export-procedure coverage from that week heading. Week Four does teach selected foreign-trade documents, as separately mapped under Business Documents. No explicit Week Two/Three evaluation or marking guide is present in the extracted source body.
+
+The domestic/foreign comparison table states that different currencies and weights/measures are used in foreign trade. These are over-generalized claims, not universal rules; retain the original wording as source evidence and keep the package's correction/fact-check blockers open.
+
 ### 8. E-commerce
 - **NERDC locator:** PDF 20; printed footer 8.
 - **Theme / outcome:** Fundamentals of Commerce; apply basic trade practices to develop simple marketing or sales strategies.
