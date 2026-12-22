@@ -73,6 +73,11 @@ test('importer-supported sources are an explicit subset of the manifest with ide
   assert.deepEqual(Object.keys(importerSha).sort(), [...ids].sort(), 'identity and sha tables cover different sources');
   const p4MathAudit = JSON.parse(read('docs/curriculum/inventory-evidence/OWNER_UPLOAD_BUILD_AUDIT_P4.json'));
   const ownerUploadAudit = {
+    ...JSON.parse(read('docs/curriculum/inventory-evidence/P1_OWNER_UPLOAD_BUILD_AUDIT.json')),
+    ...JSON.parse(read('docs/curriculum/inventory-evidence/P1_OWNER_UPLOAD_BUILD_AUDIT_BATCH2.json')),
+    ...JSON.parse(read('docs/curriculum/inventory-evidence/P1_OWNER_UPLOAD_BUILD_AUDIT_BATCH3.json')),
+    ...JSON.parse(read('docs/curriculum/inventory-evidence/P2_OWNER_UPLOAD_BUILD_AUDIT.json')),
+    ...JSON.parse(read('docs/curriculum/inventory-evidence/P2_OWNER_UPLOAD_BUILD_AUDIT_BATCH2.json')),
     ...JSON.parse(read('docs/curriculum/inventory-evidence/OWNER_UPLOAD_BUILD_AUDIT_BATCH3.json')),
     P4_MATHEMATICS: { sha256: p4MathAudit.source_sha256, topics: p4MathAudit.topic_count },
   };
