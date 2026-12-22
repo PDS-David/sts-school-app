@@ -169,8 +169,19 @@ The First-Term source has no explicit subject line and the Third-Term source use
   2. Classify kitchen tools and equipment into cooking equipment and serving utensils with examples.
   3. Identify the correct methods for cleaning, drying and storing various kitchen tools.
   4. Compare the functions, advantages and disadvantages of local and modern utensils.
-- **Legacy candidate:** No authored lesson or verified objective-level coverage.
-- **Disposition:** **New / unclear.** The source table spans PDF pages 18–19. Verify classification, cleaning/storage, maintenance, safety and local/modern comparisons from the full table and page images.
+- **Legacy candidate:** Second Term Weeks Five–Nine “Kitchen Management”, “Kitchen Plans”, “Kitchen Equipment”, “Cleaning Agents and Abrasives” and “Safety in the Kitchen”.
+- **Disposition:** **Strong legacy-source overlap for equipment classes, care, cleaning and safety; partial for the revised cooking/serving classification and local-vs-modern utensil comparison.** No current package lesson exists.
+
+#### Second Term Weeks Five–Nine objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Distinguish between kitchen tools, equipment and utensils. | The source defines kitchen equipment as facilities/tools used in preparation and cooking and distinguishes small, large and mechanical equipment. It does not consistently define the separate terms “tool”, “equipment” and “utensil”. | Partial. |
+| Classify kitchen tools and equipment into cooking equipment and serving utensils with examples. | The source lists small equipment (plates, bowls, trays), large equipment (gas/electric cookers, refrigerators) and mechanical equipment (blenders, mixers, mincers, toasters, dishwashers, peelers). It does not organize them specifically into cooking equipment versus serving utensils. | Partial. |
+| Identify correct methods for cleaning, drying and storing kitchen tools. | Week Seven gives refrigerator-care instructions; Week Eight covers local/commercial cleaning agents, abrasives, kitchen linen and their uses, and assigns care/cleaning of mechanical equipment. | Strong content overlap; a complete tool-by-tool storage/cleaning chart is not supplied. |
+| Compare functions, advantages and disadvantages of local and modern utensils. | The source compares traditional/modern kitchens and local/commercial cleaning agents, and lists materials used in equipment. It does not systematically compare local and modern utensils by function, advantages and disadvantages. | Partial. |
+
+**Assessment evidence:** the source includes evaluation questions on kitchen types, planning factors, equipment classification, local cleaning agents and kitchen linen; assignments on kitchen layouts, materials, and care/cleaning of mechanical equipment. It does not provide a complete local-vs-modern utensil comparison assessment. The current Food and Nutrition package has no Kitchen Tools/Utensils and Equipment lesson.
 
 ### 6. Food Preparation
 - **Locator:** PDF 20–21; printed footers 8 and 9. The two rendered pages repeat the same Food Preparation table and four-objective list; the second copy adds no new objectives. Preserve both source locators and count the objective list once.
