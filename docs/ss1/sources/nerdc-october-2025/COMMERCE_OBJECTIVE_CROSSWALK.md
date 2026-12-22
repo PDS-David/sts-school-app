@@ -306,6 +306,18 @@ No learner assessment or practical trading activity for the five revised objecti
 - **Legacy candidate:** Third Term business-ownership/financial-institution material may contain related references; exact source-row match not established.
 - **Disposition:** **Partial / unclear.** Do not infer working-capital calculation coverage from a general money or business-ownership topic. Locate the exact legacy section and assessment or record a gap.
 
+#### Third Term Weeks One–Three objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| State the meaning of capital. | Third Term Week One says a sole proprietor provides all the capital and that capital is required to establish/run the business. The source does not give a general definition of capital as a resource used in production or business operations. | Partial. |
+| Identify types of capital. | The Week One/Two/Three business-ownership material does not classify capital into types (for example, fixed, working/current or other capital classes). | Missing. |
+| Explain the sources of capital. | Week One lists personal savings, loans from friends/relatives, bank loans/overdrafts, trade credit, retained profits, grants and other credit facilities for a sole proprietor. Week Two lists partners' contributions, partner loans, bank loans/overdrafts, trade credit, retained profits, hire purchase/leasing and government grants/loans for a partnership. | Direct content overlap for the sources actually listed. |
+| Discuss the importance of working capital. | The source mentions capital for starting/running a business and gives finance sources, but does not define working capital or explain its operating-cycle importance. | Missing / partial only; do not equate general start-up capital with working capital. |
+| Calculate working capital for a given business. | No working-capital formula, numerical example, scenario or calculation exercise appears in the relevant Commerce weeks. | Missing. |
+
+**Assessment evidence:** Week One/Two review questions and weekend assignments test sources of capital and business-ownership features. A general-evaluation question asks for uses of capital as a factor of production. None asks learners to classify types of capital, explain working capital specifically or calculate it. The current Commerce package has no dedicated Capital lesson; no new lesson or term/week placement is inferred here.
+
 ### 11. Sole Proprietorship
 - **NERDC locator:** PDF 23; printed footer 11.
 - **Theme / outcome:** Fundamentals of Commerce; analyze simple business scenarios to determine suitable ownership forms and production needs.
