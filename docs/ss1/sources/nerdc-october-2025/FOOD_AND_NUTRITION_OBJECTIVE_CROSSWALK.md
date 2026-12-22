@@ -1,0 +1,148 @@
+# SS1 Food and Nutrition — October 2025 NERDC performance-objective crosswalk
+
+**NERDC source:** `NERDC-FOOD&NUT-SS1-curriculum.pdf`  
+**PDF SHA-256:** `bf1af409679ac22004c5d12e46d8040cebb9b701179b8b9d8db15fd103ec6e11`  
+**Source pages:** PDF 13–22; printed topic footers 1–11 (some topic tables continue across pages).  
+**Existing package inspected:** `backend/src/db/ss1/subjects/food-and-nutrition.json` on master `17fcd2d31fc15fe74624a4b0eafaf7692446dce1`.
+
+## 1. Scope and evidence standard
+
+This working register transcribes the performance objectives for all seven NERDC topics. The seven topic pages contain **33 performance-objective statements**. Text is normalized for line wrapping. The original PDF has multi-page topic tables and column continuation; page images must be checked before any objective or detailed content is imported.
+
+A candidate source match is not proof of lesson coverage. The current school package has no authored lessons, and its existing coverage records are legacy-source index entries only.
+
+**Current package snapshot on master**
+- Package status: `PENDING`.
+- Authored lessons: **0**.
+- Coverage rows: 36 (21 `PARTIAL`, 14 `UNRESOLVED`, 1 `MARKER`).
+- Open items: 12, of which 10 are delivery-blocking.
+- First- and Third-Term source alias approvals remain pending.
+- Week One and Week Three have no lessons; source assessment gaps and factual claims remain open. No package verification or student delivery is claimed.
+
+## 2. Topic-by-topic performance objectives
+
+### 1. Introduction to Foods and Nutrition
+- **Locator:** PDF 13; printed footer 1.
+- **Theme / outcome:** Food Nutrients for Healthy Living; accurately classify and select locally available foods according to their appropriate nutrient groups.
+- **Focal competence:** Applying knowledge of food nutrients based on their composition for healthy meal planning.
+- **Performance objectives:**
+  1. Explain the meaning and importance of foods and nutrition.
+  2. Classify foods based on origin, nutrient content and functions.
+  3. Analyse effects of poor nutrition and propose solutions.
+  4. Identify the function of foods in the body.
+  5. Identify consequences of poor nutrition.
+  6. Identify nutrition-related career opportunities.
+- **Legacy candidate:** First Term Week One food/nutrition definitions and importance; First Term Week Two career list.
+- **Disposition:** **Partial / unclear.** Existing package coverage is PARTIAL and no lesson exists. The source's Week One factors and health claims are thinly explained and require fact review. The Week Two careers are listed without duties, qualifications or pathways. Do not mark the NERDC objectives covered by a legacy list alone.
+
+### 2. Concept of Food Nutrients
+- **Locator:** PDF 14; printed footer 3.
+- **Theme / outcome:** Food Nutrients for Healthy Living; explain the basic concept of food nutrients.
+- **Focal competence:** Identifying the sources and functions of food nutrients.
+- **Performance objectives:**
+  1. Explain food and food nutrients.
+  2. Identify the various classes of food nutrients.
+  3. Discuss sources of food nutrients.
+  4. Explain the functions of food nutrients in the body.
+  5. Distinguish between nutrient-deficiency and excess disorders.
+  6. Select appropriate food based on its nutrients.
+  7. Identify diet-related diseases and their prevention.
+- **Legacy candidate:** No authored lesson or verified objective-level coverage.
+- **Disposition:** **New / unclear.** The revised topic requires nutrient classes, sources, functions, deficiency and excess disorders, food selection and diet-related disease prevention. Verify the exact legacy source body before finalizing a missing-content claim.
+
+### 3. Local Nigerian Foods and Their Nutritive Values
+- **Locator:** PDF 15; printed footer 4.
+- **Theme / outcome:** Food Nutrients for Healthy Living; explain the basic concept of food nutrients.
+- **Focal competence:** Choosing appropriate local foods based on nutritive value.
+- **Performance objectives:**
+  1. Identify different types of Nigerian foods.
+  2. Classify Nigerian foods based on their role in the body.
+  3. Explain major nutrients in different types of Nigerian foods.
+  4. Relate food-nutrition knowledge to familiar, culturally relevant foods.
+- **Legacy candidate:** No authored lesson or verified objective-level coverage.
+- **Disposition:** **New / unclear.** This is a local-food application topic; do not treat generic nutrient lists as coverage of Nigerian foods and their nutrient roles.
+
+### 4. An Adequate Diet
+- **Locator:** PDF 16–17; printed footer 5.
+- **Theme / outcome:** Food Nutrients for Healthy Living; describe an adequate diet with its key features, components and influencing factors.
+- **Focal competence:** Applying the principles of an adequate diet in promoting good nutrition and health.
+- **Performance objectives:**
+  1. Explain the meaning and importance of an adequate diet.
+  2. Identify the characteristics of an adequate diet.
+  3. Identify each component of an adequate diet.
+  4. Explain the factors that influence dietary adequacy.
+- **Legacy candidate:** No authored lesson or verified objective-level coverage.
+- **Disposition:** **New / unclear.** The source table continues across PDF pages 16–17. Verify all components and factors against the full page image, including age, gender, health status, activity level, socio-economic status, cultural/religious beliefs and food availability.
+
+### 5. Kitchen Tools/Utensils and Equipment
+- **Locator:** PDF 18–19; printed footer 6–7.
+- **Theme / outcome:** Culinary Skills Development; identify basic tools/utensils and equipment used in food preparation and cooking.
+- **Focal competence:** Selecting and using basic tools/utensils and equipment in food preparation and cooking.
+- **Performance objectives:**
+  1. Distinguish between kitchen tools, equipment and utensils.
+  2. Classify kitchen tools and equipment into cooking equipment and serving utensils with examples.
+  3. Identify the correct methods for cleaning, drying and storing various kitchen tools.
+  4. Compare the functions, advantages and disadvantages of local and modern utensils.
+- **Legacy candidate:** No authored lesson or verified objective-level coverage.
+- **Disposition:** **New / unclear.** The source table spans PDF pages 18–19. Verify classification, cleaning/storage, maintenance, safety and local/modern comparisons from the full table and page images.
+
+### 6. Food Preparation
+- **Locator:** PDF 20–21; printed footer 9 (table continues).
+- **Theme / outcome:** Culinary Skills Development; demonstrate simple food preparation and serving techniques for common local dishes.
+- **Focal competence:** Applying appropriate tools and methods in preparing and presenting common local dishes effectively.
+- **Performance objectives:**
+  1. State the meaning and importance of food preparation.
+  2. Explain the importance of personal hygiene in food handling.
+  3. Discuss safe food handling, hygiene and practices.
+  4. Identify the basic steps in food preparation.
+- **Legacy candidate:** No authored lesson or verified objective-level coverage.
+- **Disposition:** **New / unclear.** The topic table is continued across pages 20–21. Practical food handling must have approved school kitchen facilities, age-appropriate hygiene and food-safety controls, ingredient/allergen precautions and supervised procedures. Do not create a practical sign-off from text extraction alone.
+
+### 7. Cooking Methods and Serving for Local Dishes
+- **Locator:** PDF 22–23; printed footer 10–11.
+- **Theme / outcome:** Culinary Skills Development; demonstrate simple food preparation and serving techniques for common local dishes.
+- **Focal competence:** Preparing and serving common local dishes using basic cooking methods.
+- **Performance objectives:**
+  1. Identify each cooking method and its purpose.
+  2. Identify common kitchen accidents and demonstrate appropriate first-aid responses and preventive measures.
+  3. Discuss the importance of selecting fresh, seasonal and locally available ingredients.
+  4. Describe methods for minimizing food waste during preparation.
+- **Legacy candidate:** No authored lesson or verified objective-level coverage.
+- **Disposition:** **New / unclear.** The topic table continues from PDF page 22 to page 23. Verify the complete cooking-method list and food examples, kitchen-accident procedures, first-aid scope, ingredient selection and food-waste methods. First aid must be taught within approved school safety arrangements and must not imply that students should attempt procedures beyond their training.
+
+## 3. Consolidated first-pass mapping
+
+| NERDC topic | Candidate legacy source area | First-pass disposition |
+|---|---|---|
+| 1 Introduction to Foods and Nutrition | T1 W1 definitions/importance; T1 W2 career list | Partial / unclear |
+| 2 Concept of Food Nutrients | No verified lesson | New / unclear |
+| 3 Local Nigerian Foods and Their Nutritive Values | No verified lesson | New / unclear |
+| 4 An Adequate Diet | No verified lesson | New / unclear |
+| 5 Kitchen Tools/Utensils and Equipment | No verified lesson | New / unclear |
+| 6 Food Preparation | No verified lesson | New / unclear |
+| 7 Cooking Methods and Serving for Local Dishes | No verified lesson | New / unclear |
+
+This is not a recommendation to create a new package: an exact subject package already exists. It is a statement that the current package has zero authored lessons and that no revised NERDC objective can presently be claimed as delivered.
+
+## 4. Source/package discrepancies and blockers retained
+
+1. **No lessons:** the package has 36 coverage rows but zero authored lessons. Coverage indexing is not delivery evidence.
+2. **Week One thin teaching:** importance points and factors are largely labels without explanation or examples. Any added explanation must be clearly marked as authored supplementary teaching and fact-checked.
+3. **Week One health claims:** source statements about nutrition and intellectual development, disease resistance and food quantity/effects remain factual-review items; do not teach them as verified claims without authoritative support.
+4. **Week One assessment:** the source has no Week One assessment. The only evaluation line appears at the end of Week Two and asks about the importance of human nutrition. Do not invent a source assessment or misattribute the Week Two line.
+5. **Week Two careers:** twelve career names are listed without role descriptions, qualifications or pathways. Any descriptions require dated authoritative sources and must distinguish regulated professional roles from broader job fields.
+6. **Week Two misfiled evaluation:** the single evaluation assesses Week One content, not the Week Two careers list.
+7. **Week Three relationship:** the source names thirteen related disciplines but does not explain the relationship with each. The broad objective remains partial/unresolved.
+8. **Week Three no assessment:** no evaluation or practice questions are supplied; any new assessment must be clearly labelled as authored.
+9. **FAO claim:** the legacy source's statement about Food and Nutrition and FAO requires primary-source verification.
+10. **Source aliases:** First- and Third-Term alias approvals remain pending. Do not fabricate owner approval references.
+
+## 5. Required next steps
+
+- Visually inspect all topic pages, including continuation pages, and confirm all 33 objectives and complete content/evaluation columns.
+- For each of the 33 objectives, record the exact legacy source member/term/week/line locator, package coverage ID, lesson objective/body locator, assessment locator and disposition: verified / partial / missing / conflicting / unresolved.
+- Inspect all legacy term sources before making a final missing-topic statement. Preserve the distinction between Food and Nutrition and Catering Craft Practice; do not merge subject identities.
+- Complete the 10 delivery-blocking open items, including source aliases, factual claims, career-role descriptions, missing assessments and safe practical procedures.
+- Keep package status PENDING and student delivery disabled until content, assessment, rights, approval and verification gates pass.
+
+**Current decision:** this crosswalk is an audit aid only. It does not approve or create lessons, establish term/week placement, clear package blockers, alter package JSON, import database rows or authorize student delivery.
