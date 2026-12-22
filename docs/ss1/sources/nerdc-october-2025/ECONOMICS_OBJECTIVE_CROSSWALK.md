@@ -1,0 +1,251 @@
+# SS1 Economics — October 2025 NERDC performance-objective crosswalk
+
+**NERDC source:** `NERDC-ECONOMICS-SS1-curriculum.pdf`  
+**PDF SHA-256:** `23d484a7a845bf1185b97fd060ab9501009104a70a06c7020c5df7800fcf7164`  
+**Source pages:** PDF 12–26; printed topic footers 1–15.  
+**Existing package inspected:** `backend/src/db/ss1/subjects/economics.json` on master `17fcd2d31fc15fe74624a4b0eafaf7692446dce1`.
+
+## 1. Scope and evidence standard
+
+This register transcribes the performance objectives for all 15 NERDC topics and records candidate legacy alignments. The 15 topics contain **63 performance-objective statements**. The objective text is transcribed from the narrow performance-objective column; line wrapping is normalized, and obvious line-break artifacts are not treated as separate objectives. The remaining 15 topic-page images and their detailed content, learning activities, resources and evaluation guides must still be visually checked before any revised objective is treated as verified.
+
+A candidate legacy alignment is not proof of equivalence. A lesson title, scheme-of-work heading or lexical match cannot by itself establish that the revised objective is taught and assessed.
+
+**Current package snapshot on master**
+- Package status: `PENDING`.
+- Two authored lessons: `SUP-SS1-ECONOMICS-T1-W01-WHY-STUDY` and `SUP-SS1-ECONOMICS-T1-W04-OPPORTUNITY-COST-APPLICATIONS`.
+- 53 coverage rows: 12 `IMPLEMENTED_EQUIVALENT`, 17 `PARTIAL`, 22 `UNRESOLVED`, 2 `MARKER`.
+- 28 open items, 20 delivery-blocking.
+- The Week One “Why we study Economics” lesson upgrades only its own narrow coverage row; the other Week One teaching/assessment/reading entries remain partial or unresolved. The Week Two source also remains not deliverable.
+- The Week Four opportunity-cost lesson is a focused supplement; it does not prove coverage of the full revised NERDC topic sequence.
+- All three term-source alias approvals remain pending. Package verification remains deferred.
+
+## 2. NERDC topic-by-topic objectives
+
+### 1. Concepts of Economics
+- **Locator:** PDF 12; printed footer 1.
+- **Theme / outcome:** Basic Principles of Economics; appreciate the knowledge of economics acquired through critical thinking in making rational decisions.
+- **Focal competency:** Using basic economic concepts to influence decision-making.
+- **Performance objectives:**
+  1. Define economics.
+  2. Differentiate between microeconomics and macroeconomics.
+  3. Explain the basic concepts of Economics.
+  4. State the importance of Economics.
+  5. Explain why Economics is a science.
+- **Legacy candidate:** First Term Week 1 “Why we study Economics” and Week 2 “Economics as a science”.
+- **Disposition:** **Partial candidate.** The existing Week One lesson covers the source's seven reasons for studying economics and its limited opening statement; it does not establish full coverage of the NERDC definition, micro/macro distinction and basic concepts. The legacy Week Two science material has unresolved classification wording and no authored lesson. Do not claim the revised topic is covered by the single Week One lesson.
+
+### 2. Basic Economic Problems
+- **Locator:** PDF 13; printed footer 2.
+- **Theme / outcome:** Basic Principles of Economics; appreciate the knowledge of economics acquired through critical thinking in making rational decisions.
+- **Focal competency:** Identifying economic problems and suggesting solutions.
+- **Performance objectives:**
+  1. Identify the basic economic problems.
+  2. Analyze the basic economic problems.
+- **Legacy candidate:** First Term scarcity/choice/opportunity-cost material (Weeks 3–4) may overlap.
+- **Disposition:** **Partial / unresolved.** The current Week Four lesson addresses opportunity cost for individuals, firms and government. It does not by itself establish the full basic economic problems, their causes and analysis. Identify the exact legacy teaching sections and assessments before assigning coverage.
+
+### 3. Economic Systems
+- **Locator:** PDF 14; printed footer 3.
+- **Theme / outcome:** Basic Principles of Economics; appreciate the knowledge of economics acquired through critical thinking in making rational decisions.
+- **Focal competency:** Differentiating the economic systems.
+- **Performance objectives:**
+  1. Define economic system.
+  2. Identify different types of economic systems and their features.
+  3. Evaluate the advantages and disadvantages of the different economic systems.
+  4. Analyze the features of each economic system and give an example of countries that have practised or are practising each economic system.
+- **Legacy candidate:** No current authored lesson identified.
+- **Disposition:** **New / unclear.** Do not infer coverage from general economics definitions or opportunity cost. Verify the legacy source's exact system classifications and country examples.
+
+### 4. Basic Economic Tools
+- **Locator:** PDF 15; printed footer 4.
+- **Theme / outcome:** Basic Principles of Economics; appreciate the knowledge of economics acquired through critical thinking in making rational decisions.
+- **Focal competency:** Collecting and organizing data; using economic tools to interpret and analyse data for decision-making.
+- **Performance objectives:**
+  1. Explain data-collection methods.
+  2. Describe data using frequency distributions, graphs and tables.
+  3. Demonstrate changing raw data into infographics.
+  4. Compute the measures of central tendency.
+- **Legacy candidate:** Scale-of-preference and opportunity-cost material may be related to economic decision tools, but is not equivalent to statistical data collection and presentation.
+- **Disposition:** **New / unclear.** Verify whether the legacy source includes statistical tables, frequency distributions, charts, infographics and mean/median/mode. The current opportunity-cost lesson does not establish these objectives.
+
+### 5. Money
+- **Locator:** PDF 16; printed footer 5.
+- **Theme / outcome:** Business Organization; apply the knowledge acquired to carry out business in real-life situations.
+- **Focal competency:** Identifying the features, forms and functions of money.
+- **Performance objectives:**
+  1. Explain the meaning and evolution of money.
+  2. State the classification of money.
+  3. Discuss the characteristics and functions of money.
+- **Legacy candidate:** Third Term money, banking and financial-institution material.
+- **Disposition:** **Candidate overlap, not verified.** No current authored lesson demonstrates these objectives. Verify the source's treatment of barter, forms/evolution, characteristics and functions; do not substitute a commercial-bank topic for money itself.
+
+### 6. Savings
+- **Locator:** PDF 17; printed footer 6.
+- **Theme / outcome:** Business Organization; apply the knowledge acquired to carry out business in real-life situations.
+- **Focal competency:** Analyzing the necessity of savings to make informed decisions.
+- **Performance objectives:**
+  1. Explain the meaning of savings.
+  2. Discuss the different types of savings.
+  3. State and explain the components of savings.
+  4. Discuss the determinants of savings.
+  5. Explain the importance of savings.
+- **Legacy candidate:** No exact authored lesson identified; third-term money/banking material may include related references.
+- **Disposition:** **New / unclear.** Do not infer personal or household savings coverage from general banking content. Identify the exact source section and practical/assessment evidence.
+
+### 7. Business Organization
+- **Locator:** PDF 18; printed footer 7.
+- **Theme / outcome:** Business Organization; apply the knowledge acquired to carry out business in real-life situations.
+- **Focal competency:** Identifying business ideas to carry out business activities in real life.
+- **Performance objectives:**
+  1. Explain the meaning of business organization.
+  2. Outline the different forms of business organization.
+  3. State the merits and demerits of each form of business organization.
+  4. Outline the steps involved in registering business organizations in Nigeria.
+- **Legacy candidate:** Third Term forms of business units, sole proprietorship, partnership and related ownership material.
+- **Disposition:** **Candidate overlap, not verified.** Verify all ownership forms, merits/demerits and Nigeria-specific registration steps. A general list of business forms does not establish the registration objective.
+
+### 8. Population I
+- **Locator:** PDF 19; printed footer 8.
+- **Theme / outcome:** Business Organization; apply the knowledge acquired to carry out business in real-life situations.
+- **Focal competency:** Identifying factors affecting population growth and distribution.
+- **Performance objectives:**
+  1. Define population and population growth.
+  2. Explain the classifications of population.
+  3. State the merits and demerits of population growth.
+  4. Identify the factors affecting population growth and distribution.
+- **Legacy candidate:** No current authored lesson identified.
+- **Disposition:** **New / unclear.** Verify whether population is actually taught in the legacy Economics source; do not infer coverage from a geography or general demographic reference.
+
+### 9. Population II
+- **Locator:** PDF 20; printed footer 9.
+- **Theme / outcome:** Business Organization; apply the knowledge acquired to carry out business in real-life situations.
+- **Focal competency:** Identifying factors affecting population growth and distribution.
+- **Performance objectives:**
+  1. Explain the meaning of population census.
+  2. Discuss the reasons for conducting population census.
+  3. Identify the challenges of conducting population census.
+- **Legacy candidate:** No current authored lesson identified.
+- **Disposition:** **New / unclear.** Population growth/distribution and population census are separate topics; a possible Population I match would not automatically cover census.
+
+### 10. Structure of the Nigerian Economy
+- **Locator:** PDF 21; printed footer 10.
+- **Theme / outcome:** Business Organization; apply the knowledge acquired to carry out business in real-life situations.
+- **Focal competency:** Analyzing the challenges of the different economic sectors and proposing possible solutions.
+- **Performance objectives:**
+  1. Explain the structure of the Nigerian economy.
+  2. Describe the sectors of the Nigerian economy.
+  3. Identify the contributions of the Nigerian economic sectors.
+  4. Discuss the challenges facing each economic sector and suggest possible solutions.
+- **Legacy candidate:** No exact authored lesson identified; possible legacy sector/agriculture material requires direct inspection.
+- **Disposition:** **New / unclear.** Verify the primary, secondary and tertiary sector treatment, their contributions and challenges. Do not equate a single agriculture topic with the whole structure of the Nigerian economy.
+
+### 11. Agriculture
+- **Locator:** PDF 22; printed footer 11.
+- **Theme / outcome:** Business Organization; apply the knowledge acquired to carry out business in real-life situations.
+- **Focal competency:** Analyzing the contributions of the agricultural sector to national development.
+- **Performance objectives:**
+  1. Define agriculture.
+  2. Identify the components of agriculture.
+  3. Explain the methods of agricultural practices.
+  4. State the importance of agriculture.
+  5. Discuss the contributions and challenges confronting agriculture in Nigeria.
+- **Legacy candidate:** Potentially a dedicated agriculture/economic-sector section in the legacy Economics source; no authored Economics lesson identified.
+- **Disposition:** **New / unclear pending source check.** Do not treat the Agricultural Science subject package as evidence that Economics covers the contribution of agriculture to the Nigerian economy; the disciplinary objectives differ.
+
+### 12. Theory of Production
+- **Locator:** PDF 23; printed footer 12.
+- **Theme / outcome:** Business Organization; apply the knowledge acquired to carry out business in real-life situations.
+- **Focal competency:** Analyzing the efficiency of the factors of production within real-life economic contexts.
+- **Performance objectives:**
+  1. Define production and explain the types of production.
+  2. Identify the factors of production and their characteristics.
+  3. Explain the difference between division of labour and specialization.
+  4. Identify the merits and demerits of division of labour.
+  5. Differentiate between small- and large-scale production.
+- **Legacy candidate:** First Term source includes a production topic; exact legacy week and objective coverage need confirmation.
+- **Disposition:** **Candidate overlap, not verified.** Verify factors and rewards, types of production, division of labour, specialization and scale. The current two authored lessons do not establish this topic.
+
+### 13. Theory of Demand and Supply
+- **Locator:** PDF 24; printed footer 13.
+- **Theme / outcome:** Business Organization; apply the knowledge acquired to carry out business in real-life situations.
+- **Focal competency:** Using the dynamics of the forces of demand and supply to analyze real-life market situations.
+- **Performance objectives:**
+  1. Define demand and supply.
+  2. Construct and interpret demand and supply schedules.
+  3. Draw and label demand and supply curves, showing the relationship between price and quantity.
+  4. State the laws of demand and supply with the aid of diagrams and explain factors that affect demand and supply.
+  5. Using a given set of data, determine the equilibrium price and quantity of a given product.
+- **Legacy candidate:** No current authored lesson identified.
+- **Disposition:** **New / unclear.** Do not assume that opportunity-cost applications or general choice theory establish demand/supply schedules, curves, laws or equilibrium calculations.
+
+### 14. Distributive Trade
+- **Locator:** PDF 25; printed footer 14.
+- **Theme / outcome:** Business Organization; apply the knowledge acquired to carry out business in real-life situations.
+- **Focal competency:** Analyzing the dynamics and effectiveness of the distribution channel of goods and services in real life.
+- **Performance objectives:**
+  1. Explain the meaning of trade and its types.
+  2. Discuss the importance (merits and demerits) of domestic and foreign trade to the economy.
+  3. Explain the differences between domestic and foreign trade.
+  4. Discuss the distribution channels in trade.
+  5. Demonstrate how buying and selling (trade activities) are conducted.
+  6. Draw and discuss the distribution channels in trade.
+- **Legacy candidate:** First/Second Term trade and foreign-trade source material.
+- **Disposition:** **Candidate overlap, not verified.** Verify distribution channels and practical buying/selling separately. Foreign-trade coverage alone is not equivalent to all distributive trade outcomes.
+
+### 15. Introduction to the Use of Information and Communication Technology (ICT)
+- **Locator:** PDF 26; printed footer 15.
+- **Theme / outcome:** Introduction to the use of ICT; use ICT facilities to collect and organize various economic data obtained from real-life situations.
+- **Focal competency:** Utilizing ICT to enhance learning.
+- **Performance objectives:**
+  1. Explain the meaning of ICT.
+  2. Identify the role of ICT in economic activities.
+  3. Discuss the merits and demerits of ICT in economic activities.
+  4. Interpret the behaviour of a given set of data.
+- **Legacy candidate:** No exact current authored lesson identified.
+- **Disposition:** **New / unclear.** Verify the ICT/data-collection activity and interpretation of real economic data. Do not substitute general computer literacy or a separate Data Processing package without an approved subject mapping.
+
+## 3. Consolidated first-pass mapping
+
+| NERDC topic | Candidate legacy source area | First-pass disposition |
+|---|---|---|
+| 1 Concepts of Economics | T1 W1 why study; T1 W2 economics as science | Partial |
+| 2 Basic Economic Problems | T1 scarcity/choice/opportunity-cost sequence | Partial / unresolved |
+| 3 Economic Systems | No verified authored lesson | New / unclear |
+| 4 Basic Economic Tools | No verified statistical-tools lesson | New / unclear |
+| 5 Money | T3 money/banking | Candidate overlap |
+| 6 Savings | No exact authored lesson | New / unclear |
+| 7 Business Organization | T3 business forms | Candidate overlap |
+| 8 Population I | No verified authored lesson | New / unclear |
+| 9 Population II | No verified authored lesson | New / unclear |
+| 10 Structure of Nigerian Economy | Possible sector material | New / unclear |
+| 11 Agriculture | Possible Economics source section | New / unclear |
+| 12 Theory of Production | Legacy production topic | Candidate overlap |
+| 13 Theory of Demand and Supply | No verified authored lesson | New / unclear |
+| 14 Distributive Trade | Legacy trade/foreign trade | Candidate overlap |
+| 15 Introduction to ICT | No verified authored lesson | New / unclear |
+
+The current package has only two authored lessons. Candidate matches to legacy source headings do not establish that the 15 revised topics are deliverable or that all 63 performance objectives are covered.
+
+## 4. Source/package discrepancies and blockers retained
+
+1. **Week One definitions and attributions:** the legacy source prints seven economist definitions/attributions, names with spelling variants and dated claims. These remain unverified in `ECONOMICS-T1-W01-DEFINITION-ATTRIBUTIONS`. Do not silently correct names, dates or quotations.
+2. **Week One unanswered questions:** several assessment questions require classical/neoclassical schools or producer goods not taught in the same week. Preserve the question and the teaching gap; do not invent answers.
+3. **Economic-activity enumeration:** the legacy source gives a four-item list in one section while assessment prompts assume a three-item list. Teacher decision remains required.
+4. **Assessment keys:** original source assessment blocks have no answer key or marking scheme. Authored keys must be clearly labelled and approved.
+5. **Reading rights:** textbook reading assignments do not establish permission to reproduce or summarise cited pages. Keep pointers only until the edition and rights are confirmed.
+6. **Week Two classification wording:** the source calls Economics a social science and also says it is a science subject; it contrasts deductive/inductive methods and contains other unresolved wording. Preserve both statements and record the approved teaching explanation.
+7. **Money cost and nominal/real cost:** Week Three/Four assessment questions invoke terms not explained in the source. The current blocker requires sourced definitions before teaching or marking.
+8. **Week Four scope:** the printed topic line refers to the individual while the contents/body cover individuals, firms and government. The existing authored opportunity-cost lesson addresses all three, but source wording and scope must remain visible.
+9. **Term-source aliases:** First-, Second- and Third-Term headings have pending owner alias approvals. Do not fabricate approval references.
+10. **Verification:** package verification remains deferred; no importer or plan run is claimed.
+
+## 5. Required next steps
+
+- Visually verify all 15 topic-page objective columns and the associated content, competency, activity, resource and evaluation columns.
+- For each of the 63 NERDC objectives, record the exact legacy source member/term/week/line locator, package coverage ID, lesson objective/body locator, assessment locator and disposition: verified / partial / missing / conflicting / unresolved.
+- Inspect the full legacy Economics source for candidate money, savings, business organization, population, Nigerian economy, agriculture, production, demand/supply, distributive trade and ICT sections. Distinguish scheme headings from actual taught content.
+- Resolve the 20 delivery-blocking open items, the source-alias approvals and assessment/reading/definition issues through the established queue.
+- Keep package status PENDING and student delivery disabled until the source-fidelity, assessment, rights, approval and verification gates pass.
+
+**Current decision:** this crosswalk is an audit aid only. It does not approve or create lessons, establish term/week placement, clear package blockers, alter package JSON, import database rows or authorize student delivery.
