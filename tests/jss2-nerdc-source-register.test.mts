@@ -87,11 +87,20 @@ test('JSS 2 Nigerian History bundle matches its seven-row TOC, order, outcomes, 
   }
 });
 
-test('English Studies generated bundle gap remains documented rather than substituted', () => {
-  assert.equal(existsSync(path.join(sourceDir, 'JSS2_ENGLISH.json')), false);
-  const report = readFileSync(path.join(jss2, 'JSS2_NERDC_OWNER_UPLOAD_RECONCILIATION.md'), 'utf8');
-  assert.match(report, /JSS2_ENGLISH_STUDIES\.json/);
-  assert.match(report, /extraction\/build gap/);
+test('English Studies source bundle is either generated and verified or explicitly held as a build gap', () => {
+  const bundlePath = path.join(sourceDir, 'JSS2_ENGLISH.json');
+  if (existsSync(bundlePath)) {
+    const bundle = JSON.parse(readFileSync(bundlePath, 'utf8'));
+    assert.equal(bundle.source_id, 'JSS2_ENGLISH');
+    assert.equal(bundle.topic_count, 20);
+    assert.equal(bundle.topics.length, 20);
+    assert.equal(bundle.binary_sha256, fingerprints.find(row => row.source_id === 'JSS2_ENGLISH')?.sha256);
+    assert.ok(bundle.topics.every(topic => topic.source_material.trim().length > 500));
+  } else {
+    const report = readFileSync(path.join(jss2, 'JSS2_NERDC_OWNER_UPLOAD_RECONCILIATION.md'), 'utf8');
+    assert.match(report, /JSS2_ENGLISH_STUDIES\.json/);
+    assert.match(report, /extraction\/build gap/);
+  }
 });
 
 test('owner-uploaded revised NERDC PDFs retain fingerprint and approval boundaries', () => {
