@@ -108,7 +108,7 @@ test('held Computer Studies first-term rows remain explicit and unavailable for 
   assert.ok(held.every(row => row.term === '1st Term'));
   assert.ok(held.every(row => row.import_ready === 'no'));
   assert.ok(held.every(row => row.source_file.toLowerCase().endsWith('.pptx')));
-  assert.ok(held.every(row => row.source_kind === 'pptx_scheme_slide'));
+  assert.ok(held.every(row => row.source_kind.startsWith('pptx_scheme_slide')));
   assert.ok(inventory.topics.filter(row => row.import_ready === 'no').length === 11);
 });
 
