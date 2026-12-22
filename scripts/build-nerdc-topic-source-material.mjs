@@ -217,11 +217,21 @@ for (const source of sources) {
     const printedPageMatches = matchingPages.filter(pdfPage =>
       String(pdfPage.printed_page ?? '').trim() === String(tocPage).trim()
     );
-    const selectedPages = printedPageMatches.length === 1 ? printedPageMatches : matchingPages;
+    const previousPrintedPageMatches = matchingPages.filter(pdfPage =>
+      Number(pdfPage.printed_page) === Number(tocPage) - 1
+    );
+    const nextPrintedPageMatches = matchingPages.filter(pdfPage =>
+      Number(pdfPage.printed_page) === Number(tocPage) + 1
+    );
+    const selectedPages = printedPageMatches.length === 1 ? printedPageMatches
+      : previousPrintedPageMatches.length === 1 ? previousPrintedPageMatches
+      : nextPrintedPageMatches.length === 1 ? nextPrintedPageMatches
+      : matchingPages;
     if (selectedPages.length !== 1) {
       throw new Error(source.id + ': topic "' + topic + '" on TOC page ' + tocPage +
-        ' matched ' + matchingPages.length + ' PDF pages by exact topic-column heading and ' +
-        printedPageMatches.length + ' by printed-page number. Refusing ambiguous or missing mapping.');
+        ' matched ' + matchingPages.length + ' PDF pages by exact topic-column heading; printed-page matches: ' +
+        printedPageMatches.length + ' exact, ' + previousPrintedPageMatches.length + ' one page earlier, ' +
+        nextPrintedPageMatches.length + ' one page later. Refusing ambiguous or missing mapping.');
     }
     return { row, pageMaterial: selectedPages[0], matchTitle };
   });
