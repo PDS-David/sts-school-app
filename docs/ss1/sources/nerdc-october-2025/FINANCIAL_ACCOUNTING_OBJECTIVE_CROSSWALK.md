@@ -77,8 +77,22 @@ The First- and Third-Term source-alias approval references remain `PENDING-OWNER
   3. State the principles of double entry in accounting.
   4. Differentiate between debit and credit entry.
   5. Record transactions using double-entry principles.
-- **Legacy candidate:** First Term Week 3 ledger/journal and double-entry teaching.
-- **Disposition:** **Candidate overlap, partial.** The existing lesson explains debit/credit and double entry in a ledger/journal context. Verify the full principles and transaction-recording range, including whether the source's Week Three lesson covers every NERDC objective and all required transaction types.
+- **Legacy candidate:** First Term Weeks Four–Five “Double Entry Book-Keeping”; Week Three “Books of Accounts” provides ledger/journal context.
+- **Disposition:** **Strong legacy-source overlap; partial package implementation.** The source Weeks Four–Five explicitly teach the double-entry principle, debit/credit rules and transaction posting. The current Week Three ledger/journal supplement supports part of the objective set but is not a substitute for a complete double-entry lesson and approved assessment.
+
+#### First Term Weeks Three–Five objective-to-legacy/package evidence map
+
+| Revised NERDC objective | Legacy source evidence | Current package evidence | Disposition |
+|---|---|---|---|
+| Explain double entry in accounting. | Weeks Four–Five define double entry as recording both effects of a transaction in the ledger. | Week Three ledger/journal supplement explains debit/credit and double entry in context. | Direct source content; package implementation is partial and still under teacher review. |
+| State the purpose of double entry in accounting. | The source explains systematic recording and the need for corresponding debit/credit entries; the double-entry/trial-balance sections describe checking arithmetical accuracy. | Week Three lesson covers the ledger/journal purpose but does not establish the full Week Four–Five range. | Partial package coverage. |
+| State the principles of double entry in accounting. | Weeks Four–Five state that each transaction is recorded in two accounts, with one debit and one credit; the account receiving value is debited and the account giving value is credited. | Week Three lesson contains the basic debit/credit principle. | Direct source content; full package lesson/assessment remains pending. |
+| Differentiate between debit and credit entry. | Weeks Three–Five explain debit and credit sides, rules and examples across account types. | Week Three lesson includes debit/credit distinctions and examples. | Direct content overlap; the current lesson's ledger-format and MCQ review remains open. |
+| Record transactions using double-entry principles. | Weeks Four–Five provide entries for sales, purchases, returns, carriage, capital, drawings, expenses, income, assets and liabilities, with ledger posting and trial-balance context. | Week Three lesson includes journal/ledger posting but is not the full transaction set. | Partial package coverage; verify transaction-type range and assessment before approval. |
+
+**Source wording caution:** the Week Three legacy text says journal recording of credit transactions “does not follow the double entry principle” before describing posting to the ledger. Preserve that statement as source wording, but do not reproduce it as a general accounting rule without teacher correction. The Weeks Four–Five lesson is the explicit double-entry source.
+
+**Assessment evidence:** Weeks Four–Five include evaluation questions on the double-entry principle, debit/credit posting, ledger accounts and trial balance, plus weekend/theory exercises. The package retains `FINANCIAL-ACCOUNTING-T1-W03-ASSESSMENT-NO-KEY`; the ledger format, MCQ key and double-entry misconception require qualified teacher review. The current lesson is not certified as complete.
 
 ### 2. Assets, Liabilities and Equity
 - **Locator:** PDF 13; printed footer 2.
