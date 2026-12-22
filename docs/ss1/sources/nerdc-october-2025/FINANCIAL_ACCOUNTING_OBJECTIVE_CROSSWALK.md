@@ -323,8 +323,20 @@ All five revised objectives therefore require new, clearly labelled content and 
   3. Explain the reasons for discrepancy between the cash book and bank statement.
   4. Prepare an adjusted cash book.
   5. Prepare a bank reconciliation statement.
-- **Legacy candidate:** No current authored lesson identified.
-- **Disposition:** **New / unclear.** Requires document identification, adjusted cash-book work and a complete reconciliation statement; do not infer from cash-book coverage.
+- **Legacy candidate:** Third Term Week Two “Bank Reconciliation Statement”.
+- **Disposition:** **Strong legacy-source overlap; no current package lesson.** The source contains the documents, causes of discrepancy, adjusted cash book and full reconciliation procedure with a worked example.
+
+#### Third Term Week Two objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| State the meaning and importance of bank reconciliation. | The source defines a bank reconciliation statement and explains its purpose in identifying discrepancies and establishing the correct bank balance. | Direct content overlap. |
+| Identify documents used in bank reconciliation and their importance. | The source uses the cash book/bank account and bank statement, and explains the bank statement's contents and uses. | Direct content overlap; verify any additional documents required by the revised objective. |
+| Explain reasons for discrepancies between the cash book and bank statement. | The source explains unpresented/uncredited cheques, bank charges, dividends, standing orders, credit transfers, direct debits, dishonoured cheques, interest and bank errors. | Direct content overlap. |
+| Prepare an adjusted cash book. | The source gives a three-step procedure and a worked example updating the cash book for dishonoured cheques, credit transfers, standing orders and bank charges. | Direct content overlap. |
+| Prepare a bank reconciliation statement. | The source provides the reconciliation procedure and a full numerical example reconciling the adjusted cash-book balance to the bank-statement balance. | Direct content overlap. |
+
+**Assessment evidence:** the source includes evaluation questions on bank statements/reconciliation, a full worked case, weekend numerical problems and theory questions on reasons for reconciliation and items added to balances. No answer key or mark allocation is supplied. Historical names/figures in examples should be refreshed or clearly labelled as illustrative. The current Financial Accounting package has no Bank Reconciliation lesson.
 
 ### 12. The Trial Balance
 - **Locator:** PDF 24; printed footer 13.
