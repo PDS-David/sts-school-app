@@ -197,8 +197,19 @@ All five revised objectives therefore require new, clearly labelled content and 
   2. Explain the purpose and uses of books of prime entry.
   3. Identify various books of prime entry.
   4. Accurately record transactions in appropriate books of prime entry.
-- **Legacy candidate:** First Term Week 3 journal/book-of-original-entry lesson.
-- **Disposition:** **Partial candidate.** The current lesson covers the journal as a book of original entry, but full coverage of the range of books of prime entry and recording in each has not been verified.
+- **Legacy candidate:** First Term Week Three “Books of Accounts” (ledger/journal) and Weeks Nine–Ten “Subsidiary Books”.
+- **Disposition:** **Strong legacy-source overlap; partial package implementation.** The source defines books of prime entry, explains their purpose and provides a range of subsidiary books and worked posting/preparation examples. The current Week Three lesson covers only the ledger/journal portion.
+
+#### First Term Weeks Three and Nine–Ten objective-to-legacy/package evidence map
+
+| Revised NERDC objective | Legacy source evidence | Current package evidence | Disposition |
+|---|---|---|---|
+| State the meaning of books of prime entry. | Week Nine–Ten defines subsidiary books/books of original entry as books in which transactions are first recorded before posting to the ledger. | Week Three ledger/journal lesson explains the journal as a subsidiary book for credit transactions. | Direct source content; package definition is partial. |
+| Explain the purpose and uses of books of prime entry. | The source explains recording credit transactions, summarizing detail, reducing ledger entries and dividing bookkeeping work among staff. | Week Three lesson covers the journal's temporary record/posting purpose. | Partial package coverage. |
+| Identify the various books of prime entry. | Weeks Nine–Ten cover sales day book, purchases day book, returns inward/outward books, cash book, petty cash book and journal proper (including relevant fixed-asset entries). | Week Three lesson identifies ledger and journal but not the full range. | Direct source content; package coverage incomplete. |
+| Accurately record transactions in appropriate books of prime entry. | Weeks Nine–Ten include formats, worked examples, preparation of subsidiary books and transfer of totals to ledger; Week Three provides journal/ledger examples. | Current Week Three lesson records some transactions but not the full set of subsidiary books. | Strong source candidate; package practice/assessment incomplete. |
+
+**Assessment evidence:** Weeks Nine–Ten contain evaluation questions, worked examples, weekend assignments and theory questions on subsidiary-book purposes, formats, recording and posting totals. No answer key or mark allocation is supplied. The current Week Three lesson does not close the full Books of Prime Entry topic.
 
 ### 7. The Ledger
 - **Locator:** PDF 18; printed footer 7.
