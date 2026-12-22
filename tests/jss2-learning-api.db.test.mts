@@ -101,13 +101,13 @@ test('JSS 2 student can discover topics, open a lesson with practice, and comple
     );
     const users = await query(
       'INSERT INTO users(username,password_hash,role,full_name,school_code,is_active,pending_admin_review) ' +
-      'VALUES($1,\\'test-hash\\',\\'student\\',\\'JSS2 API Student\\',$2,TRUE,FALSE) RETURNING id',
+      'VALUES($1,\'test-hash\',\'student\',\'JSS2 API Student\',$2,TRUE,FALSE) RETURNING id',
       [username, schoolCode],
     );
     userId = String(users.rows[0].id);
     const students = await query(
       'INSERT INTO students(full_name,class_name,school_code,admission_number,user_id) ' +
-      'VALUES(\\'JSS2 API Student\\',\\'JSS 2\\',$1,$2,$3) RETURNING id',
+      'VALUES(\'JSS2 API Student\',\'JSS 2\',$1,$2,$3) RETURNING id',
       [schoolCode, admission, userId],
     );
     studentId = String(students.rows[0].id);
@@ -118,15 +118,15 @@ test('JSS 2 student can discover topics, open a lesson with practice, and comple
     );
     subjectId = Number(subjects.rows[0].id);
     const terms = await query(
-      'INSERT INTO terms(name,academic_year,school_code,is_current) VALUES(\\'1st Term\\',$1,$2,TRUE) RETURNING id',
+      'INSERT INTO terms(name,academic_year,school_code,is_current) VALUES(\'1st Term\',$1,$2,TRUE) RETURNING id',
       ['JSS2-API/' + suffix, schoolCode],
     );
     termId = Number(terms.rows[0].id);
     const topics = await query(
       'INSERT INTO topics ' +
       '(school_code,subject_id,class_name,term_id,title,description,term_label,order_index,source_reference,source_file,created_by) ' +
-      'VALUES($1,$2,\\'JSS 2\\',$3,\\'Number Bases\\',\\'A source-backed JSS 2 mathematics topic\\',\\'1st Term\\',1,' +
-      '\\'Verified JSS2 source material for number bases.\\',\\'JSS2 1ST TERM/MATHEMATICS.docx\\',$4) RETURNING id',
+      'VALUES($1,$2,\'JSS 2\',$3,\'Number Bases\',\'A source-backed JSS 2 mathematics topic\',\'1st Term\',1,' +
+      '\'Verified JSS2 source material for number bases.\',\'JSS2 1ST TERM/MATHEMATICS.docx\',$4) RETURNING id',
       [schoolCode, subjectId, termId, userId],
     );
     topicId = Number(topics.rows[0].id);
