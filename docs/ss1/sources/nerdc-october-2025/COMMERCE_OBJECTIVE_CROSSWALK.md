@@ -451,6 +451,24 @@ This check confirms page-level objective counts and source-page locators. It doe
 | 26 Overview of Entrepreneurship | Possible occupation/business-ownership context | Partial/unclear |
 | 27 Entrepreneurial Opportunities in Commerce | Possible occupation/business-ownership context | Partial/unclear |
 
+## Legacy source archive and scheme/body verification — 2026-12-22
+
+The original 61-member legacy archive was inspected. Its SHA-256 is `024487129a86c3a89e55293b3ad71b0dfe8b8969ea55bbc64dbfdc17565c9a3e`. The three Commerce source members below were extracted and independently hashed; each hash matches the corresponding `sources[]` record in the current `commerce.json` package on `master`.
+
+| Term | Exact archive member | Package source ID | SHA-256 match |
+|---|---|---|---|
+| First | `SSS 1/1st Term SS1_/1ST TERM S1 COMMERCE.doc` | `SS1-SRC-d96373071a7e` | `ba6b7fee7987713d60e598066f9f718d1ad042e38e09507a7980b087b577c42a` |
+| Second | `SSS 1/2nd Term SS1_/commerce.docx` | `SS1-SRC-0ccdf9dd3768` | `c18e26659058445f2341ca9365be0eaa71cceea88e388731fc98da531a2add86` |
+| Third | `SSS 1/3rd Term SS1_/3RD TERM S1 COMMERCE.doc` | `SS1-SRC-d436db5f412d` | `a5d127fef6807a87a063f71c20c404036e476a46032037ffd74da12a72995589` |
+
+**Scheme/body findings:**
+
+- **First Term:** the scheme lists Weeks 1–10 as Meaning/Scope/Functions; Occupation; Production; Division of Labour/Specialization/Exchange; Retail Trade; Small-Scale Retailing; Large-Scale Retailing; Modern Trends in Retailing; Wholesale Trade; and Warehousing. The source body contains corresponding week sections. Existing Week One scope, history, assessment and rights blockers remain; the source's presence does not make that week deliverable.
+- **Second Term:** the scheme lists Week 3 as “Export procedure involved in foreign trade”, but the body heading is “Concepts of International Trade” and its visible content concerns terms of trade, visible/invisible imports and exports, balance-of-payments deficits and related measures. No stepwise export-procedure lesson is evidenced under that heading. The scheme also lists Week 10 “Documents involved in transportation”, but the file contains no Week Ten body section; the foreign-trade documents taught under Week Four are not a substitute for transportation-document coverage.
+- **Third Term:** the scheme/body inventory includes sole proprietorship, partnership (Weeks 2–3), money, Central Bank, commercial banks, the cheque system, negotiable instruments and other financial institutions. These are candidate legacy sources only; objective-level and assessment equivalence still needs checking.
+
+The three source-alias approval references remain `PENDING-OWNER`. Hash confirmation and content inspection do not constitute owner approval, teacher approval or revised-curriculum equivalence.
+
 ## 4. Source discrepancies and package blockers retained
 
 1. **TOC/topic title discrepancy:** the TOC prints topic 5 as “Retain Trade”; the topic page prints “Retail Trade”. The topic-page title is the direct instructional heading, but the source mismatch remains recorded. Do not silently rewrite the TOC.
@@ -466,7 +484,7 @@ This check confirms page-level objective counts and source-page locators. It doe
 
 - Inspect all 27 rendered NERDC topic pages and confirm each objective, topic heading, outcome, focal competence, detailed content, learning activities, resources and evaluation guide.
 - For each of the 143 objectives, record the exact legacy source member/term/week/line locator, current package coverage ID (if any), lesson objective/body locator, assessment locator and disposition: verified / partial / missing / conflicting / unresolved. No topic-title-only match can become “verified”.
-- Read and reconcile the actual legacy source bodies for the First-, Second- and Third-Term candidate topics; distinguish scheme headings from taught content and assessment.
+- Complete the objective-by-objective mapping from the now hash-verified First-, Second- and Third-Term source bodies to exact NERDC objectives, package coverage IDs, lesson sections and assessment evidence; distinguish scheme headings from taught content and assessment.
 - Resolve the current package's 16 blocking items and source-alias owner actions without inventing approvals or altering original source text.
 - Prepare a separate owner decision register for any new/revised topics that require school adoption, term/week placement, subject-expert authorship or safe mock digital activities.
 - Keep package status PENDING and student delivery disabled until the source-fidelity, content, assessment, rights, approval and verification gates pass.
