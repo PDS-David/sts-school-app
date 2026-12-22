@@ -277,8 +277,21 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
   2. Describe the sectors of the Nigerian economy.
   3. Identify the contributions of the Nigerian economic sectors.
   4. Discuss the challenges facing each economic sector and suggest possible solutions.
-- **Legacy candidate:** No exact authored lesson identified; possible legacy sector/agriculture material requires direct inspection.
-- **Disposition:** **New / unclear.** Verify the primary, secondary and tertiary sector treatment, their contributions and challenges. Do not equate a single agriculture topic with the whole structure of the Nigerian economy.
+- **Legacy candidate:** Third Term Week Eight “The Nature of the Nigerian Economy” (structure, industries, sector contributions and six geo-political zones); related underdevelopment/development material in Second Term.
+- **Disposition:** **Strong legacy-source overlap; no current package lesson.** The source explicitly defines the structure, identifies sectors and describes contributions, but sector-by-sector challenges/solutions and current Nigerian data require substantial review.
+
+#### Third Term Week Eight objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the structure of the Nigerian economy. | Week Eight defines economic structure and outlines production, general commerce, services, financial institutions, government and miscellaneous activities. | Direct content overlap. |
+| Describe the sectors of the Nigerian economy. | The source describes primary, secondary and tertiary sectors and gives industry types (processing, manufacturing, craft, mining and services). | Direct content overlap. |
+| Identify the contributions of the Nigerian economic sectors. | The source explains primary-sector raw materials/food/employment/income, secondary-sector processing/value addition/employment and tertiary-sector distribution/services/employment. | Direct content overlap. |
+| Discuss the challenges facing each economic sector and suggest possible solutions. | The source describes structural imbalance, oil dependence, underdeveloped industry, import dependence, unemployment/inflation and the 1986 Structural Adjustment Programme. It does not systematically identify current challenges and practical solutions for each sector. | Partial. |
+
+**Additional source material:** the same week describes economic activities in Nigeria's six geo-political zones. This may support enrichment but is not a substitute for the four revised objectives.
+
+**Assessment and source-quality evidence:** Week Eight includes evaluation questions on the structure, industrialization, sector contributions and geo-political zones; weekend/theory questions ask about Nigeria's economic structure and sector activities. No answer key is supplied. Claims about pre-oil dependence, the 1970/1981/1986 timeline, the 1986 SAP and the origin/status of the six geo-political zones are historical source claims, not verified current facts; check them against reliable sources before teaching. The current Economics package has no dedicated Structure of the Nigerian Economy lesson.
 
 ### 11. Agriculture
 - **Locator:** PDF 22; printed footer 11.
