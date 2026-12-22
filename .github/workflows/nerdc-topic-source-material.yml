@@ -163,7 +163,7 @@ jobs:
               f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(intake).as_posix()}"
               for path in sorted(item for item in intake.rglob('*') if item.is_file() and item != manifest)
           ]
-          manifest.write_text("\\n".join(lines) + "\\n", encoding='utf-8')
+          manifest.write_text("\n".join(lines) + "\n", encoding='utf-8')
           print(f"Refreshed JSS2 intake manifest: {len(lines)} files.")
           PY
 
