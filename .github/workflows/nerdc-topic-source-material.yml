@@ -9,6 +9,7 @@ on:
     paths:
       - '.github/workflows/nerdc-topic-source-material.yml'
       - 'scripts/build-nerdc-topic-source-material.mjs'
+      - 'scripts/discover-nerdc-primary4-primary5-pdfs.sh'
       - 'docs/curriculum/**/NERDC_*_TOC.csv'
       - 'tests/nerdc-topic-source-material.test.mjs'
 
@@ -70,6 +71,9 @@ jobs:
           done < docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv
           echo "NERDC_TEXT_DIR=$text_dir" >> "$GITHUB_ENV"
 
+      - name: Discover official Primary 4 and Primary 5 NERDC source PDFs
+        run: bash scripts/discover-nerdc-primary4-primary5-pdfs.sh
+
       - name: Build per-topic source material bundles
         run: node scripts/build-nerdc-topic-source-material.mjs --text-dir "$NERDC_TEXT_DIR" --output-dir docs/curriculum/nerdc-source-material
 
@@ -82,7 +86,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/curriculum/nerdc-source-material/
+          git add docs/curriculum/nerdc-source-material/ docs/curriculum/inventory-evidence/NERDC_PRIMARY4_PRIMARY5_PORTAL_DISCOVERY.csv docs/curriculum/inventory-evidence/primary4-primary5-official-toc/
           if git diff --cached --quiet; then
             echo "No generated source-material changes to commit."
           else
