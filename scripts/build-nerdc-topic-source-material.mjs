@@ -90,7 +90,7 @@ function findTopicHeading(lines, title) {
   const headerColumnEnd = header ? header.search(/\bPERFORMANCE\b/i) : -1;
   const columnEnd = objectiveStarts[0] ?? headerColumnEnd;
   if (columnEnd <= 0) return -1;
-  const cells = lines.map(line => line.trim());
+  const cells = lines.map(line => line.slice(0, columnEnd).trim());
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
     const fragments = [];
