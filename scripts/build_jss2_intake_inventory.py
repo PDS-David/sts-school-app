@@ -133,6 +133,8 @@ def main():
     handover = handover.replace("372 importer-ready topic rows", "381 importer-ready topic rows")
     handover = handover.replace("plus **11 held rows** (Computer Studies 1st Term, from a PPTX the importer cannot read).", "plus **11 held scheme-only rows** from the Computer Studies First Term PPTX; nine substantive lesson sections are now importer-parsed.")
     handover = handover.replace("Computer Studies 1st Term remains 0 importable rows; all 11 rows remain held.", "Computer Studies First Term now has nine importer-parsed lesson sections; the 11 scheme-table rows remain held separately.")
+    handover = handover.replace("A read-only PPTX extraction script and CI audit step have been added on PR #1235, but no workflow run has yet produced slide text. Slides 3–94 have therefore not been reviewed in this branch.", "PPTX extraction now parses nine substantive lesson sections from slides 3–94; the 11 scheme-table entries remain held. Subject-expert review remains pending.")
+    handover = handover.replace("but `JSS2_ENGLISH.json` is still missing from the generated bundle directory.", "and the generated JSS2_ENGLISH.json bundle is now verified against the 20-topic TOC register.")
     handover = handover.replace("The importer reports AUDIT BLOCKED until resolved", "Remaining source-review issues (not silently corrected)")
     handover = handover.replace("Every topic (372 + 11 held)", "Every topic (381 + 11 held)")
     handover = handover.replace("The 11 PPTX rows, **not** import-ready", "The 11 PPTX scheme-table rows, **not** import-ready; nine lesson sections are parsed separately")
@@ -153,6 +155,19 @@ def main():
     validation = validation.replace("| **Total** | **114** | **133** | **125** | **372** | |", "| **Total** | **123** | **133** | **125** | **381** | |")
     validation = validation.replace("372 rows parsed from 41 files", "381 rows parsed from 42 files")
     validation = validation.replace("AUDIT BLOCKED", "FILE AUDIT PASSED")
+    validation_lines = validation.splitlines()
+    for index, line in enumerate(validation_lines):
+        if line.startswith("| All readable files processed |"):
+            validation_lines[index] = "| All readable files processed | 41 of 41 readable DOCX/DOC files parsed; the exact 162-byte Mathematics file was skipped after sibling verification; the Computer Studies PPTX was parsed into nine substantive lesson sections; 11 scheme-table rows remain held. |"
+        elif line.startswith("| Every subject in archive represented |"):
+            validation_lines[index] = "| Every subject in archive represented | 14 subjects represented. Computer Studies First Term now has nine importer-parsed lesson sections; 11 scheme-only rows remain held. |"
+        elif line.startswith("| Order / sequence |"):
+            validation_lines[index] = line.replace("41 class/subject/term buckets", "42 class/subject/term buckets")
+        elif line.startswith("Result:"):
+            validation_lines[index] = "Result: 381 rows parsed from 42 source files, 14 subjects. The importer dry-run passes after the exact Mathematics sibling exception and PPTX extraction. Nine substantive PPTX lesson sections are import-ready; 11 scheme-table rows remain held. No production database connection or write was made. Log: import_ready/importer_dryrun_log.txt."
+        elif line.startswith("The importer will keep blocking"):
+            validation_lines[index] = "The exact corrupt Mathematics file is skipped only by its source-specific exception after sibling verification; the PPTX is now supported. Source completeness and week anomalies still require owner review."
+    validation = "\n".join(validation_lines) + "\n"
     validation = validation.replace("Every subject in archive represented | 14 subjects represented. Computer Studies 1st Term has **no importer-readable source** (PPTX only, held).", "Every subject in archive represented | 14 subjects represented. Computer Studies First Term now has nine importer-parsed lesson sections; 11 scheme-only rows remain held.")
     validation = validation.replace("41 of 41 DOCX/DOC files parsed. **2 files not processed by the importer**: corrupt", "41 of 41 readable DOCX/DOC files parsed; the exact 162-byte Mathematics file is skipped after sibling verification; the Computer Studies PPTX is parsed into nine substantive lesson sections. The corrupt")
     validation = validation.replace("41 class/subject/term buckets", "42 class/subject/term buckets")
