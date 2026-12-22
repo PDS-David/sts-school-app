@@ -663,7 +663,8 @@ Always run once WITHOUT --yes first to see the full breakdown.`);
         ' exists=' + existsSync(sibling));
       if (existsSync(sibling)) {
         try {
-          const siblingText = await extractText(sibling);
+          const siblingRawText = await extractText(sibling);
+          const siblingText = applyJss2SourceTextResolution(path.basename(sibling), inferTermName(sibling) ?? '1st Term', siblingRawText);
           const siblingTopics = parseTopics(siblingText);
           console.log('[JSS2-MATH-EXCLUSION] siblingTopics=' + siblingTopics.length +
             ' first=' + JSON.stringify(siblingTopics[0]?.weekLabel) +
