@@ -233,3 +233,27 @@ The following stable IDs correspond to the objective register. This mapping is a
 ## Status
 
 This is an authored, unsequenced draft for NERDC Topic 6. It does not change the package JSON, source registry, database, deployment or student-delivery state. The existing SS2 Agricultural Science package remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.
+
+
+## Practical observation checklist — authored supplement
+
+For a supervised nursery-model or seedling-transplant activity, record whether the learner:
+- selects a suitable nursery location and explains access to water, drainage and protection;
+- labels the nursery beds/containers and access paths on a simple layout;
+- prepares a clean, suitable growing medium using teacher-approved materials;
+- handles seed or seedlings carefully and follows the correct planting depth/spacing for the named crop;
+- demonstrates careful watering and protection from excessive sun, pests and weeds;
+- explains hardening-off and why it reduces transplant shock;
+- handles the seedling/root ball carefully during transplanting; and
+- records the date, crop/species, seed source and observations.
+
+The checklist must be adapted to the named crop/species. It does not establish a universal seed depth, spacing, watering frequency or hardening-off period.
+
+## References
+
+- NERDC, SS2 Agricultural Science curriculum, physical PDF page 19.
+- FAO, *Agroforestry*: planting should be timed to favourable climatic conditions and follow-up work includes seedling protection, weeding, irrigation and monitoring. https://www.fao.org/sustainable-forest-management-toolbox/modules/agroforestry/1/en
+- World Agroforestry, *Nursery Productions*: nursery tending, watering, weeding, root pruning and hardening-off guidance. https://studylib.net/doc/8978451/nursery-productions---world-agroforestry-centre
+
+These are general references. Crop/species-specific propagation and transplanting instructions must be verified with current local extension guidance.
+
