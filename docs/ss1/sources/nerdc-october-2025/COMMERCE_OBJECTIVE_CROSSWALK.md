@@ -9,7 +9,7 @@
 
 This working audit transcribes the NERDC performance objectives for all 27 topic pages and records the most plausible legacy source/package alignment. It is an objective inventory and first-pass crosswalk, not proof that the existing source or lesson meets the revised objectives.
 
-The 27 NERDC topics contain **143 performance-objective statements**. The objective wording below is transcribed from the performance-objective column with line wrapping normalized. A complete final source-fidelity pass must inspect the rendered page images for all 27 pages, and compare each objective against exact legacy lesson text, package coverage entries, assessments and lesson bodies.
+The 27 NERDC topics contain **143 performance-objective statements**. The objective wording below is transcribed from the performance-objective column with line wrapping normalized. The rendered page images for all 27 topic pages have now been inspected for layout and locator discrepancies. The objective markers were independently counted from the PDF text layer by page; all 27 page-level counts match the crosswalk and total 143. This verifies the topic-page count structure, not yet every transcribed word or equivalence to legacy lesson text, package coverage, assessments and lesson bodies; those comparisons remain separate work.
 
 **Current package snapshot on master**
 - Package status: `PENDING`.
@@ -20,6 +20,43 @@ The 27 NERDC topics contain **143 performance-objective statements**. The object
 - No revised NERDC objective is marked verified by this document.
 
 Candidate overlap means only that a legacy week/topic may be relevant. It does not prove objective equivalence. “New/unclear” means no exact legacy teaching or approved lesson has yet been evidenced; it is not authority to create a new package or remove existing content.
+
+## Source-page visual and objective-count check — 2026-12-22
+
+All 27 rendered topic pages (physical PDF pages 13–39; printed footers 1–27) were inspected. An independent count of the numbered performance-objective entries in the source PDF text layer matches the objective list under every topic heading in this crosswalk.
+
+| Topic | Printed footer / PDF page | Source objectives | Crosswalk objectives |
+|---:|---:|---:|---:|
+| 1 | 1 / 13 | 6 | 6 |
+| 2 | 2 / 14 | 5 | 5 |
+| 3 | 3 / 15 | 4 | 4 |
+| 4 | 4 / 16 | 5 | 5 |
+| 5 | 5 / 17 | 6 | 6 |
+| 6 | 6 / 18 | 6 | 6 |
+| 7 | 7 / 19 | 6 | 6 |
+| 8 | 8 / 20 | 5 | 5 |
+| 9 | 9 / 21 | 5 | 5 |
+| 10 | 10 / 22 | 5 | 5 |
+| 11 | 11 / 23 | 5 | 5 |
+| 12 | 12 / 24 | 6 | 6 |
+| 13 | 13 / 25 | 6 | 6 |
+| 14 | 14 / 26 | 5 | 5 |
+| 15 | 15 / 27 | 6 | 6 |
+| 16 | 16 / 28 | 5 | 5 |
+| 17 | 17 / 29 | 5 | 5 |
+| 18 | 18 / 30 | 6 | 6 |
+| 19 | 19 / 31 | 6 | 6 |
+| 20 | 20 / 32 | 4 | 4 |
+| 21 | 21 / 33 | 5 | 5 |
+| 22 | 22 / 34 | 6 | 6 |
+| 23 | 23 / 35 | 4 | 4 |
+| 24 | 24 / 36 | 5 | 5 |
+| 25 | 25 / 37 | 6 | 6 |
+| 26 | 26 / 38 | 5 | 5 |
+| 27 | 27 / 39 | 5 | 5 |
+| **Total** | **27 pages** | **143** | **143** |
+
+This check confirms page-level objective counts and source-page locators. It does not replace a word-for-word transcription check or the separate objective-to-legacy-lesson, package-coverage and assessment evidence review.
 
 ## 2. NERDC topics and performance objectives
 
