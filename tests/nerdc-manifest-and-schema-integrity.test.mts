@@ -71,16 +71,30 @@ test('importer-supported sources are an explicit subset of the manifest with ide
   const ids = Object.keys(importerIdentity);
   assert.ok(ids.length > 0, 'importer identity table could not be parsed');
   assert.deepEqual(Object.keys(importerSha).sort(), [...ids].sort(), 'identity and sha tables cover different sources');
+  const ownerUploadAudit = JSON.parse(read('docs/curriculum/inventory-evidence/OWNER_UPLOAD_BUILD_AUDIT_BATCH3.json'));
+  let importable = 0;
   for (const id of ids) {
     const src = mjsExpected.find(s => s.id === id);
-    assert.ok(src, id + ': importer source is not in the extraction manifest');
-    assert.equal(importerIdentity[id].class, src.cls, id + ': class differs from manifest');
-    assert.equal(importerIdentity[id].subject, src.subject, id + ': subject differs from manifest');
-    const fp = fingerprints.find(f => f.source_id === id);
-    assert.ok(fp, id + ': no row in NERDC_OFFICIAL_PDF_FINGERPRINTS.csv');
-    assert.equal(importerSha[id], fp.sha256, id + ': importer SHA-256 differs from the fingerprint register');
+    if (src) {
+      assert.equal(importerIdentity[id].class, src.cls, id + ': class differs from extraction manifest');
+      assert.equal(importerIdentity[id].subject, src.subject, id + ': subject differs from extraction manifest');
+      const fp = fingerprints.find(f => f.source_id === id);
+      assert.ok(fp, id + ': no row in NERDC_OFFICIAL_PDF_FINGERPRINTS.csv');
+      assert.equal(importerSha[id], fp.sha256, id + ': importer SHA-256 differs from the fingerprint register');
+      importable += src.count;
+    } else {
+      // Owner-uploaded bundles have a separate exact-PDF audit; they are not outputs
+      // of the public-URL extraction builder and must not be forced into its manifest.
+      const bundle = JSON.parse(read('docs/curriculum/nerdc-source-material/' + id + '.json'));
+      const audit = ownerUploadAudit[id];
+      assert.ok(audit, id + ': no exact-hash owner-upload audit record');
+      assert.equal(importerIdentity[id].class, bundle.class, id + ': class differs from owner-upload bundle');
+      assert.equal(importerIdentity[id].subject, bundle.subject, id + ': subject differs from owner-upload bundle');
+      assert.equal(importerSha[id], audit.sha256, id + ': importer SHA-256 differs from owner-upload audit');
+      assert.equal(bundle.binary_sha256, audit.sha256, id + ': bundle SHA-256 differs from owner-upload audit');
+      importable += bundle.topic_count;
+    }
   }
-  const importable = mjsExpected.filter(s => importerIdentity[s.id]).reduce((sum, s) => sum + s.count, 0);
   const notImported = mjsExpected.filter(s => !importerIdentity[s.id]).map(s => s.id);
   t.diagnostic('importer handles ' + ids.length + ' sources / ' + importable + ' topics; extraction-only (static package delivery): ' + notImported.join(', '));
 });
