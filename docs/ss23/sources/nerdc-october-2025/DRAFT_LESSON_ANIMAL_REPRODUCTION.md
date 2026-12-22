@@ -156,6 +156,18 @@ These questions are newly authored for this draft and are not represented as ver
 
 **Total: 20 marks.** Accept equivalent scientifically accurate responses. Do not require exact cycle lengths, gestation periods or breeding schedules unless a species-specific approved source is supplied.
 
+
+## Objective-level traceability
+
+| Objective ID | NERDC performance objective | Draft lesson evidence | Evidence still required |
+|---|---|---|---|
+| AG2-NERDC-PO-24-01 | Enumerate functions of male and female reproductive organs. | Reproductive-organ sections, labelled diagrams and authored assessment. | Animal-science/veterinary review of organ names/functions and marked learner diagram. |
+| AG2-NERDC-PO-24-02 | Discuss reproductive processes in farm animals. | Puberty/oestrus/ovulation/mating/fertilisation/pregnancy/birth sequence and authored assessment. | Species-specific review; no exact cycle/gestation values without approved source. |
+| AG2-NERDC-PO-24-03 | Describe lactation in farm animals. | Lactation, milk production/release and colostrum sections; authored assessment. | Veterinary review and marked learner explanation. |
+| AG2-NERDC-PO-24-04 | Identify factors affecting reproduction in farm animals. | Nutrition, health, environment, management and breeding-record factors; case questions. | Specialist review of factors and marked learner response. |
+
+**NERDC competency:** critical thinking is proposed through reproductive-process sequencing and case analysis; teachers should mark the reasoning and evidence rather than infer it from group participation.
+
 ## Evidence and approval required before package integration
 
 - Subject lead and animal-science specialist review organ names, functions, reproductive sequence and species-specific differences.
