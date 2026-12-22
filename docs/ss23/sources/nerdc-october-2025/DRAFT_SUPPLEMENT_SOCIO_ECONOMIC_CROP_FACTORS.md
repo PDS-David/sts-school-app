@@ -144,6 +144,15 @@ These questions are newly authored for this draft and are not represented as ver
 
 **Total: 20 marks.** Accept equivalent scientifically accurate responses. A learner should explain how a factor influences production, not merely repeat the factor's name.
 
+
+## Objective-level traceability
+
+| Objective ID | NERDC performance objective | Supplement evidence | Evidence still required |
+|---|---|---|---|
+| AG2-NERDC-PO-12-04 | Identify socio-economic factors and how its affect crop production. | Sections 1–2 address labour, capital, technology, land tenure and government policies; the case study and authored Questions 2–5 assess identification and effects. | Subject-lead review against the exact NERDC knowledge list; local examples checked; marked learner case-study response. |
+
+This supplement addresses only the socio-economic objective. It does not replace the existing climatic, edaphic or biological sections and does not by itself verify the other three Topic 12 objectives. The NERDC competencies/values of environmental literacy and ICT/digital competence should be assessed through evidence of responsible resource reasoning and source evaluation in the wider lesson, not inferred from this supplement alone.
+
 ## Evidence and approval required before package integration
 
 - Subject lead approves the supplement and its relationship to the existing T1 W7 lesson.
