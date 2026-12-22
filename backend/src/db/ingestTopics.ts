@@ -68,6 +68,7 @@ import { readFileSync, readdirSync, statSync } from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'node:url';
 import mammoth from 'mammoth';
+import JSZip from 'jszip';
 import { findApprovedRtfConversion, verifyApprovedConversionRows, type ApprovedRtfConversion } from './approvedRtfConversions.js';
 // @ts-ignore — word-extractor ships no types
 import WordExtractor from 'word-extractor';
@@ -288,7 +289,7 @@ const SUBJECT_PATTERNS: Array<[RegExp, string]> = [
 // filename fragment. Still surfaced in the dry-run report for review.
 function cleanUnmatchedSubjectToken(raw: string): string {
   return raw
-    .replace(/\.(docx?|docm|rtf)$/i, '')
+    .replace(/\.(docx?|docm|rtf|pptx)$/i, '')
     .replace(/\b(1st|2nd|3rd|ist|iind|iiird|first|second|third)\s*term\b/gi, '')
     .replace(/[_\-]+/g, ' ')
     .replace(/\s+/g, ' ')
@@ -336,6 +337,7 @@ function walk(dir: string, unsupported: string[], errors: Array<{ file: string; 
       const st = statSync(full);
       if (st.isDirectory()) walk(full, unsupported, errors, out);
       else if (/\.(docx|docm|doc)$/i.test(entry)) out.push(full);
+      else if (/^E- note Jss 2\.pptx$/i.test(entry) && /JSS2 1ST TERM_/i.test(full)) out.push(full);
       else if (UNSUPPORTED_DOCUMENT.test(entry)) unsupported.push(full);
     } catch (e: any) {
       errors.push({ file: full, error: e.message });
@@ -345,7 +347,32 @@ function walk(dir: string, unsupported: string[], errors: Array<{ file: string; 
 }
 
 // ── Text extraction ────────────────────────────────────────────────────────
+/** Extract slide text from the exact legacy JSS2 Computer Studies PPTX. */
+export async function extractPptxText(filePath: string): Promise<string> {
+  const archive = await JSZip.loadAsync(readFileSync(filePath));
+  const slideNames = Object.keys(archive.files)
+    .filter(name => /^ppt\/slides\/slide\d+\.xml$/i.test(name))
+    .sort((a, b) => Number(a.match(/slide(\d+)/i)?.[1]) - Number(b.match(/slide(\d+)/i)?.[1]));
+  const decodeXml = (value: string) => value
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_match, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_match, code: string) => String.fromCodePoint(parseInt(code, 16)));
+  const slides: string[] = [];
+  for (const name of slideNames) {
+    const slideNumber = Number(name.match(/slide(\d+)/i)?.[1]);
+    const xml = await archive.file(name)!.async('string');
+    const paragraphs = xml.split(/<a:p(?:\s[^>]*)?>/).slice(1).map(paragraph =>
+      [...paragraph.matchAll(/<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>/g)]
+        .map(match => decodeXml(match[1])).join(''),
+    ).filter(text => text.trim().length > 0);
+    if (paragraphs.length) slides.push(`SLIDE ${slideNumber}\n${paragraphs.join('\n')}`);
+  }
+  return slides.join('\n\n');
+}
+
 async function extractText(filePath: string): Promise<string> {
+  if (/\.pptx$/i.test(filePath)) return extractPptxText(filePath);
   if (/\.(docx|docm)$/i.test(filePath)) {
     if (isJss3EquationSource(filePath)) {
       // JSS3 Mathematics only: mammoth drops Word equations, so rewrite them as text runs first (OB-14).
