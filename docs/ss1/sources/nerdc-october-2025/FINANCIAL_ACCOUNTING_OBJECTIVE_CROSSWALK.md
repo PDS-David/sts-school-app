@@ -9,7 +9,7 @@
 
 This working register transcribes the NERDC performance objectives for all 17 topics. The topic pages contain **87 performance-objective statements**. The source text has been line-wrap normalized. The rendered page images for all 17 topic pages have now been inspected for layout and locator discrepancies. The numbered performance-objective entries were independently counted from the PDF text layer by topic page; all 17 page-level counts match the crosswalk and total 87. The intervening physical PDF pages 19, 25, 27 and 31 are continuation pages, not additional topic pages. This verifies topic-page count structure, not yet every transcribed word or equivalence to legacy lesson text, package coverage, assessments and lesson bodies; those comparisons remain separate work.
 
-A candidate legacy alignment is not proof of equivalence. The current package has only two authored lessons; neither the scheme heading nor the presence of an indexed coverage row establishes that a revised objective is taught and assessed.
+A candidate legacy alignment is not proof of equivalence. The current package has only two authored lessons; neither the scheme heading nor the presence of an indexed coverage row establishes that a revised objective is taught and assessed. The three legacy source-member hashes now match the package records, but objective-level lesson and assessment equivalence remains unverified.
 
 **Current package snapshot on master**
 - Package status: `PENDING`.
@@ -46,6 +46,24 @@ All 17 topic pages were visually inspected. Their physical PDF pages and printed
 | **Total** | **17 topic pages** | **87** | **87** |
 
 This check confirms topic-page objective counts and source-page locators. It does not replace a word-for-word transcription check or the separate objective-to-legacy-lesson, package-coverage and assessment evidence review.
+
+## Legacy source archive and scheme/body verification — 2026-12-22
+
+The original 61-member legacy archive was inspected. Its SHA-256 is `024487129a86c3a89e55293b3ad71b0dfe8b8969ea55bbc64dbfdc17565c9a3e`. The three Financial Accounting source members below were extracted and independently hashed; each hash matches the corresponding `sources[]` record in the current `financial-accounting.json` package on `master`.
+
+| Term | Exact archive member | Package source ID | SHA-256 match |
+|---|---|---|---|
+| First | `SSS 1/1st Term SS1_/1ST TERM S1 FINANCIAL ACCOUNT.docx` | `SS1-SRC-cf77df509ac3` | `c6d4a1b32ff8eb5377f8e7f1014cccfc4345a706bbeb333131a5d50afa6a3edb` |
+| Second | `SSS 1/2nd Term SS1_/Account.docx` | `SS1-SRC-167817613690` | `422b187f2d81a3f692a4b2e8fcb51932bd6d8e19a3627f59843ad8fd91106f6f` |
+| Third | `SSS 1/3rd Term SS1_/3RD TERM S1 FINANCIAL ACCOUNT.docx` | `SS1-SRC-8165a1af2444` | `943d381416381610e47215cdec5b06c63c819f34604edbab2034ff28e1ccf170` |
+
+**Scheme/body findings:**
+
+- **First Term:** the source scheme and body cover introduction to bookkeeping/accounting, transactions, books of accounts, double entry, balancing ledger accounts/trial balance, source documents and subsidiary books. The corresponding week sections are present.
+- **Second Term:** the source document labels itself “SIGMA – TERM”; its Second Term classification comes from the archive folder metadata. The body covers goodwill, admission/retirement of partners, dissolution, accounting ratios, incomplete records and accounts of non-profit-making organizations. The scheme groups some material into multi-week blocks; do not invent additional week boundaries.
+- **Third Term:** the scheme/body covers bank accounts and operations, bank reconciliation, final accounts of a sole trader, the balance sheet, and opening/subsequent transaction entries. The body labels these as Weeks 1, 2, 3–4, 5–6, 7–8 and 9; preserve those grouped ranges.
+
+The First- and Third-Term source-alias approval references remain `PENDING-OWNER`. Hash confirmation and scheme/body inspection do not constitute owner approval, teacher approval or revised-curriculum equivalence.
 
 ## 2. Topic-by-topic performance objectives
 
