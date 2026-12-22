@@ -88,8 +88,9 @@ The supplied `/mnt/data/SS2.zip` contains 31 NERDC curriculum PDFs; it does not 
 | T3 W1–2 Common farm weeds | 4 | `ASSESSMENT_OBJECTIVE_MAP_T3_W01_02_WEEDS.md` | All four items are authored; local botanical identity, human/animal effects, toxicity/forage safety and weed-album practical evidence remain open. |
 | T3 W3–4 Crop improvement | 4 | `ASSESSMENT_OBJECTIVE_MAP_T3_W03_04_CROP_IMPROVEMENT_LEGACY.md` | All four items are authored; no standalone NERDC SS2 crop-improvement objective exists. Owner/subject-lead legacy/enrichment disposition remains open. |
 | T3 W5–6 Basic agricultural economics | 5 | `ASSESSMENT_OBJECTIVE_MAP_T3_W05_06_AGRICULTURAL_ECONOMICS_LEGACY.md` | All five items are authored; no standalone NERDC SS2 economics objective exists. Three table-dependent calculation items lack embedded stimuli; owner/subject-lead legacy disposition remains open. |
+| T3 W7–8 Farm records/accounts | 4 | `ASSESSMENT_OBJECTIVE_MAP_T3_W07_08_FARM_RECORDS_LEGACY.md` | All four items are authored; no standalone NERDC SS2 farm-records objective exists. The Segun Farms table/MCQ stimulus is missing and accounting terminology needs review. |
 
-The first seventeen units account for 187 of the 195 practice items. The remaining 8 items have not yet received item-by-item NERDC objective mappings or legacy-scope dispositions. Do not infer that the 108-objective matrix alone completes question-level coverage.
+The first eighteen units account for 191 of the 195 practice items. The remaining 4 items have not yet received item-by-item NERDC objective mappings or legacy-scope dispositions. Do not infer that the 108-objective matrix alone completes question-level coverage.
 
 ## 5. Repeated original-source question text requiring review
 
