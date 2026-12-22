@@ -180,13 +180,31 @@ jobs:
           PY
           mkdir -p docs/curriculum/verification/jss2-source-forensics
           set +e
-          (cd backend && npx tsx src/db/ingestTopics.ts --root "$archive_root" --school-code secondary) 2>&1 | tee ../docs/curriculum/verification/jss2-source-forensics/importer_dryrun_log.txt
+          (cd backend && npx tsx src/db/ingestTopics.ts --root "$archive_root" --school-code secondary --json-report ../docs/curriculum/verification/jss2-source-forensics/importer_dryrun_rows.json) 2>&1 | tee ../docs/curriculum/verification/jss2-source-forensics/importer_dryrun_log.txt
           status=${PIPESTATUS[0]}
           set -e
           if [[ "$status" -ne 0 ]]; then
             echo "JSS2 importer dry-run blocked; inspect importer_dryrun_log.txt" >&2
             exit "$status"
           fi
+
+      - name: Verify machine-readable JSS2 importer output
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('docs/curriculum/verification/jss2-source-forensics/importer_dryrun_rows.json').read_text())
+          rows = report['rows']
+          pptx = [row for row in rows if row['source_file'].lower().endswith('.pptx')]
+          assert report['class_name'] == 'JSS 2'
+          assert report['row_count'] == len(rows)
+          assert len(rows) == 381, f"Expected 372 DOCX rows plus 9 parsed PPTX lesson sections; got {len(rows)}"
+          assert len(pptx) == 9, f"Expected 9 Computer Studies PPTX lesson sections; got {len(pptx)}"
+          assert all(row['subject'] == 'Computer Studies' and row['term_label'] == '1st Term' for row in pptx)
+          assert [row['source_week'].lower().replace(' ', '') for row in pptx] == [
+              'weekone', 'week2', 'week3', 'week4', 'week5', 'week6', 'week7/8', 'week9', 'week10'
+          ]
+          PY
 
       - name: Run unit, importer, and type regression suites
         run: |
