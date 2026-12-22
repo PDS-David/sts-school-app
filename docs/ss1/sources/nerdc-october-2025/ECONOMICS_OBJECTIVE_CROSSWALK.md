@@ -118,8 +118,19 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
   2. Identify different types of economic systems and their features.
   3. Evaluate the advantages and disadvantages of the different economic systems.
   4. Analyze the features of each economic system and give an example of countries that have practised or are practising each economic system.
-- **Legacy candidate:** No current authored lesson identified.
-- **Disposition:** **New / unclear.** Do not infer coverage from general economics definitions or opportunity cost. Verify the legacy source's exact system classifications and country examples.
+- **Legacy candidate:** First Term Week Five “Basic Economic Problems of the Society” (capitalist, socialist and mixed-economy decisions); Third Term Week Ten “Price Determination in a Free Market Economy”.
+- **Disposition:** **Partial contextual overlap.** The source uses selected economic-system labels and explains some decision/distribution mechanisms, but does not provide a complete definition, classification, comparative evaluation or country-example treatment.
+
+#### First Term Week Five / Third Term Week Ten objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Define economic system. | The source refers to capitalist, socialist and mixed economies but does not provide a standalone definition of an economic system. | Partial context only. |
+| Identify different types of economic systems and their features. | Week Five describes who decides what to produce in capitalist, socialist and mixed systems, and who controls resources/how goods are distributed. Third Term Week Ten describes price determination in a free-market economy. | Partial: selected features only; no full taxonomy or traditional/command comparison. |
+| Evaluate the advantages and disadvantages of the different economic systems. | The source describes some decision and distribution mechanisms but does not systematically compare advantages and disadvantages of each system. | Missing / partial context only. |
+| Analyze the features of each economic system and give examples of countries that have practised or are practising each system. | Nigeria is described as a mixed economy in Week Five; no systematic country examples or comparative country analysis for the other systems is supplied. | Partial only; country examples and evidence are missing. |
+
+**Assessment evidence:** Week Five asks learners to explain the “what to produce” problem in a mixed economy and the basic economic problems generally. It does not ask for a comparative evaluation of economic systems or country examples. The current Economics package has no dedicated Economic Systems lesson.
 
 ### 4. Basic Economic Tools
 - **Locator:** PDF 15; printed footer 4.
