@@ -166,7 +166,7 @@ These questions are newly authored for this draft and are not represented as ver
 | 2 | One valid soil example (1), water example (1), air example (1), such as chemical residue in soil, nutrient/manure runoff into water, or smoke/dust from burning/exposed soil. | 3 |
 | 3 | Excess nutrients are washed off in runoff or leach into water (1); nitrogen/phosphorus enriches water and can cause excessive algal growth/eutrophication (1); decomposition can reduce oxygen and harm aquatic life (1). | 3 |
 | 4 | Any four distinct measures, e.g. soil-test/crop-needs-based fertilizer use; avoid application before heavy rain; maintain cover/buffer strips; integrated pest management and label-compliant chemical use; safe chemical storage/disposal; contained manure storage; erosion control; no open burning/plastic dumping. | 4 |
-| 5 | Any three risk/correction pairs: bare slope -> cover crops/contour/erosion control; manure beside drain -> move to contained storage and prevent runoff; pesticide containers discarded -> secure collection/approved disposal; add clear explanation of how the correction interrupts pollution. | 4 |
+| 5 | Any three correct risk/control pairs (1 mark each): bare slope -> cover crops/contour/erosion control; manure beside drain -> move to contained storage and prevent runoff; discarded pesticide containers -> secure collection/approved disposal. Award 1 additional mark for explaining how one selected control interrupts the pollutant pathway. | 4 |
 
 **Total: 16 marks.** Accept equivalent scientifically accurate answers. Learners should identify both the pollutant pathway and a practical control, not simply list generic slogans.
 
@@ -190,7 +190,7 @@ The stable IDs below match the 108-objective evidence matrix. This is a draft ma
 |---|---|---|---|
 | AG2-NERDC-PO-08-01 | Explain the meaning of agricultural pollution. | Section 1; authored assessment Q1. | Subject-lead review and marked learner response. |
 | AG2-NERDC-PO-08-02 | Identify the types of pollution. | Section 2 separates affected media from pollutant/source classifications; authored assessment Q2. | Subject-lead confirmation that the classification framework is age-appropriate and a marked classification task. |
-| AG2-NERDC-PO-08-03 | Discuss the causes and effect of agricultural pollution. | Sections 3–4; farm-scenario assessment Q3 and Q5. | Verify local examples and assess a learner's explanation linking source, pathway and effect. |
+| AG2-NERDC-PO-08-03 | Discuss the causes and effects of agricultural pollution. | Sections 3–4; farm-scenario assessment Q3 and Q5. | Verify local examples and assess a learner's explanation linking source, pathway and effect. |
 | AG2-NERDC-PO-08-04 | Discuss how to prevent and control agricultural pollution. | Section 5; scenario activity and safe runoff-model checklist; authored assessment Q4–Q5. | Teacher-observed safe model activity or approved case-study evidence, plus a marked prevention/control response. |
 
 **NERDC focal competence:** applying techniques in preventing pollution on agricultural lands. The proposed clean-water runoff model demonstrates observation and reasoning about sediment movement only; it does not demonstrate control of chemical, nutrient or pathogen pollution on a real farm.
