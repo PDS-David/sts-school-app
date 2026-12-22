@@ -418,27 +418,27 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
 
 **Source-use caution:** the word “computer” appears only as an example of a durable consumer good, not as instruction in ICT. No spreadsheet, database, software, online source or digital data-collection tool is taught or assessed. The current Economics package has no ICT lesson.
 
-## 3. Consolidated first-pass mapping
+## 3. Consolidated objective-to-legacy mapping status — 2026-12-22
 
-| NERDC topic | Candidate legacy source area | First-pass disposition |
+| NERDC topic | Verified legacy candidate(s) | Current disposition |
 |---|---|---|
-| 1 Concepts of Economics | T1 W1 why study; T1 W2 economics as science | Partial |
-| 2 Basic Economic Problems | T1 scarcity/choice/opportunity-cost sequence | Partial / unresolved |
-| 3 Economic Systems | No verified authored lesson | New / unclear |
-| 4 Basic Economic Tools | No verified statistical-tools lesson | New / unclear |
-| 5 Money | T3 money/banking | Candidate overlap |
-| 6 Savings | No exact authored lesson | New / unclear |
-| 7 Business Organization | T3 business forms | Candidate overlap |
-| 8 Population I | No verified authored lesson | New / unclear |
-| 9 Population II | No verified authored lesson | New / unclear |
-| 10 Structure of Nigerian Economy | Possible sector material | New / unclear |
-| 11 Agriculture | Possible Economics source section | New / unclear |
-| 12 Theory of Production | Legacy production topic | Candidate overlap |
-| 13 Theory of Demand and Supply | No verified authored lesson | New / unclear |
-| 14 Distributive Trade | Legacy trade/foreign trade | Candidate overlap |
-| 15 Introduction to ICT | No verified authored lesson | New / unclear |
+| 1 Concepts of Economics | T1 W1–3 definitions/branches, science and basic concepts | Strong source overlap; only importance and opportunity-cost portions are implemented in the two current lessons; fact/assessment gates remain |
+| 2 Basic Economic Problems | T1 W3–5 scarcity, choice, opportunity cost and basic economic problems | Strong source overlap; Week Five lesson/assessment not in package |
+| 3 Economic Systems | T1 W5 capitalist/socialist/mixed decisions; T3 W10 free-market price | Partial context; no complete system comparison/country examples |
+| 4 Basic Economic Tools | T1 W6–7 statistical tools/data presentation | Strong source overlap; no current package lesson; data-collection methods/infographics missing |
+| 5 Money | T3 W3 Money | Strong source overlap; no current package lesson; classification requires review |
+| 6 Savings | T2 underdevelopment references; T3 money/store-of-value context | No substantive savings lesson |
+| 7 Business Organization | T2 W4–7 business forms; T3 sole proprietorship/partnership | Strong source overlap; current Nigerian registration steps missing |
+| 8 Population I | T2 W8 population; W10 distribution/theories | Strong source overlap; no current package lesson; dated data/examples need review |
+| 9 Population II | T2 W9 census; W10 demographic distribution | Strong source overlap; no current package lesson; examples need review |
+| 10 Structure of Nigerian Economy | T3 W8 nature/structure and sector contributions | Strong source overlap; current sector challenges/solutions and data need review |
+| 11 Agriculture | T3 W9 agriculture | Strong source overlap; Nigeria-specific scope and statistics need review |
+| 12 Theory of Production | T1 W8–10 production/factors; T2 W1–3 capital/division of labour/scale | Strong source overlap; no current package lesson |
+| 13 Theory of Demand and Supply | T3 W5–7 demand/supply/equilibrium | Strong source overlap; numerical examples need checking |
+| 14 Distributive Trade | T3 W1–2 distributive trade/middlemen | Strong distribution-channel overlap; domestic/foreign trade and practical buying/selling gaps |
+| 15 Introduction to ICT | T1 W6–7 manual statistical/data presentation | No substantive ICT coverage; partial data-interpretation context only |
 
-The current package has only two authored lessons. Candidate matches to legacy source headings do not establish that the 15 revised topics are deliverable or that all 63 performance objectives are covered.
+The current package still has only two authored lessons. This crosswalk now maps all 15 revised topics to the available legacy source and assessment evidence, but the mapping does not establish that all 63 objectives are deliverable, approved or fully assessed.
 
 ## 4. Source/package discrepancies and blockers retained
 
