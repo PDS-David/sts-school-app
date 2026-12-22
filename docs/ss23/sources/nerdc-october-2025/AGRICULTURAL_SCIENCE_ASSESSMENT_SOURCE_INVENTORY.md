@@ -85,8 +85,9 @@ The supplied `/mnt/data/SS2.zip` contains 31 NERDC curriculum PDFs; it does not 
 | T2 W5–6 Crop diseases | 4 | `ASSESSMENT_OBJECTIVE_MAP_T2_W05_06_CROP_DISEASES.md` | All four items are authored; marking allocation, pathogen taxonomy and complete specialist-approved disease table remain open. |
 | T2 W7–8 Crop pests | 4 | `ASSESSMENT_OBJECTIVE_MAP_T2_W07_08_CROP_PESTS.md` | All four items are authored; mouthpart-versus-damage classification, pest-group wording and local species/control verification remain open. |
 | T2 W9 Pest control | 4 | `ASSESSMENT_OBJECTIVE_MAP_T2_W09_PEST_CONTROL.md` | All four items are authored; one question/rubric mark mismatch and current crop/target pesticide-label review remain open. |
+| T3 W1–2 Common farm weeds | 4 | `ASSESSMENT_OBJECTIVE_MAP_T3_W01_02_WEEDS.md` | All four items are authored; local botanical identity, human/animal effects, toxicity/forage safety and weed-album practical evidence remain open. |
 
-The first fourteen units account for 174 of the 195 practice items. The remaining 21 items have not yet received item-by-item NERDC objective mappings or legacy-scope dispositions. Do not infer that the 108-objective matrix alone completes question-level coverage.
+The first fifteen units account for 178 of the 195 practice items. The remaining 17 items have not yet received item-by-item NERDC objective mappings or legacy-scope dispositions. Do not infer that the 108-objective matrix alone completes question-level coverage.
 
 ## 5. Repeated original-source question text requiring review
 
