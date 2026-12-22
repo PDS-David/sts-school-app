@@ -119,6 +119,7 @@ export function canonicalClassName(value: string): string {
   const known: Record<string, string> = {
     primary1: 'Primary 1',
     primary4: 'Primary 4',
+    primary5: 'Primary 5',
     jss1: 'JSS 1',
     jss2: 'JSS 2',
   };
