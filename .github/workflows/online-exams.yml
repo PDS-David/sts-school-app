@@ -52,7 +52,7 @@ jobs:
         env:
           PGPASSWORD: postgres
       - name: Apply backend migrations to isolated JSS2 database
-        run: npm run db:migrate
+        run: npm run db:migrate:fresh
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/jss2_test_ci
       - run: npm run test:online-exams
