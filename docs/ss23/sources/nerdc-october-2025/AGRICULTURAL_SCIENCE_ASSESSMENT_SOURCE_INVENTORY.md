@@ -45,7 +45,20 @@ Source file: `backend/src/db/ss23/subjects/agricultural-science.json`.
 
 The source-origin field and provenance role are separate concepts. Some authored questions cite an owner-supplied school lesson as source context; that does not make the authored question verbatim. The final reconciliation must inspect both fields and the actual source page.
 
-## 3. Provenance and answer-key findings
+
+## 3. Owner-supplied school source files and availability
+
+The master source registry records three owner-supplied Agricultural Science source documents:
+
+| Term | Source ID | Archive member | SHA-256 | Registry header status |
+|---|---|---|---|---|
+| First Term | `SS23-SRC-225f920d3751` | `1st Term SS2 /1ST TERM S2 AGRICULTURAL SCIENCE.doc` | `225f920d3751892fcdd870b7c2bfb35ed6d773e70f317a60e72c07445e621316` | HEADER_VERIFIED |
+| Second Term | `SS23-SRC-cd612ad10f40` | `2nd Term SS2 /2ND TERM S2 AGRICULTURAL SCIENCE.doc` | `cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5` | HEADER_VERIFIED |
+| Third Term | `SS23-SRC-6abb32818845` | `3rd Term SS2 /3RD TERM S2 AGRICULTURAL SCIENCE.doc` | `6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811` | HEADER_VERIFIED |
+
+The supplied `/mnt/data/SS2.zip` contains 31 NERDC curriculum PDFs; it does not contain these three school `.doc` members. The repository's `backend/src/db/ss23/sourceRegistry.json` contains metadata (including archive-member names and hashes), not the source document bytes. The source files were not found in the connected Library search. Therefore this pass can inventory provenance metadata and package labels, but cannot honestly certify verbatim question-to-page transcription or independently recompute the three school-document hashes from the current archive. The exact school source binaries must be made available before the remaining source-fidelity gate can close.
+
+## 4. Provenance and answer-key findings
 
 - Every practice item has provenance metadata, but a provenance record alone does not establish that the question text is an exact transcription.
 - The 128 `ORIGINAL_SOURCE` labels require a source-page comparison against the supplied term notes, evaluation pages, weekend assignments and any source question papers.
@@ -53,7 +66,7 @@ The source-origin field and provenance role are separate concepts. Some authored
 - The existing marking arrays are structurally present for all 195 items. Reviewers must still check whether criteria add up to the stated mark total, whether alternate correct answers are accepted, and whether the expected response matches the cognitive verb in the objective.
 - The 108-objective matrix currently maps curriculum objectives to candidate lesson coverage, but none of the 195 practice objects has an explicit `objective_id`/objective-ID array. A question-to-objective mapping is still required before objective-level assessment coverage can be claimed.
 
-## 4. Repeated original-source question text requiring review
+## 5. Repeated original-source question text requiring review
 
 Four repeated prompt texts occur under different IDs:
 
@@ -66,7 +79,7 @@ Four repeated prompt texts occur under different IDs:
 
 Repeated wording is not automatically an error. It must be checked against the source and instructional intent before any item is removed or rewritten.
 
-## 5. Required reconciliation workflow
+## 6. Required reconciliation workflow
 
 For each of the 195 items:
 
@@ -81,7 +94,7 @@ For each of the 195 items:
 9. For practical objectives, require an actual observation record or state that the item assesses theory/model understanding only.
 10. Obtain subject-lead approval and preserve reviewer/date/evidence before changing package status.
 
-## 6. Priority order
+## 7. Priority order
 
 1. **High-risk technical answer keys:** soil horizons/texture and liming; fertilizer classification/application; crop disease/pest taxonomy and control; weeds/toxicity; irrigation/drainage; machinery safety; animal nutrition/antibiotics.
 2. **Objective gaps:** all 108 objective IDs must be mapped to the questions that genuinely assess them; avoid mapping one broad question to unrelated objectives.
@@ -89,7 +102,7 @@ For each of the 195 items:
 4. **Legacy-only topics:** preserve Forest Management, Floriculture, Crop Improvement, Basic Agricultural Economics and Farm Records and Accounts pending owner/subject-lead decisions; do not silently treat them as NERDC SS2 objectives or delete them.
 5. **Assessment duplication and source locators:** resolve the four repeated prompt pairs and confirm exact printed page/section references.
 
-## 7. Disposition
+## 8. Disposition
 
 This inventory completes a metadata/structure pass over the 195 existing practice items. It does **not** complete source transcription verification, answer-key correctness review, objective mapping, practical evidence or subject-lead approval. The original source assessment and marking-evidence gate remains open.
 
