@@ -34,3 +34,14 @@ Five existing SS1 packages are not represented by a same-subject PDF in this upl
 ## Scope and next steps
 
 This commit records source identity and a first-pass subject crosswalk only. It does not infer term/week allocations, generate lesson content, approve any existing package, or write to a database. The next review must extract each PDF's actual contents/scheme structure and compare its stated learning outcomes/topics against the matching legacy package and prior audit, while preserving the distinction between the October 2025 revised curriculum and the legacy materials.
+
+## First-pass topic and package comparison — 2026-12-22
+
+The initial TOC extraction and subject-package comparison are now recorded in:
+
+- `topic-inventory-summary.csv` — 30 source PDFs, page counts, TOC page locations, extracted topic-row counts, subject mapping, and current package snapshot metrics.
+- `PACKAGE_CROSSWALK.md` — the 16/14/5 subject crosswalk, current package status and gap signals, lexical-screen method and limits, preserved source discrepancies, and next-stage review requirements.
+
+The TOC pass identified 481 topic rows across all 30 PDFs. It is a locator/index pass only: it does not replace reading each topic's detailed learning outcomes, performance objectives, content, competencies, teaching activities, and evaluation guide on the referenced PDF pages. The row-level extraction remains a working artifact; the committed summary preserves source-level counts and the audit findings.
+
+The revised curriculum's term/week allocation is not inferred. No subject package, approval state, database record, or deployment was changed by this comparison.
