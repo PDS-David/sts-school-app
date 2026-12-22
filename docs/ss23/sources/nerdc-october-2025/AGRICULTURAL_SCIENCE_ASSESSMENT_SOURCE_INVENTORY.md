@@ -66,6 +66,16 @@ The supplied `/mnt/data/SS2.zip` contains 31 NERDC curriculum PDFs; it does not 
 - The existing marking arrays are structurally present for all 195 items. Reviewers must still check whether criteria add up to the stated mark total, whether alternate correct answers are accepted, and whether the expected response matches the cognitive verb in the objective.
 - The 108-objective matrix currently maps curriculum objectives to candidate lesson coverage, but none of the 195 practice objects has an explicit `objective_id`/objective-ID array. A question-to-objective mapping is still required before objective-level assessment coverage can be claimed.
 
+
+## 4. Objective-mapping progress
+
+| Unit | Package items mapped | Crosswalk | Current limitation |
+|---|---:|---|---|
+| T1 W1 Soil | 19 | `ASSESSMENT_OBJECTIVE_MAP_T1_W01_SOIL.md` | Objective links are provisional; original source DOC bytes unavailable; 5% composition, liming and classification-system decisions remain open. |
+| T1 W2 Soil formation | 18 | `ASSESSMENT_OBJECTIVE_MAP_T1_W02_SOIL_FORMATION.md` | Objective links are provisional; full MCQ options unavailable; horizon figure/text, pH/productivity and textural-triangle issues remain open. |
+
+The first two units account for 37 of the 195 practice items. The remaining 158 items have not yet received item-by-item NERDC objective mappings. Do not infer that the 108-objective matrix alone completes question-level coverage.
+
 ## 5. Repeated original-source question text requiring review
 
 Four repeated prompt texts occur under different IDs:
