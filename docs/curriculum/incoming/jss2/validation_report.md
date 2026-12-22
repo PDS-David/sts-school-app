@@ -100,9 +100,10 @@ No production or other database connection was made, no credentials other than a
 - The individual source-member hashes, full importer dry-run, refreshed inventory checks, unit/importer regression suite, and typecheck passed in CI. Student API retrieval coverage remains a separate delivery gate.
 - No production database write/import, migration, deployment, merge or student-facing release occurred.
 
+
 ## 2026-12-22 importer refresh
 
-- The importer dry-run parsed 381 JSS 2 rows from 42 source files and the refreshed inventory passed source-forensics coverage checks.
+- The importer dry-run parsed 381 JSS 2 rows from 42 source files and the refreshed inventory passed the source-forensics coverage checks.
 - Computer Studies First Term contributes nine lesson sections parsed from the 94-slide PPTX; eleven scheme-table entries remain held separately.
 - English First Term gaps and source week anomalies remain documented; no content or labels were inferred.
-- The source archive audit, refreshed inventory assertions, unit/importer regression tests, and typecheck passed in GitHub Actions. No production database connection, migration, seed, import, or deployment was used.
+- Unit, importer, and type regression suites passed. No production database connection, migration, seed, import, or deployment was used.
