@@ -74,10 +74,12 @@ test('curriculum labels normalize punctuation and spacing without synonym guessi
 
 test('source class names are mapped to the exact class labels used by the app', () => {
   assert.equal(canonicalClassName('Primary 1'), 'Primary 1');
+  assert.equal(canonicalClassName('Primary 2'), 'Primary 2');
   assert.equal(canonicalClassName('Primary 4'), 'Primary 4');
   assert.equal(canonicalClassName('Primary 5'), 'Primary 5');
   assert.equal(canonicalClassName('JSS1'), 'JSS 1');
   assert.equal(canonicalClassName('JSS2'), 'JSS 2');
+  assert.equal(schoolCodeForClass('Primary 2'), 'primary');
   assert.equal(schoolCodeForClass('Primary 4'), 'primary');
   assert.equal(schoolCodeForClass('Primary 5'), 'primary');
   assert.equal(schoolCodeForClass('JSS 1'), 'secondary');
@@ -86,6 +88,12 @@ test('source class names are mapped to the exact class labels used by the app', 
 
 test('approved subject nomenclature is used without rewriting the PDF source title', () => {
   assert.equal(canonicalSubjectName('P4_CRS', 'Christian Religious Studies'), 'CRS');
+  assert.equal(canonicalSubjectName('P1_YORUBA', 'Nigerian Languages — Yoruba'), 'Yoruba');
+  assert.equal(canonicalSubjectName('P1_IGBO', 'Nigerian Languages — Igbo'), 'Igbo');
+  assert.equal(canonicalSubjectName('P2_HAUSA', 'Nigerian Languages — Hausa'), 'Hausa');
+  assert.equal(canonicalSubjectName('P1_CRS', 'Christian Religious Studies'), 'CRS');
+  assert.equal(canonicalSubjectName('P2_ISLAMIC_STUDIES', 'Islamic Studies (IRK)'), 'Islamic Studies');
+  assert.equal(canonicalSubjectName('P1_ARABIC', 'Arabic Language (Optional)'), 'Arabic Language');
   assert.equal(canonicalSubjectName('P4_ENGLISH', 'English Studies'), 'English Studies');
   assert.equal(canonicalSubjectName('JSS1_CRS', 'CRS'), 'CRS');
   assert.equal(canonicalSubjectName('JSS1_ENGLISH', 'English Studies'), 'English Studies');
