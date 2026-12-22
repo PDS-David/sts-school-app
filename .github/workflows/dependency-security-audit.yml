@@ -64,7 +64,7 @@ jobs:
             ['expo-splash-screen', new Set(['56.0.16'])],
             ['image-size', new Set(['1.2.1'])],
             ['plist', new Set(['3.1.1'])],
-            ['simple-plist', new Set(['1.3.1'])],
+            ['simple-plist', new Set(['1.4.0'])],
             ['xcode', new Set(['4.0.0'])],
             ['zod', new Set(['3.25.76'])],
           ]);
