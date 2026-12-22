@@ -194,17 +194,22 @@ These questions are newly authored for this draft and are not represented as ver
 
 ## Practical observation checklist — authored supplement
 
-| Observable step | Evidence |
+For a supervised nursery-establishment and seedling-transplant activity, the teacher records **Observed / Needs support / Not observed** for each applicable step and adds brief comments.
+
+| Observable step | Evidence to record |
 |---|---|
-| Selects a healthy seedling suitable for transplanting | Correct seedling selected; damaged/diseased plants rejected. |
-| Prepares the receiving container/bed | Hole and medium ready before lifting. |
-| Removes seedling carefully | Root ball supported; roots and stem not crushed or pulled. |
-| Places at suitable depth | Seedling upright; roots not folded or exposed. |
+| Selects a suitable nursery location | Explains access to water, drainage, protection and safe access. |
+| Labels the nursery beds/containers and access paths | Labels and a simple layout are clear and accurate. |
+| Prepares a clean, suitable growing medium | Uses only teacher-approved materials and avoids contaminated material. |
+| Selects a healthy seedling suitable for the named crop | Rejects damaged or diseased plants and explains the selection. |
+| Prepares the receiving bed/container before lifting | Planting hole and medium are ready before the seedling is removed. |
+| Removes and handles the seedling carefully | Supports the root ball; does not crush, pull or expose roots unnecessarily. |
+| Places the seedling at a suitable depth and spacing | Seedling is upright; roots are not folded or left exposed; follows crop-specific teacher guidance. |
 | Firms and waters appropriately | Medium is gently firmed and watered without waterlogging. |
-| Labels and records the transplant | Crop/species and date recorded. |
+| Protects and cares for the transplant | Explains hardening-off and suitable protection from excessive sun, pests and weeds. |
+| Labels and records the transplant | Crop/species, seed source, date and observations are recorded. |
 
-Teacher records **Observed / Needs support / Not observed** for each item and adds brief comments. This checklist is a proposed assessment tool and requires subject-lead approval.
-
+Adapt the checklist to the named crop/species and the actual activity. It does not establish a universal seed depth, spacing, watering frequency or hardening-off period. A dated teacher-signed record is required before the NERDC “perform transplanting” objective can be considered evidenced.
 
 ## Objective-level traceability
 
@@ -234,20 +239,6 @@ The following stable IDs correspond to the objective register. This mapping is a
 
 This is an authored, unsequenced draft for NERDC Topic 6. It does not change the package JSON, source registry, database, deployment or student-delivery state. The existing SS2 Agricultural Science package remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.
 
-
-## Practical observation checklist — authored supplement
-
-For a supervised nursery-model or seedling-transplant activity, record whether the learner:
-- selects a suitable nursery location and explains access to water, drainage and protection;
-- labels the nursery beds/containers and access paths on a simple layout;
-- prepares a clean, suitable growing medium using teacher-approved materials;
-- handles seed or seedlings carefully and follows the correct planting depth/spacing for the named crop;
-- demonstrates careful watering and protection from excessive sun, pests and weeds;
-- explains hardening-off and why it reduces transplant shock;
-- handles the seedling/root ball carefully during transplanting; and
-- records the date, crop/species, seed source and observations.
-
-The checklist must be adapted to the named crop/species. It does not establish a universal seed depth, spacing, watering frequency or hardening-off period.
 
 ## References
 
