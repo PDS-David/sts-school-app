@@ -414,6 +414,12 @@ The current Commerce package has no corresponding Production lesson. First Term 
 - **Legacy candidate:** Possible references in the commercial-support-services material; no exact package coverage row has been verified.
 - **Disposition:** **New / unclear.** Do not conflate business communication with the general mention of communication as an aid to trade.
 
+#### Topic 14 source evidence check
+
+The First Term Week One source names communication as one aid to trade and lists improved communication among factors supporting the growth of Commerce. The Second Term Week Two foreign-trade lesson mentions language differences as a barrier. These are incidental references only: the verified Commerce source bodies do not provide a dedicated explanation of business communication, a classification of communication media, learner use of different media, or a digital business-communication activity. No aligned assessment or current Commerce lesson is present.
+
+**Disposition:** no substantive legacy coverage for the five revised objectives. The incidental mentions should remain as context only and must not be counted as a Business Communication lesson.
+
 ### 15. Warehousing
 - **NERDC locator:** PDF 27; printed footer 15.
 - **Theme / outcome:** Institutions and services that facilitate commercial activities; identify and utilize services that support commercial activities to carry out basic business operations.
