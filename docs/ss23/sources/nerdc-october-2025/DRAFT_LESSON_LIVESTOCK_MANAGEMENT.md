@@ -218,6 +218,19 @@ These questions are newly authored for this draft and are not represented as ver
 
 **Total: 20 marks.** Accept equivalent scientifically accurate responses. Do not award marks for recommending learners perform veterinary procedures.
 
+
+## Objective-level traceability
+
+| Objective ID | NERDC performance objective | Draft lesson evidence | Evidence still required |
+|---|---|---|---|
+| AG2-NERDC-PO-25-01 | State the meaning and importance of livestock management. | Section 1 and importance section; authored Q1. | Subject-lead/animal-science review and marked learner response. |
+| AG2-NERDC-PO-25-02 | Identify various requirements for livestock management. | Ruminant/non-ruminant requirements, housing, feeding, water, hygiene, health, handling and records; authored Q2–4. | Verify species-specific requirements and mark a management-plan task. |
+| AG2-NERDC-PO-25-03 | Describe the challenges of livestock management practices. | Challenges section and scenario assessment; authored Q5. | Local examples and marked learner explanation. |
+
+**NERDC competencies/values:** information literacy is proposed through research and evidence-based management decisions. Learners should record the source used and distinguish general principles from local veterinary advice.
+
+**Professional procedure boundary:** vaccination, hoof trimming, dipping/spray-race treatment and castration are described for their purpose and welfare implications only. They are not learner practicals. Qualified veterinary/animal-health personnel must determine and perform procedures under applicable professional and legal requirements. Any farm visit requires permission, biosecurity, supervision and animal-welfare safeguards.
+
 ## Evidence and approval required before package integration
 
 - Subject lead and animal-science specialist review species-specific housing, feed, water and management requirements.
