@@ -146,8 +146,19 @@ The First-Term source has no explicit subject line and the Third-Term source use
   2. Identify the characteristics of an adequate diet.
   3. Identify each component of an adequate diet.
   4. Explain the factors that influence dietary adequacy.
-- **Legacy candidate:** No authored lesson or verified objective-level coverage.
-- **Disposition:** **New / unclear.** The source table continues across PDF pages 16–17. Verify all components and factors against the full page image, including age, gender, health status, activity level, socio-economic status, cultural/religious beliefs and food availability.
+- **Legacy candidate:** First Term Week One factors affecting human nutrition; Weeks Four–Eight nutrient groups; Second Term Week Two food-composition table and Week Four under-/over-nutrition material. The Second Term scheme lists meal planning, but the body only assigns “Read Meal planning” and does not provide the lesson.
+- **Disposition:** **Partial legacy-source overlap; no complete adequate-diet lesson.** The sources provide nutrient/RDA context, a balanced-diet reference, nutrition factors and malnutrition, but do not systematically teach all four revised objectives.
+
+#### First Term / Second Term objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning and importance of an adequate diet. | The source refers to balanced diet, RDA and meal planning for specific groups in the food-composition-table section, but gives no standalone definition of an adequate diet. | Partial. |
+| Identify the characteristics of an adequate diet. | Nutrient classes, food-composition tables and balanced-diet references provide context, but the source does not list or explain a complete set of adequate-diet characteristics. | Partial. |
+| Identify each component of an adequate diet. | First Term Weeks Four–Eight teach nutrient classes/sources; Second Term food-composition material explains nutrient quantities and RDA comparisons. No complete meal/component framework is taught. | Partial-to-direct nutrient context; complete diet components remain unverified. |
+| Explain the factors that influence dietary adequacy. | First Term Week One lists availability, income, seasonality, knowledge/ignorance, storage/preservation and facilities as factors affecting human nutrition. Food-composition material adds soil, variety, animal age/feed, climate and handling/storage factors affecting nutrient values. | Partial: relevant factors are present, but dietary adequacy is not systematically analysed. |
+
+**Assessment and pagination evidence:** the source food-composition section explains comparison of nutrient values and planning meals for groups, and asks learners to state the table's purposes/disadvantages. The Second Term scheme lists meal planning, but the body only assigns it as reading; there is no meal-planning lesson or assessment. The table continues across PDF pages 16–17; both pages were visually checked. The current Food and Nutrition package has no authored Adequate Diet lesson.
 
 ### 5. Kitchen Tools/Utensils and Equipment
 - **Locator:** PDF 18–19; printed footer 6–7.
