@@ -652,7 +652,7 @@ Always run once WITHOUT --yes first to see the full breakdown.`);
     const archiveRelativePath = path.relative(root, filePath).split(path.sep).join('/');
     if (
       schoolCode === 'secondary'
-      && archiveRelativePath === 'JSS 2/JSS2 1ST TERM_/ 2 MATHEMATICS.docx'
+      && archiveRelativePath.endsWith('JSS 2/JSS2 1ST TERM_/ 2 MATHEMATICS.docx')
       && statSync(filePath).size === 162
     ) {
       const sibling = path.join(path.dirname(filePath), 'JSS 2 MATHEMATICS.docx');
