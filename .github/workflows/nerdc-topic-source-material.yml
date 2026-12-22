@@ -21,7 +21,6 @@ concurrency:
 
 jobs:
   extract-verified-topic-source-material:
-    if: github.ref_name != 'curriculum/jss2-complete-integration-20261222'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -100,6 +99,7 @@ jobs:
           if-no-files-found: error
 
   audit-jss2-source-archive:
+    needs: extract-verified-topic-source-material
     if: github.ref_name == 'curriculum/jss2-complete-integration-20261222'
     runs-on: ubuntu-latest
     timeout-minutes: 20
