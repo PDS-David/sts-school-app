@@ -20,7 +20,7 @@ const PRIMARY_SUBJECTS = [
 // Extend the existing canonical secondary catalogue with the exact legacy
 // JSS 2 source subjects. Revised NERDC subject labels remain separately staged.
 // The helper deduplicates names using the same normalized alias convention.
-const SECONDARY_SUBJECTS = extendSecondarySubjectCatalogue([
+const SECONDARY_SUBJECTS = [
   'Agricultural Science',
   'Biology',
   'Bookkeeping',
@@ -47,7 +47,8 @@ const SECONDARY_SUBJECTS = extendSecondarySubjectCatalogue([
   'Physics',
   'Technical Drawing',
   'Yoruba',
-]);
+];
+const SECONDARY_SUBJECTS_WITH_JSS2 = extendSecondarySubjectCatalogue(SECONDARY_SUBJECTS);
 
 // Canonical primary names are Primary 1–6. Existing databases should use
 // renameClassNaming.ts to migrate legacy Grade/PRY names before reseeding.
@@ -91,7 +92,7 @@ async function seed() {
       [name],
     );
   }
-  for (const name of SECONDARY_SUBJECTS) {
+  for (const name of SECONDARY_SUBJECTS_WITH_JSS2) {
     await query(
       `INSERT INTO subjects(school_code,name) VALUES('secondary',$1) ON CONFLICT DO NOTHING`,
       [name],
