@@ -475,8 +475,22 @@ All five revised objectives therefore require new, clearly labelled content and 
   5. Prepare partners’ capital and current accounts.
   6. Prepare final accounts of partnerships.
   7. Prepare a revaluation account.
-- **Legacy candidate:** No current authored lesson identified.
-- **Disposition:** **New / unclear.** Verify partnership agreement content, partner admission, capital/current accounts, final accounts and revaluation account.
+- **Legacy candidate:** Second Term Week One “Goodwill”; Weeks Two–Three “Admission of New Partner and Retirement of an Existing Partner in Continuing Business”; partnership capital/current-account and final-account illustrations. The Second Term scheme also lists Week Four dissolution, but the supplied file has no corresponding dissolution lesson body.
+- **Disposition:** **Strong legacy-source overlap for admission, partner accounts and final accounts; partial for agreement/revaluation; general-vs-limited classification missing.** No current package Partnership Account lesson exists.
+
+#### Second Term Weeks One–Four objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| State the meaning of partnership. | The source asks “Define partnership” as a review question and describes partners carrying on a business with shared capital/profit arrangements. | Partial; no standalone definition section. |
+| Explain the contents of a partnership agreement. | The admission examples specify revised profit-sharing ratios, partner salaries, interest on capital, partner loans, capital contributions and other terms; a review question asks why a written agreement is desirable. | Partial-to-direct content overlap; no structured deed template/checklist. |
+| Distinguish between general and limited partnership. | No explanation or comparison of general and limited partnership appears in the Financial Accounting source. | Missing. |
+| Discuss the treatment of admission of new members. | Weeks Two–Three give detailed admission examples involving goodwill valuation/write-off, asset revaluation, revised profit-sharing ratios, capital contributions and partner loans. | Direct content overlap. |
+| Prepare partners' capital and current accounts. | The source gives worked partners' capital/current-account schedules and postings for admission/retirement changes. | Direct content overlap. |
+| Prepare final accounts of partnerships. | The source includes partnership Trading, Profit and Loss and Balance Sheet preparation in admission/retirement examples. | Direct content overlap. |
+| Prepare a revaluation account. | The source includes revalued assets and profit-on-revaluation treatment in worked examples, but does not clearly teach a formal Revaluation Account format and preparation procedure. | Partial. |
+
+**Scheme/body and assessment boundary:** the scheme lists Week Four dissolution and settlement-account work, but the extracted file contains no dedicated dissolution body section or realization/settlement-account worked example. The admission/retirement source includes review questions, worked schedules and theory exercises, but no answer key. Do not treat the scheme-only dissolution heading as taught content.
 
 ## 3. Consolidated first-pass mapping
 
