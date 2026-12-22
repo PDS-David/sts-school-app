@@ -351,7 +351,7 @@ The objective statements below were transcribed from the NERDC performance-objec
 | Partial candidate / explicit gaps likely | 3, 4, 8, 19, 20, 21 |
 | No distinct current unit | 6, 10, 11, 22, 23, 24, 25, 27 |
 
-This is a topic-level disposition of 27 NERDC topics, not a count of fully covered objectives. The school package has no objective-level source-to-lesson evidence register proving that all 107 performance objectives are met.
+This is a topic-level disposition of 27 NERDC topics, not a count of fully covered objectives. The school package has no objective-level source-to-lesson evidence register proving that all 108 performance objectives are met.
 
 ## Legacy school topics not named in the NERDC SS2 contents
 
@@ -377,7 +377,7 @@ These titles do not appear in the 27-topic NERDC SS2 contents list. They remain 
 ## Required next work before this package can pass
 
 - Verify every objective above against the rendered NERDC page image, especially the narrow performance-objective column and the page 33 text.
-- For all 107 objectives, record the exact school lesson locator, source lesson locator, assessment locator and a status of verified / partial / missing / not applicable with evidence. Do not promote candidate matches to verified based on title similarity.
+- For all 108 objectives, record the exact school lesson locator, source lesson locator, assessment locator and a status of verified / partial / missing / not applicable with evidence. Do not promote candidate matches to verified based on title similarity.
 - Reconcile detailed NERDC knowledge/skills, key competencies/values, learning activities, teaching/learning resources and evaluation guides—not only the performance-objective column.
 - Resolve legacy-only topic disposition with the owner/subject lead.
 - Complete the 47 package open items (46 blocking), including source-fidelity, technical corrections, assessment keys, practical safety, asset rights and teacher approval.
