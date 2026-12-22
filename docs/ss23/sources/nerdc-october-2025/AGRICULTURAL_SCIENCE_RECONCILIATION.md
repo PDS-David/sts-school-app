@@ -104,3 +104,7 @@ This is a curriculum-version difference to resolve with the owner/subject lead. 
 ## 6. Sequence
 
 The live SS23 checkpoint explicitly requires Agricultural Science to pass its source-fidelity, assessment, practical/safety, rights, specialist-correction and teacher-approval gates before SS2 Biology begins. This new NERDC source does not waive those gates. Biology and other subjects remain queued, not started for lesson implementation.
+
+## 7. Topic index
+
+`AGRICULTURAL_SCIENCE_TOPIC_INDEX.csv` preserves all 27 topic names as printed in the TOC, their theme, learning outcome and focal competence as printed on the topic page, the TOC page number, actual topic-page footer and PDF page locator. It records a delta of 0 for topics 1–4 and +1 for topics 5–27. This index is an extraction aid; performance objectives, detailed knowledge/skills, competencies/values, teaching activities, resources and evaluation guide still require page-by-page verification against the PDF page images.
