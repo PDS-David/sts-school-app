@@ -9,7 +9,7 @@
 
 This working register transcribes the performance objectives for all seven NERDC topics. The seven topic pages contain **33 performance-objective statements**. Text is normalized for line wrapping. The original PDF has multi-page topic tables and column continuation; rendered page images for all seven topic groups have now been inspected. The objective lists were independently counted from the PDF text layer by topic and matched to the crosswalk, with the repeated Food Preparation page treated as a duplicate rather than a second objective set. This verifies topic-page count structure, not yet every transcribed word or equivalence to legacy lesson text, package coverage, assessments and lesson bodies; those comparisons remain separate work.
 
-A candidate source match is not proof of lesson coverage. The current school package has no authored lessons, and its existing coverage records are legacy-source index entries only.
+A candidate source match is not proof of lesson coverage. The current school package has no authored lessons, and its existing coverage records are legacy-source index entries only. The three legacy source-member hashes now match the package records, but objective-level lesson and practical assessment equivalence remains unverified.
 
 **Current package snapshot on master**
 - Package status: `PENDING`.
@@ -37,6 +37,24 @@ All seven topic groups and their physical source pages were visually inspected. 
 **Duplicate-page finding:** PDF pages 20 and 21 reproduce the same Food Preparation table and objective list, with printed footers 8 and 9 respectively. The second page is not an additional objective set. The separate Cooking Methods and Serving topic begins on PDF page 22 (printed footer 10), with its table continuing on PDF page 23.
 
 This check confirms topic-page objective counts and source-page locators. It does not replace a word-for-word transcription check or the separate objective-to-legacy-lesson, package-coverage and assessment evidence review.
+
+## Legacy source archive and scheme/body verification — 2026-12-22
+
+The original 61-member legacy archive was inspected. Its SHA-256 is `024487129a86c3a89e55293b3ad71b0dfe8b8969ea55bbc64dbfdc17565c9a3e`. The three Food and Nutrition source members below were extracted and independently hashed; each hash matches the corresponding `sources[]` record in the current `food-and-nutrition.json` package on `master`.
+
+| Term | Exact archive member | Package source ID | SHA-256 match |
+|---|---|---|---|
+| First | `SSS 1/1st Term SS1_/F _ N.docx` | `SS1-SRC-de2cdd0b85f6` | `398b0e1f1383e88f7d71148253f8466fbfed95fefdca068907b5ba35083f4ff7` |
+| Second | `SSS 1/2nd Term SS1_/F _ N.docx` | `SS1-SRC-0579303326ae` | `ba05f9778cb70c628fc4743e549191d3270b91cd95f1883419ad050d64e93a20` |
+| Third | `SSS 1/3rd Term SS1_/FOOD _ NUTRITION.docx` | `SS1-SRC-136db891415d` | `13f16ea0b3b0456275e9d0841d4725a01fa459da50b12c6e1cfb957dd9415dee` |
+
+**Scheme/body findings:**
+
+- **First Term:** the source covers introduction/importance of food and nutrition, career opportunities, relationships with other subjects, macro- and micronutrients (including carbohydrates, proteins, fats/oils and vitamins), and subsequent nutrient topics. The corresponding week sections are present.
+- **Second Term:** the document explicitly labels itself “SIGMA TERM (2nd) — FOOD AND NUTRITION”. Its scheme covers scientific study/measurement of food, food tests, meal planning, reproductive health, malnutrition, kitchen management/layout/equipment, cleaning agents, kitchen safety and hygiene. Reproductive-health and malnutrition material is retained as source content; its precise relationship to the revised topic outcomes requires objective-level review rather than automatic mapping.
+- **Third Term:** the source covers food hygiene and food-borne disease, cooking methods, cereals/grains, legumes/pulses, practical cooking, vegetables, fruits and meat cookery. These are candidate sources for the revised food-preparation/cooking topics, not proof of full objective or practical equivalence.
+
+The First-Term source has no explicit subject line and the Third-Term source uses its own subject header; their source-alias approval references remain `PENDING-OWNER`. Hash confirmation and scheme/body inspection do not constitute owner approval, teacher approval or revised-curriculum equivalence.
 
 ## 2. Topic-by-topic performance objectives
 
