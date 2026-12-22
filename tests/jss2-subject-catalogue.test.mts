@@ -5,6 +5,7 @@ import {
   extendSecondarySubjectCatalogue,
   resolveJss2LegacySubjectAlias,
 } from '../backend/src/db/jss2SubjectCatalogue.js';
+import { resolveJss2SubjectName } from '../backend/src/db/jss2CurriculumResolutions.js';
 
 const normalize = (value: string) => value.toLocaleLowerCase('en').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
 
@@ -47,4 +48,15 @@ test('revised NERDC subject labels are not forced into legacy aliases', () => {
   assert.equal(resolveJss2LegacySubjectAlias('Intermediate Science'), null);
   assert.equal(resolveJss2LegacySubjectAlias('Digital Technologies'), null);
   assert.equal(resolveJss2LegacySubjectAlias('Social and Citizenship Studies'), null);
+});
+
+test('JSS 2 Fine Art source resolves to the canonical CCA subject', () => {
+  assert.deepEqual(
+    resolveJss2SubjectName('JS 2 FINE ART.docx', '2nd Term', { name: 'Fine Art', fallback: true }),
+    { name: 'Cultural & Creative Arts', fallback: false },
+  );
+  assert.deepEqual(
+    resolveJss2SubjectName('FINE ART.docx', '3rd Term', { name: 'Fine Art', fallback: true }),
+    { name: 'Cultural & Creative Arts', fallback: false },
+  );
 });
