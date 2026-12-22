@@ -270,8 +270,19 @@ All five revised objectives therefore require new, clearly labelled content and 
   2. Post entries from the cash book into the ledger.
   3. Balance a cash book accurately.
   4. Record contra entries.
-- **Legacy candidate:** No current authored lesson identified.
-- **Disposition:** **New / unclear.** These are distinct from the general ledger lesson and require cash-book balancing and contra-entry evidence.
+- **Legacy candidate:** First Term Weeks Nine–Ten cash-book definition; Week Three ledger/journal; Third Term Week Two bank-reconciliation material.
+- **Disposition:** **Partial context only; the four cash-book-II performance objectives are not evidenced.** The legacy source names the cash book and ledger relationship but provides no cash-book balancing or contra-entry practice.
+
+#### Legacy-source evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Differentiate between a cash book and a ledger. | The source says the cash book is both a subsidiary book and a ledger account; the Week Three lesson explains ledger/journal distinctions but does not systematically compare the cash book with the ledger. | Partial. |
+| Post entries from the cash book into the ledger. | Week Three demonstrates journal/ledger posting; no cash-book-to-ledger posting example is present. | Missing. |
+| Balance a cash book accurately. | No cash-book balancing format, worked example or exercise appears. The bank-reconciliation source uses cash-book balances but is not a cash-book balancing lesson. | Missing. |
+| Record contra entries. | No contra-entry definition, example or exercise appears in the verified source body. | Missing. |
+
+**Assessment evidence:** the source includes only basic cash-book identification questions; it has no assessment of cash-book-to-ledger posting, balancing or contra entries. The current package has no Cash Book II lesson.
 
 ### 10. Petty Cash Book
 - **Locator:** PDF 22; printed footer 11.
