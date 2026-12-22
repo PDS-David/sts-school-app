@@ -37,19 +37,23 @@ function containsTopicTitle(block, topic) {
   const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
     const matches = ['Pupils should', 'Students should', 'Learners should']
       .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
-      .filter(position => position >= 0);
+      .filter(position => position > 0);
     return matches.length ? Math.min(...matches) : -1;
   }).filter(position => position >= 0);
-  const columnEnd = objectiveStarts[0] ?? (header ? header.search(/\bPERFORMANCE\b/i) : -1);
+  const headerColumnEnd = header ? header.search(/\bPERFORMANCE\b/i) : -1;
+  const columnEnd = objectiveStarts[0] ?? headerColumnEnd;
   if (columnEnd <= 0) return false;
   const cells = lines.map(line => line.slice(0, columnEnd).trim());
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
     const fragments = [];
-    for (let end = start; end < Math.min(cells.length, start + 8); end++) {
+    for (let end = start; end < Math.min(cells.length, start + 16); end++) {
       if (cells[end]) fragments.push(cells[end]);
       const candidate = normalize(fragments.join(' '));
-      if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '))) return true;
+      const compactCandidate = candidate.replace(/\s/g, '');
+      const compactWanted = wanted.replace(/\s/g, '');
+      if (candidate === wanted ||
+          (wanted.split(' ').length > 1 && (candidate.startsWith(wanted + ' ') || compactCandidate.startsWith(compactWanted)))) return true;
     }
   }
   return false;
