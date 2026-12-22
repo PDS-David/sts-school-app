@@ -482,8 +482,20 @@ The First Term Week One source names communication as one aid to trade and lists
   3. Identify the various sources of personal income.
   4. Prepare a simple monthly budget based on a given income scenario.
   5. Set a personal savings goal for one month and record progress weekly.
-- **Legacy candidate:** No exact legacy Commerce topic or current lesson identified.
-- **Disposition:** **New / unclear.** The existing business/financial-institution topics do not establish personal budgeting and savings practice.
+- **Legacy candidate:** Third Term Week Four “Money”, Week Six “Commercial Banks” and Weeks Seven–Eight “The Cheque System”; First Term factors-of-production material mentions factor rewards.
+- **Disposition:** **Partial contextual overlap only.** The legacy source teaches money, bank accounts and savings accounts, but not personal financial planning, budgeting or savings-goal tracking.
+
+#### Third Term money/banking objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning and importance of personal finance management. | The source defines money, explains its functions and describes bank accounts and savings. It does not define personal finance management or a personal planning process. | Partial context only. |
+| State the components of personal finance. | The source discusses money, savings/current/fixed-deposit accounts, loans and bank services. It does not organize personal finance into income, expenses, assets, liabilities, savings, borrowing and risk/protection components. | Missing / partial only. |
+| Identify the various sources of personal income. | First Term production material names wages, rent, interest and profit as factor rewards; the banking material discusses interest and loans. No lesson classifies personal income sources or distinguishes earned, business, investment and transfer income. | Partial examples only; not a personal-income lesson. |
+| Prepare a simple monthly budget based on a given income scenario. | No budget format, income/expense scenario, allocation task or learner-prepared monthly budget appears in the legacy Commerce source. | Missing. |
+| Set a personal savings goal for one month and record progress weekly. | The source explains savings accounts and mentions saving as a banking practice, but contains no personal goal-setting, savings target, weekly record or progress review. | Missing. |
+
+**Assessment evidence:** the source assesses barter/money functions, qualities of money, savings-account features, bank-account procedures, loans and collateral. None asks learners to prepare a personal budget or set and track a savings goal. The current Commerce package has no Personal Finance Management lesson.
 
 ### 18. Entrepreneurial Finance I
 - **NERDC locator:** PDF 30; printed footer 18.
