@@ -64,6 +64,30 @@ Subsurface drainage removes excess water from below the soil surface, commonly t
 
 The best system depends on soil texture/structure, slope, rainfall, water table, crop, outlet availability, environmental safeguards and cost. No drainage design should be copied without site assessment.
 
+### Natural versus artificial drainage and specialised forms
+
+Drainage may be described as **natural** or **artificial**:
+- Natural drainage occurs through the natural slope, soil permeability and existing watercourses.
+- Artificial drainage uses constructed or managed channels, land shaping, pipes or other structures where natural drainage is inadequate.
+
+The main field systems remain surface and subsurface drainage. Some specialised subsurface approaches include:
+- **Mole drainage:** unlined channels formed in suitable cohesive clay soils; they are site-specific and may need renewal.
+- **Vertical drainage:** wells and pumps used to lower groundwater in particular hydrogeological settings. It is not a general solution for every farm.
+
+These specialised systems require soil, topographic, hydrological and environmental assessment by competent drainage professionals. Do not teach universal drain depth, spacing, grade or pipe dimensions.
+
+### Outlet, maintenance and environmental safeguards
+
+A drainage system needs a safe outlet. Field drains may discharge into collector drains and then into an approved receiving watercourse or other designed outlet. The outlet must not cause flooding, erosion or contamination on neighbouring land.
+
+Maintenance may include:
+- removing weeds, rubbish and sediment from open channels where safe and authorised;
+- checking channel banks and outlets for erosion or blockages;
+- inspecting visible subsurface outlets for flow, sediment or damage; and
+- obtaining specialist inspection where buried pipes may be blocked, broken or collapsed.
+
+Drainage water may carry sediment, nutrients, salts or other contaminants. Excessive drainage can lower groundwater or affect wetlands and downstream water resources. Drainage should therefore be planned as a whole-farm and catchment water-management activity, not simply as a way to move water off the field as quickly as possible.
+
 ## 3. Problems associated with poor drainage
 
 Poorly designed, blocked or inadequate drainage may cause:
@@ -153,3 +177,12 @@ The teacher records **Observed / Needs support / Not observed**. This model chec
 - No term/week allocation is inferred; package integration requires owner/subject-lead approval.
 
 **Disposition:** This supplement provides a comparison and safe model-based activity, but does not close field drainage performance without approved, observed learner evidence. No package JSON, source registry, database, deployment or student-delivery state has changed. Agricultural Science remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.
+
+
+## References
+
+- FAO, *Agricultural Drainage*: surface and subsurface drainage, waterlogging, salinity and crop productivity. https://www.fao.org/4/r4082e/r4082e07.htm
+- FAO, *Guidelines and Computer Programs for the Planning and Design of Land Drainage Systems*: environmental, technical and socio-economic considerations. https://www.fao.org/docrep/pdf/010/a0975e/a0975e00.pdf
+- University of Minnesota Extension, *How Agricultural Drainage Works*: surface ditches, subsurface pipes, benefits and hydrological effects. https://extension.umn.edu/natural-resources/conservation/agricultural-soil-and-water/how-agricultural-drainage-works
+- Virginia Cooperative Extension, *Factors When Considering an Agricultural Drainage System*: surface ditching, land shaping and subsurface drainage. https://www.pubs.ext.vt.edu/BSE/BSE-208/BSE-208.html
+
