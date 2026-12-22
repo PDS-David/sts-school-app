@@ -86,7 +86,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/curriculum/nerdc-source-material/ docs/curriculum/inventory-evidence/NERDC_PRIMARY4_PRIMARY5_PORTAL_DISCOVERY.csv docs/curriculum/inventory-evidence/primary4-primary5-official-toc/
+          git add docs/curriculum/nerdc-source-material/ docs/curriculum/inventory-evidence/
           if git diff --cached --quiet; then
             echo "No generated source-material changes to commit."
           else
