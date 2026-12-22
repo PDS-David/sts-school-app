@@ -50,6 +50,9 @@ test('JSS 2 English Studies TOC preserves all 20 source topics and outcomes', ()
   assert.ok(english.every(row => row.learning_outcome.trim().length > 0));
   assert.ok(english.every(row => row.extraction_status === 'TOC_VERIFIED' && row.outcome_status === 'TOPIC_OUTCOME_VERIFIED'));
   assert.ok(english.every(row => row.term_allocation === 'NOT_SPECIFIED'));
+  const page18 = english.find(row => Number(row.official_page) === 18);
+  assert.ok(page18);
+  assert.equal(page18.topic, 'Reading and Appreciation of short plays');
   const source = fingerprints.find(row => row.source_id === 'JSS2_ENGLISH');
   assert.ok(source);
   assert.equal(source.sha256, english[0].binary_sha256);
@@ -57,6 +60,8 @@ test('JSS 2 English Studies TOC preserves all 20 source topics and outcomes', ()
   assert.equal(source.source_url, english[0].source_url);
   const builder = readFileSync(path.join(root, 'scripts/build-nerdc-topic-source-material.mjs'), 'utf8');
   assert.match(builder, /JSS2_ENGLISH/);
+  assert.match(builder, /officialPage === 18/);
+  assert.match(builder, /Reading and Appreciating class-appropriate plays/);
 });
 
 test('JSS 2 Nigerian History bundle matches its seven-row TOC, order, outcomes, and PDF hash', () => {
