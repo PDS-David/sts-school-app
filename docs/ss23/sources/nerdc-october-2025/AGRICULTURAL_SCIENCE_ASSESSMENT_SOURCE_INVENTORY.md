@@ -83,8 +83,9 @@ The supplied `/mnt/data/SS2.zip` contains 31 NERDC curriculum PDFs; it does not 
 | T2 W3 Forest management | 4 | `ASSESSMENT_OBJECTIVE_MAP_T2_W03_FOREST_LEGACY.md` | All four items are authored; no direct NERDC SS2 objective exists. Owner/subject-lead legacy/enrichment disposition remains open. |
 | T2 W4 Floriculture | 4 | `ASSESSMENT_OBJECTIVE_MAP_T2_W04_FLORICULTURE_LEGACY.md` | All four items are authored; no direct NERDC SS2 objective exists. Botanical/MCQ answer-key corrections and owner/subject-lead legacy disposition remain open. |
 | T2 W5–6 Crop diseases | 4 | `ASSESSMENT_OBJECTIVE_MAP_T2_W05_06_CROP_DISEASES.md` | All four items are authored; marking allocation, pathogen taxonomy and complete specialist-approved disease table remain open. |
+| T2 W7–8 Crop pests | 4 | `ASSESSMENT_OBJECTIVE_MAP_T2_W07_08_CROP_PESTS.md` | All four items are authored; mouthpart-versus-damage classification, pest-group wording and local species/control verification remain open. |
 
-The first twelve units account for 166 of the 195 practice items. The remaining 29 items have not yet received item-by-item NERDC objective mappings or legacy-scope dispositions. Do not infer that the 108-objective matrix alone completes question-level coverage.
+The first thirteen units account for 170 of the 195 practice items. The remaining 25 items have not yet received item-by-item NERDC objective mappings or legacy-scope dispositions. Do not infer that the 108-objective matrix alone completes question-level coverage.
 
 ## 5. Repeated original-source question text requiring review
 
