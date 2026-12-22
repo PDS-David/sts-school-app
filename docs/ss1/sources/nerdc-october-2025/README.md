@@ -50,15 +50,17 @@ The revised curriculum's term/week allocation is not inferred. No subject packag
 
 The original PDF pages for the four priority crosswalks have now been visually inspected. Their numbered performance-objective entries were independently counted from the PDF text layer and checked against each topic's crosswalk list.
 
-| Priority subject | Topic pages/groups checked | Source objectives | Crosswalk objectives |
-|---|---:|---:|---:|
-| Commerce | 27 | 143 | 143 |
-| Economics | 15 | 63 | 63 |
-| Financial Accounting | 17 | 87 | 87 |
-| Food and Nutrition | 7 | 33 | 33 |
-| **Total** | **66** | **326** | **326** |
+| Priority subject | Topic pages/groups checked | Source objectives | Crosswalk objectives | Legacy source members hash-verified |
+|---|---:|---:|---:|---:|
+| Commerce | 27 | 143 | 143 | 3 |
+| Economics | 15 | 63 | 63 | 3 |
+| Financial Accounting | 17 | 87 | 87 | 3 |
+| Food and Nutrition | 7 | 33 | 33 | 3 |
+| **Total** | **66** | **326** | **326** | **12** |
 
-This confirms topic-page counts and source locators for these four priority subjects. It does not establish word-for-word accuracy for every transcribed objective or equivalence to legacy lesson bodies, package coverage and assessments. Those detailed comparisons, the remaining 12 subject matches, and owner decisions for the 14 unmatched subjects remain open. Source pagination anomalies and duplicate/continuation pages are recorded in the individual crosswalks.
+All 12 First-, Second- and Third-Term legacy source members for these four subjects were extracted and independently hashed; every hash matches its corresponding package `sources[]` record. The source-alias approvals remain pending where the package records require owner confirmation.
+
+This confirms topic-page counts, source locators and legacy source-member identity for these four priority subjects. It does not establish word-for-word accuracy for every transcribed objective or equivalence to legacy lesson bodies, package coverage and assessments. Those detailed comparisons, the remaining 12 subject matches, and owner decisions for the 14 unmatched subjects remain open. Source pagination anomalies and duplicate/continuation pages are recorded in the individual crosswalks.
 
 ## Topic-page extraction update — 2026-12-22
 
