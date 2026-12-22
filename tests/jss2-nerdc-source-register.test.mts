@@ -41,6 +41,7 @@ const english = parseCsv(readFileSync(path.join(jss2, 'NERDC_JSS2_ENGLISH_STUDIE
 const history = parseCsv(readFileSync(path.join(jss2, 'NERDC_JSS2_NIGERIAN_HISTORY_TOC.csv'), 'utf8'));
 const fingerprints = parseCsv(readFileSync(path.join(root, 'docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv'), 'utf8'));
 const historyBundle = JSON.parse(readFileSync(path.join(sourceDir, 'JSS2_NIGERIAN_HISTORY.json'), 'utf8'));
+const ownerUploads = parseCsv(readFileSync(path.join(jss2, 'JSS2_NERDC_OWNER_UPLOAD_RECONCILIATION.csv'), 'utf8'));
 
 test('JSS 2 English Studies TOC preserves all 20 source topics and outcomes', () => {
   assert.equal(english.length, 20);
@@ -86,4 +87,21 @@ test('English Studies generated bundle gap remains documented rather than substi
   const report = readFileSync(path.join(jss2, 'JSS2_NERDC_OWNER_UPLOAD_RECONCILIATION.md'), 'utf8');
   assert.match(report, /JSS2_ENGLISH_STUDIES\.json/);
   assert.match(report, /extraction\/build gap/);
+});
+
+test('owner-uploaded revised NERDC PDFs retain fingerprint and approval boundaries', () => {
+  assert.equal(ownerUploads.length, 18);
+  assert.ok(ownerUploads.every(row => row.class_on_cover === 'JSS 2'));
+  assert.ok(ownerUploads.every(row => row.edition_on_cover === 'September 2025'));
+  assert.ok(ownerUploads.every(row => /^[a-f0-9]{64}$/.test(row.sha256)));
+  assert.equal(ownerUploads.filter(row => row.prior_candidate_fingerprint_match === 'YES').length, 17);
+  assert.equal(ownerUploads.filter(row => row.official_fingerprint_manifest_match === 'YES').length, 1);
+  assert.ok(ownerUploads.every(row => row.approval_status === 'NO'));
+  const tradeFive = ownerUploads.find(row => row.subject_on_cover === 'Computer Hardware and GSM Repairs');
+  assert.ok(tradeFive);
+  assert.equal(tradeFive.prior_lmis_candidate_url, '');
+  assert.equal(tradeFive.bundle_status, 'OWNER_SUPPLIED_UNLISTED_PDF_NOT_APPROVED');
+  const historyPdf = ownerUploads.find(row => row.subject_on_cover === 'Nigerian History');
+  assert.ok(historyPdf);
+  assert.equal(historyPdf.bundle_status, 'SOURCE_BUNDLE_PRESENT_NOT_RELEASED');
 });
