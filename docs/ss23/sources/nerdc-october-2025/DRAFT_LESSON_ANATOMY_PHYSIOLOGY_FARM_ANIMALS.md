@@ -211,6 +211,21 @@ For the simulated physiological-record activity, record whether the learner:
 
 This checklist assesses recording from supplied data. It does not assess live-animal measurement.
 
+
+## Objective-level traceability
+
+| Objective ID | NERDC performance objective | Draft lesson evidence | Evidence still required |
+|---|---|---|---|
+| AG2-NERDC-PO-23-01 | Describe the external features of farm animals. | External-feature sections and labelled diagram activity; authored Q2. | Animal-science review of species-specific labels and marked learner diagram. |
+| AG2-NERDC-PO-23-02 | Identify the parts of animals. | Body-region and skeletal sections; labelled diagram/model activity. | Checked learner identification record using approved diagrams/models. |
+| AG2-NERDC-PO-23-03 | Explain the male and female sexual features in farm animals. | Sexual-dimorphism section; authored Q3. | Subject specialist confirms age-appropriate, species-specific examples; marked learner explanation. |
+| AG2-NERDC-PO-23-04 | Describe the skeletal structure of farm animals. | Axial/appendicular skeleton section and model activity; authored Q4. | Specialist review and marked diagram/model identification. |
+| AG2-NERDC-PO-23-05 | Discuss the digestive system of farm animals. | Ruminant, pig, poultry and rabbit digestive-system sections; authored Q5. | Animal-science review of diagrams/terminology and marked comparison. |
+
+**Additional NERDC skill:** measuring and recording physiological parameters (heart rate, blood pressure and respiration rate). The current checklist assesses accurate recording from supplied or simulated data only. It does not claim live-animal measurement competence. Any live measurement requires a veterinarian/qualified animal-health professional to validate the method, animal-welfare safeguards, consent and school approval; invasive, painful or distressing procedures are excluded.
+
+**NERDC competencies/values and activities:** research/problem-solving and ICT/digital competence are proposed through labelled diagram work, comparison, and teacher-approved video/research. Learners should identify the source of any image/data and record observations accurately. Models and diagrams are preferred to unnecessary animal handling.
+
 ## Evidence and approval required before package integration
 
 - Subject lead and animal-science specialist review external anatomy, sexual dimorphism, skeletal terminology and digestive-system diagrams.
