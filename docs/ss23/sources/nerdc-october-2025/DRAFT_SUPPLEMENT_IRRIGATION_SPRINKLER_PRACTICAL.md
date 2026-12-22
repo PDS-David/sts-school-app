@@ -82,6 +82,21 @@ If safe equipment is unavailable, use a labelled model/video and a paper coverag
 
 The teacher records **Observed / Needs support / Not observed**. A model/video activity cannot be recorded as actual sprinkler operation.
 
+### Sprinkler components and water-distribution observation
+
+A typical pressurised sprinkler system may include a water source, pump or pressure supply, filter, mainline, submain, laterals, risers, sprinkler heads/nozzles, valves and connectors. The exact arrangement depends on the system design. The manufacturer’s diagram and specifications must be used for real equipment.
+
+A simple **catch-container test** can help learners observe distribution uniformity without operating a full irrigation system:
+1. The teacher places identical, straight-sided containers in a small grid within the sprinkler's wetted area.
+2. The teacher operates the low-pressure sprinkler for the same short period for all containers.
+3. After the water is shut off, learners compare the collected depths or volumes.
+4. Similar readings suggest more uniform application; large differences suggest uneven coverage.
+5. Learners identify possible causes such as wind, blocked nozzles, poor pressure, leaks or unsuitable sprinkler position.
+
+This is a qualitative school demonstration, not a professional irrigation audit. Do not calculate or prescribe irrigation duration, pressure, spacing or crop-water schedules from this exercise.
+
+The sprinkler application rate should be compatible with the soil's infiltration capacity. If water is applied faster than the soil can absorb it, ponding and runoff may occur. Wind can distort sprinkler distribution, and dirty water can block nozzles. Use clean water, a suitable filter and manufacturer guidance.
+
 ## 5. Assessment — authored practice supplement
 
 1. Define irrigation and distinguish it from drainage.
@@ -122,3 +137,11 @@ The teacher records **Observed / Needs support / Not observed**. A model/video a
 - No term/week allocation is inferred; package integration requires owner/subject-lead approval.
 
 **Disposition:** This supplement improves comparison and proposes a safe low-pressure sprinkler demonstration, but does not close the sprinkler skill without observed learner performance. It does not change package JSON, source registry, database, deployment or student delivery. Agricultural Science remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.
+
+
+## References
+
+- FAO, *Sprinkler Irrigation*, Chapter 5: system components, pressure, wind, water quality and application rate. https://www.fao.org/4/s8684e/s8684e06.htm
+- FAO, *Choosing an Irrigation Method*, Chapter 7: method selection based on natural conditions, crop, technology, labour and costs. https://www.fao.org/4/s8684e/s8684e08.htm
+- University of Minnesota Extension, *Application Uniformity Testing*: catch-can method for checking sprinkler application. https://extension.umn.edu/natural-resources/conservation/agricultural-soil-and-water/irrigation/application-uniformity-for-center-pivot-irrigation-systems
+
