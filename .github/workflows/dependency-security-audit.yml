@@ -108,7 +108,7 @@ jobs:
           git add package-lock.json
           if ! git diff --cached --quiet; then
             git commit -m "fix(deps): update vulnerable backend runtime package"
-            git fetch origin "$GITHUB_HEAD_REF"
+            git fetch origin "+refs/heads/$GITHUB_HEAD_REF:refs/remotes/origin/$GITHUB_HEAD_REF"
             git rebase "origin/$GITHUB_HEAD_REF"
             git push origin "HEAD:$GITHUB_HEAD_REF"
           fi
