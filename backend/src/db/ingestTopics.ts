@@ -64,7 +64,7 @@ import { writeFileSync as writeSs1Plan } from 'node:fs';
 // SS 3 is audit-only, never normal curriculum. Always audit first, same
 // convention as resetAcademicData.ts and renameClassNaming.ts.
 
-import { readFileSync, readdirSync, statSync } from 'fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'node:url';
 import mammoth from 'mammoth';
@@ -603,6 +603,7 @@ Always run once WITHOUT --yes first to see the full breakdown.`);
   const suspiciousTopics: Set<string> = new Set();
   const noWeekMarkers: string[] = [];
   const parsedFiles: Set<string> = new Set();
+  const sourceExclusions: Array<{ file: string; replacement: string; reason: string }> = [];
   // Exact byte copies in the same class/term are source-package duplication,
   // not separate curriculum. Keep the lexically first file (allFiles is
   // deterministically sorted), report the later copy, and never parse it.
@@ -638,6 +639,38 @@ Always run once WITHOUT --yes first to see the full breakdown.`);
       }
       if (ss1Reviewed) { errors.push({ file: sourceIdentity(filePath), error: 'SS1 source not matched to authoritative staging manifest' }); continue; }
       if (yes) throw new Error('SS1 generic import cannot write: use reviewed packages and their verified release plan');
+    }
+
+    const basenameForResolution = path.basename(filePath);
+    const classForResolution = inferClassNames(filePath) ?? [];
+    if (
+      schoolCode === 'secondary'
+      && classForResolution.includes('JSS 2')
+      && inferTermName(filePath) === '1st Term'
+      && basenameForResolution === ' 2 MATHEMATICS.docx'
+      && statSync(filePath).size === 162
+    ) {
+      const sibling = path.join(path.dirname(filePath), 'JSS 2 MATHEMATICS.docx');
+      if (existsSync(sibling)) {
+        try {
+          const siblingText = await extractText(sibling);
+          const siblingTopics = parseTopics(siblingText);
+          if (
+            siblingTopics.length === 9
+            && /^week\\s*1\\s*&\\s*2$/i.test(siblingTopics[0].weekLabel)
+            && /^week\\s*10$/i.test(siblingTopics.at(-1)!.weekLabel)
+          ) {
+            sourceExclusions.push({
+              file: sourceIdentity(filePath),
+              replacement: sourceIdentity(sibling),
+              reason: '162-byte corrupt DOCX is unreadable; the valid sibling is independently parsed as the complete available first-term sequence (Weeks 1&2 through 10). No replacement text was created.',
+            });
+            continue;
+          }
+        } catch {
+          // Fail closed below: if the sibling cannot be independently read and parsed, keep the corrupt source as a blocker.
+        }
+      }
     }
 
     try {
@@ -1115,6 +1148,13 @@ Always run once WITHOUT --yes first to see the full breakdown.`);
   if (noWeekMarkers.length > 0) {
     console.log(`\n${noWeekMarkers.length} section(s) BLOCKED — no parseable week/topic structure:`);
     for (const f of noWeekMarkers) console.log(`  ${f}`);
+  }
+  if (sourceExclusions.length > 0) {
+    console.log(`\\nVerified JSS2 source exclusions (corrupt file retained in provenance; sibling source used): ${sourceExclusions.length}`);
+    for (const item of sourceExclusions) {
+      console.log(`  ${item.file} → ${item.replacement}`);
+      console.log(`    ${item.reason}`);
+    }
   }
   if (errors.length > 0) {
     console.log(`\n${errors.length} file(s) failed to read:`);
