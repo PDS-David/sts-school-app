@@ -11,6 +11,21 @@ import { PRIMARY_SOURCE_TEXT_OVERRIDES } from './primarySourceTextOverrides.js';
 type ParsedTopicLike = { weekLabel: string; title: string; body: string };
 
 const EXCLUDED_FILES = new Set([
+  // Cross-class exact-byte duplicate resolution (2026-12-22):
+  // Keep the Primary 2 Mathematics Third-Term copy. The Primary 2 archive has
+  // two identical P2-labelled entries for this stream; the lone Primary 1
+  // Second-Term entry is the cross-class duplicate. The former 9-Year BEC
+  // mathematics sequence is grade-progressive, so a single identical lesson
+  // stream must not be delivered in both grade/term buckets.
+  'PRY 1 MATHS 2ND TERM.doc',
+  // Keep the Primary 2 Social Studies Third-Term copy. The P2 archive contains
+  // three source entries (two distinct streams) for this bucket, whereas the
+  // P6 archive contains only duplicate copies of the cross-class stream. The
+  // former Primary Social Studies curriculum is spiral, but expects concepts
+  // to be revisited with increasing complexity; this byte-identical lesson
+  // file has no evidence of a P6-specific progression. Retain it in P2 only.
+  'SOCIAL STUDIES PRY 6 THIRD TERM.docx',
+  'SOCIAL STUDIES PRY 6 THIRD TERM_1.docx',
   // Filename says PHE; content duplicates the correctly named Primary 1 ICT
   // 3rd-term source week-for-week.
   'PRY 1 PHE 3RD TERM.doc',
