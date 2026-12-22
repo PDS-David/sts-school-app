@@ -110,12 +110,16 @@ def main():
             "review_status": "unverified_pending_owner_review",
             "flags": "scheme_title_differs_from_lesson_heading" if week_numbers(r["source_week"]) == "9" else "",
         })
-    topic_fields = ["record_id", "source_week_label", "topic_title_as_parsed", "source_file",
+    topic_fields = ["record_id", "week_numbers", "topic_title_as_parsed", "source_file",
                     "source_content_sha256", "source_text_chars"]
-    existing_pptx_topics = [topic for topic in topics if topic.get("record_id", "").startswith("JSS2-CMP-T1-")]
+    existing_pptx_topics = [
+        topic for topic in topics
+        if topic.get("record_id", "").startswith("JSS2-CMP-T1-")
+        and topic.get("source_kind") == "pptx_lesson_slides (importer-parsed)"
+    ]
     if existing_pptx_topics:
         if row_signature(existing_pptx_topics, topic_fields) != row_signature(pptx_topics, topic_fields):
-            raise SystemExit("Existing Computer Studies PPTX topic inventory differs from the verified importer report.")
+            raise SystemExit("Existing Computer Studies PPTX lesson topics differ from the verified importer report.")
     else:
         topics.extend(pptx_topics)
     held_path = intake / "import_ready/held_not_import_ready.csv"
@@ -144,7 +148,7 @@ def main():
     fields, coverage = read_csv(coverage_path)
     c = next(r for r in coverage if r["subject"] == "Computer Studies")
     c.update({"T1_topics":"9", "T1_weeks_covered":"1,2,3,4,5,6,7,8,9,10", "T1_weeks_missing_within_range":"",
-              "T1_source_files":"E- note Jss 2.pptx", "total_topics":str(sum(1 for topic in topics if topic.get("subject") == "Computer Studies")),
+              "T1_source_files":"E- note Jss 2.pptx", "total_topics":str(sum(1 for topic in topics if topic.get("subject") == "Computer Studies" and topic.get("import_ready") == "yes")),
               "T1_weeks_not_supplied_up_to_12":"11,12", "status":"PARTIAL - gaps/anomalies need owner review",
               "notes":"T1 has nine importer-parsed PPTX lesson sections; scheme-only Revision/Examination rows remain held. Week 9 scheme title differs from lesson heading. T2 Week 6 remains absent."})
     write_csv(coverage_path, fields, coverage)
