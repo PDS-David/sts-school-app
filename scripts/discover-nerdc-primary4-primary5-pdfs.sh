@@ -10,7 +10,6 @@ declare -A seen_sha
 
 for class in 4 5; do
   for file_id in $(seq 1 25); do
-    found=0
     for folder in necurrdc web; do
       pdf="$root/P${class}_${folder}_${file_id}.pdf"
       url="https://lmis.nerdcportals.com.ng/pry_${class}/${folder}/${file_id}.pdf"
@@ -23,8 +22,7 @@ for class in 4 5; do
       sha="$(sha256sum "$pdf" | awk '{print $1}')"
       if [[ -n "${seen_sha[$sha]:-}" ]]; then
         rm -f "$pdf"
-        found=1
-        break
+        continue
       fi
       seen_sha[$sha]=1
       bytes="$(stat -c '%s' "$pdf")"
@@ -49,8 +47,6 @@ PY
       escaped_toc="$toc_file"
       printf '"Primary %s",%s,%s,"%s","%s",%s,%s,%s,%s,%s\n' "$class" "$file_id" "$folder" "${subject//\"/\"\"}" "${edition//\"/\"\"}" "$pages" "$bytes" "$sha" "$url" "$escaped_toc" >> "$manifest"
       rm -f "$pdf"
-      found=1
-      break
     done
     sleep 0.15
   done
