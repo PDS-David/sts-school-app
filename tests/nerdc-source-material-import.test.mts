@@ -75,9 +75,11 @@ test('curriculum labels normalize punctuation and spacing without synonym guessi
 test('source class names are mapped to the exact class labels used by the app', () => {
   assert.equal(canonicalClassName('Primary 1'), 'Primary 1');
   assert.equal(canonicalClassName('Primary 4'), 'Primary 4');
+  assert.equal(canonicalClassName('Primary 5'), 'Primary 5');
   assert.equal(canonicalClassName('JSS1'), 'JSS 1');
   assert.equal(canonicalClassName('JSS2'), 'JSS 2');
   assert.equal(schoolCodeForClass('Primary 4'), 'primary');
+  assert.equal(schoolCodeForClass('Primary 5'), 'primary');
   assert.equal(schoolCodeForClass('JSS 1'), 'secondary');
   assert.throws(() => canonicalClassName('SS1'), /Unsupported NERDC class label/);
 });
