@@ -9,8 +9,12 @@ on:
     paths:
       - '.github/workflows/nerdc-topic-source-material.yml'
       - 'scripts/build-nerdc-topic-source-material.mjs'
+      - 'scripts/build_jss2_intake_inventory.py'
+      - 'backend/src/db/ingestTopics.ts'
       - 'docs/curriculum/**/NERDC_*_TOC.csv'
       - 'tests/nerdc-topic-source-material.test.mjs'
+      - 'tests/jss2-curriculum-inventory.test.mts'
+      - 'tests/jss2-nerdc-source-register.test.mts'
   pull_request:
     branches:
       - master
@@ -18,6 +22,10 @@ on:
       - '.github/workflows/nerdc-topic-source-material.yml'
       - 'scripts/build-nerdc-topic-source-material.mjs'
       - 'scripts/audit_jss2_source_archive.py'
+      - 'scripts/build_jss2_intake_inventory.py'
+      - 'backend/src/db/ingestTopics.ts'
+      - 'tests/jss2-curriculum-inventory.test.mts'
+      - 'tests/jss2-nerdc-source-register.test.mts'
       - 'docs/curriculum/**'
 
 permissions:
@@ -120,7 +128,7 @@ jobs:
       - name: Check out JSS2 integration branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
           persist-credentials: true
 
       - name: Install legacy Word extraction utility
