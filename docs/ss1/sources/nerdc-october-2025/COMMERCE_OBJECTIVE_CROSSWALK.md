@@ -657,8 +657,12 @@ The phrase “stock turnover” appears only in a multiple-choice question about
   3. Explain unethical business practices and their effects.
   4. State the importance of ethical standards in commercial activities.
   5. Apply ethical practices in carrying out commercial activities.
-- **Legacy candidate:** No exact dedicated legacy Commerce unit identified.
-- **Disposition:** **New / unclear.** The revised objective requires application, not only a list of business services or general statements about fair dealing.
+- **Legacy candidate:** First Term Week Six mentions “legal requirements” among factors for setting up a retail shop; Third Term cheque material discusses safeguards against fraudulent cheque use.
+- **Disposition:** **No substantive ethics coverage.** These are isolated legal/safety references, not a lesson on ethical standards, unethical business practices, corporate social responsibility or ethical application.
+
+#### Legacy-source negative-evidence check
+
+The verified Commerce source bodies contain no definition of ethics in commerce, no structured standards for fair business conduct, no treatment of bribery/corruption/deception/exploitation or their effects, and no learner activity applying an ethical decision framework. The references to legal requirements and cheque safeguards should remain context only. No aligned assessment or current Commerce lesson is present.
 
 ### 25. Ethical Regulations in Commerce
 - **NERDC locator:** PDF 37; printed footer 25.
@@ -671,8 +675,21 @@ The phrase “stock turnover” appears only in a multiple-choice question about
   4. Identify major areas covered by ethical regulations in commerce.
   5. Discuss the roles of government regulatory agencies in enforcing ethical business.
   6. Apply ethical practices in carrying out commercial activities.
-- **Legacy candidate:** No exact dedicated legacy Commerce unit identified.
-- **Disposition:** **New / unclear.** Legal frameworks and regulatory-agency roles require current Nigeria-specific primary-source checking and should not be inferred from general ethics.
+- **Legacy candidate:** Second Term Weeks Five–Eight (Customs and Excise Authority, Export Promotion Council, Nigeria Port Authority, Nigeria Airport Authority); Third Term Weeks Five, Six and Ten (Central Bank, commercial banks, merchant/development banks).
+- **Disposition:** **Partial institutional/regulatory context only.** The legacy sources describe selected agencies and functions but do not teach ethical regulation, named legal frameworks or consumer-protection application.
+
+#### Legacy-source objective-to-agency evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning of ethical regulation. | No definition of ethical regulation appears. | Missing. |
+| Identify the key legal frameworks in commerce. | The source names agencies and occasionally refers generally to an Act/legal requirements, but does not identify or explain a coherent set of current Nigerian commercial/consumer-protection laws. | Missing / partial reference only. |
+| Discuss the importance of ethical regulations in commerce. | No explicit explanation of ethical regulation's role in fair trade, consumer protection, competition or accountability appears. | Missing. |
+| Identify major areas covered by ethical regulations in commerce. | No systematic coverage of product safety/quality, advertising, pricing, competition, consumer rights, data/privacy or environmental obligations is present. | Missing. |
+| Discuss the roles of government regulatory agencies in enforcing ethical business. | The source describes Customs and Excise, Export Promotion Council, NPA, NAA, CBN and bank functions. These are not presented as a coordinated ethical-business enforcement framework. | Partial agency context; no ethical-enforcement mapping. |
+| Apply ethical practices in carrying out commercial activities. | No case study, decision task or learner activity applying ethical regulations is present. | Missing. |
+
+**Assessment evidence:** the legacy source includes questions on functions of Customs, NPA/NAA, the Central Bank and commercial banks, but no assessment of ethical regulation or ethical practice. Any new legal-framework content requires current Nigeria-specific primary-source checking and subject-lead review; do not invent law names or treat agency descriptions as proof of ethical-regulation coverage.
 
 ### 26. Overview of Entrepreneurship
 - **NERDC locator:** PDF 38; printed footer 26.
