@@ -65,7 +65,7 @@ The active SS23 checkpoint requires Agricultural Science source-fidelity, assess
 3. Complete the existing Agricultural Science blockers and approval workflow.
 4. Only then proceed to Biology and the remaining SS2 subjects in the established sequence.
 
-No new SS2 lessons are authored by this intake. The detailed topic-page extraction and outcome-by-outcome reconciliation remain in progress. `AGRICULTURAL_SCIENCE_CONTENT_COLUMN_REVIEW_01.md` through `_05.md` record page-column comparisons for all 27 topics. Both cover competencies, activities, resources and evaluation guides against current school units, and distinguish actual lesson evidence from legacy coverage labels.
+No new SS2 lessons are authored by this intake. The detailed topic-page extraction and outcome-by-outcome reconciliation remain in progress. `AGRICULTURAL_SCIENCE_CONTENT_COLUMN_REVIEW_01.md` through `_05.md` record page-column comparisons for all 27 topics. `AGRICULTURAL_SCIENCE_108_OBJECTIVE_EVIDENCE_MATRIX.md` assigns stable IDs and preliminary evidence status to all 108 NERDC performance objectives. `AGRICULTURAL_SCIENCE_OBJECTIVE_EVIDENCE_REVIEW_01.md` records the first lesson-body, practical and assessment audit for topics 1–5 (21 objectives). Both cover competencies, activities, resources and evaluation guides against current school units, and distinguish actual lesson evidence from legacy coverage labels.
 
 ## First subject reconciliation — Agricultural Science
 
