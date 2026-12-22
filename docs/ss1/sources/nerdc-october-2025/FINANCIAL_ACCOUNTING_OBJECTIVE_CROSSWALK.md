@@ -128,8 +128,19 @@ The First- and Third-Term source-alias approval references remain `PENDING-OWNER
   2. Explain the forms of accounting concepts.
   3. Differentiate among the various forms of accounting concepts.
   4. Record and interpret business transactions using appropriate accounting concepts.
-- **Legacy candidate:** First Term Week One accounting-concepts material; no current authored lesson.
-- **Disposition:** **Partial / unclear.** The package has no lesson for the topic. Identify the source's specific concepts and verify whether transaction applications are present.
+- **Legacy candidate:** Second Term “Accounts of Non-Profit-Making Organizations” uses accrual, prudence and matching concepts in worked subscription examples; other legacy weeks contain related transaction/accounting treatments.
+- **Disposition:** **Partial candidate; no current package lesson.** The source demonstrates selected concepts in context but does not present a comprehensive list or systematic comparison of accounting concepts.
+
+#### Second Term non-profit-accounting objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| State the meaning of accounting concept. | The source applies concepts but does not give a standalone definition of an accounting concept. | Missing / partial context only. |
+| Explain the forms of accounting concepts. | The non-profit accounts section explicitly applies accrual, prudence and matching concepts. It does not systematically cover the full set of concepts/conventions expected by the revised topic. | Partial. |
+| Differentiate among the various forms of accounting concepts. | The source contrasts accrual and prudence in treatment of subscriptions in arrears and explains matching through subscriptions received in advance. | Partial: selected examples only. |
+| Record and interpret business transactions using appropriate accounting concepts. | Worked examples show subscription arrears/advance adjustments and their treatment in the income and balance-sheet accounts. | Partial: contextual nonprofit-accounting application, not a broad transaction set. |
+
+**Assessment evidence:** the source contains nonprofit-accounting worked examples and questions on subscription accounts, arrears, advances and adjustments, but no dedicated assessment of the meaning/forms of accounting concepts. The current Financial Accounting package has no Accounting Concepts lesson.
 
 ### 4. Accounting Standards
 - **Locator:** PDF 15; printed footer 4.
