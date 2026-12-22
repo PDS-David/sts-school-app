@@ -250,3 +250,12 @@ Format per finding: ID, class, subject, finding, paths, commit, verification dat
 - `backend/src/utils/primary4Delivery.ts` contains the Primary 4 source resolver. For export rows it checks topic identity and source-reference SHA-256; records with `SHORT_SOURCE_REVIEW` remain flagged for review. Existing Primary 4 source-delivery and source-resolution tests are present in `tests/primary4/`, but were not executed in this remote inspection.
 - Student implementation exists: `backend/src/routes/learning.ts` provides `GET /topics` and `POST /topics/:id/lesson`; `backend/src/routes/classPractice.ts` provides `POST /sets`, gated on an already completed topic and generated learner lesson.
 - These legacy records are not proven to be an exact match for the September 2025 revised NERDC source and were not mapped one-to-one to the new 22-topic sequence. No DB query was made, so current student-visible Mathematics topics, generated lesson availability and practice availability remain UNVERIFIED.
+
+
+## FINDING-P5-LANGUAGE-INTAKE-001 — Primary 5 Yoruba, Igbo and Hausa owner upload
+See `inventory-evidence/FINDING-P5-LANGUAGE-INTAKE-001.md` for file sizes, fingerprints, intake findings and limitations.
+- Yoruba and Hausa PDFs were present in the owner ZIP; Igbo was absent. The documents are identified as Primary 5, not Primary 4.
+- Yoruba: 30 pages; 13 overview entries only; tone-mark extraction requires original-page verification.
+- Hausa: 34 pages; 19 overview entries only; Primary 5 heading on PDF page 18 confirmed; fifth Waƙa assessment item on PDF page 23 is populated and preserved verbatim.
+- Igbo: no fingerprint or topic count possible; reported number/addition anomaly remains unverified.
+- All three subjects remain incomplete. No source bundle, runtime package, validation, approval or student-facing readiness is claimed.
