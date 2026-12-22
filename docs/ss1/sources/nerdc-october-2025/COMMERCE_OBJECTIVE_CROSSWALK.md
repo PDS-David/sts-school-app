@@ -608,8 +608,21 @@ The phrase “stock turnover” appears only in a multiple-choice question about
   4. Discuss the dangers of poor digital-finance habits.
   5. Explain safe online financial practices.
   6. Use digital financial technology tools in commercial activities.
-- **Legacy candidate:** No exact legacy Commerce topic or current lesson identified.
-- **Disposition:** **New / unclear.** Digital safety, fraud awareness and practical use need explicit coverage and school-approved safeguards.
+- **Legacy candidate:** Third Term Week Six “Commercial Banks” lists funds transfers/credit-transfer services; Weeks Seven–Eight teach conventional cheque use and account procedures.
+- **Disposition:** **No substantive fintech coverage.** The source contains limited banking-transfer context but no digital-finance tools, safety or learner-use competency.
+
+#### Third Term banking objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| State the meaning of financial technology. | No definition of financial technology/fintech appears. | Missing. |
+| Identify digital tools for managing money. | The source covers cheques, bank accounts, passbooks, statements, credit transfers and travellers' cheques, but does not identify or teach digital money-management tools. | Missing; conventional instruments are not digital tools. |
+| Describe the benefits of digital finance. | The source explains benefits of cheques and bank services, not digital-finance benefits in an online/mobile context. | Missing. |
+| Discuss the dangers of poor digital-finance habits. | No discussion of phishing, account takeover, social engineering, unauthorized transfers, device compromise or digital privacy appears. | Missing. |
+| Explain safe online financial practices. | Cheque-crossing and account-security content is limited to conventional banking instruments; no safe-online-finance guidance is present. | Missing. |
+| Use digital financial technology tools in commercial activities. | No learner activity uses a mobile banking app, digital wallet, point-of-sale terminal, online transfer, payment gateway or other digital finance tool. | Missing. |
+
+**Assessment evidence:** the source assesses cheque types, bank-account procedures and commercial-bank functions. It does not assess online safety or practical use of digital financial technology. The current Commerce package has no Financial Technology lesson.
 
 ### 23. E-commerce and digital marketing platforms
 - **NERDC locator:** PDF 35; printed footer 23.
