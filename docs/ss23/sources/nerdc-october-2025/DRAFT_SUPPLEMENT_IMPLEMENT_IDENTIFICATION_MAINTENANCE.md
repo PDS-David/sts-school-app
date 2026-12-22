@@ -16,16 +16,20 @@
 
 **Farm machinery** refers to powered or mechanical equipment used to carry out farm operations. A **farm implement** is a tool or attachment used to perform a particular operation; some implements are mounted, trailed or otherwise coupled to a tractor or power unit.
 
-Examples include:
-- plough — loosens/turns soil where appropriate;
-- harrow — breaks clods and prepares the soil surface;
-- cultivator — loosens soil or controls weeds between rows, depending on type;
-- ridger — forms ridges or furrows;
-- planter — places seed/planting material at a set position/depth;
-- mower — cuts vegetation; and
-- sprayer — applies a liquid, subject to strict product/label and operator safety controls.
+Examples by operation include:
 
-These are examples, not an exhaustive list. Exact function depends on implement design and manufacturer guidance.
+| Operation | Examples | Main function |
+|---|---|---|
+| Primary tillage | Mouldboard plough, disc plough | Loosen/turn soil where appropriate |
+| Secondary tillage | Harrow, cultivator, rotavator | Break clods, loosen soil or prepare a seedbed |
+| Bed/ridge formation | Ridger, bed former | Form ridges, beds or furrows |
+| Planting | Seed drill, planter, transplanter | Place seed or seedlings at a planned position/depth |
+| Crop care | Fertilizer spreader, approved sprayer, mower | Distribute inputs or manage crop/vegetation; products and operator safety must be controlled |
+| Harvesting | Reaper, combine harvester, digger | Harvest crops or lift underground produce |
+| Processing | Thresher, sheller, mill, chaff cutter | Separate grain, shell produce or process crops/feed |
+| Transport | Trailer, cart | Move inputs and produce |
+
+Hand tools such as hoes, cutlasses, spades and rakes are also important farm tools, but they are not all tractor implements. These examples are not exhaustive. Exact function depends on implement design and manufacturer guidance.
 
 ## 2. Roles in modern farming
 
@@ -128,3 +132,12 @@ This checklist assesses identification, explanation and safe inspection only. It
 - No term/week allocation is inferred; package integration requires owner/subject-lead approval.
 
 **Disposition:** This supplement strengthens identification, conceptual attachment/adjustment and safe maintenance awareness. It does not certify practical machinery operation or close objectives without approved evidence. No package JSON, source registry, database, deployment or student-delivery state has changed. Agricultural Science remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.
+
+
+## References
+
+- NERDC, SS2 Agricultural Science curriculum, physical PDF page 31.
+- International Labour Organization, *Safety and Health in Agriculture*: machinery hazards and safe work practices. https://www.ilo.org/publications/safety-and-health-agriculture
+- FAO, *Agricultural Mechanization: A Key Input for Sub-Saharan African Smallholders*: machinery selection and sustainable mechanization. https://www.fao.org/3/i8121en/I8121EN.pdf
+- Manufacturer's operator and service manuals for any specific tractor or implement used in a teacher demonstration. A generic school supplement cannot replace equipment-specific instructions.
+
