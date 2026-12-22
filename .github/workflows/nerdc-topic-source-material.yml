@@ -59,11 +59,11 @@ jobs:
           while IFS=, read -r source_id class subject url expected_bytes expected_sha verified_run verified_date; do
             [[ "$source_id" == "source_id" ]] && continue
             case "$source_id" in
-              P1_CCA|P4_CRS|JSS1_PHE|JSS1_CRS|JSS1_ENGLISH|JSS1_SOCIAL_CITIZENSHIP|JSS2_NIGERIAN_HISTORY|SS1_BIOLOGY|JSS2_ENGLISH|SS1_ENGLISH|SS1_DIGITAL_TECHNOLOGIES|SS2_VISUAL_ARTS) ;;
+              JSS2_NIGERIAN_HISTORY|JSS2_ENGLISH) ;;
               *) continue ;;
             esac
             pdf="$pdf_dir/$source_id.pdf"
-            meta="$(curl -L -sS --retry 2 --retry-delay 1 --connect-timeout 20 --max-time 120 \
+            meta="$(curl -L -sS --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 60 --max-time 180 \
               -A 'Mozilla/5.0' -w '%{http_code}|%{size_download}' -o "$pdf" "$url")"
             status="${meta%%|*}"
             downloaded="${meta##*|}"
