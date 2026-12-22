@@ -7,7 +7,7 @@
 
 ## 1. Scope and evidence standard
 
-This working register transcribes the performance objectives for all seven NERDC topics. The seven topic pages contain **33 performance-objective statements**. Text is normalized for line wrapping. The original PDF has multi-page topic tables and column continuation; page images must be checked before any objective or detailed content is imported.
+This working register transcribes the performance objectives for all seven NERDC topics. The seven topic pages contain **33 performance-objective statements**. Text is normalized for line wrapping. The original PDF has multi-page topic tables and column continuation; rendered page images for all seven topic groups have now been inspected. The objective lists were independently counted from the PDF text layer by topic and matched to the crosswalk, with the repeated Food Preparation page treated as a duplicate rather than a second objective set. This verifies topic-page count structure, not yet every transcribed word or equivalence to legacy lesson text, package coverage, assessments and lesson bodies; those comparisons remain separate work.
 
 A candidate source match is not proof of lesson coverage. The current school package has no authored lessons, and its existing coverage records are legacy-source index entries only.
 
@@ -18,6 +18,25 @@ A candidate source match is not proof of lesson coverage. The current school pac
 - Open items: 12, of which 10 are delivery-blocking.
 - First- and Third-Term source alias approvals remain pending.
 - Week One and Week Three have no lessons; source assessment gaps and factual claims remain open. No package verification or student delivery is claimed.
+
+## Source-page visual and objective-count check — 2026-12-22
+
+All seven topic groups and their physical source pages were visually inspected. The source and crosswalk objective counts match for every topic.
+
+| Topic | Printed footer / PDF page(s) | Source objectives | Crosswalk objectives |
+|---:|---|---:|---:|
+| 1 | 1 / 13 | 6 | 6 |
+| 2 | 3 / 14 | 7 | 7 |
+| 3 | 4 / 15 | 4 | 4 |
+| 4 | 5 / 16–17 | 4 | 4 |
+| 5 | 6–7 / 18–19 | 4 | 4 |
+| 6 | 8–9 / 20–21 | 4 | 4 |
+| 7 | 10–11 / 22–23 | 4 | 4 |
+| **Total** | **7 topic groups** | **33** | **33** |
+
+**Duplicate-page finding:** PDF pages 20 and 21 reproduce the same Food Preparation table and objective list, with printed footers 8 and 9 respectively. The second page is not an additional objective set. The separate Cooking Methods and Serving topic begins on PDF page 22 (printed footer 10), with its table continuing on PDF page 23.
+
+This check confirms topic-page objective counts and source-page locators. It does not replace a word-for-word transcription check or the separate objective-to-legacy-lesson, package-coverage and assessment evidence review.
 
 ## 2. Topic-by-topic performance objectives
 
@@ -87,7 +106,7 @@ A candidate source match is not proof of lesson coverage. The current school pac
 - **Disposition:** **New / unclear.** The source table spans PDF pages 18–19. Verify classification, cleaning/storage, maintenance, safety and local/modern comparisons from the full table and page images.
 
 ### 6. Food Preparation
-- **Locator:** PDF 20–21; printed footer 9 (table continues).
+- **Locator:** PDF 20–21; printed footers 8 and 9. The two rendered pages repeat the same Food Preparation table and four-objective list; the second copy adds no new objectives. Preserve both source locators and count the objective list once.
 - **Theme / outcome:** Culinary Skills Development; demonstrate simple food preparation and serving techniques for common local dishes.
 - **Focal competence:** Applying appropriate tools and methods in preparing and presenting common local dishes effectively.
 - **Performance objectives:**
