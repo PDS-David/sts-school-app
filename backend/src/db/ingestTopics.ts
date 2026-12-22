@@ -649,13 +649,10 @@ Always run once WITHOUT --yes first to see the full breakdown.`);
       if (yes) throw new Error('SS1 generic import cannot write: use reviewed packages and their verified release plan');
     }
 
-    const basenameForResolution = path.basename(filePath);
-    const classForResolution = inferClassNames(filePath) ?? [];
+    const archiveRelativePath = path.relative(root, filePath).split(path.sep).join('/');
     if (
       schoolCode === 'secondary'
-      && classForResolution.includes('JSS 2')
-      && inferTermName(filePath) === '1st Term'
-      && basenameForResolution === ' 2 MATHEMATICS.docx'
+      && archiveRelativePath === 'JSS 2/JSS2 1ST TERM_/ 2 MATHEMATICS.docx'
       && statSync(filePath).size === 162
     ) {
       const sibling = path.join(path.dirname(filePath), 'JSS 2 MATHEMATICS.docx');
