@@ -71,7 +71,11 @@ test('importer-supported sources are an explicit subset of the manifest with ide
   const ids = Object.keys(importerIdentity);
   assert.ok(ids.length > 0, 'importer identity table could not be parsed');
   assert.deepEqual(Object.keys(importerSha).sort(), [...ids].sort(), 'identity and sha tables cover different sources');
-  const ownerUploadAudit = JSON.parse(read('docs/curriculum/inventory-evidence/OWNER_UPLOAD_BUILD_AUDIT_BATCH3.json'));
+  const p4MathAudit = JSON.parse(read('docs/curriculum/inventory-evidence/OWNER_UPLOAD_BUILD_AUDIT_P4.json'));
+  const ownerUploadAudit = {
+    ...JSON.parse(read('docs/curriculum/inventory-evidence/OWNER_UPLOAD_BUILD_AUDIT_BATCH3.json')),
+    P4_MATHEMATICS: { sha256: p4MathAudit.source_sha256, topics: p4MathAudit.topic_count },
+  };
   let importable = 0;
   for (const id of ids) {
     const src = mjsExpected.find(s => s.id === id);
