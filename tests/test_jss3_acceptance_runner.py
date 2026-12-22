@@ -25,7 +25,8 @@ class RunnerSuiteRegistryTests(unittest.TestCase):
     """Every real-PostgreSQL suite in tests/ must run in full acceptance or carry a written exclusion."""
     # Excluded on purpose: run in CI with their own disposable databases; owned by later tasks (07 protected baseline, 08 staging).
     EXCLUDED = {'protected-export.db': 'CI-only protected-export check (Task 07 scope)',
-                'staging-admin.db': 'creates and drops its own jss3_test_admin_* databases (Task 08 scope)'}
+                'staging-admin.db': 'creates and drops its own jss3_test_admin_* databases (Task 08 scope)',
+                'jss2-learning-api.db': 'runs in question-bank-ingestion and online-exams CI with its own migrated disposable PostgreSQL database'}
 
     def test_every_db_suite_is_registered_or_excluded(self):
         import re
