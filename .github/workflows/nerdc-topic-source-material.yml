@@ -130,6 +130,16 @@ jobs:
           assert report['held_computer_studies']['rows'] == 11
           assert report['held_computer_studies']['slide_count'] == 94
           assert report['held_computer_studies']['held_titles_found_on_scheme_slide'] == 11
+          assert report['held_computer_studies']['lesson_slides_with_text'] > 0
+          assert report['nested_zip_copy_mismatches'] == [], report['nested_zip_copy_mismatches']
+          assert report['nested_member_relations'].get('identical') == 41
+          assert report['nested_member_relations'].get('different') == 1
+          assert report['topic_source_reference_checks']['rows'] == 383
+          assert report['topic_source_reference_checks']['mismatches'] == []
+          assert report['intake_manifest_checks']['files'] == 10
+          assert report['intake_manifest_checks']['mismatches'] == []
+          assert report['source_anomaly_evidence']['corrupt_mathematics']['bytes'] == 162
+          assert report['source_anomaly_evidence']['mathematics_sibling']['text_chars'] > 0
           PY
 
       - name: Commit source forensics to the branch
