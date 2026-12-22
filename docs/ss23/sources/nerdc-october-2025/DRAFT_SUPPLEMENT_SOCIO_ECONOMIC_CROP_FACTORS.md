@@ -164,3 +164,25 @@ This supplement addresses only the socio-economic objective. It does not replace
 ## Status
 
 This is an authored, unsequenced supplement for NERDC Topic 12. It does not change the package JSON, source registry, database, deployment or student-delivery state. The existing SS2 Agricultural Science package remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.
+
+
+## Practical observation checklist — authored supplement
+
+For the farm-case analysis, record whether the learner:
+- identifies the production problem in the case;
+- correctly classifies each issue as labour, capital, technology, land tenure or government policy;
+- explains a clear cause-and-effect link to crop operations or output;
+- proposes a feasible response within the farmer's stated resources; and
+- recognises interactions with climatic, edaphic or biological factors.
+
+The case study assesses analysis and planning. It does not establish that a learner has obtained finance, land rights or access to a government programme.
+
+## References
+
+- NERDC, SS2 Agricultural Science curriculum, physical PDF page 25.
+- FAO, *Voluntary Guidelines on the Responsible Governance of Tenure of Land, Fisheries and Forests*: conceptual background on land access, tenure arrangements and responsible governance. https://www.fao.org/3/i2801e/i2801e.pdf
+- FAO, *Farm Business School Handbook*: farm decision-making, planning, resource use and management. https://www.fao.org/3/i2434e/i2434e.pdf
+- FAO, *Planning Approaches and Basics*: farm planning in relation to physical features, land use, conservation, schedules and costs. https://www.fao.org/4/t0165e/t0165e08.htm
+
+These references provide general concepts. Do not use them to infer the legal status of any specific Nigerian land-tenure arrangement or the current availability of a government programme.
+
