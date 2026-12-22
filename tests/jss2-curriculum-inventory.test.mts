@@ -64,11 +64,11 @@ const dryRun = parseCsv(readFileSync(path.join(intake, 'import_ready/JSS2_dryrun
 test('JSS 2 legacy inventory has 14 subjects, all three term records, and the exact import baseline', () => {
   assert.equal(inventory.class, 'JSS 2');
   assert.equal(inventory.class_slug, 'jss2');
-  assert.equal(inventory.importer_ready_topics, 372);
+  assert.equal(inventory.importer_ready_topics, 381);
   assert.equal(inventory.held_topics, 11);
-  assert.equal(inventory.topics.length, 383);
-  assert.equal(importRows.length, 372);
-  assert.equal(dryRun.length, 372);
+  assert.equal(inventory.topics.length, 392);
+  assert.equal(importRows.length, 381);
+  assert.equal(dryRun.length, 381);
   assert.equal(coverage.length, 14);
 
   const subjects = [...new Set(coverage.map(row => row.subject))].sort();
@@ -77,7 +77,7 @@ test('JSS 2 legacy inventory has 14 subjects, all three term records, and the ex
     Object.fromEntries(['1st Term', '2nd Term', '3rd Term'].map(term => [
       term, importRows.filter(row => row.term_label === term).length,
     ])),
-    { '1st Term': 114, '2nd Term': 133, '3rd Term': 125 },
+    { '1st Term': 123, '2nd Term': 133, '3rd Term': 125 },
   );
 });
 
@@ -99,7 +99,7 @@ test('every subject-term count and source order matches the verified coverage in
       );
     }
   }
-  assert.equal(importRows.filter(row => row.subject === 'Computer Studies' && row.term_label === '1st Term').length, 0);
+  assert.equal(importRows.filter(row => row.subject === 'Computer Studies' && row.term_label === '1st Term').length, 9);
 });
 
 test('held Computer Studies first-term rows remain explicit and unavailable for import', () => {

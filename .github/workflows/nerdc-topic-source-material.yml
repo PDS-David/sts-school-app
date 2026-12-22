@@ -206,6 +206,37 @@ jobs:
           ]
           PY
 
+      - name: Regenerate JSS2 intake inventory from actual importer output
+        run: python3 scripts/build_jss2_intake_inventory.py --report docs/curriculum/verification/jss2-source-forensics/importer_dryrun_rows.json --log docs/curriculum/verification/jss2-source-forensics/importer_dryrun_log.txt
+
+      - name: Re-run source archive audit against refreshed inventory
+        run: python3 scripts/audit_jss2_source_archive.py --archive docs/curriculum/sources/JSS2-original.zip --root . --output docs/curriculum/verification/jss2-source-forensics
+
+      - name: Assert refreshed source integrity and inventory coverage
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('docs/curriculum/verification/jss2-source-forensics/forensics_summary.json').read_text())
+          assert report['archive']['hash_match'], 'JSS2 archive hash mismatch'
+          assert report['archive']['source_file_hashes_match'] == report['archive']['source_file_hashes_total'], report['archive']['source_file_hash_mismatches']
+          assert report['legacy_inventory']['subjects'] == 14
+          assert report['legacy_inventory']['total_import_ready_rows'] == 381
+          assert report['legacy_inventory']['coverage_checks_pass'], report['legacy_inventory']['coverage_mismatches']
+          assert report['held_computer_studies']['rows'] == 11
+          assert report['held_computer_studies']['slide_count'] == 94
+          assert report['held_computer_studies']['held_titles_found_on_scheme_slide'] == 11
+          assert report['held_computer_studies']['lesson_slides_with_text'] > 0
+          assert report['nested_zip_copy_mismatches'] == [], report['nested_zip_copy_mismatches']
+          assert report['nested_member_relations'].get('identical') == 41, report['nested_member_relations']
+          assert report['nested_member_relations'].get('different') == 1, report['nested_member_relations']
+          assert report['topic_source_reference_checks']['rows'] == 392
+          assert report['topic_source_reference_checks']['mismatches'] == []
+          assert report['intake_manifest_checks']['mismatches'] == []
+          assert report['source_anomaly_evidence']['corrupt_mathematics']['bytes'] == 162
+          assert report['source_anomaly_evidence']['mathematics_sibling']['text_chars'] > 0
+          PY
+
       - name: Run unit, importer, and type regression suites
         run: |
           npm test
@@ -215,7 +246,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/curriculum/verification/jss2-source-forensics/
+          git add docs/curriculum/verification/jss2-source-forensics/ docs/curriculum/incoming/jss2/
           if ! git diff --cached --quiet; then
             git commit -m "docs(curriculum): add verified JSS2 source forensics [skip ci]"
             target_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"

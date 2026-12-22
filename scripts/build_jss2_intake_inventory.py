@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Regenerate the JSS2 intake package from the actual importer dry-run report."""
+import argparse, csv, hashlib, json, re
+from pathlib import Path
+
+TERMS = {"1st Term": 1, "2nd Term": 2, "3rd Term": 3}
+WORDS = {"one":"1","two":"2","three":"3","four":"4","five":"5","six":"6","seven":"7","eight":"8","nine":"9","ten":"10","eleven":"11","twelve":"12","thirteen":"13"}
+
+def read_csv(path):
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        return list(reader.fieldnames or []), list(reader)
+
+def write_csv(path, fields, rows):
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+def week_numbers(label):
+    value = re.sub(r"^\s*week\s*", "", label, flags=re.I).strip()
+    parts = re.split(r"\s*(?:&|and|,|/|-)\s*", value, flags=re.I)
+    return ";".join(WORDS.get(part.strip().lower(), part.strip()) for part in parts if part.strip())
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--log", type=Path, required=True)
+    parser.add_argument("--root", type=Path, default=Path("."))
+    args = parser.parse_args()
+    root = args.root.resolve()
+    intake = root / "docs/curriculum/incoming/jss2"
+    report = json.loads(args.report.read_text(encoding="utf-8"))
+    log = args.log.read_text(encoding="utf-8", errors="replace")
+    if "FILE AUDIT PASSED" not in log or "AUDIT BLOCKED" in log:
+        raise SystemExit("Refusing to regenerate: actual importer dry-run did not pass.")
+    rows = report.get("rows", [])
+    if report.get("schema_version") != "curriculum-import-dry-run-v1" or report.get("class_name") != "JSS 2" or len(rows) != 381:
+        raise SystemExit(f"Unexpected importer report: schema/class/count={report.get('schema_version')}/{report.get('class_name')}/{len(rows)}")
+    pptx = [r for r in rows if r.get("subject") == "Computer Studies" and r.get("term_label") == "1st Term" and r.get("source_file", "").lower().endswith(".pptx")]
+    if len(pptx) != 9:
+        raise SystemExit(f"Expected 9 substantive Computer Studies PPTX lesson sections; received {len(pptx)}.")
+    expected = ["1","2","3","4","5","6","7/8","9","10"]
+    actual = [re.sub(r"^week\s*", "", r["source_week"], flags=re.I).replace(" ", "") for r in pptx]
+    if actual != expected:
+        raise SystemExit(f"Unexpected Computer Studies PPTX week sequence: {actual}")
+
+    import_path = intake / "import_ready/JSS2_import_rows.json"
+    imported = json.loads(import_path.read_text(encoding="utf-8"))
+    if any(r.get("subject") == "Computer Studies" and r.get("term_label") == "1st Term" for r in imported):
+        raise SystemExit("Computer Studies T1 rows already exist; refusing duplicate append.")
+    imported.extend({
+        "class_name": r["class_name"], "subject": r["subject"], "term_label": r["term_label"],
+        "order_index": r["order_index"], "title": r["title"], "source_week": r["source_week"],
+        "source_file": r["source_file"], "source_content_sha256": r["source_content_sha256"],
+        "source_text_chars": r["source_text_chars"],
+    } for r in pptx)
+    imported.sort(key=lambda r: (r["subject"], TERMS[r["term_label"]], int(r["order_index"])))
+    import_path.write_text(json.dumps(imported, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+    dry_path = intake / "import_ready/JSS2_dryrun_inventory.csv"
+    dry_fields, dry_rows = read_csv(dry_path)
+    dry_rows.extend({
+        "class_name": r["class_name"], "subject": r["subject"], "term": r["term_label"],
+        "order_index": r["order_index"], "source_week": r["source_week"], "topic_title": r["title"],
+        "source_file": r["source_file"], "source_folder_term": "1ST",
+        "source_kind": "pptx_lesson_slides (importer-parsed)",
+    } for r in pptx)
+    dry_rows.sort(key=lambda r: (r["subject"], TERMS[r["term"]], int(r["order_index"])))
+    write_csv(dry_path, dry_fields, dry_rows)
+
+    inventory_path = intake / "topic_inventory.json"
+    inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
+    topics = inventory["topics"]
+    for r in pptx:
+        order = int(r["order_index"])
+        start, end = r.get("source_slide_start"), r.get("source_slide_end")
+        slides = f"slides {start}-{end}" if start and end else "lesson slides"
+        topics.append({
+            "record_id": f"JSS2-CMP-T1-{order:03d}", "class_name": "JSS 2", "class_slug": "jss2",
+            "subject": "Computer Studies", "subject_in_canonical_secondary_catalogue": "yes",
+            "term": "1st Term", "order_index": order, "source_week_label": r["source_week"],
+            "week_numbers": week_numbers(r["source_week"]), "topic_title_as_parsed": r["title"],
+            "topic_title_clean": re.sub(r"\s+", " ", r["title"]).strip(), "source_file": r["source_file"],
+            "source_location": f"pptx {slides}; lesson section parsed by importer",
+            "source_text_chars": r["source_text_chars"], "source_content_sha256": r["source_content_sha256"],
+            "source_kind": "pptx_lesson_slides (importer-parsed)", "delivery_mode": "normal_instruction",
+            "is_exam_preparation": "no", "import_ready": "yes",
+            "review_status": "unverified_pending_owner_review",
+            "flags": "scheme_title_differs_from_lesson_heading" if week_numbers(r["source_week"]) == "9" else "",
+        })
+    held_path = intake / "import_ready/held_not_import_ready.csv"
+    held_fields, held_rows = read_csv(held_path)
+    held_by_id = {}
+    for h in held_rows:
+        h["source_kind"] = "pptx_scheme_slide (scheme-only; lesson sections separately parsed)"
+        h["review_status"] = "held_scheme_summary_not_imported"
+        flags = [x for x in h.get("flags", "").split(";") if x and x != "importer_unsupported_pptx"]
+        flags.append("scheme_summary_not_lesson_body")
+        h["flags"] = ";".join(dict.fromkeys(flags))
+        held_by_id[h["record_id"]] = h
+    write_csv(held_path, held_fields, held_rows)
+    for topic in topics:
+        if topic.get("record_id") in held_by_id:
+            h = held_by_id[topic["record_id"]]
+            topic["source_kind"], topic["review_status"], topic["flags"] = h["source_kind"], h["review_status"], h["flags"]
+    inventory["importer_ready_topics"], inventory["held_topics"] = len(imported), len(held_rows)
+    topics.sort(key=lambda r: (r["subject"], TERMS[r["term"]], int(r["order_index"]), r["record_id"]))
+    inventory_path.write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    topic_csv = intake / "topic_inventory.csv"
+    fields, _ = read_csv(topic_csv)
+    write_csv(topic_csv, fields, topics)
+
+    coverage_path = intake / "subject_coverage_report.csv"
+    fields, coverage = read_csv(coverage_path)
+    c = next(r for r in coverage if r["subject"] == "Computer Studies")
+    c.update({"T1_topics":"9", "T1_weeks_covered":"1,2,3,4,5,6,7,8,9,10", "T1_weeks_missing_within_range":"",
+              "T1_source_files":"E- note Jss 2.pptx", "total_topics":str(int(c["total_topics"])+9),
+              "T1_weeks_not_supplied_up_to_12":"11,12", "status":"PARTIAL - gaps/anomalies need owner review",
+              "notes":"T1 has nine importer-parsed PPTX lesson sections; scheme-only Revision/Examination rows remain held. Week 9 scheme title differs from lesson heading. T2 Week 6 remains absent."})
+    write_csv(coverage_path, fields, coverage)
+
+    rec_path = intake / "source_reconciliation.csv"
+    fields, rec = read_csv(rec_path)
+    source = next(r for r in rec if r["archive_path"].lower().endswith(".pptx"))
+    source.update({"process_status":"parsed", "importer_rows":"9", "subject_resolved":"Computer Studies",
+                   "notes":"94-slide PPTX parsed into nine substantive lesson sections (Weeks 1-6, 7/8, 9, 10). Eleven scheme-table entries remain held; Revision and Examination are placeholders. Week 9 scheme title differs from lesson heading."})
+    write_csv(rec_path, fields, rec)
+    (intake / "import_ready/importer_dryrun_log.txt").write_text(log, encoding="utf-8")
+
+    handover_path = intake / "HANDOVER.md"
+    handover = handover_path.read_text(encoding="utf-8")
+    handover = handover.replace("372 importer-ready topic rows", "381 importer-ready topic rows")
+    handover = handover.replace("plus **11 held rows** (Computer Studies 1st Term, from a PPTX the importer cannot read).", "plus **11 held scheme-only rows** from the Computer Studies First Term PPTX; nine substantive lesson sections are now importer-parsed.")
+    handover = handover.replace("Computer Studies 1st Term remains 0 importable rows; all 11 rows remain held.", "Computer Studies First Term now has nine importer-parsed lesson sections; the 11 scheme-table rows remain held separately.")
+    handover = handover.replace("The importer reports AUDIT BLOCKED until resolved", "Remaining source-review issues (not silently corrected)")
+    handover += "\n\n## 2026-12-22 importer refresh\n\n- Actual importer dry-run parsed 381 JSS 2 rows from 42 source files; no database connection or write was made.\n- Computer Studies First Term contributes nine lesson sections from the PPTX. Eleven scheme-table rows remain held separately; Revision and Examination are placeholders.\n- Source week anomalies and missing source material remain visible for owner review; no week labels or lesson content were invented.\n"
+    handover_path.write_text(handover, encoding="utf-8")
+
+    validation_path = intake / "validation_report.md"
+    validation = validation_path.read_text(encoding="utf-8")
+    validation = validation.replace("372 rows (1st 114, 2nd 133, 3rd 125)", "381 rows (1st 123, 2nd 133, 3rd 125)")
+    validation = validation.replace("| Computer Studies | 0 | 9 | 8 | 17 | yes |", "| Computer Studies | 9 | 9 | 8 | 26 | yes |")
+    validation = validation.replace("| **Total** | **114** | **133** | **125** | **372** | |", "| **Total** | **123** | **133** | **125** | **381** | |")
+    validation = validation.replace("372 rows parsed from 41 files", "381 rows parsed from 42 files")
+    validation = validation.replace("AUDIT BLOCKED", "FILE AUDIT PASSED")
+    validation += "\n\n## 2026-12-22 importer refresh\n\n- The importer dry-run JSON report is the source of truth for all 381 import-ready JSS 2 rows.\n- Computer Studies First Term contributes nine lesson sections parsed from the 94-slide PPTX. Eleven scheme-table entries remain held separately.\n- Missing English First Term weeks and all source week anomalies remain documented; no content or labels were inferred.\n- No production database, migration, seed, import, or deployment was used.\n"
+    validation_path.write_text(validation, encoding="utf-8")
+
+    manifest = intake / "manifest.sha256"
+    lines = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(intake).as_posix()}"
+             for p in sorted(x for x in intake.rglob("*") if x.is_file() and x != manifest)]
+    manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("Regenerated JSS2 intake package: 381 import-ready rows, 11 held scheme rows, 14 subjects.")
+
+if __name__ == "__main__":
+    main()
