@@ -104,8 +104,20 @@ The First- and Third-Term source-alias approval references remain `PENDING-OWNER
   3. State the accounting equation and its purpose.
   4. Explain the relationship between assets, liabilities and equity.
   5. Classify transactions into assets, liabilities or equity correctly.
-- **Legacy candidate:** First Term Week One accounting concepts/source material; no dedicated authored lesson.
-- **Disposition:** **Partial / unclear.** Verify the exact legacy section and whether it teaches the accounting equation and transaction classification. Do not infer full coverage from general bookkeeping definitions.
+- **Legacy candidate:** Third Term Weeks Five–Six “Balance Sheet” and Weeks Seven–Eight “Opening Entries”; First Term Weeks Three–Five provide ledger/double-entry context.
+- **Disposition:** **Strong legacy-source overlap; no current package lesson.** The source explicitly defines/classifies assets and liabilities, explains capital/equity, states the accounting equation and demonstrates opening entries.
+
+#### Third Term Weeks Five–Eight objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain assets, liabilities and equity. | Week Five–Six defines assets and liabilities and explains capital as the owner's stake; the balance sheet presents assets, liabilities and capital. | Direct content overlap. |
+| Identify different types of assets and liabilities. | The source classifies assets as fixed/current and liabilities as current/long-term and provides examples of each. | Direct content overlap. |
+| State the accounting equation and its purpose. | The source explicitly states “assets – liabilities = capital” and demonstrates the relationship in a balance-sheet example. | Direct content overlap. |
+| Explain the relationship between assets, liabilities and equity. | The source explains that assets less liabilities equals capital and uses the balance sheet to show the financial position. | Direct content overlap. |
+| Classify transactions into assets, liabilities or equity correctly. | Weeks Seven–Eight explain opening entries: assets are debited, liabilities and capital credited, and balances are posted to the ledger. | Direct content overlap for opening entries; broader transaction-classification exercises still require assessment mapping. |
+
+**Assessment evidence:** the source includes balance-sheet preparation, classification of fixed/current assets and current/long-term liabilities, accounting-equation questions, and opening-entry exercises. No answer key or mark allocation is supplied. The current Financial Accounting package has no dedicated Assets, Liabilities and Equity lesson.
 
 ### 3. Accounting Concepts
 - **Locator:** PDF 14; printed footer 3.
