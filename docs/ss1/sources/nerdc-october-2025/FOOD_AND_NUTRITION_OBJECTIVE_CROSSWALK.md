@@ -229,19 +229,19 @@ The First-Term source has no explicit subject line and the Third-Term source use
 
 **Assessment and practical boundary:** Weeks Two–Three include evaluation questions on cooking methods and heat transfer; Second Term Week Nine assesses kitchen safety/accidents; Third Term weeks include practical cooking and food-group selection. No explicit food-waste assessment is supplied. First-aid procedures must be checked by a qualified safety/health educator and taught only within approved school arrangements. The topic table continues across PDF pages 22–23; both pages were checked. The current Food and Nutrition package has no authored lesson for this topic.
 
-## 3. Consolidated first-pass mapping
+## 3. Consolidated objective-to-legacy mapping status — 2026-12-22
 
-| NERDC topic | Candidate legacy source area | First-pass disposition |
+| NERDC topic | Verified legacy candidate(s) | Current disposition |
 |---|---|---|
-| 1 Introduction to Foods and Nutrition | T1 W1 definitions/importance; T1 W2 career list | Partial / unclear |
-| 2 Concept of Food Nutrients | No verified lesson | New / unclear |
-| 3 Local Nigerian Foods and Their Nutritive Values | No verified lesson | New / unclear |
-| 4 An Adequate Diet | No verified lesson | New / unclear |
-| 5 Kitchen Tools/Utensils and Equipment | No verified lesson | New / unclear |
-| 6 Food Preparation | No verified lesson | New / unclear |
-| 7 Cooking Methods and Serving for Local Dishes | No verified lesson | New / unclear |
+| 1 Introduction to Foods and Nutrition | T1 W1–2 introduction/careers; T1 W4–8 nutrients; T2 malnutrition | Strong source overlap for meaning/functions/careers; partial food classification/solutions |
+| 2 Concept of Food Nutrients | T1 W4–8 nutrient groups; T2 food tests | Strong source overlap for classes/sources/functions; excess disorders/disease prevention partial |
+| 3 Local Nigerian Foods and Their Nutritive Values | T1 W4–8 nutrient sources; T3 W4–10 local food groups and dishes | Strong food examples; nutritive-value analysis/role classification partial |
+| 4 An Adequate Diet | T1 W1 nutrition factors; T1 W4–8 nutrients; T2 food-composition table/malnutrition | Partial; no complete meal-planning/adequate-diet lesson |
+| 5 Kitchen Tools/Utensils and Equipment | T2 W5–9 kitchen management/equipment/cleaning/safety | Strong equipment-care/cleaning overlap; local-vs-modern utensil comparison partial |
+| 6 Food Preparation | T3 W1–10 food hygiene/cooking/preparation; T2 W9 kitchen safety | Strong hygiene/safety overlap; general preparation sequence partial |
+| 7 Cooking Methods and Serving for Local Dishes | T3 W2–10 cooking methods/food groups/practical cooking; T2 W9 safety | Strong cooking-method/safety overlap; seasonal selection partial; food-waste minimization missing |
 
-This is not a recommendation to create a new package: an exact subject package already exists. It is a statement that the current package has zero authored lessons and that no revised NERDC objective can presently be claimed as delivered.
+This is not a recommendation to create a new package: an exact subject package already exists. It is a statement that the current package has zero authored lessons, so no revised NERDC objective can presently be claimed as delivered in the app, even where the legacy source contains substantial candidate teaching material.
 
 ## 4. Source/package discrepancies and blockers retained
 
