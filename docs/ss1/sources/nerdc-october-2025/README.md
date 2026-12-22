@@ -68,7 +68,7 @@ All 27 revised NERDC Commerce topics now have an objective-level evidence/dispos
 
 The crosswalk records specific gaps including the missing Week Ten transportation-documents body, the Week Three export-procedure scheme/body mismatch, missing digital/practical competencies, and topics with no substantive legacy source. This is a reconciliation record, not approval to import or deliver content. The Commerce package JSON and database were not changed; its existing Occupations lesson remains `content_approval: PENDING` and `verification: DEFERRED`, and source-alias owner approvals remain pending.
 
-The Economics crosswalk now maps all 15 revised topics and 63 performance objectives; the Financial Accounting crosswalk maps all 17 topics and 87 performance objectives to verified legacy source/assessment evidence. Food and Nutrition still requires its objective-level legacy mapping. The remaining 12 matching subjects and owner decisions for the 14 unmatched subjects also remain open.
+All four priority subjects now have objective-level legacy evidence crosswalks: Commerce 27 topics/143 objectives; Economics 15/63; Financial Accounting 17/87; Food and Nutrition 7/33. Together, 66 topics and 326 performance objectives have been mapped to the hash-verified term sources and available assessment evidence. This establishes source correspondence and gaps only; it does not certify current package lessons, teacher approval or delivery readiness. The remaining 12 matching subjects and owner decisions for the 14 unmatched subjects remain open.
 
 ## Topic-page extraction update — 2026-12-22
 
