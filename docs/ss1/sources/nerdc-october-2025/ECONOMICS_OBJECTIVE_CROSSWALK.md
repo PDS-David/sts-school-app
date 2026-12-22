@@ -97,8 +97,17 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
 - **Performance objectives:**
   1. Identify the basic economic problems.
   2. Analyze the basic economic problems.
-- **Legacy candidate:** First Term scarcity/choice/opportunity-cost material (Weeks 3–4) may overlap.
-- **Disposition:** **Partial / unresolved.** The current Week Four lesson addresses opportunity cost for individuals, firms and government. It does not by itself establish the full basic economic problems, their causes and analysis. Identify the exact legacy teaching sections and assessments before assigning coverage.
+- **Legacy candidate:** First Term Week Three “Basic Concepts of Economics” (wants, scarcity, choice and opportunity cost); Week Four opportunity-cost applications; Week Five “Basic Economic Problems of the Society”.
+- **Disposition:** **Strong legacy-source overlap; partial package implementation.** Week Five explicitly teaches the basic economic problems and effective resource use. The package currently has a Week Four opportunity-cost supplement but no authored Week Five basic-economic-problems lesson or aligned assessment key.
+
+#### First Term Weeks Three–Five objective-to-source/package evidence map
+
+| Revised NERDC objective | Legacy source evidence | Current package evidence | Disposition |
+|---|---|---|---|
+| Identify the basic economic problems. | Week Five explicitly lists what to produce, how to produce, for whom to produce and how to achieve effective use of resources. | No dedicated Week Five lesson is in `lessons[]`. | Direct source coverage; package lesson missing. |
+| Analyze the basic economic problems. | Week Five explains resource scarcity, production choices, labour-intensive/capital-intensive methods, distribution under capitalist/socialist/mixed systems and efficient resource allocation. Weeks Three–Four provide supporting scarcity, choice and opportunity-cost concepts. | The existing Week Four supplement addresses opportunity-cost applications for individuals, firms and government only. | Strong source candidate; package implementation and assessment remain incomplete. |
+
+**Assessment evidence:** Week Five includes evaluation questions on the basic economic problems and the “what to produce” decision in a mixed economy; a second evaluation asks learners to explain the four problems, including effective resource use. The source also includes weekend and general-evaluation questions. No answer key or mark allocation is supplied in the source. The existing Week Four supplement must not be treated as a completed Week Five lesson.
 
 ### 3. Economic Systems
 - **Locator:** PDF 14; printed footer 3.
