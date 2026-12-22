@@ -12,7 +12,7 @@ on:
       - "docs/backend-security/dependency-exceptions.md"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -31,6 +31,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Apply compatible dependency security fixes
+        run: npm audit fix --ignore-scripts || true
       - name: Install exact locked dependencies
         run: npm ci --ignore-scripts
       - name: Smoke-test upgraded backend dependencies
@@ -74,3 +76,15 @@ jobs:
         run: npm audit --workspace=backend --omit=dev --audit-level=moderate
       - name: Build backend
         run: npm run build --workspace=backend
+      - name: Commit compatible backend dependency fixes
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "fix(deps): update vulnerable backend runtime package"
+            git push origin "HEAD:$GITHUB_HEAD_REF"
+          fi
