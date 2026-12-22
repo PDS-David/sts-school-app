@@ -85,6 +85,25 @@ test('Primary 1–6 NERDC subject offering denominator preserves optional and pu
 });
 
 
+test('Primary 1 and Primary 2 owner-uploaded bundles are reconciled without overstating absent bundles', () => {
+  const rows = parseCsv(readFileSync(new URL('NERDC_PRIMARY1_6_SOURCE_STATUS.csv', root), 'utf8'));
+  const status = (cls: string, subject: string, option = '') => rows.slice(1).find(row =>
+    row[0] === cls && row[2] === subject && row[6] === option
+  );
+  const p1 = rows.slice(1).filter(row => row[0] === 'Primary 1' && row[7] === 'TOPIC_AND_OUTCOME_VERIFIED');
+  const p2 = rows.slice(1).filter(row => row[0] === 'Primary 2' && row[7] === 'TOPIC_AND_OUTCOME_VERIFIED');
+  assert.equal(p1.length, 13);
+  assert.equal(p2.length, 9);
+  assert.equal(status('Primary 2', 'Nigerian Languages (One Nigerian Language)', 'Igbo')?.[7], 'SOURCE_NOT_RETRIEVED');
+  assert.equal(status('Primary 2', 'Cultural & Creative Arts (CCA)')?.[7], 'SOURCE_NOT_RETRIEVED');
+  assert.equal(status('Primary 2', 'Social and Citizenship Studies')?.[7], 'SOURCE_NOT_RETRIEVED');
+  assert.equal(status('Primary 2', 'Arabic Language (Optional)')?.[7], 'SOURCE_NOT_RETRIEVED');
+  for (const row of [...p1, ...p2]) {
+    assert.match(row[10], /^[a-f0-9]{64}$/);
+    assert.equal(row[9], 'TOPIC_LEVEL_OUTCOMES_VERIFIED');
+  }
+});
+
 test('Primary 4 NERDC English Studies register contains all 19 official TOC topics', () => {
   const rows = parseCsv(readFileSync(new URL('NERDC_PRIMARY4_ENGLISH_STUDIES_TOC.csv', root), 'utf8'));
   const [header, ...data] = rows;
@@ -156,7 +175,7 @@ test('Primary 1-6 source status register covers all 87 NERDC subject-option rows
   assert.equal(statusRows.length, offeringRows.length);
   const key = row => [row[0], row[2], row[6]].join('|');
   assert.deepEqual(statusRows.map(key).sort(), offeringRows.map(key).sort());
-  assert(statusRows.some(row => row[0] === 'Primary 1' && row[2] === 'Cultural & Creative Arts (CCA)' && row[7] === 'TOC_AND_OVERVIEW_VERIFIED' && row[8] === '16'));
+  assert(statusRows.some(row => row[0] === 'Primary 1' && row[2] === 'Cultural & Creative Arts (CCA)' && row[7] === 'TOPIC_AND_OUTCOME_VERIFIED' && row[8] === '16' && row[9] === 'TOPIC_LEVEL_OUTCOMES_VERIFIED'));
   assert(statusRows.some(row => row[0] === 'Primary 4' && row[2] === 'English Studies' && row[7] === 'TOPIC_AND_OUTCOME_VERIFIED' && row[8] === '19' && row[9] === 'TOPIC_LEVEL_OUTCOMES_VERIFIED'));
   assert(statusRows.some(row => row[0] === 'Primary 4' && row[2] === 'Basic Digital Literacy' && row[7] === 'TOC_VERIFIED' && row[8] === '23'));
   assert(statusRows.some(row => row[0] === 'Primary 4' && row[2] === 'CRS (For Christian Pupils Only)' && row[7] === 'TOPIC_AND_OUTCOME_VERIFIED' && row[8] === '11'));
