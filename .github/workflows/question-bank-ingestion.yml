@@ -78,7 +78,7 @@ jobs:
 
       - name: Apply backend migrations to isolated JSS2 database
         working-directory: backend
-        run: npm run db:migrate
+        run: npm run db:migrate:fresh
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/jss2_test_ci
 
