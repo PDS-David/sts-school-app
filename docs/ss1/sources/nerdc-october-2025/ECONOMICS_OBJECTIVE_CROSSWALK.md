@@ -303,8 +303,20 @@ The three source-alias approval references remain `PENDING-OWNER`. Hash confirma
   3. Explain the methods of agricultural practices.
   4. State the importance of agriculture.
   5. Discuss the contributions and challenges confronting agriculture in Nigeria.
-- **Legacy candidate:** Potentially a dedicated agriculture/economic-sector section in the legacy Economics source; no authored Economics lesson identified.
-- **Disposition:** **New / unclear pending source check.** Do not treat the Agricultural Science subject package as evidence that Economics covers the contribution of agriculture to the Nigerian economy; the disciplinary objectives differ.
+- **Legacy candidate:** Third Term Week Nine “Agriculture”; Third Term Week Eight also discusses agriculture as part of the primary sector and regional economic activity.
+- **Disposition:** **Strong legacy-source overlap; no current Economics package lesson.** The Economics source directly covers agriculture's meaning, components, systems, importance, problems and solutions. Nigeria-specific contribution/challenge claims and dated statistics require review.
+
+#### Third Term Weeks Eight–Nine objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Define agriculture. | Week Nine defines agriculture as production of crops, animals, fish and forest resources for human consumption/benefit. | Direct content overlap. |
+| Identify the components of agriculture. | Week Nine lists livestock, fishing, crop production and forestry and explains each. | Direct content overlap. |
+| Explain the methods of agricultural practices. | Week Nine describes plantation, peasant/subsistence, cooperative and mechanized farming. | Direct content overlap. |
+| State the importance of agriculture. | Week Nine lists raw materials, food, employment, markets for industrial products, income and labour for industries; Week Eight describes primary-sector contributions. | Direct content overlap. |
+| Discuss the contributions and challenges confronting agriculture in Nigeria. | Week Nine lists agricultural problems (illiteracy/ignorance, lack of facilities/credit/storage, crude implements, poverty, transport, land tenure, pests/diseases and natural disasters) and proposed solutions; Week Eight links primary production to food, raw materials, employment and government income. | Strong content overlap, but the source often frames the discussion as West Africa rather than Nigeria specifically; update the geographical scope and evidence before approval. |
+
+**Assessment and source-quality evidence:** Week Nine includes evaluation questions on the definition/components, mechanized farming, problems and solutions; weekend multiple-choice items and theory questions on agriculture and its importance. No answer key is supplied. The source's “65–70%” employment figure and statements about mechanization in West Africa are historical claims, not current statistics; verify them before reuse. The current Economics package has no authored Agriculture lesson. The Agricultural Science package remains a separate discipline and is not the evidence source for this Economics mapping.
 
 ### 12. Theory of Production
 - **Locator:** PDF 23; printed footer 12.
