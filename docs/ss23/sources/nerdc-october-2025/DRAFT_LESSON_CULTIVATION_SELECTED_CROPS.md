@@ -218,3 +218,28 @@ The stable IDs below match the 108-objective evidence matrix. This mapping is pr
 ## Status
 
 This is an authored, unsequenced draft for NERDC Topic 11. It does not change the package JSON, source registry, database, deployment or student-delivery state. The existing SS2 Agricultural Science package remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.
+
+
+## Practical observation checklist — authored supplement
+
+For a supervised crop-profile, planting-material or model cultivation activity, record whether the learner:
+- identifies the crop and records its botanical name correctly;
+- states the intended use and locally recommended variety/source;
+- identifies relevant climate, soil and water considerations;
+- selects the correct propagation material (maize seed or cassava stem cutting in the examples);
+- describes the land-preparation method and explains why it suits the soil/site;
+- sequences planting and early crop-care operations; and
+- identifies where a locally verified recommendation is needed instead of guessing a rate, date or spacing.
+
+A classroom model or crop-profile card assesses planning and identification. Actual cultivation competence requires a safe, dated and teacher-observed field activity.
+
+## References
+
+- NERDC, SS2 Agricultural Science curriculum, physical PDF page 24.
+- IITA, *Growing Cassava Commercially in Nigeria: An Illustrated Guide*: cassava land selection, soil drainage, variety selection and planting of stem cuttings. https://www.iita.org/wp-content/uploads/2016/06/Growing_cassava_commercially_in_Nigeria_an_illustrated_guide.pdf
+- National Agricultural Extension and Research Liaison Services (NAERLS), *Cassava Production, Processing and Utilization*: planting-material quality, crop establishment and local production guidance. https://naerls.gov.ng/wp-content/uploads/2022/11/CASSAVA-Production-Processing-and-utilization.pdf
+- NAERLS National Farmers' Helpline, *Site Selection — SAMMAZ 40*: maize climate and soil considerations. https://nfhl.naerls.gov.ng/index.php?action=overview&lang=en&sid=415842
+- IITA, *Starting a Cassava Farm*: land preparation, soil and seedbed selection, and stem-cutting handling. https://biblio.iita.org/documents/U00ManJamesStartingNothomDev.pdf
+
+Crop-specific planting dates, varieties, spacing, rates and chemical-input recommendations must be checked against current local extension advice; the references above do not make one set of figures universal.
+
