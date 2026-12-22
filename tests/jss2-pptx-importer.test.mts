@@ -3,12 +3,13 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import { readFileSync } from 'node:fs';
 import { extractPptxText, parseTopics } from '../backend/src/db/ingestTopics.js';
 import { resolveJss2SubjectName } from '../backend/src/db/jss2CurriculumResolutions.js';
 
-const root = path.resolve(import.meta.dirname ?? path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const archivePath = path.join(root, 'docs/curriculum/sources/JSS2-original.zip');
 
 test('JSS2 Computer Studies PPTX is extracted and parsed as lesson content, not discarded', async () => {
