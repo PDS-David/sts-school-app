@@ -67,6 +67,7 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
 
 function findTopicHeading(lines, title) {
   const wanted = normalize(title);
+  const compactWanted = wanted.replace(/\s+/g, '');
   const direct = lines.findIndex(line => {
     const candidate = normalize(line);
     if (!candidate) return false;
@@ -98,7 +99,21 @@ function findTopicHeading(lines, title) {
     for (let end = start; end < Math.min(cells.length, start + 8); end++) {
       if (cells[end]) fragments.push(cells[end]);
       const candidate = normalize(fragments.join(' '));
-      if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '))) return start;
+      const compactCandidate = candidate.replace(/\s+/g, '');
+      if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' ')) || compactCandidate === compactWanted || compactCandidate.startsWith(compactWanted)) return start;
+    }
+  }
+  // Some NERDC PDF text layers split a single word across adjacent cells
+  // (for example, "Basic s of Robotics"). If the table-column pass cannot
+  // locate the heading, retry across a short sequence of adjacent lines with
+  // whitespace removed; page-level uniqueness and printed-page checks still
+  // prevent ambiguous topic mappings.
+  for (let start = 0; start < lines.length; start++) {
+    const fragments = [];
+    for (let end = start; end < Math.min(lines.length, start + 6); end++) {
+      if (lines[end].trim()) fragments.push(lines[end].trim());
+      const candidate = normalize(fragments.join(' ')).replace(/\s+/g, '');
+      if (candidate.startsWith(compactWanted)) return start;
     }
   }
   return -1;
