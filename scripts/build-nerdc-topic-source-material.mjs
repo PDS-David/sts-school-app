@@ -141,7 +141,7 @@ function splitPageBlock(block, rows, sourceId, page, index) {
   }
   const ordered = [...starts].sort((a, b) => a.lineIndex - b.lineIndex);
   const outcomes = lines.map((line, lineIndex) => ({ lineIndex, text: line }))
-    .filter(item => /^\s*Learning\s+Outcomes?\s*:/i.test(item.text));
+    .filter(item => /Learning\s+Outcomes?\s*:/i.test(item.text));
   return starts.map(item => {
     const position = ordered.findIndex(candidate => candidate.lineIndex === item.lineIndex);
     const nextStart = ordered[position + 1]?.lineIndex ?? lines.length;
@@ -158,7 +158,7 @@ function extractPdfPages(source) {
   const pages = [];
   let globalBlockIndex = 0;
   for (const [pdfPageIndex, pageText] of source.split('\f').entries()) {
-    const matches = [...pageText.matchAll(/^\s*Learning\s+Outcomes?\s*:/gim)];
+    const matches = [...pageText.matchAll(/Learning\s+Outcomes?\s*:/gim)];
     if (matches.length === 0) continue;
     const footer = pageText.trimEnd().match(/(?:^|\n)\s*(\d{1,3})\s*$/);
     const blocks = matches.map((match, index) => {
