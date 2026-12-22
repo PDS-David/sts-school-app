@@ -247,8 +247,19 @@ All five revised objectives therefore require new, clearly labelled content and 
   2. Differentiate between types of cash books.
   3. Prepare different types of cash books.
   4. Record sample transactions into a cash book correctly.
-- **Legacy candidate:** No current authored lesson identified.
-- **Disposition:** **New / unclear.** Verify cash-book types and preparation/recording practice in the legacy source. Do not assume that ledger/journal coverage is equivalent.
+- **Legacy candidate:** First Term Weeks Nine–Ten “Subsidiary Books” briefly defines the main cash book and petty cash book.
+- **Disposition:** **Partial source overlap; preparation/recording objectives missing.** The legacy source defines the cash book and its purpose but does not teach the different cash-book formats or transaction-entry practice.
+
+#### First Term Weeks Nine–Ten objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| State the meaning and uses of a cash book. | The source defines the cash book as a subsidiary book recording cash/cheque receipts and payments; it also functions as a ledger account. | Direct content overlap. |
+| Differentiate between types of cash books. | The source identifies the main cash book and petty cash book but does not classify single-, two- or three-column cash books. | Partial. |
+| Prepare different types of cash books. | No cash-book format, worked preparation example or balancing exercise is supplied. | Missing. |
+| Record sample transactions into a cash book correctly. | No learner cash-book transaction-recording task is present; the source only defines the book and its role. | Missing. |
+
+**Assessment evidence:** the source includes a multiple-choice item identifying cash book and petty cash book as fundamental books and other questions identifying subsidiary books. It contains no cash-book preparation/recording assessment or answer key. The current package has no Cash Book I lesson.
 
 ### 9. The Cash Book (II)
 - **Locator:** PDF 21; printed footer 10.
