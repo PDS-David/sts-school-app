@@ -176,6 +176,21 @@ The current `SUP-SS1-COMMERCE-T1-W02-OCCUPATIONS` lesson is recorded as `impleme
 - **Legacy candidate:** First Term scheme Weeks 5–8 (Retail Trade, Small Scale Retailing, Large Scale Retailing, Modern Trends in Retailing); Second Term retail-trade material.
 - **Disposition:** **Candidate overlap, not verified.** The legacy scheme names related topics, but the current package has no corresponding authored lessons or verified objective rows for these weeks. Revised customer relationship management, store setup and digital retailing need explicit evidence.
 
+#### First Term Weeks Five–Eight / Second Term Week One objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| State the meaning of retailing. | First Term Week Five defines retail trade as buying in small quantities from wholesalers/manufacturers and selling in units to final consumers. | Direct content overlap; lesson approval and package verification still required. |
+| Explain the characteristics and functions of various types of retail trade. | Week Five gives retail characteristics and functions to manufacturers, wholesalers and consumers; Week Six covers small-scale outlets; Week Seven covers large-scale outlets; Week Eight covers modern trends. Second Term Week One repeats/extends self-service, branding, pre-packing, automatic vending and electronic retailing. | Strong candidate overlap across several weeks; verify each type and function against the revised objective list rather than treating the topic headings as complete coverage. |
+| Discuss factors to consider in setting up a retail trade. | Week Five lists capital, location, experience/knowledge, shop layout, supply source, pricing/credit policy, goods to sell, operating plan and recordkeeping. | Substantial content overlap; no verified learner store-planning assessment or approved lesson yet. |
+| Describe customer relationship management in retailing. | Week Five mentions personal attention, advice, information, credit, after-sales service, delivery and helping consumers choose. | Partial: customer-service functions are present, but no explicit CRM process, customer records, feedback/complaint handling or retention activity is evidenced. |
+| Set up and manage a small retail store. | Week Five lists setup factors; Week Six describes small-scale outlet types, reasons for survival and problems. | Partial: descriptive knowledge exists, but no learner activity that plans, sets up, stocks, records and operates a small store is evidenced. |
+| Use digital technology in retailing. | Week Eight and Second Term Week One describe electronic retailing and other modern retail trends; credit cards and automatic vending also appear. | Partial: e-retailing is named/described, but there is no learner demonstration using a digital platform, digital payment, online catalogue, order processing or digital marketing tool. |
+
+**Assessment evidence:** Weeks Five–Eight contain evaluation, weekend-assignment, theory and general-evaluation blocks. They assess definitions, features, functions, outlet types, survival factors and selected modern trends. The source provides no marking keys, and the assessments do not establish practical store setup, systematic CRM or hands-on digital retailing. Second Term Week One repeats several modern-trend topics but does not close those practical gaps.
+
+The current Commerce package has no corresponding authored Retail Trade lesson. Do not convert these legacy source sections into an approved revised lesson merely by changing the topic title.
+
 ### 6. Wholesale Trade
 - **NERDC locator:** PDF 18; printed footer 6.
 - **Theme / outcome:** Fundamentals of Commerce; apply basic trade practices to develop simple marketing or sales strategies.
