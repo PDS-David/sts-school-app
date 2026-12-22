@@ -633,8 +633,19 @@ The phrase “stock turnover” appears only in a multiple-choice question about
   2. Set up a payment page using free templates.
   3. Create a feedback form or customer-review section for a mock business.
   4. Create online advertisements to promote an e-commerce platform.
-- **Legacy candidate:** No exact legacy Commerce topic or current lesson identified.
-- **Disposition:** **New / unclear.** Practical activities should use mock interfaces and safe, non-transactional environments; no real payment collection or personal-data exposure is implied by the curriculum objective.
+- **Legacy candidate:** First Term Week Eight “Modern Trends in Retailing” and Second Term Week One “Modern Trends in Retail Trade” describe electronic retailing, but contain no platform-building activity.
+- **Disposition:** **No substantive practical coverage.** Legacy e-retailing is contextual knowledge only; all four revised digital-creation objectives remain missing.
+
+#### Legacy-source evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Create a simple mock e-commerce interface. | The source describes electronic retailing but contains no interface design, product catalogue, storefront or mock-platform activity. | Missing. |
+| Set up a payment page using free templates. | No payment-page template, mock checkout, payment workflow or safe test environment is described. | Missing. |
+| Create a feedback form or customer-review section for a mock business. | No feedback form, customer-review feature or mock-business activity is present. | Missing. |
+| Create online advertisements to promote an e-commerce platform. | The source mentions advertising as an aid to trade and describes e-retailing, but no digital advertisement or platform-promotion task is provided. | Missing. |
+
+**Implementation boundary:** if this topic is authored, practical work should use mock interfaces and non-transactional test environments. Do not collect real payments, credentials or personal-account information from learners. The current Commerce package has no corresponding lesson or digital artefact.
 
 ### 24. Ethics in Commerce
 - **NERDC locator:** PDF 36; printed footer 24.
