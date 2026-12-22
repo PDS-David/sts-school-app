@@ -7,7 +7,7 @@
 
 ## 1. Scope and evidence standard
 
-This working register transcribes the NERDC performance objectives for all 17 topics. The topic pages contain **87 performance-objective statements**. The source text has been line-wrap normalized. The objective lists must still be checked against all rendered topic-page images; the complete content, competencies, learning activities, resources and evaluation guides also require page-by-page verification.
+This working register transcribes the NERDC performance objectives for all 17 topics. The topic pages contain **87 performance-objective statements**. The source text has been line-wrap normalized. The rendered page images for all 17 topic pages have now been inspected for layout and locator discrepancies. The numbered performance-objective entries were independently counted from the PDF text layer by topic page; all 17 page-level counts match the crosswalk and total 87. The intervening physical PDF pages 19, 25, 27 and 31 are continuation pages, not additional topic pages. This verifies topic-page count structure, not yet every transcribed word or equivalence to legacy lesson text, package coverage, assessments and lesson bodies; those comparisons remain separate work.
 
 A candidate legacy alignment is not proof of equivalence. The current package has only two authored lessons; neither the scheme heading nor the presence of an indexed coverage row establishes that a revised objective is taught and assessed.
 
@@ -19,6 +19,33 @@ A candidate legacy alignment is not proof of equivalence. The current package ha
 - First Term Week One has no lesson; several dated claims, unanswered assessment items, assessment keys and textbook-reading rights remain blocked.
 - Week Two has an unresolved source diagram and external-reading rights hold. Week Three has teacher approval and external-reading holds.
 - First- and Third-Term source alias approvals remain pending. Package verification remains deferred.
+
+## Source-page visual and objective-count check — 2026-12-22
+
+All 17 topic pages were visually inspected. Their physical PDF pages and printed footer numbers are preserved below. The source and crosswalk counts match for every topic. Physical PDF pages 19, 25, 27 and 31 are continuation pages and do not introduce additional topic headings.
+
+| Topic | Printed footer / PDF page | Source objectives | Crosswalk objectives |
+|---:|---:|---:|---:|
+| 1 | 1 / 12 | 5 | 5 |
+| 2 | 2 / 13 | 5 | 5 |
+| 3 | 3 / 14 | 4 | 4 |
+| 4 | 4 / 15 | 5 | 5 |
+| 5 | 5 / 16 | 6 | 6 |
+| 6 | 6 / 17 | 4 | 4 |
+| 7 | 7 / 18 | 6 | 6 |
+| 8 | 9 / 20 | 4 | 4 |
+| 9 | 10 / 21 | 4 | 4 |
+| 10 | 11 / 22 | 7 | 7 |
+| 11 | 12 / 23 | 5 | 5 |
+| 12 | 13 / 24 | 7 | 7 |
+| 13 | 15 / 26 | 5 | 5 |
+| 14 | 17 / 28 | 4 | 4 |
+| 15 | 18 / 29 | 4 | 4 |
+| 16 | 19 / 30 | 5 | 5 |
+| 17 | 21 / 32 | 7 | 7 |
+| **Total** | **17 topic pages** | **87** | **87** |
+
+This check confirms topic-page objective counts and source-page locators. It does not replace a word-for-word transcription check or the separate objective-to-legacy-lesson, package-coverage and assessment evidence review.
 
 ## 2. Topic-by-topic performance objectives
 
