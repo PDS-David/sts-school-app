@@ -104,6 +104,7 @@ test('staged source material preserves official PDF provenance and extracted con
   assert.match(value, /Edition: September 2025/);
   assert.match(value, /Official TOC page: 1/);
   assert.match(value, /PDF printed page: 2/);
+  assert.match(sourceMaterialFor(document, { ...sourceTopic, pdf_page_index: undefined, pdf_physical_page: 15 }), /PDF physical page index: 14/);
   assert.match(value, new RegExp(document.binary_sha256));
   assert.match(value, /Performance objectives and learning activities/);
 });
@@ -154,20 +155,42 @@ test('package activation is rejected until a separate reviewed approval workflow
 });
 
 
-test('the staging importer loads the eight committed Primary/JSS bundles and all 139 topic records', async () => {
+test('the staging importer loads every committed Primary 1-2, Primary 4 and JSS bundle', async () => {
   const sourceDir = fileURLToPath(new URL('../docs/curriculum/nerdc-source-material/', import.meta.url));
   const documents = await readDocuments(sourceDir);
   assert.deepEqual(documents.map(item => item.source_id), [
     'P1_CCA',
+    'P1_ENGLISH',
+    'P1_MATHEMATICS',
+    'P1_YORUBA',
+    'P1_IGBO',
+    'P1_HAUSA',
+    'P1_BASIC_SCIENCE',
+    'P1_PHYSICAL_HEALTH_EDUCATION',
+    'P1_CRS',
+    'P1_ISLAMIC_STUDIES',
+    'P1_ARABIC',
+    'P1_SOCIAL_CITIZENSHIP_STUDIES',
+    'P1_NIGERIAN_HISTORY',
+    'P2_ENGLISH',
+    'P2_MATHEMATICS',
+    'P2_YORUBA',
+    'P2_HAUSA',
+    'P2_NIGERIAN_HISTORY',
+    'P2_ISLAMIC_STUDIES',
+    'P2_CRS',
+    'P2_PHE',
+    'P2_BASIC_SCIENCE',
     'P4_CRS',
     'P4_ENGLISH',
     'P4_MATHEMATICS',
     'JSS1_PHE',
     'JSS1_ENGLISH',
     'JSS1_SOCIAL_CITIZENSHIP',
-    'JSS2_NIGERIAN_HISTORY',
+    'JSS2_NIGERIAN_HISTORY'
   ]);
-  assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 139);
+  assert.equal(documents.length, 29);
+  assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 426);
   const p4English = documents.find(item => item.source_id === 'P4_ENGLISH');
   assert.equal(p4English?.topic_count, 19);
   assert.equal(p4English?.topics[0].topic, 'Simple Conversations/dialogues using appropriate modal auxiliaries');
