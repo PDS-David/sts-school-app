@@ -66,3 +66,7 @@ The active SS23 checkpoint requires Agricultural Science source-fidelity, assess
 4. Only then proceed to Biology and the remaining SS2 subjects in the established sequence.
 
 No new SS2 lessons are authored by this intake. The detailed topic-page extraction and outcome-by-outcome reconciliation remain the next work stage.
+
+## First subject reconciliation — Agricultural Science
+
+The first detailed subject pass is recorded in `AGRICULTURAL_SCIENCE_RECONCILIATION.md`. The NERDC contents list contains 27 topics. Its TOC page references are one page ahead of the printed topic-page footers for topics 5–27 (23 of 27 topics); the topic pages themselves are present. The existing school package has 19 draft units, 116 coverage rows, 47 open items (46 blocking), and remains PENDING. The crosswalk identifies strong overlaps, partial/new topic areas and five school-package topic titles not listed in the NERDC SS2 contents. No package content or approval state was changed.
