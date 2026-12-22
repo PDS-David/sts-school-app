@@ -188,7 +188,7 @@ jobs:
           PY
           mkdir -p docs/curriculum/verification/jss2-source-forensics
           set +e
-          (cd backend && npx tsx src/db/ingestTopics.ts --root "$archive_root" --school-code secondary --json-report ../docs/curriculum/verification/jss2-source-forensics/importer_dryrun_rows.json) 2>&1 | tee ../docs/curriculum/verification/jss2-source-forensics/importer_dryrun_log.txt
+          (cd backend && npx tsx src/db/ingestTopics.ts --root "$archive_root" --school-code secondary --json-report ../docs/curriculum/verification/jss2-source-forensics/importer_dryrun_rows.json) 2>&1 | tee docs/curriculum/verification/jss2-source-forensics/importer_dryrun_log.txt
           status=${PIPESTATUS[0]}
           set -e
           if [[ "$status" -ne 0 ]]; then
