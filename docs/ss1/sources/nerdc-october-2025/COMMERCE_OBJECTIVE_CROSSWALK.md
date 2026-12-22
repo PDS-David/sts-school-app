@@ -150,6 +150,18 @@ The current `SUP-SS1-COMMERCE-T1-W02-OCCUPATIONS` lesson is recorded as `impleme
 - **Legacy candidate:** First Term Week 1 divisions of commerce and the legacy scheme's exchange/trade content; Second Term foreign-trade material.
 - **Disposition:** **Partial candidate.** The legacy Week One material names trade and aids to trade but does not fully establish the NERDC trade forms, advantages/disadvantages or buying/selling practical. Second Term foreign trade can support one portion only.
 
+#### Legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| State the meaning and importance of trade. | First Term Week One identifies trade as one of the two divisions of Commerce (alongside aids to trade). Second Term Week Two defines international/foreign trade and gives reasons for international trade. No general definition of trade covering home, foreign and digital forms is established in these sections. | Partial. |
+| Explain the purpose of trade in economic development. | First Term Week One lists functions/importance of Commerce; Second Term Week Two gives reasons and advantages of international trade, including interdependence, revenue and redistribution of resources. The source does not systematically connect all forms of trade to Nigeria's economic development. | Partial. |
+| Distinguish among home trade, foreign trade and digital trade. | Second Term Week Two compares domestic and foreign trade. Second Term Week One discusses electronic retailing as a modern retail trend. The source does not present all three as a coherent classification; its domestic/foreign comparison includes over-generalized currency and weights/measures claims already flagged in the package. | Partial; retain the factual caveat and do not present the source table as universally true. |
+| Discuss advantages and disadvantages of each form of trade. | Second Term Week Two lists some advantages and disadvantages of international trade. No corresponding, structured advantages/disadvantages comparison for home trade and digital trade is evidenced in these sections. | Partial. |
+| Buy and sell goods at home and abroad. | No supervised buying/selling activity, transaction simulation or learner performance record is present in the cited legacy sections. | Missing; a new practical task and assessment would be required. |
+
+**Assessment boundary:** the identified legacy sections do not provide an aligned, marked assessment of all five revised objectives. The existence of definitions, lists or a domestic/foreign comparison is not evidence that learners have practised buying and selling or assessed digital trade.
+
 ### 5. Retail Trade
 - **NERDC locator:** PDF 17; printed footer 5.
 - **Theme / outcome:** Fundamentals of Commerce; apply basic trade practices to develop simple marketing or sales strategies.
