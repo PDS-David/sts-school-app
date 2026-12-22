@@ -100,7 +100,6 @@ No production or other database connection was made, no credentials other than a
 - The individual source-member hashes, full importer dry-run, refreshed inventory checks, unit/importer regression suite, and typecheck passed in CI. Student API retrieval coverage remains a separate delivery gate.
 - No production database write/import, migration, deployment, merge or student-facing release occurred.
 
-
 ## 2026-12-22 importer refresh
 
 - The importer dry-run parsed 381 JSS 2 rows from 42 source files and the refreshed inventory passed the source-forensics coverage checks.
