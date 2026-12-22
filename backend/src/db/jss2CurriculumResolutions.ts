@@ -1,3 +1,5 @@
+import { resolveJss2LegacySubjectAlias } from './jss2SubjectCatalogue.js';
+
 /**
  * Curriculum-owner resolutions for verified JSS2 source irregularities.
  *
@@ -154,9 +156,13 @@ export function resolveJss2SubjectName<T extends { name: string; fallback: boole
   termLabel: string,
   subjectName: T,
 ): T {
-  // The reviewed scheme preamble of this file states
-  // "SUBJECT; CULTURAL AND CREATIVE ARTS", but the scheme is cut from the
-  // import text, which removes the only subject evidence. Restore it here.
+  // JSS2 legacy aliases are source-scoped. Do not apply these mappings to
+  // revised NERDC source packages, which use separate subject identities.
+  const canonical = resolveJss2LegacySubjectAlias(subjectName.name);
+  if (canonical) return { ...subjectName, name: canonical, fallback: false };
+
+  // The reviewed T3 Fine Art scheme preamble is removed before inference, so
+  // its filename is the remaining source evidence for Cultural & Creative Arts.
   if (termLabel === '3rd Term' && basename === 'FINE ART.docx') {
     return { ...subjectName, name: 'Cultural & Creative Arts', fallback: false };
   }
