@@ -35,7 +35,7 @@ The CI exception is exact-version-only. The full-tree audit still fails on every
 | `expo-splash-screen` | 56.0.16 |
 | `image-size` | 1.2.1 |
 | `plist` | 3.1.1 |
-| `simple-plist` | 1.3.1 |
+| `simple-plist` | 1.4.0 |
 | `xcode` | 4.0.0 |
 | `zod` | 3.25.76 |
 
