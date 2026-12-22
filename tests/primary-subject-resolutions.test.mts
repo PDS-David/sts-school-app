@@ -22,6 +22,18 @@ test('mis-named Primary 4 BST 1st-term file is excluded', () => {
   assert.equal(isPrimarySourceExcluded('PRY 4 BST Ist term.docx'), true);
 });
 
+test('cross-class Mathematics duplicate is retained in Primary 2, not Primary 1', () => {
+  assert.equal(isPrimarySourceExcluded('PRY 1 MATHS 2ND TERM.doc'), true);
+  assert.equal(isPrimarySourceExcluded('pry 2 mathematics 3rd term.doc'), false);
+  assert.equal(isPrimarySourceExcluded('pry 2 mathematics 3rd term_1.doc'), false);
+});
+
+test('cross-class Social Studies duplicate is retained in Primary 2, not Primary 6', () => {
+  assert.equal(isPrimarySourceExcluded('SOCIAL STUDIES PRY 6 THIRD TERM.docx'), true);
+  assert.equal(isPrimarySourceExcluded('SOCIAL STUDIES PRY 6 THIRD TERM_1.docx'), true);
+  assert.equal(isPrimarySourceExcluded('SOS PRIMARY 2 THIRD TERM.docx'), false);
+});
+
 test('the retained Basic Science 1st-term source is not excluded', () => {
   assert.equal(isPrimarySourceExcluded('1st termBasicscience4.docx'), false);
 });
