@@ -45,3 +45,7 @@ The initial TOC extraction and subject-package comparison are now recorded in:
 The TOC pass identified 481 topic rows across all 30 PDFs. It is a locator/index pass only: it does not replace reading each topic's detailed learning outcomes, performance objectives, content, competencies, teaching activities, and evaluation guide on the referenced PDF pages. The row-level extraction remains a working artifact; the committed summary preserves source-level counts and the audit findings.
 
 The revised curriculum's term/week allocation is not inferred. No subject package, approval state, database record, or deployment was changed by this comparison.
+
+## Topic-page extraction update — 2026-12-22
+
+The row-level `topic-outcome-index.csv` now records 481 TOC topics with candidate page references and learning-outcome text, retaining both TOC themes and topic-page themes. Extraction checks found 249 exact topic-title matches and 232 offset-fallback rows requiring manual page verification. Forty-nine TOC/footer page-number differences are flagged for review. All 20 Further Mathematics topic pages are labelled SS2 internally despite the SS1 filename/TOC. These are source-review blockers, not grounds to rewrite or import content.
