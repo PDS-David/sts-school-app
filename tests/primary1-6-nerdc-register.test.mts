@@ -141,7 +141,7 @@ test('Primary 1-6 source status register covers all 87 NERDC subject-option rows
   const key = row => [row[0], row[2], row[6]].join('|');
   assert.deepEqual(statusRows.map(key).sort(), offeringRows.map(key).sort());
   assert(statusRows.some(row => row[0] === 'Primary 1' && row[2] === 'Cultural & Creative Arts (CCA)' && row[7] === 'TOC_AND_OVERVIEW_VERIFIED' && row[8] === '16'));
-  assert(statusRows.some(row => row[0] === 'Primary 4' && row[2] === 'English Studies' && row[7] === 'TOC_AND_OVERVIEW_VERIFIED' && row[8] === '19'));
+  assert(statusRows.some(row => row[0] === 'Primary 4' && row[2] === 'English Studies' && row[7] === 'TOPIC_AND_OUTCOME_VERIFIED' && row[8] === '19' && row[9] === 'TOPIC_LEVEL_OUTCOMES_VERIFIED'));
   assert(statusRows.some(row => row[0] === 'Primary 4' && row[2] === 'Basic Digital Literacy' && row[7] === 'TOC_VERIFIED' && row[8] === '23'));
   assert(statusRows.some(row => row[0] === 'Primary 4' && row[2] === 'CRS (For Christian Pupils Only)' && row[7] === 'TOPIC_AND_OUTCOME_VERIFIED' && row[8] === '11'));
   assert(statusRows.every(row => row[7] === 'SOURCE_NOT_RETRIEVED' ? row[10] === 'NOT_RETRIEVED' : /^[a-f0-9]{64}$/.test(row[10])));
