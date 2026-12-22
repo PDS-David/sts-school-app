@@ -192,8 +192,19 @@ The First-Term source has no explicit subject line and the Third-Term source use
   2. Explain the importance of personal hygiene in food handling.
   3. Discuss safe food handling, hygiene and practices.
   4. Identify the basic steps in food preparation.
-- **Legacy candidate:** No authored lesson or verified objective-level coverage.
-- **Disposition:** **New / unclear.** The topic table is continued across pages 20–21. Practical food handling must have approved school kitchen facilities, age-appropriate hygiene and food-safety controls, ingredient/allergen precautions and supervised procedures. Do not create a practical sign-off from text extraction alone.
+- **Legacy candidate:** Third Term Week One “Food Hygiene”, Weeks Two–Three cooking/food preparation methods, Weeks Four–Ten food-group preparation and practical cooking; Second Term kitchen safety/hygiene material.
+- **Disposition:** **Strong source overlap for food hygiene and safe handling; partial for the general preparation sequence.** The legacy source contains explicit hygiene rules, food-borne disease content, reasons for cooking and supervised practical topics, but the exact preparation-step sequence requires a learner-facing activity.
+
+#### Third Term Weeks One–Ten / Second Term objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| State the meaning and importance of food preparation. | Week Two defines cooking as preparation of food that brings physical/chemical changes and lists reasons for cooking (safety, digestibility, appearance, variety, preservation and destroying microorganisms). | Direct overlap for cooking/preparation purpose; broader preparation definition is partial. |
+| Explain the importance of personal hygiene in food handling. | Week One defines food hygiene, distinguishes kitchen/personal hygiene, and explains contamination, food poisoning and food-borne disease prevention. | Direct content overlap; personal-hygiene detail should be expanded and checked. |
+| Discuss safe food handling, hygiene and practices. | Week One gives food-hygiene rules (clean purchasing environment, correct storage, covering food, clean water, protecting food during preparation, safe leftovers, avoiding damaged cans) and discusses food poisoning/infection and sanitation law. Second Term covers kitchen safety and safe equipment use. | Strong content overlap; current legal/food-safety claims require review. |
+| Identify the basic steps in food preparation. | Weeks Four–Ten describe washing/processing/preparing cereals, legumes, vegetables, fruits and meat and include practical cooking weeks. The source does not give one general sequence of selection, washing, peeling, cutting, measuring, mixing and cooking. | Partial; practical food-group examples exist, but the general step sequence needs an explicit lesson/activity. |
+
+**Assessment and practical boundary:** Week One includes evaluation questions on food poisoning/infection and sanitation law; Weeks Two–Three assess cooking methods and heat transfer; later weeks include practical cooking for cereals/legumes and fruits/vegetables. The practical topics require approved school kitchen facilities, age-appropriate hygiene, allergen/ingredient controls and supervision. The duplicate Food Preparation pages (PDF 20–21) were checked visually; the second copy adds no new objectives. The current package has no authored Food Preparation lesson.
 
 ### 7. Cooking Methods and Serving for Local Dishes
 - **Locator:** PDF 22–23; printed footer 10–11.
