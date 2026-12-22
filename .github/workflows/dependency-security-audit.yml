@@ -1,4 +1,5 @@
 name: Dependency security audit
+# Backend runtime lockfile remediation is verified against mammoth 1.13.1; Expo SDK 56 remains an exact-version-only toolchain exception.
 
 on:
   pull_request:
