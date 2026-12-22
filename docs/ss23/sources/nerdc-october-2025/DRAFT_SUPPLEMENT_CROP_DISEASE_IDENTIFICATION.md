@@ -146,6 +146,18 @@ These questions are newly authored for this draft and are not represented as ver
 
 **Total: 20 marks.** Accept equivalent scientifically accurate answers. Do not accept armyworm as a plant pathogen or Phytophthora as a true fungus.
 
+
+## Objective-level traceability
+
+| Objective ID | NERDC performance objective | Supplement evidence | Evidence still required |
+|---|---|---|---|
+| AG2-NERDC-PO-14-01 | Explain the meaning of crop diseases. | Opening definition and distinction between infectious disease and physiological disorder; authored assessment. | Subject-lead/plant-pathology review and marked learner response. |
+| AG2-NERDC-PO-14-02 | Discuss how diseases affect the growth and yield of crops. | Crop–disease examples, symptom/damage and yield-effect discussion; authored case questions. | Verify each host/disease effect and mark learner explanation. |
+| AG2-NERDC-PO-14-03 | Describe the various diseases that affect crops. | Reconciled disease identification table with causal-agent group and unresolved rows flagged; authored assessment. | Plant-pathology specialist confirms host/species pairs and local relevance. |
+| AG2-NERDC-PO-14-04 | Identify methods of controlling crop diseases. | Integrated disease-management section and safe prevention/control examples. | Specialist approves crop-specific recommendations; any named chemical requires current Nigerian registration and exact crop/target label verification. |
+
+The supplement is an authored working aid, not an approved replacement for the school lesson or a signed specialist disease table. Armyworm remains a crop pest and must be cross-referenced under Topic 15. Citrus gummosis/dieback and other uncertain host/causal-agent combinations remain unresolved until diagnosis and source review.
+
 ## Evidence and approval required before package integration
 
 - Plant pathologist/subject specialist verifies each crop–disease–causal-agent row and the current scientific nomenclature.
