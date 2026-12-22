@@ -130,6 +130,22 @@ test('Primary 1 NERDC CCA register contains all 16 official TOC topics', () => {
 });
 
 
+
+test('Primary 4 Basic Digital Literacy TOC preserves the official 23-topic sequence and page numbers', () => {
+  const rows = parseCsv(readFileSync(new URL('NERDC_PRIMARY4_BASIC_DIGITAL_LITERACY_TOC.csv', root), 'utf8'));
+  const [header, ...data] = rows;
+  assert.deepEqual(header, ['class','subject','theme','topic','official_page','source_title','edition','source_url','topic_status','outcome_status','binary_sha256','term_allocation']);
+  assert.equal(data.length, 23);
+  const pageByTopic = new Map(data.map(row => [row[3], row[4]]));
+  assert.equal(pageByTopic.get('Digital Content Creation'), '9');
+  assert.equal(pageByTopic.get('Safety and Protection'), '10');
+  assert.equal(pageByTopic.get('Safe Internet Use'), '11');
+  assert.equal(pageByTopic.get('Phishing'), '12');
+  assert.equal(pageByTopic.get('Cyberbullying'), '13');
+  assert.equal(pageByTopic.get('Artificial Intelligence (AI)'), '23');
+  assert.equal(pageByTopic.has('Online Safety'), false, 'theme label must not be imported as a topic');
+});
+
 test('Primary 1-6 source status register covers all 87 NERDC subject-option rows', () => {
   const offerings = parseCsv(readFileSync(new URL('NERDC_PRIMARY1_6_SUBJECT_OFFERINGS.csv', root), 'utf8'));
   const status = parseCsv(readFileSync(new URL('NERDC_PRIMARY1_6_SOURCE_STATUS.csv', root), 'utf8'));
