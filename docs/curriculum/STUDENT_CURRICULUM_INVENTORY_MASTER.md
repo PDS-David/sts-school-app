@@ -24,7 +24,8 @@
 | Primary 1 | SOURCES COMPLETE; DELIVERY UNVERIFIED | Standard fixed: revised NERDC. Sourced from owner uploads: English (24 topics), Mathematics (19), Yoruba (17), Igbo (14), Hausa (23), Basic Science (11), PHE (9), CRS (11), Islamic Studies (6), Arabic (5), CCA (16, full body), Social and Citizenship Studies (17), Nigerian History (6). No Primary 1 source is outstanding. Not done: revised-vs-legacy comparison for Basic Science, PHE and CCA; term allocation (none in any source). Student-facing checks UNVERIFIED. See FINDING-P1-ENG/MAT/YOR/IGB/HAU/BSC/PHE/CRS/ISL/ARA/CCA/SCS/HIS |
 | Primary 2 | PARTIAL SOURCES (11 of 13); DELIVERY UNVERIFIED | Sourced from owner uploads: English (16 topics), Mathematics (15), Yoruba (18), Hausa (20), Nigerian History (6 body topics; source TOC lists 7, owner to confirm), Islamic Studies (7), CRS (18), PHE (13), Basic Science (12), Social and Citizenship Studies (22), Cultural & Creative Arts (18). Still needing a revised NERDC source: Igbo and Arabic (owner confirms neither Primary 2 document is available; see FINDING-P2-IGB-ARA-001). Not done: revised-vs-legacy comparison; term allocation (none in any source). Student-facing checks UNVERIFIED. See FINDING-P2-ENG/MAT/YOR/HAU/HIS/ISL/CRS/PHE/BSC/SCS/CCA/ALL |
 | Primary 3–6 | PARTIAL SOURCE INTAKE | Primary 4 English Studies: 19 topics (FINDING-P4-ENG-001; fingerprint reverified). Primary 4 Mathematics: 22 topics (FINDING-P4-MAT-001). Primary 4 Yoruba/Igbo/Hausa: expected PDFs unavailable in this execution; owner-reported anomalies recorded but not independently verified (FINDING-P4-LANGUAGE-SOURCE-BLOCK-001). Student delivery remains UNVERIFIED. Other Primary 3–6 rows not yet attempted |
-| JSS1–JSS3 | NOT_STARTED | Subject list NOT ESTABLISHED |
+| JSS1 | SOURCE INTAKE PARTIAL | 22 owner-uploaded NERDC PDFs fingerprinted (716 pages); 20 TOCs text-extracted with 298 preliminary rows; Business Studies and Intermediate Science TOCs not located in text layer. Six trade-subject PDFs included; authoritative offering/applicability not established. Full topic extraction, package validation/approval and student delivery remain UNVERIFIED. See FINDING-JSS1-SOURCE-INTAKE-001. |
+| JSS2–JSS3 | NOT_STARTED | Subject list NOT ESTABLISHED |
 | SS1–SS3 | NOT_STARTED | Subject list NOT ESTABLISHED |
 
 ## 4. Outstanding work
@@ -46,3 +47,12 @@ Partial intake only; not subject completion. See `inventory-evidence/FINDING-P5-
 - Igbo: PDF absent from supplied ZIP; fingerprint and topic extraction unavailable.
 - Hausa: source PDF received (34 pages; SHA-256 recorded in finding); 19 overview entries observed, but full topic extraction remains incomplete. Primary 5 heading on PDF page 18 confirmed; fifth Waƙa evaluation item is populated as printed.
 - These files are Primary 5, not Primary 4. No runtime readiness, validation or curriculum approval is claimed. Preserve all Primary 4 records.
+
+
+## JSS 1 owner-upload source intake (2026-12-22)
+
+- 22 PDFs, 716 pages; archive SHA-256: `c6ec477f6f75c41f6c0b8fb014f5ae1956fe777dacd4db4bf24b8ae32d7f54bf`.
+- 20 TOC pages were located in the text layer, yielding 298 preliminary TOC rows. These are not yet reconciled to body topic tables. Business Studies and Intermediate Science topic counts are intentionally unreported because their contents pages were not located in the text layer.
+- Six trade-subject curricula are present; their applicability is not established by the ZIP alone.
+- Source fingerprints and intake evidence are saved in `NERDC_JSS1_PDF_FINGERPRINTS.csv`, `nerdc-source-material/JSS1_SOURCE_INVENTORY.json` and `inventory-evidence/FINDING-JSS1-SOURCE-INTAKE-001.md`.
+- No full topic bundle, term allocation, import, approval, database or student-facing readiness is claimed.
