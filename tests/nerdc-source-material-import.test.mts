@@ -84,6 +84,7 @@ test('source class names are mapped to the exact class labels used by the app', 
 
 test('approved subject nomenclature is used without rewriting the PDF source title', () => {
   assert.equal(canonicalSubjectName('P4_CRS', 'Christian Religious Studies'), 'CRS');
+  assert.equal(canonicalSubjectName('P4_ENGLISH', 'English Studies'), 'English Studies');
   assert.equal(canonicalSubjectName('JSS1_CRS', 'CRS'), 'CRS');
   assert.equal(canonicalSubjectName('JSS1_ENGLISH', 'English Studies'), 'English Studies');
 });
@@ -143,16 +144,21 @@ test('package activation is rejected until a separate reviewed approval workflow
 });
 
 
-test('the staging importer loads only the six committed Primary/JSS bundles and all 98 topic records', async () => {
+test('the staging importer loads the seven committed Primary/JSS bundles and all 117 topic records', async () => {
   const sourceDir = fileURLToPath(new URL('../docs/curriculum/nerdc-source-material/', import.meta.url));
   const documents = await readDocuments(sourceDir);
   assert.deepEqual(documents.map(item => item.source_id), [
     'P1_CCA',
     'P4_CRS',
+    'P4_ENGLISH',
     'JSS1_PHE',
     'JSS1_ENGLISH',
     'JSS1_SOCIAL_CITIZENSHIP',
     'JSS2_NIGERIAN_HISTORY',
   ]);
-  assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 98);
+  assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 117);
+  const p4English = documents.find(item => item.source_id === 'P4_ENGLISH');
+  assert.equal(p4English?.topic_count, 19);
+  assert.equal(p4English?.topics[0].topic, 'Simple Conversations/dialogues using appropriate modal auxiliaries');
+  assert.match(p4English?.topics[0].source_material ?? '', /PERFORMANCE/);
 });
