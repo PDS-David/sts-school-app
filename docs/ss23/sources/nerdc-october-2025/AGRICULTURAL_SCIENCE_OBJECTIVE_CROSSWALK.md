@@ -9,7 +9,7 @@
 
 This register advances the first-pass title crosswalk to the **NERDC performance-objective level**. It records the objective statements on each NERDC topic page and points to the most plausible existing school unit(s). A candidate unit match is not proof that the lesson teaches every objective: the school unit objective list is a separate authored summary, and detailed lesson bodies, source text, assessment prompts and practical evidence still need comparison.
 
-The objective statements below were transcribed from the NERDC performance-objective column. Line wrapping has been normalized; apparent source grammar and wording are retained where possible. This is a working transcription and must be checked against the page image before any curriculum content is imported or marked approved. The printed PDF page and topic footer are the controlling locators; do not use the offset TOC page as a PDF page number.
+The objective statements below were transcribed from the NERDC performance-objective column and all 27 objective columns were visually checked against rendered PDF page images (PDF pages 14–40). Line wrapping has been normalized; apparent source grammar and wording are retained where possible. This verifies the objective-column transcription only; the detailed content, competencies, learning activities, resources and evaluation guides still require page-by-page reconciliation before any curriculum content is imported or marked approved. The printed PDF page and topic footer are the controlling locators; do not use the offset TOC page as a PDF page number.
 
 **Coverage labels used here**
 - **Candidate overlap:** an existing unit addresses the same broad topic; objective-by-objective coverage is not yet verified.
@@ -376,7 +376,7 @@ These titles do not appear in the 27-topic NERDC SS2 contents list. They remain 
 
 ## Required next work before this package can pass
 
-- A rendered page-image check of PDF page 33 confirms the three performance objectives, including objective 3 (“identify possible solutions”); the evaluation guide on that same page instead says “describe possible solutions”. Preserve this objective/evaluation wording difference for subject-lead disposition. The remaining 26 topic pages still require full visual-column review before import.
+- The page-image review of all 27 performance-objective columns confirms the 108 transcribed objective statements. PDF page 33 objective 3 says “identify possible solutions”, while the evaluation guide says “describe possible solutions”. Preserve this objective/evaluation wording difference for subject-lead disposition.
 - For all 108 objectives, record the exact school lesson locator, source lesson locator, assessment locator and a status of verified / partial / missing / not applicable with evidence. Do not promote candidate matches to verified based on title similarity.
 - Reconcile detailed NERDC knowledge/skills, key competencies/values, learning activities, teaching/learning resources and evaluation guides—not only the performance-objective column.
 - Resolve legacy-only topic disposition with the owner/subject lead.
