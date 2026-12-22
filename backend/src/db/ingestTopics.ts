@@ -650,16 +650,24 @@ Always run once WITHOUT --yes first to see the full breakdown.`);
     }
 
     const archiveRelativePath = path.relative(root, filePath).split(path.sep).join('/');
-    if (
-      schoolCode === 'secondary'
+    const isKnownCorruptJss2Math = schoolCode === 'secondary'
       && archiveRelativePath.endsWith('JSS 2/JSS2 1ST TERM_/ 2 MATHEMATICS.docx')
-      && statSync(filePath).size === 162
-    ) {
+      && statSync(filePath).size === 162;
+    if (schoolCode === 'secondary' && /MATHEMATICS/i.test(filePath)) {
+      console.log('[JSS2-MATH-EXCLUSION] path=' + JSON.stringify(archiveRelativePath) +
+        ' bytes=' + statSync(filePath).size + ' exactMatch=' + isKnownCorruptJss2Math);
+    }
+    if (isKnownCorruptJss2Math) {
       const sibling = path.join(path.dirname(filePath), 'JSS 2 MATHEMATICS.docx');
+      console.log('[JSS2-MATH-EXCLUSION] sibling=' + JSON.stringify(path.basename(sibling)) +
+        ' exists=' + existsSync(sibling));
       if (existsSync(sibling)) {
         try {
           const siblingText = await extractText(sibling);
           const siblingTopics = parseTopics(siblingText);
+          console.log('[JSS2-MATH-EXCLUSION] siblingTopics=' + siblingTopics.length +
+            ' first=' + JSON.stringify(siblingTopics[0]?.weekLabel) +
+            ' last=' + JSON.stringify(siblingTopics.at(-1)?.weekLabel));
           if (
             siblingTopics.length === 9
             && /^week\s*1\s*&\s*2$/i.test(siblingTopics[0].weekLabel)
