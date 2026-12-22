@@ -215,8 +215,19 @@ The First-Term source has no explicit subject line and the Third-Term source use
   2. Identify common kitchen accidents and demonstrate appropriate first-aid responses and preventive measures.
   3. Discuss the importance of selecting fresh, seasonal and locally available ingredients.
   4. Describe methods for minimizing food waste during preparation.
-- **Legacy candidate:** No authored lesson or verified objective-level coverage.
-- **Disposition:** **New / unclear.** The topic table continues from PDF page 22 to page 23. Verify the complete cooking-method list and food examples, kitchen-accident procedures, first-aid scope, ingredient selection and food-waste methods. First aid must be taught within approved school safety arrangements and must not imply that students should attempt procedures beyond their training.
+- **Legacy candidate:** Third Term Weeks Two–Three “Cooking Methods”; Weeks Four–Ten cereals, legumes, vegetables, fruits and meat selection/preparation/practical cooking; Second Term Week Nine “Safety in the Kitchen”.
+- **Disposition:** **Strong legacy-source overlap for cooking methods and kitchen safety; partial for seasonal ingredient selection; food-waste minimization missing.**
+
+#### Second Term Week Nine / Third Term Weeks Two–Ten objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Identify each cooking method and its purpose. | Weeks Two–Three explain boiling, steaming, stewing, braising, baking, roasting, grilling and frying methods, with purposes/advantages and examples. | Direct content overlap. |
+| Identify common kitchen accidents and demonstrate appropriate first-aid responses and preventive measures. | Second Term Week Nine covers kitchen accidents, causes and first-aid/prevention; Third Term Week One covers food hygiene and safety. | Direct source overlap; first-aid procedures require current qualified review and must remain within approved school safety arrangements. |
+| Discuss the importance of selecting fresh, seasonal and locally available ingredients. | Third Term food-group topics discuss selection/purchasing and freshness of cereals, legumes, vegetables, fruits and meat. Seasonal and local-availability criteria are not systematically developed. | Partial. |
+| Describe methods for minimizing food waste during preparation. | The source discusses safe storage, preservation and handling of leftovers, but no structured food-waste minimization methods or learner task is present. | Missing / partial context only. |
+
+**Assessment and practical boundary:** Weeks Two–Three include evaluation questions on cooking methods and heat transfer; Second Term Week Nine assesses kitchen safety/accidents; Third Term weeks include practical cooking and food-group selection. No explicit food-waste assessment is supplied. First-aid procedures must be checked by a qualified safety/health educator and taught only within approved school arrangements. The topic table continues across PDF pages 22–23; both pages were checked. The current Food and Nutrition package has no authored lesson for this topic.
 
 ## 3. Consolidated first-pass mapping
 
