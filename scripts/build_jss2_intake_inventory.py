@@ -253,7 +253,12 @@ def main():
     lines = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(intake).as_posix()}"
              for p in sorted(x for x in intake.rglob("*") if x.is_file() and x != manifest)]
     manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("Regenerated JSS2 intake package: 381 import-ready rows, 11 held scheme rows, 14 subjects.")
+    for entry in manifest.read_text(encoding="utf-8").splitlines():
+        expected_hash, relative_path = entry.split(None, 1)
+        actual_hash = hashlib.sha256((intake / relative_path.strip()).read_bytes()).hexdigest()
+        if actual_hash != expected_hash:
+            raise SystemExit(f"Regenerated intake manifest mismatch: {relative_path.strip()}")
+    print("Regenerated JSS2 intake package: 381 import-ready rows, 11 held scheme rows, 14 subjects; manifest verified.")
 
 if __name__ == "__main__":
     main()
