@@ -350,8 +350,22 @@ All five revised objectives therefore require new, clearly labelled content and 
   5. Prepare a trial balance from given ledger balances.
   6. Explain the errors that affect trial balance.
   7. Correct trial-balance errors.
-- **Legacy candidate:** No current authored lesson identified.
-- **Disposition:** **New / unclear.** Verify the full preparation and error-correction sequence; a ledger lesson is a prerequisite, not equivalent coverage.
+- **Legacy candidate:** First Term Weeks Six–Seven “Balancing of Ledger Accounts; Extraction of the Trial Balance”.
+- **Disposition:** **Strong legacy-source overlap for meaning, purpose, format and preparation; partial for limitations/error correction.** The current package has no Trial Balance lesson.
+
+#### First Term Weeks Six–Seven objective-to-legacy evidence map
+
+| Revised NERDC objective | Legacy source evidence | Disposition |
+|---|---|---|
+| Explain the meaning and purpose of the trial balance. | The source defines a trial balance as a list of ledger balances at a date and explains that it checks arithmetical accuracy of double-entry bookkeeping. | Direct content overlap. |
+| State the items found in a trial balance. | The source identifies account names and debit/credit balances and lists typical debit (assets, expenses, drawings, purchases, returns inwards) and credit (liabilities, income, capital, sales, returns outwards) balances. | Direct content overlap. |
+| Draw the trial-balance table. | The source provides a headed two-column debit/credit format with date and totals. | Direct content overlap. |
+| Discuss the limitations of the trial balance. | The source states that agreement indicates arithmetical accuracy but does not systematically explain errors that a trial balance cannot reveal. | Partial; limitations lesson missing. |
+| Prepare a trial balance from given ledger balances. | The source provides a worked trial balance from ledger accounts and explains preparation from a list of balances. | Direct content overlap. |
+| Explain errors that affect the trial balance. | The source notes that trial balances may contain errors but does not classify errors or explain which affect agreement/disagreement. | Missing / partial mention only. |
+| Correct trial-balance errors. | The source says examination questions may ask for a corrected trial balance but gives no correction procedure or worked error-correction example. | Missing / partial mention only. |
+
+**Assessment evidence:** Week Six–Seven includes evaluation questions on meaning, purpose and format; a worked example; weekend multiple-choice items on debit/credit balances; and theory questions on ledger/trial balance. No answer key or mark allocation is supplied. The current Financial Accounting package has no Trial Balance lesson.
 
 ### 13. Trading Account of a Sole Trader
 - **Locator:** PDF 26; printed footer 15.
