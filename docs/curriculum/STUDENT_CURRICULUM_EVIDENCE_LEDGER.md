@@ -259,3 +259,11 @@ See `inventory-evidence/FINDING-P5-LANGUAGE-INTAKE-001.md` for file sizes, finge
 - Hausa: 34 pages; 19 overview entries only; Primary 5 heading on PDF page 18 confirmed; fifth Waƙa assessment item on PDF page 23 is populated and preserved verbatim.
 - Igbo: no fingerprint or topic count possible; reported number/addition anomaly remains unverified.
 - All three subjects remain incomplete. No source bundle, runtime package, validation, approval or student-facing readiness is claimed.
+
+
+## FINDING-JSS1-SOURCE-INTAKE-001
+- Class: JSS1. Subject: 22 supplied source PDFs across general, language, religious, arts, science, business and trade titles.
+- Finding: Owner-uploaded `JSS1.zip` (68,456,442 bytes; SHA-256 `c6ec477f6f75c41f6c0b8fb014f5ae1956fe777dacd4db4bf24b8ae32d7f54bf`) contains 22 PDFs totalling 79,134,058 bytes and 716 pages. All 22 opened and yielded extractable text. Twenty TOC pages were located in the text layer; preliminary TOC counts total 298 rows. Business Studies and Intermediate Science TOCs were not located in the text layer and are not counted.
+- Scope: Six trade-subject curricula are present; the upload does not establish that all six are mandatory offerings. Canonical JSS1 offering/option matrix remains to be verified.
+- Evidence: `docs/curriculum/nerdc-source-material/JSS1_SOURCE_INVENTORY.json`; `docs/curriculum/NERDC_JSS1_PDF_FINGERPRINTS.csv`; `docs/curriculum/inventory-evidence/FINDING-JSS1-SOURCE-INTAKE-001.md`.
+- Status: SOURCE_INTAKE_PARTIAL. TOC/body reconciliation and complete topic/objective extraction remain outstanding. No term allocation inferred; package validation, approval, DB and student delivery remain UNVERIFIED.
