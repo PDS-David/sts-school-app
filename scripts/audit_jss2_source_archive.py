@@ -77,6 +77,7 @@ def main() -> None:
     inventory = json.loads((intake / "import_ready/JSS2_import_rows.json").read_text(encoding="utf-8"))
     held = read_csv(intake / "import_ready/held_not_import_ready.csv")
     coverage = read_csv(intake / "subject_coverage_report.csv")
+    topic_inventory_rows = read_csv(intake / "topic_inventory.csv")
     archive_bytes = archive_path.read_bytes()
     archive_hash = sha256(archive_bytes)
     sums = (root / "docs/curriculum/sources/SHA256SUMS").read_text(encoding="utf-8")
@@ -110,6 +111,32 @@ def main() -> None:
             })
         nested_zip_checks.append({"archive": zip_path, "member_count": file_count, "zip_sha256": sha256(members[zip_path])})
     relation_counts = Counter(item["relation"] for item in nested_files)
+    nested_zip_by_term = {}
+    for zip_path in [p for p in members if p.lower().endswith(".zip")]:
+        term = re.search(r"(1ST|2ND|3RD)\s+TERM", Path(zip_path).name, re.I)
+        if term:
+            nested_zip_by_term[term.group(1).upper()] = zipfile.ZipFile(io.BytesIO(members[zip_path]))
+    nested_copy_checks = []
+    for row in reconciliation:
+        if row["archive_path"].lower().endswith(".zip"):
+            continue
+        relative = row["archive_path"].removeprefix("JSS 2/")
+        term = re.search(r"(1ST|2ND|3RD)\s+TERM", row["term_folder"], re.I)
+        nested = nested_zip_by_term.get(term.group(1).upper()) if term else None
+        present = nested is not None and relative in nested.namelist()
+        if row["nested_zip_copy_relation"] == "absent":
+            nested_copy_checks.append({"archive_path": row["archive_path"], "expected_relation": "absent", "actual_present": present, "match": not present})
+        else:
+            nested_data = nested.read(relative) if present else None
+            actual_hash = sha256(nested_data) if nested_data is not None else None
+            nested_copy_checks.append({
+                "archive_path": row["archive_path"],
+                "expected_relation": row["nested_zip_copy_relation"],
+                "expected_sha256": row["nested_zip_copy_sha256"],
+                "actual_sha256": actual_hash,
+                "match": present and actual_hash == row["nested_zip_copy_sha256"],
+            })
+    nested_copy_mismatches = [item for item in nested_copy_checks if not item["match"]]
 
     row_counts = Counter((row["subject"], row["term_label"]) for row in inventory)
     subject_counts = Counter(row["subject"] for row in inventory)
@@ -138,6 +165,28 @@ def main() -> None:
         except Exception as error:
             extraction_errors.append({"path": path, "error": str(error)})
 
+    reconciliation_by_path = {row["archive_path"]: row for row in reconciliation}
+    source_reference_checks = []
+    for row in topic_inventory_rows:
+        source_path = row["source_file"]
+        source_record = reconciliation_by_path.get(source_path)
+        source_bytes = members.get(source_path)
+        source_reference_checks.append({
+            "record_id": row["record_id"],
+            "source_file": source_path,
+            "reconciled": source_record is not None,
+            "source_hash_matches": source_record is not None and source_bytes is not None and sha256(source_bytes) == source_record["sha256"],
+        })
+    source_reference_mismatches = [item for item in source_reference_checks if not item["reconciled"] or not item["source_hash_matches"]]
+
+    manifest_hash_checks = []
+    for line in (intake / "manifest.sha256").read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        expected_hash, relative = line.split(None, 1)
+        actual_hash = sha256((intake / relative.strip()).read_bytes())
+        manifest_hash_checks.append({"path": relative.strip(), "expected_sha256": expected_hash, "actual_sha256": actual_hash, "match": actual_hash == expected_hash})
+
     week_rows = []
     for path, text in sorted(all_text.items()):
         for line_no, line in enumerate(text.splitlines(), 1):
@@ -146,6 +195,18 @@ def main() -> None:
     with (output / "source_week_markers.csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=["source_file", "line", "marker", "context"])
         writer.writeheader(); writer.writerows(week_rows)
+
+    def week_markers(source_path: str | None) -> list[str]:
+        text = all_text.get(source_path or "", "")
+        return [match.group(0).strip() for match in WEEK_RE.finditer(text)]
+
+    corrupt_math_path = next((p for p in members if p.endswith("/ 2 MATHEMATICS.docx")), None)
+    math_sibling_path = next((p for p in members if p.endswith("/JSS 2 MATHEMATICS.docx")), None)
+    math_sibling_markers = week_markers(math_sibling_path)
+    computer_studies_second_term_path = next((p for p in members if Path(p).name.lower() == "jss 2 computer.doc"), None)
+    phe_first_term_path = next((p for p in members if Path(p).name.lower() == "phe js2.docx"), None)
+    english_first_term_path = next((p for p in members if Path(p).name.lower() == "english studies.docx"), None)
+    english_second_term_path = next((p for p in members if Path(p).name.lower() == "english.js 2.docx"), None)
 
     english_candidates = []
     for path, text in sorted(all_text.items()):
@@ -180,6 +241,21 @@ def main() -> None:
         "nested_zips": nested_zip_checks, "nested_member_count": len(nested_files),
         "nested_member_relations": dict(relation_counts),
         "nested_member_differences": [x for x in nested_files if x["relation"] != "identical"],
+        "nested_zip_copy_checks": nested_copy_checks,
+        "nested_zip_copy_mismatches": nested_copy_mismatches,
+        "topic_source_reference_checks": {"rows": len(source_reference_checks), "mismatches": source_reference_mismatches},
+        "intake_manifest_checks": {"files": len(manifest_hash_checks), "mismatches": [x for x in manifest_hash_checks if not x["match"]]},
+        "source_anomaly_evidence": {
+            "corrupt_mathematics": {"path": corrupt_math_path, "bytes": len(members[corrupt_math_path]) if corrupt_math_path else None,
+                                    "sha256": sha256(members[corrupt_math_path]) if corrupt_math_path else None,
+                                    "extraction_error": next((x["error"] for x in extraction_errors if x["path"] == corrupt_math_path), None)},
+            "mathematics_sibling": {"path": math_sibling_path, "text_chars": len(all_text.get(math_sibling_path or "", "")),
+                                    "week_markers": math_sibling_markers},
+            "english_first_term": {"path": english_first_term_path, "week_markers": week_markers(english_first_term_path)},
+            "english_second_term": {"path": english_second_term_path, "week_markers": week_markers(english_second_term_path)},
+            "computer_studies_second_term": {"path": computer_studies_second_term_path, "week_markers": week_markers(computer_studies_second_term_path)},
+            "phe_first_term": {"path": phe_first_term_path, "week_markers": week_markers(phe_first_term_path)},
+        },
         "legacy_inventory": {"subjects": len(subject_counts), "subject_names": sorted(subject_counts),
                              "term_rows": dict(term_counts), "total_import_ready_rows": len(inventory),
                              "subject_totals": dict(subject_counts), "coverage_checks_pass": all(x["match"] for x in coverage_checks),
@@ -201,6 +277,8 @@ def main() -> None:
                       "held_rows": summary["held_computer_studies"]["rows"], "pptx_slides": summary["held_computer_studies"]["slide_count"],
                       "pptx_text_slides": summary["held_computer_studies"]["slides_with_text"],
                       "nested_member_relations": summary["nested_member_relations"],
+                      "nested_copy_mismatches": len(summary["nested_zip_copy_mismatches"]),
+                      "topic_source_reference_mismatches": len(summary["topic_source_reference_checks"]["mismatches"]),
                       "english_source_candidates": summary["english_source_search"]["candidate_count"],
                       "extraction_errors": len(extraction_errors)}, ensure_ascii=False, indent=2))
 
