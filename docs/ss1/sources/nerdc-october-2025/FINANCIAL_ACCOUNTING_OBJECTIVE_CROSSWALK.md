@@ -222,8 +222,21 @@ All five revised objectives therefore require new, clearly labelled content and 
   4. Describe the relationship between ledger accounts and books of prime entry.
   5. Draw a simple ledger account using the T-account structure.
   6. Post entries from books of prime entry/journal to ledger accounts applying the rule of double entry.
-- **Legacy candidate:** First Term Week 3 “Books of Accounts: The Ledger and the Journal”.
-- **Disposition:** **Candidate overlap.** The current lesson addresses the ledger and journal, debit/credit, posting and double entry. Verify ledger types and account classification against the NERDC objectives and lesson body.
+- **Legacy candidate:** First Term Week Three “Books of Accounts: The Ledger and the Journal”, Weeks Four–Five double-entry posting and Weeks Six–Seven balancing ledger accounts/trial balance.
+- **Disposition:** **Strong legacy-source overlap; current Week Three package lesson covers part of the topic.** The source defines the ledger, distinguishes ledger types/accounts, shows the T-account format, explains the journal-to-ledger relationship and teaches posting/balancing.
+
+#### First Term Weeks Three–Seven objective-to-legacy/package evidence map
+
+| Revised NERDC objective | Legacy source evidence | Current package evidence | Disposition |
+|---|---|---|---|
+| Explain the meaning and importance of ledger in accounting. | Week Three defines the ledger as the principal book containing classified permanent records of financial transactions. | The current Week Three ledger/journal lesson covers the ledger's meaning and purpose. | Direct content overlap. |
+| Differentiate the types of ledgers. | The source describes sales/debtors ledger, purchases/creditors ledger and general/nominal ledger. | Current lesson includes ledger/journal context; verify the complete ledger-type comparison in the approved version. | Direct source content; package verification needed. |
+| Classify different types of ledger accounts. | The source distinguishes personal accounts, real/asset accounts and nominal accounts (income/expense/gain/loss), and identifies where they are kept. | Current lesson covers debit/credit and account classification examples; teacher review remains open. | Strong content overlap. |
+| Describe the relationship between ledger accounts and books of prime entry. | Week Three explains that credit transactions are first recorded in the journal/subsidiary books and then posted to the ledger; cash transactions are recorded directly in the ledger/cash book. | Current Week Three lesson explicitly covers the journal and ledger relationship. | Direct content overlap; preserve the source wording caveat on double-entry treatment of journals. |
+| Draw a simple ledger account using the T-account structure. | Week Three presents the two-sided debit/credit ledger format and asks learners to draw it. | Current lesson includes the T-account layout. | Direct content overlap. |
+| Post entries from books of prime entry/journal to ledger accounts applying double-entry rules. | Weeks Four–Five provide transaction postings across sales, purchases, returns, carriage, capital, drawings, expenses, income, assets and liabilities; Weeks Six–Seven balance accounts and extract a trial balance. | Current Week Three lesson includes basic journal/ledger posting; the full transaction range and balancing sequence remain outside that one lesson. | Strong source coverage; package implementation partial. |
+
+**Assessment evidence:** Week Three includes evaluation/weekend/theory questions on ledger formats and ledger/journal differences; Weeks Four–Seven include posting, balancing and trial-balance exercises. The package retains `FINANCIAL-ACCOUNTING-T1-W03-ASSESSMENT-NO-KEY`; ledger-format description, MCQ key and double-entry misconception require qualified teacher review. No approved lesson/assessment status is inferred.
 
 ### 8. The Cash Book (I)
 - **Locator:** PDF 20; printed footer 9.
