@@ -1,3 +1,4 @@
+# Isolated disposable staging only; never connected to production data.
 services:
   - type: web
     name: sts-school-staging-api
