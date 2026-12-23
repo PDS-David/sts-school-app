@@ -66,9 +66,13 @@ jobs:
                   term = next((part for part in p.parts if "TERM" in part.upper()), "")
                   suffix = p.suffix.lower()
                   digest = hashlib.sha256(data).hexdigest()
-                  status = "unsupported_format" if suffix in {".pptx", ".ppt"} else "candidate"
+                  status = "candidate"
+                  if suffix in {".pptx", ".ppt"}:
+                      status = "held_unsupported_computer_studies_source_11_scheme_rows"
+                  if "SOCIAL STUDIES" in info.filename.upper() and "1ST TERM" in info.filename.upper():
+                      status = "top_level_revised_expanded_social_studies_edition"
                   if digest == "98cb11b52861f75ad6ebbfb0a3471a1717f850dd417598c9cd5b224b48bfd332":
-                      status = "exact_corrupt_jss2_math_exclusion_candidate"
+                      status = "excluded_exact_corrupt_mathematics_fingerprint"
                   rows.append((info.filename, term, suffix, len(data), digest, status))
           nested_rows = []
           with zipfile.ZipFile(archive) as outer:
