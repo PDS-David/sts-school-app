@@ -28,11 +28,11 @@ jobs:
             --output "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf"
       - name: Verify exact source fingerprint and extract page-ordered text
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
           test "$(stat -c '%s' "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf")" = "2068044"
           test "$(sha256sum "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf" | cut -d' ' -f1)" = "1fa6cfc5603ed0118c71acc8bf516eb0062db6e7c02b8508af9beafa599180c0"
           pdfinfo "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf" | grep '^Pages:' | grep -q '39'
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq poppler-utils
           pdftotext -layout -enc UTF-8 -eol unix \
             "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf" \
             "$RUNNER_TEMP/nerdc-visual-arts-ss1.txt"
