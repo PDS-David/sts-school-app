@@ -32,7 +32,7 @@ function containsTopicTitle(block, topic) {
     }
     return candidate.startsWith(wanted + ' ');
   })) return true;
-  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMANCE\b/i.test(line));
+  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMAN(?:CE)?\b/i.test(line));
   const header = headerIndex >= 0 ? lines[headerIndex] : '';
   const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
     const matches = ['Pupils should', 'Students should', 'Learners should']
@@ -40,7 +40,7 @@ function containsTopicTitle(block, topic) {
       .filter(position => position >= 0);
     return matches.length ? Math.min(...matches) : -1;
   }).filter(position => position >= 0);
-  const columnEnd = objectiveStarts[0] ?? (header ? header.search(/\bPERFORMANCE\b/i) : -1);
+  const columnEnd = objectiveStarts[0] ?? (header ? (header.search(/\bPERFORMANCE\b/i) >= 0 ? header.search(/\bPERFORMANCE\b/i) : header.search(/\bPERFORMAN\b/i)) : -1);
   if (columnEnd <= 0) return false;
   const cells = lines.map(line => line.slice(0, columnEnd).trim());
   for (let start = 0; start < cells.length; start++) {
@@ -60,7 +60,7 @@ test('short and wrapped topic names match only their NERDC topic-column headings
   assert.equal(containsTopicTitle('Learning outcome: create cultural and creative arts activities\nArts', 'Arts'), true);
   assert.equal(containsTopicTitle('Arts Education', 'Arts'), false);
   assert.equal(containsTopicTitle('Arts      Pupils should be able to state the meaning of Arts', 'Arts'), true);
-  assert.equal(containsTopicTitle('TOPIC          PERFORMANCE\nScribbling and Pupils should be able\nDrawing        to: draw simple lines', 'Scribbling and Drawing'), true);
+  assert.equal(containsTopicTitle('TOPIC          PERFORMANCE\nScribbling and Pupils should be able\nDrawing        to: draw simple lines', 'Scribbling and Drawing'), true);\n  assert.equal(containsTopicTitle(['TOPIC         PERFORMAN        CONTENT', '              CE               KNOWLEDGE', 'Human           Students', 'Beings Share    should be able to:', 'in God’s        to:', 'Creative       1. explain', 'Activities          meaning'].join('\n'), 'Human Beings Share in God’s Creative Activities'), true);
 });
 
 test('NERDC source material audit records all twelve source PDFs and 233 topic records', t => {
