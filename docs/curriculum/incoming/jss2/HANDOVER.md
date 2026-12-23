@@ -183,3 +183,12 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - The phone-stand project uses cardboard and a paper device model with safe, low-cost tools. Workshop lessons require trained adult supervision for power tools, welding, grinding and cutting; they do not encourage independent operation.
 - Updated the topic register, README, validation report and supplementary content register. Intermediate Science now has 29/42 topics authored; 13 remain open.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science Topics 30–33 completion
+
+- Added lessons for the Belt and Chain Drive Model Project (Topic 30), Hydraulic and Pneumatic Machines (Topic 31), Hydraulics and Pneumatics Project (Topic 32) and Gears (Topic 33).
+- Visually inspected the source pages as part of the PDF pages 48–56 contact sheet. Lessons include objectives, safe project methods, learner activities, assessments and model answers/rubrics.
+- Hydraulic model uses low-pressure, water-filled syringes only; belt/chain models are hand-operated; gear ratio and speed examples were checked.
+- Updated the topic register, README, validation report and supplementary content register. Intermediate Science now has 33/42 topics authored; 9 remain open.
+
