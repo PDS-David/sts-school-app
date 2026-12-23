@@ -148,10 +148,16 @@ try {
   }));
 } finally {
   if (client) client.release();
-  if (studentId) {
-    await pool.query('DELETE FROM student_curriculum_lesson_progress WHERE student_id=$1', [studentId]).catch(() => {});
-    await pool.query('DELETE FROM students WHERE id=$1', [studentId]).catch(() => {});
-  }
+  await pool.query(
+    `DELETE FROM student_curriculum_lesson_progress
+      WHERE student_id IN (SELECT id FROM students WHERE user_id IN
+        (SELECT id FROM users WHERE username = ANY($1::text[])))`,
+    [[adminUsername, studentUsername]],
+  ).catch(() => {});
+  await pool.query(
+    'DELETE FROM students WHERE user_id IN (SELECT id FROM users WHERE username = ANY($1::text[]))',
+    [[adminUsername, studentUsername]],
+  ).catch(() => {});
   await pool.query('DELETE FROM users WHERE username = ANY($1::text[])', [[adminUsername, studentUsername]]).catch(() => {});
   await pool.end();
 }
