@@ -116,7 +116,9 @@ def main():
         tid=f"SS1-HM-NERDC25-T{n:02d}"
         topics.append([tid,"SS1","Home Management","October 2025",n,theme,title,printed,end_printed,physical,end_physical,"NERDC_SOURCE"])
         source_content = "\n\n".join("\n".join(clean_column(pg,220,370)) for pg in topic_pages).strip()
+        source_key = "\n\n".join("\n".join(clean_column(pg,330,470)) for pg in topic_pages).strip()
         source_activities = "\n\n".join("\n".join(clean_column(pg,430,590)) for pg in topic_pages).strip()
+        source_resources = "\n\n".join("\n".join(clean_column(pg,570,690)) for pg in topic_pages).strip()
         source_evaluation = "\n\n".join("\n".join(clean_column(pg,680,830)) for pg in topic_pages).strip()
         for oid,objective in objs:
             objectives.append([f"{tid}-OBJ{oid:02d}","SS1","Home Management","October 2025",n,theme,title,objective,"NERDC_SOURCE_TEXT_EXTRACTION_PENDING_VISUAL_QA",printed,physical,"pending_visual_and_subject_lead_review"])
@@ -129,8 +131,16 @@ def main():
           "## NERDC learning outcome","",outcome,"","## Focal competence","",competence,"",
           "## Source performance objectives",""]
         lines += [f"{i}. {v}" for i,v in objs]
-        lines += ["","## NERDC content reference","",
-          "Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.",
+        lines += ["","## NERDC knowledge and skills (source text extraction)","",
+          source_content or "No text extracted from this column; inspect the rendered source page.",
+          "","## NERDC key competencies and values","",
+          source_key or "No text extracted from this column; inspect the rendered source page.",
+          "","## NERDC learning activity (source text extraction)","",
+          source_activities or "No text extracted from this column; inspect the rendered source page.",
+          "","## NERDC teaching and learning resources","",
+          source_resources or "No text extracted from this column; inspect the rendered source page.",
+          "","## NERDC evaluation guide (source text extraction)","",
+          source_evaluation or "No text extracted from this column; inspect the rendered source page.",
           "","## Suggested learning sequence (teacher-authored draft)","",
           "1. Introduce the topic using a short teacher explanation and a familiar, fictional example.",
           f"2. {act}",
