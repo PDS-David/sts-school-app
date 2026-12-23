@@ -184,3 +184,9 @@ Four lessons now cover Geometric Construction: Circles, Triangles, Polygons and 
 
 Five additional lessons now cover the Mobile Phone Stand Project, Woodwork Tools, Woodwork Machines, Metalwork Machines and Belt and Chain Drives. Source pages were visually inspected; safety and maintenance guidance is included. The Intermediate Science package now has 29/42 topics authored and 13 remaining. See `student_packages/intermediate-science/TOPIC_REGISTER.csv` and `VALIDATION.md`. No production import occurred.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science Topics 30–33 update
+
+Four additional lessons now cover the Belt and Chain Drive Model Project, Hydraulic and Pneumatic Machines, the Hydraulics/Pneumatics Project and Gears. Source pages were visually inspected; project safety and gear calculations were checked. The Intermediate Science package now has 33/42 topics authored and 9 remaining. See `student_packages/intermediate-science/TOPIC_REGISTER.csv` and `VALIDATION.md`. No production import occurred.
+
