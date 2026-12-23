@@ -10,3 +10,11 @@ test('Marketing register maps all 73 objectives to lesson files',()=>{assert.equ
 test('Marketing alignment contains all 15 topics in order',()=>{assert.equal(alignment.length,15);alignment.forEach((r,i)=>{assert.equal(Number(r[0]),i+1);assert.ok(existsSync(join(root,r[5])));assert.equal(r[6],'AUTHORED_DRAFT_NOT_APPROVED');assert.equal(r[7],'NOT_ASSIGNED_BY_NERDC_SOURCE');});});
 test('Marketing objective counts reconcile to the authored register',()=>{const expected=[6,4,5,4,5,4,6,4,5,5,6,6,3,5,5];assert.equal(expected.reduce((a,b)=>a+b,0),73);expected.forEach((n,i)=>assert.equal(objectives.filter(r=>Number(r[1])===i+1).length,n));});
 test('Marketing approval and source review gates remain explicit',()=>{const readme=readFileSync(join(root,'README.md'),'utf8'),validation=readFileSync(join(root,'VALIDATION.md'),'utf8');assert.match(readme,/PENDING_APPROVAL/);assert.match(validation,/NOT YET APPROVED FOR STUDENT DELIVERY/);assert.match(validation,/page-image verification/);});
+
+
+test('Marketing evidence register matches all 73 objectives and lesson files',()=>{
+ const evidence=readFileSync(join(root,'EVIDENCE_COMPLETION_REGISTER.csv'),'utf8').trim().split(/\r?\n/).map(csv);
+ assert.equal(evidence.length-1,73);
+ assert.deepEqual(evidence.slice(1).map(r=>r[0]),objectives.map(r=>r[0]));
+ for(const r of evidence.slice(1)){assert.equal(r[6],'not_assessed');assert.equal(r[7],'pending_subject_lead_review');assert.ok(existsSync(join(root,r[3])),r[3]);}
+});
