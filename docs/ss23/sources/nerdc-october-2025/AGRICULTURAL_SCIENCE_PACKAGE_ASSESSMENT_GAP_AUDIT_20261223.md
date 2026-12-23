@@ -56,3 +56,18 @@ The objective matrix and five objective-evidence reviews remain the controlling 
 At the latest observed PR head, `ce7006e77d399eac2be7794c7284a626962cb364`, the SS23 package contract tests and SS23 package integrity gate had completed successfully. The combined teacher workflow validation was still in progress, and SS2/SS3 source validation was pending. These are not yet a complete green check set.
 
 **Disposition:** keep PR #1244 open and draft; keep the package `PENDING`, all units `DRAFT`, and student delivery disabled. No merge or deployment is authorised by this audit.
+
+## 6. NERDC objective-to-lesson status baseline
+
+The 108-objective matrix classifies the 27 NERDC topics as follows:
+
+| Matrix disposition | Topics | Performance objectives |
+|---|---:|---:|
+| Candidate — not verified | 13 | 59 |
+| Partial — gap | 6 | 19 |
+| Uncovered | 8 | 30 |
+| **Total** | **27** | **108** |
+
+These are the matrix's preliminary topic-level dispositions, not a fresh claim that each individual objective has been verified in the package. In particular, the 59 candidate objectives still require lesson-body, activity/practical and assessment inspection. The 30 uncovered objectives need distinct lesson coverage, while the 19 partial objectives need completion of specific gaps. The package currently has 19 units, but the count must not be interpreted as one complete unit per NERDC topic.
+
+The next implementation sequence is therefore: (a) complete objective-by-objective verification for the 13 candidate topics, (b) close partial-topic content and assessment gaps, and (c) prepare distinct package-ready lesson units for the eight uncovered topics, without assigning new term/week placement until the school owner confirms sequencing.
