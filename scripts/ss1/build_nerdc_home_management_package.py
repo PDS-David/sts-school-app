@@ -119,14 +119,14 @@ def main():
         source_content = "\n\n".join("\n".join(clean_column(pg,220,335)) for pg in topic_pages).strip()
         source_key = "\n\n".join("\n".join(clean_column(pg,335,445)) for pg in topic_pages).strip()
         source_activities = "\n\n".join("\n".join(clean_column(pg,445,565)) for pg in topic_pages).strip()
-        source_resources = "\n\n".join("\n".join(clean_column(pg,565,695)) for pg in topic_pages).strip()
+        source_resources = "\n\n".join("\n".join(clean_column(pg,565,690)) for pg in topic_pages).strip()
         source_evaluation = "\n\n".join("\n".join(clean_column(pg,690,830)) for pg in topic_pages).strip()
         for oid,objective in objs:
             objectives.append([f"{tid}-OBJ{oid:02d}","SS1","Home Management","October 2025",n,theme,title,objective,"NERDC_SOURCE_TEXT_EXTRACTION_PENDING_VISUAL_QA",printed,physical,"pending_visual_and_subject_lead_review"])
         outcome=header_value(page,"Learning outcome");competence=header_value(page,"Focal competence")
         act,evidence=activity(theme,title)
         lines=[f"# SS1 Home Management — Topic {n}: {title}","",
-          f"**Theme:** {theme}  ",f"**Source locator:** October 2025 NERDC SS1 Home Management, printed p. {printed}; physical PDF p. {physical}.  ",
+          f"**Theme:** {theme}  ",f"**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. {printed}–{end_printed}; physical PDF pp. {physical}–{end_physical}.  ",
           "**School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  ",
           "**Review status:** Draft; visual source check and subject-lead approval pending.","",
           "## NERDC learning outcome","",outcome,"","## Focal competence","",competence,"",
