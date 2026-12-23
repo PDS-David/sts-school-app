@@ -66,7 +66,7 @@ export default function AdminReportScheduleScreen() {
 
   const saveDeadline = async () => {
     if (!selectedSchoolCode || !termId) return;
-    if (dueDate && !/^\\d{4}-\\d{2}-\\d{2}$/.test(dueDate)) {
+    if (dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
       setError('Enter the deadline as YYYY-MM-DD, for example 2026-12-18.');
       return;
     }
