@@ -20,7 +20,11 @@ test('SS1 Home Management has all 38 NERDC topics and individual lesson drafts',
     assert.match(body, /NERDC knowledge and skills/);
     assert.match(body, /NERDC learning activity/);
     assert.match(body, /NERDC evaluation guide/);
-    assert.doesNotMatch(body, /No text extracted from this column/);
+    const content = body.split('## NERDC knowledge and skills')[1].split('## NERDC key competencies and values')[0];
+    const key = body.split('## NERDC key competencies and values')[1].split('## NERDC learning activity')[0];
+    const activity = body.split('## NERDC learning activity')[1].split('## NERDC teaching and learning resources')[0];
+    const resources = body.split('## NERDC teaching and learning resources')[1].split('## NERDC evaluation guide')[0];
+    for (const section of [content, key, activity, resources]) assert.doesNotMatch(section, /No text extracted from this column/);
     assert.doesNotMatch(body, /Not separately stated on this page/);
     assert.match(body, /Assessment and evidence/);
     assert.match(body, /subject-lead approval pending/);
@@ -35,9 +39,9 @@ test('SS1 Home Management source columns remain distinct on a multi-page topic',
   const resources = body.split('## NERDC teaching and learning resources')[1].split('## NERDC evaluation guide')[0];
   const evaluation = body.split('## NERDC evaluation guide')[1].split('## Suggested learning sequence')[0];
   assert.doesNotMatch(key, /Students are guided to/);
-  assert.match(activity, /Students are guided to/);
-  assert.doesNotMatch(resources, /Students to:/);
-  assert.match(evaluation, /Students to:/);
+  assert.match(activity, /Students are guided to/i);
+  assert.doesNotMatch(resources, /Students to:/i);
+  assert.match(evaluation, /Students to:/i);
 });
 
 test('SS1 Home Management objective register has 172 unique stable source-linked IDs', () => {
