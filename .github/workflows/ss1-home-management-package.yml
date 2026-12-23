@@ -61,6 +61,8 @@ jobs:
             echo "No generated package changes to commit."
           else
             git commit -m "docs(curriculum): generate SS1 Home Management draft lessons"
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
       - name: Upload source PDF and page-ordered extraction for visual review
