@@ -14,6 +14,14 @@ after(async () => {
   if (!poolClosed) await pool.end();
 });
 
+test('independent PostgreSQL rate-limit namespaces expose distinct express-rate-limit prefixes', () => {
+  const first = createPostgresRateLimitStore('auth-ip');
+  const second = createPostgresRateLimitStore('auth-login-ip');
+  assert.equal(first.prefix, 'auth-ip');
+  assert.equal(second.prefix, 'auth-login-ip');
+  assert.notEqual(first.prefix, second.prefix);
+});
+
 test('PostgreSQL rate limits are shared, atomic, isolated, expiring and fail closed', async () => {
   const namespace = `test-${process.pid}`;
   const first = createPostgresRateLimitStore(namespace);
