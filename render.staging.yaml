@@ -18,7 +18,7 @@ services:
     buildCommand: npm install --include=dev
     startCommand: node scripts/staging-ai-mock.mjs
     healthCheckPath: /health
-    autoDeployTrigger: off
+    autoDeployTrigger: commit
     envVars:
       - key: NODE_VERSION
         value: 22.24.0
@@ -35,7 +35,7 @@ services:
     buildCommand: npm install --include=dev && npm run build
     startCommand: npm run db:bootstrap && npm run start
     healthCheckPath: /health/ready
-    autoDeployTrigger: off
+    autoDeployTrigger: commit
     envVars:
       - key: NODE_VERSION
         value: 22.24.0
