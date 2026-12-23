@@ -54,3 +54,16 @@ The three source topic tables were visually inspected together as a page-image c
 `TOPIC_REGISTER.csv` records all 42 topics in the JSS 2 Intermediate Science PDF and their corrected physical PDF page locators (printed page + 14). Six topics now have authored lessons: Topics 1, 2, 3, 7, 8 and 9. The remaining 36 topics are still open and must not be reported as complete.
 
 **Updated completion:** 6/42 topics authored. The First-Term Basic Science Week 6 lesson is an authored equivalent for the legacy gap; it is not a recovered original DOCX.
+
+
+## 7. Living Things lessons (Topics 4–6)
+
+| Lesson | NERDC topic/page | PDF page | Objectives | Activities | Assessment/key |
+|---|---|---:|---:|---|---|
+| `04-habitat.md` | Habitat, p.4 | 18 | 6 | Yes | 6 questions with model answers |
+| `05-relationships-between-organisms.md` | Relationships Between Organisms in the Same Habitat, p.5 | 19 | 3 | Yes | 6 questions with model answers |
+| `06-uniqueness-of-humans.md` | Uniqueness of Humans, p.6 | 20 | 3 | Yes | 6 questions with model answers |
+
+The three source tables were visually inspected together as page images. The Habitat lesson clarifies that arboreal means tree-dwelling and that air is a medium rather than a complete habitat. The Uniqueness of Humans lesson preserves the source objective but corrects the overstatement that no other animal communicates or uses tools: it teaches the distinctive human combination and complexity of those abilities.
+
+**Updated completion:** 9/42 NERDC topics authored; 33 remain open.
