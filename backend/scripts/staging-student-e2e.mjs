@@ -92,6 +92,22 @@ try {
   assert.ok(subjects.subjects.some((subject) => subject.class_name === 'SS 1' || subject.delivery_mode === 'SS1_PACKAGE'),
     'SS1 package subjects must be discoverable by an authenticated SS1 student');
 
+  // Controlled staging-only concurrency smoke: 100 authenticated read requests,
+  // 20 at a time, against the two student-learning discovery endpoints.
+  const readLatencies = [];
+  for (let wave = 0; wave < 5; wave++) {
+    await Promise.all(Array.from({ length: 20 }, async (_, index) => {
+      const started = performance.now();
+      const path = index % 2 === 0 ? '/learning/subjects' : '/learning/ss1/lessons';
+      const payload = await request(path, { token: studentLogin.access_token });
+      assert.ok(Array.isArray(index % 2 === 0 ? payload.subjects : payload.lessons));
+      readLatencies.push(performance.now() - started);
+    }));
+  }
+  const sortedLatencies = [...readLatencies].sort((a, b) => a - b);
+  const readP95Ms = Math.round(sortedLatencies[Math.ceil(sortedLatencies.length * 0.95) - 1]);
+  const readMaxMs = Math.round(sortedLatencies[sortedLatencies.length - 1]);
+
   const lessonList = await request('/learning/ss1/lessons', { token: studentLogin.access_token });
   assert.ok(Array.isArray(lessonList.lessons) && lessonList.lessons.length > 0,
     'SS1 student must receive at least one approved package lesson');
@@ -140,7 +156,9 @@ try {
       'AI adapter contract and lesson schema validation (synthetic mock)',
       'five explained practice questions',
       'student progress persistence',
+      '100 authenticated student-learning reads at 20 concurrent requests',
     ],
+    concurrencySmoke: { requests: readLatencies.length, concurrency: 20, p95Ms: readP95Ms, maxMs: readMaxMs },
     class: 'SS 1',
     packageSubjectCount: subjects.subjects.length,
     packageLessonCount: lessonList.lessons.length,
