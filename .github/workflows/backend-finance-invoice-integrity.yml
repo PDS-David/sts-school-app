@@ -11,6 +11,7 @@ on:
       - "tests/finance-registration-review.static.test.cjs"
       - "tests/backend-finance-invoice-integrity.integration.test.mts"
       - ".github/workflows/backend-finance-invoice-integrity.yml"
+      - "APP_WIDE_AUDIT.md"
 
 permissions:
   contents: read
