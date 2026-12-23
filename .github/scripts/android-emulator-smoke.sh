@@ -14,6 +14,12 @@ adb_call() {
   timeout 30s adb "$@"
 }
 
+# TCG software emulation is substantially slower than KVM; APK installation can
+# legitimately take longer than an ordinary shell command on hosted runners.
+adb_install() {
+  timeout 180s adb install -r "$@"
+}
+
 echo "Waiting up to 90 seconds for the Android emulator..."
 if ! timeout 90s adb wait-for-device; then
   echo "Android emulator did not become available within 90 seconds."
@@ -44,7 +50,7 @@ fi
 installed=0
 for attempt in $(seq 1 3); do
   echo "APK installation attempt $attempt of 3..."
-  if adb_call install -r "$apk_path"; then
+  if adb_install "$apk_path"; then
     installed=1
     break
   fi
