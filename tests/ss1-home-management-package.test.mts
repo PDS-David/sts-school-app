@@ -28,6 +28,18 @@ test('SS1 Home Management has all 38 NERDC topics and individual lesson drafts',
   }
 });
 
+test('SS1 Home Management source columns remain distinct on a multi-page topic', () => {
+  const body = readFileSync(path.join(pkg, 'lessons', '10-communication-in-the-family.md'), 'utf8');
+  const key = body.split('## NERDC key competencies and values')[1].split('## NERDC learning activity')[0];
+  const activity = body.split('## NERDC learning activity')[1].split('## NERDC teaching and learning resources')[0];
+  const resources = body.split('## NERDC teaching and learning resources')[1].split('## NERDC evaluation guide')[0];
+  const evaluation = body.split('## NERDC evaluation guide')[1].split('## Suggested learning sequence')[0];
+  assert.doesNotMatch(key, /Students are guided to/);
+  assert.match(activity, /Students are guided to/);
+  assert.doesNotMatch(resources, /Students to:/);
+  assert.match(evaluation, /Students to:/);
+});
+
 test('SS1 Home Management objective register has 172 unique stable source-linked IDs', () => {
   const text = readFileSync(path.join(pkg, 'OBJECTIVE_REGISTER.csv'), 'utf8');
   const ids = [...text.matchAll(/^(SS1-HM-NERDC25-T\d{2}-OBJ\d{2}),/gm)].map(m => m[1]);
