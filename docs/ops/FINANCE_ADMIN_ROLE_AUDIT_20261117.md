@@ -19,6 +19,21 @@ The finance role is intentionally cross-school across the two configured campuse
 
 The RBAC map grants `finance_admin` `finance.read`, `finance.write` and `students.read`. `GET /academic/terms` has a deliberate finance-admin read branch for the selected campus, while term creation/editing remains Operations Admin-only. Student roster lookup is limited to invoice-picker fields (student ID, name, class and campus); direct student-detail reads are denied. It does not grant `messages.read`, `messages.write`, `users.manage`, `attendance.write`, `scores.write`, `topics.write` or `assessments.write`.
 
+## Permission matrix
+
+| Resource or operation | View | Create | Edit / approve | Delete / reverse / export | Enforcement and scope |
+|---|---|---|---|---|---|
+| Fee items | Yes | Yes | No edit endpoint | No delete/export endpoint | Selected campus required; school code is validated; creation is audited. |
+| Invoices | Yes | Yes | Status may be set to unpaid, partial or paid | No invoice delete, refund, reversal or export endpoint | Selected campus required; student, term, fee items and class applicability are validated in one transaction; status changes are audited. |
+| Payment ledger | No separate payment-event ledger | No payment-record endpoint | Manual invoice-status update only | No refunds/reversals | A status change is not proof of a settled payment; no gateway/webhook or reconciliation is implemented. |
+| Receipts and reconciliation | No | No | No | No | Not implemented in the current application. |
+| Student invoice picker | Minimum fields only: ID, name, class, campus | No | No | No | Selected campus header must match the query; broad student-detail endpoint returns 403. |
+| Academic terms | Yes, selected campus | No | No; term maintenance remains Operations Admin-only | No | Selected campus header must match the query. |
+| Public registration review (DEF-009 exception) | Yes, pending public student/parent/teacher registrations | Approval/rejection and approved teacher assignment allocation | Yes, within the registration workflow | No general account/user administration | Narrow registrations routes only; Operations Admin admin functions remain denied. |
+| Operations Admin and global user management | No | No | No | No | Direct admin API access is denied. |
+| Messaging | No | No | No | No | Inbox, conversation and contacts require messages.read; Finance Admin is denied. |
+| Teacher attendance, scores, curriculum and assessments | No | No | No | No | No related write/read permission is granted by this role. |
+
 ## Finding: message-read routes did not enforce RBAC
 
 Before this PR:
