@@ -1,0 +1,155 @@
+name: JSS2 pinned archive importer evidence
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'backend/src/db/ingestTopics.ts'
+      - 'backend/src/db/jss2CurriculumResolutions.ts'
+      - 'docs/curriculum/sources/JSS2-original.zip'
+      - 'docs/curriculum/incoming/jss2/**'
+      - '.github/workflows/jss2-pinned-archive-evidence.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jss2-pinned-archive-evidence-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  pinned-archive-dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out exact PR commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
+      - name: Record commit and verify pinned archive
+        id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit="$(git rev-parse HEAD)"
+          archive="docs/curriculum/sources/JSS2-original.zip"
+          expected="c11ac3cc76b958f6b20f3ba21f44077a89ef4a82a192443fae5266f672076627"
+          actual="$(sha256sum "$archive" | awk '{print $1}')"
+          [[ "$actual" == "$expected" ]] || { echo "Archive SHA-256 mismatch: expected $expected got $actual" >&2; exit 1; }
+          unzip -t "$archive" > "$RUNNER_TEMP/jss2-zip-integrity.txt"
+          printf 'commit_sha=%s\narchive_sha256=%s\n' "$commit" "$actual" >> "$GITHUB_OUTPUT"
+          {
+            echo "commit_sha=$commit"
+            echo "archive_path=$archive"
+            echo "archive_sha256=$actual"
+            echo "archive_bytes=$(stat -c '%s' "$archive")"
+            echo "archive_members=$(unzip -Z1 "$archive" | wc -l | tr -d ' ')"
+            echo "archive_zip_test=PASS"
+          } | tee "$RUNNER_TEMP/jss2-run-identity.txt"
+      - name: Audit archive members and fingerprints
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import csv, hashlib, zipfile
+          from pathlib import PurePosixPath
+          archive = "docs/curriculum/sources/JSS2-original.zip"
+          with zipfile.ZipFile(archive) as z:
+              rows = []
+              for info in z.infolist():
+                  if info.is_dir():
+                      continue
+                  data = z.read(info.filename)
+                  p = PurePosixPath(info.filename)
+                  term = next((part for part in p.parts if "TERM" in part.upper()), "")
+                  suffix = p.suffix.lower()
+                  digest = hashlib.sha256(data).hexdigest()
+                  status = "unsupported_format" if suffix in {".pptx", ".ppt"} else "candidate"
+                  if digest == "98cb11b52861f75ad6ebbfb0a3471a1717f850dd417598c9cd5b224b48bfd332":
+                      status = "exact_corrupt_jss2_math_exclusion_candidate"
+                  rows.append((info.filename, term, suffix, len(data), digest, status))
+          with open("$RUNNER_TEMP/jss2-archive-source-audit.csv", "w", newline="", encoding="utf-8") as f:
+              w=csv.writer(f); w.writerow(["archive_path","term_folder","format","size_bytes","sha256","initial_disposition"]); w.writerows(rows)
+          print(f"Audited {len(rows)} archive members; wrote source-level path/hash inventory.")
+          PY
+      - name: Extract archive without changing source bytes
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/jss2-extracted"
+          unzip -q docs/curriculum/sources/JSS2-original.zip -d "$RUNNER_TEMP/jss2-extracted"
+          find "$RUNNER_TEMP/jss2-extracted" -type f -print | sort > "$RUNNER_TEMP/jss2-extracted-files.txt"
+      - name: Install importer dependencies
+        run: npm install --prefix backend
+      - name: Run importer dry-run (no --yes, no database connection)
+        id: dryrun
+        shell: bash
+        run: |
+          set -uo pipefail
+          set +e
+          (
+            cd backend
+            node --import tsx src/db/ingestTopics.ts --root "$RUNNER_TEMP/jss2-extracted" --school-code secondary
+          ) 2>&1 | tee "$RUNNER_TEMP/jss2-importer-dryrun.txt"
+          status=${PIPESTATUS[0]}
+          echo "exit_code=$status" >> "$GITHUB_OUTPUT"
+          if grep -q "Dry run only — no database connection or changes" "$RUNNER_TEMP/jss2-importer-dryrun.txt"; then
+            echo "dry_run_completed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "dry_run_completed=false" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          # A nonzero audit result is expected while the original PPTX remains unsupported.
+          echo "Importer process exit code: $status (see explicit audit disposition)."
+      - name: Build regenerated topic inventory from actual importer plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import csv, re
+          log = open("$RUNNER_TEMP/jss2-importer-dryrun.txt", encoding="utf-8").read()
+          rows=[]
+          pat=re.compile(r"^  (JSS 2) / (.+?) / (1st Term|2nd Term|3rd Term) #(\d+): (.+?) / (.+?) / (.+)$", re.M)
+          for m in pat.finditer(log):
+              cls, subject, term, order, source, week, title = m.groups()
+              rows.append([cls,subject,term,int(order),week,title,source])
+          with open("$RUNNER_TEMP/jss2-regenerated-topic-inventory.csv","w",newline="",encoding="utf-8") as f:
+              w=csv.writer(f); w.writerow(["class_name","subject","term","order_index","source_week","topic_title","source_file"]); w.writerows(rows)
+          summary={}
+          for r in rows:
+              key=(r[1],r[2]); summary[key]=summary.get(key,0)+1
+          with open("$RUNNER_TEMP/jss2-regenerated-topic-counts.csv","w",newline="",encoding="utf-8") as f:
+              w=csv.writer(f); w.writerow(["subject","term","topic_count"]); w.writerows([[s,t,n] for (s,t),n in sorted(summary.items())])
+          print(f"Regenerated {len(rows)} topic rows across {len(summary)} subject/term buckets.")
+          if not rows: raise SystemExit("Importer output contained no parseable topic plan rows.")
+          PY
+      - name: Publish evidence summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## JSS2 pinned archive evidence"
+            echo
+            echo "- Commit: ${{ github.event.pull_request.head.sha || github.sha }}"
+            echo "- Archive SHA-256: ${{ steps.identity.outputs.archive_sha256 }}"
+            echo "- Importer dry-run completed: ${{ steps.dryrun.outputs.dry_run_completed }}"
+            echo "- Importer exit code: ${{ steps.dryrun.outputs.exit_code }}"
+            echo
+            echo "The importer is run without --yes. No database connection, import, migration or production write is permitted."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload raw audit, dry-run and regenerated inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jss2-pinned-archive-evidence-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/jss2-run-identity.txt
+            ${{ runner.temp }}/jss2-zip-integrity.txt
+            ${{ runner.temp }}/jss2-archive-source-audit.csv
+            ${{ runner.temp }}/jss2-extracted-files.txt
+            ${{ runner.temp }}/jss2-importer-dryrun.txt
+            ${{ runner.temp }}/jss2-regenerated-topic-inventory.csv
+            ${{ runner.temp }}/jss2-regenerated-topic-counts.csv
+          if-no-files-found: warn
+          retention-days: 30
