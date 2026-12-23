@@ -75,7 +75,7 @@ def clean_column(page,xmin,xmax):
     for value in column_blocks(page,xmax,xmin):
         value=value.strip()
         if not value or re.fullmatch(r"\d+",value): continue
-        if re.match(r"^(CONTENT|KNOWLEDGE AND SKILLS|LEARNING ACTIVITY|EVALUATION GUIDE)\b",value,re.I): continue
+        if re.fullmatch(r"(CONTENT|CONTENT[- ]KNOWLEDGE(?: AND)?|KNOWLEDGE AND SKILLS|SKILLS|KEY|KEY COMPETENCES|KEY COMPETENCIES|COMPETENCES|COMPETENCIES|AND VALUES|LEARNING|LEARNING ACTIVITY|LEARNING ACTIVITIES|LEARNING RESOURCES|TEACHING|TEACHING AND|TEACHING AND LEARNING RESOURCES|EVALUATION|EVALUATION GUIDE|GUIDE)",value,re.I): continue
         values.append(value)
     return values
 def slug(value): return re.sub(r"[^a-z0-9]+","-",value.lower()).strip("-")
@@ -115,11 +115,11 @@ def main():
         if not objs: raise SystemExit(f"No objectives extracted for topic {n}: {title}")
         tid=f"SS1-HM-NERDC25-T{n:02d}"
         topics.append([tid,"SS1","Home Management","October 2025",n,theme,title,printed,end_printed,physical,end_physical,"NERDC_SOURCE"])
-        source_content = "\n\n".join("\n".join(clean_column(pg,220,370)) for pg in topic_pages).strip()
-        source_key = "\n\n".join("\n".join(clean_column(pg,330,470)) for pg in topic_pages).strip()
-        source_activities = "\n\n".join("\n".join(clean_column(pg,430,590)) for pg in topic_pages).strip()
-        source_resources = "\n\n".join("\n".join(clean_column(pg,570,690)) for pg in topic_pages).strip()
-        source_evaluation = "\n\n".join("\n".join(clean_column(pg,680,830)) for pg in topic_pages).strip()
+        source_content = "\n\n".join("\n".join(clean_column(pg,220,340)) for pg in topic_pages).strip()
+        source_key = "\n\n".join("\n".join(clean_column(pg,340,455)) for pg in topic_pages).strip()
+        source_activities = "\n\n".join("\n".join(clean_column(pg,455,575)) for pg in topic_pages).strip()
+        source_resources = "\n\n".join("\n".join(clean_column(pg,575,690)) for pg in topic_pages).strip()
+        source_evaluation = "\n\n".join("\n".join(clean_column(pg,690,830)) for pg in topic_pages).strip()
         for oid,objective in objs:
             objectives.append([f"{tid}-OBJ{oid:02d}","SS1","Home Management","October 2025",n,theme,title,objective,"NERDC_SOURCE_TEXT_EXTRACTION_PENDING_VISUAL_QA",printed,physical,"pending_visual_and_subject_lead_review"])
         outcome=header_value(page,"Learning outcome");competence=header_value(page,"Focal competence")
