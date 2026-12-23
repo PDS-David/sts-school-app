@@ -13,6 +13,15 @@ on:
       - 'package-lock.json'
       - '.github/workflows/android-emulator-smoke.yml'
       - '.github/scripts/android-emulator-smoke.sh'
+  pull_request:
+    branches:
+      - master
+    paths:
+      - 'mobile/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/android-emulator-smoke.yml'
+      - '.github/scripts/android-emulator-smoke.sh'
 
 permissions:
   contents: read
