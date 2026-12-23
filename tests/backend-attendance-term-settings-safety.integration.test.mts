@@ -189,7 +189,7 @@ async function withFixture(
     if (termIds.length) await query('DELETE FROM class_locks WHERE term_id=ANY($1::int[])', [termIds]).catch(() => undefined);
     if (actors.length) {
       await query('DELETE FROM attendance_idempotency_keys WHERE actor_id=ANY($1::uuid[])', [actors.map(a => a.id)]).catch(() => undefined);
-      await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [actors.map(a => a.id)]);
+      await query('UPDATE users SET is_active=FALSE WHERE id=ANY($1::uuid[])', [actors.map(a => a.id)]);
     }
     if (termIds.length) await query('DELETE FROM terms WHERE id=ANY($1::int[])', [termIds]);
     await removeFixtureClasses();
