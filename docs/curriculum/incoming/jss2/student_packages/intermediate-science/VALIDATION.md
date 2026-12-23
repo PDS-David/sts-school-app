@@ -80,4 +80,18 @@ The three source tables were visually inspected together as page images. The Hab
 
 The four source tables were visually inspected as page images. The chemicals lesson distinguishes pure chemical substances from mixtures (the source's everyday examples include mixtures such as air, food, wood and sand) and uses conservative school safety rules. The solid-minerals lesson uses Nigerian locations from NEITI and NGSA references; it directs learners to current official mineral maps because deposits occur across multiple states and data may be updated.
 
-**Updated completion:** 13/42 NERDC topics authored; 29 remain open.
+**Updated completion:** 17/42 NERDC topics authored; 25 remain open.
+
+
+## 9. Energy lessons (Topics 14–17)
+
+| Lesson | NERDC topic/page | PDF page | Objectives | Activities | Assessment/key |
+|---|---|---:|---:|---|---|
+| `14-potential-energy.md` | Potential Energy, p.17 | 31 | 5 | Yes | 6 questions with model answers |
+| `15-kinetic-energy.md` | Kinetic Energy, p.19 | 33 | 6 | Yes | 6 questions with model answers |
+| `16-thermal-energy.md` | Thermal Energy, p.21 | 35 | 7 | Yes | 6 questions with model answers |
+| `17-work-energy-and-power.md` | Work, Energy and Power, p.22 | 36 | 5 | Yes | 6 questions with model answers |
+
+The four source tables were visually inspected as page images. Formula examples were recalculated: gravitational potential energy, kinetic energy, work and power. The thermal-energy lesson distinguishes thermal energy, temperature and heat transfer, and covers conduction, convection and radiation.
+
+**Updated completion:** 17/42 NERDC topics authored; 25 remain open.
