@@ -49,7 +49,7 @@ Metalwork can produce sharp edges, hot surfaces, sparks, flying particles and lo
 - allow hot workpieces to cool and label them;
 - isolate power before adjustment or maintenance.
 
-JSS 2 learners should identify machines and explain operations. They should not operate welding, grinding, cutting or powered machinery unless a qualified instructor specifically authorises and directly supervises the activity.
+JSS 2 learners should identify machines and explain operations. A qualified instructor may demonstrate a simple approved task; learners may carry out only a low-risk preparatory task such as marking out or clamping a cold workpiece when directly supervised. They should not independently operate welding, grinding, cutting or powered machinery.
 
 ## 5. Maintenance
 
