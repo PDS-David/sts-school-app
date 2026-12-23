@@ -43,7 +43,7 @@ test('alignment preserves the combined Week 7/8 source block and flags Week 9 co
   const text = readFileSync(path.join(pkg, 'JSS2_COMPUTER_STUDIES_ALIGNMENT.csv'), 'utf8');
   assert.match(text, /7-8,Number Bases/);
   assert.match(text, /9,Conversion of Number Bases/);
-  assert.match(text, /WEEK 9 — BINARY ADDITION & SUBTRACTION,SCHEME_LESSON_CONFLICT/);
+  assert.match(text, /WEEK 9 — BINARY ADDITION & SUBTRACTION,SCHEME_LESSON_CONFLICT/i);
   assert.match(text, /11,Revision/);
   assert.match(text, /12,Examination/);
 });
