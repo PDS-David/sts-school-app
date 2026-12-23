@@ -126,3 +126,38 @@ Reasons:
 5. Migration rehearsal and explicit production deployment approval remained outstanding.
 
 This conclusion is intentionally conservative. Update it only when each required item has fresh evidence.
+
+
+## Follow-up verification — 23 December 2026, 21:05 UTC
+
+This section records additional read-only checks performed after the initial snapshot above. It does not authorise a deployment.
+
+### Database migration ledger
+
+The Render PostgreSQL resources were queried in read-only transactions:
+
+| Environment | Database resource | Database name | Ledger result |
+|---|---|---|---|
+| Production database | `dpg-dbqhddbrjlhs738a4s4g-a` | `sts_school_db_2` | 35 rows; versions `0001`–`0035`; 35 distinct checksums |
+| Staging database | `dpg-dcliqum1egvs73c4519g-a` | `sts_school_staging_db` | 35 rows; versions `0001`–`0035`; 35 distinct checksums |
+
+The ordered migration names and checksums returned by the two ledgers matched row-for-row. The current repository contains migration files `0001_baseline.sql` through `0035_attendance_calendar.sql`.
+
+A GitHub compare from the production deployed commit `4e59deb1e11e1cf020dc500257e5f6f87e46a55b` to the inspected master commit `f1af45918c290d6a3a543e69cb1dcf9f347c09e8` showed 26 commits ahead and **no changed files under `backend/migrations/`**. Thus, there is no newly numbered migration in that source delta and both inspected database ledgers are already at the latest tracked migration version.
+
+This is a migration-ledger check, not a complete schema/data drift proof. The production and staging Render services both expose a service-level `DATABASE_URL` key, but the secret values are intentionally not readable through this audit; linked environment-group values are also not included in the key-name listing. Therefore, this check confirms the two distinct database resources and their ledger contents, but does not independently prove which resource each service's effective connection string targets.
+
+### Runtime code delta and health endpoint
+
+The production-to-master comparison showed one changed backend runtime utility file: `backend/src/utils/ai.ts`. Its code change normalizes `AI_AGENT_SERVICE_URL` by adding an `http://` scheme when one is absent. The production service's directly configured variable-name list did not include `AI_AGENT_SERVICE_URL`; the staging service's list did. Because linked environment-group variables are not included in that listing, production's effective value cannot be conclusively ruled out from this metadata alone.
+
+The code implements `GET /health/live` (process liveness) and `GET /health/ready` (database readiness). The production Render service still has an empty `healthCheckPath`. The external browser probe could not retrieve `/health/ready`, so no successful live HTTP health response is claimed.
+
+### Updated production decision
+
+- Migration ledger state: **verified through 0035 on both inspected database resources**.
+- New migrations between the deployed production commit and inspected master: **none**.
+- Production service deployment: still behind master; automatic deploy remains disabled.
+- Production/staging service-to-database binding: **not independently verified** because effective connection-string values are hidden.
+- Production health endpoint: implemented in source, but not configured as Render's health-check path and not externally verified in this check.
+- Production deployment: **not triggered**. Explicit owner approval remains required before deployment or any production configuration change.
