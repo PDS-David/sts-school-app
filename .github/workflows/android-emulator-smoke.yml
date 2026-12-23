@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - master
       - qa/android-emulator-aosp-smoke-20261223
 
 permissions:
