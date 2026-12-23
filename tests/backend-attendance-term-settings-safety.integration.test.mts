@@ -13,6 +13,12 @@ import { approveClassTeacher, removeFixtureClasses } from './helpers/approvedTea
 
 after(async () => { await pool.end(); });
 
+function lagosDate(offsetDays = 0): string {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const part = (type: string) => parts.find(item => item.type === type)?.value ?? '';
+  return new Date(Date.UTC(Number(part('year')), Number(part('month')) - 1, Number(part('day')) + offsetDays)).toISOString().slice(0, 10);
+}
+
 type Role = 'teacher' | 'admin';
 interface Actor { id: string; token: string }
 
@@ -87,6 +93,9 @@ async function withFixture(
   const suffix = randomUUID();
   const year = `TSS/${suffix.slice(0, 8)}`;
   const daysOpened = opts.daysOpened ?? 60;
+  const attendanceDate = lagosDate(-1);
+  const termStart = lagosDate(-30);
+  const termEnd = lagosDate(30);
   const nextTerm = opts.nextTerm === undefined ? 'Monday, 12th January' : opts.nextTerm;
   const actors: Actor[] = [];
   const students: string[] = [];
@@ -96,11 +105,11 @@ async function withFixture(
     await query("UPDATE terms SET is_current=FALSE WHERE school_code IN ('primary','secondary')");
     const { rows: pt } = await query(
       `INSERT INTO terms(name,academic_year,school_code,days_opened,next_term_begins,is_current,start_date,end_date)
-       VALUES('1st Term',$1,'primary',$2,$3,TRUE,DATE '2026-09-01',DATE '2026-12-31') RETURNING id`, [year, daysOpened, nextTerm]);
+       VALUES('1st Term',$1,'primary',$2,$3,TRUE,$4,$5) RETURNING id`, [year, daysOpened, nextTerm, termStart, termEnd]);
 
     const { rows: st } = await query(
       `INSERT INTO terms(name,academic_year,school_code,days_opened,next_term_begins,is_current,start_date,end_date)
-       VALUES('1st Term',$1,'secondary',$2,'Secondary date',TRUE,DATE '2026-09-01',DATE '2026-12-31') RETURNING id`, [year, daysOpened]);
+       VALUES('1st Term',$1,'secondary',$2,'Secondary date',TRUE,$3,$4) RETURNING id`, [year, daysOpened, termStart, termEnd]);
 
     const termId = Number(pt[0].id);
     const otherSchoolTermId = Number(st[0].id);
@@ -160,11 +169,11 @@ async function withFixture(
         }));
         const { rows: termState } = await query('SELECT days_opened FROM terms WHERE id=$1', [body.term_id]);
         if (Number(termState[0]?.days_opened ?? 0) > 0) {
-          await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) SELECT t.school_code,t.id,DATE '2026-12-18' - gs.n,'open' FROM terms t CROSS JOIN LATERAL generate_series(0,GREATEST(t.days_opened,0)-1) AS gs(n) WHERE t.id=$1 AND t.days_opened>0 ON CONFLICT(term_id,calendar_date) DO NOTHING", [body.term_id]);
-          const { rows: calendarProof } = await query("SELECT day_type FROM attendance_calendar_days WHERE term_id=$1 AND calendar_date=DATE '2026-12-18'", [body.term_id]);
+          await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) SELECT t.school_code,t.id,$2::date - gs.n,'open' FROM terms t CROSS JOIN LATERAL generate_series(0,GREATEST(t.days_opened,0)-1) AS gs(n) WHERE t.id=$1 AND t.days_opened>0 ON CONFLICT(term_id,calendar_date) DO NOTHING", [body.term_id, attendanceDate]);
+          const { rows: calendarProof } = await query("SELECT day_type FROM attendance_calendar_days WHERE term_id=$1 AND calendar_date=$2", [body.term_id, attendanceDate]);
           if (!calendarProof[0] || calendarProof[0].day_type !== 'open') throw new Error(`attendance fixture did not create its open calendar date for term ${body.term_id}`);
         }
-        return fetch(`${baseUrl}/attendance/bulk`, { method: 'PUT', headers: { authorization: `Bearer ${actor.token}`, 'content-type': 'application/json', 'Idempotency-Key': randomUUID() }, body: JSON.stringify({ ...body, attendance_date: '2026-12-18', entries }) });
+        return fetch(`${baseUrl}/attendance/bulk`, { method: 'PUT', headers: { authorization: `Bearer ${actor.token}`, 'content-type': 'application/json', 'Idempotency-Key': randomUUID() }, body: JSON.stringify({ ...body, attendance_date: attendanceDate, entries }) });
       },
       post: (actor, body) => send('POST', '/academic/terms', actor, body),
       term: async (id = termId) => {
@@ -579,7 +588,7 @@ test('teachers can record and manage attendance for their assigned class', async
     const { rows: currentAttendance } = await query('SELECT version FROM attendance WHERE student_id=$1 AND term_id=$2', [c.studentA, c.termId]);
     const single = await fetch(`${c.baseUrl}/attendance`, {
       method: 'PUT', headers: { authorization: `Bearer ${c.teacherA.token}`, 'content-type': 'application/json', 'Idempotency-Key': randomUUID() },
-      body: JSON.stringify({ student_id: c.studentA, term_id: c.termId, days_present: 53, expected_version: Number(currentAttendance[0]?.version ?? 0), attendance_date: '2026-12-18' }),
+      body: JSON.stringify({ student_id: c.studentA, term_id: c.termId, days_present: 53, expected_version: Number(currentAttendance[0]?.version ?? 0), attendance_date: attendanceDate }),
     });
     assert.equal(single.status, 200);
     const { rows } = await query('SELECT days_present FROM attendance WHERE student_id=$1 AND term_id=$2', [c.studentA, c.termId]);
