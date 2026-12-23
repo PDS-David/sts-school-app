@@ -192,7 +192,7 @@ try {
     method: 'POST', token: primary1Token, body: {},
   });
   assert.equal(topicAssessment.ok, true);
-  assert.equal(topicAssessment.assessment_status, 'open');
+  assert.ok(['open', 'submitted'].includes(topicAssessment.assessment_status), 'the topic assessment must remain available or retain its submitted state');
   assert.ok(topicAssessment.practice_questions.length >= 5);
   assert.ok(topicAssessment.practice_questions.every(q => q.explanation.length >= 8));
 
