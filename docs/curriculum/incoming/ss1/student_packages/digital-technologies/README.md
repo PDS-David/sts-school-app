@@ -1,5 +1,7 @@
 # SS 1 Digital Technologies — revised NERDC student package
 
+- `EVIDENCE_COMPLETION_REGISTER.csv`: 77 objective-level evidence rows, all initially `not_assessed` with subject-lead review pending.
+
 ## Source and scope
 This incoming package addresses the October 2025 NERDC Digital Technologies SSS 1 curriculum. The owner-upload manifest records `NERDC-DIGITAL TECHNOLOGIES-SS1-curriculum.pdf`, 39 pages, SHA-256 `9c7f58956e0f6e32c7b4bd073ea5e536765912538bee525bccaee74212852f36`. The NERDC LMIS SSS1 Core catalogue links Digital Technologies to the official viewer entry `viewer/sss_1/4`.
 
