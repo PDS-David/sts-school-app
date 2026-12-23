@@ -7,15 +7,27 @@ const password = process.env.STAGING_ADMIN_PASSWORD;
 assert.ok(base.startsWith('https://') && password);
 
 for (const url of [`${base}/health/ready`, 'https://sts-school-staging-ai-mock.onrender.com/health']) {
+  console.log(`[staging-class-e2e] waiting for ${url}`);
   let ready = false;
+  let lastFailure = 'no response';
   for (let attempt = 0; attempt < 60; attempt++) {
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
-      if (response.ok) { ready = true; break; }
-    } catch {}
+      lastFailure = `HTTP ${response.status}`;
+      if (response.ok) {
+        console.log(`[staging-class-e2e] dependency ready: ${url} (${response.status})`);
+        ready = true;
+        break;
+      }
+    } catch (error) {
+      lastFailure = error instanceof Error ? error.message : String(error);
+      if (attempt === 0 || (attempt + 1) % 10 === 0) {
+        console.log(`[staging-class-e2e] dependency retry ${attempt + 1}/60: ${lastFailure}`);
+      }
+    }
     await new Promise(resolve => setTimeout(resolve, 2000));
   }
-  assert.equal(ready, true, `staging dependency did not become ready: ${new URL(url).hostname}`);
+  assert.equal(ready, true, `staging dependency did not become ready: ${new URL(url).hostname}; last result: ${lastFailure}`);
 }
 
 async function request(path, options = {}) {
