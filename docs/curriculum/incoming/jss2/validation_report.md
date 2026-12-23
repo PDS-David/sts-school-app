@@ -196,3 +196,9 @@ Four additional lessons now cover the Belt and Chain Drive Model Project, Hydrau
 
 The revised NERDC JSS 2 Intermediate Science source contains 42 topics. All 42 now have authored lessons, and final structural validation passed for every referenced file (source locator, objectives, activities, assessment, answer key/rubric, source page and PDF hash). Drone topics use simulator/non-flying-model activities by default because NCAA registration/approval and minimum-age rules apply to actual flights. The package is content-complete but still requires term/week allocation and subject-lead approval before student delivery. No production import occurred.
 
+
+
+## 2026-12-23 Agent 1 consolidated JSS2 status
+
+The current Agent 1 content snapshot is recorded in `AGENT1_CURRICULUM_STATUS.md`: English Studies 20/20, Mathematics 16/16 and Intermediate Science 42/42 topics authored and structurally validated. The Basic Science First-Term Week 6 gap has an authored equivalent. This is not full JSS2 completion: other subjects remain to be reconciled and completed, and all proposed term/week sequences require school approval. No production import occurred.
+
