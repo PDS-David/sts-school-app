@@ -42,7 +42,7 @@ test('Finance Admin student lookup returns invoice-minimum fields only', () => {
 
 test('Finance Admin finance APIs require and enforce the selected campus', () => {
   assert.match(finance, /async function selectedFinanceSchool/);
-  assert.match(finance, /st\.school_code=\$\{params\.length\}/);
+  assert.ok(finance.includes('sql += ` AND st.school_code=${params.length}`;'), 'invoice list must bind the selected campus as a SQL parameter');
   assert.match(finance, /student\.school_code !== selectedSchool/);
   assert.match(finance, /WHERE i\.id=\$1 AND st\.school_code=\$2/);
   assert.match(finance, /auditInTransaction/);
