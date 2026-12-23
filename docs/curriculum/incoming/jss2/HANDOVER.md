@@ -192,3 +192,13 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - Hydraulic model uses low-pressure, water-filled syringes only; belt/chain models are hand-operated; gear ratio and speed examples were checked.
 - Updated the topic register, README, validation report and supplementary content register. Intermediate Science now has 33/42 topics authored; 9 remain open.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science full topic completion
+
+- Completed authored lesson content for all 42 topics in the owner-uploaded NERDC Intermediate Science JSS 2 curriculum.
+- The final `TOPIC_REGISTER.csv` has 42 rows, all marked `COMPLETE`, with corrected physical PDF page locators and the verified source PDF hash.
+- Final structural validation fetched every referenced lesson: 42/42 contain a source locator, objectives, activities, assessment and model answers or project marking guide; 42/42 page locators and source hashes passed.
+- Topics 34–42 (drones) are adapted for JSS 2 legal/safety constraints. The NCAA portal requires a drone operator to be at least 16, register the aircraft and obtain approval; Nig.CARs Part 21 adds operating limits. Student activities use simulators, diagrams and non-flying models. A live demonstration requires an eligible, registered and approved adult operator and all permissions.
+- The Intermediate Science content package is complete as authored content. Term/week allocation and subject-lead approval remain outstanding; nothing was imported into production.
+
