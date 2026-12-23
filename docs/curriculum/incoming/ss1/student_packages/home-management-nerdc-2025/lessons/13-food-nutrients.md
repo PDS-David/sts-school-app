@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 13: Food Nutrients
 
 **Theme:** Feeding the Family  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 18; physical PDF p. 31.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 18–18; physical PDF pp. 31–31.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -24,7 +24,6 @@ Identifying nutritional deficiencies or imbalances in a diet and develop solutio
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Nutrients: 
  Meaning 
@@ -49,7 +48,6 @@ to correct them.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Communication as 
 students develop and 
 communicate formal 
@@ -76,13 +74,8 @@ the same food group.
 
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
- Charts showing
 Students are guided 
 to:
-classes of food web 
-chain 
- Charts that
 1. Engage in group to 
 discuss the 
 meaning and 
@@ -111,20 +104,9 @@ imbalances in a
 diet and develop 
 solutions to correct 
 them.
-categorize foods by 
-nutrient content 
- Visual diagrams of
-the human body to 
-show how different 
-nutrients are used 
-and where they are 
-absorbed 
- Worksheets for
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Charts showing
 classes of food web 
 chain 
@@ -147,7 +129,6 @@ nutrient intake
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. describe the 
 meaning and 

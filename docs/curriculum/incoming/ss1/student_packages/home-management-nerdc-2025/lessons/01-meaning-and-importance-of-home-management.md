@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 1: Meaning and Importance of Home Management
 
 **Theme:** Principles of Home Management  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 1; physical PDF p. 14.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 1–2; physical PDF pp. 14–15.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -23,7 +23,8 @@ Applying Home Management steps in daily life activities
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
+CONTENT-
+KNOWLEDGE AND
 Knowledge 
 1. Meaning of Home 
 Management. 
@@ -44,13 +45,8 @@ Management
 budget, plan and 
 schedule.
 
-SKILLS
-
 ## NERDC key competencies and values
 
-KEY 
-COMPETENCES
-AND VALUES
 Collaboration as 
 students assume 
 shared responsibility 
@@ -83,43 +79,8 @@ technologies
 (computers, PDAs, 
 media players, GPS,
 
-AND VALUES
-
 ## NERDC learning activity (source text extraction)
 
-LEARNING
-ACTIVITY
- 
-Documentaries 
-on effective 
-home 
-management 
-practices and 
-their impact on 
-family well-being 
- 
-Charts/Posters 
-illustrating 
-principles of 
-home 
-management, 
-family roles, and 
-resource 
-management 
- 
-Worksheets for 
-students to 
-complete 
-exercises or 
-activities related 
-to home 
-management 
- 
-Guest Speaker to 
-speak about the 
-importance of 
-home 
-management
 Students are guided 
 to: 
 1. Engage in group 
@@ -151,9 +112,6 @@ the whole class
 
 ## NERDC teaching and learning resources
 
-TEACHING AND
-LEARNING 
-RESOURCES
  
 Documentaries 
 on effective 
@@ -188,8 +146,6 @@ management
 
 ## NERDC evaluation guide (source text extraction)
 
-EVALUATION
-GUIDE
 Students to:
 1. describe home 
 management; 

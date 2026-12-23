@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 11: Decision Making
 
 **Theme:** Family Living  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 16; physical PDF p. 29.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 16–16; physical PDF pp. 29–29.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -22,35 +22,10 @@ Applying decision-making steps to real-life home management scenarios
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Decision-making: 
  Meaning 
  Type:
-Communication as 
-students develop, 
-implement, and 
-communicate new 
-ideas to others 
-effectively while 
-discussing the 
-meaning, types, 
-steps involved and 
-the importance of 
-decision-making 
-process in home 
-management listing. 
-Research and 
-Problem Solving as 
-students identify and 
-ask significant 
-questions that clarify 
-various points of view 
-and lead to better 
-solutions while 
-analyzing household 
-problems to find 
-logical solutions.
 o Programmed 
 o Non-
 programmed. 
@@ -81,7 +56,6 @@ meal planning
 
 ## NERDC key competencies and values
 
-AND VALUES
 Communication as 
 students develop, 
 implement, and 
@@ -106,39 +80,9 @@ solutions while
 analyzing household 
 problems to find 
 logical solutions.
-Students are guided to: 
-1. In groups discuss the 
-meaning, types, steps 
-involved and the 
-importance of decision-
-making process in 
-home management. 
-2. Engage in a group 
-discussion to analyse 
-hypothetical personal 
-and family decisions, 
-listing the potential 
-advantages and 
-disadvantages of each 
-alternative. 
-3. Individually, identifying 
-household problems, 
-such as a budget deficit 
-or a chore imbalance. 
-4.  In group, analyze 
-household problems to 
-find logical solutions. 
-5. outline steps of the 
-decision-making 
-process to real-life 
-home management 
-scenarios, such as 
-budgeting or meal 
-planning.
 
 ## NERDC learning activity (source text extraction)
 
- Flowcharts to
 Students are guided to: 
 1. In groups discuss the 
 meaning, types, steps 
@@ -171,8 +115,6 @@ planning.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Flowcharts to
 visually map out the 
 steps of a decision-
@@ -181,7 +123,6 @@ specific problems.
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. state the meaning 
 and types of 

@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 3: Motivation for Home Management II
 
 **Theme:** Principles of Home Management  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 5; physical PDF p. 18.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 5–6; physical PDF pp. 18–19.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -21,7 +21,6 @@ Developing the ability to adjust to unexpected changes in plans or household nee
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Factors/strategies 
 affecting 
@@ -55,11 +54,8 @@ needs without
 getting 
 discouraged.
 
-SKILLS
-
 ## NERDC key competencies and values
 
-AND VALUES
 Collaboration as 
 students exercise 
 flexibility and 
@@ -93,7 +89,6 @@ planning, budgeting,
 and time 
 management.
 
-AND VALUES
 Leadership as 
 students manage 
 personal affairs not to 
@@ -125,8 +120,6 @@ area for improvement
 
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
- Charts showing
 Students are guided 
 to: 
 1. Share their 
@@ -159,20 +152,7 @@ connecting
 motivation to 
 concrete 
 aspirations.
-roles of family 
-members 
- Cardboard 
- Maker 
- Documentaries on
-motivation for 
-home 
-management 
- Digital devices like
-mobile phones, 
-DVD recorders etc. 
- Video clips
 
-ACTIVITY
 4. Reflect on a past 
 home 
 management 
@@ -186,8 +166,6 @@ improvement
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Charts showing
 roles of family 
 members 
@@ -207,12 +185,8 @@ strategies for
 effective home 
 management
 
-LEARNING 
-RESOURCES
-
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. describe the 
 factors/strategies 
@@ -231,8 +205,6 @@ tasks;
 vision boards) with 
 motivational 
 strategies/factors.
-
-GUIDE
 
 ## Suggested learning sequence (teacher-authored draft)
 

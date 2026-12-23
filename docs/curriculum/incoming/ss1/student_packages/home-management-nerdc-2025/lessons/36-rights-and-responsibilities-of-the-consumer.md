@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 36: Rights and Responsibilities of the Consumer
 
 **Theme:** Consumer Education  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 44; physical PDF p. 57.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 44–44; physical PDF pp. 57–57.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -24,7 +24,6 @@ Identifying of agencies responsible for consumer rights protection in Nigeria
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Meaning of consumer and 
 responsibilities of a 
@@ -54,7 +53,6 @@ rights protection in Nigeria.
 
 ## NERDC key competencies and values
 
-AND VALUES
 ICT and Digital 
 competences as 
 students access. 
@@ -101,8 +99,6 @@ the consumer.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Audio visual aids
 and digital 
 resources 
@@ -123,7 +119,6 @@ agencies
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. discuss the 
 meaning and 

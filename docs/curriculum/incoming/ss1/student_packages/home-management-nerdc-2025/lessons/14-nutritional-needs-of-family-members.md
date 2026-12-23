@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 14: Nutritional Needs of Family Members
 
 **Theme:** Feeding the Family  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 19; physical PDF p. 32.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 19–19; physical PDF pp. 32–32.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -23,7 +23,6 @@ Investigating and presenting the specific nutritional requirements for different
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Different groups of 
 people in the family 
@@ -43,36 +42,9 @@ meal plans based
 on age and health, 
 budgeting for 
 groceries.
-Research and 
-Problem Solving as 
-students explain 
-phenomena based on 
-findings from 
-information gathered 
-or provided while 
-investigating and 
-making presentations 
-on specific nutritional 
-requirements for 
-different stages of 
-life, such as infants, 
-pregnant women, 
-adolescents, and the 
-elderly. 
-Creativity and 
-Innovation as 
-generate original 
-ideas and apply them 
-in learning situations 
-while creating 
-balanced meal plans 
-based on age and 
-health, budgeting for 
-groceries.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Research and 
 Problem Solving as 
 students explain 
@@ -102,8 +74,6 @@ groceries.
 
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
- Charts/Posters
 Students are guided 
 to: 
 1. Investigate and 
@@ -120,30 +90,9 @@ meal plans based
 on age and health, 
 budgeting for 
 groceries
-displaying the food 
-pyramid, food 
-groups, or the 
-balanced plate 
-method to visually 
-reinforce concepts 
- Flipcharts for
-interactive 
-explanations, 
-demonstrations, and 
-for group work 
- Video clips on topics
-like food hygiene, 
-cooking techniques, 
-and the importance 
-of nutrition for 
-specific family 
-members 
- Guest
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Charts/Posters
 displaying the food 
 pyramid, food 
@@ -169,7 +118,6 @@ health worker
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. describe the 
 different groups of 

@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 33: Record Keeping in the Home-based Business
 
 **Theme:** Entrepreneur  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 41; physical PDF p. 54.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 41–41; physical PDF pp. 54–54.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -21,7 +21,6 @@ Utilizing record Keeping skills in sustaining a home-based Business
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Meaning and 
 importance of 
@@ -37,31 +36,9 @@ business.
 Skills 
 Keeping records of 
 home-based business.
-Information 
-Literacy as students 
-manage the flow of 
-information from a 
-wide variety of 
-sources on meaning, 
-importance and types 
-of record keeping. 
- 
-ICT and Digital 
-competences as 
-students assess, 
-retrieve and 
-exchange information 
-via internet or cell 
-phones ways of 
-keeping records and 
-how to prepare a 
-record book for 
-home-based 
-business.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Information 
 Literacy as students 
 manage the flow of 
@@ -101,21 +78,9 @@ and how to prepare
 a record book for 
 home-based 
 business.
- Audio visual aids
-and digital 
-Resources 
- Charts and posters 
- Digital tools 
- Samples of record
-books e.g. sales and 
-purchase books 
- Calculator 
- Resource persons
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Audio visual aids
 and digital 
 Resources 
@@ -129,7 +94,6 @@ purchase books
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. explain the 
 meaning and 

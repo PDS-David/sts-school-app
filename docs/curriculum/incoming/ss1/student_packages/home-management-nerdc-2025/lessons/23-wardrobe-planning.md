@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 23: Wardrobe Planning
 
 **Theme:** Clothing the Family  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 30; physical PDF p. 43.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 30–31; physical PDF pp. 43–44.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -24,7 +24,8 @@ Applying proper care and maintaining different types of clothing
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
+CONTENT-
+KNOWLEDGE AND
 Knowledge 
 1. Meaning and 
 importance of 
@@ -56,14 +57,11 @@ needs.
 care and 
 maintaining
 
-SKILLS
 different types of 
 clothing.
 
 ## NERDC key competencies and values
 
-KEY COMPETENCES
-AND VALUES
 Creativity and 
 Innovation as 
 students use 
@@ -95,7 +93,6 @@ gadgets for articles,
 videos, and 
 interactive guides on
 
-AND VALUES
 wardrobe planning 
 and maintenance. 
 Responsibility as 
@@ -110,8 +107,6 @@ fabrics.
 
 ## NERDC learning activity (source text extraction)
 
-LEARNING
-ACTIVITY
 Students are guided 
 to: 
 1. Brainstorm in 
@@ -143,13 +138,8 @@ on wardrobe
 planning and 
 maintenance.
 
-ACTIVITY
-
 ## NERDC teaching and learning resources
 
-TEACHING AND
-LEARNING 
-RESOURCES
  Fashion magazines
 and catalogs 
 showing different 
@@ -180,15 +170,11 @@ wheel
 and interactive 
 guides on wardrobe
 
-LEARNING 
-RESOURCES
 planning and 
 maintenance
 
 ## NERDC evaluation guide (source text extraction)
 
-EVALUATION
-GUIDE
 Students to: 
 1. describe the 
 meaning and 
@@ -215,8 +201,6 @@ maintenance
 required for 
 different types of 
 clothing.
-
-GUIDE
 
 ## Suggested learning sequence (teacher-authored draft)
 

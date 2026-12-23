@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 35: Consumer Education
 
 **Theme:** Consumer Education  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 43; physical PDF p. 56.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 43–43; physical PDF pp. 56–56.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -20,7 +20,6 @@ Purchasing and consuming goods and services wisely
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Meaning of 
 consumer and 
@@ -32,7 +31,6 @@ education.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Information 
 Literacy as students 
 evaluate information 
@@ -55,21 +53,9 @@ group on the meaning
 and importance of 
 consumer and 
 consumer education.
- Audio visual aids
-and documentaries 
-on consumer 
-education 
- Charts and posters
-showcasing 
-information on 
-consumer 
-education 
- ICT/Digital tools to
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Audio visual aids
 and documentaries 
 on consumer 
@@ -87,7 +73,6 @@ education
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. describe meaning of 
 consumer and 

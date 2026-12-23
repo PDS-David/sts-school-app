@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 38: Problem-Solving, Resilience and Adaptability Skills in Home Management
 
 **Theme:** Consumer Education  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 46; physical PDF p. 59.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 46–46; physical PDF pp. 59–59.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -21,7 +21,6 @@ Solving emerging issues in the home and daily life
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 1. Meaning, 
 importance of 
 problem-solving, 
@@ -44,7 +43,6 @@ and daily life.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Research and 
 Problem Solving as 
 students solve 
@@ -83,8 +81,6 @@ skills.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Audio visual aids
 and digital 
 resources on 
@@ -99,7 +95,6 @@ issues in the home
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. describe the 
 meaning, 

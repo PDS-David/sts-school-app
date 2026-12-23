@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 19: Household Linen
 
 **Theme:** Clothing the Family  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 24; physical PDF p. 37.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 24–24; physical PDF pp. 37–37.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -23,7 +23,6 @@ Demonstrating proper laundry techniques/procedures different types of household 
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Meaning and 
 importance of 
@@ -51,35 +50,6 @@ household linen
 including stain 
 removal for different 
 types of stains.
-Critical thinking as 
-students analyze and 
-evaluate major alternative 
-points of view while 
-discussing the meaning and 
-importance, types, uses of 
-household linen and factors 
-to consider when selecting 
-household linen. 
-Research and Problem 
-Solving as students explain 
-phenomena based on 
-findings from information 
-gathered or provided on 
-proper techniques/ 
-procedures like washing, 
-drying, and ironing different 
-types of household linen 
-including stain removal for 
-different types of stains. 
-Motivation as students 
-becomes 
-motivated to adopt and 
-promote proper techniques/ 
-procedures like washing, 
-drying, and ironing different 
-types of household linen 
-including stain removal for 
-different types of stains.
 
 ## NERDC key competencies and values
 
@@ -116,7 +86,6 @@ different types of stains.
 
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
 Students are guided 
 to: 
 1. Participate in group 
@@ -151,8 +120,6 @@ stains.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Various types of
 fabrics 
  Finished Linen
@@ -178,7 +145,6 @@ household linens
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. state the meaning 
 and importance of 

@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 28: Concept of Money
 
 **Theme:** Entrepreneur  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 36; physical PDF p. 49.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 36–36; physical PDF pp. 49–49.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -24,7 +24,6 @@ Demonstrating good understanding of financial discipline
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Meaning and 
 Evolution of 
@@ -49,32 +48,6 @@ card.
 2. Demonstrating how 
 to carefully record 
 savings.
-Collaboration as students 
-becomes open and responsive 
-to new and diverse 
-perspectives, while 
-brainstorming on the 
-meaning, origin and uses of 
-money.  
-Communication as students 
-communicates and conveys 
-confidently and effectively 
-information and ideas through 
-discussing on the importance 
-and methods of saving 
-money. 
-Creativity and Innovation 
-as students use a wide range 
-of idea-creation techniques to 
-design a savings card, and 
-demonstrate how to carefully 
-record their savings. 
-ICT and Digital 
-competences as students 
-use digital technology to 
-search online for information 
-on the sources of starting-up 
-funds.
 
 ## NERDC key competencies and values
 
@@ -132,8 +105,6 @@ production start-up.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
 ● Samples of local 
 currencies in 
 different 
@@ -148,7 +119,6 @@ recording savings
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. describe the 
 meaning, origin, 

@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 16: Cooking Equipment, Utensils and Table Ware
 
 **Theme:** Feeding the Family  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 21; physical PDF p. 34.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 21–21; physical PDF pp. 34–34.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -22,7 +22,6 @@ Demonstrating cleaning and maintaining cooking equipment, utensils and tableware
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Types of cooking 
 equipment, utensils 
@@ -45,41 +44,9 @@ clean and maintain
 cooking equipment, 
 utensils and 
 tableware.
-Collaboration as 
-students incorporate 
-group input and 
-feedback into the work 
-while brainstorming on 
-functions and usage of 
-cooking equipment, 
-utensils, tableware, 
-and discussing on 
-safety precautions to 
-take when using 
-kitchen equipment. 
- 
-Critical thinking as 
-students explore and 
-evaluate alternative 
-explanations to those 
-presented by others 
-while explaining 
-importance of personal 
-and kitchen hygiene, 
-including the proper 
-cleaning and 
-maintenance of 
-equipment and 
-utensils. 
-Tolerance as students 
-understand and share 
-the feelings of others 
-by considering their 
-point of view.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Collaboration as 
 students incorporate 
 group input and 
@@ -148,8 +115,6 @@ of each item.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Flashcards with
 pictures of tools on 
 one side and their 
@@ -184,7 +149,6 @@ and platters
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. outline types of 
 cooking equipment, 

@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 18: Meaning, Types and Functions of Clothing
 
 **Theme:** Clothing the Family  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 23; physical PDF p. 36.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 23–23; physical PDF pp. 36–36.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -23,7 +23,6 @@ Demonstrating care of clothing in daily scenario
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Meaning of clothing. 
 2. Basic Components 
@@ -48,7 +47,6 @@ scenario.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Collaboration as 
 students assume 
 shared responsibility 
@@ -79,7 +77,6 @@ influence our choices
 
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
 Students are guided 
 to:
 1. Brainstorm in group 
@@ -114,8 +111,6 @@ choices.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Collection of
 clothing images for 
 students to sort into 
@@ -147,7 +142,6 @@ clothing
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. categorize different 
 types of clothing; 

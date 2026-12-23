@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 21: Textiles II
 
 **Theme:** Clothing the Family  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 27; physical PDF p. 40.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 27–27; physical PDF pp. 40–40.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -22,7 +22,6 @@ Utilizing different textile skills for economic sustainability
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Skills 
 1. Creating textile 
 items using 
@@ -49,7 +48,6 @@ fastenings neatly.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Creativity and 
 Innovation as 
 students use 
@@ -76,7 +74,6 @@ sustainability.
 
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
 Students are guided 
 to: 
 1. Individually practice 
@@ -103,8 +100,6 @@ fastenings neatly.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Various types of
 fabrics to help 
 students identify 
@@ -139,7 +134,6 @@ sewing process
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. create items using 
 knitting and 

@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 25: Choosing Family House
 
 **Theme:** Housing the Family  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 33; physical PDF p. 46.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 33–33; physical PDF pp. 46–46.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -22,7 +22,6 @@ Utilizing home management skills effectively in choosing family house
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge
 1. Factors influencing 
 the choice of family 
@@ -44,7 +43,6 @@ house.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Information 
 Literacy as students 
 access information 
@@ -82,8 +80,6 @@ of family house.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Visual Aids 
  Charts 
  On-line learning
@@ -92,7 +88,6 @@ Tube
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. outline the factors 
 influence the choice 

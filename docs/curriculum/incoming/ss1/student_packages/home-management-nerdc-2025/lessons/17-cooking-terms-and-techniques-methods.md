@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 17: Cooking Terms and Techniques/Methods
 
 **Theme:** Feeding the Family  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 22; physical PDF p. 35.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 22–22; physical PDF pp. 35–35.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -22,7 +22,6 @@ Preparing simple dishes
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Cooking terms, 
 techniques/methods
@@ -38,38 +37,9 @@ of cooking.
 Skills 
 Preparing a simple 
 dish.
-Critical thinking as 
-students think 
-imaginatively and 
-evaluate ideas in a 
-meaningful way before 
-arriving at a conclusion 
-while explaining the 
-meaning of cooking 
-terms, 
-techniques/methods, 
-stating the advantages 
-and disadvantages of 
-each method of 
-cooking. 
-Creativity and 
-Innovation as 
-students use 
-imagination beyond 
-knowledge provided to 
-generate new ideas to 
-enrich learning while 
-preparing simple dishes. 
-Honesty as students  
-demonstrate sincerity 
-using appropriate and 
-accurate ingredients 
-while performing 
-cooking skills.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Critical thinking as 
 students think 
 imaginatively and 
@@ -101,8 +71,6 @@ cooking skills.
 
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
- Cooking equipment/
 Students are guided 
 to: 
 1. Brainstorm in 
@@ -123,15 +91,9 @@ techniques/methods
 of cooking. 
 3. Individually prepare 
 a simple dish.
-Utensils/items 
- Cooking ingredients 
- Food stuff 
- Documentaries on
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Cooking equipment/
 Utensils/items 
  Cooking ingredients 
@@ -143,7 +105,6 @@ Methods
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. Describe the 
 meaning of cooking 

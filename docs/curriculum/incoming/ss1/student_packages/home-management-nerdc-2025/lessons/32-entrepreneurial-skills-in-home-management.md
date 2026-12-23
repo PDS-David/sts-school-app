@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 32: Entrepreneurial Skills in Home Management
 
 **Theme:** Entrepreneur  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 40; physical PDF p. 53.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 40–40; physical PDF pp. 53–53.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -23,7 +23,6 @@ Utilizing entrepreneurial skills in Home Management in establishing and running 
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Meaning and 
 importance of 
@@ -50,27 +49,9 @@ business.
 Skills 
 Setting up home-
 based business.
-Entrepreneurship 
-as students apply 
-entrepreneurial 
-attitudes and 
-approaches to 
-challenges and 
-opportunities in 
-school and in life on 
-entrepreneurial 
-opportunities. 
-Critical thinking as 
-students interpret 
-information and draw 
-conclusions based on 
-the best analysis on 
-steps in starting 
-home-based business.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Entrepreneurship 
 as students apply 
 entrepreneurial 
@@ -112,18 +93,9 @@ school.
 on the steps in 
 starting home-
 based business.
- Audio visual aids
-and digital 
-resources 
- Charts and posters 
- Resource persons 
- Field Trips/ 
-Excursions to some
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Audio visual aids
 and digital 
 resources 
@@ -135,7 +107,6 @@ enterprise outfits
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. explain the 
 meaning, 

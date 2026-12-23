@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 24: Family House
 
 **Theme:** Housing the Family  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 32; physical PDF p. 45.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 32–32; physical PDF pp. 45–45.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -21,7 +21,6 @@ Caring and maintaining family house
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Meaning and 
 importance of 
@@ -39,7 +38,6 @@ house.
 
 ## NERDC key competencies and values
 
-AND VALUES
 ICT and Digital 
 competences as 
 students assess, 
@@ -80,8 +78,6 @@ house.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Visual Aids 
  Charts 
  On-line learning
@@ -90,7 +86,6 @@ Tube
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to:
 1. state the 
 meaning and 

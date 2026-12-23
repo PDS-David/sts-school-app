@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 30: Career Opportunities in Home Management
 
 **Theme:** Entrepreneur  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 38; physical PDF p. 51.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 38–38; physical PDF pp. 51–51.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -22,7 +22,6 @@ Applying home management skills in choosing career for economic sustainability
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Meaning and 
 importance of 
@@ -46,20 +45,9 @@ management skills in
 choosing career for 
 economic 
 sustainability.
-ICT and Digital 
-competences as 
-students use 
-technology as a tool 
-to research, organize, 
-evaluate, and 
-communicate 
-information on career 
-opportunities in home 
-management.
 
 ## NERDC key competencies and values
 
-AND VALUES
 ICT and Digital 
 competences as 
 students use 
@@ -91,17 +79,9 @@ relevant information
 on career 
 opportunities in 
 Home Management.
- Visual aids 
- Charts 
- On-line learning
-platform e.g. You 
-Tube 
- Resource persons
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Visual aids 
  Charts 
  On-line learning
@@ -114,7 +94,6 @@ Home Management
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. meaning and 
 importance of 

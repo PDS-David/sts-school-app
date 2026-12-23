@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 9: Family Values
 
 **Theme:** Family Living  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 14; physical PDF p. 27.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 14–14; physical PDF pp. 27–27.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -22,7 +22,6 @@ Demonstrating understanding of values to solve hypothetical family-related scena
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Family values: 
  Meaning 
@@ -47,7 +46,6 @@ related scenarios
 
 ## NERDC key competencies and values
 
-AND VALUES
 Collaboration as 
 students assume 
 shared responsibility 
@@ -77,8 +75,6 @@ values.
 
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
- Posters/charts
 Students are guided 
 to: 
 1. Brainstorms in 
@@ -109,21 +105,9 @@ important values in
 their own family 
 and why they are 
 significant.
-showing how to 
-maintain healthy 
-family relationships 
-and upholding 
-values.  
- Documentaries on
-importance of value 
-system in the 
-family 
- Guest speaker
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Posters/charts
 showing how to 
 maintain healthy 
@@ -138,7 +122,6 @@ family
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. explain the 
 meaning, 

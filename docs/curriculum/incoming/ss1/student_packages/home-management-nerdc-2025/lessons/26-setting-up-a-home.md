@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 26: Setting Up a Home
 
 **Theme:** Housing the Family  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 34; physical PDF p. 47.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 34–34; physical PDF pp. 47–47.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -22,7 +22,6 @@ Utilizing the skills effectively and efficiently in arranging home furniture
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 1. Difference between 
 a house and home. 
 2.  Types of furniture 
@@ -48,7 +47,6 @@ areas of the home.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Critical thinking as 
 students explore and 
 evaluate alternative 
@@ -96,8 +94,6 @@ arranged.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Visual Aids 
  Charts 
  On-line learning
@@ -108,7 +104,6 @@ furniture/fixtures
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. explain the 
 difference between a 

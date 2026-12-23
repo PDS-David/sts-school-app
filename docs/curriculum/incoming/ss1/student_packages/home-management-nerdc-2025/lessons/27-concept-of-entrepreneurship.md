@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 27: Concept of Entrepreneurship
 
 **Theme:** Entrepreneur  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 35; physical PDF p. 48.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 35–35; physical PDF pp. 48–48.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -22,7 +22,6 @@ Recognizing the value of entrepreneurship for societal well-being
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Meaning of 
 entrepreneurship. 
@@ -50,7 +49,6 @@ values.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Collaboration as 
 students becomes 
 open and responsive 
@@ -105,8 +103,6 @@ Nigeria.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
 ● ICT devices 
 ● Workbooks  
 ● Pictorial books in 
@@ -117,7 +113,6 @@ markers
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. explain the 
 meaning of 

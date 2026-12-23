@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 12: Conflicts Resolution in the Family
 
 **Theme:** Family Living  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 17; physical PDF p. 30.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 17–17; physical PDF pp. 30–30.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -21,7 +21,6 @@ Applying conflicts resolution strategies in everyday scenario
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Meaning of family 
 conflicts. 
@@ -37,7 +36,6 @@ in everyday scenario.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Collaboration as 
 students demonstrate 
 ability to work 
@@ -56,8 +54,6 @@ their point of view.
 
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
- Documentaries on
 Students are guided 
 to: 
 1. Brainstorm in 
@@ -70,14 +66,9 @@ discussion on
 different ways of 
 resolving conflicts in 
 the family.
-conflicts resolutions 
-in the family 
- Guest speaker
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Documentaries on
 conflicts resolutions 
 in the family 
@@ -85,7 +76,6 @@ in the family
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. state the meaning 
 of family conflicts; 

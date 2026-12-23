@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 6: Family Needs
 
 **Theme:** Family Living  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 10; physical PDF p. 23.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 10–10; physical PDF pp. 23–23.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -23,7 +23,6 @@ Applying the concepts of needs, wants, goals, and standards to real-life scenari
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Family needs: 
  Meaning 
@@ -45,39 +44,9 @@ Applying the concepts of
 needs, wants, goals, and 
 standards to real-life 
 scenarios.
-Critical thinking as 
-students think 
-imaginatively and 
-evaluate ideas in a 
-meaningful way 
-before arriving at a 
-conclusion on the 
-concept of family, 
-types, classes, 
-importance and roles 
-of family members. 
-Collaboration as 
-students demonstrate 
-ability to work 
-effectively and 
-respectfully with 
-diverse teams on 
-factors that influence 
-family needs and 
-categories of wants. 
-Communication as 
-students use oral and 
-written language to 
-debate a variety of 
-themes in a logical 
-and appealing manner 
-on family needs, 
-wants, goals and 
-standards.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Critical thinking as 
 students think 
 imaginatively and 
@@ -110,7 +79,6 @@ standards.
 
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
 Students are guided to: 
 1. Research the 
 concept of family, 
@@ -130,8 +98,6 @@ and standards.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Visual aids like
 family albums, 
 charts, and 
@@ -143,7 +109,6 @@ needs.
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. state the 
 meaning and 

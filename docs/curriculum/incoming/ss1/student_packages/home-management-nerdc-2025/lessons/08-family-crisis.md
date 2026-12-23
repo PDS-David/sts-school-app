@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 8: Family Crisis
 
 **Theme:** Family Living  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 13; physical PDF p. 26.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 13–13; physical PDF pp. 26–26.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -22,7 +22,6 @@ Applying constructive solutions to disagreements and learning to apologize and f
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Meaning of family 
 crisis. 
@@ -43,7 +42,6 @@ and forgive.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Critical thinking as 
 students explore and 
 evaluate alternative 
@@ -73,9 +71,6 @@ resolution.
 
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
- Guest speaker 
- Documentaries on
 Students are guided 
 to: 
 1. Engage in group 
@@ -98,13 +93,9 @@ scenario
 demonstrating 
 ways of resolving 
 the crisis.
-ways of resolving 
-crisis
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Guest speaker 
  Documentaries on
 ways of resolving 
@@ -112,7 +103,6 @@ crisis
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. state the meaning 
 of family crisis; 

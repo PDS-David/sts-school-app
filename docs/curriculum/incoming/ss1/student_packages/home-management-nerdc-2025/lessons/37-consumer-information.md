@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 37: Consumer Information
 
 **Theme:** Consumer Education  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 45; physical PDF p. 58.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 45–45; physical PDF pp. 58–58.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -21,7 +21,6 @@ Understanding the importance of consumer information for daily scenario
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge
 1. Meaning, 
 importance and 
@@ -39,7 +38,6 @@ family well-being.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Information 
 Literacy as students 
 evaluate information 
@@ -71,8 +69,6 @@ family well-being.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Audio visual aids
 and digital 
 resources 
@@ -88,7 +84,6 @@ agencies
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. explain the 
 meaning, 

@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 34: Marketing Textiles Products (Goods and Services)
 
 **Theme:** Entrepreneur  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 42; physical PDF p. 55.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 42–42; physical PDF pp. 55–55.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -24,7 +24,6 @@ Demonstrating Enterprise Marketing Knowledge and Skills in daily scenario
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Meaning of 
 market and 
@@ -52,7 +51,6 @@ marketing
 
 ## NERDC key competencies and values
 
-AND VALUES
 Communication as 
 students 
 communicates and 
@@ -92,25 +90,9 @@ factors that
 determine the 
 choice of target 
 markets.
-● Samples of trade 
-related products  
-● Workbooks 
-● Invite trade 
-practitioners  
-● Pictorials charts 
-depicting traditional 
-methods 
-● ICT Digital devices 
-to source 
-information on 
-marketing textiles 
-products (Good and 
-Services)
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
 ● Samples of trade 
 related products  
 ● Workbooks 
@@ -128,7 +110,6 @@ Services)
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. describe the 
 meaning and 

@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 2: Motivation for Home Management I
 
 **Theme:** Principles of Home Management  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 3; physical PDF p. 16.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 3–4; physical PDF pp. 16–17.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -22,7 +22,6 @@ Creating motivational plans in managing household tasks and responsibility effec
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Meaning of 
 motivation for 
@@ -32,38 +31,6 @@ Management.
 motivation in 
 Home 
 Management:
-Communication as 
-students develop, 
-implement, and 
-communicate new 
-ideas to others 
-effectively while 
-discussing the 
-meaning, types of 
-home management 
-and importance of 
-self-motivation and 
-responsibility for 
-maintaining well-
-managed home. 
-Creativity and 
-Innovation as 
-students generate 
-original ideas and 
-apply them in learning 
-situations while role-
-playing showcasing 
-problem solving to 
-address a motivational 
-challenge faced by 
-family members in 
-home management 
-practice. 
-Leadership as 
-students Manage 
-personal affairs not to 
-interfere with tasks 
-and projects while
  Values 
  Needs 
  Goals 
@@ -77,21 +44,8 @@ tasks and
 responsibility 
 effectively.
 
-SKILLS
-creating a short video 
-in groups using digital 
-devices like mobile 
-phone, DVD recorder 
-etc. that showcase 
-motivational strategies 
-for effective home 
-management and 
-share them with class 
-members.
-
 ## NERDC key competencies and values
 
-AND VALUES
 Communication as 
 students develop, 
 implement, and 
@@ -125,7 +79,6 @@ personal affairs not to
 interfere with tasks 
 and projects while
 
-AND VALUES
 creating a short video 
 in groups using digital 
 devices like mobile 
@@ -139,7 +92,6 @@ members.
 
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
 Students are guided 
 to: 
 1. Engage in group 
@@ -172,12 +124,8 @@ family members in
 home management 
 practice.
 
-ACTIVITY
-
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Charts showing
 roles of family 
 members 
@@ -198,12 +146,8 @@ strategies for
 effective home 
 management
 
-LEARNING 
-RESOURCES
-
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. describe the 
 meaning of 
@@ -231,8 +175,6 @@ managing
 household tasks 
 and responsibility 
 effectively.
-
-GUIDE
 
 ## Suggested learning sequence (teacher-authored draft)
 

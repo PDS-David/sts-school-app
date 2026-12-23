@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 22: Fabric Construction
 
 **Theme:** Clothing the Family  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 28; physical PDF p. 41.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 28–29; physical PDF pp. 41–42.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -24,7 +24,8 @@ Sketching fashion ideas and applying design concepts to fabrics
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
+CONTENT-
+KNOWLEDGE AND
 Knowledge 
 1. Concept of fabric 
 construction: 
@@ -54,7 +55,6 @@ other fundamental
 seams by hand or 
 machine.
 
-SKILLS
 2. Attaching facings 
 and fastenings like 
 zippers or buttons 
@@ -70,8 +70,6 @@ fabrics.
 
 ## NERDC key competencies and values
 
-KEY COMPETENCES
-AND VALUES
 Critical thinking as 
 students analyze and 
 evaluate major 
@@ -103,14 +101,11 @@ students patently
 apply fabric 
 construction skills to
 
-AND VALUES
 make different design 
 patterns on fabrics.
 
 ## NERDC learning activity (source text extraction)
 
-LEARNING
-ACTIVITY
 Students are guided 
 to: 
 1. Brainstorm in 
@@ -142,7 +137,6 @@ stitches and other
 fundamental seams 
 by hand or machine,
 
-ACTIVITY
 attach facings and 
 fastenings neatly on 
 fabric, sketch 
@@ -152,9 +146,6 @@ concept on fabrics.
 
 ## NERDC teaching and learning resources
 
-TEACHING AND
-LEARNING 
-RESOURCES
  Various types of
 fabrics to help 
 students identify 
@@ -185,15 +176,11 @@ that summarize key
 information on 
 textile types, care
 
-LEARNING 
-RESOURCES
 symbols, or the 
 sewing process
 
 ## NERDC evaluation guide (source text extraction)
 
-EVALUATION
-GUIDE
 Students to: 
 1. describe the 
 concept of fabric 
@@ -222,8 +209,6 @@ stitches and other
 fundamental seams 
 by hand or machine 
 on a fabric.
-
-GUIDE
 
 ## Suggested learning sequence (teacher-authored draft)
 

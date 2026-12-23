@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 31: Enterprise Skills in Home Management
 
 **Theme:** Entrepreneur  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 39; physical PDF p. 52.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 39–39; physical PDF pp. 52–52.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -22,7 +22,6 @@ Exhibiting positive attitudes, enterprise and entrepreneurial skills to managing
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 knowledge 
 1. Meaning and 
 importance of 
@@ -47,7 +46,6 @@ management.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Entrepreneurship 
 as students apply 
 entrepreneurial 
@@ -75,12 +73,6 @@ maker.
 students are guided 
 to: 
  Brainstorm in
- Audio visual aids
-and digital 
-resources 
- Charts and posters 
- Resource persons 
- Field
 groups on types of 
 enterprise skills and 
 qualities of a good 
@@ -96,8 +88,6 @@ enterprise skills.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Audio visual aids
 and digital 
 resources 
@@ -110,7 +100,7 @@ outfits
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
+No text extracted from this column; inspect the rendered source page.
 
 ## Suggested learning sequence (teacher-authored draft)
 

@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 4: Family Resources
 
 **Theme:** Principles of Home Management  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 7; physical PDF p. 20.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 7–8; physical PDF pp. 20–21.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -23,7 +23,6 @@ Creating charts or diagrams classifying different resources available to a famil
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Family Resources: 
  Meaning 
@@ -56,11 +55,8 @@ typical family
 (human, material, 
 community).
 
-SKILLS
-
 ## NERDC key competencies and values
 
-AND VALUES
 Communication as 
 students use oral and 
 written language to 
@@ -93,7 +89,6 @@ explaining the
 importance of one 
 type of family
 
-AND VALUES
 resource for the 
 quality of family life. 
 Critical thinking as 
@@ -121,8 +116,6 @@ resources effectively.
 
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
- Worksheets for
 Students are 
 guided to: 
 1. Participate in 
@@ -155,14 +148,7 @@ groups to classify
 resources into 
 categories such 
 as monetary and
-students to classify 
-resources, solve 
-management 
-problems, or create 
-a family budget 
- Charts/posters/ or
 
-ACTIVITY
 non-monetary 
 and state their 
 difference. 
@@ -178,8 +164,6 @@ effectively.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Worksheets for
 students to classify 
 resources, solve 
@@ -196,12 +180,8 @@ material) and the
 resource 
 management cycle.
 
-LEARNING 
-RESOURCES
-
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. write and 
 categorise types 
@@ -221,8 +201,6 @@ available to a
 typical family 
 (human, material, 
 community).
-
-GUIDE
 
 ## Suggested learning sequence (teacher-authored draft)
 

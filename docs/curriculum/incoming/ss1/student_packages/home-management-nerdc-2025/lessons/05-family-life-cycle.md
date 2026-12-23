@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 5: Family Life Cycle
 
 **Theme:** Family Living  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 9; physical PDF p. 22.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 9–9; physical PDF pp. 22–22.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -23,37 +23,12 @@ Creating visual representation of the family life cycle, clearly showing the sta
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Family life cycle: 
  Meaning 
  Types. 
 2. Stages of family life 
 cycle:
-Collaboration as 
-students become open 
-and responsive to new 
-and diverse 
-perspectives while 
-discussing the 
-meaning, types and 
-different stages of 
-family life cycle. 
-Creativity and 
-Innovation as 
-students create new 
-and worthwhile ideas 
-(both incremental and 
-radical concepts) while 
-making presentations, 
-posters, or 
-informational charts to 
-illustrate the stages of 
-the family life cycle, 
-the challenges, and the 
-skills needed to 
-transition between 
-stages.
  Beginning 
  Expanding 
  Developing 
@@ -79,7 +54,6 @@ change over time.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Collaboration as 
 students become open 
 and responsive to new 
@@ -107,7 +81,6 @@ stages.
 
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
 Students are guided to: 
 1. Brainstorm in groups 
 on the meaning, types 
@@ -139,8 +112,6 @@ life cycle.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Family life cycle
 chart 
  Short videos
@@ -161,7 +132,6 @@ change over time
 
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. describe how 
 family size, roles, 

@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 20: Textiles I
 
 **Theme:** Clothing the Family  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 25; physical PDF p. 38.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 25–26; physical PDF pp. 38–39.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -24,7 +24,6 @@ Using fabric paints to create designs or learn techniques like batik, tie-dye, o
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge
 1. Meaning of 
 textiles. 
@@ -44,11 +43,8 @@ batik, tie-dye, or
 screen printing on 
 fabric.
 
-SKILLS
-
 ## NERDC key competencies and values
 
-AND VALUES
 Collaboration as 
 students demonstrate 
 ability to work 
@@ -80,11 +76,8 @@ batik, tie-dye, or
 screen print on fabric 
 using paints.
 
-AND VALUES
-
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
 Students are guided 
 to: 
 1. Brainstorm in 
@@ -118,7 +111,6 @@ different fabrics and
 measure how much 
 water they absorb
 
-ACTIVITY
 and how much they 
 shrink after drying. 
 4. Participate in field 
@@ -142,8 +134,6 @@ other furnishings.
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Various types of
 fabrics to help 
 students identify 
@@ -175,12 +165,8 @@ textile types, care
 symbols, or the 
 sewing process
 
-LEARNING 
-RESOURCES
-
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. describe the 
 meaning and types 
@@ -192,8 +178,6 @@ erties of textiles;
 batik, tie-dye, or 
 screen print on 
 fabric using paints.
-
-GUIDE
 
 ## Suggested learning sequence (teacher-authored draft)
 

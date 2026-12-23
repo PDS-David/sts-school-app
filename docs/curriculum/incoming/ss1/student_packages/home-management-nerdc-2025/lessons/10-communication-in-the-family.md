@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 10: Communication in the Family
 
 **Theme:** Family Living  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 15; physical PDF p. 28.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 15–15; physical PDF pp. 28–28.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -23,8 +23,6 @@ Applying ways of enhancing effective communication in the family
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
-AND VALUES
 Knowledge 
 1. Communication in 
 the family: 
@@ -44,41 +42,9 @@ Applying ways of
 enhancing effective 
 communication in the 
 family
-Communication as 
-students use correct 
-language structure 
-and relevant 
-vocabulary 
-effectively in a 
-range of social and 
-cultural contexts 
-while discussing the 
-importance and 
-types of 
-communication in 
-family relationships, 
-naming the 
-hindrances to 
-effective 
-communication in 
-the family. 
-Critical thinking 
-as students Analyze 
-and evaluate major 
-alternative points of 
-view while analyzing 
-of a hypothetical 
-family 
-communication 
-breakdown, 
-identifying the 
-specific barriers to 
-effective 
-communication.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Communication as 
 students use correct 
 language structure 
@@ -110,41 +76,9 @@ identifying the
 specific barriers to 
 effective 
 communication.
-Students are guided to: 
-1. Engage in a group 
-discussion on the 
-meaning, importance and 
-types of communication in 
-family relationships, 
-naming the hindrances to 
-effective communication 
-in the family. 
-2. In groups, analyze a 
-given scenario of a 
-hypothetical family 
-communication 
-breakdown, identifying 
-the specific barriers to 
-effective communication. 
-3. Act out a common family 
-situation, such as 
-discussing chores, making 
-plans, or resolving 
-conflicts, to practice their 
-skills in a safe 
-environment. 
-4. Participate in groups to 
-act out emotions or 
-scenarios using only body 
-language and facial 
-expressions, with the rest 
-of the class guessing 
-what they are 
-communicating.
 
 ## NERDC learning activity (source text extraction)
 
- Images or short
 Students are guided to: 
 1. Engage in a group 
 discussion on the 
@@ -176,17 +110,6 @@ expressions, with the rest
 of the class guessing 
 what they are 
 communicating.
-video clips of people 
-communicating 
- Infographics to
-visually represent 
-data on 
-communication 
-styles or the impact 
-of communication 
-on family 
-relationships 
- Recorded
 
 ## NERDC teaching and learning resources
 

@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 29: Business Start-up in Textiles
 
 **Theme:** Entrepreneur  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 37; physical PDF p. 50.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 37–37; physical PDF pp. 50–50.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -23,8 +23,6 @@ Identifying concepts and basics for starting a business in Home Management
 
 ## NERDC knowledge and skills (source text extraction)
 
-AND VALUES
-SKILLS
 Knowledge 
 1. Meaning of Business 
 Start-up. 
@@ -40,37 +38,9 @@ in textiles.
 5. Resources / Tools 
 for textiles 
 production start-up.
-Collaboration as 
-students be open and 
-responsive to new and 
-diverse perspectives in 
-brainstorming on 
-meaning of business 
-start-up and the 
-industry requirements 
-for business start-up 
-Communication as 
-students communicate 
-and convey confidently 
-and effectively 
-information and ideas 
-through discussing on 
-the importance of 
-business start –up 
-Research and 
-Problem Solving as 
-students identify and 
-ask significant questions 
-that clarify various 
-points of view when 
-visiting a trade fair or 
-exhibition to observe 
-and analyze various 
-products and services.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Collaboration as 
 students be open and 
 responsive to new and 
@@ -98,34 +68,6 @@ visiting a trade fair or
 exhibition to observe 
 and analyze various 
 products and services.
-Students are guided 
-to: 
-1. Brainstorm in 
-groups on the 
-meaning of business 
-start-up and the 
-industry 
-requirements for 
-textiles production 
-start-up. 
-2. Engage in group 
-discussion on the 
-importance of 
-business start –up. 
-3. Analyze case studies 
-of successful textiles 
-production 
-businesses to 
-understand their 
-product offerings 
-and how they cater 
-to different markets. 
-4. Visit a trade fair, 
-exhibition or shop to 
-observe and analyze 
-various textiles 
-products and 
-services.
 
 ## NERDC learning activity (source text extraction)
 
@@ -157,6 +99,9 @@ observe and analyze
 various textiles 
 products and 
 services.
+
+## NERDC teaching and learning resources
+
  Various types of fabrics
 to help students identify 
 and differentiate them 
@@ -181,16 +126,8 @@ information on textile
 types, care symbols, or 
 the sewing process
 
-## NERDC teaching and learning resources
-
-summarize key 
-information on textile 
-types, care symbols, or 
-the sewing process
-
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Student to: 
 1. explain the meaning 
 and benefits of 

@@ -1,7 +1,7 @@
 # SS1 Home Management — Topic 7: Family Relationship
 
 **Theme:** Family Living  
-**Source locator:** October 2025 NERDC SS1 Home Management, printed p. 11; physical PDF p. 24.  
+**Source locator:** October 2025 NERDC SS1 Home Management, printed pp. 11–12; physical PDF pp. 24–25.  
 **School term/week:** Not assigned; the NERDC source does not specify term/week allocation.  
 **Review status:** Draft; visual source check and subject-lead approval pending.
 
@@ -24,7 +24,6 @@ Applying basic conflict resolution strategies in daily life scenario
 
 ## NERDC knowledge and skills (source text extraction)
 
-SKILLS
 Knowledge 
 1. Family 
 relationship: 
@@ -57,13 +56,11 @@ Skills
 1. Applying basic 
 conflict resolution
 
-SKILLS
 strategies in daily 
 life scenario.
 
 ## NERDC key competencies and values
 
-AND VALUES
 Collaboration as 
 students demonstrate 
 ability to work 
@@ -96,12 +93,8 @@ different types of
 families (e.g., nuclear, 
 extended, blended).
 
-AND VALUES
-
 ## NERDC learning activity (source text extraction)
 
-ACTIVITY
- Posters/charts/diag
 Students are guided 
 to: 
 1. Brainstorm in 
@@ -134,28 +127,9 @@ extended, blended).
 4. Create a scrapbook 
 or a digital journal 
 that captures family
-rams to illustrate 
-concepts such as 
-roles within a 
-family, 
-communication 
-styles, and conflict 
-resolution steps 
- Guest speaker 
- Worksheets for
-reinforcement 
-activities like 
-creating family 
-trees or analyzing 
-case studies 
- Video clips or
-
-ACTIVITY
 
 ## NERDC teaching and learning resources
 
-LEARNING 
-RESOURCES
  Posters/charts/diag
 rams to illustrate 
 concepts such as 
@@ -177,12 +151,8 @@ explore different
 family dynamics, 
 themes, and issues
 
-LEARNING 
-RESOURCES
-
 ## NERDC evaluation guide (source text extraction)
 
-GUIDE
 Students to: 
 1. state the meaning 
 of family 
@@ -204,8 +174,6 @@ relationships impact
 a child's 
 development and 
 behaviour.
-
-GUIDE
 
 ## Suggested learning sequence (teacher-authored draft)
 
