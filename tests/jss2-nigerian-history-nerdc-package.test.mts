@@ -17,7 +17,7 @@ test('JSS2 Nigerian History package contains all seven NERDC topic lessons', () 
     assert.match(text, /Source-aligned learning objectives/i, name);
     assert.match(text, /Learning activity/i, name);
     assert.match(text, /Assessment/i, name);
-    assert.match(text, /Term\/week: Not specified/i, name);
+    assert.match(text, /Term\/week:\*\* Not specified/i, name);
   }
 });
 
