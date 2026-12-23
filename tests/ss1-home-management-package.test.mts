@@ -26,6 +26,8 @@ test('SS1 Home Management topic register contains 38 source-located topics', () 
   const rows = text.split(/\r?\n/).filter(line => line.startsWith('SS1-HM-T'));
   assert.equal(rows.length, 38);
   assert.ok(rows.every(line => line.includes(',NOT_ASSIGNED,NOT_ASSIGNED,NOT_CONFIRMED,pending_subject_lead_review')));
+  const objectiveTotal = rows.reduce((sum, line) => sum + Number(line.split(',')[9]), 0);
+  assert.equal(objectiveTotal, 172);
 });
 
 test('SS1 Home Management objective register contains 172 unique objective locators', () => {
@@ -33,7 +35,10 @@ test('SS1 Home Management objective register contains 172 unique objective locat
   const ids = [...text.matchAll(/^(SS1-HM-NERDC25-T\d{2}-PO\d{2}),/gm)].map(m => m[1]);
   assert.equal(ids.length, 172);
   assert.equal(new Set(ids).size, 172);
+  assert.match(text, /official_printed_page,physical_pdf_page/);
   assert.match(text, /Performance Objectives column, item/);
+  const objectiveRows = text.split(/\\r?\\n/).filter(line => line.startsWith('SS1-HM-NERDC25-T'));
+  assert.ok(objectiveRows.every(line => Number(line.split(',')[8]) === Number(line.split(',')[7]) + 13));
   assert.match(text, /not_assessed/);
   assert.match(text, /objective_text_reproduced,review_status/);
 });
