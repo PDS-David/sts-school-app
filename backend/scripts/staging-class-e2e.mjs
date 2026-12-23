@@ -224,6 +224,61 @@ try {
   assert.equal(passed.rows[0]?.passed, true);
   assert.equal(Number(passed.rows[0]?.score_percent), 100);
 
+
+  const fixtureSubject = await pool.query(
+    "SELECT id FROM subjects WHERE school_code='primary' AND name='STS QA Learning Fixture' LIMIT 1",
+  );
+  const firstPracticeSet = await request('/class-practice/sets', {
+    method: 'POST',
+    token: primary1Token,
+    body: {
+      topic_id: primary1TopicId,
+      class_name: 'Primary 1',
+      subject_id: Number(fixtureSubject.rows[0].id),
+      subject_name: 'STS QA Learning Fixture',
+      topic_title: 'STS QA-only learning fixture for Primary 1',
+    },
+  });
+  assert.ok(firstPracticeSet.set?.id);
+  assert.ok(firstPracticeSet.questions.length >= 3);
+  assert.ok(firstPracticeSet.questions.every(q =>
+    !Object.hasOwn(q, 'correct_answer') && !Object.hasOwn(q, 'explanation')),
+    'practice answer keys and explanations must remain hidden before submission');
+  const wrongAnswers = firstPracticeSet.questions.map(q => ({ question_id: q.id, answer: 'B' }));
+  const practiceResult = await request(`/class-practice/sets/${firstPracticeSet.set.id}/submit`, {
+    method: 'POST', token: primary1Token, body: { answers: wrongAnswers },
+  });
+  assert.equal(practiceResult.submitted, true);
+  assert.equal(practiceResult.score, 0);
+  assert.equal(practiceResult.percentage, 0);
+  assert.ok(practiceResult.results.every(r => r.correct === false && r.explanation.length >= 8));
+  const persistedPractice = await request(`/class-practice/sets/${firstPracticeSet.set.id}`, {
+    token: primary1Token,
+  });
+  assert.equal(persistedPractice.result.submitted, true);
+  assert.equal(persistedPractice.result.results.length, firstPracticeSet.questions.length);
+  assert.ok(persistedPractice.result.results.every(r => typeof r.explanation === 'string' && r.explanation.length >= 8));
+
+  const weakProgress = await request('/class-practice/progress', { token: primary1Token });
+  assert.ok(weakProgress.remediation_recommendations.length > 0);
+  assert.ok(weakProgress.remediation_recommendations.every(r => Number(r.accuracy) < 0.7));
+  const secondPracticeSet = await request('/class-practice/sets', {
+    method: 'POST',
+    token: primary1Token,
+    body: {
+      topic_id: primary1TopicId,
+      class_name: 'Primary 1',
+      subject_id: Number(fixtureSubject.rows[0].id),
+      subject_name: 'STS QA Learning Fixture',
+      topic_title: 'STS QA-only learning fixture for Primary 1',
+    },
+  });
+  assert.ok(secondPracticeSet.adapted_to_weak_concepts.length > 0);
+  const weakConceptLabels = new Set(secondPracticeSet.adapted_to_weak_concepts.map(x => x.concept));
+  const targeted = secondPracticeSet.questions.filter(q => weakConceptLabels.has(q.concept)).length;
+  assert.ok(targeted >= Math.ceil(secondPracticeSet.questions.length * 0.7),
+    'the next practice set must focus at least 70% of questions on weak concepts');
+
   console.log(JSON.stringify({ result: 'PASS', classes: journeys, crossClassDenied: true, crossSchoolDenied: true }));
 } finally {
   // The parent E2E runner owns and closes the shared PostgreSQL pool.
