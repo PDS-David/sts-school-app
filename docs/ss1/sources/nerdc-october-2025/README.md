@@ -75,3 +75,8 @@ All four priority subjects now have objective-level legacy evidence crosswalks: 
 The row-level `topic-outcome-index.csv` now records 481 TOC topics, candidate PDF page locations, and 481 extracted learning-outcome fields, retaining both TOC themes and topic-page themes. One TOC/footer page-number mismatch is flagged and manually mapped to the correct English topic page; ten theme differences require review. All 20 Further Mathematics topic pages are labelled SS2 internally despite the SS1 filename/TOC. These are source-review blockers, not grounds to rewrite or import content.
 
 The priority subject comparison is recorded in `PRIORITY_SUBJECT_RECONCILIATION.md` for Commerce, Economics, Financial Accounting, and Food and Nutrition.
+
+
+## Biology objective-level reconciliation — 2026-12-23
+
+The Biology source PDF's 20 topic pages have been visually inspected and its 78 numbered performance objectives have been extracted and checked against the objective column on the page images. `BIOLOGY_OBJECTIVE_CROSSWALK.md` records each objective, the exact printed/PDF page locator, current package evidence and its disposition. The first-pass result is 12 SUPPORTED, 36 PARTIAL and 30 UNRESOLVED. The crosswalk does not assign new terms/weeks because the revised NERDC PDF has no term schedule; the legacy school scheme remains the scheduling reference pending owner approval. The existing Biology package remains unchanged and its approval/verification gates are not promoted by this audit.
