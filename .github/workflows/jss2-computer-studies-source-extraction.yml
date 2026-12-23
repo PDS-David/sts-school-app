@@ -7,6 +7,7 @@ on:
     paths:
       - 'scripts/extract_jss2_computer_studies_pptx.py'
       - 'docs/curriculum/sources/JSS2-original.zip'
+      - 'docs/curriculum/incoming/jss2/**'
       - '.github/workflows/jss2-computer-studies-source-extraction.yml'
 
 permissions:
@@ -34,7 +35,10 @@ jobs:
       - name: Refresh JSS2 incoming-package manifest
         run: |
           cd docs/curriculum/incoming/jss2
-          sha256sum computer-studies-t1-source-extract.md >> manifest.sha256
+          while IFS= read -r -d '' file; do
+            file="${file#./}"
+            sha256sum "$file"
+          done < <(find . -type f ! -name manifest.sha256 -print0 | sort -z) > manifest.sha256
           sha256sum -c manifest.sha256
       - name: Commit source extraction
         shell: bash
@@ -42,10 +46,14 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/curriculum/incoming/jss2/computer-studies-t1-source-extract.md docs/curriculum/incoming/jss2/manifest.sha256
-          git commit -m "docs(curriculum): add extracted JSS2 Computer Studies source [skip ci]"
-          git pull --rebase origin "$GITHUB_REF_NAME"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          git add docs/curriculum/incoming/jss2/
+          if git diff --cached --quiet; then
+            echo "JSS2 incoming-package manifest is current."
+          else
+            git commit -m "docs(curriculum): refresh JSS2 incoming package manifest [skip ci]"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
       - name: Upload extracted source for review
         uses: actions/upload-artifact@v4
         with:
