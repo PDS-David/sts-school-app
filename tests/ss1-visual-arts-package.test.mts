@@ -39,7 +39,7 @@ test('SS1 Visual Arts source columns are separated rather than merged', () => {
   assert.doesNotMatch(key, /Students are guided to/);
   assert.match(activity, /Students are guided to/);
   assert.doesNotMatch(activity, /Papers in different\s+colours/);
-  assert.match(resources, /Papers in different colours/);
+  assert.match(resources, /Papers in different\s+colours/);
   assert.doesNotMatch(resources, /Students to:/);
   assert.match(evaluation, /Students to:/);
 });
