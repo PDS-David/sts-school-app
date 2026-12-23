@@ -48,10 +48,7 @@ services:
           name: sts-school-staging-kv
           property: connectionString
       - key: AI_AGENT_SERVICE_URL
-        fromService:
-          type: web
-          name: sts-school-staging-ai-mock
-          property: hostport
+        value: http://sts-school-staging-ai-mock:10000
       - key: AI_AGENT_SERVICE_KEY
         fromService:
           type: web
