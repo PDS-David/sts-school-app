@@ -133,9 +133,11 @@ test('pest-control supplement requires monitoring-led IPM and current Nigerian p
   assert.match(pests.body, /registered for the intended crop and use in Nigeria/);
   assert.match(pests.body, /pre-harvest interval/);
   assert.match(pests.body, /NAFDAC.*banned-pesticide list/);
-  const question = pests.practice.find(item => item.question.includes('five pest multiple-choice'));
+  const question = pests.practice.find(item => item.id === 'SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-T2-PESTS-MCQ');
   assert.ok(question);
-  assert.match(question.answer, /currently registered for the intended crop and target pest in Nigeria/);
+  assert.match(question.question, /Classify each of the following/);
+  assert.match(question.answer, /currently registered for the crop and target pest/);
+  assert.match(question.answer, /integrated management/);
   for (const id of ['SS23-EXT-FAO-IPM', 'SS23-EXT-NAFDAC-PESTICIDE-REG', 'SS23-EXT-NAFDAC-BANNED-PESTICIDES-2026']) {
     assert.ok(pests.provenance.some(ref => ref.source_id === id));
     assert.ok(pkg.coverage.some(row => row.source_id === id && row.status === 'SUPPORTED' && row.unit_ids.includes(pests.id)));
