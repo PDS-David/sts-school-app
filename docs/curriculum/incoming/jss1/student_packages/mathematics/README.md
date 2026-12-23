@@ -6,6 +6,9 @@
 **PDF SHA-256:** 278b771e2e41fa2101b6b11627eb3df8466cb5994bec457221de128eac7a26e6  
 **Extraction:** pdftotext -layout with OCR for pages without a text layer; pdfplumber page-table extraction; printed page numbers preserved separately from PDF page indexes
 
+- `TOPIC_EVIDENCE_COMPLETION_REGISTER.csv`: 24 topic-level evidence records, initially `not_assessed`; the current source register is not a full objective-level enumeration.
+- `ASSESSMENT_BANK.md`: 24 topic-level practice prompts; model answers and mark allocations remain pending subject-lead review.
+
 ## Coverage
 
 The table of contents identifies 24 topics. This package provides 24 original lessons, each with source locator, learning objectives, explanations, worked examples, learning activities, assessment and answers/marking guidance.
