@@ -495,7 +495,9 @@ test('fee item creation rejects invalid amounts and unknown or missing campuses'
 });
 
 
-test('Finance Admin reads and mutates only the selected campus and records payment audit history', async () => {
+test('Finance Admin reads and mutates only the selected campus and records payment audit history', { timeout: 90000 }, async () => {
+  console.log('[finance-test] Finance Admin reads and mutates only the selected campus started');
+  const fetchBounded = (url: string, init: RequestInit = {}) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
   const financeAdmin = await createInvoiceViewer('campus-scope', 'finance_admin');
   const suffix = randomUUID();
   const studentIds: string[] = [];
@@ -524,36 +526,36 @@ test('Finance Admin reads and mutates only the selected campus and records payme
     const started = await startFinanceServer();
     server = started.server;
     const auth = { Authorization: `Bearer ${financeAdmin.token}` };
-    const noCampus = await fetch(`${started.baseUrl}/invoices`, { headers: auth });
+    const noCampus = await fetchBounded(`${started.baseUrl}/invoices`, { headers: auth });
     assert.equal(noCampus.status, 400, 'finance-admin invoice reads require a selected campus');
-    const noCampusFees = await fetch(`${started.baseUrl}/fee-items`, { headers: auth });
+    const noCampusFees = await fetchBounded(`${started.baseUrl}/fee-items`, { headers: auth });
     assert.equal(noCampusFees.status, 400, 'finance-admin fee-item reads require a selected campus');
-    const invalidCampusFees = await fetch(`${started.baseUrl}/fee-items`, { headers: { ...auth, 'x-school-code': 'unknown' } });
+    const invalidCampusFees = await fetchBounded(`${started.baseUrl}/fee-items`, { headers: { ...auth, 'x-school-code': 'unknown' } });
     assert.equal(invalidCampusFees.status, 400, 'finance-admin cannot select an unregistered campus');
-    const mismatchedFeeWrite = await fetch(`${started.baseUrl}/fee-items`, {
+    const mismatchedFeeWrite = await fetchBounded(`${started.baseUrl}/fee-items`, {
       method: 'POST', headers: { ...auth, 'Content-Type': 'application/json', 'x-school-code': 'primary' },
       body: JSON.stringify({ name: 'Wrong campus fee', amount: 10, school_code: 'secondary' }),
     });
     assert.equal(mismatchedFeeWrite.status, 403, 'the body cannot override the selected campus');
-    const crossCampusCreate = await fetch(`${started.baseUrl}/invoices`, {
+    const crossCampusCreate = await fetchBounded(`${started.baseUrl}/invoices`, {
       method: 'POST', headers: { ...auth, 'Content-Type': 'application/json', 'x-school-code': 'secondary' },
       body: JSON.stringify({ student_id: studentIds[0], term_id: 1, fee_item_ids: [feeIds[1]] }),
     });
     assert.equal(crossCampusCreate.status, 404, 'invoice creation cannot use a student from another campus');
     for (const [index, school] of ['primary', 'secondary'].entries()) {
-      const response = await fetch(`${started.baseUrl}/invoices`, { headers: { ...auth, 'x-school-code': school } });
+      const response = await fetchBounded(`${started.baseUrl}/invoices`, { headers: { ...auth, 'x-school-code': school } });
       assert.equal(response.status, 200);
       const payload = await response.json() as { invoices: Array<{ id: string; school_code: string }> };
       assert.deepEqual(payload.invoices.map(row => row.id), [invoiceIds[index]]);
       assert.ok(payload.invoices.every(row => row.school_code === school));
-      const fees = await fetch(`${started.baseUrl}/fee-items`, { headers: { ...auth, 'x-school-code': school } });
+      const fees = await fetchBounded(`${started.baseUrl}/fee-items`, { headers: { ...auth, 'x-school-code': school } });
       assert.equal(fees.status, 200);
       const feePayload = await fees.json() as { fee_items: Array<{ id: number; school_code: string }> };
       assert.ok(feePayload.fee_items.every(row => row.school_code === school));
       assert.ok(feePayload.fee_items.some(row => row.id === feeIds[index]));
     }
 
-    const wrongCampusUpdate = await fetch(`${started.baseUrl}/invoices/${invoiceIds[0]}/status`, {
+    const wrongCampusUpdate = await fetchBounded(`${started.baseUrl}/invoices/${invoiceIds[0]}/status`, {
       method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json', 'x-school-code': 'secondary' },
       body: JSON.stringify({ status: 'paid' }),
     });
@@ -561,7 +563,7 @@ test('Finance Admin reads and mutates only the selected campus and records payme
     const unchanged = await query('SELECT status FROM invoices WHERE id=$1', [invoiceIds[0]]);
     assert.equal(unchanged.rows[0].status, 'unpaid');
 
-    const validUpdate = await fetch(`${started.baseUrl}/invoices/${invoiceIds[0]}/status`, {
+    const validUpdate = await fetchBounded(`${started.baseUrl}/invoices/${invoiceIds[0]}/status`, {
       method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json', 'x-school-code': 'primary' },
       body: JSON.stringify({ status: 'paid' }),
     });
@@ -582,7 +584,9 @@ test('Finance Admin reads and mutates only the selected campus and records payme
   }
 });
 
-test('Operations Admin and teachers cannot call finance write endpoints directly', async () => {
+test('Operations Admin and teachers cannot call finance write endpoints directly', { timeout: 90000 }, async () => {
+  console.log('[finance-test] Operations Admin and teachers started');
+  const fetchBounded = (url: string, init: RequestInit = {}) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
   const ids: string[] = [];
   const tokens: Record<string, string> = {};
   for (const role of ['admin', 'teacher'] as const) {
@@ -599,7 +603,7 @@ test('Operations Admin and teachers cannot call finance write endpoints directly
   try {
     const started = await startFinanceServer(); server = started.server;
     for (const role of ['admin', 'teacher'] as const) {
-      const response = await fetch(`${started.baseUrl}/fee-items`, {
+      const response = await fetchBounded(`${started.baseUrl}/fee-items`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${tokens[role]}`, 'Content-Type': 'application/json', 'x-school-code': 'primary' },
         body: JSON.stringify({ name: 'Denied fee', amount: 10, school_code: 'primary' }),
@@ -612,13 +616,15 @@ test('Operations Admin and teachers cannot call finance write endpoints directly
   }
 });
 
-test('Finance Admin role revocation is enforced on the next authenticated request', async () => {
+test('Finance Admin role revocation is enforced on the next authenticated request', { timeout: 90000 }, async () => {
+  console.log('[finance-test] Finance Admin role revocation started');
+  const fetchBounded = (url: string, init: RequestInit = {}) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
   const financeAdmin = await createInvoiceViewer('revocation', 'finance_admin');
   let server: Server | undefined;
   try {
     const started = await startFinanceServer(); server = started.server;
     await query("UPDATE users SET role='student' WHERE id=$1", [financeAdmin.id]);
-    const response = await fetch(`${started.baseUrl}/fee-items`, {
+    const response = await fetchBounded(`${started.baseUrl}/fee-items`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${financeAdmin.token}`, 'Content-Type': 'application/json', 'x-school-code': 'primary' },
       body: JSON.stringify({ name: 'Revoked role fee', amount: 10, school_code: 'primary' }),
@@ -651,16 +657,16 @@ test('Finance Admin is limited to the explicit registration-review exception, no
     const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     const headers = { Authorization: `Bearer ${financeAdmin.token}` };
 
-    const registrations = await fetch(`${base}/registrations/pending`, { headers });
+    const registrations = await fetchBounded(`${base}/registrations/pending`, { headers });
     assert.equal(registrations.status, 200, 'the owner-authorised narrow registration review is available');
 
-    const operationsUsers = await fetch(`${base}/admin/users`, { headers });
+    const operationsUsers = await fetchBounded(`${base}/admin/users`, { headers });
     assert.equal(operationsUsers.status, 403, 'Finance Admin cannot enter Operations Admin user management');
 
-    const messages = await fetch(`${base}/messages`, { headers });
+    const messages = await fetchBounded(`${base}/messages`, { headers });
     assert.equal(messages.status, 403, 'Finance Admin has no message-read permission');
 
-    const studentDetail = await fetch(`${base}/students/${randomUUID()}`, { headers });
+    const studentDetail = await fetchBounded(`${base}/students/${randomUUID()}`, { headers });
     assert.equal(studentDetail.status, 403, 'Finance Admin cannot use the broad student detail endpoint');
   } finally {
     if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
