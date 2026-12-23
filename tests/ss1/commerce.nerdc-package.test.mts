@@ -81,3 +81,13 @@ test('Commerce evidence register matches all 143 objectives and lesson files',()
  assert.deepEqual(evidence.slice(1).map(r=>r[0]),objectives.map(r=>r[0]));
  for(const r of evidence.slice(1)){assert.equal(r[6],'not_assessed');assert.equal(r[7],'pending_subject_lead_review');assert.ok(existsSync(join(root,r[3])),r[3]);}
 });
+
+
+test('Commerce assessment bank covers every objective across all 27 topics',()=>{
+ const bank=readFileSync(join(root,'ASSESSMENT_BANK.md'),'utf8');
+ const prompts=[...bank.matchAll(/^- \[([A-Z0-9-]+)\]/gm)].map(m=>m[1]);
+ assert.deepEqual(prompts,objectives.map(r=>r[0]));
+ assert.equal(prompts.length,143);
+ assert.equal((bank.match(/^## Topic /gm)||[]).length,27);
+ assert.match(bank,/Model answers and mark allocations: pending subject-lead verification/);
+});
