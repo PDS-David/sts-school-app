@@ -17,7 +17,7 @@ test('JSS2 English NERDC package contains all 20 topic lessons', () => {
     assert.match(body, /learning objectives/i, name);
     assert.match(body, /Learning activity/i, name);
     assert.match(body, /Assessment/i, name);
-    assert.match(body, /Term\/week: Not specified/i, name);
+    assert.match(body, /Term\/week:\*\* Not specified/i, name);
   }
 });
 
