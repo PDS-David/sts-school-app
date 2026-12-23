@@ -45,7 +45,7 @@ const lessonFor = (prompt) => {
 
 
 const practiceQuestionsFor = (prompt) => {
-  const match = prompt.match(/Per-concept adaptive targets:\\s*(\\[[\\s\\S]*?\\])\\s*Class:/i);
+  const match = prompt.match(/Per-concept adaptive targets:\s*(\[[\s\S]*?\])\s*Class:/i);
   const targets = match ? JSON.parse(match[1]) : [];
   const focused = targets.filter(target => target.focus === true);
   const pool = focused.length ? focused : targets;
