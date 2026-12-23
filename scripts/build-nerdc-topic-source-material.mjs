@@ -62,6 +62,9 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
   if (sourceId === 'SS1_ENGLISH' && officialPage === '14' && topic === 'Register: Entrepreneurship') {
     return 'Register: Entrepreneurs hip';
   }
+  if (sourceId === 'JSS1_CRS' && officialPage === '3' && topic === 'Human Beings Share in God’s Creative Activities') {
+    return 'Human Beings Share';
+  }
   return sourceHeadingFor(sourceId, topic, officialPage);
 }
 
