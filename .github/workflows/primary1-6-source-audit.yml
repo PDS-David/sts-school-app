@@ -16,6 +16,8 @@ on:
       - curriculum/primary-archive-integrity-20261130
       - test/secondary-nerdc-register-ci-20261130
       - curriculum/nerdc-source-material-import-20261130
+      - curriculum/jss1-agent1-content-completion-20261223
+      - curriculum/jss1-agent1-content-completion-rebased-20261223
       - curriculum/agent1-completion-20261223
     paths:
       - 'backend/src/db/ingestTopics.ts'
@@ -26,6 +28,7 @@ on:
       - 'docs/curriculum/primary1-6/**'
       - 'docs/curriculum/secondary/**'
       - 'docs/curriculum/nerdc-source-material/**'
+      - 'docs/curriculum/jss1-jss2-revised/**'
       - 'scripts/build-nerdc-topic-source-material.mjs'
       - 'tests/nerdc-topic-source-material.test.mjs'
       - 'tests/nerdc-source-material-import.test.mts'
@@ -42,12 +45,19 @@ on:
       - 'tests/primary-subject-resolutions.test.mts'
       - 'tests/primary1-6-source-inventory.test.mts'
       - 'backend/src/db/jss1CurriculumResolutions.ts'
+      - 'tests/jss1-source-resolution-regressions.test.mts'
       - 'backend/src/db/jss2CurriculumResolutions.ts'
       - 'docs/curriculum/incoming/jss2/**'
       - 'tests/jss2-source-exclusions.test.mts'
       - 'tests/jss2-computer-studies-package.test.mts'
       - 'tests/jss2-english-nerdc-package.test.mts'
-      - 'tests/jss1-source-resolution-regressions.test.mts'
+      - 'package.json'
+      - 'backend/src/db/jss2CurriculumResolutions.ts'
+      - 'docs/curriculum/incoming/jss2/**'
+      - 'tests/jss2-source-exclusions.test.mts'
+      - 'tests/jss2-computer-studies-package.test.mts'
+      - 'tests/jss2-english-nerdc-package.test.mts'
+      - 'package.json'
       - '.github/workflows/primary1-6-source-audit.yml'
   pull_request:
     paths:
@@ -62,6 +72,7 @@ on:
       - 'docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv'
       - 'tests/secondary-nerdc-register.test.mts'
       - 'docs/curriculum/nerdc-source-material/**'
+      - 'docs/curriculum/jss1-jss2-revised/**'
       - 'tests/nerdc-topic-source-material.test.mjs'
       - 'tests/nerdc-source-material-import.test.mts'
       - 'tests/nerdc-manifest-and-schema-integrity.test.mts'
@@ -75,9 +86,6 @@ on:
       - 'tests/primary1-6-source-inventory.test.mts'
       - 'tests/primary1-6-nerdc-register.test.mts'
       - 'backend/src/db/jss1CurriculumResolutions.ts'
-      - 'backend/src/db/jss2CurriculumResolutions.ts'
-      - 'docs/curriculum/incoming/jss2/**'
-      - 'tests/jss2-source-exclusions.test.mts'
       - 'tests/jss1-source-resolution-regressions.test.mts'
       - '.github/workflows/primary1-6-source-audit.yml'
   workflow_dispatch:
@@ -254,7 +262,6 @@ jobs:
           mkdir -p "$tmp" "$text_dir"
           printf 'source_id,class,subject,source_url,expected_bytes,actual_bytes,expected_sha256,actual_sha256,result\n' > "$report"
           successes=0
-          unavailable=0
           total=0
 
           while IFS=, read -r source_id class subject url expected_bytes expected_sha verified_run verified_date; do
@@ -271,13 +278,7 @@ jobs:
 
             if [[ "$status" != "200" ]] || [[ ! -f "$out" ]] || ! head -c 5 "$out" | grep -q '^%PDF-'; then
               printf '%s,%s,%s,%s,%s,%s,%s,,NOT_RETRIEVED_HTTP_%s\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "${downloaded_bytes:-0}" "$expected_sha" "${status:-NETWORK_ERROR}" >> "$report"
-              if [[ "${status:-000}" == "000" || "${status:-000}" =~ ^5[0-9][0-9]$ ]]; then
-                unavailable=$((unavailable + 1))
-                echo "::warning::Official NERDC portal temporarily unavailable for $source_id (HTTP ${status:-network error}); committed fingerprint remains recorded."
-                rm -f "$out"
-                continue
-              fi
-              echo "Official NERDC PDF missing or invalid: $source_id (HTTP ${status:-network error})" >&2
+              echo "Official NERDC PDF unavailable or not a PDF: $source_id (HTTP ${status:-network error})" >&2
               exit 1
             fi
 
@@ -295,12 +296,12 @@ jobs:
             successes=$((successes + 1))
           done < "$manifest"
 
-          [[ "$((successes + unavailable))" -eq "$total" && "$successes" -gt 0 ]] || { echo "Fingerprint scan incomplete: verified $successes, temporarily unavailable $unavailable, total $total." >&2; exit 1; }
+          [[ "$successes" -eq 14 ]] || { echo "Expected 14 official PDFs; verified $successes of $total." >&2; exit 1; }
           cat "$report"
           {
             echo "### Official NERDC PDF binary integrity"
             echo
-            echo "Verified $successes / $total official PDFs against the committed SHA-256 and byte-size manifest; temporarily unavailable: $unavailable (network/5xx only). Missing files and hash mismatches remain fatal."
+            echo "Verified $successes / $total official PDFs against the committed SHA-256 and byte-size manifest."
             echo
             cat "$report"
           } >> "$GITHUB_STEP_SUMMARY"
