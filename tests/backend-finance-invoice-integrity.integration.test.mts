@@ -85,7 +85,7 @@ async function cleanupFixture(fixture: Fixture): Promise<void> {
   await query('DELETE FROM fee_items WHERE id=ANY($1::int[])', [fixture.feeItemIds]);
   await query('DELETE FROM students WHERE id=$1', [fixture.studentId]);
   await query('DELETE FROM terms WHERE id=$1', [fixture.termId]);
-  await query('DELETE FROM users WHERE id=$1', [fixture.adminId]);
+  await query('UPDATE users SET is_active=FALSE WHERE id=$1', [fixture.adminId]);
 }
 
 async function startFinanceServer(): Promise<{ server: Server; baseUrl: string }> {
@@ -186,6 +186,13 @@ test('invoice creation rejects invalid class/school references and validates IDs
     );
     assert.equal(lineItems.length, 2);
     assert.equal(Number(lineItems.reduce((sum, item) => sum + Number(item.amount), 0)), 200.5);
+    const { rows: invoiceAudit } = await query(
+      "SELECT action,school_code,metadata FROM audit_log WHERE entity='invoice' AND entity_id=$1 ORDER BY id DESC LIMIT 1",
+      [payload.invoice.id],
+    );
+    assert.equal(invoiceAudit[0].action, 'create_invoice');
+    assert.equal(invoiceAudit[0].school_code, 'primary');
+    assert.equal(invoiceAudit[0].metadata.fee_item_count, 2);
 
     const { rows: invoiceCount } = await query(
       'SELECT COUNT(*)::int AS count FROM invoices WHERE student_id=$1',
@@ -471,13 +478,19 @@ test('fee item creation rejects invalid amounts and unknown or missing campuses'
     createdIds.push(payload.fee_item.id);
     assert.equal(payload.fee_item.name, 'Valid fee');
     assert.equal(Number(payload.fee_item.amount), 125.5);
+    const { rows: feeAudit } = await query(
+      "SELECT action,school_code,metadata FROM audit_log WHERE entity='fee_item' AND entity_id=$1 ORDER BY id DESC LIMIT 1",
+      [payload.fee_item.id],
+    );
+    assert.equal(feeAudit[0].action, 'create_fee_item');
+    assert.equal(feeAudit[0].school_code, 'primary');
   } finally {
     if (server) {
       server.closeAllConnections();
       await new Promise<void>(resolve => server!.close(() => resolve()));
     }
     if (createdIds.length) await query('DELETE FROM fee_items WHERE id=ANY($1::int[])', [createdIds]);
-    await query('DELETE FROM users WHERE id=$1', [financeAdmin.id]);
+    await query('UPDATE users SET is_active=FALSE WHERE id=$1', [financeAdmin.id]);
   }
 });
 
@@ -513,6 +526,11 @@ test('Finance Admin reads and mutates only the selected campus and records payme
     const auth = { Authorization: `Bearer ${financeAdmin.token}` };
     const noCampus = await fetch(`${started.baseUrl}/invoices`, { headers: auth });
     assert.equal(noCampus.status, 400, 'finance-admin invoice reads require a selected campus');
+    const crossCampusCreate = await fetch(`${started.baseUrl}/invoices`, {
+      method: 'POST', headers: { ...auth, 'Content-Type': 'application/json', 'x-school-code': 'secondary' },
+      body: JSON.stringify({ student_id: studentIds[0], term_id: 1, fee_item_ids: [feeIds[1]] }),
+    });
+    assert.equal(crossCampusCreate.status, 404, 'invoice creation cannot use a student from another campus');
     for (const [index, school] of ['primary', 'secondary'].entries()) {
       const response = await fetch(`${started.baseUrl}/invoices`, { headers: { ...auth, 'x-school-code': school } });
       assert.equal(response.status, 200);
