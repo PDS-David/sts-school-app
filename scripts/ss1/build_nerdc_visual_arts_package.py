@@ -60,10 +60,10 @@ def column_bounds(page, templates):
     return {
         "objectives": (values["objectives"] - 40, values["content"] - 40),
         "content": (values["content"] - 40, values["key"] - 1),
-        "key": (values["key"] - 40, values["activity"] - 1),
-        "activity": (values["activity"] - 40, values["teaching"] - 1),
-        "resources": (values["teaching"] - 40, values["evaluation"] - 1),
-        "evaluation": (values["evaluation"] - 40, page.rect.width),
+        "key": (values["key"] - 40, values["activity"] - 20),
+        "activity": (values["activity"] - 20, values["teaching"] - 20),
+        "resources": (values["teaching"] - 20, values["evaluation"] - 30),
+        "evaluation": (values["evaluation"] - 30, page.rect.width),
     }
 
 def column_text(page, bounds, include_objective_lead_in=False):
