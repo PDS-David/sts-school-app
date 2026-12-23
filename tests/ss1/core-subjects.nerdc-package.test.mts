@@ -51,3 +51,21 @@ test('Core SS1 candidate packages have objective-aligned unassessed evidence reg
   }
  }
 });
+
+
+test('Core SS1 NERDC assessment banks cover every source objective',()=>{
+ const specs=[
+  ['citizenship-and-heritage',145,34],['digital-technologies',77,17],['economics',63,15],['food-and-nutrition',33,7]
+ ];
+ for(const [slug,count,topicCount] of specs){
+  const root=join('docs/curriculum/incoming/ss1/student_packages',slug);
+  const obj=readFileSync(join(root,'OBJECTIVE_REGISTER.csv'),'utf8').trim().split(/\r?\n/).slice(1).map(csv);
+  const ids=obj.map(r=>r[0]);
+  const bank=readFileSync(join(root,'ASSESSMENT_BANK.md'),'utf8');
+  const prompts=[...bank.matchAll(/^- \[([A-Z0-9-]+)\]/gm)].map(m=>m[1]);
+  assert.equal(prompts.length,count,slug);
+  assert.deepEqual(prompts,ids,slug);
+  assert.equal((bank.match(/^## Topic /gm)||[]).length,topicCount,slug);
+  assert.match(bank,/Model answers and mark allocations: pending subject-lead verification/);
+ }
+});
