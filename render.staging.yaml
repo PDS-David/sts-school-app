@@ -92,6 +92,8 @@ services:
         value: "false"
       - key: STAGING_ADMIN_PASSWORD
         generateValue: true
+      - key: STAGING_E2E_ATTEMPT
+        value: "2"
       - key: STAGING_API_BASE_URL
         value: https://sts-school-staging-api.onrender.com
 
