@@ -67,15 +67,15 @@ def objectives_for(page,printed):
     }
     return [(n,corrections.get((printed,n),v)) for n,v in out]
 def header_value(page,label):
-    pattern = r"Learning Outcomes?\\s*:" if label.lower() == "learning outcome" else rf"{re.escape(label)}\\s*:"
-    m=re.search(pattern + r"\\s*(.+)",page.get_text("text"),re.I)
+    pattern = r"Learning Outcomes?\s*:" if label.lower() == "learning outcome" else rf"{re.escape(label)}\s*:"
+    m=re.search(pattern + r"\s*(.+)",page.get_text("text"),re.I)
     return m.group(1).strip() if m else "Not separately stated on this page"
 def clean_column(page,xmin,xmax):
     values=[]
     for value in column_blocks(page,xmax,xmin):
         value=value.strip()
-        if not value or re.fullmatch(r"\\d+",value): continue
-        if re.match(r"^(CONTENT|KNOWLEDGE AND SKILLS|LEARNING ACTIVITY|EVALUATION GUIDE)\\b",value,re.I): continue
+        if not value or re.fullmatch(r"\d+",value): continue
+        if re.match(r"^(CONTENT|KNOWLEDGE AND SKILLS|LEARNING ACTIVITY|EVALUATION GUIDE)\b",value,re.I): continue
         values.append(value)
     return values
 def slug(value): return re.sub(r"[^a-z0-9]+","-",value.lower()).strip("-")
