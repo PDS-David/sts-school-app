@@ -57,3 +57,11 @@ All other 41 nested-zip copies are byte-identical to the top-level copies (the n
 
 ## Not done (by design)
 No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no merge.
+
+## Agent 1 follow-up disposition — 2026-12-23
+
+The corrupt 162-byte companion file `JSS2 1ST TERM_/ 2 MATHEMATICS.docx` is now explicitly excluded from topic extraction **only** when all three identity checks match: exact basename (including its leading space), 1st Term, and the recorded SHA-256 `98cb11b52861f75ad6ebbfb0a3471a1717f850dd417598c9cd5b224b48bfd332`. The sibling `JSS 2 MATHEMATICS.docx` remains the source for the nine T1 Mathematics rows. A changed replacement file will not be excluded and must be reviewed again.
+
+This disposition is implemented in `backend/src/db/jss2CurriculumResolutions.ts` and wired into the dry-run/importer scan. Regression tests cover the exact match and three near-miss cases in `tests/jss2-source-exclusions.test.mts`; the test is included in `npm run test:static`.
+
+**Not yet re-audited against the original archive in this session.** The PPTX Computer Studies source remains unsupported and held. English T1 and the week-label/source gaps remain open. This change does not make JSS 2 complete or import-ready.
