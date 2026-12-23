@@ -38,12 +38,19 @@ jobs:
       - name: Generate Android native project
         working-directory: mobile
         run: npx expo prebuild --platform android --non-interactive
+      - name: Restrict emulator APK to x86_64
+        run: |
+          if grep -q '^reactNativeArchitectures=' mobile/android/gradle.properties; then
+            sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=x86_64/' mobile/android/gradle.properties
+          else
+            echo 'reactNativeArchitectures=x86_64' >> mobile/android/gradle.properties
+          fi
       - name: Build debug APK
         timeout-minutes: 25
         working-directory: mobile/android
         run: ./gradlew --no-daemon --console=plain --stacktrace assembleDebug
       - name: Install and launch APK on Android emulator
-        timeout-minutes: 35
+        timeout-minutes: 45
         uses: reactivecircus/android-emulator-runner@v2
         env:
           # ubuntu-latest currently has no nested KVM acceleration; newer Emulator builds
