@@ -176,6 +176,16 @@ These questions are newly authored for this draft and are not represented as ver
 
 **Total: 20 marks.** Accept equivalent scientifically accurate wording. Do not mark a crop by life cycle solely from the number of months until harvest; consider its full biological cycle.
 
+## Objective-level traceability
+
+| Objective ID | NERDC performance objective | Draft lesson evidence | Evidence still required |
+|---|---|---|---|
+| AG2-NERDC-PO-10-01 | Identify crops based on their uses. | Section 2 and comparison table; authored Questions 1–2. | Subject-lead review of local crop examples and a marked crop-classification task. |
+| AG2-NERDC-PO-10-02 | Discuss crops based on their life cycle. | Section 3 and comparison table; authored Questions 3 and 6. | Subject lead confirms the appropriate ephemeral example and checks learners distinguish biological life cycle from harvest duration. |
+| AG2-NERDC-PO-10-03 | Classify crops based on morphology. | Section 4 and comparison table; authored Questions 4–5. | Botany/agronomy review of examples and a marked learner classification using more than one morphological feature. |
+
+**NERDC skill evidence:** Learners classify crop cards or approved specimens under each separate basis and explain why one crop can have three different classifications. A completed card exercise assesses classification; actual field identification requires approved local specimens and a teacher-observed record.
+
 ## Evidence and approval required before package integration
 
 - Subject lead confirms the locally appropriate crop examples and the meaning/example expected for “ephemeral”.
