@@ -74,4 +74,10 @@ databases:
     postgresMajorVersion: "18"
     databaseName: sts_school_staging_db
     user: sts_school_staging_db_user
-    ipAllowList: []
+    ipAllowList:
+      - source: 216.24.60.108/32
+        description: ChatGPT staging database diagnostics
+      - source: 216.24.60.109/32
+        description: ChatGPT staging database diagnostics
+      - source: 216.24.60.110/32
+        description: ChatGPT staging database diagnostics
