@@ -34,6 +34,14 @@ For unmatched subjects, the figures above are current row counts in `topic-outco
 7. All packages remain incoming drafts until subject-lead review, source-page/objective verification, assessment review and school approval.
 8. No package is imported to production under this work item.
 
+## Trade-option source recovery — Crop Production and Horticulture
+
+**Current evidence:** the October 2025 NERDC source manifest records `NERDC-CROP PRODUCTION-SS1-curriculum.pdf` as a 34-page SSS 1 curriculum, 1,346,142 bytes, SHA-256 `fcee5b325394d0f9d65d929188138349b533de627693d024b46afd286e8886d9`. The topic/outcome index contains 22 topic entries (printed pages 1–22; physical PDF pages 12–33). The official NERDC subject-offering notice confirms that Horticulture and Crop Production is one of six trade options and that each learner chooses one trade subject.
+
+**Not yet source-verified:** the exact downloadable NERDC LMIS PDF URL/file locator and the PDF bytes are not present in the repository branch. The index metadata and a third-party copy are not substitutes for verifying the official PDF fingerprint. No package has been generated from the third-party copy, and no term/week allocation has been inferred.
+
+**Next action:** recover the exact official NERDC LMIS file locator, download the source, verify the recorded byte count/SHA-256/page count, render and inspect the source pages, then generate the topic/objective registers and lesson package. If the official file cannot be recovered, keep this item blocked rather than manufacture source-backed content.
+
 ## Next Agent 1 sequence
 
 1. Complete the six trade options as separate candidate packages, starting with Crop Production and Horticulture; preserve the one-trade selection rule and do not infer the school's chosen trade.
