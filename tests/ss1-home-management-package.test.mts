@@ -66,3 +66,26 @@ test('SS1 Home Management package pins the official source and records approval 
   assert.match(text, /visual QA and subject-lead approval: pending/);
   assert.match(text, /No production import/);
 });
+
+test('SS1 Home Management topic and objective evidence registers are complete and ID-aligned', () => {
+  const topicRegister = readFileSync(path.join(pkg, 'TOPIC_REGISTER.csv'), 'utf8');
+  const topicRows = topicRegister.split(/\r?\n/).filter(line => line.startsWith('SS1-HM-T'));
+  assert.equal(topicRows.length, 38);
+  const objectiveRegister = readFileSync(path.join(pkg, 'OBJECTIVE_REGISTER.csv'), 'utf8');
+  const objectiveIds = [...objectiveRegister.matchAll(/^(SS1-HM-NERDC25-T\d{2}-OBJ\d{2}),/gm)].map(m => m[1]);
+  assert.equal(objectiveIds.length, 172);
+  const evidence = readFileSync(path.join(pkg, 'EVIDENCE_COMPLETION_REGISTER.csv'), 'utf8');
+  const evidenceIds = [...evidence.matchAll(/^(SS1-HM-NERDC25-T\d{2}-OBJ\d{2}),/gm)].map(m => m[1]);
+  assert.equal(evidenceIds.length, 172);
+  assert.deepEqual(evidenceIds, objectiveIds);
+  assert.ok(evidence.split(/\r?\n/).filter(line => line.startsWith('SS1-HM-NERDC25-T')).every(line => line.includes(',not_assessed,pending_subject_lead_review,')));
+});
+
+test('SS1 Home Management assessment bank and gap report retain school approval gates', () => {
+  const bank = readFileSync(path.join(pkg, 'ASSESSMENT_BANK.md'), 'utf8');
+  assert.equal(bank.split(/\r?\n/).filter(line => /^\d+\. /.test(line)).length, 38);
+  assert.match(bank, /Marking guidance/);
+  const gaps = readFileSync(path.join(pkg, 'COVERAGE_GAP_REPORT.md'), 'utf8');
+  assert.match(gaps, /school owner confirms whether Home Management is offered/i);
+  assert.match(gaps, /subject lead/i);
+});
