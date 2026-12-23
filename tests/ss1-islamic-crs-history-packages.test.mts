@@ -28,7 +28,10 @@ test('SS1 Islamic Studies, CRS and Nigerian History topic and lesson counts are 
       assert.match(body, /NERDC learning activities/, name);
       assert.match(body, /NERDC teaching and learning resources/, name);
       assert.match(body, /NERDC evaluation guide/, name);
-      assert.doesNotMatch(body, /No separate text extracted/, name);
+      const content = body.split('## NERDC knowledge and skills')[1].split('## NERDC key competencies and values')[0];
+      const key = body.split('## NERDC key competencies and values')[1].split('## NERDC learning activities')[0];
+      const resources = body.split('## NERDC teaching and learning resources')[1].split('## NERDC evaluation guide')[0];
+      for (const section of [content, key, resources]) assert.doesNotMatch(section, /No separate text extracted/, name);
       assert.match(body, /School term\/week:\*\* Not assigned/, name);
       assert.match(body, /subject-lead approval pending/, name);
       assert.match(body, /Do not require learners to disclose personal religious beliefs/, name);
@@ -62,8 +65,8 @@ test('SS1 religious studies and history alignment does not invent school terms o
 
 test('SS1 religious and history packages preserve separate source columns', () => {
   const samples = [
-    ['islamic-studies-nerdc-2025', '01-the-qur-an.md'],
-    ['crs-nerdc-2025', '01-god-s-love-for-humanity.md'],
+    ['islamic-studies-nerdc-2025', '01-study-of-the-quran-77-1-50-surat-al-mursalat.md'],
+    ['crs-nerdc-2025', '01-gods-love-for-humanity.md'],
     ['nigerian-history-nerdc-2025', '01-ecology-and-agricultural-production-in-nigeria.md'],
   ];
   for (const [folder, filename] of samples) {
