@@ -50,6 +50,12 @@ If the scale is 1:100, then 1 unit on the drawing represents 100 of the same uni
 
 Example: On a map with scale 1:50,000, 4 cm represents (4\times50,000=200,000\,cm=2\,km).
 
+## 6. Quantitative reasoning with plane shapes
+
+Use the correct measurements and units when solving shape problems. The area of a parallelogram is base × perpendicular height. The area of a kite is one-half × diagonal 1 × diagonal 2. The perimeter is the total distance around the boundary.
+
+Example: A parallelogram has base 9 cm and perpendicular height 5 cm. Its area is 45 cm². A kite has diagonals 8 cm and 6 cm; its area is \(\frac12\times8\times6=24\,cm^2\).
+
 ## Learning activities
 
 1. Identify a parallelogram, rhombus and kite in classroom or community objects.
@@ -65,6 +71,7 @@ Example: On a map with scale 1:50,000, 4 cm represents (4\times50,000=200,000\,c
 4. A scale drawing uses 1 cm to represent 3 m. What drawing length represents 15 m?
 5. A map has a scale of 1:25,000. What actual distance is represented by 6 cm?
 6. A rectangular classroom is 12 m long and 9 m wide. Draw it using a scale of 1 cm to 3 m.
+7. A parallelogram has base 9 cm and perpendicular height 5 cm. Find its area.
 
 ## Model answers
 
@@ -75,4 +82,4 @@ Example: On a map with scale 1:50,000, 4 cm represents (4\times50,000=200,000\,c
 5. (6\times25,000=150,000\,cm=1.5\,km).
 6. Length (=4\,cm); width (=3\,cm). Draw a 4 cm by 3 cm rectangle.
 
-**Marking:** Questions 1–3: 2 marks each; Questions 4–5: 2 marks each; Question 6: 3 marks (scale conversion 2, accurate drawing 1). Total: 13 marks.
+**Marking:** Questions 1–3: 2 marks each; Questions 4–5: 2 marks each; Question 6: 3 marks (scale conversion 2, accurate drawing 1). Question 7: 2 marks. Total: 15 marks.
