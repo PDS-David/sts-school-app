@@ -1,0 +1,42 @@
+name: SS1 Visual Arts package audit
+
+on:
+  push:
+    branches: [curriculum/ss1-visual-arts-source-review-20261223]
+    paths:
+      - "docs/curriculum/incoming/ss1/student_packages/visual-arts-nerdc-2025/**"
+      - "tests/ss1/visual-arts-package.test.mts"
+      - ".github/workflows/ss1-visual-arts-package-audit.yml"
+  pull_request:
+    branches: [master]
+    paths:
+      - "docs/curriculum/incoming/ss1/student_packages/visual-arts-nerdc-2025/**"
+      - "tests/ss1/visual-arts-package.test.mts"
+      - ".github/workflows/ss1-visual-arts-package-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ss1-visual-arts-package-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package-tests:
+    name: SS1 Visual Arts — source locators, lessons and evidence registers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run Visual Arts package regression tests
+        run: node --import tsx --test tests/ss1/visual-arts-package.test.mts
