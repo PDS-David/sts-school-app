@@ -6,6 +6,7 @@
 **Source evidence:** `docs/ss1/sources/nerdc-october-2025/FOOD_AND_NUTRITION_OBJECTIVE_CROSSWALK.md`
 
 - `EVIDENCE_COMPLETION_REGISTER.csv`: 33 objective-level evidence rows, all initially `not_assessed` with subject-lead review pending.
+- `ASSESSMENT_BANK.md`: 33 source-objective-led practice prompts across 7 topics; model answers and mark allocations remain pending subject-lead verification.
 
 ## Topic coverage
 
