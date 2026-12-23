@@ -24,18 +24,16 @@ NERDC Topic 27 includes discussing steps in the management of agricultural enter
 
 Do not claim that these four questions directly assess Topic 27. Retain them as legacy/enrichment, with only a clearly labelled supporting relationship to enterprise management where appropriate.
 
-## 3. Arithmetic and accounting review
+## 3. Arithmetic and accounting review after revision
 
-1. **Q2 straight-line depreciation:** cost ₦6,000 less salvage value ₦1,000 gives depreciable amount ₦5,000; divided by five years gives ₦1,000 per year. Arithmetic is correct.
-2. **Depreciation definition:** the MCQ answer describes depreciation as “loss in value”. For accounting, the more precise definition is the systematic allocation of an asset's depreciable amount over its useful life. Market value may not decline at the same rate as accounting depreciation.
-3. **Salvage/residual value:** the expected disposal value at the end of useful life, net of disposal costs where the accounting policy requires; do not confuse it with current market value.
-4. **Fixed/current assets:** the answer's simplified distinction should be aligned with the applicable accounting convention. Current assets are expected to be realised, sold or consumed in the normal operating cycle or within the relevant reporting period; fixed/non-current assets are held for continuing use over more than one operating period.
-5. **Fixed/variable costs:** the answer correctly qualifies the distinction in the short run. Some costs may be semi-variable or step-fixed; avoid presenting all costs as perfectly fixed/variable in every context.
-6. **Equity:** assets less liabilities is correct as a basic accounting equation.
-7. **Liquidity/solvency:** liquidity concerns meeting short-term obligations when due; solvency concerns longer-term ability to meet obligations. Keep the distinction clear.
-8. **MCQ source table:** the package question object does not include the full Segun Farms table or all multiple-choice options. The answer key records that ₦2,000 is egg sales and that the printed “sales of spent layers” label is a transcription error. Restore the table and source page before the MCQ can be independently verified.
-9. **Debit/credit opening valuation:** the correct side depends on the account type and transaction context. Without the full options and account context, the keyed “debit side” cannot be independently validated.
-10. **Farm records versus accounts:** records capture operational/production and resource data; accounts organise financial transactions and position. A farm diary/inventory/production record should not be confused with a ledger account or financial statement.
+1. **Q2 straight-line depreciation:** cost ₦6,000 less salvage value ₦1,000 gives a depreciable amount of ₦5,000; divided by five years gives ₦1,000 per year. Arithmetic is correct.
+2. **Depreciation definition:** the revised farm-accounts question defines depreciation as the systematic allocation of an asset's depreciable amount over its useful life, rather than merely a fall in market value.
+3. **Salvage/residual value:** the scenario uses the estimated residual value at disposal. Subject/accounting review should confirm the terminology and whether disposal costs need mention at this level.
+4. **Asset classification:** cash is a current asset; machinery and breeding livestock are treated as fixed assets under the question's explicit assumption that the livestock are retained for breeding. Livestock held for sale would require a different classification.
+5. **Equity:** assets less liabilities is correct as a basic accounting equation. The authored scenario totals assets at ₦600,000 and equity at ₦450,000 after the ₦150,000 liability.
+6. **Liquidity/solvency:** liquidity concerns meeting short-term obligations when due; solvency concerns the longer-term ability to meet liabilities.
+7. **Fixed/variable costs:** land rent may be a fixed cost and feed used in production a variable cost in the stated short-run context. Some costs may be semi-variable or step-fixed.
+8. The former source-table/MCQ reference has been removed. The new figures and scenario are authored teaching examples, not recovered school-source data.
 
 ## 4. Owner/subject-lead decision required
 
@@ -44,6 +42,7 @@ Choose whether this unit should:
 - be moved to another class/term under the approved school scheme; or
 - be retained as optional supplementary reading without assessment weight.
 
-If retained, obtain accounting/subject-lead review of the authored scenario, asset classifications and financial terminology. The absent school source table is not expected again and is not being reconstructed. Do not delete, re-sequence or report the unit as a direct revised NERDC SS2 topic until the decision is recorded.
+If retained, obtain accounting/subject-lead review of the authored scenario, asset classifications and financial terminology. The unavailable school source table is not expected again and is not being reconstructed. Do not delete, re-sequence or report the unit as a direct revised NERDC SS2 topic until the decision is recorded.
+
 
 **Disposition:** All four questions are inventoried as authored legacy/enrichment. Q2 arithmetic is correct; the depreciation definition and table-dependent MCQ remain review items. No package JSON or answer key has changed. No source registry, database, deployment or student-delivery state has changed.
