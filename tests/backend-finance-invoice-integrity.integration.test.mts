@@ -125,6 +125,7 @@ test('invoice creation rejects invalid class/school references and validates IDs
       headers: {
         Authorization: `Bearer ${fixture.token}`,
         'Content-Type': 'application/json',
+        'x-school-code': 'primary',
       },
       body: JSON.stringify(body),
     });
@@ -214,6 +215,7 @@ test('invoice creation rechecks fee-item class ownership after a concurrent upda
       headers: {
         Authorization: `Bearer ${fixture.token}`,
         'Content-Type': 'application/json',
+        'x-school-code': 'primary',
       },
       body: JSON.stringify({
         student_id: fixture.studentId,
@@ -327,7 +329,7 @@ test('parents can read invoices only for active linked wards while finance admin
     assert.deepEqual((await unrelatedWardFilter.json() as { invoices: unknown[] }).invoices, [],
       'a parent cannot request an invoice for an unlinked student');
 
-    const financeResponse = await getInvoices(financeAdmin.token);
+    const financeResponse = await fetch(`${started.baseUrl}/invoices`, { headers: { Authorization: `Bearer ${financeAdmin.token}`, 'x-school-code': 'primary' } });
     assert.equal(financeResponse.status, 200);
     const financePayload = await financeResponse.json() as { invoices: Array<{ id: string }> };
     assert.deepEqual(
@@ -440,11 +442,12 @@ test('fee item creation rejects invalid amounts and unknown or missing campuses'
   try {
     const started = await startFinanceServer();
     server = started.server;
-    const send = (body: unknown) => fetch(`${started.baseUrl}/fee-items`, {
+    const send = (body: unknown, school = 'primary') => fetch(`${started.baseUrl}/fee-items`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${financeAdmin.token}`,
         'Content-Type': 'application/json',
+        'x-school-code': school,
       },
       body: JSON.stringify(body),
     });
@@ -455,7 +458,7 @@ test('fee item creation rejects invalid amounts and unknown or missing campuses'
     const invalidAmount = await send({ name: 'Invalid fee', amount: 0, school_code: 'primary' });
     assert.equal(invalidAmount.status, 400, 'fee amounts must be greater than zero');
 
-    const unknownSchool = await send({ name: 'Unknown campus fee', amount: 100, school_code: 'unknown' });
+    const unknownSchool = await send({ name: 'Unknown campus fee', amount: 100, school_code: 'unknown' }, 'unknown');
     assert.equal(unknownSchool.status, 400, 'fee items cannot be created for an unknown campus');
 
     const valid = await send({ name: '  Valid fee  ', amount: '125.50', class_name: 'Primary 4', school_code: 'primary' });
@@ -470,6 +473,128 @@ test('fee item creation rejects invalid amounts and unknown or missing campuses'
       await new Promise<void>(resolve => server!.close(() => resolve()));
     }
     if (createdIds.length) await query('DELETE FROM fee_items WHERE id=ANY($1::int[])', [createdIds]);
+    await query('DELETE FROM users WHERE id=$1', [financeAdmin.id]);
+  }
+});
+
+
+test('Finance Admin reads and mutates only the selected campus and records payment audit history', async () => {
+  const financeAdmin = await createInvoiceViewer('campus-scope', 'finance_admin');
+  const suffix = randomUUID();
+  const studentIds: string[] = [];
+  const invoiceIds: string[] = [];
+  const feeIds: number[] = [];
+  let server: Server | undefined;
+  try {
+    for (const [label, school] of [['primary', 'primary'], ['secondary', 'secondary']] as const) {
+      const { rows } = await query(
+        `INSERT INTO students(full_name,class_name,school_code,admission_number)
+         VALUES($1,$2,$3,$4) RETURNING id`,
+        [`BSEC31 ${label}`, school === 'primary' ? 'Primary 4' : 'JSS 1', school, `BSEC31-${label}-${suffix}`],
+      );
+      studentIds.push(String(rows[0].id));
+      const { rows: invoiceRows } = await query(
+        'INSERT INTO invoices(student_id,total,status) VALUES($1,100,\'unpaid\') RETURNING id',
+        [studentIds.at(-1)],
+      );
+      invoiceIds.push(String(invoiceRows[0].id));
+      const { rows: feeRows } = await query(
+        'INSERT INTO fee_items(school_code,name,amount) VALUES($1,$2,100) RETURNING id',
+        [school, `BSEC31 ${label} fee ${suffix}`],
+      );
+      feeIds.push(Number(feeRows[0].id));
+    }
+    const started = await startFinanceServer();
+    server = started.server;
+    const auth = { Authorization: `Bearer ${financeAdmin.token}` };
+    const noCampus = await fetch(`${started.baseUrl}/invoices`, { headers: auth });
+    assert.equal(noCampus.status, 400, 'finance-admin invoice reads require a selected campus');
+    for (const [index, school] of ['primary', 'secondary'].entries()) {
+      const response = await fetch(`${started.baseUrl}/invoices`, { headers: { ...auth, 'x-school-code': school } });
+      assert.equal(response.status, 200);
+      const payload = await response.json() as { invoices: Array<{ id: string; school_code: string }> };
+      assert.deepEqual(payload.invoices.map(row => row.id), [invoiceIds[index]]);
+      assert.ok(payload.invoices.every(row => row.school_code === school));
+      const fees = await fetch(`${started.baseUrl}/fee-items`, { headers: { ...auth, 'x-school-code': school } });
+      assert.equal(fees.status, 200);
+      const feePayload = await fees.json() as { fee_items: Array<{ id: number; school_code: string }> };
+      assert.ok(feePayload.fee_items.every(row => row.school_code === school));
+      assert.ok(feePayload.fee_items.some(row => row.id === feeIds[index]));
+    }
+
+    const wrongCampusUpdate = await fetch(`${started.baseUrl}/invoices/${invoiceIds[0]}/status`, {
+      method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json', 'x-school-code': 'secondary' },
+      body: JSON.stringify({ status: 'paid' }),
+    });
+    assert.equal(wrongCampusUpdate.status, 404, 'a campus switch cannot mutate an invoice from another campus');
+    const unchanged = await query('SELECT status FROM invoices WHERE id=$1', [invoiceIds[0]]);
+    assert.equal(unchanged.rows[0].status, 'unpaid');
+
+    const validUpdate = await fetch(`${started.baseUrl}/invoices/${invoiceIds[0]}/status`, {
+      method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json', 'x-school-code': 'primary' },
+      body: JSON.stringify({ status: 'paid' }),
+    });
+    assert.equal(validUpdate.status, 200);
+    const audit = await query(
+      "SELECT action,school_code,metadata FROM audit_log WHERE entity='invoice' AND entity_id=$1 ORDER BY id DESC LIMIT 1",
+      [invoiceIds[0]],
+    );
+    assert.equal(audit.rows[0].action, 'update_invoice_status');
+    assert.equal(audit.rows[0].school_code, 'primary');
+    assert.equal(audit.rows[0].metadata.new_status, 'paid');
+  } finally {
+    if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
+    if (invoiceIds.length) await query('DELETE FROM invoices WHERE id=ANY($1::uuid[])', [invoiceIds]);
+    if (feeIds.length) await query('DELETE FROM fee_items WHERE id=ANY($1::int[])', [feeIds]);
+    if (studentIds.length) await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]);
+    await query('DELETE FROM users WHERE id=$1', [financeAdmin.id]);
+  }
+});
+
+test('Operations Admin and teachers cannot call finance write endpoints directly', async () => {
+  const ids: string[] = [];
+  const tokens: Record<string, string> = {};
+  for (const role of ['admin', 'teacher'] as const) {
+    const username = `BSEC32-${role}-${randomUUID()}`;
+    const { rows } = await query(
+      `INSERT INTO users(username,password_hash,role,full_name,school_code,is_active,pending_admin_review)
+       VALUES($1,'test-hash',$2,$3,'primary',TRUE,FALSE) RETURNING id`,
+      [username, role, `BSEC32 ${role}`],
+    );
+    const id = String(rows[0].id); ids.push(id);
+    tokens[role] = signAccess({ id, username, role, school_code: 'primary', assigned_class: null, assigned_subject_ids: [] });
+  }
+  let server: Server | undefined;
+  try {
+    const started = await startFinanceServer(); server = started.server;
+    for (const role of ['admin', 'teacher'] as const) {
+      const response = await fetch(`${started.baseUrl}/fee-items`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${tokens[role]}`, 'Content-Type': 'application/json', 'x-school-code': 'primary' },
+        body: JSON.stringify({ name: 'Denied fee', amount: 10, school_code: 'primary' }),
+      });
+      assert.equal(response.status, 403, `${role} must be denied even when calling the API directly`);
+    }
+  } finally {
+    if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
+    if (ids.length) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [ids]);
+  }
+});
+
+test('Finance Admin role revocation is enforced on the next authenticated request', async () => {
+  const financeAdmin = await createInvoiceViewer('revocation', 'finance_admin');
+  let server: Server | undefined;
+  try {
+    const started = await startFinanceServer(); server = started.server;
+    await query("UPDATE users SET role='student' WHERE id=$1", [financeAdmin.id]);
+    const response = await fetch(`${started.baseUrl}/fee-items`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${financeAdmin.token}`, 'Content-Type': 'application/json', 'x-school-code': 'primary' },
+      body: JSON.stringify({ name: 'Revoked role fee', amount: 10, school_code: 'primary' }),
+    });
+    assert.equal(response.status, 403, 'database role changes must override stale JWT role claims');
+  } finally {
+    if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
     await query('DELETE FROM users WHERE id=$1', [financeAdmin.id]);
   }
 });
