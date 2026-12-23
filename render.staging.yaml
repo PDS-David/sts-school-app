@@ -7,7 +7,7 @@ services:
     branch: testing/student-staging-environment-20261223
     rootDir: backend
     buildCommand: npm install --include=dev && npm run build
-    startCommand: npm run start
+    startCommand: npm run db:bootstrap && npm run start
     healthCheckPath: /health/ready
     autoDeployTrigger: off
     envVars:
