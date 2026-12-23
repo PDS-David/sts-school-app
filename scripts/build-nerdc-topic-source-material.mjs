@@ -68,6 +68,9 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
   if (sourceId === 'JSS1_ENGLISH' && officialPage === '6' && topic === 'Reading Passages to Answer Literal, Inferential and Critical Questions') {
     return 'Answer Literal,';
   }
+  if (sourceId === 'JSS1_ENGLISH' && officialPage === '9' && topic === 'Parts of speech: Adverbs, Conjunctions, Prepositions and Interjections') {
+    return 'Adverbs,';
+  }
   return sourceHeadingFor(sourceId, topic, officialPage);
 }
 
