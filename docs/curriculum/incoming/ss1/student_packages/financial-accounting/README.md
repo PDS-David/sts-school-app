@@ -1,5 +1,7 @@
 # SS 1 Financial Accounting — revised NERDC student package
 
+- `EVIDENCE_COMPLETION_REGISTER.csv`: 87 objective-level evidence rows, all initially `not_assessed` with subject-lead review pending.
+
 ## Scope and source
 Based on the October 2025 NERDC Senior Secondary Financial Accounting curriculum. Source PDF: `NERDC-FA-SS1-curriculum.pdf`; SHA-256 `ace211b9c02d7a96219a1ac2f981a995bc1e379f7817a3d7112074f42851091d`. The 17 topic pages are PDF pages 12–32, with printed topic footers 1–21; physical pages 19, 25, 27 and 31 are continuation pages, not additional topics.
 
