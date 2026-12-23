@@ -47,9 +47,9 @@ jobs:
           python scripts/ss1/build_nerdc_home_management_package.py \
             --pdf "$RUNNER_TEMP/nerdc-home-management-ss1.pdf" \
             --output-dir docs/curriculum/incoming/ss1/student_packages/home-management-nerdc-2025
-          pdftotext -layout -enc UTF-8 -eol unix \
-            "$RUNNER_TEMP/nerdc-home-management-ss1.pdf" \
-            "$RUNNER_TEMP/home-management-source-extract.txt"
+          python scripts/ss1/extract_nerdc_home_management.py \
+            --pdf "$RUNNER_TEMP/nerdc-home-management-ss1.pdf" \
+            --output "$RUNNER_TEMP/home-management-source-extract.md"
       - name: Validate generated package
         run: node --test tests/ss1-home-management-package.test.mts
       - name: Commit generated draft package
@@ -71,6 +71,6 @@ jobs:
           name: ss1-home-management-nerdc-source-review
           path: |
             ${{ runner.temp }}/nerdc-home-management-ss1.pdf
-            ${{ runner.temp }}/home-management-source-extract.txt
+            ${{ runner.temp }}/home-management-source-extract.md
           if-no-files-found: error
           retention-days: 7
