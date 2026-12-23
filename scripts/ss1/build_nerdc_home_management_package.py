@@ -116,10 +116,10 @@ def main():
         if not objs: raise SystemExit(f"No objectives extracted for topic {n}: {title}")
         tid=f"SS1-HM-NERDC25-T{n:02d}"
         topics.append([tid,"SS1","Home Management","October 2025",n,theme,title,printed,end_printed,physical,end_physical,"NERDC_SOURCE"])
-        source_content = "\n\n".join("\n".join(clean_column(pg,220,340)) for pg in topic_pages).strip()
-        source_key = "\n\n".join("\n".join(clean_column(pg,340,455)) for pg in topic_pages).strip()
-        source_activities = "\n\n".join("\n".join(clean_column(pg,455,575)) for pg in topic_pages).strip()
-        source_resources = "\n\n".join("\n".join(clean_column(pg,575,690)) for pg in topic_pages).strip()
+        source_content = "\n\n".join("\n".join(clean_column(pg,220,335)) for pg in topic_pages).strip()
+        source_key = "\n\n".join("\n".join(clean_column(pg,335,445)) for pg in topic_pages).strip()
+        source_activities = "\n\n".join("\n".join(clean_column(pg,445,565)) for pg in topic_pages).strip()
+        source_resources = "\n\n".join("\n".join(clean_column(pg,565,695)) for pg in topic_pages).strip()
         source_evaluation = "\n\n".join("\n".join(clean_column(pg,690,830)) for pg in topic_pages).strip()
         for oid,objective in objs:
             objectives.append([f"{tid}-OBJ{oid:02d}","SS1","Home Management","October 2025",n,theme,title,objective,"NERDC_SOURCE_TEXT_EXTRACTION_PENDING_VISUAL_QA",printed,physical,"pending_visual_and_subject_lead_review"])
