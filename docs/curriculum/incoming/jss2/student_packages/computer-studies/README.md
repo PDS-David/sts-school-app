@@ -2,6 +2,9 @@
 
 **Package status: incoming draft; not approved for student delivery or database import.**
 
+
+- `EVIDENCE_COMPLETION_REGISTER.csv` contains 30 objective-level evidence rows. Every row starts as `not_assessed`; teacher/subject review remains pending.
+
 ## Source and coverage
 
 - Original source: `E- note Jss 2.pptx` in `docs/curriculum/sources/JSS2-original.zip`.
