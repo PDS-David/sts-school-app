@@ -6,6 +6,10 @@ import express from 'express';
 import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import financeRouter from '../backend/src/routes/finance.js';
+import studentsRouter from '../backend/src/routes/students.js';
+import registrationsRouter from '../backend/src/routes/registrations.js';
+import adminRouter from '../backend/src/routes/admin.js';
+import messagesRouter from '../backend/src/routes/messages.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
 
 after(async () => {
@@ -593,6 +597,44 @@ test('Finance Admin role revocation is enforced on the next authenticated reques
       body: JSON.stringify({ name: 'Revoked role fee', amount: 10, school_code: 'primary' }),
     });
     assert.equal(response.status, 403, 'database role changes must override stale JWT role claims');
+  } finally {
+    if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
+    await query('DELETE FROM users WHERE id=$1', [financeAdmin.id]);
+  }
+});
+
+
+test('Finance Admin is limited to the explicit registration-review exception, not Operations Admin, messaging or student-detail APIs', async () => {
+  const financeAdmin = await createInvoiceViewer('api-boundaries', 'finance_admin');
+  let server: Server | undefined;
+  try {
+    const app = express();
+    app.use(express.json());
+    app.use('/finance', financeRouter);
+    app.use('/students', studentsRouter);
+    app.use('/registrations', registrationsRouter);
+    app.use('/admin', adminRouter);
+    app.use('/messages', messagesRouter);
+    const startedServer = app.listen(0, '127.0.0.1');
+    await new Promise<void>((resolve, reject) => {
+      startedServer.once('listening', resolve);
+      startedServer.once('error', reject);
+    });
+    server = startedServer;
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const headers = { Authorization: `Bearer ${financeAdmin.token}` };
+
+    const registrations = await fetch(`${base}/registrations/pending`, { headers });
+    assert.equal(registrations.status, 200, 'the owner-authorised narrow registration review is available');
+
+    const operationsUsers = await fetch(`${base}/admin/users`, { headers });
+    assert.equal(operationsUsers.status, 403, 'Finance Admin cannot enter Operations Admin user management');
+
+    const messages = await fetch(`${base}/messages`, { headers });
+    assert.equal(messages.status, 403, 'Finance Admin has no message-read permission');
+
+    const studentDetail = await fetch(`${base}/students/${randomUUID()}`, { headers });
+    assert.equal(studentDetail.status, 403, 'Finance Admin cannot use the broad student detail endpoint');
   } finally {
     if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
     await query('DELETE FROM users WHERE id=$1', [financeAdmin.id]);
