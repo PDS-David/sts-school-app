@@ -287,7 +287,7 @@ test('loads the SS2 Agricultural Science package with source assessment coverage
   assert.ok(pkg.open_items.length >= 5);
   assert.ok(pkg.open_items.some(item => item.blocks_delivery));
   assert.ok(pkg.open_items.some(item => !item.blocks_delivery));
-  assert.equal(pkg.open_items.length, 47);
+  assert.equal(pkg.open_items.length, 48);
   assert.equal(pkg.open_items.filter(item => !item.blocks_delivery).length, 1);
   const soilPracticals = pkg.open_items.find(item => item.id === 'AG2-T1-SOIL-PRACTICALS');
   assert.ok(soilPracticals);
