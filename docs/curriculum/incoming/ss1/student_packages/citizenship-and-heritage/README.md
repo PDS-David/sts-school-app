@@ -1,5 +1,7 @@
 # SS 1 Citizenship and Heritage Studies — revised NERDC student package
 
+- `EVIDENCE_COMPLETION_REGISTER.csv`: 145 objective-level evidence rows, all initially `not_assessed` with subject-lead review pending.
+
 ## Source and scope
 Based on the October 2025 NERDC Citizenship and Heritage Studies SSS 1 curriculum. The owner-upload manifest records `NERDC-CITIZENSHIP-SS1-curriculum.pdf`, 51 pages, SHA-256 `760290ce2a65169f2ca34b4a4efc1c5c20ace91ed8ac4c76be349118d86b06fa`. The official NERDC subject-offering notice identifies Citizenship and Heritage Studies as one of the five core and compulsory SSS subjects.
 
