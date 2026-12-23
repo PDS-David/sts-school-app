@@ -5,6 +5,9 @@
 **Source bundle:** `docs/curriculum/nerdc-source-material/JSS1_ENGLISH.json`  
 **Source SHA-256:** `b7d866a706627d80429a88c0c35654a3138605d8b764d3d57e87f073085673b5`.
 
+- `TOPIC_EVIDENCE_COMPLETION_REGISTER.csv`: 17 topic-level evidence records, initially `not_assessed`; the current source register is not a full objective-level enumeration.
+- `ASSESSMENT_BANK.md`: 17 topic-level practice prompts; model answers and mark allocations remain pending subject-lead review.
+
 ## Scope and coverage
 
 The verified source bundle contains 17 topics in the printed page order. This package provides 17 original learner-facing lessons. Each lesson includes the source locator, learning outcome, learning objectives, explanations, activities, assessment and model answers or marking guidance.
