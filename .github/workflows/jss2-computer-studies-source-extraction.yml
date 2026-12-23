@@ -6,6 +6,7 @@ on:
       - curriculum/agent1-completion-20261223
     paths:
       - 'scripts/extract_jss2_computer_studies_pptx.py'
+      - 'scripts/extract_jss2_english_t1_docx.py'
       - 'docs/curriculum/sources/JSS2-original.zip'
       - 'docs/curriculum/incoming/jss2/**'
       - '.github/workflows/jss2-computer-studies-source-extraction.yml'
@@ -32,6 +33,11 @@ jobs:
           python3 scripts/extract_jss2_computer_studies_pptx.py \
             --archive docs/curriculum/sources/JSS2-original.zip \
             --output docs/curriculum/incoming/jss2/computer-studies-t1-source-extract.md
+      - name: Extract fingerprint-verified school English T1 DOCX
+        run: |
+          python3 scripts/extract_jss2_english_t1_docx.py \
+            --archive docs/curriculum/sources/JSS2-original.zip \
+            --output docs/curriculum/incoming/jss2/english-t1-school-source-extract.md
       - name: Refresh JSS2 incoming-package manifest
         run: |
           cd docs/curriculum/incoming/jss2
@@ -58,5 +64,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: jss2-computer-studies-source-text
-          path: docs/curriculum/incoming/jss2/computer-studies-t1-source-extract.md
+          path: |
+            docs/curriculum/incoming/jss2/computer-studies-t1-source-extract.md
+            docs/curriculum/incoming/jss2/english-t1-school-source-extract.md
           if-no-files-found: error
