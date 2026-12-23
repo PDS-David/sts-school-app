@@ -184,7 +184,14 @@ jobs:
               for r in old_sources:
                   if r.get("process_status")=="unsupported_format":
                       out.write(f"- {r['archive_path']} ({r['term_folder']}, SHA-256 {r['sha256']}): remains unsupported by the importer; the associated 11 Computer Studies T1 scheme rows remain held.\n")
-              out.write("\nThis report compares the actual importer plan with the pinned baseline; it does not force counts to match.\n")
+              for r in old_sources:
+                  if "SOCIAL STUDIES" in r["archive_path"].upper() and "1ST TERM" in r["archive_path"].upper():
+                      nested_hash=r.get("nested_zip_copy_sha256","")
+                      match=next((n for n in nested_sources if n["sha256"]==nested_hash),None)
+                      out.write("- Social Studies top-level revised/expanded edition: "+r["archive_path"]+" SHA-256 "+r["sha256"]+" ("+r["process_status"]+").\\n")
+                      out.write("- Social Studies nested ZIP edition: SHA-256 "+nested_hash+"; "+(match["archive_path"] if match else "NOT FOUND in nested ZIP audit")+"; distinct earlier 2023 edition.\\n")
+                      if not match: raise SystemExit("Nested Social Studies source hash was not found in audited ZIP members.")
+              out.write("\\nThis report compares the actual importer plan with the pinned baseline; it does not force counts to match.\\n")
           print(f"Baseline rows={len(old)}; current rows={len(new)}; baseline source records={len(old_sources)}; current archive members={len(actual_sources)}")
           PY
       - name: Publish evidence summary
