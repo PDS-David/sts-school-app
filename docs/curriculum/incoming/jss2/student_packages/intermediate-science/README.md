@@ -7,7 +7,7 @@
 
 The legacy school subject is labelled **Basic Science**. The revised NERDC JSS subject is **Intermediate Science**. The official subject list confirms the revised name; this package uses the NERDC subject name and preserves the legacy label only for crosswalks. It does not change the application's subject catalogue or navigation.
 
-The full NERDC source contains 42 topics (printed pages 1–52). `TOPIC_REGISTER.csv` lists all 42 topics and their physical PDF page locators. Thirteen topics now have authored lessons: Drought, Deforestation, Oil Spillage, Growth and Developmental Changes, Growth and Developmental Stages of Plants, and Growth and Developmental Stages of Animals. The First-Term Week 6 gap in the legacy Basic Science scheme is separately filled by `../basic-science/WEEK6_GROWTH_AND_DEVELOPMENTAL_CHANGES.md`. The remaining 36 topics are tracked as not yet authored; they are not represented as complete.
+The full NERDC source contains 42 topics (printed pages 1–52). `TOPIC_REGISTER.csv` lists all 42 topics and their physical PDF page locators. Seventeen topics now have authored lessons: Drought, Deforestation, Oil Spillage, Growth and Developmental Changes, Growth and Developmental Stages of Plants, and Growth and Developmental Stages of Animals. The First-Term Week 6 gap in the legacy Basic Science scheme is separately filled by `../basic-science/WEEK6_GROWTH_AND_DEVELOPMENTAL_CHANGES.md`. The remaining 36 topics are tracked as not yet authored; they are not represented as complete.
 
 ## Current lesson inventory
 
@@ -23,8 +23,12 @@ The full NERDC source contains 42 topics (printed pages 1–52). `TOPIC_REGISTER
 | Animal Resources | 13 | 11-animal-resources.md | Complete |
 | Chemicals | 14 | 12-chemicals-and-safety.md | Complete |
 | Resources from Non-living Matter | 16 | 13-solid-minerals-and-nonliving-resources.md | Complete |
+| Potential Energy | 17 | 14-potential-energy.md | Complete |
+| Kinetic Energy | 19 | 15-kinetic-energy.md | Complete |
+| Thermal Energy | 21 | 16-thermal-energy.md | Complete |
+| Work, Energy and Power | 22 | 17-work-energy-and-power.md | Complete |
 | Growth and Developmental Changes | 7 | ../basic-science/WEEK6_GROWTH_AND_DEVELOPMENTAL_CHANGES.md | Complete |
 | Growth and Developmental Stages of Plants | 9 | PLANT_GROWTH_AND_DEVELOPMENTAL_STAGES.md | Complete |
 | Growth and Developmental Stages of Animals | 11 | ANIMAL_GROWTH_AND_DEVELOPMENTAL_STAGES.md | Complete |
 
-**Completion:** 13/42 NERDC topics authored; 29 topics remain. The full source inventory is in `TOPIC_REGISTER.csv`.
+**Completion:** 17/42 NERDC topics authored; 25 topics remain. The full source inventory is in `TOPIC_REGISTER.csv`.
