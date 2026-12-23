@@ -77,6 +77,9 @@ router.get('/', requirePerm('students.read'), async (req, res) => {
   const effectiveSchool = scope.schoolCode;
   const effectiveClass = scope.className;
   if (user.role === 'finance_admin') {
+    const selectedSchool = req.header('x-school-code')?.trim();
+    if (!selectedSchool) return res.status(400).json({ error: 'Select a school before looking up invoice students.' });
+    if (selectedSchool !== effectiveSchool) return res.status(403).json({ error: 'Student lookup must match the selected finance campus.' });
     const { rows: schools } = await query('SELECT 1 FROM schools WHERE code=$1', [effectiveSchool]);
     if (!schools[0]) return res.status(400).json({ error: 'Select a valid school.' });
   }
