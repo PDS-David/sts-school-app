@@ -132,3 +132,20 @@ At PR head `effaa17c64d3d736d6124e17ce7deafb021097d0`, GitHub Actions had queued
 The 52 registered assets comprise 42 source-derived assets with reuse `PENDING` and 10 original authored SVGs with reuse `PERMITTED`. All 52 remain content-approval `PENDING` and verification `DEFERRED`; none is cleared for student delivery. The practical/asset restrictions and area-by-area review are recorded in [`AGRICULTURAL_SCIENCE_PRACTICAL_VISUAL_SAFETY_RIGHTS_REVIEW_20261223.md`](AGRICULTURAL_SCIENCE_PRACTICAL_VISUAL_SAFETY_RIGHTS_REVIEW_20261223.md).
 
 The review distinguishes lesson descriptions from demonstrated learner competence. Soil tests, sprinkler use, nursery transplanting, machinery maintenance, feed formulation and disease/pest identification each require approved procedures, apparatus, safety controls and observable assessment evidence. No practical or visual asset is cleared by the present audit.
+
+## 10. Full package practice-item mapping reconciliation
+
+All **195 package practice items** now have an item-level assessment disposition in the 19 term/week assessment-map documents:
+
+| Term | Assessment-map files | Practice items mapped |
+|---|---:|---:|
+| First Term | 8 | 150 |
+| Second Term | 6 | 24 |
+| Third Term | 5 | 21 |
+| **Total** | **19** | **195** |
+
+A direct ID-set comparison found 195 unique package practice IDs, 195 unique mapped IDs, no package item without a map row and no map row pointing to a nonexistent package item. The map rows distinguish direct NERDC evidence, supporting evidence, partial evidence, legacy/enrichment and items that remain unverified; mapping presence does not mean that every objective is fully assessed or approved.
+
+The four affected maps were reconciled after the latest question edits: pasture uses common-name examples with an explicit species-verification gate; crop pests now distinguish mouthpart anatomy from feeding damage; agricultural economics calculations include complete authored data; and the farm-accounts question contains its complete scenario rather than relying on an absent source table.
+
+A repository test now asserts this 195-to-195 item-level mapping. Formal CI remains the final executable confirmation.
