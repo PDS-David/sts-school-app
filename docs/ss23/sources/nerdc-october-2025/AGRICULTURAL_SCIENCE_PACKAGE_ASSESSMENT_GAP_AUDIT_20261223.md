@@ -1,0 +1,58 @@
+# SS2 Agricultural Science — package and assessment gap audit (2026-12-23)
+
+**Branch:** `curriculum/ss2-nerdc-source-intake-20261222`  
+**Pull request:** [#1244](https://github.com/PDS-David/sts-school-app/pull/1244) — draft, not merged  
+**Package:** `backend/src/db/ss23/subjects/agricultural-science.json`  
+**Purpose:** implementation-stage inventory of the current package; this is not approval or student-delivery clearance.
+
+## 1. Current package inventory
+
+The current branch package contains:
+
+| Area | Count | Interpretation |
+|---|---:|---|
+| Lesson units | 19 | All remain `DRAFT`; content approval is `PENDING`; verification is `DEFERRED`. |
+| Practice items | 195 | 128 retain the historical `ORIGINAL_SOURCE` question-origin label; 67 are explicitly `AUTHORED_SUPPLEMENT`. |
+| Answer origins | 195 authored supplements | The answers, explanations and marking guides are authored; they are not certified as verbatim school-source answer keys. |
+| Coverage records | 116 | These include school-source mappings, external-reference mappings and issue/asset records; they are not 116 NERDC performance objectives. |
+| Coverage records marked `PARTIAL` | 25 | Evidence gaps remain. |
+| Coverage records marked `UNRESOLVED` | 5 | Decisions or technical reconciliation remain open. |
+| Coverage records marked `MARKER` | 4 | Administrative/source markers, not completed lesson objectives. |
+| Open items | 47 | These remain explicit blockers or review actions. |
+| Registered assets | 52 | Registration does not itself establish that an asset is rights-cleared or approved for student use. |
+| External reference records | 48 | Factual references support technical reconciliation; they do not substitute for subject-lead review. |
+
+A structural check of all 195 practice records found no missing ID, question, answer, numeric mark total or mark-by-mark allocation whose sum differs from the stated marks. This is a data-shape check only; it does not certify subject accuracy, source fidelity or assessment validity.
+
+## 2. Source-fidelity limitation
+
+The supplied SS2 ZIP is the complete and final source collection. The three school-term Agricultural Science DOC files named in the source registry are not present in it and are unavailable. They will not be requested again.
+
+Accordingly:
+
+- The 128 questions carrying the legacy `ORIGINAL_SOURCE` label must be described as **legacy-source-labelled but unverified**. Their exact wording, original page locators, diagrams and table dependencies cannot be independently certified against the absent school DOC files.
+- Historical hashes and source-registry metadata are retained as historical records; they do not prove that the missing files were re-read or re-hashed in this audit.
+- The 195 authored answer records are authored model answers and marking guides, not recovered original school answer keys.
+- Any missing source-dependent question stimulus must be replaced only by a self-contained, clearly labelled `AUTHORED_SUPPLEMENT` with all required text, data/table/diagram, answer and mark-by-mark rubric. It must not be represented as a transcription of the unavailable school material.
+- Do not fabricate original wording, page references, image contents or source provenance.
+
+## 3. Delivery and curriculum interpretation
+
+The package has 19 units against a 27-topic, 108-performance-objective NERDC curriculum. Eight units form the more detailed first-term package sequence; the remaining eleven later-term units are short candidate units, generally carrying only a small practice set. Their presence is not evidence that the complete topic content, practical skills or assessment coverage has been implemented.
+
+The objective matrix and five objective-evidence reviews remain the controlling audit records. A candidate topic title or a coverage row marked `SUPPORTED` does not, by itself, close an objective. Closure still requires a precise lesson locator, objective-specific teaching evidence, appropriate practical/activity evidence where required, and a matching assessment with a reviewed answer and marking guide.
+
+## 4. Assessment and implementation priorities
+
+1. **First-term assessment reconciliation:** verify the question-to-objective map for each existing unit; ensure each question is self-contained and that no student-facing item depends on an absent diagram, table or unprovided page.
+2. **Unresolved source-dependent item:** retain the malformed Week 4–5 question as ungraded/unresolved; do not infer its intended wording.
+3. **Later-term coverage:** convert the detailed corrective lesson drafts into package-ready units and assessments only after technical checks, preserving their unsequenced status until school term/week placement is confirmed.
+4. **Specialist-sensitive assessment:** keep crop disease, pest identification/control, pasture species, animal nutrition and practical tasks blocked pending appropriate subject/technical review.
+5. **Rights and safety:** exclude watermarked or third-party figures from student delivery unless reuse rights are documented; keep hazardous machinery, chemical handling and veterinary procedures within the existing supervision restrictions.
+6. **Package validation:** rerun package schema, integrity, source-validation and student-delivery tests after each package change. Do not change any unit to approved/verified or enable delivery merely because automated checks pass.
+
+## 5. Verification status at this checkpoint
+
+At the latest observed PR head, `ce7006e77d399eac2be7794c7284a626962cb364`, the SS23 package contract tests and SS23 package integrity gate had completed successfully. The combined teacher workflow validation was still in progress, and SS2/SS3 source validation was pending. These are not yet a complete green check set.
+
+**Disposition:** keep PR #1244 open and draft; keep the package `PENDING`, all units `DRAFT`, and student delivery disabled. No merge or deployment is authorised by this audit.
