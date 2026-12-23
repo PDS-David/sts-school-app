@@ -27,7 +27,7 @@
 |---|---|---|
 | PO-13-01 meaning/uses | Q1 and pasture review question. | Candidate direct written evidence; verify forage uses and ensure pasture/forage definitions remain distinct. |
 | PO-13-02 types/characteristics | Q1, Q2, pasture review and MCQ. | Candidate written evidence; compare against complete NERDC type/characteristic list. |
-| PO-13-03 common grasses/legumes | Pasture review botanical list and MCQ Gamba classification. | Candidate recall only. Requires verified local specimens/photos and learner identification record. |
+| PO-13-03 common grasses/legumes | Pasture review common-name examples and MCQ Gamba classification. | Candidate recall only. Common names are not a definitive botanical key; requires verified local specimens/photos and learner identification record. |
 | PO-13-04 establishment/management | Q2 and MCQ productivity factors. | Partial: management concepts appear, but establishment sequence, planting method, site preparation, grazing management and renovation are not assessed comprehensively. |
 
 ## 4. Marking and technical review findings
