@@ -42,7 +42,11 @@ test('SS1 Visual Arts objective register contains 89 unique exact page locators'
   assert.equal(new Set(ids).size, 89);
   assert.match(text, /official_printed_page,physical_pdf_page/);
   assert.match(text, /Performance Objectives column, item/);
-  assert.ok(rows.every(line => Number(line.split(',')[8]) === Number(line.split(',')[7]) + 11));
+  assert.ok(rows.every(line => {
+    const match = line.match(/,(\\d+),(\\d+),"Performance Objectives column, item \\d+"/);
+    assert.ok(match, line);
+    return Number(match[2]) === Number(match[1]) + 11;
+  }));
 });
 
 test('SS1 Visual Arts alignment leaves school terms and offering unconfirmed', () => {
