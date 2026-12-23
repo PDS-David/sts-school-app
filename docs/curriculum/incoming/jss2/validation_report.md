@@ -172,3 +172,9 @@ Four additional lessons now cover Potential Energy, Kinetic Energy, Thermal Ener
 
 Three additional lessons now cover Crude Oil and Petrochemicals, Refining Crude Oil and Technology Materials. Source pages were visually inspected; NNPC sources support refinery location/status notes. The Intermediate Science package now has 20/42 topics authored and 22 remaining. See `student_packages/intermediate-science/TOPIC_REGISTER.csv` and `VALIDATION.md`. No production import occurred.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science Topics 21–24 update
+
+Four lessons now cover Geometric Construction: Circles, Triangles, Polygons and Plane Figures. The source pages were visually inspected and construction steps were checked. The Intermediate Science package now has 24/42 topics authored and 18 remaining. See `student_packages/intermediate-science/TOPIC_REGISTER.csv` and `VALIDATION.md`. No production import occurred.
+
