@@ -177,6 +177,53 @@ try {
   });
   assert.ok(wrongSchool.error);
 
+
+  const primary1TopicId = topicIds.get('primary/Primary 1');
+  const primary1Token = tokens.get('primary/Primary 1');
+  const topicAssessment = await request(`/learning/topics/${primary1TopicId}/complete`, {
+    method: 'POST', token: primary1Token, body: {},
+  });
+  assert.equal(topicAssessment.ok, true);
+  assert.equal(topicAssessment.assessment_status, 'open');
+  assert.ok(topicAssessment.practice_questions.length >= 5);
+  assert.ok(topicAssessment.practice_questions.every(q => q.explanation.length >= 8));
+
+  const availableAssessments = await request('/learning/assessments', { token: primary1Token });
+  const generatedAssessment = availableAssessments.assessments.find(a =>
+    a.class_name === 'Primary 1' && String(a.title).includes('STS QA-only learning fixture'));
+  assert.ok(generatedAssessment, 'the generated topic assessment must appear in the Primary 1 student assessment list');
+  const assessmentQuestions = await request(`/learning/assessments/${generatedAssessment.id}/questions`, {
+    token: primary1Token,
+  });
+  assert.ok(assessmentQuestions.questions.length >= 5);
+  assert.ok(assessmentQuestions.questions.every(q => !Object.hasOwn(q, 'correct_keys')),
+    'students must not receive answer keys before submitting');
+
+  if (!generatedAssessment.already_submitted) {
+    const answers = Object.fromEntries(assessmentQuestions.questions.map(q => [String(q.id), 'A']));
+    const submitted = await request(`/learning/assessments/${generatedAssessment.id}/submit`, {
+      method: 'POST', token: primary1Token, body: { answers },
+    });
+    assert.equal(Number(submitted.auto_score), assessmentQuestions.questions.length);
+    assert.equal(Number(submitted.submission.total_score), assessmentQuestions.questions.length);
+    const duplicate = await request(`/learning/assessments/${generatedAssessment.id}/submit`, {
+      method: 'POST', token: primary1Token, body: { answers }, expectedStatus: 409,
+    });
+    assert.ok(duplicate.error);
+  } else {
+    assert.equal(Number(generatedAssessment.my_score), assessmentQuestions.questions.length);
+  }
+  const afterSubmission = await request('/learning/assessments', { token: primary1Token });
+  const savedAssessment = afterSubmission.assessments.find(a => Number(a.id) === Number(generatedAssessment.id));
+  assert.equal(savedAssessment.already_submitted, true);
+  assert.equal(Number(savedAssessment.my_score), assessmentQuestions.questions.length);
+  const passed = await pool.query(
+    'SELECT passed,score_percent FROM topic_completions WHERE topic_id=$1 AND student_id=(SELECT id FROM students WHERE user_id=(SELECT id FROM users WHERE username=$2))',
+    [primary1TopicId, 'staging_qa_primary_primary_1'],
+  );
+  assert.equal(passed.rows[0]?.passed, true);
+  assert.equal(Number(passed.rows[0]?.score_percent), 100);
+
   console.log(JSON.stringify({ result: 'PASS', classes: journeys, crossClassDenied: true, crossSchoolDenied: true }));
 } finally {
   // The parent E2E runner owns and closes the shared PostgreSQL pool.
