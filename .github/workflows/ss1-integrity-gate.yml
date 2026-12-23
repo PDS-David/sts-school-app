@@ -57,3 +57,9 @@ jobs:
         run: node --import tsx backend/src/db/ss1/validateSubjectPackages.ts
       - name: Run Yoruba package regressions
         run: node --import tsx --test tests/ss1/yoruba.package.test.mts
+      - name: JSS2 source-backed package and evidence-register regressions
+        run: |
+          node --import tsx --test \
+            tests/jss2-computer-studies-package.test.mts \
+            tests/jss2-english-nerdc-package.test.mts \
+            tests/jss2-nigerian-history-nerdc-package.test.mts
