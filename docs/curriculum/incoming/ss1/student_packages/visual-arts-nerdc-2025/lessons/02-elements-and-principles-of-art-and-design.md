@@ -51,22 +51,6 @@ and principles of art
 and design and how 
 they interact with each 
 other in an artwork.
-Students are guided to: 
-1. Participate in an 
-interactive class to 
-discuss the meaning 
-of elements and 
-principles of art and 
-design and how they 
-interact with each 
-other in an artwork. 
-2. Individually 
-demonstrate how to 
-apply the elements 
-and principles of art 
-and design for 
-creative expressions 
-in drawing.
 Critical thinking as 
 students think 
 imaginatively and 
@@ -97,31 +81,9 @@ and principles of art
 and design for 
 creative expressions 
 in drawing.
- Design chart
-template 
- Sketch books 
- Cardboard papers 
- B-Grade Pencils 
- Pens 
- Rulers 
- Sharpeners 
- Cutters  
- Erasers.
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. discuss the elements 
-of art and design; 
-2. explain the principles 
-of art and design; 
-3. illustrate how 
-elements and 
-principles of art and 
-design interact by 
-sketching a simple 
-drawing 
-composition.
  Design chart
 template 
  Sketch books 

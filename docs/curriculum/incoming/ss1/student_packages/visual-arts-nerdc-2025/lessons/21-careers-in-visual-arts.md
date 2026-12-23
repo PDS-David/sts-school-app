@@ -25,19 +25,6 @@ Knowledge
 1. Overview of visual arts 
 careers: 
  Painter, sculptor,
-Research and 
-problem solving as 
-students produce 
-new knowledge 
-based on research of 
-existing information 
-and concepts and 
-sound judgment in 
-developing viable 
-solutions, while 
-searching the internet 
-to identify possible 
-careers options.
 illustrator, graphic 
 designer 
  Art teacher, curator,
@@ -52,15 +39,6 @@ therapist, etc.
 3. Educational paths: 
  training 
  Importance of passion,
-Collaboration as 
-student are open and 
-responsive to new 
-and diverse 
-perspectives, while 
-brainstorming on the 
-skills needed for 
-careers in the visual 
-arts.
 continuous learning, 
 and professionalism.
 Skill 
@@ -85,22 +63,6 @@ solutions, while
 searching the internet 
 to identify possible 
 careers options.
-Students are guided
-to: 
-1. Search the internet 
-to identify possible 
-careers options. 
-2. Work in groups to 
-brainstorm on the 
-skills needed for 
-careers in the visual 
-arts and present 
-findings in class. 
-3. Participate in a 
-discussion on the 
-skills and qualities 
-needed for success 
-in arts careers.
 Collaboration as 
 student are open and 
 responsive to new 
@@ -114,7 +76,6 @@ arts.
 ## NERDC learning activities
 
 Students are guided
- Career charts or
 to: 
 1. Search the internet 
 to identify possible 
@@ -130,36 +91,9 @@ discussion on the
 skills and qualities 
 needed for success 
 in arts careers.
-posters 
- Videos or
-interviews of artists 
-at work 
- Internet access for
-research (if 
-available) 
- Notebooks and
-presentation 
-materials 
- Multimedia
-projector 
- Online resources 
- Computer/phone 
- Internet access.
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. name career 
-opportunities in 
-visual arts and the 
-skills needed for 
-them; 
-2. explain the 
-importance of 
-passion and 
-continuous learning 
-in pursuing a career 
-in visual arts.
  Career charts or
 posters 
  Videos or

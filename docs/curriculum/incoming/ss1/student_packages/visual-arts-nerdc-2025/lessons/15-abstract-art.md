@@ -54,32 +54,6 @@ discussing the meaning
 of abstract art, and 
 how abstract art differs 
 from realistic art.
-Students are guided to: 
-1. Brainstorm in groups 
-the meaning of 
-abstract art. 
-2. Discuss in groups the 
-difference between 
-abstract and realistic 
-art and make 
-presentation with 
-examples. 
-3. Search the internet 
-to identify different 
-types of abstract art 
-and how it differs 
-from realistic art. 
-4. Engage in group 
-discussion on the 
-techniques of 
-abstract art. 
-5. Participate in a 
-demonstration class 
-where a natural 
-object is 
-compositionally 
-transformed into an 
-abstract form.
 ICT and Digital 
 competencies as 
 students locate, 
@@ -126,46 +100,9 @@ object is
 compositionally 
 transformed into an 
 abstract form.
- Visuals of abstract
-art by Picasso, 
-Kandinsky, and 
-African abstract 
-forms) 
- Visuals of realistic art
-for comparison 
- Drawing/painting
-materials: paper, 
-pencils, paint, 
-markers 
- Images of real and
-abstract forms 
- Colour wheel/chart
-for reference 
- Internet.
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. explain the 
-meaning of 
-abstract art; 
-2. discuss why 
-abstract art is 
-different from 
-realistic art; 
-3. describe the types 
-of abstract art and 
-the elements of 
-abstract art; 
-4. discuss the 
-techniques used in 
-abstract art; 
-5. make an original 
-abstract 
-composition 
-showing creativity 
-and detailed colour 
-use.
  Visuals of abstract
 art by Picasso, 
 Kandinsky, and 

@@ -63,27 +63,6 @@ and identifying
 selected contemporary 
 Nigerian and foreign 
 artists.
-Students are guided
-to: 
-1. Use visuals and brief 
-artist bios to discuss 
-on contemporary 
-artists. 
-2. Brainstorm in group 
-on comparisons of 
-themes, styles, 
-techniques, and 
-media on modern 
-art. 
-3. Work in groups to 
-match artworks to 
-the correct artist. 
-4. Create an artwork 
-inspired by one 
-artist's style. 
-5. Use online resources 
-to deepen insight on 
-the topic.
 Critical thinking as 
 students effectively 
 analyse and evaluate 
@@ -99,7 +78,6 @@ arts.
 ## NERDC learning activities
 
 Students are guided
- Photos or slides of
 to: 
 1. Use visuals and brief 
 artist bios to discuss 
@@ -120,42 +98,9 @@ artist's style.
 5. Use online resources 
 to deepen insight on 
 the topic.
-artists and their 
-works 
- Artist profile cards
-or charts 
- Drawing/painting
-materials (paper, 
-pencils, colour 
-pens/inks, eraser, 
-ruler, sharpener, 
-scissors, etc). 
- Art magazines or
-digital displays 
- Computer/phone 
- Projector 
- Internet access.
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. name some 
-contemporary 
-Nigerian artists and 
-describe their style 
-of art; 
-2. compare the 
-artworks of two 
-contemporary 
-Nigerian artists with 
-two contemporary 
-foreign artists; 
-3. match the artworks 
-shown or given with 
-the correct artist; 
-4. create an artwork 
-inspired by one 
-artist’s style.
  Photos or slides of
 artists and their 
 works 

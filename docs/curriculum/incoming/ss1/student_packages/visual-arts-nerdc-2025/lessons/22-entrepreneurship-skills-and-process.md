@@ -61,29 +61,6 @@ explain basic
 entrepreneurial skills 
 required in art 
 business.
-Students are guided to: 
-1. Participate in a class 
-discussion on what 
-entrepreneurship in 
-arts is. 
-2. Invite successful 
-young artist 
-entrepreneur as a 
-resource person to 
-explain basic 
-entrepreneurial skills 
-required in art 
-business. 
-3. Work in groups to 
-plan a simple art 
-business idea and 
-present the steps to 
-the class. 
-4. Do a role play 
-exercise in the class 
-to simulate 
-marketing or selling 
-artworks.
 Entrepreneurship as 
 students apply 
 entrepreneurial 
@@ -119,28 +96,9 @@ exercise in the class
 to simulate 
 marketing or selling 
 artworks.
- Charts showing
-entrepreneurial steps 
- Videos/interviews of
-art entrepreneurs 
- Paper, markers for
-group presentations 
- Sample business
-plan templates 
-(simplified)
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. explain 
-entrepreneurship in 
-the visual arts; 
-2. explain basic 
-entrepreneurial 
-skills; 
-3. outline steps to start 
-and manage your 
-own art business.
  Charts showing
 entrepreneurial steps 
  Videos/interviews of

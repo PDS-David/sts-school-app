@@ -60,32 +60,6 @@ use of information, while
 discussing importance of 
 direct observation in free-
 hand drawing.
-Students are guided
-to: 
-1. Discuss the 
-meaning of nature 
-and life drawing. 
-2. Discuss in groups 
-the importance of 
-direct observation 
-in free-hand 
-drawing. 
-3. Participate in a 
-group discussion 
-on the effect of 
-light in arranged 
-objects for 
-drawing. 
-4. Engage in 
-observational 
-drawing of simple 
-natural or man-
-made objects with 
-directed light. 
-5. Draw from life with 
-attention to 
-proportion and 
-detail.
 Creativity and Innovation 
 as students use imagination 
 beyond knowledge provided 
@@ -104,7 +78,6 @@ affects their environment
 ## NERDC learning activities
 
 Students are guided
- Real-life objects
 to: 
 1. Discuss the 
 meaning of nature 
@@ -130,38 +103,9 @@ directed light.
 attention to 
 proportion and 
 detail.
-(fruits, leaves, 
-bottles, tools) 
- Drawing paper,
-pencils, erasers 
- Live models  
- Still-life
-arrangement on 
-table space
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. explain the 
-meaning of nature 
-and life drawing; 
-2. discuss why direct 
-observation is 
-important in free-
-hand drawing; 
-3. explain the effect 
-of light in arranged 
-common objects 
-for study; 
-4. produce nature 
-(e.g. fruits, and 
-vegetables) 
-drawing from 
-observation; 
-5. render expressive 
-and observational 
-account of the live 
-models posed.
  Real-life objects
 (fruits, leaves, 
 bottles, tools) 

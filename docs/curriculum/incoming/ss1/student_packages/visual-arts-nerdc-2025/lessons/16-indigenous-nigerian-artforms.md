@@ -59,31 +59,6 @@ feedback into their
 work, while identifying 
 the major indigenous 
 Nigerian artforms.
-Students are guided to: 
-1. Brainstorm in group 
-on the meaning of 
-indigenous Nigerian 
-artform. 
-2. Participate in a group 
-discussion to identify 
-the major indigenous 
-Nigerian artforms. 
-3. Search the internet 
-on the cultural origin 
-of indigenous 
-Nigerian artforms 
-and make 
-presentation. 
-4. Discuss in groups the 
-characteristics and 
-functions of 
-indigenous Nigerian 
-artforms. 
-5. Sketch some 
-Nigerian indigenous 
-artforms. 
-6. Match artforms to 
-regions.
 Information literacy 
 as students manage 
 the flow of information 
@@ -100,7 +75,6 @@ heritage.
 
 ## NERDC learning activities
 
- Pictures or slides of
 Students are guided to: 
 1. Brainstorm in group 
 on the meaning of 
@@ -126,38 +100,10 @@ Nigerian indigenous
 artforms. 
 6. Match artforms to 
 regions.
-indigenous artworks 
- Projector 
- Online resources 
- Map of Nigeria
-showing cultural 
-zones 
- Art materials for
-sketching (paper, 
-pencils, etc.) 
- Reference texts on
-Nigerian art history 
- Computer/phone 
- Internet access.
 
 ## NERDC teaching and learning resources
 
  Pictures or slides of
-Students to: 
-1. discuss the meaning 
-of indigenous 
-Nigerian artforms; 
-2. discuss the key 
-Nigerian indigenous 
-artforms and 
-describe their 
-cultural origin; 
-3. identify the features 
-and functions of 
-indigenous artforms; 
-4. match 5/6 artforms 
-to their region of 
-origin.
 indigenous artworks 
  Projector 
  Online resources 

@@ -54,30 +54,6 @@ problem solving, while
 classifying common art 
 tools, materials and 
 equipment.
-Students are guided to: 
-1. Engage in a class 
-discussion on 
-common art 
-materials. 
-2. Participate in a 
-discussion on 
-functions and 
-handling techniques 
-of art materials and 
-make presentations. 
-3. Match tools to their 
-uses in the class. 
-4. Sketch and label 
-tools in subject 
-notebooks 
-5. Explore online 
-resources on the use 
-and management of 
-art materials, tools 
-and equipment 
-6. In groups engage in 
-tools and equipment 
-management.
 Collaboration as 
 students assume 
 shared responsibility, 
@@ -120,34 +96,9 @@ and equipment
 6. In groups engage in 
 tools and equipment 
 management.
- Sample art tools
-(brushes, pencils, 
-palettes, fabrics, 
-etc.) 
- Posters or slides
-showing materials, 
-tools and equipment 
- Charts for
-classification 
- Sketchbooks 
- Online resources.
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. demonstrate clear 
-understanding of art 
-tools handling; 
-2. identify and classify 
-art items into 
-materials, tools and 
-equipment from a 
-given list; 
-3. discuss how 
-important art 
-equipment is; 
-4. draw and label some 
-selected tools.
  Sample art tools
 (brushes, pencils, 
 palettes, fabrics, 

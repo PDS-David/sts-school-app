@@ -51,26 +51,6 @@ feedback while
 brainstorming the 
 meaning and types of 
 visual artforms.
-Students are guided to: 
-1. Brainstorm in groups 
-on the meaning and 
-types of artforms. 
-2. Discuss in groups the 
-importance of 
-different artworks. 
-3. Pin artforms to 
-locations by their 
-distinctive features. 
-4. Engage in gallery 
-walk by going to 
-stations with 
-images/objects and 
-classify them by their 
-features. 
-5. Use art-vocabularies 
-to write a short 
-essay on a chosen 
-artform.
 Information literacy 
 as students evaluate 
 information critically 
@@ -110,36 +90,9 @@ features.
 to write a short 
 essay on a chosen 
 artform.
- Laminated photo
-cards/poster 
- Sample craft items 
- Short video clips on
-artforms 
- Multimedia projector  
- Reflection journals 
- Computer/phones 
- Internet
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. explain the 
-meaning of 
-artforms; 
-2. describe artforms 
-by typology; 
-3. discuss why 
-artforms are 
-important; 
-4. identify artforms 
-by their distinctive 
-features, types, 
-and location; 
-5. use art-
-vocabularies to 
-discuss why an 
-artform interests 
-them.
  Laminated photo
 cards/poster 
  Sample craft items 

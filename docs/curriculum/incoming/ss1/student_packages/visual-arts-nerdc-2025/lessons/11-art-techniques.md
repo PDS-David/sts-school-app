@@ -56,32 +56,6 @@ feedback, while discussing
 the meaning and 
 importance of visual art 
 techniques.
-Students are guided to: 
-1. Brainstorm in groups 
-on the meaning and 
-importance of visual 
-art techniques. 
-2. Participate in class 
-discussion on 
-techniques in artistic 
-expressions. 
-3. Watch video clip on 
-visual analysis by 
-observing artworks, 
-identifying visible 
-techniques and make 
-presentation. 
-4. Carry out hands-on 
-practice by applying 2–
-3 techniques in a 
-sketch or pattern or 
-carving (using bar 
-soap or wax bar), etc. 
-5. Work in groups to 
-discuss which 
-technique was easiest 
-or most challenging 
-and why.
 ICT and Digital 
 competencies as students 
 watch video clip on visual 
@@ -129,53 +103,9 @@ discuss which
 technique was easiest 
 or most challenging 
 and why.
- Sample artworks or
-posters showing 
-techniques 
- Drawing and
-painting materials, 
-paint, paper, etc) 
- Fabric, dyes and
-chemicals 
- Twine 
- Scissors 
- Dye-bath 
- Bucket 
- Kettle and stove 
- wax for textile
-demo and wax 
-bowl  
- Brushes, cotton
-buds, stencils 
- Bar of soap/wax for
-carving 
- Carving tools.
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. discuss why the art 
-techniques is 
-important in 
-creative art 
-practice;  
-2. explain art forms 
-and the techniques 
-used for creating 
-them; 
-3. using wax or a bar 
-of soap, carve a 
-flower; 
-4. making pencil 
-drawing using two 
-techniques; 
-5. use stenciling 
-technique to do a 
-graphic design; 
-6. state the 
-importance of 
-techniques in 
-artistic expression.
  Sample artworks or
 posters showing 
 techniques 

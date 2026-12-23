@@ -59,24 +59,6 @@ brainstorming on the
 meaning and 
 importance of art 
 terminologies.
-Students are guided to: 
-1. Brainstorm in groups 
-on the meaning and 
-importance of art 
-terminologies. 
-2. Search the internet 
-to identify visual arts 
-terminologies and 
-their uses in visual 
-arts context 
-3. Participate in a 
-matching game to 
-match terms to 
-definitions or 
-images, and use art 
-terms in describing 
-and discussing 
-artworks.
 ICT and Digital 
 competencies as 
 students locate, 
@@ -105,33 +87,9 @@ images, and use art
 terms in describing 
 and discussing 
 artworks.
- Art terminology
-charts, and lesson 
-notes 
- Flashcards (terms
-and meanings) 
- Sample artworks or
-images 
- Chalkboard or
-whiteboard 
- Online resources
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. explain the 
-meaning of art 
-terminology and 
-discuss why art 
-terms are important 
-in describing visual 
-processes; 
-2. Correctly match 
-terms and 
-meanings. 
-3. Use visual art terms 
-to explain art 
-situation
  Art terminology
 charts, and lesson 
 notes 

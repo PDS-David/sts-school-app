@@ -58,31 +58,6 @@ discussing the
 meaning and proper 
 use of symbols and 
 motifs.
-Students are guided to: 
-1. discuss in a visual 
-presentation with 
-display of images of 
-traditional and 
-contemporary motifs 
-and symbols. 
-2. Engage in Class 
-Discussion to 
-compare and 
-contrast traditional 
-vs. contemporary 
-motifs. 
-3. Do sketching 
-exercise of 
-traditional motifs and 
-contemporary 
-symbols from 
-references. 
-4. Participate in a 
-design task to create 
-a pattern or artwork 
-that fuses traditional 
-and modern design 
-concepts.
 ICT and Digital 
 competencies as 
 students locate, 
@@ -123,44 +98,9 @@ a pattern or artwork
 that fuses traditional 
 and modern design 
 concepts.
- Visual aids (photos,
-charts, digital slides) 
- Samples of
-traditional fabrics 
-and symbols 
- Drawing paper 
- Pencils 
- coloured markers 
- Reference books or
-printouts on Nigerian 
-art symbols, etc.
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. discuss traditional 
-motifs and symbols; 
-2. explain why 
-traditional Nigerian 
-motifs and 
-contemporary 
-symbols are 
-important; 
-3. expatiate on design 
-concepts and idea 
-creation; 
-4. explain the 
-differences and 
-similarities in 
-traditional motifs 
-and contemporary 
-symbols; 
-5. create a design 
-project showing 
-creative fusion of 
-traditional motifs 
-and contemporary 
-symbols.
  Visual aids (photos,
 charts, digital slides) 
  Samples of

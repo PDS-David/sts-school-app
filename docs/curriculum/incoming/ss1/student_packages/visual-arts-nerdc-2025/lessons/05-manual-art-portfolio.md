@@ -57,31 +57,6 @@ diverse teams, while
 discussing meaning, 
 uses and types of art 
 portfolios.
-Students are guided to: 
-1. Engage in class 
-discussion on 
-meaning, uses and 
-types of art 
-portfolios, and make 
-presentations with 
-relevant examples. 
-2. Participate in a class 
-demonstration 
-showing steps for 
-making a simple 
-folder portfolio, pose 
-questions and make 
-predictions based on 
-experience. 
-3. Individually create 
-self-portfolios using 
-cardboard, straw 
-cards, manila paper. 
-4. Learn techniques of 
-finishing of works by 
-mounting and 
-labelling their past 
-works orderly.
 Creativity and 
 Innovation as 
 students use a wide 
@@ -118,31 +93,9 @@ finishing of works by
 mounting and 
 labelling their past 
 works orderly.
- Samples of
-handmade portfolios 
- Cardboard 
- Mounting board 
- Scissors 
- Glue 
- Rulers 
- Tape 
- Paper punch 
- Old artworks, etc.
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. discuss the meaning 
-of art portfolio; 
-2. expatiate on the 
-uses of art portfolio; 
-3. explain the types of 
-art portfolio; 
-4. create a manual art 
-portfolio; 
-5. Apply finishing 
-techniques to their 
-assigned work.
  Samples of
 handmade portfolios 
  Cardboard 

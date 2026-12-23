@@ -57,24 +57,6 @@ respectfully, while
 discussing meaning 
 and importance of 
 improvisation in art.
-Students are guided to: 
-1. Participate in a class 
-discussion on 
-meaning and 
-importance of 
-improvisation in art. 
-2. Carryout a material 
-hunt to list or collect 
-local materials 
-suitable for art. 
-3. Engage with a 
-demonstration to 
-create a simple 
-improvised artwork 
-or tool (e.g. head of 
-an animal from 
-bicycle seat, brush 
-from broomstick).
 Environmental 
 Literacy as students 
 demonstrate 
@@ -113,36 +95,9 @@ or tool (e.g. head of
 an animal from 
 bicycle seat, brush 
 from broomstick).
- Recycled materials
-(cans, fabric, paper, 
-bottle-tops, tires, 
-plastics) 
- Basic tools (scissors,
-glue, tape) 
- Samples of
-improvised tools or 
-student-made works 
- Sketchbooks and
-pencils 
- Online sources.
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. Explain the 
-meaning of 
-improvisation and 
-discuss why 
-improvisation is 
-important in art; 
-2. identify local 
-recyclable 
-materials, and 
-produce a creative 
-artwork or tool 
-using the 
-improvised 
-materials.
  Recycled materials
 (cans, fabric, paper, 
 bottle-tops, tires, 

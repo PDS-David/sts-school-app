@@ -53,29 +53,6 @@ between information,
 while discussing with 
 illustrations on one-
 point perspective.
-Students are guided to: 
-1. Discus the meaning 
-and importance of 
-perspective in a 
-realistic drawing. 
-2. Brainstorm in groups 
-on types of 
-perspective, and 
-perspective 
-vocabularies. 
-3. Participate in a class 
-discussion with 
-illustrations on one-
-point perspective. 
-4. Participate in a 
-guided practice to 
-create their self-
-simple perspective 
-drawings. 
-5. Engage in peer 
-review sessions to 
-comment on each 
-other’s work.
 Patience is inculcated 
 as students learn to 
 accurately capture 
@@ -108,38 +85,9 @@ drawings.
 review sessions to 
 comment on each 
 other’s work.
- Rulers 
- pencils, erasers 
- A4 paper 
- Charts showing one-
-point perspective 
-examples 
- Sample perspective
-drawings (real and 
-student-made) 
- Whiteboard for
-demonstration.
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. explain the meaning 
-of perspective, and 
-discuss why 
-perspective is 
-important in a 
-realistic drawing; 
-2. discuss types of 
-perspective, and 
-perspective 
-vocabularies; 
-3. produce drawings of 
-a one-point 
-perspective scene; 
-4. make a drawing that 
-illustrates use of 
-vanishing point and 
-horizon.
  Rulers 
  pencils, erasers 
  A4 paper 

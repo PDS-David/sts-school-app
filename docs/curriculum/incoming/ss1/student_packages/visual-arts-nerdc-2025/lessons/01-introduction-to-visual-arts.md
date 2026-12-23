@@ -51,16 +51,6 @@ while discussing the
 meaning and 
 importance of visual 
 arts.
-Students are guided to: 
-1. Discuss in groups 
-the meaning and 
-importance of visual 
-arts and make 
-presentations. 
-2. Watch video clips to 
-discuss the various 
-classifications of 
-visual arts.
 ICT & Digital 
 competencies as 
 students watch video 
@@ -80,32 +70,9 @@ presentations.
 discuss the various 
 classifications of 
 visual arts.
- Papers in different
-colours and textures 
-(cardboards, 
-embossed cards, 
-sugar paper, etc.) 
- Scissors 
- Pencils 
- Erasers 
- Rulers  
- Markers 
- Gum/glue 
- Perforator  
- Twine 
- Cutter 
- Colours  
- Brushes
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. explain what visual 
-arts means; 
-2. discuss why visual 
-arts is important in 
-daily life and 
-economy;
  Papers in different
 colours and textures 
 (cardboards, 

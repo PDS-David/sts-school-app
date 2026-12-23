@@ -70,28 +70,6 @@ while engaging in a
 drill designed to 
 communicate with 
 drawing media.
-Students are guided to: 
-1. Participate in an 
-interactive class to 
-discuss the meaning 
-and types of 
-drawing. 
-2. Engage in a drill 
-designed to 
-communicate with 
-drawing media. 
-3. Contours and 
-Line-control drills 
-targeted at 
-observational studies 
-with values and 
-shadings. 
-4. Make still-life 
-drawings that 
-express textures and 
-patterns with 
-appropriate 
-proportions.
 Critical thinking as 
 students think 
 imaginatively and 
@@ -127,42 +105,9 @@ express textures and
 patterns with 
 appropriate 
 proportions.
- Sketchbooks or A4
-cartridge 
-sheets/cardboards 
- Graphite pencils (2H-
-HB–8B) 
- Erasers 
- charcoal 
- Rulers, set 
- Colour pencils 
- ink/pen,  
- chalk pastel, 
- digital stylus and 
- Still-life objects
-(bottles, boxes, 
-fabric drape) 
- Visual aids (value
-scale chart.
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. do a quick sketch 
-with common 
-drawing media on 
-cartridge paper; 
-2. master line quality 
-to create contours, 
-gestures, shapes, 
-textures in 
-observational 
-studies; 
-3. make a still-life 
-drawing using at 
-least three shading 
-techniques with 
-correct proportion;
  Sketchbooks or A4
 cartridge 
 sheets/cardboards 

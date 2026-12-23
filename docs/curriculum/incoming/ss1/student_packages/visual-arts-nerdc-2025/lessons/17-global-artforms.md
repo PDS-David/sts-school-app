@@ -35,27 +35,8 @@ global art practice
 selection of global artforms 
 foreign to Nigeria: 
  European: Renaissance
-Information Literacy as 
-students evaluate information 
-critically and competently in 
-discussion and presentation of 
-global art forms and its 
-history.
-ICT and Digital 
-competences as students 
-assess, retrieve and exchange 
-information via internet to 
-make presentation in class on 
-images and history of global 
-arts from around the world.
 painting, Greek sculpture, 
  Asian: Chinese calligraphy,
-Creativity and Innovation 
-as students use imagination 
-beyond knowledge provided 
-to generate new ideas to 
-make art inspired by global 
-artforms.
 Japanese woodblock prints, 
  African (outside Nigeria):
 Egyptian wall art, Ethiopian 
@@ -63,13 +44,8 @@ icons,
  American: Native American
 patterns, Pop Art, 
  Oceanic: Aboriginal art.
-Value:
 Skill 
 Creating simple art forms
-Respect for cultural diversity 
-as students engage with 
-artforms from other places in 
-the world.
 inspired by a global art 
 form.
 
@@ -81,30 +57,6 @@ critically and competently in
 discussion and presentation of 
 global art forms and its 
 history.
-Students are guided
-to: 
-1. Brainstorming in 
-groups on the 
-meaning of global 
-artforms. 
-2. Search the internet 
-to identify global 
-art influences on 
-Nigerian art and 
-Nigerian art 
-influence on global 
-artforms and make 
-presentation. 
-3. Participate in class 
-discussion on 
-global artforms 
-foreign to Nigeria, 
-and engage in 
-class presentation 
-of images and brief 
-history of some 
-selected global 
-artforms.
 ICT and Digital 
 competences as students 
 assess, retrieve and exchange 
@@ -127,7 +79,6 @@ the world.
 ## NERDC learning activities
 
 Students are guided
- Maps and images
 to: 
 1. Brainstorming in 
 groups on the 
@@ -151,45 +102,9 @@ of images and brief
 history of some 
 selected global 
 artforms.
-of global 
-artforms 
- Charts showing
-cultural regions 
- Videos and slide
-of Nigerian and 
-foreign artforms 
- Drawing and
-colouring 
-materials (paper, 
-pencils, colour 
-pens and pencils, 
-eraser, etc.) 
- Art history books
-or visual aids. 
- Internet sources.
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. discuss the 
-meaning of 
-global art 
-tradition; 
-2. identify the 
-influences of 
-global art 
-traditions on 
-contemporary 
-Nigerian art; 
-3. name some 
-global artforms 
-around the world 
-and their 
-distinctive 
-features; 
-4. create an art 
-piece inspired by 
-a global artform.
  Maps and images
 of global 
 artforms 

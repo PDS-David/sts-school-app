@@ -51,26 +51,6 @@ discussing meaning,
 function, and types of 
 museums and art 
 gallery.
-Students are guided to: 
-1. Participate in an 
-interactive class to 
-discuss the meaning 
-of a museum and an 
-art gallery, then 
-differentiate between 
-them, functionally. 
-2. Participate in class 
-presentation showing 
-examples and visuals 
-of famous museums 
-and galleries, and 
-discuss types of 
-museum and gallery. 
-3. Carryout a creative 
-task by designing a 
-simple display layout 
-for a mini museum or 
-gallery.
 Information 
 Literacy as students 
 evaluate information 
@@ -103,34 +83,9 @@ task by designing a
 simple display layout 
 for a mini museum or 
 gallery.
- Images or videos of
-local and 
-international 
-museums/galleries 
- Charts showing
-museum/gallery 
-functions 
- Art supplies for
-layout sketch (paper, 
-pencil, Colour, ruler, 
-eraser, etc) 
- Sample brochures or
-exhibition flyers.
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. expatiate on the 
-meaning of 
-museum and 
-gallery, and 
-compare both 
-functionally; 
-2. discuss the types 
-of museum and 
-gallery; 
-3. design a simple 
-layout for a gallery.
  Images or videos of
 local and 
 international 

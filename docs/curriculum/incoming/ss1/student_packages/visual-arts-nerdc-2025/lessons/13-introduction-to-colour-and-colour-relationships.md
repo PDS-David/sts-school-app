@@ -71,32 +71,6 @@ colours
 ## NERDC key competencies and values
 
 Information literacy
-Students are guided to: 
-1. Discuss in groups the 
-meaning and 
-importance of colour 
-in a work of art. 
-2. In group discuss the 
-classifications of 
-colour and make 
-presentations with 
-illustrative examples. 
-3. Participate in a group 
-discussion to produce 
-colour wheel 
-illustration. 
-4. Engage in paint-
-mixing exercise of 
-primary to secondary 
-and to tertiary 
-colours. 
-5. Make colour tints, 
-shades and tones 
-6. Engage in class 
-discussion: Warm vs 
-cool colours, and 
-colour in everyday 
-life.
 as students apply 
 fundamental 
 understanding of the 
@@ -123,7 +97,6 @@ technique, while
 
 ## NERDC learning activities
 
- Colour wheel
 Students are guided to: 
 1. Discuss in groups the 
 meaning and 
@@ -150,31 +123,10 @@ discussion: Warm vs
 cool colours, and 
 colour in everyday 
 life.
-chart/poster 
- Paints, brushes,
-palette, water 
-containers 
- Drawing paper,
-markers or crayons 
- Samples of artworks
-showing colour 
-schemes. 
- Online resources.
 
 ## NERDC teaching and learning resources
 
  Colour wheel
-Students to: 
-1. discuss the meaning 
-of colour, and 
-explain why colour is 
-important in an 
-artwork; 
-2. Identify colours by 
-groupings; 
-3. Mix colours and 
-produce colour 
-wheel.
 chart/poster 
  Paints, brushes,
 palette, water 

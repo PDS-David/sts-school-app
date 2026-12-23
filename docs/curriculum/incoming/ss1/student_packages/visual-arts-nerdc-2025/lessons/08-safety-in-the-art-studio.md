@@ -65,32 +65,6 @@ safety in the studio,
 studio hazards, and 
 risk assessment in the 
 studio.
-Students are guided to: 
-1. Participate actively in 
-an interactive class 
-to discuss the 
-meaning and 
-importance of safety 
-in the studio, studio 
-hazards, and risk 
-assessment in the 
-studio. 
-2. Engage in a class 
-brainstorming 
-session to identify 
-possible accident-
-prone items, and 
-prevention 
-strategies. 
-3. Participate in role-
-play activity to act 
-out safety 
-procedures in small 
-groups (e.g., 
-handling sharp tools, 
-reacting to spills). 
-4. Carry out a creative 
-task in groups to
 Collaboration as 
 student Demonstrate 
 ability to work 
@@ -107,7 +81,6 @@ responsibility for
 
 ## NERDC learning activities
 
- Safety signs and
 Students are guided to: 
 1. Participate actively in 
 an interactive class 
@@ -134,44 +107,10 @@ handling sharp tools,
 reacting to spills). 
 4. Carry out a creative 
 task in groups to
-visual charts 
- Sample first aid kit 
- Basic art tools and
-protective gear (e.g., 
-gloves, aprons, face 
-masks) 
- Cardboard, markers,
-and paper for poster 
-activity 
- Safety rules checklist 
- Computer/phones 
- Internet access 
- Fire extinguisher or
-bucket of sand 
- Broom or brush for
-cleaning. 
- Internet sources.
 
 ## NERDC teaching and learning resources
 
  Safety signs and
-Students to: 
-1. discuss the 
-meaning of safety, 
-and explain why 
-safety is important 
-in the studio; 
-2. explain risk 
-assessment in art 
-studio; 
-3. identify hazards 
-and safety rules in 
-an art studio; 
-4. work in groups to 
-make a creative 
-poster with a clear 
-message on 
-safety.
 visual charts 
  Sample first aid kit 
  Basic art tools and

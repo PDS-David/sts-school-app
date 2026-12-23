@@ -63,24 +63,6 @@ selected traditional
 Nigerian and foreign 
 artists and their 
 contributions.
-Students are guided
-to: 
-1. Participate in a class 
-presentation of 
-profiles of selected 
-artists with visuals. 
-2. Engage in a class 
-discussion to 
-compare styles, 
-media used and 
-contributions of 
-traditional Nigerian 
-artists. 
-3. Work in groups to 
-discuss foreign 
-artists, their works, 
-styles and 
-contributions.
 Critical thinking as 
 students interpret 
 information and draw 
@@ -96,8 +78,6 @@ between them.
 ## NERDC learning activities
 
 Students are guided
-sample artworks 
- Charts showing
 to: 
 1. Participate in a class 
 presentation of 
@@ -115,32 +95,9 @@ discuss foreign
 artists, their works, 
 styles and 
 contributions.
-artists and regions 
- Reference books or
-printed materials 
-and exhibition 
-catalogues 
- Drawing materials
-for practice 
- Online resources 
- Computer/phone
 
 ## NERDC teaching and learning resources
 
-Students to: 
-1. discuss famous 
-traditional Nigerian 
-artists through their 
-visuals; 
-2. explain the 
-contribution of 
-traditional Nigerian 
-artists from a 
-region; 
-3. describe the unique 
-style and 
-contributions of 
-foreign artists.
 sample artworks 
  Charts showing
 artists and regions 
