@@ -68,3 +68,11 @@ The legacy JSS 1 archive issues listed earlier in this handover remain separate 
 - The international relations lesson explicitly includes international cooperation against trafficking and the protection of migrants.
 - The three revised JSS 1 packages now present are English Studies (17 topics), Physical and Health Education (18 topics) and Social and Citizenship Studies (29 topics). These do not automatically repair or replace legacy JSS1 source files or import records.
 - Term/week placement and mapping to legacy subject names remain subject-lead/school approval items. No production import, database write, deployment or student-facing release occurred.
+
+## 2026-12-23 Agent 1 revised NERDC Mathematics package
+
+- **Mathematics:** a source bundle has been extracted from the September 2025 NERDC PDF and registered in the topic-source audit (24 topics). All 24 topic lessons, the source performance-objective register and ordered alignment register have been authored.
+- The source table of contents lists Plane Shapes on printed page 19, but the extracted PDF page marker is printed page 20 immediately after page 18. This pagination anomaly is documented in the bundle and package validation; the lesson uses printed page 20. It is not silently corrected.
+- The subject register now records source extraction complete, but topic approval remains NOT_APPROVED and legacy archive disposition remains NOT_REVIEWED.
+- Revised JSS 1 student-content packages now include English Studies (17 topics), Mathematics (24 topics), Physical and Health Education (18 topics) and Social and Citizenship Studies (29 topics). Their term/week allocations remain unassigned pending school timetable approval.
+- These revised packages do not automatically repair legacy JSS1 archive files or import records. No production import, database write, deployment or student-facing release occurred.
