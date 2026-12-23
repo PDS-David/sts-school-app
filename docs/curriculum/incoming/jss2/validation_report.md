@@ -78,4 +78,15 @@ No production or other database connection was made, no credentials other than a
 
 The 162-byte zero-filled Mathematics companion is fingerprint-dispositioned as an unusable duplicate/companion, while the valid sibling `JSS 2 MATHEMATICS.docx` supplies the nine T1 Mathematics rows. The importer now skips only the file with the exact basename, 1st-Term location and SHA-256 recorded in `source_reconciliation.csv`. A regression suite verifies exact-match exclusion and rejects changed bytes, a different term and a different filename.
 
-The original ZIP is not mounted in this follow-up execution environment, so the importer has **not** been rerun against the archive after this change. Consequently, the expected reduction from two audit blockers to one is not reported as a verified run. The unsupported Computer Studies PPTX remains the outstanding format blocker; its 94-slide content must be converted/extracted and reviewed before it can be treated as curriculum material.
+The original ZIP is not mounted in this follow-up execution environment, so the importer has **not** been rerun against the archive after this change. Consequently, the expected reduction from two audit blockers to one is not reported as a verified run. The original Computer Studies PPTX remains unsupported by the importer, but its source text has since been extracted from the fingerprint-verified archive. The extraction covers all 94 slides and 454 paragraph/table-row items. A 10-lesson authored-equivalent draft package, 30-row objective register, alignment register and revision/assessment draft now exist. Visual review of slide imagery and subject-lead approval remain open; the extracted text is not import-ready.
+
+## Computer Studies T1 source recovery and draft package — 2026-12-23
+
+- The source ZIP SHA-256 and PPTX member SHA-256 were checked by the new GitHub Actions extraction workflow before processing.
+- All 94 slides were traversed in presentation order; 454 text paragraphs/table rows were emitted. Slide 1 is retained as an explicitly empty-text slide. The extraction notes that visual assets and animations are not represented.
+- Ten lesson drafts cover the source's instructional slide sequence, with 30 stable objective IDs. All objectives are labelled authored equivalents, extensions, updates or corrections—not verbatim NERDC objectives.
+- Week 9 remains an explicit scheme/lesson conflict. The scheme says “Conversion of Number Bases”; slides 76–84 teach binary addition, subtraction and multiplication.
+- The package includes an authored revision/assessment draft and answer guide. These are not official examination materials.
+- Factual clarifications include decimal versus binary storage prefixes (NIST/IEC), architecture-dependent word size and qualified ROM behaviour.
+- The original PPTX itself remains unsupported by the importer. No DOCX conversion, importer rows, database writes or student-facing release are claimed.
+- Subject-lead review, visual inspection of all slide figures, local equipment/safety review and approval of the Week 9 mapping remain outstanding.
