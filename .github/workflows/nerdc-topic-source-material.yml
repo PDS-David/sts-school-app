@@ -29,7 +29,7 @@ on:
       - 'docs/curriculum/**'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: nerdc-source-material-${{ github.ref }}
@@ -45,7 +45,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -102,34 +102,6 @@ jobs:
       - name: Validate generated source material
         run: node --import tsx --test tests/jss2-nerdc-source-register.test.mts
 
-      - name: Commit generated source material to this branch
-        shell: bash
-        run: |
-          set -euo pipefail
-          target_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for attempt in 1 2 3; do
-            git fetch origin "$target_branch"
-            git reset --hard "origin/$target_branch"
-            if [[ "${NERDC_BUNDLES_PREVERIFIED:-false}" != "true" ]]; then
-              node scripts/build-nerdc-topic-source-material.mjs --text-dir "$NERDC_TEXT_DIR" --output-dir docs/curriculum/nerdc-source-material --only JSS2_ENGLISH,JSS2_NIGERIAN_HISTORY
-            fi
-            node --import tsx --test tests/jss2-nerdc-source-register.test.mts
-            git add docs/curriculum/nerdc-source-material/
-            if git diff --cached --quiet; then
-              echo "Generated source material already matches the latest branch."
-              exit 0
-            fi
-            git commit -m "docs(curriculum): add verified NERDC topic source material"
-            if git push origin "HEAD:$target_branch"; then
-              exit 0
-            fi
-            echo "Branch moved during source-material commit; retrying against latest branch (attempt $attempt)." >&2
-          done
-          echo "Could not publish generated source material after three safe retries." >&2
-          exit 1
-
       - name: Upload source material audit and bundles
         uses: actions/upload-artifact@v4
         with:
@@ -147,7 +119,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Install legacy Word extraction utility
         run: sudo apt-get update && sudo apt-get install -y antiword
@@ -285,20 +257,67 @@ jobs:
           npm run typecheck
 
       # The intake builder is idempotent; only deterministic evidence is committed.
-      - name: Commit source forensics to the branch
+      - name: Upload deterministic JSS2 forensics for trusted push publishing
+        uses: actions/upload-artifact@v4
+        with:
+          name: jss2-source-forensics
+          path: |
+            docs/curriculum/verification/jss2-source-forensics/computer_studies_first_term_slides.json
+            docs/curriculum/verification/jss2-source-forensics/forensics_summary.json
+            docs/curriculum/verification/jss2-source-forensics/importer_dryrun_rows.json
+            docs/curriculum/verification/jss2-source-forensics/source_week_markers.csv
+            docs/curriculum/verification/jss2-source-forensics/targeted_source_excerpts.md
+            docs/curriculum/incoming/jss2/
+          if-no-files-found: error
+
+  publish-verified-source-material:
+    name: Publish generated evidence from trusted branch pushes
+    needs:
+      - extract-verified-topic-source-material
+      - audit-jss2-source-archive
+    if: >-
+      always() &&
+      github.event_name == 'push' &&
+      needs.extract-verified-topic-source-material.result == 'success' &&
+      (needs.audit-jss2-source-archive.result == 'success' || needs.audit-jss2-source-archive.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out trusted pushed branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Download verified NERDC source material
+        uses: actions/download-artifact@v4
+        with:
+          name: nerdc-topic-source-material
+          path: docs/curriculum/nerdc-source-material/
+      - name: Download JSS2 forensics when applicable
+        if: github.ref_name == 'curriculum/jss2-complete-integration-20261222'
+        uses: actions/download-artifact@v4
+        with:
+          name: jss2-source-forensics
+          path: .
+      - name: Commit generated evidence
+        shell: bash
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Keep timestamped importer_dryrun_log.txt as CI-only diagnostics; commit deterministic evidence only.
-          git add docs/curriculum/verification/jss2-source-forensics/computer_studies_first_term_slides.json
-          git add docs/curriculum/verification/jss2-source-forensics/forensics_summary.json
-          git add docs/curriculum/verification/jss2-source-forensics/importer_dryrun_rows.json
-          git add docs/curriculum/verification/jss2-source-forensics/source_week_markers.csv
-          git add docs/curriculum/verification/jss2-source-forensics/targeted_source_excerpts.md
-          git add docs/curriculum/incoming/jss2/
-          if ! git diff --cached --quiet; then
-            git commit -m "docs(curriculum): add verified JSS2 source forensics"
-            target_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
-            git pull --rebase origin "$target_branch"
-            git push origin "HEAD:$target_branch"
+          git add docs/curriculum/nerdc-source-material/
+          if [[ "$GITHUB_REF_NAME" == "curriculum/jss2-complete-integration-20261222" ]]; then
+            git add docs/curriculum/verification/jss2-source-forensics/computer_studies_first_term_slides.json
+            git add docs/curriculum/verification/jss2-source-forensics/forensics_summary.json
+            git add docs/curriculum/verification/jss2-source-forensics/importer_dryrun_rows.json
+            git add docs/curriculum/verification/jss2-source-forensics/source_week_markers.csv
+            git add docs/curriculum/verification/jss2-source-forensics/targeted_source_excerpts.md
+            git add docs/curriculum/incoming/jss2/
           fi
+          if git diff --cached --quiet; then
+            echo "Generated evidence already matches the trusted branch."
+            exit 0
+          fi
+          git commit -m "docs(curriculum): publish verified NERDC source evidence"
+          git push origin "HEAD:$GITHUB_REF_NAME"
