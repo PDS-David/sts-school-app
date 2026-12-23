@@ -12,7 +12,10 @@ permissions:
 
 concurrency:
   group: android-emulator-smoke-${{ github.ref }}
-  cancel-in-progress: true
+  # Keep an active emulator/build run alive. GitHub retains only the newest pending
+  # run in this concurrency group, preventing rapid master pushes from cancelling
+  # the only run that can produce installation/launch evidence.
+  cancel-in-progress: false
 
 jobs:
   android-smoke:
