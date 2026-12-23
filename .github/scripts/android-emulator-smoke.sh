@@ -2,16 +2,33 @@
 set -euo pipefail
 
 mkdir -p artifacts
+package_name="ng.edu.sowtheseed.school"
+main_activity="$package_name/.MainActivity"
+logcat_pid=""
 
-# Always preserve diagnostics, including when a bounded ADB command fails.
+stop_live_logcat() {
+  if [ -n "$logcat_pid" ]; then
+    kill "$logcat_pid" 2>/dev/null || true
+    wait "$logcat_pid" 2>/dev/null || true
+    logcat_pid=""
+  fi
+}
+
 capture_emulator_diagnostics() {
+  stop_live_logcat
   timeout 20s adb devices -l > artifacts/android-emulator-devices.txt 2>&1 || true
-  timeout 20s adb logcat -d -t 5000 > artifacts/android-emulator-logcat.txt 2>&1 || true
+  timeout 30s adb logcat -d -t 8000 > artifacts/android-emulator-logcat.txt 2>&1 || true
+  timeout 30s adb shell dumpsys activity activities > artifacts/android-emulator-activities.txt 2>&1 || true
+  timeout 20s adb shell dumpsys package "$package_name" > artifacts/android-emulator-package.txt 2>&1 || true
 }
 trap capture_emulator_diagnostics EXIT
 
 adb_call() {
-  timeout 30s adb "$@"
+  timeout 90s adb "$@"
+}
+
+is_app_installed() {
+  timeout 60s adb shell pm path "$package_name" 2>/dev/null | grep -q '^package:'
 }
 
 echo "Waiting up to 90 seconds for the Android emulator..."
@@ -20,18 +37,16 @@ if ! timeout 90s adb wait-for-device; then
   exit 1
 fi
 
-# Wait up to 120 seconds for Android's package manager to become responsive.
 package_manager_ready=0
-for attempt in $(seq 1 60); do
+for attempt in $(seq 1 90); do
   if adb_call shell cmd package list packages >/dev/null 2>&1; then
     package_manager_ready=1
     break
   fi
   sleep 2
 done
-
 if [ "$package_manager_ready" -ne 1 ]; then
-  echo "Android package manager did not become ready within 120 seconds."
+  echo "Android package manager did not become ready within 180 seconds."
   exit 1
 fi
 
@@ -41,34 +56,56 @@ if [ ! -s "$apk_path" ]; then
   exit 1
 fi
 
-installed=0
-for attempt in $(seq 1 3); do
-  echo "APK installation attempt $attempt of 3..."
-  if adb_call install -r "$apk_path"; then
-    installed=1
-    break
-  fi
-  adb_call reconnect offline || true
-  timeout 45s adb wait-for-device || true
-  sleep 5
-done
-
-if [ "$installed" -ne 1 ]; then
-  echo "APK installation failed after three bounded attempts."
+echo "Installing APK (up to 10 minutes under TCG software emulation)..."
+if timeout 600s adb install --no-streaming -r "$apk_path"; then
+  installed=1
+else
+  installed=0
+  echo "ADB install did not return success; checking whether PackageManager committed the APK..."
+  for attempt in $(seq 1 6); do
+    if is_app_installed; then
+      installed=1
+      echo "PackageManager confirms the app is installed despite the ADB timeout."
+      break
+    fi
+    sleep 10
+  done
+fi
+if [ "$installed" -ne 1 ] || ! is_app_installed; then
+  echo "APK installation was not confirmed by PackageManager."
   exit 1
 fi
 
-adb_call shell am force-stop ng.edu.sowtheseed.school
-adb_call shell monkey -p ng.edu.sowtheseed.school 1
+# Capture the full launch window rather than relying only on Android's
+# circular log buffer, which expired before diagnostics in the prior run.
+adb logcat -c
+adb logcat -v threadtime > artifacts/android-emulator-logcat-live.txt 2>&1 &
+logcat_pid=$!
+sleep 2
 
-# Verify that the application process starts within 30 seconds.
-for attempt in $(seq 1 30); do
-  if adb_call shell pidof ng.edu.sowtheseed.school >/dev/null 2>&1; then
-    echo "Android emulator smoke test passed."
+adb_call shell am force-stop "$package_name"
+echo "Launching the app's declared Expo MainActivity..."
+launch_output=""
+if ! launch_output=$(timeout 180s adb shell am start -W -n "$main_activity" 2>&1); then
+  printf '%s\n' "$launch_output"
+  echo "Android ActivityManager could not launch $main_activity."
+  exit 1
+fi
+printf '%s\n' "$launch_output"
+if ! printf '%s\n' "$launch_output" | grep -q 'Status: ok'; then
+  echo "ActivityManager did not report a successful activity launch."
+  exit 1
+fi
+
+for attempt in $(seq 1 180); do
+  if timeout 30s adb shell pidof "$package_name" 2>/dev/null | grep -q '[0-9]'; then
+    echo "Android emulator smoke test passed: package installed and MainActivity process running."
     exit 0
   fi
-  sleep 1
+  sleep 2
 done
 
-echo "Installed app did not remain running after launch."
+echo "The MainActivity launch returned success, but the application process did not remain running."
+echo "Application startup diagnostics:"
+grep -E "$package_name|AndroidRuntime|ReactNativeJS|FATAL EXCEPTION|Fatal signal" artifacts/android-emulator-logcat-live.txt | tail -100 || true
 exit 1
