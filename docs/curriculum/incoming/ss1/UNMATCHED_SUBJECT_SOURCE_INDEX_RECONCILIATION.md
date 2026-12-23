@@ -45,3 +45,19 @@ Source manifest: `docs/ss1/sources/nerdc-october-2025/manifest.csv`
 Topic/outcome index: `docs/ss1/sources/nerdc-october-2025/topic-outcome-index.csv`
 
 Source-intake PR: https://github.com/PDS-David/sts-school-app/pull/1243
+
+## Official NERDC online source locator check
+
+The official NERDC SSS1 Humanities subject catalogue at `https://lmis.nerdcportals.com.ng/s1_humanities` was located and its subject-viewer links followed. It exposes these viewer IDs:
+
+| Subject | Official NERDC LMIS viewer |
+|---|---|
+| Nigerian History | `https://lmis.nerdcportals.com.ng/viewer/sss_1/15` |
+| Christian Religious Studies | `https://lmis.nerdcportals.com.ng/viewer/sss_1/17` |
+| Islamic Studies | `https://lmis.nerdcportals.com.ng/viewer/sss_1/18` |
+| Visual Arts | `https://lmis.nerdcportals.com.ng/viewer/sss_1/24` |
+| Home Management | `https://lmis.nerdcportals.com.ng/viewer/sss_1/27` |
+
+The viewer pages resolve to the official NERDC PDF.js viewer and identify the underlying files as `15.pdf`, `17.pdf`, `18.pdf`, `24.pdf` and `27.pdf` respectively. The current web inspection interface exposes the viewer shell but not the underlying PDF page images/text; direct PDF retrieval also failed in the available runtime. Therefore this step confirms authoritative online source locations, **not** visual verification of the page contents. It does not justify writing lessons from third-party scheme-of-work summaries. The original uploaded PDFs (fingerprinted in the manifest) or accessible rendered page images are still needed for objective-by-objective transcription and visual QA.
+
+Official catalogue page: `https://lmis.nerdcportals.com.ng/s1_humanities`.
