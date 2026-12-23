@@ -633,8 +633,6 @@ test('Finance Admin role revocation is enforced on the next authenticated reques
     assert.equal(response.status, 403, 'database role changes must override stale JWT role claims');
   } finally {
     if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
-    await query("DELETE FROM report_roster_memberships WHERE student_id=$1", [pickerStudentId]);
-    await query("DELETE FROM students WHERE id=$1", [pickerStudentId]);
     await query('UPDATE users SET is_active=FALSE WHERE id=$1', [financeAdmin.id]);
   }
 });
@@ -702,6 +700,8 @@ test('Finance Admin is limited to the explicit registration-review exception, no
     assert.equal(terms.status, 200);
   } finally {
     if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
-    await query('DELETE FROM users WHERE id=$1', [financeAdmin.id]);
+    await query("DELETE FROM report_roster_memberships WHERE student_id=$1", [pickerStudentId]);
+    await query("DELETE FROM students WHERE id=$1", [pickerStudentId]);
+    await query('UPDATE users SET is_active=FALSE WHERE id=$1', [financeAdmin.id]);
   }
 });
