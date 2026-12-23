@@ -39,7 +39,7 @@ concurrency:
 
 jobs:
   cross-subject-audit:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     name: All registered SS1 subjects — source anchors and compiler
     runs-on: ubuntu-latest
     timeout-minutes: 30
