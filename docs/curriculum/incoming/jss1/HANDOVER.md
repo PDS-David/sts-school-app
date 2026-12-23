@@ -46,3 +46,16 @@ python3 -I ../docs/curriculum/incoming/jss1/tools/build_jss1_package.py /tmp/har
 
 ## Not covered here
 This archive contains JSS 1 only. Primary 1–6, JSS 2–3 and SS 1–3 (SS 3 exam-prep only) must come from other class packages and other agents' `incoming/<class>/` directories. No other directory was touched.
+
+## 2026-12-23 Agent 1 revised NERDC student-content packages
+
+Two separate JSS 1 student-content packages have been authored from the verified September 2025 NERDC source bundles:
+
+- **English Studies:** 17 original lessons covering all 17 source topics; includes a 17-row topic/objective coverage register and ordered alignment register.
+- **Physical and Health Education:** 18 original lessons covering all 18 source topics; includes an 18-row topic/objective coverage register and ordered alignment register.
+
+Both packages preserve the revised NERDC subject identities and do not silently merge them with legacy English Language or PHE. Term/week placement is not specified by the NERDC source bundles and remains unassigned pending school timetable approval.
+
+PHE lessons include specific safety boundaries for menstrual health, physical conditioning, contact sports, gymnastics, swimming, athletics, first aid and disaster response. Advanced or hazardous skills require qualified supervision and appropriate facilities; first aid content is not a substitute for professional medical care.
+
+The legacy JSS 1 archive issues listed earlier in this handover remain separate and unresolved; these revised NERDC lesson packages do not automatically repair missing legacy archive files or import records. No production import, database write, deployment or student-facing release occurred.
