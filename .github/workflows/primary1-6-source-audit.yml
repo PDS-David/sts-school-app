@@ -58,6 +58,7 @@ on:
       - 'docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv'
       - 'tests/secondary-nerdc-register.test.mts'
       - 'docs/curriculum/nerdc-source-material/**'
+      - 'docs/curriculum/jss1-jss2-revised/**'
       - 'tests/nerdc-topic-source-material.test.mjs'
       - 'tests/nerdc-source-material-import.test.mts'
       - 'tests/nerdc-manifest-and-schema-integrity.test.mts'
