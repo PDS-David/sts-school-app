@@ -28,16 +28,16 @@ These provide related context but do not establish standalone performance object
 
 Do not map these questions directly to Topic 12 or Topic 27 simply because the terms “economic” or “enterprise” appear. If retained, label them as school enrichment/legacy content until the owner/subject lead approves a different class/term placement.
 
-## 3. Arithmetic and stimulus review
+## 3. Arithmetic and stimulus review after revision
 
-1. **Q2 arithmetic:** the answer key uses total product of 46 kg at input 3 and 60 kg at input 4. Marginal product for the fourth input is (60-46=14) kg; average product at input 4 is (60/4=15) kg per input unit. Arithmetic is correct on the stated data.
-2. **Q2 missing stimulus:** the question refers to “the source's output sequence for variable inputs 1 to 8”, but the question object contains no table/sequence. A learner cannot independently calculate from the prompt as stored. Embed the complete approved table or rewrite the stem to include the required values.
-3. **Q3 arithmetic:** total product rises from 48 kg at 8 bags to 80 kg at 12 bags. Marginal product per additional bag is ((80-48)/(12-8)=8) kg/bag; average product at 12 bags is (80/12=6.67) kg/bag. Arithmetic is correct on the stated data.
-4. **Q3 missing stimulus:** the referenced source table is not embedded in the question object. Include the table or state the necessary input/output data in the prompt.
-5. **MCQ table dependency:** the answer refers to MP/AP values for fertilizer inputs from 4 to 36 bags, but the data table is not embedded in the practice question. The learner needs the same table or a fully specified data sequence.
-6. **Dimishing returns:** the answer correctly states the short-run condition that at least one factor is fixed. Do not teach the law as an unconditional claim that every additional input always reduces total output; marginal product eventually declines, may reach zero and can become negative under the stated production conditions.
-7. **Opportunity cost:** the answer correctly defines the value of the best alternative forgone, not the sum of every possible alternative.
-8. **Demand/supply:** laws are stated ceteris paribus. Determinants should be distinguished from movement along a demand/supply curve; price of the good itself changes quantity demanded/supplied, while other determinants shift the curve.
+1. **Q2:** the question now includes the complete worker/output sequence. Marginal product for the fourth worker is 60 − 46 = 14 kg; average product at four workers is 60 ÷ 4 = 15 kg per worker.
+2. **Q3:** the question now includes all fertiliser-input and output values. Marginal product per additional bag is (80 − 48) ÷ (12 − 8) = 8 kg per bag; average product at 12 bags is 80 ÷ 12 = 6.67 kg per bag.
+3. **Structured assessment:** the former table-dependent multiple-choice bundle has been replaced with a self-contained assessment. It supplies the fertiliser/output sequence and asks learners to define TP, MP and AP, calculate MP/AP, and explain zero/negative marginal product. The rubric totals 13 marks.
+4. **Diminishing returns:** the answer states the short-run condition that at least one factor is fixed while additional units of a variable factor are used. Marginal product may decline, reach zero or become negative; total output does not automatically fall with every additional input.
+5. **Opportunity cost:** the answer correctly defines the value of the best alternative forgone, not the sum of all possible alternatives.
+6. **Demand/supply:** laws are stated ceteris paribus. Determinants should remain distinct from movement along a demand/supply curve.
+
+The new data are original teaching examples and are not attributed to the unavailable school DOC. No source table, original MCQ wording or answer letters are claimed.
 
 ## 4. Owner/subject-lead decision required
 
@@ -46,6 +46,7 @@ Choose whether this unit should:
 - be moved to another class/term under the approved school scheme; or
 - be retained as optional supplementary reading without assessment weight.
 
-If retained, approve the missing source data tables and ensure they are included with the question stimulus. Do not delete, re-sequence or count the unit as direct revised NERDC SS2 coverage until the decision is recorded.
+Do not delete, re-sequence or count the unit as direct revised NERDC SS2 coverage until the decision is recorded.
+
 
 **Disposition:** All five questions are inventoried as authored legacy/enrichment. The arithmetic checks are correct on the stated answer-key values, but three table-dependent questions lack the required data stimulus in their question objects. No package JSON or answer key has changed. No source registry, database, deployment or student-delivery state has changed.
