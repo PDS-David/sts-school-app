@@ -76,3 +76,5 @@ test('Primary 5 rejects a topic whose title or subject identity differs from the
   assert.equal(result?.kind, 'withheld');
   assert.match(result.reason, /identity differs/i);
 });
+
+// Positive-match fixtures exercise the manifest contract without promoting unverified archive topics.
