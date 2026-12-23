@@ -43,14 +43,14 @@ The following questions refer to a diagram, output sequence or source table/opti
 | `SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-T3-ECONOMICS-MCQ` | Five source MCQ items and fertiliser MP/AP table. | Include the full options and table; do not rely on answer-key-only data. |
 | `SUP-SS2-AGRICULTURAL-SCIENCE-T3-W07-08-FARM-RECORDS-ACCOUNTS-T3-FARM-ACCOUNTS-MCQ` | Five account MCQ items and Segun Farms data table. | Restore the complete table/options and correct the “sales of spent layers” transcription label only through approved source-correction workflow. |
 
-The first four item-level maps for the soil, economics and farm-accounts units record related technical questions. The owner-supplied school DOC files are not present in the supplied SS2.zip or repository asset directory, so the referenced original diagrams/tables cannot be independently recovered from the current archive.
+The first four item-level maps for the soil, economics and farm-accounts units record related technical questions. The owner-supplied school DOC files are absent from the complete/final SS2.zip and repository asset directory. Per the owner's 2026-12-23 instruction, no further copy is expected or will be requested. The referenced original diagrams/tables cannot be independently recovered; replace any student-facing dependency with a self-contained, clearly labelled authored stimulus rather than implying source recovery.
 
 ## 4. Origin/provenance interpretation
 
 - `question_origin` records whether the question itself is labelled `ORIGINAL_SOURCE` or `AUTHORED_SUPPLEMENT`.
 - `answer_origin` is `AUTHORED_SUPPLEMENT` for all 195 items; the package's answers and marking guidance are authored, even where the question is labelled original-source.
 - `provenance[].role` records source context used for the question/answer. A question labelled `AUTHORED_SUPPLEMENT` may still cite an owner-supplied school lesson as contextual provenance; this does not make the question verbatim.
-- Provenance metadata and a locator do not independently prove exact transcription or correct rights/reuse status. The three source DOC binaries and rights approvals remain required for final source fidelity/reuse closure.
+- Provenance metadata and a locator do not independently prove exact transcription or correct rights/reuse status. The three source DOC binaries are unavailable for this intake and will not be requested again. Therefore source fidelity for the 128 `ORIGINAL_SOURCE`-labelled questions remains unverified and must not be certified. Any new/replacement question, diagram or table must be explicitly labelled `AUTHORED_SUPPLEMENT`, include all required stimulus content, and pass its own technical, rights and subject review.
 
 ## 5. Marking-guide content issues found by the item-level review
 
@@ -64,6 +64,6 @@ These need explicit prompt/rubric reconciliation; the global numeric check alone
 
 ## 6. Disposition
 
-The structural check passes for all 195 items: no missing fields, duplicate IDs or numeric mark-total mismatches. Four exact duplicate prompt groups and five stimulus dependencies are recorded for review. Source fidelity, answer correctness, complete rubric alignment, practical observation, rights clearance and subject-lead approval remain open.
+The structural check passes for all 195 items: no missing fields, duplicate IDs or numeric mark-total mismatches. Four exact duplicate prompt groups and five stimulus dependencies are recorded for review. The structural audit does not verify source fidelity, answer correctness, complete rubric alignment, practical observation, rights clearance or subject-lead approval. Source fidelity for legacy-source-labelled questions is permanently unverified against the unavailable school DOCs; authored equivalent assessments may proceed as a separate, clearly labelled evidence stream.
 
 No package JSON, source registry, database, deployment or student-delivery state is changed by this audit. Agricultural Science remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.
