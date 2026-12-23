@@ -75,7 +75,7 @@ def clean_column(page,xmin,xmax):
     for value in column_blocks(page,xmax,xmin):
         value=value.strip()
         if not value or re.fullmatch(r"\d+",value): continue
-        normalized = re.sub(r"\\s+", " ", value).strip()
+        normalized = re.sub(r"\s+", " ", value).strip()
         if re.fullmatch(r"(CONTENT|CONTENT[- ]KNOWLEDGE(?: AND)?|KNOWLEDGE AND SKILLS|SKILLS|KEY|KEY COMPETENCES|KEY COMPETENCIES|COMPETENCES|COMPETENCIES|AND VALUES|LEARNING|LEARNING ACTIVITY|LEARNING ACTIVITIES|LEARNING RESOURCES|TEACHING|TEACHING AND|TEACHING AND LEARNING RESOURCES|EVALUATION|EVALUATION GUIDE|GUIDE)",normalized,re.I): continue
         values.append(value)
     return values
