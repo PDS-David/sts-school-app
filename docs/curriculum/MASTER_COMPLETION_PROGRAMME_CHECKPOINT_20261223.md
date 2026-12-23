@@ -94,3 +94,28 @@ Do not infer term allocation when the source does not specify it. Do not invent 
 ## Safety and deployment boundary
 
 No production database writes, migrations, environment changes, deployment, PR merge or release operation is authorized by this checkpoint.
+
+
+## Branch freshness and conflict scan (2026-12-23)
+
+Comparisons were run against the current `master` checkpoint. These are branch-divergence facts, not merge recommendations:
+
+| Existing branch | Ahead of master | Behind master | Finding |
+|---|---:|---:|---|
+| `integration/p4-p5-curriculum-20261222` | 0 | 53 | Behind only; not a safe integration base |
+| `work/primary4-primary5-curriculum-gap-closure-20261222` | 46 | 50 | Diverged; substantial Primary source/import work, requires careful rebase/cherry-pick review |
+| `curriculum/primary1-6-completion` | 25 | 755 | Very stale; inspect useful artifacts, do not merge wholesale |
+| `curriculum/early-years-primary1-3-completion` | 0 | 3,845 | Very stale; not an integration base |
+| `curriculum/ss3-exam-preparation-completion` | 1 | 763 | Contains a small SS3 exam register and test; very stale |
+| `curriculum/jss3-sources-r4t8` | 1 | 792 | Contains JSS3 source archives/manifest; very stale |
+| `curriculum/ss1-ss2-revised-completion` | 14 | 755 | Very stale; inspect evidence selectively |
+| `curriculum/ss2-nerdc-source-intake-20261222` | 340 | 45 | Large active SS2 source/evidence branch; preserve and inspect before integration |
+
+### Confirmed overlap requiring coordination
+
+- JSS2 PRs #1235 and #1253 both change `backend/src/db/ingestTopics.ts` and `backend/src/db/jss2CurriculumResolutions.ts`. They must be reconciled as one integration stream; do not merge independently or overwrite either branch.
+- SS1 PRs #1258 and #1261 both touch `docs/curriculum/incoming/ss1/SUBJECT_DISPOSITION_AND_WORK_QUEUE.md`. Resolve this shared-document conflict during integration while preserving both subject work packages.
+- JSS1 PR #1263 is mostly isolated under `docs/curriculum/incoming/jss1/` and its test/workflow additions; its source evidence and approval semantics still require review.
+- The Primary 4/5 work branch is 46 commits ahead and 50 behind. It is a likely source of useful work, but must be compared by file and test against current master before selective integration.
+
+No existing branch was rebased, force-pushed, merged or modified by this programme checkpoint.
