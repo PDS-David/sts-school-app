@@ -29,7 +29,7 @@ The 162-byte file `JSS2 1ST TERM_/ 2 MATHEMATICS.docx` is corrupt and contains n
 
 ## Delivery controls
 
-Content must be validated against all 62 objectives, with every calculation checked and each assessment keyed. Term/week placements remain proposed until subject-lead review. No production import, database write, application navigation, teacher reporting, authentication or permission change is included.
+Content must be validated against all 65 tracked objective/sub-objective rows, with every calculation checked and each assessment keyed. Term/week placements remain proposed until subject-lead review. No production import, database write, application navigation, teacher reporting, authentication or permission change is included.
 
 ## Lesson inventory
 
