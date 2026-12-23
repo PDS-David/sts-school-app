@@ -123,3 +123,11 @@ A separate NERDC-aligned JSS 2 Mathematics package now covers all 16 topics in t
 The corrupt 162-byte First-Term Mathematics DOCX is resolved at content level by using the valid sibling `JSS 2 MATHEMATICS.docx`, whose nine instructional sections align with the revised NERDC first-term topics. The corrupt file itself is not repaired or represented as recovered. A new Simple Equations lesson is prepared as a proposed Second-Term Week 1 supplement. Bearings and Construction are newly authored supplements because the legacy inventory has no direct topic rows. The source's “secluded angle” wording is preserved and flagged for subject-lead confirmation.
 
 This does not change the overall JSS 2 package status: other subjects still have unresolved source/term gaps and the complete multi-subject student-delivery validation is not yet finished. Mathematics content is complete for the revised NERDC topics, but the proposed term/week sequence and subject-lead review remain outstanding. No database write or production import occurred.
+
+
+## 2026-12-23 Agent 1 NERDC subject alignment and science content update
+
+The official NERDC JSS 1–3 subject list identifies **Intermediate Science** (not Basic Science), **Digital Technologies** (not Computer Studies), and **Social and Citizenship Studies** as the revised subjects. Trade subjects are a choice among six options. The new `JSS2_SUBJECT_ALIGNMENT_REGISTER.csv` records direct, revised-name, consolidated and human-review mappings without changing the application subject catalogue.
+
+The missing legacy Basic Science First-Term Week 6 content slot now has an authored lesson aligned to NERDC Intermediate Science Topic 7. Two additional NERDC-aligned supplements cover plant growth stages (Topic 9) and animal growth stages (Topic 11). These are recorded in `JSS2_SUPPLEMENTARY_CONTENT_REGISTER.csv`. The overall JSS2 curriculum remains incomplete because the other Intermediate Science topics and other subject gaps still need resolution; no production import occurred.
+
