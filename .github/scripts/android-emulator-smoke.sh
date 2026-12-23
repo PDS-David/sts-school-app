@@ -19,6 +19,8 @@ capture_emulator_diagnostics() {
   timeout 20s adb devices -l > artifacts/android-emulator-devices.txt 2>&1 || true
   timeout 30s adb logcat -d -t 8000 > artifacts/android-emulator-logcat.txt 2>&1 || true
   timeout 30s adb shell dumpsys activity activities > artifacts/android-emulator-activities.txt 2>&1 || true
+  timeout 30s adb shell dumpsys window > artifacts/android-emulator-window.txt 2>&1 || true
+  timeout 30s adb shell dumpsys dropbox --print data_app_anr > artifacts/android-emulator-anr.txt 2>&1 || true
   timeout 20s adb shell dumpsys package "$package_name" > artifacts/android-emulator-package.txt 2>&1 || true
 }
 trap capture_emulator_diagnostics EXIT
@@ -97,15 +99,51 @@ if ! printf '%s\n' "$launch_output" | grep -q 'Status: ok'; then
   exit 1
 fi
 
-for attempt in $(seq 1 180); do
-  if timeout 30s adb shell pidof "$package_name" 2>/dev/null | grep -q '[0-9]'; then
-    echo "Android emulator smoke test passed: package installed and MainActivity process running."
-    exit 0
+echo "Waiting up to 6 minutes for MainActivity to become the resumed foreground activity..."
+foreground_seen=false
+activity_state=""
+for attempt in $(seq 1 90); do
+  if grep -Fq "ANR in $package_name" artifacts/android-emulator-logcat-live.txt; then
+    echo "Android reported an application-not-responding event for $package_name."
+    grep -F "ANR in $package_name" artifacts/android-emulator-logcat-live.txt | tail -5 || true
+    exit 1
+  fi
+
+  activity_state="$(timeout 10s adb shell dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity:|topResumedActivity=' | tail -5 || true)"
+  if printf '%s\n' "$activity_state" | grep -F "$package_name" | grep -Fq 'MainActivity'; then
+    foreground_seen=true
+    break
+  fi
+  sleep 4
+done
+
+if [ "$foreground_seen" != true ]; then
+  echo "MainActivity did not become the resumed foreground activity."
+  printf '%s\n' "$activity_state"
+  echo "Application startup diagnostics:"
+  grep -E "$package_name|AndroidRuntime|ReactNativeJS|FATAL EXCEPTION|Fatal signal|ANR in" artifacts/android-emulator-logcat-live.txt | tail -120 || true
+  exit 1
+fi
+
+echo "MainActivity is foreground. Verifying it remains foreground and no app ANR is reported..."
+for attempt in $(seq 1 5); do
+  if grep -Fq "ANR in $package_name" artifacts/android-emulator-logcat-live.txt; then
+    echo "Android reported an application-not-responding event for $package_name."
+    grep -F "ANR in $package_name" artifacts/android-emulator-logcat-live.txt | tail -5 || true
+    exit 1
+  fi
+  if ! timeout 15s adb shell pidof "$package_name" 2>/dev/null | grep -q '[0-9]'; then
+    echo "The Android app process exited after MainActivity became foreground."
+    exit 1
+  fi
+  activity_state="$(timeout 10s adb shell dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity:|topResumedActivity=' | tail -5 || true)"
+  if ! printf '%s\n' "$activity_state" | grep -F "$package_name" | grep -Fq 'MainActivity'; then
+    echo "MainActivity left the foreground during the stability check."
+    printf '%s\n' "$activity_state"
+    exit 1
   fi
   sleep 2
 done
 
-echo "The MainActivity launch returned success, but the application process did not remain running."
-echo "Application startup diagnostics:"
-grep -E "$package_name|AndroidRuntime|ReactNativeJS|FATAL EXCEPTION|Fatal signal" artifacts/android-emulator-logcat-live.txt | tail -100 || true
-exit 1
+echo "Android emulator smoke test passed: MainActivity remained foreground, the app process stayed alive, and no app ANR was reported."
+exit 0
