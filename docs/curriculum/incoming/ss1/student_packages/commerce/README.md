@@ -1,6 +1,7 @@
 # SS1 Commerce — revised NERDC student package
 
 - `EVIDENCE_COMPLETION_REGISTER.csv`: 143 objective-level evidence rows, all initially `not_assessed` with subject-lead review pending.
+- `ASSESSMENT_BANK.md`: 143 source-objective-led practice prompts across 27 topics; model answers and mark allocations remain pending subject-lead verification.
 
 ## Scope and source
 This package addresses the October 2025 NERDC Senior Secondary Commerce curriculum. The source is `NERDC-COMMERCE-SS1-curriculum.pdf`, SHA-256 `7ab77dea636ef839c33f0e1755e09f6cde1400958f7eee96fd05fdec2fa35aa8`. Topic pages are PDF 13–39 (printed footers 1–27).
