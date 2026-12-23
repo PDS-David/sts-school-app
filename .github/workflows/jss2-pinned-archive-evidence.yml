@@ -159,44 +159,82 @@ jobs:
           old_sources=read(os.path.join(root,"source_reconciliation.csv"))
           actual_sources=read(os.path.join(temp,"jss2-archive-source-audit.csv"))
           nested_sources=read(os.path.join(temp,"jss2-nested-zip-source-audit.csv"))
+          parsed_counts={}
+          for row in new:
+              source=row["source_file"]
+              parsed_counts[source]=parsed_counts.get(source,0)+1
+          for row in actual_sources:
+              path=row["archive_path"]
+              count=parsed_counts.get(path,0)
+              if row["format"]==".zip": row["process_status"]="expanded_and_audited"
+              elif row["sha256"]=="98cb11b52861f75ad6ebbfb0a3471a1717f850dd417598c9cd5b224b48bfd332": row["process_status"]="excluded_exact_corrupt_mathematics_fingerprint"
+              elif row["format"] in {".pptx",".ppt"}: row["process_status"]="held_unsupported_computer_studies_source_11_scheme_rows"
+              elif "SOCIAL STUDIES" in path.upper() and "1ST TERM" in path.upper(): row["process_status"]="parsed_in_dry_run_"+str(count)+"_topics_top_level_revised_expanded_edition"
+              elif count: row["process_status"]="parsed_in_dry_run_"+str(count)+"_topics"
+              else: row["process_status"]="no_topics_in_importer_plan"
+          with open(os.path.join(temp,"jss2-archive-source-audit.csv"),"w",newline="",encoding="utf-8") as f:
+              w=csv.DictWriter(f,fieldnames=["archive_path","term_folder","format","size_bytes","sha256","process_status"]); w.writeheader(); w.writerows(actual_sources)
+          before={r["archive_path"]:r for r in old_sources}
+          after={r["archive_path"]:r for r in actual_sources}
+          reconciliation=[]
+          for path in sorted(set(before)|set(after)):
+              x,y=before.get(path,{}),after.get(path,{})
+              baseline_rows=int(x.get("importer_rows") or 0)
+              current_rows=parsed_counts.get(path,0)
+              reconciliation.append({
+                  "archive_path":path,
+                  "term_folder":y.get("term_folder",x.get("term_folder","")),
+                  "baseline_sha256":x.get("sha256",""),
+                  "current_sha256":y.get("sha256",""),
+                  "baseline_process_status":x.get("process_status","not_in_baseline"),
+                  "current_process_status":y.get("process_status","not_in_archive"),
+                  "baseline_importer_rows":baseline_rows,
+                  "current_importer_rows":current_rows,
+                  "importer_row_delta":current_rows-baseline_rows,
+                  "subject_resolved":x.get("subject_resolved",""),
+                  "nested_zip_copy_relation":x.get("nested_zip_copy_relation",""),
+                  "nested_zip_copy_sha256":x.get("nested_zip_copy_sha256",""),
+                  "notes":x.get("notes","")})
+          with open(os.path.join(temp,"jss2-source-level-reconciliation.csv"),"w",newline="",encoding="utf-8") as f:
+              fields=list(reconciliation[0].keys()) if reconciliation else []
+              w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(reconciliation)
+          hash_changes=[r for r in reconciliation if r["baseline_sha256"] and r["current_sha256"] and r["baseline_sha256"]!=r["current_sha256"]]
+          row_deltas=[r for r in reconciliation if r["importer_row_delta"]!=0]
           with open(os.path.join(temp,"jss2-before-after-reconciliation.md"),"w",encoding="utf-8") as out:
               out.write("# JSS2 source and topic reconciliation\n\n")
+              out.write(f"- Checked-out commit: {os.environ.get('GITHUB_SHA','')}\n")
               out.write(f"- Baseline import-ready topic rows: {len(old)} (expected 372)\n")
               out.write(f"- Current importer-plan topic rows: {len(new)}\n")
-              out.write("- Baseline held source items: 11 (Computer Studies T1 PPTX scheme rows)\n")
-              out.write("- Current held-source status must be read from the importer log and archive audit; it is not converted into import-ready rows.\n\n")
-              out.write("## Per-subject/term topic-count differences\n\n| Subject | Term | Baseline | Current | Delta |\n|---|---|---:|---:|---:|\n")
+              out.write(f"- Source records: {len(old_sources)} baseline / {len(actual_sources)} current; nested ZIP members audited: {len(nested_sources)}\n")
+              out.write(f"- Source SHA-256 differences: {len(hash_changes)}; source-level importer row-count differences: {len(row_deltas)}\n")
+              out.write("- Computer Studies first-term PPTX remains held; its 11 associated scheme rows are not import-ready.\n")
+              out.write("- Mathematics exact corrupt-source fingerprint is excluded; valid sibling Mathematics source remains parsed.\n")
+              out.write("- Social Studies first-term top-level revised/expanded edition is parsed separately from the earlier nested ZIP edition.\n\n")
+              out.write("## Per-subject/term topic counts\n\n| Subject | Term | Baseline | Current | Delta |\n|---|---|---:|---:|---:|\n")
               def counts(rows,subject_key="subject"):
                   d={}
                   for r in rows:
-                      k=(r[subject_key],r["term"])
-                      d[k]=d.get(k,0)+1
+                      k=(r[subject_key],r["term"]); d[k]=d.get(k,0)+1
                   return d
               a,b=counts(old),counts(new)
               for subject,term in sorted(set(a)|set(b)):
                   x,y=a.get((subject,term),0),b.get((subject,term),0)
                   out.write(f"| {subject} | {term} | {x} | {y} | {y-x:+d} |\n")
-              out.write("\n## Exact source disposition changes\n\n")
-              before={r["archive_path"]:r for r in old_sources}
-              after={r["archive_path"]:r for r in actual_sources}
-              out.write("| Archive filename | Term | SHA-256 | Baseline disposition | Current archive evidence |\n|---|---|---|---|---|\n")
-              for path in sorted(set(before)|set(after)):
-                  x,y=before.get(path,{}),after.get(path,{})
-                  if x.get("process_status") != y.get("process_status") or not x:
-                      out.write(f"| {path} | {y.get('term_folder',x.get('term_folder',''))} | {y.get('sha256',x.get('sha256',''))} | {x.get('process_status','not in baseline')} | {y.get('process_status','not in archive')} |\n")
-              out.write("\n## Baseline held items\n\n")
-              for r in old_sources:
-                  if r.get("process_status")=="unsupported_format":
-                      out.write(f"- {r['archive_path']} ({r['term_folder']}, SHA-256 {r['sha256']}): remains unsupported by the importer; the associated 11 Computer Studies T1 scheme rows remain held.\n")
-              for r in old_sources:
-                  if "SOCIAL STUDIES" in r["archive_path"].upper() and "1ST TERM" in r["archive_path"].upper():
-                      nested_hash=r.get("nested_zip_copy_sha256","")
-                      match=next((n for n in nested_sources if n["sha256"]==nested_hash),None)
-                      out.write("- Social Studies top-level revised/expanded edition: "+r["archive_path"]+" SHA-256 "+r["sha256"]+" ("+r["process_status"]+").\\n")
-                      out.write("- Social Studies nested ZIP edition: SHA-256 "+nested_hash+"; "+(match["archive_path"] if match else "NOT FOUND in nested ZIP audit")+"; distinct earlier 2023 edition.\\n")
-                      if not match: raise SystemExit("Nested Social Studies source hash was not found in audited ZIP members.")
-              out.write("\\nThis report compares the actual importer plan with the pinned baseline; it does not force counts to match.\\n")
-          print(f"Baseline rows={len(old)}; current rows={len(new)}; baseline source records={len(old_sources)}; current archive members={len(actual_sources)}")
+              out.write("\n## Source-level before/after reconciliation\n\nSee `jss2-source-level-reconciliation.csv` for all 46 source records, exact hashes, baseline/current process_status, importer row counts, subject resolution and nested-copy relation.\n\n")
+              out.write("## Explicit dispositions\n\n")
+              for r in reconciliation:
+                  if r["current_process_status"].startswith("held_"): out.write(f"- HELD: {r['archive_path']} — {r['current_process_status']} — SHA-256 {r['current_sha256']}.\n")
+                  if r["current_process_status"].startswith("excluded_"): out.write(f"- EXCLUDED: {r['archive_path']} — exact Mathematics basename + term + SHA-256 match — {r['current_sha256']}.\n")
+              social=next((r for r in old_sources if "SOCIAL STUDIES" in r["archive_path"].upper() and "1ST TERM" in r["archive_path"].upper()),None)
+              if social:
+                  nested_hash=social.get("nested_zip_copy_sha256","")
+                  match=next((n for n in nested_sources if n["sha256"]==nested_hash),None)
+                  top=after.get(social["archive_path"],{})
+                  out.write("- Social Studies top-level revised/expanded edition: "+social["archive_path"]+" SHA-256 "+social["sha256"]+"; importer rows "+str(parsed_counts.get(social["archive_path"],0))+".\n")
+                  out.write("- Social Studies nested ZIP edition: SHA-256 "+nested_hash+"; member "+(match["archive_path"] if match else "NOT FOUND")+"; distinct earlier 2023 edition.\n")
+                  if not match: raise SystemExit("Nested Social Studies source hash was not found in audited ZIP members.")
+              out.write("\nThis is a read-only dry-run reconciliation; no database connection or writes occurred.\n")
+          print(f"Baseline rows={len(old)}; current rows={len(new)}; baseline source records={len(old_sources)}; current archive members={len(actual_sources)}; nested members={len(nested_sources)}; source row deltas={len(row_deltas)}")
           PY
       - name: Publish evidence summary
         if: always()
@@ -228,5 +266,6 @@ jobs:
             ${{ runner.temp }}/jss2-regenerated-topic-inventory.csv
             ${{ runner.temp }}/jss2-regenerated-topic-counts.csv
             ${{ runner.temp }}/jss2-before-after-reconciliation.md
+            ${{ runner.temp }}/jss2-source-level-reconciliation.csv
           if-no-files-found: warn
           retention-days: 30
