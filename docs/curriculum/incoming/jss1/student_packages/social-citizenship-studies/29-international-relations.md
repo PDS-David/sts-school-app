@@ -42,3 +42,13 @@ Peaceful relations can support jobs, trade, security, education, cultural exchan
 
 ## Teacher verification
 NERDC, *New Revised Basic Education Curriculum: Social and Citizenship Studies JSS 1*, September 2025, printed p. 29.
+
+## 6. International cooperation against trafficking
+
+Countries can cooperate to prevent human trafficking and protect people by sharing information through lawful channels, supporting safe migration, training officials, investigating cross-border crimes, identifying and referring victims for support, and working with regional and international organisations. Cooperation should protect human rights and avoid treating victims as criminals.
+
+Nigeria works with neighbouring countries and international partners on security, migration and anti-trafficking matters. Learners should use current official sources when studying a specific agreement or operation rather than relying on rumours.
+
+**Discussion:** Why might Nigeria need to cooperate with neighbouring countries to prevent trafficking and protect migrants?
+
+**Model response:** Trafficking networks may operate across borders, so countries need to share information, investigate crimes lawfully, support victims and promote safe migration.
