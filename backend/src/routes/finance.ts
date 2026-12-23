@@ -1,10 +1,38 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import { query, withTransaction } from '../db/pool.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
+import { auditContextFromRequest, auditInTransaction } from '../utils/audit.js';
 import { z } from 'zod';
 
 const router = Router();
 router.use(requireAuth);
+
+/** Finance administrators are cross-campus operators, but every finance request
+ * is still pinned to the campus selected in the app. Never trust a body/query
+ * campus without confirming it exists and agrees with the session header. */
+async function selectedFinanceSchool(
+  req: Request,
+  res: Response,
+  supplied?: unknown,
+): Promise<string | null> {
+  const header = req.header('x-school-code')?.trim();
+  const explicit = typeof supplied === 'string' ? supplied.trim() : undefined;
+  if (header && explicit && header !== explicit) {
+    res.status(403).json({ error: 'The selected school does not match this finance request.' });
+    return null;
+  }
+  const schoolCode = header || explicit;
+  if (!schoolCode) {
+    res.status(400).json({ error: 'Select a school before accessing finance records.' });
+    return null;
+  }
+  const { rows } = await query('SELECT code FROM schools WHERE code=$1', [schoolCode]);
+  if (!rows[0]) {
+    res.status(400).json({ error: 'Select a valid school.' });
+    return null;
+  }
+  return schoolCode;
+}
 
 // ── Operations Admin AND Teacher are walled off from finance entirely ──────────
 // 'admin' (Operations Admin) has the '*' permission wildcard for everything
@@ -58,9 +86,11 @@ router.get('/fee-items', async (req, res) => {
     return res.json({ fee_items: rows });
   }
 
-  // finance_admin has no school of its own (manages both schools) — it
-  // needs an explicit school_code from the client, e.g. the school switcher.
-  const sc = req.user!.role === 'finance_admin' ? (requestedSchoolCode ?? req.user!.school_code) : req.user!.school_code;
+  // Finance Admin can work across both campuses, but only the selected one per request.
+  const sc = req.user!.role === 'finance_admin'
+    ? await selectedFinanceSchool(req, res, requestedSchoolCode)
+    : req.user!.school_code;
+  if (!sc) return;
   const { rows } = await query('SELECT * FROM fee_items WHERE school_code=$1 ORDER BY id', [sc]);
   return res.json({ fee_items: rows });
 });
@@ -81,13 +111,21 @@ router.post('/fee-items', requireRole('finance_admin'), async (req, res) => {
     });
   }
   const { name, amount, class_name, school_code } = parsed.data;
-  const { rows: schools } = await query('SELECT 1 FROM schools WHERE code=$1', [school_code]);
-  if (!schools[0]) return res.status(400).json({ error: 'Select a valid school for this fee item.' });
-  const { rows } = await query(
-    'INSERT INTO fee_items(school_code,name,amount,class_name) VALUES($1,$2,$3,$4) RETURNING *',
-    [school_code, name, amount, class_name || null],
-  );
-  return res.status(201).json({ fee_item: rows[0] });
+  const selectedSchool = await selectedFinanceSchool(req, res, school_code);
+  if (!selectedSchool) return;
+  const result = await withTransaction(async client => {
+    const { rows } = await client.query(
+      'INSERT INTO fee_items(school_code,name,amount,class_name) VALUES($1,$2,$3,$4) RETURNING *',
+      [selectedSchool, name, amount, class_name || null],
+    );
+    await auditInTransaction(
+      client, req.user!, 'create_fee_item', 'fee_item', String(rows[0].id),
+      'Finance Admin created a fee item',
+      auditContextFromRequest(req, { schoolCode: selectedSchool, metadata: { amount, class_name: class_name ?? null } }),
+    );
+    return rows[0];
+  });
+  return res.status(201).json({ fee_item: result });
 });
 
 // ── GET /finance/invoices?student_id=&status= ─────────────────────────────────
@@ -99,10 +137,18 @@ router.post('/fee-items', requireRole('finance_admin'), async (req, res) => {
 router.get('/invoices', async (req, res) => {
   const { student_id, status } = req.query as Record<string, string>;
   const user = req.user!;
+  const selectedSchool = user.role === 'finance_admin'
+    ? await selectedFinanceSchool(req, res)
+    : null;
+  if (user.role === 'finance_admin' && !selectedSchool) return;
 
   let sql = `SELECT i.*,st.full_name AS student_name,st.class_name,st.school_code
              FROM invoices i JOIN students st ON st.id=i.student_id WHERE 1=1`;
   const params: unknown[] = [];
+  if (selectedSchool) {
+    params.push(selectedSchool);
+    sql += ` AND st.school_code=$${params.length}`;
+  }
 
   if (user.role === 'parent') {
     params.push(user.id);
@@ -145,6 +191,8 @@ router.post('/invoices', requireRole('finance_admin'), async (req, res) => {
   }
 
   const { student_id, term_id, fee_item_ids } = parsed.data;
+  const selectedSchool = await selectedFinanceSchool(req, res);
+  if (!selectedSchool) return;
 
   // Lock and validate every source row inside the same transaction as the
   // invoice write. FOR SHARE prevents concurrent edits/deletes from changing
@@ -158,6 +206,9 @@ router.post('/invoices', requireRole('finance_admin'), async (req, res) => {
     );
     const student = studentRows[0];
     if (!student) return { ok: false as const, status: 404, error: 'Active student not found' };
+    if (student.school_code !== selectedSchool) {
+      return { ok: false as const, status: 404, error: 'Active student not found in the selected school.' };
+    }
 
     const { rows: termRows } = await client.query(
       'SELECT school_code FROM terms WHERE id=$1 FOR SHARE',
@@ -208,6 +259,11 @@ router.post('/invoices', requireRole('finance_admin'), async (req, res) => {
         [invoice.id, item.id, item.amount],
       );
     }
+    await auditInTransaction(
+      client, req.user!, 'create_invoice', 'invoice', String(invoice.id),
+      'Finance Admin created an invoice',
+      auditContextFromRequest(req, { schoolCode: selectedSchool, metadata: { total, term_id, fee_item_count: items.length } }),
+    );
 
     return { ok: true as const, invoice };
   });
@@ -220,15 +276,39 @@ router.post('/invoices', requireRole('finance_admin'), async (req, res) => {
 // Moved here from /admin/finance/invoices/:id/status — same route, same
 // validation, new gate and new path (mobile FinanceScreen updated to match).
 router.put('/invoices/:id/status', requireRole('finance_admin'), async (req, res) => {
-  const { status } = req.body as { status: string };
-  if (!['unpaid', 'partial', 'paid'].includes(status)) {
-    return res.status(400).json({ error: "status must be 'unpaid', 'partial', or 'paid'" });
+  const id = z.string().uuid().safeParse(req.params.id);
+  const body = z.object({ status: z.enum(['unpaid', 'partial', 'paid']) }).safeParse(req.body);
+  if (!id.success || !body.success) {
+    return res.status(400).json({ error: "Provide a valid invoice ID and status ('unpaid', 'partial', or 'paid')." });
   }
-  const { rows } = await query(
-    'UPDATE invoices SET status=$1 WHERE id=$2 RETURNING *', [status, req.params.id],
-  );
-  if (!rows[0]) return res.status(404).json({ error: 'Invoice not found' });
-  return res.json({ invoice: rows[0] });
+  const selectedSchool = await selectedFinanceSchool(req, res);
+  if (!selectedSchool) return;
+  const invoice = await withTransaction(async client => {
+    const { rows: currentRows } = await client.query(
+      `SELECT i.id,i.status,st.school_code
+         FROM invoices i JOIN students st ON st.id=i.student_id
+        WHERE i.id=$1 AND st.school_code=$2
+        FOR UPDATE OF i,st`,
+      [id.data, selectedSchool],
+    );
+    const current = currentRows[0];
+    if (!current) return null;
+    const { rows } = await client.query(
+      'UPDATE invoices SET status=$1 WHERE id=$2 RETURNING *',
+      [body.data.status, id.data],
+    );
+    await auditInTransaction(
+      client, req.user!, 'update_invoice_status', 'invoice', String(id.data),
+      `Invoice status changed from ${current.status} to ${body.data.status}`,
+      auditContextFromRequest(req, {
+        schoolCode: selectedSchool,
+        metadata: { previous_status: current.status, new_status: body.data.status },
+      }),
+    );
+    return rows[0];
+  });
+  if (!invoice) return res.status(404).json({ error: 'Invoice not found in the selected school.' });
+  return res.json({ invoice });
 });
 
 export default router;

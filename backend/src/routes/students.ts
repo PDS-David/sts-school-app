@@ -76,13 +76,25 @@ router.get('/', requirePerm('students.read'), async (req, res) => {
   if ('error' in scope) return res.status(scope.status).json({ error: scope.error });
   const effectiveSchool = scope.schoolCode;
   const effectiveClass = scope.className;
+  if (user.role === 'finance_admin') {
+    const selectedSchool = req.header('x-school-code')?.trim();
+    if (!selectedSchool) return res.status(400).json({ error: 'Select a school before looking up invoice students.' });
+    if (selectedSchool !== effectiveSchool) return res.status(403).json({ error: 'Student lookup must match the selected finance campus.' });
+    const { rows: schools } = await query('SELECT 1 FROM schools WHERE code=$1', [effectiveSchool]);
+    if (!schools[0]) return res.status(400).json({ error: 'Select a valid school.' });
+  }
 
   // Reporting lists are always membership-based. Online-only learning
   // profiles never appear in the physical student-report roster.
   const reportRosterJoin = " JOIN report_roster_memberships rrm ON rrm.student_id=s.id AND rrm.status='active'";
   const teacherPersonalFields = user.role === 'teacher' ? '' : 's.gender,s.date_of_birth,';
   const canDemoteProjection = `EXISTS (SELECT 1 FROM classes current_class JOIN classes previous_class ON previous_class.school_code=current_class.school_code AND previous_class.id<current_class.id WHERE current_class.school_code=s.school_code AND current_class.name=rrm.class_name) AS can_demote`;
-  const teacherProjection = user.role === 'teacher' ? `s.id,s.admission_number,s.full_name,rrm.class_name AS class_name,${canDemoteProjection}` : `s.id,s.admission_number,s.full_name,rrm.class_name AS class_name,${teacherPersonalFields}s.school_code,s.created_at,${canDemoteProjection}`;
+  const financeProjection = 's.id,s.full_name,rrm.class_name AS class_name,s.school_code';
+  const teacherProjection = user.role === 'finance_admin'
+    ? financeProjection
+    : user.role === 'teacher'
+      ? `s.id,s.admission_number,s.full_name,rrm.class_name AS class_name,${canDemoteProjection}`
+      : `s.id,s.admission_number,s.full_name,rrm.class_name AS class_name,${teacherPersonalFields}s.school_code,s.created_at,${canDemoteProjection}`;
   // roster_decision: the student's standing promote/retain/demote/promoted_in decision for
   // the school's current academic year (null when none or voided), so a retained
   // student stays visibly decided in later class lists. See utils/rosterDecisions.ts.
@@ -361,6 +373,9 @@ router.get('/:id/progression-options', requireRole('admin', 'teacher'), async (r
 // doesn't confirm that the record exists at all.
 router.get('/:id', requirePerm('students.read'), async (req, res) => {
   const user = req.user!;
+  if (user.role === 'finance_admin') {
+    return res.status(403).json({ error: 'Finance Admin may only access the limited student picker required for invoicing.' });
+  }
   let teacherReportClassName: string | null = null;
   let teacherIsClassTeacher = false;
   // The physical report endpoint is limited to report-roster members.

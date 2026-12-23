@@ -6,6 +6,11 @@ import express from 'express';
 import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import financeRouter from '../backend/src/routes/finance.js';
+import studentsRouter from '../backend/src/routes/students.js';
+import registrationsRouter from '../backend/src/routes/registrations.js';
+import adminRouter from '../backend/src/routes/admin.js';
+import messagesRouter from '../backend/src/routes/messages.js';
+import academicRouter from '../backend/src/routes/academic.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
 
 after(async () => {
@@ -81,7 +86,7 @@ async function cleanupFixture(fixture: Fixture): Promise<void> {
   await query('DELETE FROM fee_items WHERE id=ANY($1::int[])', [fixture.feeItemIds]);
   await query('DELETE FROM students WHERE id=$1', [fixture.studentId]);
   await query('DELETE FROM terms WHERE id=$1', [fixture.termId]);
-  await query('DELETE FROM users WHERE id=$1', [fixture.adminId]);
+  await query('UPDATE users SET is_active=FALSE WHERE id=$1', [fixture.adminId]);
 }
 
 async function startFinanceServer(): Promise<{ server: Server; baseUrl: string }> {
@@ -125,6 +130,7 @@ test('invoice creation rejects invalid class/school references and validates IDs
       headers: {
         Authorization: `Bearer ${fixture.token}`,
         'Content-Type': 'application/json',
+        'x-school-code': 'primary',
       },
       body: JSON.stringify(body),
     });
@@ -181,6 +187,13 @@ test('invoice creation rejects invalid class/school references and validates IDs
     );
     assert.equal(lineItems.length, 2);
     assert.equal(Number(lineItems.reduce((sum, item) => sum + Number(item.amount), 0)), 200.5);
+    const { rows: invoiceAudit } = await query(
+      "SELECT action,school_code,metadata FROM audit_log WHERE entity='invoice' AND entity_id=$1 ORDER BY id DESC LIMIT 1",
+      [payload.invoice.id],
+    );
+    assert.equal(invoiceAudit[0].action, 'create_invoice');
+    assert.equal(invoiceAudit[0].school_code, 'primary');
+    assert.equal(invoiceAudit[0].metadata.fee_item_count, 2);
 
     const { rows: invoiceCount } = await query(
       'SELECT COUNT(*)::int AS count FROM invoices WHERE student_id=$1',
@@ -214,6 +227,7 @@ test('invoice creation rechecks fee-item class ownership after a concurrent upda
       headers: {
         Authorization: `Bearer ${fixture.token}`,
         'Content-Type': 'application/json',
+        'x-school-code': 'primary',
       },
       body: JSON.stringify({
         student_id: fixture.studentId,
@@ -327,7 +341,7 @@ test('parents can read invoices only for active linked wards while finance admin
     assert.deepEqual((await unrelatedWardFilter.json() as { invoices: unknown[] }).invoices, [],
       'a parent cannot request an invoice for an unlinked student');
 
-    const financeResponse = await getInvoices(financeAdmin.token);
+    const financeResponse = await fetch(`${started.baseUrl}/invoices`, { headers: { Authorization: `Bearer ${financeAdmin.token}`, 'x-school-code': 'primary' } });
     assert.equal(financeResponse.status, 200);
     const financePayload = await financeResponse.json() as { invoices: Array<{ id: string }> };
     assert.deepEqual(
@@ -440,11 +454,12 @@ test('fee item creation rejects invalid amounts and unknown or missing campuses'
   try {
     const started = await startFinanceServer();
     server = started.server;
-    const send = (body: unknown) => fetch(`${started.baseUrl}/fee-items`, {
+    const send = (body: unknown, school = 'primary') => fetch(`${started.baseUrl}/fee-items`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${financeAdmin.token}`,
         'Content-Type': 'application/json',
+        'x-school-code': school,
       },
       body: JSON.stringify(body),
     });
@@ -455,7 +470,7 @@ test('fee item creation rejects invalid amounts and unknown or missing campuses'
     const invalidAmount = await send({ name: 'Invalid fee', amount: 0, school_code: 'primary' });
     assert.equal(invalidAmount.status, 400, 'fee amounts must be greater than zero');
 
-    const unknownSchool = await send({ name: 'Unknown campus fee', amount: 100, school_code: 'unknown' });
+    const unknownSchool = await send({ name: 'Unknown campus fee', amount: 100, school_code: 'unknown' }, 'unknown');
     assert.equal(unknownSchool.status, 400, 'fee items cannot be created for an unknown campus');
 
     const valid = await send({ name: '  Valid fee  ', amount: '125.50', class_name: 'Primary 4', school_code: 'primary' });
@@ -464,12 +479,229 @@ test('fee item creation rejects invalid amounts and unknown or missing campuses'
     createdIds.push(payload.fee_item.id);
     assert.equal(payload.fee_item.name, 'Valid fee');
     assert.equal(Number(payload.fee_item.amount), 125.5);
+    const { rows: feeAudit } = await query(
+      "SELECT action,school_code,metadata FROM audit_log WHERE entity='fee_item' AND entity_id=$1 ORDER BY id DESC LIMIT 1",
+      [payload.fee_item.id],
+    );
+    assert.equal(feeAudit[0].action, 'create_fee_item');
+    assert.equal(feeAudit[0].school_code, 'primary');
   } finally {
     if (server) {
       server.closeAllConnections();
       await new Promise<void>(resolve => server!.close(() => resolve()));
     }
     if (createdIds.length) await query('DELETE FROM fee_items WHERE id=ANY($1::int[])', [createdIds]);
-    await query('DELETE FROM users WHERE id=$1', [financeAdmin.id]);
+    await query('UPDATE users SET is_active=FALSE WHERE id=$1', [financeAdmin.id]);
+  }
+});
+
+
+test('Finance Admin reads and mutates only the selected campus and records payment audit history', { timeout: 90000 }, async () => {
+  console.log('[finance-test] Finance Admin reads and mutates only the selected campus started');
+  const fetchBounded = (url: string, init: RequestInit = {}) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
+  const financeAdmin = await createInvoiceViewer('campus-scope', 'finance_admin');
+  const suffix = randomUUID();
+  const studentIds: string[] = [];
+  const invoiceIds: string[] = [];
+  const feeIds: number[] = [];
+  let server: Server | undefined;
+  try {
+    for (const [label, school] of [['primary', 'primary'], ['secondary', 'secondary']] as const) {
+      const { rows } = await query(
+        `INSERT INTO students(full_name,class_name,school_code,admission_number)
+         VALUES($1,$2,$3,$4) RETURNING id`,
+        [`BSEC31 ${label}`, school === 'primary' ? 'Primary 4' : 'JSS 1', school, `BSEC31-${label}-${suffix}`],
+      );
+      studentIds.push(String(rows[0].id));
+      const { rows: invoiceRows } = await query(
+        'INSERT INTO invoices(student_id,total,status) VALUES($1,100,\'unpaid\') RETURNING id',
+        [studentIds.at(-1)],
+      );
+      invoiceIds.push(String(invoiceRows[0].id));
+      const { rows: feeRows } = await query(
+        'INSERT INTO fee_items(school_code,name,amount) VALUES($1,$2,100) RETURNING id',
+        [school, `BSEC31 ${label} fee ${suffix}`],
+      );
+      feeIds.push(Number(feeRows[0].id));
+    }
+    const started = await startFinanceServer();
+    server = started.server;
+    const auth = { Authorization: `Bearer ${financeAdmin.token}` };
+    const noCampus = await fetchBounded(`${started.baseUrl}/invoices`, { headers: auth });
+    assert.equal(noCampus.status, 400, 'finance-admin invoice reads require a selected campus');
+    const noCampusFees = await fetchBounded(`${started.baseUrl}/fee-items`, { headers: auth });
+    assert.equal(noCampusFees.status, 400, 'finance-admin fee-item reads require a selected campus');
+    const invalidCampusFees = await fetchBounded(`${started.baseUrl}/fee-items`, { headers: { ...auth, 'x-school-code': 'unknown' } });
+    assert.equal(invalidCampusFees.status, 400, 'finance-admin cannot select an unregistered campus');
+    const mismatchedFeeWrite = await fetchBounded(`${started.baseUrl}/fee-items`, {
+      method: 'POST', headers: { ...auth, 'Content-Type': 'application/json', 'x-school-code': 'primary' },
+      body: JSON.stringify({ name: 'Wrong campus fee', amount: 10, school_code: 'secondary' }),
+    });
+    assert.equal(mismatchedFeeWrite.status, 403, 'the body cannot override the selected campus');
+    const crossCampusCreate = await fetchBounded(`${started.baseUrl}/invoices`, {
+      method: 'POST', headers: { ...auth, 'Content-Type': 'application/json', 'x-school-code': 'secondary' },
+      body: JSON.stringify({ student_id: studentIds[0], term_id: 1, fee_item_ids: [feeIds[1]] }),
+    });
+    assert.equal(crossCampusCreate.status, 404, 'invoice creation cannot use a student from another campus');
+    for (const [index, school] of ['primary', 'secondary'].entries()) {
+      const response = await fetchBounded(`${started.baseUrl}/invoices`, { headers: { ...auth, 'x-school-code': school } });
+      assert.equal(response.status, 200);
+      const payload = await response.json() as { invoices: Array<{ id: string; school_code: string }> };
+      assert.deepEqual(payload.invoices.map(row => row.id), [invoiceIds[index]]);
+      assert.ok(payload.invoices.every(row => row.school_code === school));
+      const fees = await fetchBounded(`${started.baseUrl}/fee-items`, { headers: { ...auth, 'x-school-code': school } });
+      assert.equal(fees.status, 200);
+      const feePayload = await fees.json() as { fee_items: Array<{ id: number; school_code: string }> };
+      assert.ok(feePayload.fee_items.every(row => row.school_code === school));
+      assert.ok(feePayload.fee_items.some(row => row.id === feeIds[index]));
+    }
+
+    const wrongCampusUpdate = await fetchBounded(`${started.baseUrl}/invoices/${invoiceIds[0]}/status`, {
+      method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json', 'x-school-code': 'secondary' },
+      body: JSON.stringify({ status: 'paid' }),
+    });
+    assert.equal(wrongCampusUpdate.status, 404, 'a campus switch cannot mutate an invoice from another campus');
+    const unchanged = await query('SELECT status FROM invoices WHERE id=$1', [invoiceIds[0]]);
+    assert.equal(unchanged.rows[0].status, 'unpaid');
+
+    const validUpdate = await fetchBounded(`${started.baseUrl}/invoices/${invoiceIds[0]}/status`, {
+      method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json', 'x-school-code': 'primary' },
+      body: JSON.stringify({ status: 'paid' }),
+    });
+    assert.equal(validUpdate.status, 200);
+    const audit = await query(
+      "SELECT action,school_code,metadata FROM audit_log WHERE entity='invoice' AND entity_id=$1 ORDER BY id DESC LIMIT 1",
+      [invoiceIds[0]],
+    );
+    assert.equal(audit.rows[0].action, 'update_invoice_status');
+    assert.equal(audit.rows[0].school_code, 'primary');
+    assert.equal(audit.rows[0].metadata.new_status, 'paid');
+  } finally {
+    if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
+    if (invoiceIds.length) await query('DELETE FROM invoices WHERE id=ANY($1::uuid[])', [invoiceIds]);
+    if (feeIds.length) await query('DELETE FROM fee_items WHERE id=ANY($1::int[])', [feeIds]);
+    if (studentIds.length) await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]);
+    // Audit rows are append-only and retain their actor reference. This test database is disposable, so keep the actor fixture rather than deleting its immutable audit history.
+  }
+});
+
+test('Operations Admin and teachers cannot call finance write endpoints directly', { timeout: 90000 }, async () => {
+  console.log('[finance-test] Operations Admin and teachers started');
+  const fetchBounded = (url: string, init: RequestInit = {}) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
+  const ids: string[] = [];
+  const tokens: Record<string, string> = {};
+  for (const role of ['admin', 'teacher'] as const) {
+    const username = `BSEC32-${role}-${randomUUID()}`;
+    const { rows } = await query(
+      `INSERT INTO users(username,password_hash,role,full_name,school_code,is_active,pending_admin_review)
+       VALUES($1,'test-hash',$2,$3,'primary',TRUE,FALSE) RETURNING id`,
+      [username, role, `BSEC32 ${role}`],
+    );
+    const id = String(rows[0].id); ids.push(id);
+    tokens[role] = signAccess({ id, username, role, school_code: 'primary', assigned_class: null, assigned_subject_ids: [] });
+  }
+  let server: Server | undefined;
+  try {
+    const started = await startFinanceServer(); server = started.server;
+    for (const role of ['admin', 'teacher'] as const) {
+      const response = await fetchBounded(`${started.baseUrl}/fee-items`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${tokens[role]}`, 'Content-Type': 'application/json', 'x-school-code': 'primary' },
+        body: JSON.stringify({ name: 'Denied fee', amount: 10, school_code: 'primary' }),
+      });
+      assert.equal(response.status, 403, `${role} must be denied even when calling the API directly`);
+    }
+  } finally {
+    if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
+    if (ids.length) await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [ids]);
+  }
+});
+
+test('Finance Admin role revocation is enforced on the next authenticated request', { timeout: 90000 }, async () => {
+  console.log('[finance-test] Finance Admin role revocation started');
+  const fetchBounded = (url: string, init: RequestInit = {}) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
+  const financeAdmin = await createInvoiceViewer('revocation', 'finance_admin');
+  let server: Server | undefined;
+  try {
+    const started = await startFinanceServer(); server = started.server;
+    await query("UPDATE users SET role='student' WHERE id=$1", [financeAdmin.id]);
+    const response = await fetchBounded(`${started.baseUrl}/fee-items`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${financeAdmin.token}`, 'Content-Type': 'application/json', 'x-school-code': 'primary' },
+      body: JSON.stringify({ name: 'Revoked role fee', amount: 10, school_code: 'primary' }),
+    });
+    assert.equal(response.status, 403, 'database role changes must override stale JWT role claims');
+  } finally {
+    if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
+    await query('UPDATE users SET is_active=FALSE WHERE id=$1', [financeAdmin.id]);
+  }
+});
+
+
+test('Finance Admin is limited to the explicit registration-review exception, not Operations Admin, messaging or student-detail APIs', { timeout: 90000 }, async () => {
+  console.log('[finance-test] Finance Admin API boundaries started');
+  const fetchBounded = (url: string, init: RequestInit = {}) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
+  const financeAdmin = await createInvoiceViewer('api-boundaries', 'finance_admin');
+  const { rows: pickerStudents } = await query(
+    "INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES('Finance Picker Student','Primary 4','primary',$1) RETURNING id",
+    [`FINPICK-${randomUUID()}`],
+  );
+  const pickerStudentId = String(pickerStudents[0].id);
+  await query("INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,'Primary 4','Primary 4','active')", [pickerStudentId]);
+  let server: Server | undefined;
+  try {
+    const app = express();
+    app.use(express.json());
+    app.use('/finance', financeRouter);
+    app.use('/students', studentsRouter);
+    app.use('/academic', academicRouter);
+    app.use('/registrations', registrationsRouter);
+    app.use('/admin', adminRouter);
+    app.use('/messages', messagesRouter);
+    const startedServer = app.listen(0, '127.0.0.1');
+    await new Promise<void>((resolve, reject) => {
+      startedServer.once('listening', resolve);
+      startedServer.once('error', reject);
+    });
+    server = startedServer;
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const headers = { Authorization: `Bearer ${financeAdmin.token}` };
+
+    const registrations = await fetchBounded(`${base}/registrations/pending`, { headers });
+    assert.equal(registrations.status, 200, 'the owner-authorised narrow registration review is available');
+
+    const operationsUsers = await fetchBounded(`${base}/admin/users`, { headers });
+    assert.equal(operationsUsers.status, 403, 'Finance Admin cannot enter Operations Admin user management');
+
+    const messages = await fetchBounded(`${base}/messages`, { headers });
+    assert.equal(messages.status, 403, 'Finance Admin has no message-read permission');
+
+    const studentDetail = await fetchBounded(`${base}/students/${pickerStudentId}`, { headers });
+    assert.equal(studentDetail.status, 403, 'Finance Admin cannot use the broad student detail endpoint');
+
+    const rosterMissingCampus = await fetchBounded(`${base}/students?school_code=primary`, { headers });
+    assert.equal(rosterMissingCampus.status, 400, 'finance student picker requires the selected campus header');
+    const rosterWrongCampus = await fetchBounded(`${base}/students?school_code=secondary`, { headers: { ...headers, 'x-school-code': 'primary' } });
+    assert.equal(rosterWrongCampus.status, 403, 'finance student picker cannot override the selected campus');
+    const roster = await fetchBounded(`${base}/students?school_code=primary`, { headers: { ...headers, 'x-school-code': 'primary' } });
+    assert.equal(roster.status, 200);
+    const rosterPayload = await roster.json() as { students: Array<Record<string, unknown>> };
+    const pickerRow = rosterPayload.students.find(student => student.id === pickerStudentId);
+    assert.ok(pickerRow, 'the selected-campus invoice student is available');
+    for (const sensitive of ['gender', 'date_of_birth', 'admission_number', 'created_at']) {
+      assert.equal(Object.hasOwn(pickerRow, sensitive), false, `finance student picker must omit ${sensitive}`);
+    }
+
+    const termsMissingCampus = await fetchBounded(`${base}/academic/terms?school_code=primary`, { headers });
+    assert.equal(termsMissingCampus.status, 400, 'finance term lookup requires the selected campus header');
+    const termsWrongCampus = await fetchBounded(`${base}/academic/terms?school_code=secondary`, { headers: { ...headers, 'x-school-code': 'primary' } });
+    assert.equal(termsWrongCampus.status, 403, 'finance term lookup cannot override the selected campus');
+    const terms = await fetchBounded(`${base}/academic/terms?school_code=primary`, { headers: { ...headers, 'x-school-code': 'primary' } });
+    assert.equal(terms.status, 200);
+  } finally {
+    if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
+    await query("DELETE FROM report_roster_memberships WHERE student_id=$1", [pickerStudentId]);
+    await query("DELETE FROM students WHERE id=$1", [pickerStudentId]);
+    await query('UPDATE users SET is_active=FALSE WHERE id=$1', [financeAdmin.id]);
   }
 });

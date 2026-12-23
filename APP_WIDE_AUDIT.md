@@ -612,8 +612,7 @@ checks `req.user.role === 'admin'` explicitly and blocks it, gated instead
 to the separate `finance_admin` role (`rbac.ts:60`), because relying on
 `requirePerm('finance.*')` would have let `'*'` satisfy it by accident.
 Confirmed this boundary is real by reading `finance.ts`'s own role check,
-not just trusting the `rbac.ts` comment. `finance_admin` is out of scope
-for this pass (it's a distinct, non-overlapping role) — not audited here.
+not just trusting the `rbac.ts` comment. `finance_admin` is a distinct role and is audited separately in Part 6 below; its permissions do not inherit the admin wildcard.
 
 ### 4.2 — Live bug found and fixed: Edit User silently blanks phone numbers
 
@@ -796,6 +795,29 @@ function reused unchanged.
 ---
 
 
+
+## Part 6 — Finance Admin Role Audit (PR #1272; CI/merge pending)
+
+This closes the prior exclusion recorded in Part 4. The role is distinct from Operations Admin and does not inherit the admin wildcard. The detailed permission matrix and evidence are maintained in [docs/ops/FINANCE_ADMIN_ROLE_AUDIT_20261117.md](docs/ops/FINANCE_ADMIN_ROLE_AUDIT_20261117.md).
+
+### Permission boundary
+
+- **Allowed finance operations:** read/create fee items; read/create invoices; update invoice status through the existing manual status workflow.
+- **Supporting reads:** selected-campus student invoice picker (minimum fields only) and selected-campus academic-term lookup.
+- **Narrow existing exception:** pending public registration review and approved teacher assignment allocation through the registration workflow only.
+- **Denied:** Operations Admin / global user management, messaging, broad student-detail access, teacher attendance/scores, curriculum and assessments.
+- **Campus isolation:** Finance Admin is intentionally schoolless/cross-campus in the existing account model, but each fee-item, invoice, student-picker and term request must select one registered campus. The selected-campus header is required and query/body campus values must match it. Invoice creation validates student, term, fee items and class applicability; invoice status changes lock the invoice and student rows transactionally.
+- **Audit:** fee-item creation, invoice creation and invoice-status changes write hash-chained audit events in the same transaction as the financial mutation.
+
+### Data-integrity limitations
+
+The current application has manual invoice-status changes, not a separate payment-event ledger. It does not implement payment-provider/webhook verification, duplicate payment records, refunds/reversals, receipts or reconciliation. A status change is therefore not represented as proof of a settled payment. These limitations are explicitly documented and are not falsely certified as implemented.
+
+### Verification and disposition
+
+- Disposable PostgreSQL integration coverage exercises fee/invoice operations, campus isolation, audit history, role revocation, denied Operations Admin/teacher access, student-picker minimisation, term lookup scope and the narrow registration exception.
+- Backend and mobile typechecks plus the static least-privilege contract test run in PR #1272.
+- The finance integration suite passed; the latest full CI run is pending after the final selected-campus regression assertions. **Part 6 remains in progress until PR #1272's required checks pass and the implementation is merged into master.**
 
 - Every finding is read directly from the actual current code, not
   inferred from a filename, a comment, or what a doc claims.
