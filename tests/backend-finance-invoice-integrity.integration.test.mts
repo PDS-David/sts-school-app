@@ -637,7 +637,9 @@ test('Finance Admin role revocation is enforced on the next authenticated reques
 });
 
 
-test('Finance Admin is limited to the explicit registration-review exception, not Operations Admin, messaging or student-detail APIs', { timeout: 90000 }, async () => {\n  console.log('[finance-test] Finance Admin API boundaries started');\n  const fetchBounded = (url: string, init: RequestInit = {}) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
+test('Finance Admin is limited to the explicit registration-review exception, not Operations Admin, messaging or student-detail APIs', { timeout: 90000 }, async () => {
+  console.log('[finance-test] Finance Admin API boundaries started');
+  const fetchBounded = (url: string, init: RequestInit = {}) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
   const financeAdmin = await createInvoiceViewer('api-boundaries', 'finance_admin');
   let server: Server | undefined;
   try {
