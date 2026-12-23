@@ -52,3 +52,23 @@ test('JSS2 Nigerian History package prevents the ancient Ghana and modern Ghana 
   assert.match(readme, /not the same polity or territory as the modern Republic of Ghana/i);
   assert.match(readme, /4f845|c38882f938eb5bf2e9ffe31b0496f612270f72d5e3e5fa04b9c15b31ca16f048/);
 });
+
+test('objective evidence register is complete, source-linked and starts unassessed', () => {
+  const evidence = readFileSync(path.join(pkg, 'EVIDENCE_COMPLETION_REGISTER.csv'), 'utf8');
+  const objective = readFileSync(path.join(pkg, 'OBJECTIVE_REGISTER.csv'), 'utf8');
+  const objectiveIds = [...objective.matchAll(/^((JSS2-NH-NERDC25-T\d{2}-OBJ\d{2})),/gm)].map(m => m[1]);
+  const evidenceRows = evidence.split(/\\r?\\n/).filter(line => line.startsWith('"JSS2-'));
+  const evidenceIds = [...evidence.matchAll(/^"((JSS2-NH-NERDC25-T\d{2}-OBJ\d{2}))",/gm)].map(m => m[1]);
+  assert.equal(objectiveIds.length, 29);
+  assert.equal(evidenceIds.length, 29);
+  assert.deepEqual(evidenceIds, objectiveIds);
+  assert.equal(new Set(evidenceIds).size, 29);
+  assert.match(evidence.split(/\\r?\\n/)[0], /^objective_id,topic_id,evidence_ref,lesson_file,/);
+  assert.ok(evidenceRows.every(line => line.includes(',"not_assessed","pending_subject_lead_review","",""')));
+  const locators = [...evidence.matchAll(/^"[^"]+","[^"]+","[^"]+","([^"]+)"/gm)].map(m => m[1]);
+  assert.equal(locators.length, 29);
+  for (const locator of locators) {
+    assert.ok(!locator.startsWith('lessons/'), locator);
+    assert.ok(readFileSync(path.join(pkg, locator), 'utf8').length > 0, locator);
+  }
+});
