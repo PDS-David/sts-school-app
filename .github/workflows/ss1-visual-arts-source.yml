@@ -5,10 +5,12 @@ on:
     branches: [curriculum/ss1-visual-arts-completion-20261223]
     paths:
       - ".github/workflows/ss1-visual-arts-source.yml"
+      - "scripts/ss1/build_nerdc_visual_arts_package.py"
+      - "tests/ss1-visual-arts-package.test.mts"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ss1-visual-arts-source-${{ github.ref }}
@@ -28,16 +30,32 @@ jobs:
             --output "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf"
       - name: Verify exact source fingerprint and extract page-ordered text
         run: |
+          python -m pip install --upgrade pip
+          python -m pip install pymupdf
           sudo apt-get update -qq
           sudo apt-get install -y -qq poppler-utils
-          test "$(stat -c '%s' "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf")" = "2068044"
-          test "$(sha256sum "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf" | cut -d' ' -f1)" = "1fa6cfc5603ed0118c71acc8bf516eb0062db6e7c02b8508af9beafa599180c0"
-          pdfinfo "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf" | grep '^Pages:' | grep -q '39'
+          python scripts/ss1/build_nerdc_visual_arts_package.py \
+            --pdf "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf" \
+            --repo-root . \
+            --output-dir docs/curriculum/incoming/ss1/student_packages/visual-arts-nerdc-2025
           pdftotext -layout -enc UTF-8 -eol unix \
             "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf" \
             "$RUNNER_TEMP/nerdc-visual-arts-ss1.txt"
           sha256sum "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf"
           pdfinfo "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf" | grep '^Pages:'
+      - name: Validate generated Visual Arts package
+        run: node --test tests/ss1-visual-arts-package.test.mts
+      - name: Commit generated Visual Arts draft package
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/curriculum/incoming/ss1/student_packages/visual-arts-nerdc-2025
+          if git diff --cached --quiet; then
+            echo "No generated package changes to commit."
+          else
+            git commit -m "docs(curriculum): generate SS1 Visual Arts draft lessons"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - name: Upload source PDF and text extraction
         uses: actions/upload-artifact@v4
         with:
