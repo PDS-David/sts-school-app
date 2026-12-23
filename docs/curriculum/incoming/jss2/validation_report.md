@@ -114,3 +114,12 @@ The earlier statement that the overall JSS 2 package is NOT complete remains cor
 
 One specific curriculum gap has now been addressed at content level: a separate JSS 2 English Studies package covers all 20 topics in the September 2025 NERDC English Studies curriculum. See `student_packages/english-studies/README.md`, `JSS2_ENGLISH_STUDIES_ALIGNMENT.csv` and `student_packages/english-studies/VALIDATION.md`. The 20 lessons are complete as authored content and assessment, but the NERDC PDF does not specify term/week allocation; school sequence approval and subject-lead review remain outstanding. The legacy English import inventory is unchanged and is not to be treated as replaced or re-sequenced by this supplement.
 
+
+
+## 2026-12-23 Agent 1 Mathematics content update
+
+A separate NERDC-aligned JSS 2 Mathematics package now covers all 16 topics in the September 2025 NERDC Mathematics curriculum. It contains 16 authored lessons and a 65-row objective/sub-objective register. Every objective row is marked `package_content_status=COMPLETE`; legacy coverage remains separately recorded. The owner-uploaded Mathematics PDF topic tables and Angles continuation were visually inspected. See `student_packages/mathematics/README.md`, `OBJECTIVE_REGISTER.csv`, `JSS2_MATHEMATICS_ALIGNMENT.csv` and `VALIDATION.md`.
+
+The corrupt 162-byte First-Term Mathematics DOCX is resolved at content level by using the valid sibling `JSS 2 MATHEMATICS.docx`, whose nine instructional sections align with the revised NERDC first-term topics. The corrupt file itself is not repaired or represented as recovered. A new Simple Equations lesson is prepared as a proposed Second-Term Week 1 supplement. Bearings and Construction are newly authored supplements because the legacy inventory has no direct topic rows. The source's “secluded angle” wording is preserved and flagged for subject-lead confirmation.
+
+This does not change the overall JSS 2 package status: other subjects still have unresolved source/term gaps and the complete multi-subject student-delivery validation is not yet finished. Mathematics content is complete for the revised NERDC topics, but the proposed term/week sequence and subject-lead review remain outstanding. No database write or production import occurred.
