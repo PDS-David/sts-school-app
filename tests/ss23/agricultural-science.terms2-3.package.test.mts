@@ -243,3 +243,38 @@ test('corrective drafts trace all 49 partially covered and uncovered NERDC objec
   }
   assert.match(register, /No matrix objective is promoted to verified/);
 });
+
+
+test('all 195 package practice items have an item-level assessment disposition', () => {
+  const mapFiles = [
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W01_SOIL.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W02_SOIL_FORMATION.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W03_FARM_MACHINERY.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W04_05_FARM_SURVEY.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W06_IRRIGATION_DRAINAGE.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W07_ENVIRONMENTAL_FACTORS.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W08_09_PLANT_NUTRIENTS.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W10_FARMING_PRACTICES.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T2_W01_02_PASTURE.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T2_W03_FOREST_LEGACY.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T2_W04_FLORICULTURE_LEGACY.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T2_W05_06_CROP_DISEASES.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T2_W07_08_CROP_PESTS.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T2_W09_PEST_CONTROL.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T3_W01_02_WEEDS.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T3_W03_04_CROP_IMPROVEMENT_LEGACY.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T3_W05_06_AGRICULTURAL_ECONOMICS_LEGACY.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T3_W07_08_FARM_RECORDS_LEGACY.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T3_W09_10_ANIMAL_NUTRITION.md',
+  ];
+  const mapped = new Set();
+  for (const file of mapFiles) {
+    const map = readFileSync(new URL('../../docs/ss23/sources/nerdc-october-2025/' + file, import.meta.url), 'utf8');
+    for (const match of map.matchAll(/^\|\s*((?:SUP-SS2|AG2)-[A-Z0-9-]+)\s*\|/gm)) mapped.add(match[1]);
+  }
+  const practiceIds = pkg.units.flatMap(unit => unit.practice.map(question => question.id));
+  assert.equal(practiceIds.length, 195);
+  assert.equal(mapped.size, 195);
+  for (const id of practiceIds) assert.ok(mapped.has(id), 'missing assessment disposition for ' + id);
+  for (const id of mapped) assert.ok(practiceIds.includes(id), 'assessment map contains unknown item ' + id);
+});
