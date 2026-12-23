@@ -137,3 +137,13 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - The Habitat lesson clarifies the source's “air or tree (arboreal)” wording; the Uniqueness of Humans lesson avoids the scientifically inaccurate absolute claim that no other animal communicates or uses tools.
 - Updated `TOPIC_REGISTER.csv`, `JSS2_SUPPLEMENTARY_CONTENT_REGISTER.csv`, README and validation report. The Intermediate Science package now has 9/42 topics authored; 33 remain open.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science Topics 10–13 completion
+
+- Added source-backed lessons for Plant-Based Resources (Topic 10), Animal Resources (Topic 11), Chemicals (Topic 12) and Resources from Non-living Matter / Solid Minerals (Topic 13).
+- Visually inspected owner-uploaded PDF pages 26–28 and 30. Each lesson has source locator, performance objectives, original teaching content, activities, assessment and model answers.
+- Used NEITI and Nigerian Geological Survey Agency evidence to add Nigerian mineral-location examples and to caution that deposits occur across multiple states and should be checked against current official mineral maps.
+- The chemicals lesson distinguishes pure substances from mixtures and includes school-safe handling guidance.
+- Updated the Intermediate Science topic register, README, validation report and supplementary content register. The package now has 13/42 NERDC topics authored; 29 remain open.
+
