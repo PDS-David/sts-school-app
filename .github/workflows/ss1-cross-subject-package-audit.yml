@@ -72,7 +72,9 @@ jobs:
             tests/ss1/commerce.nerdc-package.test.mts \
             tests/ss1/financial-accounting.nerdc-package.test.mts \
             tests/ss1/marketing.nerdc-package.test.mts \
-            tests/ss1/core-subjects.nerdc-package.test.mts
+            tests/ss1/core-subjects.nerdc-package.test.mts \\
+            tests/ss1-home-management-package.test.mts \\
+            tests/ss1-visual-arts-package.test.mts
           node --import tsx backend/src/db/ss1/validateSubjectPackages.ts government
       - name: Install WMF conversion tools
         run: |
