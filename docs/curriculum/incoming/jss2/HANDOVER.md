@@ -174,3 +174,12 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - Added full circumcircle and incircle construction steps; circle tangent/normal construction; regular polygon central-angle method; and equal-area and radial-line enlargement/reduction methods.
 - Updated the Intermediate Science topic register, README, validation report and supplementary content register. The package now has 24/42 topics authored; 18 remain open.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science Topics 25–29 completion
+
+- Added lessons for the Mobile Phone Stand Project (Topic 25), Woodwork Tools (Topic 26), Woodwork Machines (Topic 27), Metalwork Machines (Topic 28) and Belt and Chain Drives (Topic 29).
+- Visually inspected the source topic tables on PDF pages 48–52. Each lesson includes source locators, objectives, original teaching content, learner activities, assessment and model answers/project rubric.
+- The phone-stand project uses cardboard and a paper device model with safe, low-cost tools. Workshop lessons require trained adult supervision for power tools, welding, grinding and cutting; they do not encourage independent operation.
+- Updated the topic register, README, validation report and supplementary content register. Intermediate Science now has 29/42 topics authored; 13 remain open.
+
