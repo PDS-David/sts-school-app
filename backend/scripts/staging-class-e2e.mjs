@@ -222,7 +222,7 @@ try {
     assert.equal(Number(generatedAssessment.my_score), assessmentQuestions.questions.length);
   }
   const afterSubmission = await request('/learning/assessments', { token: primary1Token });
-  const savedAssessment = afterSubmission.assessments.find(a => Number(a.id) === Number(generatedAssessment.id));
+  const savedAssessment = afterSubmission.assessments.find(a => String(a.id) === String(generatedAssessment.id));
   assert.equal(savedAssessment.already_submitted, true);
   assert.equal(Number(savedAssessment.my_score), assessmentQuestions.questions.length);
   const passed = await pool.query(
