@@ -75,12 +75,12 @@ export default function FinanceScreen({ navigation }: any) {
     let nextInvoices: any[] = [];
     let nextFeeItems: any[] = [];
     try {
-      const { data } = await api.get(invUrl);
+      const { data } = await api.get(invUrl, { headers: isFinanceAdmin && schoolCode ? { 'x-school-code': schoolCode } : undefined });
       nextInvoices = data.invoices ?? [];
     } catch { errors.push('invoices'); }
     try {
       // finance_admin has no school of its own — fee items are school-scoped.
-      const { data } = await api.get('/finance/fee-items', { params: { school_code: isFinanceAdmin ? (schoolCode ?? undefined) : isParent ? (selectedWard?.school_code ?? undefined) : undefined } });
+      const { data } = await api.get('/finance/fee-items', { params: { school_code: isFinanceAdmin ? (schoolCode ?? undefined) : isParent ? (selectedWard?.school_code ?? undefined) : undefined }, headers: isFinanceAdmin && schoolCode ? { 'x-school-code': schoolCode } : undefined });
       nextFeeItems = data.fee_items ?? [];
     } catch { errors.push('fee schedule'); }
     if (requestId !== dataRequestRef.current) return;
@@ -100,7 +100,7 @@ export default function FinanceScreen({ navigation }: any) {
     setConfirmPaid(null);
     setUpdatingInvoiceId(invoice.id);
     try {
-      await api.put(`/finance/invoices/${invoice.id}/status`, { status: 'paid' });
+      await api.put(`/finance/invoices/${invoice.id}/status`, { status: 'paid' }, { headers: selectedSchoolCode ? { 'x-school-code': selectedSchoolCode } : undefined });
       await fetch();
       setInfoDialog({ title: 'Payment updated', message: `Invoice for ${invoice.student_name} has been marked as paid.` });
     } catch (e: any) {
@@ -123,7 +123,7 @@ export default function FinanceScreen({ navigation }: any) {
         amount,
         class_name: feeForm.class_name.trim() || null,
         school_code: selectedSchoolCode,
-      });
+      }, { headers: { 'x-school-code': selectedSchoolCode } });
       setFeeModal(false);
       setFeeForm({ name: '', amount: '', class_name: '' });
       await fetch();
@@ -211,7 +211,7 @@ export default function FinanceScreen({ navigation }: any) {
         student_id: invForm.student_id,
         term_id: Number(invForm.term_id),
         fee_item_ids: invForm.fee_item_ids,
-      });
+      }, { headers: { 'x-school-code': selectedSchoolCode } });
       setInvModal(false);
       await fetch();
       setInfoDialog({ title: 'Invoice created', message: 'The invoice has been created for the selected student and term.' });
