@@ -1,0 +1,24 @@
+{
+  "schema_version": "curriculum-owner-approval-v1",
+  "approval_id": "SS1-BIOLOGY-OWNER-APPROVAL-2026-12-24",
+  "class_name": "SS 1",
+  "subject": "Biology",
+  "package_path": "backend/src/db/ss1/subjects/biology.json",
+  "package_commit": "01219f42d126f0f0c3bfcedca4189746d568f7df",
+  "package_blob_sha": "7595aee193c4bf1d38aa276a854821cff90ea8e3",
+  "approver": "DDD",
+  "approver_role": "Global Admin",
+  "decision": "APPROVED_FOR_STUDENT_DELIVERY",
+  "scope": "Only the exact package snapshot identified by package_commit and package_blob_sha.",
+  "exclusions": [
+    "Does not approve the newer October 2025 NERDC Biology package.",
+    "Does not approve any modified Biology package, commit, or blob.",
+    "Does not itself prove that student delivery is operational or that an authenticated student journey has passed."
+  ],
+  "provenance": {
+    "authority": "Explicit owner instruction supplied in the 2026-12-24 programme checkpoint conversation.",
+    "recorded_at": "2026-12-24",
+    "verification": "Package commit and blob independently matched against the repository snapshot; approval is recorded in a separate sidecar and does not modify the approved package."
+  },
+  "operational_delivery_status": "NOT_YET_DEMONSTRATED"
+}
