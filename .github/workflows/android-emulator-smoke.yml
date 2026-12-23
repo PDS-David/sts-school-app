@@ -2,6 +2,9 @@ name: Android emulator smoke test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - qa/android-emulator-aosp-smoke-20261223
 
 permissions:
   contents: read
@@ -14,7 +17,7 @@ jobs:
   android-smoke:
     name: Build, install and launch Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,22 +34,34 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-36 build-tools;36.0.0 emulator system-images;android-35;google_apis;x86_64'
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0 emulator system-images;android-35;default;x86_64'
       - name: Generate Android native project
         working-directory: mobile
         run: npx expo prebuild --platform android --non-interactive
+      - name: Restrict emulator APK to x86_64
+        run: |
+          if grep -q '^reactNativeArchitectures=' mobile/android/gradle.properties; then
+            sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=x86_64/' mobile/android/gradle.properties
+          else
+            echo 'reactNativeArchitectures=x86_64' >> mobile/android/gradle.properties
+          fi
       - name: Build debug APK
         timeout-minutes: 25
         working-directory: mobile/android
         run: ./gradlew --no-daemon --console=plain --stacktrace assembleDebug
       - name: Install and launch APK on Android emulator
-        timeout-minutes: 15
+        timeout-minutes: 45
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 35
           arch: x86_64
+          target: default
           profile: pixel_2
-          emulator-boot-timeout: 600
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -memory 4096 -cores 4 -gpu swiftshader_indirect
+          disable-animations: false
           script: bash .github/scripts/android-emulator-smoke.sh
       - name: Upload APK and emulator diagnostics
         if: always()
