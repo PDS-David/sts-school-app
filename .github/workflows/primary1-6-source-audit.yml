@@ -51,6 +51,7 @@ on:
       - 'tests/jss2-source-exclusions.test.mts'
       - 'tests/jss2-computer-studies-package.test.mts'
       - 'tests/jss2-english-nerdc-package.test.mts'
+      - 'tests/jss2-nigerian-history-nerdc-package.test.mts'
       - 'package.json'
       - 'backend/src/db/jss2CurriculumResolutions.ts'
       - 'docs/curriculum/incoming/jss2/**'
@@ -112,7 +113,7 @@ jobs:
         run: npm install --prefix backend
       - name: Run Primary 1-6 source-resolution and inventory tests
         working-directory: backend
-        run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts ../tests/jss2-source-exclusions.test.mts ../tests/jss2-computer-studies-package.test.mts ../tests/jss2-english-nerdc-package.test.mts ../tests/secondary-nerdc-register.test.mts ../tests/nerdc-topic-source-material.test.mjs ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts
+        run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts ../tests/jss2-source-exclusions.test.mts ../tests/jss2-computer-studies-package.test.mts ../tests/jss2-english-nerdc-package.test.mts ../tests/jss2-nigerian-history-nerdc-package.test.mts ../tests/secondary-nerdc-register.test.mts ../tests/nerdc-topic-source-material.test.mjs ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts
       - name: Build backend
         run: npm run build --prefix backend
 
