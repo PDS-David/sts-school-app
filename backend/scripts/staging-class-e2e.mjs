@@ -198,7 +198,7 @@ try {
 
   const availableAssessments = await request('/learning/assessments', { token: primary1Token });
   const generatedAssessment = availableAssessments.assessments.find(a =>
-    a.class_name === 'Primary 1' && String(a.title).includes('STS QA-only learning fixture'));
+    String(a.id) === String(topicAssessment.assessment_id));
   assert.ok(generatedAssessment, 'the generated topic assessment must appear in the Primary 1 student assessment list');
   const assessmentQuestions = await request(`/learning/assessments/${generatedAssessment.id}/questions`, {
     token: primary1Token,
