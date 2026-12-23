@@ -137,7 +137,7 @@ test('pest-control supplement requires monitoring-led IPM and current Nigerian p
   assert.ok(question);
   assert.match(question.question, /Classify each of the following/);
   assert.match(question.answer, /currently registered for the crop and target pest/);
-  assert.match(question.answer, /integrated management/);
+  assert.match(question.answer, /integrated pest management/i);
   for (const id of ['SS23-EXT-FAO-IPM', 'SS23-EXT-NAFDAC-PESTICIDE-REG', 'SS23-EXT-NAFDAC-BANNED-PESTICIDES-2026']) {
     assert.ok(pests.provenance.some(ref => ref.source_id === id));
     assert.ok(pkg.coverage.some(row => row.source_id === id && row.status === 'SUPPORTED' && row.unit_ids.includes(pests.id)));
