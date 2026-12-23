@@ -36,3 +36,10 @@ These revised NERDC packages are not the same as the legacy term-by-term school 
 - English Studies and legacy English Language.
 
 The 17 matching candidate PDFs and the owner-supplied Trade 5 PDF are not marked curriculum-approved or student-ready. Topic extraction, outcome verification, independent review, subject mapping, and student release remain separate gates. The three missing JSS 2 language listing entries (Igbo, Arabic, French) remain unresolved; no missing subject PDF has been fabricated.
+
+## 2026-12-23 Agent 1 student-content package update
+
+- The seven-topic revised Nigerian History source bundle now has a separate seven-lesson student package at `docs/curriculum/incoming/jss2/student_packages/nigerian-history/`.
+- All 29 source performance objectives are mapped in `OBJECTIVE_REGISTER.csv`; each lesson includes teaching content, activities, assessment and model answers.
+- This is a content package, not a subject-catalogue alias or approval to merge revised Nigerian History into legacy History.
+- Term/week placement remains unspecified by NERDC and requires school timetable approval. No student release or production import has occurred.
