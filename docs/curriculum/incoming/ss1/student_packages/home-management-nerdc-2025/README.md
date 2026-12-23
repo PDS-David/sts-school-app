@@ -30,7 +30,7 @@ The generated lessons preserve the official learning outcome, focal competence a
 
 1. The NERDC source does not allocate topics to school terms or weeks. No term/week scheme is inferred from PDF page order.
 2. Home Management is not confirmed as an active SS1 school offering in the current school coverage information. School offering, teacher availability and subject lead must be confirmed.
-3. Objective text is extracted from the PDF text layer. It must be checked against rendered source-page images before subject-lead approval.
+3. Objective text is extracted from the PDF text layer. Three multi-page objective continuations have been visually checked and recorded in SOURCE_REVIEW_NOTES.md; all remaining source-page/table content still requires visual and subject-lead review.
 4. Practical activities involving food, heat, chemicals, sharp tools, sewing equipment or electrical appliances require teacher supervision and a school safety review.
 5. Use fictional household and business case studies. Do not require students to disclose private family circumstances or financial information.
 6. Mark allocations, local scheme mapping, completion/evidence registers and importer compatibility remain subject to school approval.
