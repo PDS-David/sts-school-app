@@ -16,7 +16,7 @@ The NERDC PDF lists the 20 topics but does not allocate them to school terms or 
 | File | NERDC topic | Printed source page | Content status |
 |---|---|---:|---|
 | 01-debate.md | Debate | 1 | Authored lesson and keyed assessment |
-| 02-oral-comprehension.md | Oral Comprehension | 2 | Authored passage, lesson and keyed assessment |
+| 02-oral-comprehension.md | Oral Comprehension | 2 | Four original listening passages covering budgeting, religious tolerance/coexistence, child-protection awareness and public taxation, with keyed questions |
 | 03-oral-summary.md | Oral Summary | 3 | Authored oral text, summary model and keyed assessment |
 | 04-reading-with-fluency.md | Reading with Fluency | 4 | Authored reading passage, fluency routine and keyed assessment |
 | 05-writers-purpose.md | Reading to Understand the Writer’s Purpose | 5 | Authored text set, analysis and keyed assessment |
