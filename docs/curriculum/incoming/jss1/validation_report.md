@@ -101,3 +101,13 @@ The environment note: `npm ci` could not fetch `xlsx` from `cdn.sheetjs.com` (bl
 ## 5. Boundaries respected
 
 No production database access, credentials, migrations, seeds, deploys or merges. `ingestTopics.ts` was never run with `--yes`. No curriculum content was written or invented. The only non-source value is the Music Week 8 title, which was taken from the heading line directly under `WEEK EIGHT` in the source because the parser had picked up a body sentence.
+
+## 2026-12-23 Agent 1 revised NERDC student-content packages
+
+Separate student lesson packages are now present for two revised NERDC JSS 1 subjects:
+- English Studies: 17 lessons, 17 topic-level outcome/performance-objective coverage records and an ordered topic alignment register.
+- Physical and Health Education: 18 lessons, 18 topic-level outcome/performance-objective coverage records and an ordered topic alignment register.
+
+The source bundles and their September 2025 edition/source fingerprints are preserved. English sample passages and literary practice stories are original classroom materials and are not represented as textbook extracts or traditional stories from named communities. PHE practical content contains explicit supervision and safety requirements, and first-aid guidance is checked against WHO and Red Cross materials.
+
+The earlier legacy JSS 1 archive gaps, missing source files, provenance decisions and importer-resolution questions remain unresolved and are not silently treated as repaired by these revised-curriculum packages. Term/week allocation for the revised source topics remains unassigned because the source bundle does not specify it. Subject-lead review and school timetable approval remain required before student delivery. No production import, database write, migration, deployment or release occurred.
