@@ -131,3 +131,14 @@ The official NERDC JSS 1–3 subject list identifies **Intermediate Science** (n
 
 The missing legacy Basic Science First-Term Week 6 content slot now has an authored lesson aligned to NERDC Intermediate Science Topic 7. Two additional NERDC-aligned supplements cover plant growth stages (Topic 9) and animal growth stages (Topic 11). These are recorded in `JSS2_SUPPLEMENTARY_CONTENT_REGISTER.csv`. The overall JSS2 curriculum remains incomplete because the other Intermediate Science topics and other subject gaps still need resolution; no production import occurred.
 
+## 2026-12-23 revised NERDC student lesson packages
+
+Two additional content packages are now present for revised NERDC JSS 2:
+- English Studies: 20 lessons and 20 topic-alignment rows; the English source content review added supplementary passages for the source's social themes, a worked rumour-checking exercise and a safe cultism-prevention skit scenario.
+- Mathematics: 16 lessons and 65 tracked objective/sub-objective rows; source-page visual inspection and calculation checks are recorded in its package validation.
+
+A third package now covers revised NERDC Nigerian History:
+- Seven lessons for seven topics, with 29 performance objectives mapped in the objective register.
+- Historical source checks and explicit notes on uncertainty, cultural diversity and source limitations are recorded in its package validation.
+
+These are separate revised-curriculum content packages. They do not replace the 14-subject legacy import inventory or silently map revised subject identities to legacy subject names. The full JSS 2 multi-subject package is still NOT complete: the remaining revised NERDC PDFs and the legacy archive's missing/corrupt/conflicting source sections still require subject-level reconciliation and lesson coverage. Term/week placement and subject-lead approval remain separate release gates. No production import, database write, migration, deployment or student release has occurred.
