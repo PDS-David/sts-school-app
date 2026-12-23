@@ -26,14 +26,14 @@ A structural check of all 195 practice records found no missing ID, question, an
 
 ## 2. Source-fidelity limitation
 
-The supplied SS2 ZIP is the complete and final source collection. The three school-term Agricultural Science DOC files named in the source registry are not present in it and are unavailable. They will not be requested again.
+The revised-curriculum `SS2.zip` and the legacy school-source archive are separate collections. The three legacy Agricultural Science DOC files were recovered from the Library archive `SSS 2-20260507T072840Z-3-001.zip` (archive SHA-256 `a97506c7f030a6e9604a13ae0aab30f59563a1473ec682f647459549dd9e1153`). Each extracted member's byte count and SHA-256 independently match `backend/src/db/ss23/sourceRegistry.json`; see `AGRICULTURAL_SCIENCE_LEGACY_SOURCE_VISUAL_REVIEW_20261223.md` and `AGRICULTURAL_SCIENCE_ASSESSMENT_SOURCE_INVENTORY.md`.
 
 Accordingly:
 
-- The 128 questions carrying the legacy `ORIGINAL_SOURCE` label must be described as **legacy-source-labelled but unverified**. Their exact wording, original page locators, diagrams and table dependencies cannot be independently certified against the absent school DOC files.
-- Historical hashes and source-registry metadata are retained as historical records; they do not prove that the missing files were re-read or re-hashed in this audit.
+- The 128 questions carrying the legacy `ORIGINAL_SOURCE` label are now **verifiable against available source bytes**, but they are not all page-by-page verified. Only First Term printed pp.8–11 and Third Term printed pp.12–16 were visually inspected in the current pass; Second Term and the remaining pages still need comparison.
+- The archive/member hashes and byte counts are independently reverified and match the source registry; this establishes source availability and identity, not question-level fidelity.
 - The 195 authored answer records are authored model answers and marking guides, not recovered original school answer keys.
-- Any missing source-dependent question stimulus must be replaced only by a self-contained, clearly labelled `AUTHORED_SUPPLEMENT` with all required text, data/table/diagram, answer and mark-by-mark rubric. It must not be represented as a transcription of the unavailable school material.
+- Where a source stimulus is available and visually verified, use its actual values and preserve source inconsistencies; authored question wording, answer explanations and rubrics must remain clearly labelled `AUTHORED_SUPPLEMENT`. Where a source stimulus is not available or not yet verified, provide a self-contained authored equivalent with all required data/table/diagram and never present it as a source transcription.
 - Do not fabricate original wording, page references, image contents or source provenance.
 
 ## 3. Delivery and curriculum interpretation
@@ -76,21 +76,21 @@ The next implementation sequence is therefore: (a) complete objective-by-objecti
 
 The later-term assessment records were inspected at question level. All 45 Second- and Third-Term practice records are authored supplements, not verbatim transcriptions. Their question and answer locators, and their school-source provenance locators, have now been normalised to say explicitly that they are aligned to the topic/week only; the unavailable school DOC does not support a claim of original question wording, printed-page verification or recovered answer-key wording.
 
-Four assessment records were also rewritten to remove dependence on unavailable source tables or multiple-choice prompts:
+Four assessment records have been reconciled as authored supplements, with the recovered source now used where selected source data were visually verified:
 
-- **Third Term, Weeks 5–6 — marginal and average product:** the worker/output exercise now supplies every output value in the question itself.
-- **Third Term, Weeks 5–6 — fertiliser productivity:** the calculation now supplies the complete fertiliser/yield data in the question; the values and units are explicit.
-- **Third Term, Weeks 5–6 — diminishing returns:** the bundled source-MCQ reference has been replaced with a self-contained structured assessment, including its own data, formulas, model answer and 13-mark rubric.
-- **Third Term, Weeks 7–8 — farm accounts:** the bundled reference to unavailable source MCQs and a source table has been replaced with a complete farm scenario, asset/liability classification, equity calculation and 10-mark rubric.
+- **Third Term, Weeks 5–6 — marginal and average product:** the package question now includes the complete legacy fertiliser/yield table (printed pp.12–13) and calculates MP/AP from its actual values. The separate worker/output exercise remains an authored example.
+- **Third Term, Weeks 5–6 — fertiliser productivity:** the calculation is self-contained and uses the source's verified values and units.
+- **Third Term, Weeks 5–6 — diminishing returns:** the structured assessment contains five newly authored equivalent MCQs for the concepts in the source Weekend Assignment, plus a calculation using verified table values; it does not reproduce the source stems/options.
+- **Third Term, Weeks 7–8 — farm accounts:** the package assessment now uses the visually inspected Segun Farms debit/credit figures (printed pp.14–15), calculates expenses of ₦2,200, credits of ₦3,800 and net profit of ₦1,600, and explicitly preserves the source's “Sales of Eggs”/“Sales of spent layers” and “stick”/“stock” wording issues.
 
-These are original assessment supplements. Their values and scenarios are teaching examples and must not be presented as school-source data. Existing term/week source associations are retained only as topic-mapping metadata.
+The questions, answer explanations and rubrics are authored supplements, not recovered school answer keys. Values and printed labels are source-derived only where the cited pages were visually inspected. Remaining source pages and question records still require comparison.
 
 ### First-term source-dependent assessment points retained for review
 
 - The soil sedimentation question refers to a labelled jar diagram. A school-authored SVG is registered in the package and contains the requested layers; the asset is implemented as a file but its content approval and verification remain pending. It is not the absent source figure.
 - The soil-profile horizon question has a conflict between the written expected answer (A horizon) and figures showing an O organic horizon. It remains unresolved for teacher reconciliation; no single answer is being silently imposed.
 - The soil-composition question preserves the source's 45/25/25/5 figures but flags the 5% "living organisms" label against the commonly used mineral-soil model. Subject-lead direction is still required.
-- First-term legacy questions remain source-labelled but unverified because the school DOC is unavailable. Their existing locators must not be interpreted as independent source-fidelity verification.
+- The legacy First Term DOC is available and hash-matched to the registry. Printed pp.8–11 were visually inspected; the sedimentation prompt on p.11 is present but the source does not contain a jar diagram. The package SVG remains an authored teaching aid. The other First-Term questions/pages have not all been compared, so their source labels and locators are not blanket proof of fidelity.
 
 The schema requires authored answer explanations and marking criteria to total the declared marks. The package was restructured without changing lesson approval, implementation or verification states. Automated CI validation is required to confirm the edited package; successful structural checks alone will not clear subject, safety, rights or owner approval gates.
 
