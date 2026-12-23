@@ -166,3 +166,9 @@ Four additional lessons now cover Plant-Based Resources, Animal Resources, Chemi
 
 Four additional lessons now cover Potential Energy, Kinetic Energy, Thermal Energy, and Work, Energy and Power. The source pages were visually inspected and calculations were checked. The Intermediate Science package now has 17/42 topics authored and 25 remaining. See `student_packages/intermediate-science/TOPIC_REGISTER.csv` and `VALIDATION.md`. No production import occurred.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science Topics 18–20 update
+
+Three additional lessons now cover Crude Oil and Petrochemicals, Refining Crude Oil and Technology Materials. Source pages were visually inspected; NNPC sources support refinery location/status notes. The Intermediate Science package now has 20/42 topics authored and 22 remaining. See `student_packages/intermediate-science/TOPIC_REGISTER.csv` and `VALIDATION.md`. No production import occurred.
+
