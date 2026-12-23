@@ -90,6 +90,7 @@ concurrency:
 
 jobs:
   verify-primary1-6-source-audit:
+    needs: fingerprint-official-nerdc-pdfs
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -101,11 +102,26 @@ jobs:
           node-version: 22
       - name: Install backend dependencies
         run: npm install --prefix backend
+      - name: Download verified official NERDC PDF text
+        uses: actions/download-artifact@v4
+        with:
+          name: official-nerdc-pdf-text
+          path: ${{ runner.temp }}/nerdc-pdf-text
+      - name: Generate all 12 verified source bundles and aggregate audit
+        run: node scripts/build-nerdc-topic-source-material.mjs --text-dir "${{ runner.temp }}/nerdc-pdf-text" --output-dir docs/curriculum/nerdc-source-material
       - name: Run Primary 1-6 source-resolution and inventory tests
         working-directory: backend
         run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts ../tests/jss2-source-exclusions.test.mts ../tests/secondary-nerdc-register.test.mts ../tests/nerdc-topic-source-material.test.mjs ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts
       - name: Build backend
         run: npm run build --prefix backend
+      - name: Upload regenerated verified source bundles and aggregate audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nerdc-verified-topic-source-bundles
+          path: docs/curriculum/nerdc-source-material/
+          if-no-files-found: error
+          retention-days: 30
 
   verify-primary-source-archives:
     runs-on: ubuntu-latest
