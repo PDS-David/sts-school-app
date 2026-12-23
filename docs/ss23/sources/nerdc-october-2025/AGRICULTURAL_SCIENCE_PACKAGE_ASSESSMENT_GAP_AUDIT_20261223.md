@@ -126,3 +126,9 @@ A new blocker, `AG2-T2-PASTURE-SPECIES`, was added because the botanical identit
 A repeat structural check after the latest package edit confirms 19 units, 195 practice items, 195 unique question IDs, matching mark totals and valid registered provenance references. Package and unit states remain unchanged: `PENDING`, `DRAFT`, `PENDING` approval and `DEFERRED` verification.
 
 At PR head `effaa17c64d3d736d6124e17ce7deafb021097d0`, GitHub Actions had queued/pending the available workflow runs. No formal test or integrity-gate success is claimed yet.
+
+## 10. Practical, visual, safety and rights checkpoint
+
+The 52 registered assets comprise 42 source-derived assets with reuse `PENDING` and 10 original authored SVGs with reuse `PERMITTED`. All 52 remain content-approval `PENDING` and verification `DEFERRED`; none is cleared for student delivery. The practical/asset restrictions and area-by-area review are recorded in [`AGRICULTURAL_SCIENCE_PRACTICAL_VISUAL_SAFETY_RIGHTS_REVIEW_20261223.md`](AGRICULTURAL_SCIENCE_PRACTICAL_VISUAL_SAFETY_RIGHTS_REVIEW_20261223.md).
+
+The review distinguishes lesson descriptions from demonstrated learner competence. Soil tests, sprinkler use, nursery transplanting, machinery maintenance, feed formulation and disease/pest identification each require approved procedures, apparatus, safety controls and observable assessment evidence. No practical or visual asset is cleared by the present audit.
