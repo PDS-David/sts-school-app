@@ -551,7 +551,7 @@ test('Finance Admin reads and mutates only the selected campus and records payme
     if (invoiceIds.length) await query('DELETE FROM invoices WHERE id=ANY($1::uuid[])', [invoiceIds]);
     if (feeIds.length) await query('DELETE FROM fee_items WHERE id=ANY($1::int[])', [feeIds]);
     if (studentIds.length) await query('DELETE FROM students WHERE id=ANY($1::uuid[])', [studentIds]);
-    await query('DELETE FROM users WHERE id=$1', [financeAdmin.id]);
+    // Audit rows are append-only and retain their actor reference. This test database is disposable, so keep the actor fixture rather than deleting its immutable audit history.
   }
 });
 
