@@ -30,6 +30,20 @@ test('SS1 Visual Arts contains all 22 NERDC topics and lesson drafts', () => {
   }
 });
 
+test('SS1 Visual Arts source columns are separated rather than merged', () => {
+  const body = readFileSync(path.join(pkg, 'lessons', '01-introduction-to-visual-arts.md'), 'utf8');
+  const key = body.split('## NERDC key competencies and values')[1].split('## NERDC learning activities')[0];
+  const activity = body.split('## NERDC learning activities')[1].split('## NERDC teaching and learning resources')[0];
+  const resources = body.split('## NERDC teaching and learning resources')[1].split('## NERDC evaluation guide')[0];
+  const evaluation = body.split('## NERDC evaluation guide')[1].split('## Suggested practical sequence')[0];
+  assert.doesNotMatch(key, /Students are guided to/);
+  assert.match(activity, /Students are guided to/);
+  assert.doesNotMatch(activity, /Papers in different colours/);
+  assert.match(resources, /Papers in different colours/);
+  assert.doesNotMatch(resources, /Students to:/);
+  assert.match(evaluation, /Students to:/);
+});
+
 test('SS1 Visual Arts objective register has 89 unique source-linked objectives', () => {
   const text = readFileSync(path.join(pkg, 'OBJECTIVE_REGISTER.csv'), 'utf8');
   const ids = [...text.matchAll(/^(SS1-VA-NERDC25-T\d{2}-OBJ\d{2}),/gm)].map(m => m[1]);
