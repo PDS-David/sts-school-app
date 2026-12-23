@@ -110,7 +110,7 @@ for attempt in $(seq 1 90); do
   fi
 
   activity_state="$(timeout 10s adb shell dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity:|topResumedActivity=' | tail -5 || true)"
-  if printf '%s\n' "$activity_state" | grep -F "$package_name" | grep -Fq 'MainActivity'; then
+  if [[ "$activity_state" == *"$package_name"* && "$activity_state" == *"MainActivity"* ]]; then
     foreground_seen=true
     break
   fi
@@ -137,7 +137,7 @@ for attempt in $(seq 1 5); do
     exit 1
   fi
   activity_state="$(timeout 10s adb shell dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity:|topResumedActivity=' | tail -5 || true)"
-  if ! printf '%s\n' "$activity_state" | grep -F "$package_name" | grep -Fq 'MainActivity'; then
+  if [[ "$activity_state" != *"$package_name"* || "$activity_state" != *"MainActivity"* ]]; then
     echo "MainActivity left the foreground during the stability check."
     printf '%s\n' "$activity_state"
     exit 1
