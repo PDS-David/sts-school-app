@@ -71,7 +71,7 @@ jobs:
                       status = "exact_corrupt_jss2_math_exclusion_candidate"
                   rows.append((info.filename, term, suffix, len(data), digest, status))
           with open(os.path.join(os.environ["RUNNER_TEMP"], "jss2-archive-source-audit.csv"), "w", newline="", encoding="utf-8") as f:
-              w=csv.writer(f); w.writerow(["archive_path","term_folder","format","size_bytes","sha256","initial_disposition"]); w.writerows(rows)
+              w=csv.writer(f); w.writerow(["archive_path","term_folder","format","size_bytes","sha256","process_status"]); w.writerows(rows)
           print(f"Audited {len(rows)} archive members; wrote source-level path/hash inventory.")
           PY
       - name: Extract archive without changing source bytes
@@ -94,14 +94,15 @@ jobs:
           ) 2>&1 | tee "$RUNNER_TEMP/jss2-importer-dryrun.txt"
           status=${PIPESTATUS[0]}
           echo "exit_code=$status" >> "$GITHUB_OUTPUT"
-          if grep -q "Dry run only — no database connection or changes" "$RUNNER_TEMP/jss2-importer-dryrun.txt"; then
+          if grep -Eq "Dry run only — no database connection or changes|AUDIT BLOCKED — resolve the reported conditions before import\\. No database changes made" "$RUNNER_TEMP/jss2-importer-dryrun.txt"; then
             echo "dry_run_completed=true" >> "$GITHUB_OUTPUT"
+            echo "database_connection=false" >> "$GITHUB_OUTPUT"
           else
             echo "dry_run_completed=false" >> "$GITHUB_OUTPUT"
             exit 1
           fi
-          # A nonzero audit result is expected while the original PPTX remains unsupported.
-          echo "Importer process exit code: $status (see explicit audit disposition)."
+          # No --yes: importer exits before pool.js is imported or pool.connect() is called.
+          echo "Importer process exit code: $status (safe dry-run executed; audit may be blocked)."
       - name: Build regenerated topic inventory from actual importer plan
         shell: bash
         run: |
@@ -162,8 +163,8 @@ jobs:
               out.write("| Archive filename | Term | SHA-256 | Baseline disposition | Current archive evidence |\n|---|---|---|---|---|\n")
               for path in sorted(set(before)|set(after)):
                   x,y=before.get(path,{}),after.get(path,{})
-                  if x.get("process_status") != y.get("initial_disposition") or not x:
-                      out.write(f"| {path} | {y.get('term_folder',x.get('term_folder',''))} | {y.get('sha256',x.get('sha256',''))} | {x.get('process_status','not in baseline')} | {y.get('initial_disposition','not in archive')} |\n")
+                  if x.get("process_status") != y.get("process_status") or not x:
+                      out.write(f"| {path} | {y.get('term_folder',x.get('term_folder',''))} | {y.get('sha256',x.get('sha256',''))} | {x.get('process_status','not in baseline')} | {y.get('process_status','not in archive')} |\n")
               out.write("\n## Baseline held items\n\n")
               for r in old_sources:
                   if r.get("process_status")=="unsupported_format":
@@ -182,6 +183,7 @@ jobs:
             echo "- Archive SHA-256: ${{ steps.identity.outputs.archive_sha256 }}"
             echo "- Importer dry-run completed: ${{ steps.dryrun.outputs.dry_run_completed }}"
             echo "- Importer exit code: ${{ steps.dryrun.outputs.exit_code }}"
+            echo "- Database connection: ${{ steps.dryrun.outputs.database_connection }}"
             echo
             echo "The importer is run without --yes. No database connection, import, migration or production write is permitted."
           } >> "$GITHUB_STEP_SUMMARY"
