@@ -44,7 +44,9 @@ def extract(pdf: Path, output: Path) -> None:
     run(["pdftotext", "-layout", "-enc", "UTF-8", "-eol", "unix", str(pdf), str(text_path)])
     raw = text_path.read_text(encoding="utf-8", errors="replace")
     pages = raw.split("\f")
-    while pages and not pages[-1].strip():
+    # pdftotext emits one final form-feed sentinel. Remove exactly that
+    # sentinel, but preserve a genuinely blank final PDF page.
+    if pages and pages[-1] == "":
         pages.pop()
     if len(pages) != EXPECTED_PAGES:
         raise SystemExit(f"Expected {EXPECTED_PAGES} extracted pages; got {len(pages)}")
