@@ -14860,23 +14860,27 @@
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-Q1",
           "question_origin": "AUTHORED_SUPPLEMENT",
           "question_locator": "Authored supplement aligned to the NERDC topic and objectives for \"Crop Pests: Types, Damage and Economic Importance\". The underlying school-term DOC is unavailable; no original school question or page is claimed.",
-          "question": "Distinguish chewing insects, piercing-and-sucking insects and stem borers by the way they damage crops.",
+          "question": "Describe the difference between chewing and piercing-and-sucking insect mouthparts. Explain why “stem borer” describes a feeding habit or damage location rather than a separate mouthpart type.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
           "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
-          "answer": "Chewing insects remove pieces of leaves or other plant tissue; piercing-and-sucking insects pierce plant tissue and withdraw sap; stem borers tunnel into stems and may damage internal tissues and interrupt movement of water or nutrients.",
-          "explanation": "The distinction is based on feeding mechanism and the resulting type of injury.",
-          "marks": 3,
+          "answer": "Chewing mouthparts bite, cut and grind plant tissue. Piercing-and-sucking mouthparts use slender structures to pierce plant tissue and withdraw sap or other fluids. “Stem borer” describes an insect larva that feeds within a stem; it is not a mouthpart category. Many stem-borer larvae have chewing mouthparts.",
+          "explanation": "The assessment separates anatomical mouthpart classification from the location or manner in which an insect damages a crop. Local pest examples must be confirmed by the subject specialist before being used as definitive identification keys.",
+          "marks": 4,
           "marking": [
             {
-              "criterion": "Describes chewing damage.",
+              "criterion": "Describes the action of chewing mouthparts.",
               "marks": 1
             },
             {
-              "criterion": "Describes piercing-and-sucking damage.",
+              "criterion": "Describes the action of piercing-and-sucking mouthparts.",
               "marks": 1
             },
             {
-              "criterion": "Describes boring damage.",
+              "criterion": "Explains that stem borer is a feeding/damage description, not a mouthpart type.",
+              "marks": 1
+            },
+            {
+              "criterion": "Notes that stem-borer larvae commonly have chewing mouthparts.",
               "marks": 1
             }
           ],
@@ -14936,24 +14940,28 @@
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-T2-PESTS-REVIEW",
           "question_origin": "AUTHORED_SUPPLEMENT",
           "question_locator": "Authored supplement aligned to the NERDC topic and objectives for \"Crop Pests: Types, Damage and Economic Importance\". The underlying school-term DOC is unavailable; no original school question or page is claimed.",
-          "question": "Define crop pest, list five pest groups, classify insect pests by feeding damage and explain five economic effects of pests.",
+          "question": "Define a crop pest. State four organism groups that may contain crop pests. Distinguish chewing from piercing-and-sucking insect mouthparts and explain four ways pests affect crop yield, quality or farm income.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
           "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
-          "answer": "A crop pest is an organism that causes damage to a crop or stored produce. Groups include insects, birds, rodents, monkeys or other mammals, humans and plant-parasitic nematodes. Insects may be chewing, piercing-and-sucking or boring pests. Pests reduce yield and quality, damage stored produce, transmit pathogens, cause injury that allows infection, raise control costs, reduce marketability and farm profit, and can kill plants.",
-          "explanation": "The classification is based on feeding or injury pattern; not every organism found in a field is automatically a pest.",
+          "answer": "A crop pest is an organism that damages crops or stored produce and causes or may cause economic loss. Groups include insects, birds, rodents and plant-parasitic nematodes; some mammals may also damage crops in particular settings. Chewing insects bite and remove plant tissue, while piercing-and-sucking insects pierce tissues and withdraw sap. Pests may reduce photosynthesis, bore into stems/fruits/tubers, damage stored produce, transmit pathogens, contaminate produce, raise control costs and reduce marketable yield or farm income.",
+          "explanation": "This assessment tests the biological group and mouthpart distinction separately from the location or type of crop damage. It avoids treating humans as a biological pest group and does not present “boring” as a mouthpart type.",
           "marks": 10,
           "marking": [
             {
-              "criterion": "Defines crop pest and lists five pest groups.",
+              "criterion": "Defines a crop pest in terms of crop/stored-produce damage.",
               "marks": 2
             },
             {
-              "criterion": "Explains the three insect-pest classes.",
-              "marks": 3
+              "criterion": "States four valid pest organism groups.",
+              "marks": 2
             },
             {
-              "criterion": "Explains five economic effects.",
-              "marks": 5
+              "criterion": "Distinguishes chewing from piercing-and-sucking mouthparts.",
+              "marks": 2
+            },
+            {
+              "criterion": "Explains four valid effects on yield, quality or income.",
+              "marks": 4
             }
           ],
           "provenance": [
