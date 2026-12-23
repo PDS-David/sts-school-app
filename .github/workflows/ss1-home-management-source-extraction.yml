@@ -47,6 +47,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ss1-home-management-nerdc-source-text
-          path: ${{ runner.temp }}/home-management-source-extract.md
+          path: |
+            ${{ runner.temp }}/home-management-source-extract.md
+            ${{ runner.temp }}/nerdc-home-management-ss1.pdf
           if-no-files-found: error
           retention-days: 7
