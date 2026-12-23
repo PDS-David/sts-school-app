@@ -1,12 +1,4 @@
 services:
-  - type: keyvalue
-    name: sts-school-staging-kv
-    region: frankfurt
-    plan: free
-    ipAllowList: []
-    maxmemoryPolicy: noeviction
-    persistenceMode: off
-
   - type: web
     name: sts-school-staging-api
     runtime: node
@@ -25,14 +17,11 @@ services:
         fromDatabase:
           name: sts-school-staging-db
           property: connectionString
-      - key: RATE_LIMIT_REDIS_URL
-        fromService:
-          type: keyvalue
-          name: sts-school-staging-kv
-          property: connectionString
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: PIN_PEPPER
         generateValue: true
       - key: BACKUP_PASSPHRASE
         generateValue: true
