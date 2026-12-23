@@ -23,6 +23,10 @@ The source-verification workflow generates:
 - TOPIC_ALIGNMENT.csv with all term/week fields deliberately unassigned.
 - ASSESSMENT_OBJECTIVE_BANK.md, a topic-organised objective-aligned assessment prompt bank.
 - VALIDATION.md with source fingerprint and package counts.
+- TOPIC_REGISTER.csv with 38 topic rows and source page ranges.
+- EVIDENCE_COMPLETION_REGISTER.csv with 172 objective-level evidence rows aligned to stable OBJ IDs; all begin unassessed.
+- ASSESSMENT_BANK.md with 38 topic prompts and marking guidance.
+- COVERAGE_GAP_REPORT.md with school-offering, visual QA and approval gaps.
 
 The generated lessons preserve the official learning outcome, focal competence and performance objectives, plus extracted Knowledge and Skills, Key Competencies and Values, Learning Activities, Teaching and Learning Resources, and Evaluation Guide columns. Learning sequences and evidence suggestions are explicitly labelled teacher-authored drafts; they are not represented as verbatim NERDC teaching instructions.
 
