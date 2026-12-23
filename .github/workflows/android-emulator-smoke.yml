@@ -81,5 +81,6 @@ jobs:
           path: |
             mobile/android/app/build/outputs/apk/debug/app-debug.apk
             artifacts/android-emulator-*.txt
+            artifacts/android-emulator-*.png
           if-no-files-found: warn
           retention-days: 7
