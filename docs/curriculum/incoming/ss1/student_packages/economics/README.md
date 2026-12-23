@@ -6,6 +6,7 @@
 **Source evidence:** `docs/ss1/sources/nerdc-october-2025/ECONOMICS_OBJECTIVE_CROSSWALK.md`
 
 - `EVIDENCE_COMPLETION_REGISTER.csv`: 63 objective-level evidence rows, all initially `not_assessed` with subject-lead review pending.
+- `ASSESSMENT_BANK.md`: 63 source-objective-led practice prompts across 15 topics; model answers and mark allocations remain pending subject-lead verification.
 
 ## Topic coverage
 
