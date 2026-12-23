@@ -52,7 +52,7 @@ A **circumcircle** passes through all three vertices of a triangle. Its centre i
 
 An **incircle** touches all three sides of a triangle. Its centre is the intersection of the internal angle bisectors.
 
-These circles can be constructed using a compass and ruler after drawing the triangle.
+To construct the circumcircle, draw the perpendicular bisectors of two sides; their intersection is the circumcentre. Set the compass to the distance from the circumcentre to any vertex and draw the circle through all three vertices. To construct the incircle, draw the internal bisectors of two angles; their intersection is the incentre. Draw a perpendicular from the incentre to one side to obtain the radius, then draw the circle. The circle should touch all three sides.
 
 ## 6. Properties of triangles
 
