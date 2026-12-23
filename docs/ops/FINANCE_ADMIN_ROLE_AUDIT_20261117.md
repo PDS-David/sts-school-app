@@ -38,9 +38,9 @@ Regression tests exercise the actual `requirePerm` middleware and verify finance
 
 - Finance Admin may access the narrow /registrations router by explicit product decision; its routes require admin or finance_admin, expose only minimum pending-registration fields, scope school-bound administrators to their own campus, and restrict targets to public student/parent/teacher roles. Registration approval/allocation writes are audited and are not queued offline.
 - Finance Admin cannot use /admin operations, message inbox/conversation, or detailed student records. Its student picker returns only ID, name, class and school.
-- Campus selection is now required and checked for Finance Admin fee-item/invoice reads and writes. Invoice lists and status updates are scoped to the selected campus; status changes are transactional and append a hash-chained audit event.
+- Campus selection is now required and checked for Finance Admin student-picker, term, fee-item and invoice reads and writes. The frontend sends the same selected-campus header with the student and term query; the backend rejects missing or mismatched campus selectors. Invoice lists and status updates are scoped to the selected campus; status changes are transactional and append a hash-chained audit event.
 - Fee-item and invoice creation also append audit events in the same transaction as the business write.
-- Regression coverage exercises selected-campus reads, cross-campus status-write denial, audit history, Operations Admin/teacher write denial, role revocation, minimum student fields and the narrow registration exception.
+- Regression coverage exercises selected-campus student/term/fee-item/invoice reads, missing and mismatched campus selectors, cross-campus invoice creation/status-write denial, audit history, Operations Admin/teacher write denial, role revocation, minimum student fields and the narrow registration exception.
 
 ## Remaining finance-product limitations
 
