@@ -5,6 +5,8 @@
 **PDF SHA-256:** `23d484a7a845bf1185b97fd060ab9501009104a70a06c7020c5df7800fcf7164`  
 **Source evidence:** `docs/ss1/sources/nerdc-october-2025/ECONOMICS_OBJECTIVE_CROSSWALK.md`
 
+- `EVIDENCE_COMPLETION_REGISTER.csv`: 63 objective-level evidence rows, all initially `not_assessed` with subject-lead review pending.
+
 ## Topic coverage
 
 The source crosswalk records 15 topics and 63 performance objectives. This package provides 15 original learner-facing lessons with definitions, worked examples, learning activities, assessment and answer guidance.
