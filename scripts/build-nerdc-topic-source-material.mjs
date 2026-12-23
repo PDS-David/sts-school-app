@@ -65,6 +65,9 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
   if (sourceId === 'JSS1_CRS' && officialPage === '3' && topic === 'Human Beings Share in God’s Creative Activities') {
     return 'Beings Share';
   }
+  if (sourceId === 'JSS1_ENGLISH' && officialPage === '6' && topic === 'Reading Passages to Answer Literal, Inferential and Critical Questions') {
+    return 'Answer Literal,';
+  }
   return sourceHeadingFor(sourceId, topic, officialPage);
 }
 
