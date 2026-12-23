@@ -71,3 +71,25 @@ The 108-objective matrix classifies the 27 NERDC topics as follows:
 These are the matrix's preliminary topic-level dispositions, not a fresh claim that each individual objective has been verified in the package. In particular, the 59 candidate objectives still require lesson-body, activity/practical and assessment inspection. The 30 uncovered objectives need distinct lesson coverage, while the 19 partial objectives need completion of specific gaps. The package currently has 19 units, but the count must not be interpreted as one complete unit per NERDC topic.
 
 The next implementation sequence is therefore: (a) complete objective-by-objective verification for the 13 candidate topics, (b) close partial-topic content and assessment gaps, and (c) prepare distinct package-ready lesson units for the eight uncovered topics, without assigning new term/week placement until the school owner confirms sequencing.
+
+## 7. Assessment reconciliation completed in this pass
+
+The later-term assessment records were inspected at question level. All 45 Second- and Third-Term practice records are authored supplements, not verbatim transcriptions. Their question and answer locators, and their school-source provenance locators, have now been normalised to say explicitly that they are aligned to the topic/week only; the unavailable school DOC does not support a claim of original question wording, printed-page verification or recovered answer-key wording.
+
+Four assessment records were also rewritten to remove dependence on unavailable source tables or multiple-choice prompts:
+
+- **Third Term, Weeks 5–6 — marginal and average product:** the worker/output exercise now supplies every output value in the question itself.
+- **Third Term, Weeks 5–6 — fertiliser productivity:** the calculation now supplies the complete fertiliser/yield data in the question; the values and units are explicit.
+- **Third Term, Weeks 5–6 — diminishing returns:** the bundled source-MCQ reference has been replaced with a self-contained structured assessment, including its own data, formulas, model answer and 13-mark rubric.
+- **Third Term, Weeks 7–8 — farm accounts:** the bundled reference to unavailable source MCQs and a source table has been replaced with a complete farm scenario, asset/liability classification, equity calculation and 10-mark rubric.
+
+These are original assessment supplements. Their values and scenarios are teaching examples and must not be presented as school-source data. Existing term/week source associations are retained only as topic-mapping metadata.
+
+### First-term source-dependent assessment points retained for review
+
+- The soil sedimentation question refers to a labelled jar diagram. A school-authored SVG is registered in the package and contains the requested layers; the asset is implemented as a file but its content approval and verification remain pending. It is not the absent source figure.
+- The soil-profile horizon question has a conflict between the written expected answer (A horizon) and figures showing an O organic horizon. It remains unresolved for teacher reconciliation; no single answer is being silently imposed.
+- The soil-composition question preserves the source's 45/25/25/5 figures but flags the 5% "living organisms" label against the commonly used mineral-soil model. Subject-lead direction is still required.
+- First-term legacy questions remain source-labelled but unverified because the school DOC is unavailable. Their existing locators must not be interpreted as independent source-fidelity verification.
+
+The schema requires authored answer explanations and marking criteria to total the declared marks. The package was restructured without changing lesson approval, implementation or verification states. Automated CI validation is required to confirm the edited package; successful structural checks alone will not clear subject, safety, rights or owner approval gates.
