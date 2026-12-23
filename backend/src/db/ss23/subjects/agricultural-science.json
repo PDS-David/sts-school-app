@@ -15804,28 +15804,28 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-Q3",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored supplement aligned to the NERDC topic and objectives for \"Basic Agricultural Economics: Demand, Supply and Diminishing Returns\". The underlying school-term DOC is unavailable; no original school question or page is claimed.",
-          "question": "A farmer applies 8 bags of fertiliser and harvests 48 kg of maize. After increasing the application to 12 bags, the harvest is 80 kg. Assuming the same land area and other relevant conditions, calculate (a) marginal product per additional bag of fertiliser and (b) average product per bag when 12 bags are used.",
+          "question_locator": "Authored assessment using the visually inspected legacy SS2 Agricultural Science Third Term source table (printed pp.12–13). The question is an authored task, not a verbatim source question.",
+          "question": "The legacy school source gives the following fertiliser-input and maize-yield data. Fertiliser input (bags): 0, 4, 8, 12, 16, 20, 24, 28, 32, 36. Maize yield (kg): 8, 24, 48, 80, 120, 150, 170, 180, 180, 170. Using the table, calculate (a) marginal product per additional bag when input rises from 8 to 12 bags and (b) average product per bag at 12 bags. State why marginal and average product at zero input are undefined.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
           "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
-          "answer": "(a) Marginal product per bag = (80 − 48) kg ÷ (12 − 8) bags = 32 ÷ 4 = 8 kg per bag. (b) Average product at 12 bags = 80 kg ÷ 12 bags = 6.67 kg per bag (to two decimal places).",
-          "explanation": "Marginal product is the change in total output divided by the change in variable input. Average product is total output divided by the total quantity of variable input. The question contains the complete data and does not require a missing source table.",
+          "answer": "From 8 to 12 bags, marginal product per additional bag = (80 − 48) ÷ (12 − 8) = 32 ÷ 4 = 8 kg per bag. At 12 bags, average product = 80 ÷ 12 = 6.67 kg per bag (to two decimal places). At zero input, division by zero is undefined, so average product is undefined; marginal product at zero input has no preceding positive input level in the table from which to calculate an increment.",
+          "explanation": "The complete table is reproduced as source data from the visually inspected legacy school DOC, printed pp.12–13. The assessment wording, calculations and marking guide are authored. The source table's marginal-product sequence for inputs 4–36 is 4, 6, 8, 10, 7.5, 5, 2.5, 0 and −2.5 kg per bag; marginal and average product at zero input are undefined.",
           "marks": 4,
           "marking": [
             {
-              "criterion": "States MP = change in total product ÷ change in input.",
+              "criterion": "Identifies the relevant source values: 48 kg at 8 bags and 80 kg at 12 bags.",
               "marks": 1
             },
             {
-              "criterion": "Substitutes (80 − 48) ÷ (12 − 8) correctly.",
+              "criterion": "Calculates the input difference as 4 bags and output difference as 32 kg.",
               "marks": 1
             },
             {
-              "criterion": "Calculates MP as 8 kg per bag.",
+              "criterion": "Calculates marginal product as 8 kg per additional bag.",
               "marks": 1
             },
             {
-              "criterion": "Calculates AP as 80 ÷ 12 = 6.67 kg per bag.",
+              "criterion": "Calculates average product at 12 bags as 80 ÷ 12 = 6.67 kg per bag.",
               "marks": 1
             }
           ],
@@ -15834,7 +15834,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Term/week topic mapping only for \"Basic Agricultural Economics: Demand, Supply and Diminishing Returns\". The underlying school-term DOC is unavailable; no source question, page or answer-key wording has been independently verified.",
+              "locator": "Legacy SS2 Agricultural Science Third Term DOC, printed pp.12–13: fertiliser-input/maize-yield table visually inspected; authored calculation task aligned to the source data.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15884,17 +15884,17 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-T3-ECONOMICS-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored supplement aligned to the NERDC topic and objectives for \"Basic Agricultural Economics: Demand, Supply and Diminishing Returns\". The underlying school-term DOC is unavailable; no original school question or page is claimed.",
-          "question": "(1) State the condition about fixed and variable factors under which the law of diminishing returns is explained. (2) Define total product (TP), marginal product (MP) and average product (AP), giving a formula for MP and AP. (3) A farm uses 4, 8, 12 and 16 bags of fertiliser and obtains 24, 48, 80 and 120 kg of maize respectively. Calculate MP per bag between 8 and 12 bags and AP at 12 bags. (4) Explain what a zero marginal product and a negative marginal product mean.",
+          "question_locator": "Authored structured assessment aligned to the legacy SS2 Agricultural Science Third Term source examples; printed pp.12–13 were visually inspected. No original question wording is claimed.",
+          "question": "Answer all parts. (A) Choose the best answer for each item. (1) When the price of a good rises, its quantity demanded generally: A. rises; B. falls; C. remains fixed in every case; D. becomes unlimited. (2) An increase in population will generally: A. increase market demand; B. reduce all demand; C. eliminate supply; D. have no possible effect on demand. (3) Opportunity cost is: A. the value of the best alternative forgone; B. every cost added together; C. only the cash paid; D. the selling price. (4) In the short run: A. at least one factor of production is fixed; B. every factor is variable; C. no factor can change; D. production must stop. (5) Which is a variable input in poultry production? A. land; B. feed; C. poultry house; D. incubator. (B) Define total product (TP), marginal product (MP) and average product (AP), and give the formulas for MP and AP. Using the source data below, calculate MP per bag between 8 and 12 bags and AP per bag at 12 bags. Input (bags): 4, 8, 12, 16. Output (kg): 24, 48, 80, 120. Explain zero and negative marginal product.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
           "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
-          "answer": "The law of diminishing returns applies in the short run when at least one factor of production is fixed while additional units of a variable factor are used. TP is total output. MP = change in TP ÷ change in the variable input. AP = TP ÷ units of variable input. Between 8 and 12 bags, MP = (80 − 48) ÷ (12 − 8) = 8 kg per bag. At 12 bags, AP = 80 ÷ 12 = 6.67 kg per bag. Zero MP means an additional unit of input adds no output; negative MP means total output falls when more of the variable input is used.",
-          "explanation": "All data needed for the calculations are included in the question. The assessment checks the fixed-factor condition, product definitions, formula use, units and interpretation of marginal product.",
+          "answer": "(A) 1-B; 2-A; 3-A; 4-A; 5-B. (B) TP is total output produced. MP is the change in total output divided by the change in the variable input. AP is total output divided by the quantity of the variable input. MP between 8 and 12 bags = (80 − 48) ÷ (12 − 8) = 8 kg per bag. AP at 12 bags = 80 ÷ 12 = 6.67 kg per bag. Zero MP means an additional unit of input adds no output; negative MP means total output falls when more of the variable input is used.",
+          "explanation": "The five multiple-choice items are newly authored equivalents covering the concepts represented in the source's Weekend Assignment; their wording and options are not transcribed. The calculation stimulus uses values from the source table on printed pp.12–13. The answer key and marking guide are authored.",
           "marks": 13,
           "marking": [
             {
-              "criterion": "States that at least one factor is fixed while a variable factor is increased in the short run.",
-              "marks": 2
+              "criterion": "Selects the correct answer for each of the five authored multiple-choice items.",
+              "marks": 5
             },
             {
               "criterion": "Defines TP and MP correctly.",
@@ -15905,12 +15905,12 @@
               "marks": 2
             },
             {
-              "criterion": "Calculates marginal product as 8 kg per bag.",
-              "marks": 2
+              "criterion": "Calculates MP as 8 kg per bag.",
+              "marks": 1
             },
             {
-              "criterion": "Calculates average product as 6.67 kg per bag.",
-              "marks": 2
+              "criterion": "Calculates AP as 6.67 kg per bag.",
+              "marks": 1
             },
             {
               "criterion": "Explains zero marginal product.",
@@ -15918,7 +15918,7 @@
             },
             {
               "criterion": "Explains negative marginal product.",
-              "marks": 2
+              "marks": 1
             }
           ],
           "provenance": [
@@ -15926,7 +15926,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Term/week topic mapping only for \"Basic Agricultural Economics: Demand, Supply and Diminishing Returns\". The underlying school-term DOC is unavailable; no source question, page or answer-key wording has been independently verified.",
+              "locator": "Legacy SS2 Agricultural Science Third Term DOC, printed pp.12–13: visually inspected economics data table and five-item Weekend Assignment; this package item is a newly authored equivalent, not a verbatim transcription.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -16092,36 +16092,36 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W07-08-FARM-RECORDS-ACCOUNTS-T3-FARM-ACCOUNTS-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored supplement aligned to the NERDC topic and objectives for \"Farm Records and Accounts: Financial Statements and Depreciation\". The underlying school-term DOC is unavailable; no original school question or page is claimed.",
-          "question": "A farm has cash of ₦120,000, machinery worth ₦300,000 and livestock valued at ₦180,000. It also owes a bank ₦150,000. (1) Identify one current asset, two fixed assets (assuming the livestock are kept for breeding), and the liability. (2) Calculate the farm owner's equity. (3) State one difference between liquidity and solvency. (4) Explain the meaning of depreciation and salvage value. (5) Give one example each of a fixed cost and a variable cost in farm production.",
+          "question_locator": "Authored source-based assessment using the visually inspected legacy SS2 Agricultural Science Third Term Segun Farms example, printed pp.14–15. It preserves the source's internal wording inconsistencies.",
+          "question": "The legacy school source's Segun Farms profit-and-loss table (printed pp.14–15) lists these debit items: cost of feed ₦500; cost of drugs ₦200; loss due to mortality ₦300; farm wages ₦400; transportation cost ₦300; depreciation ₦200; electricity bill ₦300. Its credit column, exactly as printed, lists: “Sales of spent layers” ₦2,000; eggs for domestic use ₦200; “Value of stick left” ₦600; and sales of spent layers ₦1,000. (1) Calculate total expenses before profit. (2) Calculate total credit. (3) Calculate the net profit as the balancing figure. (4) Identify the two wording inconsistencies preserved in the source when compared with its preceding data list.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
           "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
-          "answer": "Cash is a current asset. Machinery and breeding livestock are fixed assets. The bank loan is a liability. Total assets = ₦120,000 + ₦300,000 + ₦180,000 = ₦600,000. Equity = assets − liabilities = ₦600,000 − ₦150,000 = ₦450,000. Liquidity is the ability to meet short-term obligations when due; solvency is the ability to meet total liabilities from the value of assets over time. Depreciation is the systematic allocation of an asset's depreciable amount over its useful life; salvage value is its estimated residual value at disposal. Land rent may be a fixed cost; feed used for livestock production is a variable cost.",
-          "explanation": "The task supplies all figures needed for the equity calculation. Asset classification depends on the stated assumption that the livestock are retained for breeding; livestock held for sale would normally be treated differently. Depreciation in accounting is the systematic allocation of depreciable amount over useful life, not necessarily a measure of current market value.",
+          "answer": "Total expenses = ₦500 + ₦200 + ₦300 + ₦400 + ₦300 + ₦200 + ₦300 = ₦2,200. Total credit = ₦2,000 + ₦200 + ₦600 + ₦1,000 = ₦3,800. Net profit = ₦3,800 − ₦2,200 = ₦1,600. The preceding data list calls the ₦2,000 receipt “Sales of Eggs”, while the P&L table calls it “Sales of spent layers”. The source also prints “Value of stick left” for ₦600; “stock” may have been intended, but that correction is not verified and must not be silently imposed.",
+          "explanation": "The amounts and printed labels are transcribed from the visually inspected legacy source pages. The assessment prompt, arithmetic explanation and rubric are authored. The source's internal discrepancy is deliberately retained as evidence rather than silently corrected.",
           "marks": 10,
           "marking": [
             {
-              "criterion": "Correctly classifies cash as a current asset, machinery and breeding livestock as fixed assets, and the bank loan as a liability.",
+              "criterion": "Adds all seven debit expenses correctly to ₦2,200.",
               "marks": 2
             },
             {
-              "criterion": "Totals assets as ₦600,000.",
+              "criterion": "Adds the four credit entries correctly to ₦3,800.",
+              "marks": 2
+            },
+            {
+              "criterion": "Calculates net profit as ₦1,600.",
+              "marks": 2
+            },
+            {
+              "criterion": "Identifies the ₦2,000 “Sales of Eggs” versus “Sales of spent layers” inconsistency.",
+              "marks": 2
+            },
+            {
+              "criterion": "Identifies the printed “Value of stick left” wording.",
               "marks": 1
             },
             {
-              "criterion": "Calculates equity as ₦450,000 using assets less liabilities.",
-              "marks": 2
-            },
-            {
-              "criterion": "Distinguishes liquidity from solvency.",
-              "marks": 2
-            },
-            {
-              "criterion": "Defines depreciation as systematic allocation of an asset's depreciable amount over its useful life and salvage value as estimated residual value at disposal.",
-              "marks": 2
-            },
-            {
-              "criterion": "Gives valid fixed-cost and variable-cost examples.",
+              "criterion": "Explains that the source discrepancy must be retained/flagged rather than silently corrected.",
               "marks": 1
             }
           ],
@@ -16130,7 +16130,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Term/week topic mapping only for \"Farm Records and Accounts: Financial Statements and Depreciation\". The underlying school-term DOC is unavailable; no source question, page or answer-key wording has been independently verified.",
+              "locator": "Legacy SS2 Agricultural Science Third Term DOC, printed pp.14–15: Segun Farms preceding data list and P&L table visually inspected; authored assessment preserves source inconsistencies.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -18716,8 +18716,8 @@
     {
       "id": "AG2-T2-ASSESSMENT-KEYS",
       "kind": "VERIFICATION",
-      "detail": "The package currently contains 24 authored-supplement practice records for Second-Term Agricultural Science; none is labelled as a verbatim ORIGINAL_SOURCE question. Draft answers and marking guidance exist for those supplements, but a question-by-question inventory of every original in-document assessment, ambiguous item and external textbook/WAEC assignment is not yet evidenced. Do not present these 24 authored questions as transcriptions of the school source.",
-      "required_action": "The original Second-Term school DOC is unavailable in the complete/final SS2.zip and will not be requested again. Do not claim page-by-page verification of its evaluation, general-evaluation, class-activity, weekend-work or external-textbook prompts. Preserve any historical source labels as unverified. For student-facing coverage, author self-contained, clearly labelled AUTHORED_SUPPLEMENT questions with complete stimuli, checked answers and mark-by-mark rubrics, mapped to the relevant NERDC objectives. Keep any source-dependent item unavailable/unverified rather than guessing its original wording.",
+      "detail": "The legacy Second Term DOC is present in the recovered Library archive and its member hash/byte count matches the source registry. The source has not yet been visually reviewed page by page in this pass. The 24 package questions remain authored supplements, not verbatim transcriptions; original evaluation, general-evaluation, class-activity, weekend-work and external-textbook prompts still require source comparison.",
+      "required_action": "Visually inspect the relevant pages of the recovered Second Term DOC; inventory each source assessment and its stimulus/options; map or replace each required learner-facing assessment with a self-contained authored equivalent. Preserve source wording/provenance accurately and verify answers and mark-by-mark rubrics. Keep delivery blocked until subject-lead review.",
       "affected_ids": [
         "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W01-02-PASTURE",
         "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W03-FOREST-MANAGEMENT",
@@ -18751,8 +18751,8 @@
     {
       "id": "AG2-T3-ACCOUNTING-EXAMPLE",
       "kind": "FACT",
-      "detail": "The printed profit-and-loss table labels the ₦2,000 receipt as sales of spent layers, but the source data list it as sales of eggs. The table also spells 'stock' as 'stick' in the remaining-stock item.",
-      "required_action": "Correct the table transcription to match the source's own data list and obtain teacher confirmation before treating it as a model solution.",
+      "detail": "The legacy source was recovered and visually inspected (Third Term printed pp.14–15). The preceding data list identifies the ₦2,000 receipt as “Sales of Eggs”, while the P&L table labels the same amount “Sales of spent layers”; the source also prints “Value of stick left” for ₦600. The package now includes the complete figures, calculates expenses of ₦2,200, credits of ₦3,800 and net profit of ₦1,600, and preserves both wording issues.",
+      "required_action": "Subject lead must decide whether to retain the exact source labels with an explanatory note or publish an explicitly labelled correction. Do not silently change “Sales of spent layers” to “Sales of Eggs” in the P&L table or “stick” to “stock”. Verify the authored calculation and rubric.",
       "affected_ids": [
         "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W07-08-FARM-RECORDS-ACCOUNTS"
       ],
@@ -18771,8 +18771,8 @@
     {
       "id": "AG2-T3-ASSESSMENT-KEYS",
       "kind": "VERIFICATION",
-      "detail": "The package currently contains 21 authored-supplement practice records for Third-Term Agricultural Science; none is labelled as a verbatim ORIGINAL_SOURCE question. Draft answers and marking support exist for those supplements, but source assessment clusters for Weeks 1-10, the original input-output table, ambiguous wording and external textbook/WAEC assignments have not been reconciled one by one. Do not present these 21 authored questions as transcriptions of the school source.",
-      "required_action": "The original Third-Term school DOC is unavailable in the complete/final SS2.zip and will not be requested again. Do not claim page-by-page verification of its evaluation, general-evaluation, class-activity, weekend-work, theory assessment or input-output table. Preserve any historical source labels as unverified. For student-facing coverage, author self-contained, clearly labelled AUTHORED_SUPPLEMENT questions and complete data tables/stimuli, with checked answers and mark-by-mark rubrics mapped to the relevant NERDC objectives. Keep source-dependent original items unavailable/unverified rather than reconstructing them as purported transcriptions.",
+      "detail": "The legacy Third Term DOC is available in the recovered Library archive and its member hash/byte count match the source registry. Printed pp.12–16 were visually inspected. The package now uses the verified economics table and Segun Farms figures, and includes authored equivalent questions for the five source MCQ concepts. The complete inventory of every original in-document assessment, all remaining page locators and all authored answer keys is not yet complete.",
+      "required_action": "Continue page-by-page comparison of the remaining source assessment clusters against the recovered Third Term DOC. Distinguish verbatim source questions from authored equivalents; verify every answer and mark allocation. Do not claim that the selected pp.12–16 review proves all 21 package questions are source-faithful.",
       "affected_ids": [
         "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W01-02-WEEDS",
         "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W03-04-CROP-IMPROVEMENT",
