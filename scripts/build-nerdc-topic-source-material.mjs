@@ -63,7 +63,7 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
     return 'Register: Entrepreneurs hip';
   }
   if (sourceId === 'JSS1_CRS' && officialPage === '3' && topic === 'Human Beings Share in God’s Creative Activities') {
-    return 'Human Beings Share';
+    return 'Beings Share';
   }
   return sourceHeadingFor(sourceId, topic, officialPage);
 }
