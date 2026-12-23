@@ -79,7 +79,7 @@ services:
     branch: testing/student-staging-environment-20261223
     rootDir: backend
     buildCommand: npm install --include=dev && npm run build
-    startCommand: sleep 90 && node scripts/staging-student-e2e-v2.mjs && node scripts/staging-ss3-delivery-gate-smoke.mjs && node scripts/staging-keepalive.mjs
+    startCommand: sleep 90 && node scripts/staging-class-fixtures.mjs && node scripts/staging-student-e2e-v2.mjs && node scripts/staging-ss3-delivery-gate-smoke.mjs && node scripts/staging-keepalive.mjs
     healthCheckPath: /health
     autoDeployTrigger: commit
     envVars:
