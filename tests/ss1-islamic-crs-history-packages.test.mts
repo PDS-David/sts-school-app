@@ -90,3 +90,18 @@ test('SS1 religious and history validation reports pin all three official source
     assert.match(text, /No production import/);
   }
 });
+
+test('SS1 religious studies and history evidence registers align one-to-one with source objectives', () => {
+  for (const subject of subjects) {
+    const pkg = path.join(root, subject.slug);
+    const objectiveText = readFileSync(path.join(pkg, 'OBJECTIVE_REGISTER.csv'), 'utf8');
+    const evidenceText = readFileSync(path.join(pkg, 'EVIDENCE_COMPLETION_REGISTER.csv'), 'utf8');
+    const objectiveIds = [...objectiveText.matchAll(new RegExp(`^(SS1-${subject.code}-NERDC25-T\\d{2}-OBJ\\d{2}),`, 'gm'))].map(match => match[1]);
+    const evidenceIds = [...evidenceText.matchAll(new RegExp(`^(SS1-${subject.code}-NERDC25-T\\d{2}-OBJ\\d{2}),`, 'gm'))].map(match => match[1]);
+    assert.equal(evidenceIds.length, subject.objectives, subject.name);
+    assert.deepEqual(evidenceIds, objectiveIds, subject.name);
+    assert.match(evidenceText, /evidence_status,assessment_status/);
+    assert.match(evidenceText, /not_assessed,not_assessed/);
+    assert.match(evidenceText, /pending_visual_and_subject_lead_review/);
+  }
+});
