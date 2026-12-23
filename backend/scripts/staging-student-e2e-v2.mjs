@@ -28,21 +28,46 @@ async function request(path, { method = 'GET', token, body } = {}) {
   return payload;
 }
 
+async function waitForApiReady() {
+  let lastStatus = 'unreachable';
+  for (let attempt = 0; attempt < 60; attempt++) {
+    try {
+      const response = await fetch(`${base}/health/ready`, { signal: AbortSignal.timeout(5_000) });
+      lastStatus = String(response.status);
+      if (response.ok) return;
+    } catch {
+      lastStatus = 'unreachable';
+    }
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+  }
+  throw new Error(`staging API did not become ready; last status: ${lastStatus}`);
+}
+
 try {
-  const client = await pool.connect();
-  try {
-    const created = await createStagingAdmin(client, {
-      username: adminUsername,
-      schoolCode: 'secondary',
-      fullName: 'STS Staging QA Administrator',
-      password: adminPassword,
-      apply: true,
-      acknowledgedStaging: true,
-      confirmDatabase: databaseName,
-    });
-    assert.equal(created.mode, 'applied');
-  } finally {
-    client.release();
+  await waitForApiReady();
+  const existingAdmin = await pool.query(
+    'SELECT id, role, is_active FROM users WHERE username=$1',
+    [adminUsername],
+  );
+  if (existingAdmin.rows.length === 0) {
+    const client = await pool.connect();
+    try {
+      const created = await createStagingAdmin(client, {
+        username: adminUsername,
+        schoolCode: 'secondary',
+        fullName: 'STS Staging QA Administrator',
+        password: adminPassword,
+        apply: true,
+        acknowledgedStaging: true,
+        confirmDatabase: databaseName,
+      });
+      assert.equal(created.mode, 'applied');
+    } finally {
+      client.release();
+    }
+  } else {
+    assert.equal(existingAdmin.rows[0].role, 'admin');
+    assert.equal(existingAdmin.rows[0].is_active, true);
   }
 
   const adminLogin = await request('/auth/login', {
@@ -51,30 +76,43 @@ try {
   });
   assert.ok(adminLogin.access_token, 'staging admin login must issue an access token');
 
-  const registered = await request('/auth/self-register', {
-    method: 'POST',
-    body: {
-      role: 'student',
-      full_name: 'STS Staging QA Learner',
-      phone: '08012345678',
-      school_code: 'secondary',
-      username: studentUsername,
-      class_name: 'SS 1',
-      pin: studentPin,
-    },
-  });
-  assert.equal(registered.approval_required, true);
+  const existingStudent = await pool.query(
+    'SELECT id, pending_admin_review FROM users WHERE username=$1',
+    [studentUsername],
+  );
+  if (existingStudent.rows.length === 0) {
+    const registered = await request('/auth/self-register', {
+      method: 'POST',
+      body: {
+        role: 'student',
+        full_name: 'STS Staging QA Learner',
+        phone: '08012345678',
+        school_code: 'secondary',
+        username: studentUsername,
+        class_name: 'SS 1',
+        pin: studentPin,
+      },
+    });
+    assert.equal(registered.approval_required, true);
+  }
 
-  const pending = await request('/registrations/pending', { token: adminLogin.access_token });
-  const target = pending.registrations.find((row) => row.username === studentUsername);
-  assert.ok(target, 'new student must appear in the school-scoped admin approval inbox');
-  await request(`/admin/users/${target.id}/approve`, {
-    method: 'POST',
-    token: adminLogin.access_token,
-    body: {},
-  });
+  const studentAccount = await pool.query(
+    'SELECT id, pending_admin_review FROM users WHERE username=$1',
+    [studentUsername],
+  );
+  assert.equal(studentAccount.rows.length, 1);
+  if (studentAccount.rows[0].pending_admin_review) {
+    const pending = await request('/registrations/pending', { token: adminLogin.access_token });
+    const target = pending.registrations.find((row) => row.username === studentUsername);
+    assert.ok(target, 'new student must appear in the school-scoped admin approval inbox');
+    await request(`/admin/users/${target.id}/approve`, {
+      method: 'POST',
+      token: adminLogin.access_token,
+      body: {},
+    });
+  }
 
-  const student = await pool.query('SELECT id FROM students WHERE user_id=$1', [target.id]);
+  const student = await pool.query('SELECT id FROM students WHERE user_id=$1', [studentAccount.rows[0].id]);
   const studentId = student.rows[0]?.id;
   assert.ok(studentId, 'online-only student account must have its linked student profile');
 
