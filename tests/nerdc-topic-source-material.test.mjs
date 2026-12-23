@@ -60,7 +60,12 @@ test('short and wrapped topic names match only their NERDC topic-column headings
   assert.equal(containsTopicTitle('Learning outcome: create cultural and creative arts activities\nArts', 'Arts'), true);
   assert.equal(containsTopicTitle('Arts Education', 'Arts'), false);
   assert.equal(containsTopicTitle('Arts      Pupils should be able to state the meaning of Arts', 'Arts'), true);
-  assert.equal(containsTopicTitle('TOPIC          PERFORMANCE\nScribbling and Pupils should be able\nDrawing        to: draw simple lines', 'Scribbling and Drawing'), true);\n  assert.equal(containsTopicTitle(['TOPIC         PERFORMAN        CONTENT', '              CE               KNOWLEDGE', 'Human           Students', 'Beings Share    should be able to:', 'in God’s        to:', 'Creative       1. explain', 'Activities          meaning'].join('\n'), 'Human Beings Share in God’s Creative Activities'), true);
+  assert.equal(containsTopicTitle('TOPIC          PERFORMANCE\nScribbling and Pupils should be able\nDrawing        to: draw simple lines', 'Scribbling and Drawing'), true);
+  assert.equal(containsTopicTitle(['TOPIC         PERFORMAN        CONTENT', '              CE               KNOWLEDGE', 'Human           Students', 'Beings Share    should be able to:', 'in God’s        to:', 'Creative       1. explain', 'Activities          meaning'].join('\n'), 'Human Beings Share in God’s Creative Activities'), true);
+});
+
+test('JSS1 English interleaved page-6 heading is anchored to its distinctive first-column prefix', () => {
+  assert.equal(containsTopicTitle('Answer Literal, passages and', 'Answer Literal,'), true);
 });
 
 test('NERDC source material audit records all twelve source PDFs and 233 topic records', t => {
