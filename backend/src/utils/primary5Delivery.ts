@@ -27,13 +27,16 @@ export type Primary5SourceDelivery =
 /** Bind each Primary 5 topic to its own extracted, fingerprinted source record.
  * The verified ZIP hash alone is not treated as topic-level source provenance.
  */
-export function resolvePrimary5SourceDelivery(topic: Primary5Topic): Primary5SourceDelivery | null {
+export function resolvePrimary5SourceDeliveryAgainstRecords(
+  topic: Primary5Topic,
+  sourceRecords: Primary5ManifestRecord[],
+): Primary5SourceDelivery | null {
   if (topic.school_code !== 'primary' || normalize(topic.class_name) !== 'primary 5') return null;
   const id = Number(topic.id);
   const topicId = Number.isSafeInteger(id) && id > 0 ? id : null;
   const withheld = (reason: string): Primary5SourceDelivery => ({ kind: 'withheld', topicId, reason });
   if (topicId === null) return withheld('Primary 5 topic has no stable database identity');
-  const record = records.get(topicId);
+  const record = new Map(sourceRecords.map(item => [item.id, item])).get(topicId);
   if (!record) return withheld('Primary 5 source-to-topic mapping has not been verified');
   if (normalize(topic.subject_name) !== normalize(record.subject) ||
       normalize(topic.term_label) !== normalize(record.term) ||
@@ -52,6 +55,10 @@ export function resolvePrimary5SourceDelivery(topic: Primary5Topic): Primary5Sou
     reviewRequired: record.review_flag !== 'APPROVED_VERIFIED',
     reviewFlag: record.review_flag,
   };
+}
+
+export function resolvePrimary5SourceDelivery(topic: Primary5Topic): Primary5SourceDelivery | null {
+  return resolvePrimary5SourceDeliveryAgainstRecords(topic, [...records.values()]);
 }
 
 /** Remove cached content and assessment references whenever Primary 5 provenance fails. */
