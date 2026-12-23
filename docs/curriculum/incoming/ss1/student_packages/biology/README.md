@@ -5,6 +5,9 @@
 **Source bundle:** docs/curriculum/nerdc-source-material/SS1_BIOLOGY.json  
 **PDF SHA-256:** 7ad0d6d5391e823d618d929267086845ba8bd2742678750a40daa887276a0dbe
 
+- `TOPIC_EVIDENCE_COMPLETION_REGISTER.csv`: 20 topic-level evidence rows, initially `not_assessed`. The current register does not enumerate every source performance objective, so this is deliberately not labelled an objective-level register.
+- `ASSESSMENT_BANK.md`: 20 topic-level practice prompts and competency cues; detailed answer keys and mark allocations remain pending subject-lead review.
+
 ## Coverage
 
 The source bundle contains 20 topics. This package provides 20 original learner-facing lessons with source locators, learning objectives, teaching content, activities, assessment and answer/marking guidance.
