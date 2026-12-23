@@ -11,7 +11,7 @@ Learners will explain the key visual-art concepts, apply them in a practical or 
 
 ## Lesson content
 
-Study historical artistic traditions and makers in Nigeria and elsewhere. Explain that many important works were produced by workshops, guilds or unnamed makers, so individual authorship should not be invented. Compare materials, patronage, function and the evidence used to attribute works.
+Study historical artistic traditions and makers in Nigeria and elsewhere. Named examples may include Ladi Kwali, the Gwari potter whose practice combined traditional hand-building with later studio techniques, and Katsushika Hokusai, a Japanese ukiyo-e artist. Compare these documented individuals with works produced by workshops, guilds or unnamed makers, such as historical Benin court-casting traditions; do not invent individual authorship where evidence is absent. Compare materials, patronage, function and attribution.
 
 ## Learning activity
 
@@ -26,3 +26,10 @@ Identify significant historical art traditions and makers; explain context; use 
 ## Safety, rights and inclusion
 
 Do not assign individual names to anonymous works without reliable evidence; avoid cultural appropriation.
+
+
+## Teacher reference sources
+
+- Ladi Kwali — Los Angeles County Museum of Art collection record: https://collections.lacma.org/object/284467
+- Ladi Kwali — Smithsonian National Museum of African Art collection record: https://africa.si.edu/collection/object/nmafa_2008-5-21
+- Katsushika Hokusai — Sumida Hokusai Museum: https://hokusai-museum.jp/at-hokusaiEN/
