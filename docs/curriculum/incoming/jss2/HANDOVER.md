@@ -87,3 +87,15 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - `VALIDATION.md` confirms structural completeness of 20/20 lessons. The NERDC curriculum does not allocate the 20 topics to terms/weeks; the package is therefore content-complete but sequence-unassigned. English subject-lead review and school timetable approval remain required before student delivery.
 - No DB write, production import, deployment, navigation, teacher-reporting, authentication or permission change occurred.
 
+
+
+## 2026-12-23 Agent 1 Mathematics curriculum-content update
+
+- Created a separate JSS 2 Mathematics student package at `student_packages/mathematics/` covering all 16 topics in the September 2025 NERDC Mathematics curriculum.
+- All 16 topic tables and the Angles continuation page in the owner-uploaded Mathematics PDF were visually inspected. The package includes 16 lesson files, worked examples, learner activities, assessments and model answers/marking guides.
+- `OBJECTIVE_REGISTER.csv` contains 65 tracked performance-objective/sub-objective rows; every row is marked `package_content_status=COMPLETE`. The legacy-coverage column remains separate so the new supplement is not mistaken for original school source material.
+- `JSS2_MATHEMATICS_ALIGNMENT.csv` maps the NERDC topics to the existing legacy term/week headings. Proposed term/week placements are explicitly not approved.
+- The 162-byte First-Term Mathematics DOCX is corrupt. A valid sibling `JSS 2 MATHEMATICS.docx` contains nine sections covering the expected First-Term sequence and aligns with the revised NERDC topics. It is now the school source of record; the corrupt copy is treated as a damaged duplicate, not an unfilled content gap.
+- The Construction page visibly prints “secluded angle”; the lesson records this exact wording and uses the standard included-angle construction as an explicit interpretation, pending subject-lead confirmation.
+- `VALIDATION.md` records structural checks, source visual inspection and calculation checks. Content is complete for the 16 NERDC topics; term/week allocation and subject-lead approval remain required before student delivery.
+- No database write, production import, deployment, teacher reporting, navigation, authentication or permission change occurred.
