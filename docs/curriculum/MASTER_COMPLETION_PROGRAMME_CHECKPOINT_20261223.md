@@ -1,0 +1,96 @@
+# STS Master Curriculum Completion Programme — Execution Checkpoint
+
+**Checkpoint date:** 2026-12-23  
+**Repository:** `PDS-David/sts-school-app`  
+**Base:** `master` at `cc43b21024bf49d4ee31d735d602b5ea6caa069f`  
+**Working branch:** `curriculum/master-completion-programme-20261223`  
+**Programme owner:** Lead Curriculum Completion Agent
+
+## Purpose and acceptance boundary
+
+This programme coordinates verified curriculum coverage and student-facing AI learning or terminal examination preparation for Primary 1–6, JSS 1–3 and SS 1–3.
+
+A source file, package row, registry entry, open pull request or mocked test is not sufficient to claim completion. Subject completion requires verified scope and provenance, an approved/deliverable package, student-facing access, generation and assessment evidence, progress persistence and applicable authorization checks. Terminal classes require examination-specific evidence and workflows instead of ordinary new-topic teaching assumptions.
+
+## Verified repository baseline
+
+- `master` head at checkpoint: `cc43b21024bf49d4ee31d735d602b5ea6caa069f`.
+- Shared AI lesson generation exists at `backend/src/services/curriculumLessonGenerator.ts`. It accepts class, subject, term, topic, objectives, optional source material and an instruction/exam-preparation mode; its schema currently requires multiple-choice practice questions.
+- Primary/JSS student learning routes are registered in `backend/src/routes/learning.ts`; the route imports dedicated Primary 4, JSS3 and SS1 delivery correction paths.
+- Primary 4 has a source manifest at `backend/src/db/primary4/sourceManifest.json`. Its declared legacy/DB-export subject set is not equivalent to the revised Primary 4 NERDC offering set; these must be reconciled, not conflated.
+- SS1 has a package loader, source registry and student-delivery module under `backend/src/db/ss1/`.
+- SS2/SS3 have a shared package loader and student-delivery module under `backend/src/db/ss23/`. The loader distinguishes SS2 instructional packages from SS3 examination-preparation packages and currently registers a limited subject set; this is a concrete coverage checkpoint, not proof of full subject availability.
+- The inherited `STUDENT_CURRICULUM_INVENTORY_MASTER.md` contains a 19 December baseline and later Primary 5/JSS1 intake notes. Its older class coverage statements must be refreshed against current master and current branches before reuse.
+- The Primary 4 owner-uploaded archive `P4.zip` was inspected in the current conversation: 16 PDFs, matching the 16 Primary 4 entries (including language and religious choice alternatives) in the Primary 1–6 NERDC offerings register. This establishes source-archive presence only; topic extraction, approval and student delivery remain separate gates.
+
+## Existing curriculum work — preserve and reconcile
+
+The following open draft PRs were observed at this checkpoint. Do not overwrite their branches or duplicate their scope:
+
+| PR | Workstream | Branch | Head at checkpoint | Required treatment |
+|---|---|---|---|---|
+| [#1263](https://github.com/PDS-David/sts-school-app/pull/1263) | JSS1 revised NERDC topic evidence and assessment | `curriculum/jss1-evidence-and-assessment-20261223` | `34a0798b26f41dc9772c36d7b4bb400ffdd69591` | Review evidence semantics, topic coverage, test results and approval gates |
+| [#1261](https://github.com/PDS-David/sts-school-app/pull/1261) | SS1 Islamic Studies, CRS and Nigerian History | `curriculum/ss1-islamic-crs-history-completion-20261223` | `b0398280275c5423ba7f7be773468bea6d3a77ff` | Preserve source-backed drafts; verify visual/source and school-offering gates |
+| [#1258](https://github.com/PDS-David/sts-school-app/pull/1258) | SS1 Home Management | `curriculum/ss1-home-management-completion-20261223` | `32fabc2ef190672ed5d8c59014a5f3c473b859ef` | Preserve recovered source and drafts; verify applicability and remaining review |
+| [#1253](https://github.com/PDS-David/sts-school-app/pull/1253) | JSS2 source recovery and draft packages | `curriculum/agent1-completion-20261223` | `0da0b2d3037b4d765e5f3ce59448a5acbffd9750` | Reconcile with #1235; do not duplicate importer or package changes |
+| [#1235](https://github.com/PDS-David/sts-school-app/pull/1235) | JSS2 integration and source verification | `curriculum/jss2-complete-integration-20261222` | `2eebfaa8077176faaff789e02830b70aaa0f9010` | Inspect against #1253 and retain strongest verified implementation |
+
+Other open PRs #1270, #1272 and #1273 are security/attendance work and are outside this programme.
+
+## Workstream boundaries
+
+| Workstream | Scope | Shared-file policy |
+|---|---|---|
+| P1–P5 | Ordinary instructional curriculum and student delivery | Class/subject source packages on isolated branches; lead owns shared registries/loaders |
+| P6 | Terminal examination preparation and verified transition exam mapping | Separate exam-prep package namespace; no unverified format claims |
+| JSS1–JSS2 | Ordinary instructional curriculum | Reconcile #1263, #1253 and #1235 before adding overlapping packages |
+| JSS3 | BECE and verified junior transition examination preparation | Preserve existing JSS3 delivery and correction paths; lead owns shared routes |
+| SS1–SS2 | Ordinary instructional curriculum | Reconcile existing SS1 and SS2 branches/PRs before additions |
+| SS3 | WAEC/NECO/UTME only where explicitly supported and verified | Preserve existing SS3 package schema and exam-prep delivery mode |
+| Shared integration | Provenance schema, registry/loader, AI context, assessment and progress | Lead ownership; no parallel edits |
+| Independent QA | Reproduce source/package/API/test evidence and challenge completion claims | Must not rely solely on workstream self-reports |
+
+No separate sub-agent execution environment is available in this session. Work is therefore coordinated through isolated Git branches and explicit file ownership; no agent is represented as assigned or active unless verified.
+
+## Initial programme status
+
+This is an execution checkpoint, not a completion claim. The twelve classes remain open for a fresh subject-by-subject reconciliation. Existing packages and routes are evidence of implementation components only; they do not establish full subject coverage or successful student journeys.
+
+| Class | Required mode | Initial programme status | Next verification |
+|---|---|---|---|
+| Primary 1 | Instructional | PARTIAL — inherited source inventory exists; delivery gates require refresh | Reconcile revised offering, source bundles, packages, API and progress |
+| Primary 2 | Instructional | PARTIAL — inherited source inventory records source gaps | Refresh source availability and legacy fallback per subject |
+| Primary 3 | Instructional | NOT VERIFIED | Establish complete offering, source and runtime inventory |
+| Primary 4 | Instructional | PARTIAL — 16-PDF source archive received; older runtime manifest is a different scope | Extract/reconcile all topics, resolve subject identity and validate student delivery |
+| Primary 5 | Instructional | PARTIAL — inherited language intake and integration branches exist | Reconcile current branch/package state and complete all offerings |
+| Primary 6 | Examination preparation | NOT VERIFIED | Verify Common Entrance/transition offerings and examination-specific coverage |
+| JSS 1 | Instructional | PARTIAL — four revised subject packages and #1263 evidence work exist | Verify all approved subjects and complete student journey |
+| JSS 2 | Instructional | PARTIAL — active source/integration PRs exist | Reconcile #1235/#1253 and remaining approved offerings |
+| JSS 3 | Examination preparation | PARTIAL — dedicated delivery infrastructure and source branches exist | Verify BECE syllabus, all subjects, practice and mock workflow |
+| SS 1 | Instructional | PARTIAL — existing packages plus active source/package PRs | Verify school offerings and reconcile all current PRs |
+| SS 2 | Instructional | PARTIAL — SS23 package infrastructure and source registry exist | Establish complete offering and per-subject topic/delivery coverage |
+| SS 3 | Examination preparation | PARTIAL — SS23 exam-prep delivery exists for a limited subject set | Verify supported exam types and complete subject/syllabus mapping |
+
+## Evidence and status rules
+
+Use these statuses at the subject/topic level:
+
+- `COMPLETE`: every applicable acceptance gate has reproducible evidence.
+- `PARTIAL`: useful verified work exists, but one or more gates remain.
+- `BLOCKED`: a genuine external/technical dependency prevents the next required step; record the fallback considered.
+- `NOT STARTED`: no verified implementation or source evidence has been found.
+
+Do not infer term allocation when the source does not specify it. Do not invent subject offerings, exam specifications, question provenance or rights. Keep source availability, extraction, package validation, approval, API access, AI generation, assessment and progress as separate fields.
+
+## Immediate next actions
+
+1. Refresh the Primary 1–6 subject offerings and all twelve class source inventories against the current master tree and current active branches.
+2. Inspect the full diffs and workflow evidence for existing curriculum PRs before any overlapping changes.
+3. Build a class/subject/topic matrix that distinguishes current revised NERDC, legacy NERDC, school-approved and supplementary sources.
+4. Verify actual student-facing package enumeration and AI context propagation; identify the smallest shared integration changes.
+5. Add subject-specific API and persistence tests using disposable test databases, not production.
+6. Integrate workstream branches only after their package, provenance and delivery gates pass.
+
+## Safety and deployment boundary
+
+No production database writes, migrations, environment changes, deployment, PR merge or release operation is authorized by this checkpoint.
