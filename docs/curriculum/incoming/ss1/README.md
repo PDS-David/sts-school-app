@@ -2,6 +2,8 @@
 
 ## Authored packages in this branch
 
+- **Marketing:** 15/15 October 2025 NERDC topic lessons, mapped to 73 source performance objectives. Includes an objective register, ordered topic alignment and validation report. See `student_packages/marketing/README.md` and `VALIDATION.md`.
+
 - **Commerce:** 27/27 October 2025 NERDC topic lessons, mapped to all 143 source performance objectives. Includes an objective register, ordered topic alignment and validation report. See `student_packages/commerce/README.md` and `VALIDATION.md`.
 - **Financial Accounting:** 17/17 October 2025 NERDC topic lessons, mapped to all 87 source performance objectives. Includes an objective register, ordered topic alignment and validation report. See `student_packages/financial-accounting/README.md` and `VALIDATION.md`.
 - **Economics:** 15/15 October 2025 NERDC topic lessons, covering all 63 source performance objectives. See `student_packages/economics/README.md` and `VALIDATION.md`.
