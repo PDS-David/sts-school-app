@@ -24,7 +24,7 @@ The source-verification workflow generates:
 - ASSESSMENT_OBJECTIVE_BANK.md, a topic-organised objective-aligned assessment prompt bank.
 - VALIDATION.md with source fingerprint and package counts.
 
-The generated lessons preserve the official learning outcome, focal competence and performance objectives. Learning sequences and evidence suggestions are explicitly labelled teacher-authored drafts; they are not represented as verbatim NERDC teaching instructions.
+The generated lessons preserve the official learning outcome, focal competence and performance objectives, plus extracted Knowledge and Skills, Key Competencies and Values, Learning Activities, Teaching and Learning Resources, and Evaluation Guide columns. Learning sequences and evidence suggestions are explicitly labelled teacher-authored drafts; they are not represented as verbatim NERDC teaching instructions.
 
 ## Important limits and review gates
 
