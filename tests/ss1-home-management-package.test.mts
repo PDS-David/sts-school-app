@@ -9,7 +9,7 @@ const pkg = path.resolve(here, '..', 'docs', 'curriculum', 'incoming', 'ss1', 's
 
 test('SS1 Home Management has all 38 NERDC topics and individual lesson drafts', () => {
   const index = readFileSync(path.join(pkg, 'SOURCE_TOPIC_INDEX.csv'), 'utf8');
-  const rows = index.split(/\r?\n/).filter(line => line.startsWith('"SS1",'));
+  const rows = index.split(/\r?\n/).filter(line => line.startsWith('SS1-HM-NERDC25-T'));
   assert.equal(rows.length, 38);
   const lessons = readdirSync(path.join(pkg, 'lessons')).filter(name => /^\d{2}-.*\.md$/.test(name));
   assert.equal(lessons.length, 38);
@@ -34,9 +34,9 @@ test('SS1 Home Management objective register has 172 unique stable source-linked
 
 test('SS1 Home Management term alignment does not invent term or week assignments', () => {
   const text = readFileSync(path.join(pkg, 'TOPIC_ALIGNMENT.csv'), 'utf8');
-  const rows = text.split(/\r?\n/).filter(line => line.startsWith('"SS1",'));
+  const rows = text.split(/\r?\n/).filter(line => line.startsWith('SS1,'));
   assert.equal(rows.length, 38);
-  assert.ok(rows.every(line => line.includes('"NOT_SPECIFIED","NOT_ASSIGNED","NOT_ASSIGNED","NOT_CONFIRMED"')));
+  assert.ok(rows.every(line => line.includes(',NOT_SPECIFIED,NOT_ASSIGNED,NOT_ASSIGNED,NOT_CONFIRMED,')));
 });
 
 test('SS1 Home Management package pins the official source and records approval gates', () => {
