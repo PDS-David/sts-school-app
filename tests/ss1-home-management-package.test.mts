@@ -27,7 +27,7 @@ test('SS1 Home Management topic register contains 38 source-located topics', () 
   assert.equal(rows.length, 38);
   assert.ok(rows.every(line => line.includes(',NOT_ASSIGNED,NOT_ASSIGNED,NOT_CONFIRMED,pending_subject_lead_review')));
   const objectiveTotal = rows.reduce((sum, line) => {
-    const match = line.match(/,(\\d+),NOT_ASSIGNED,NOT_ASSIGNED,NOT_CONFIRMED,/);
+    const match = line.match(/,(\d+),NOT_ASSIGNED,NOT_ASSIGNED,NOT_CONFIRMED,/);
     assert.ok(match, line);
     return sum + Number(match[1]);
   }, 0);
