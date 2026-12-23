@@ -2,10 +2,11 @@ name: SS1 cross-subject package audit
 
 on:
   push:
-    branches: [curriculum/ss1-agent1-priority-packages-20261223]
+    branches: [curriculum/ss1-agent1-priority-packages-20261223, curriculum/ss1-home-management-completion-20261223]
     paths:
       - "docs/curriculum/incoming/ss1/**"
       - "tests/ss1/**"
+      - "tests/ss1-visual-arts-package.test.mts"
       - ".github/workflows/ss1-cross-subject-package-audit.yml"
   pull_request:
     branches: [master]
