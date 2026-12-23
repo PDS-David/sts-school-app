@@ -53,7 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import csv, hashlib, zipfile
+          import csv, hashlib, zipfile, os
           from pathlib import PurePosixPath
           archive = "docs/curriculum/sources/JSS2-original.zip"
           with zipfile.ZipFile(archive) as z:
@@ -70,7 +70,7 @@ jobs:
                   if digest == "98cb11b52861f75ad6ebbfb0a3471a1717f850dd417598c9cd5b224b48bfd332":
                       status = "exact_corrupt_jss2_math_exclusion_candidate"
                   rows.append((info.filename, term, suffix, len(data), digest, status))
-          with open("$RUNNER_TEMP/jss2-archive-source-audit.csv", "w", newline="", encoding="utf-8") as f:
+          with open(os.path.join(os.environ["RUNNER_TEMP"], "jss2-archive-source-audit.csv"), "w", newline="", encoding="utf-8") as f:
               w=csv.writer(f); w.writerow(["archive_path","term_folder","format","size_bytes","sha256","initial_disposition"]); w.writerows(rows)
           print(f"Audited {len(rows)} archive members; wrote source-level path/hash inventory.")
           PY
@@ -107,22 +107,69 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import csv, re
-          log = open("$RUNNER_TEMP/jss2-importer-dryrun.txt", encoding="utf-8").read()
+          import csv, re, os
+          temp=os.environ["RUNNER_TEMP"]
+          log = open(os.path.join(temp, "jss2-importer-dryrun.txt"), encoding="utf-8").read()
           rows=[]
           pat=re.compile(r"^  (JSS 2) / (.+?) / (1st Term|2nd Term|3rd Term) #(\d+): (.+?) / (.+?) / (.+)$", re.M)
           for m in pat.finditer(log):
               cls, subject, term, order, source, week, title = m.groups()
               rows.append([cls,subject,term,int(order),week,title,source])
-          with open("$RUNNER_TEMP/jss2-regenerated-topic-inventory.csv","w",newline="",encoding="utf-8") as f:
+          with open(os.path.join(temp, "jss2-regenerated-topic-inventory.csv"),"w",newline="",encoding="utf-8") as f:
               w=csv.writer(f); w.writerow(["class_name","subject","term","order_index","source_week","topic_title","source_file"]); w.writerows(rows)
           summary={}
           for r in rows:
               key=(r[1],r[2]); summary[key]=summary.get(key,0)+1
-          with open("$RUNNER_TEMP/jss2-regenerated-topic-counts.csv","w",newline="",encoding="utf-8") as f:
+          with open(os.path.join(temp, "jss2-regenerated-topic-counts.csv"),"w",newline="",encoding="utf-8") as f:
               w=csv.writer(f); w.writerow(["subject","term","topic_count"]); w.writerows([[s,t,n] for (s,t),n in sorted(summary.items())])
           print(f"Regenerated {len(rows)} topic rows across {len(summary)} subject/term buckets.")
           if not rows: raise SystemExit("Importer output contained no parseable topic plan rows.")
+          PY
+      - name: Reconcile against pinned 372-row and 11-held baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import csv, os
+          root="docs/curriculum/incoming/jss2/baseline-20261223"
+          temp=os.environ["RUNNER_TEMP"]
+          def read(path):
+              with open(path,encoding="utf-8",newline="") as f: return list(csv.DictReader(f))
+          old=read(os.path.join(root,"JSS2_dryrun_inventory.csv"))
+          new=read(os.path.join(temp,"jss2-regenerated-topic-inventory.csv"))
+          old_sources=read(os.path.join(root,"source_reconciliation.csv"))
+          actual_sources=read(os.path.join(temp,"jss2-archive-source-audit.csv"))
+          with open(os.path.join(temp,"jss2-before-after-reconciliation.md"),"w",encoding="utf-8") as out:
+              out.write("# JSS2 source and topic reconciliation\n\n")
+              out.write(f"- Baseline import-ready topic rows: {len(old)} (expected 372)\n")
+              out.write(f"- Current importer-plan topic rows: {len(new)}\n")
+              out.write("- Baseline held source items: 11 (Computer Studies T1 PPTX scheme rows)\n")
+              out.write("- Current held-source status must be read from the importer log and archive audit; it is not converted into import-ready rows.\n\n")
+              out.write("## Per-subject/term topic-count differences\n\n| Subject | Term | Baseline | Current | Delta |\n|---|---|---:|---:|---:|\n")
+              def counts(rows,subject_key="subject"):
+                  d={}
+                  for r in rows:
+                      k=(r[subject_key],r["term"])
+                      d[k]=d.get(k,0)+1
+                  return d
+              a,b=counts(old),counts(new)
+              for subject,term in sorted(set(a)|set(b)):
+                  x,y=a.get((subject,term),0),b.get((subject,term),0)
+                  out.write(f"| {subject} | {term} | {x} | {y} | {y-x:+d} |\n")
+              out.write("\n## Exact source disposition changes\n\n")
+              before={r["archive_path"]:r for r in old_sources}
+              after={r["archive_path"]:r for r in actual_sources}
+              out.write("| Archive filename | Term | SHA-256 | Baseline disposition | Current archive evidence |\n|---|---|---|---|---|\n")
+              for path in sorted(set(before)|set(after)):
+                  x,y=before.get(path,{}),after.get(path,{})
+                  if x.get("process_status") != y.get("initial_disposition") or not x:
+                      out.write(f"| {path} | {y.get('term_folder',x.get('term_folder',''))} | {y.get('sha256',x.get('sha256',''))} | {x.get('process_status','not in baseline')} | {y.get('initial_disposition','not in archive')} |\n")
+              out.write("\n## Baseline held items\n\n")
+              for r in old_sources:
+                  if r.get("process_status")=="unsupported_format":
+                      out.write(f"- {r['archive_path']} ({r['term_folder']}, SHA-256 {r['sha256']}): remains unsupported by the importer; the associated 11 Computer Studies T1 scheme rows remain held.\n")
+              out.write("\nThis report compares the actual importer plan with the pinned baseline; it does not force counts to match.\n")
+          print(f"Baseline rows={len(old)}; current rows={len(new)}; baseline source records={len(old_sources)}; current archive members={len(actual_sources)}")
           PY
       - name: Publish evidence summary
         if: always()
@@ -151,5 +198,6 @@ jobs:
             ${{ runner.temp }}/jss2-importer-dryrun.txt
             ${{ runner.temp }}/jss2-regenerated-topic-inventory.csv
             ${{ runner.temp }}/jss2-regenerated-topic-counts.csv
+            ${{ runner.temp }}/jss2-before-after-reconciliation.md
           if-no-files-found: warn
           retention-days: 30
