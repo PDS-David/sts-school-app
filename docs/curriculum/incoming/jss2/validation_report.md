@@ -190,3 +190,9 @@ Five additional lessons now cover the Mobile Phone Stand Project, Woodwork Tools
 
 Four additional lessons now cover the Belt and Chain Drive Model Project, Hydraulic and Pneumatic Machines, the Hydraulics/Pneumatics Project and Gears. Source pages were visually inspected; project safety and gear calculations were checked. The Intermediate Science package now has 33/42 topics authored and 9 remaining. See `student_packages/intermediate-science/TOPIC_REGISTER.csv` and `VALIDATION.md`. No production import occurred.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science full completion update
+
+The revised NERDC JSS 2 Intermediate Science source contains 42 topics. All 42 now have authored lessons, and final structural validation passed for every referenced file (source locator, objectives, activities, assessment, answer key/rubric, source page and PDF hash). Drone topics use simulator/non-flying-model activities by default because NCAA registration/approval and minimum-age rules apply to actual flights. The package is content-complete but still requires term/week allocation and subject-lead approval before student delivery. No production import occurred.
+
