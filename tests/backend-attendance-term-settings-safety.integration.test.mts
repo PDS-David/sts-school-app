@@ -64,6 +64,7 @@ const CLASS_B = 'TS Class B';
 
 interface Ctx {
   termId: number;
+  attendanceDate: string;
   otherSchoolTermId: number;
   teacherA: Actor;            // class teacher of CLASS_A only
   teacherAB: Actor;           // class teacher of CLASS_A (primary) + CLASS_B (additional)
@@ -159,7 +160,7 @@ async function withFixture(
     });
 
     await run({
-      termId, otherSchoolTermId, teacherA, teacherAB, teacherB, subjectOnlyNoClass, subjectOnlyWithGrant,
+      termId, attendanceDate, otherSchoolTermId, teacherA, teacherAB, teacherB, subjectOnlyNoClass, subjectOnlyWithGrant,
       secondaryTeacher, schoolAdmin, otherSchoolAdmin, globalAdmin, studentA, studentB, deletedStudentB, baseUrl,
       put: (id, actor, body) => send('PUT', `/academic/terms/${id}`, actor, body),
       bulk: async (actor, body) => {
@@ -588,7 +589,7 @@ test('teachers can record and manage attendance for their assigned class', async
     const { rows: currentAttendance } = await query('SELECT version FROM attendance WHERE student_id=$1 AND term_id=$2', [c.studentA, c.termId]);
     const single = await fetch(`${c.baseUrl}/attendance`, {
       method: 'PUT', headers: { authorization: `Bearer ${c.teacherA.token}`, 'content-type': 'application/json', 'Idempotency-Key': randomUUID() },
-      body: JSON.stringify({ student_id: c.studentA, term_id: c.termId, days_present: 53, expected_version: Number(currentAttendance[0]?.version ?? 0), attendance_date: attendanceDate }),
+      body: JSON.stringify({ student_id: c.studentA, term_id: c.termId, days_present: 53, expected_version: Number(currentAttendance[0]?.version ?? 0), attendance_date: c.attendanceDate }),
     });
     assert.equal(single.status, 200);
     const { rows } = await query('SELECT days_present FROM attendance WHERE student_id=$1 AND term_id=$2', [c.studentA, c.termId]);
