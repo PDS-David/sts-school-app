@@ -160,3 +160,9 @@ Three more revised NERDC topics now have authored lessons: Habitat, Relationship
 
 Four additional lessons now cover Plant-Based Resources, Animal Resources, Chemicals and Resources from Non-living Matter. The source pages were visually inspected; lessons include keyed assessments. Nigerian mineral examples are supported by NEITI and NGSA references. The Intermediate Science package now has 13/42 topics authored and 29 remaining. See `student_packages/intermediate-science/TOPIC_REGISTER.csv` and `VALIDATION.md`. No production import occurred.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science Topics 14–17 update
+
+Four additional lessons now cover Potential Energy, Kinetic Energy, Thermal Energy, and Work, Energy and Power. The source pages were visually inspected and calculations were checked. The Intermediate Science package now has 17/42 topics authored and 25 remaining. See `student_packages/intermediate-science/TOPIC_REGISTER.csv` and `VALIDATION.md`. No production import occurred.
+
