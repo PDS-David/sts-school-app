@@ -27,7 +27,7 @@ concurrency:
 jobs:
   android-smoke:
     name: Build, install and launch Android APK
-    runs-on: ubuntu-latest
+    runs-on: macos-15
     timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +48,6 @@ jobs:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0 emulator system-images;android-35;default;x86_64'
       - name: Verify hardware-accelerated emulator support
         run: |
-          test -e /dev/kvm || { echo 'KVM is unavailable on this runner; refusing a TCG-only launch test that has already produced a false startup failure.'; exit 1; }
           emulator -accel-check
       - name: Generate Android native project
         working-directory: mobile
@@ -73,7 +72,7 @@ jobs:
           target: default
           profile: pixel_2
           emulator-boot-timeout: 900
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -no-sim -memory 4096 -cores 2 -gpu swiftshader_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -no-sim -memory 4096 -cores 2 -gpu host
           disable-animations: false
           script: bash .github/scripts/android-emulator-smoke.sh
       - name: Upload APK and emulator diagnostics
