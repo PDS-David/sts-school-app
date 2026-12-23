@@ -10,6 +10,7 @@
 - **Economics:** 15/15 October 2025 NERDC topic lessons, covering all 63 source performance objectives. See `student_packages/economics/README.md` and `VALIDATION.md`.
 - **Food and Nutrition:** 7/7 October 2025 NERDC topic lessons, covering all 33 source performance objectives. See `student_packages/food-and-nutrition/README.md` and `VALIDATION.md`.
 - **Biology:** 20/20 September 2025 NERDC topic lessons authored, with an objective register and ordered alignment. See `student_packages/biology/README.md` and `VALIDATION.md`.
+- **Home Management (candidate):** 38/38 October 2025 NERDC topic lessons drafted, with 172 stable source-objective locators, topic alignment, assessment and evidence registers. School offering and term/week allocation remain unconfirmed. See `student_packages/home-management-nerdc-2025/README.md` and `VALIDATION.md`.
 
 ## Source and approval boundaries
 
