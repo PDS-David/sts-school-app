@@ -78,10 +78,11 @@ test('SS1 Home Management topic and objective evidence registers are complete an
   const evidenceIds = [...evidence.matchAll(/^(SS1-HM-NERDC25-T\d{2}-OBJ\d{2}),/gm)].map(m => m[1]);
   assert.equal(evidenceIds.length, 172);
   assert.deepEqual(evidenceIds, objectiveIds);
-  assert.match(evidence.split(/\r?\n/)[0], /^objective_id,.*evidence_status,assessment_status/);
+  const evidenceHeader = evidence.split(/\r?\n/)[0].split(',');
+  assert.deepEqual(evidenceHeader, ['objective_id', 'topic_id', 'evidence_ref', 'lesson_file', 'evidence_expectation', 'evidence_file', 'completion_status', 'teacher_review_status', 'reviewer', 'review_date']);
   const evidenceRows = evidence.split(/\r?\n/).filter(line => line.startsWith('SS1-HM-NERDC25-T'));
   assert.equal(evidenceRows.length, 172);
-  assert.ok(evidenceRows.every(line => line.includes(',not_assessed,not_assessed,') && line.endsWith(',pending_subject_lead_review')));
+  assert.ok(evidenceRows.every(line => line.includes(',not_assessed,pending_subject_lead_review,,') || line.endsWith(',not_assessed,pending_subject_lead_review,,') || line.endsWith(',not_assessed,pending_subject_lead_review,')));
   assert.equal(new Set(evidenceIds).size, 172);
 });
 
