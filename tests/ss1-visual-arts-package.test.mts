@@ -66,3 +66,29 @@ test('SS1 Visual Arts package pins the official PDF and records approval gates',
   assert.match(text, /Full page-image verification, subject-lead review/);
   assert.match(text, /No production import/);
 });
+
+test('SS1 Visual Arts topic and objective evidence registers are complete and ID-aligned', () => {
+  const topicRegister = readFileSync(path.join(pkg, 'TOPIC_REGISTER.csv'), 'utf8');
+  const topicRows = topicRegister.split(/\r?\n/).filter(line => line.startsWith('SS1-VA-T'));
+  assert.equal(topicRows.length, 22);
+  const objectiveRegister = readFileSync(path.join(pkg, 'OBJECTIVE_REGISTER.csv'), 'utf8');
+  const objectiveIds = [...objectiveRegister.matchAll(/^(SS1-VA-NERDC25-T\d{2}-OBJ\d{2}),/gm)].map(m => m[1]);
+  assert.equal(objectiveIds.length, 89);
+  const evidence = readFileSync(path.join(pkg, 'EVIDENCE_COMPLETION_REGISTER.csv'), 'utf8');
+  const evidenceIds = [...evidence.matchAll(/^(SS1-VA-NERDC25-T\d{2}-OBJ\d{2}),/gm)].map(m => m[1]);
+  assert.equal(evidenceIds.length, 89);
+  assert.deepEqual(evidenceIds, objectiveIds);
+  assert.ok(evidence.split(/\r?\n/).filter(line => line.startsWith('SS1-VA-NERDC25-T')).every(line => line.includes(',not_assessed,pending_subject_lead_review,')));
+});
+
+test('SS1 Visual Arts assessment and source-gap reports cover all topics and preserve approval gates', () => {
+  const bank = readFileSync(path.join(pkg, 'ASSESSMENT_BANK.md'), 'utf8');
+  assert.equal(bank.split(/\r?\n/).filter(line => /^\d+\. /.test(line)).length, 22);
+  assert.match(bank, /Marking guidance/);
+  const gaps = readFileSync(path.join(pkg, 'COVERAGE_GAP_REPORT.md'), 'utf8');
+  assert.match(gaps, /school owner confirms whether Visual Arts is offered/i);
+  assert.match(gaps, /subject lead/);
+  const source = readFileSync(path.join(pkg, 'SOURCE_RECONCILIATION.md'), 'utf8');
+  assert.match(source, /1fa6cfc5603ed0118c71acc8bf516eb0062db6e7c02b8508af9beafa599180c0/);
+  assert.match(source, /89/);
+});
