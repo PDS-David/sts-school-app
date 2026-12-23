@@ -51,7 +51,7 @@ This contradicted the RBAC map and the Finance Admin navigation's deliberate abs
 
 All three read routes now use `requirePerm('messages.read')`. The finance-admin role receives HTTP 403 on inbox, conversation and contacts routes. Student, parent, teacher and admin permissions are unchanged.
 
-Regression tests exercise the actual `requirePerm` middleware and verify finance-admin denial plus allowed roles. A dedicated GitHub Actions workflow runs the test.
+Regression tests exercise the actual `requirePerm` middleware and verify finance-admin denial plus allowed roles. The dedicated GitHub Actions workflow passed in PR #1272.
 
 ## Current verification and fixes
 
@@ -71,6 +71,6 @@ Regression tests exercise the actual `requirePerm` middleware and verify finance
 ## Verification status
 
 - Source-level route, permission and navigation review: complete.
-- Disposable PostgreSQL regression suite: added/extended; CI result is required before merge.
+- Disposable PostgreSQL regression suite: added/extended and passed in PR #1272. The implementation was merged into master as `df5c84c489c26db427860c467a5db0e224dae567`; post-merge master checks are running.
 - Live production finance transaction test: intentionally not performed; no production financial records are touched.
 - No production data, role assignment, deployment or database configuration was changed.
