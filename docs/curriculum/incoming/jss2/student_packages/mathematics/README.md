@@ -7,11 +7,11 @@
 
 ## Scope and source inspection
 
-The revised NERDC PDF contains 16 topics and 62 performance objectives. All 16 topic tables (including the continuation page for Angles) were visually inspected. The topic-by-topic objective register is `OBJECTIVE_REGISTER.csv`; the legacy school-note comparison is `JSS2_MATHEMATICS_ALIGNMENT.csv`.
+The revised NERDC PDF contains 16 topics and 65 tracked performance objectives. All 16 topic tables (including the continuation page for Angles) were visually inspected. The topic-by-topic objective register is `OBJECTIVE_REGISTER.csv`; the legacy school-note comparison is `JSS2_MATHEMATICS_ALIGNMENT.csv`.
 
 ## Package status
 
-The package is being built as original, student-facing lessons aligned to the 16 NERDC topics. Lessons will include worked examples, practice tasks and keyed answers. They are authored equivalents, not verbatim copies of the NERDC PDF.
+The package now contains original, student-facing lessons aligned to all 16 NERDC topics. Each lesson includes worked examples, practice tasks and keyed answers or a construction/performance marking guide. They are authored equivalents, not verbatim copies of the NERDC PDF.
 
 The NERDC PDF does not allocate the topics to terms or weeks. The existing school source inventory provides a proposed term/week alignment for most topics. Where a topic is not covered by a legacy note (notably square roots, simple equations, bearings and geometrical construction), a supplementary lesson is required. Proposed week placements are marked as proposed and must not be treated as an approved school timetable until the subject lead confirms them.
 
@@ -30,3 +30,26 @@ The 162-byte file `JSS2 1ST TERM_/ 2 MATHEMATICS.docx` is corrupt and contains n
 ## Delivery controls
 
 Content must be validated against all 62 objectives, with every calculation checked and each assessment keyed. Term/week placements remain proposed until subject-lead review. No production import, database write, application navigation, teacher reporting, authentication or permission change is included.
+
+## Lesson inventory
+
+| File | NERDC topic | Printed page | Validation |
+|---|---|---:|---|
+| 01-whole-numbers.md | Whole Numbers | 1 | Lesson, examples, exercises and answers |
+| 02-square-roots.md | Square Root of Numbers | 2 | Lesson, factor method, table/estimation and answers |
+| 03-fractions-ratios-decimals-percentages.md | Fractions | 3 | Conversion examples and answers |
+| 04-commercial-arithmetic.md | Commercial Arithmetic | 4 | Profit/loss, interest, discount, commission and answers |
+| 05-approximation.md | Approximation | 5 | Rounding, significant figures and estimation |
+| 06-directed-numbers.md | Multiplication and Division of Directed Numbers | 6 | Sign rules, square-root tables and data interpretation |
+| 07-algebraic-expressions.md | Algebraic Expressions | 7 | Expansion, factorisation and algebraic fractions |
+| 08-simple-equations.md | Simple Equations | 8 | One-variable equations and word problems |
+| 09-linear-inequalities.md | Linear Inequalities | 9 | Solving, number lines and word problems |
+| 10-graphs.md | Graph | 10 | Cartesian plane, linear and real-life graphs |
+| 11-plane-figures-and-scale-drawing.md | Plane Figures / Shapes | 11 | Shape properties, scale drawing and quantitative reasoning |
+| 12-angles-and-elevation-depression.md | Angles | 12–13 | Polygon angle sums and elevation/depression |
+| 13-bearing-and-distance.md | Bearing | 14 | Cardinal points, three-figure bearings and scale distances |
+| 14-geometrical-construction.md | Construction | 15 | SAS, ASA, SSS triangle construction and angle bisection |
+| 15-data-presentation-and-box-plots.md | Data Presentation | 16 | Frequency tables, pie charts, quartiles, IQR and box plots |
+| 16-probability.md | Probability | 17 | Chance events and simple probability |
+
+**Content completion:** 16/16 NERDC topics have a lesson. The objective register has 65 tracked objective/sub-objective rows; construction sub-cases (SAS, ASA, SSS and angle bisection) are split out for verification. See `VALIDATION.md`.
