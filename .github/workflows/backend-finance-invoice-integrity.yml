@@ -12,6 +12,7 @@ on:
       - "tests/backend-finance-invoice-integrity.integration.test.mts"
       - ".github/workflows/backend-finance-invoice-integrity.yml"
       - "APP_WIDE_AUDIT.md"
+      - "docs/ops/FINANCE_ADMIN_ROLE_AUDIT_20261117.md"
 
 permissions:
   contents: read
