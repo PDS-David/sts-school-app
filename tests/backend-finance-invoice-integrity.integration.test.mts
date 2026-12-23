@@ -526,6 +526,15 @@ test('Finance Admin reads and mutates only the selected campus and records payme
     const auth = { Authorization: `Bearer ${financeAdmin.token}` };
     const noCampus = await fetch(`${started.baseUrl}/invoices`, { headers: auth });
     assert.equal(noCampus.status, 400, 'finance-admin invoice reads require a selected campus');
+    const noCampusFees = await fetch(`${started.baseUrl}/fee-items`, { headers: auth });
+    assert.equal(noCampusFees.status, 400, 'finance-admin fee-item reads require a selected campus');
+    const invalidCampusFees = await fetch(`${started.baseUrl}/fee-items`, { headers: { ...auth, 'x-school-code': 'unknown' } });
+    assert.equal(invalidCampusFees.status, 400, 'finance-admin cannot select an unregistered campus');
+    const mismatchedFeeWrite = await fetch(`${started.baseUrl}/fee-items`, {
+      method: 'POST', headers: { ...auth, 'Content-Type': 'application/json', 'x-school-code': 'primary' },
+      body: JSON.stringify({ name: 'Wrong campus fee', amount: 10, school_code: 'secondary' }),
+    });
+    assert.equal(mismatchedFeeWrite.status, 403, 'the body cannot override the selected campus');
     const crossCampusCreate = await fetch(`${started.baseUrl}/invoices`, {
       method: 'POST', headers: { ...auth, 'Content-Type': 'application/json', 'x-school-code': 'secondary' },
       body: JSON.stringify({ student_id: studentIds[0], term_id: 1, fee_item_ids: [feeIds[1]] }),
