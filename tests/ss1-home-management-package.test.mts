@@ -26,7 +26,11 @@ test('SS1 Home Management topic register contains 38 source-located topics', () 
   const rows = text.split(/\r?\n/).filter(line => line.startsWith('SS1-HM-T'));
   assert.equal(rows.length, 38);
   assert.ok(rows.every(line => line.includes(',NOT_ASSIGNED,NOT_ASSIGNED,NOT_CONFIRMED,pending_subject_lead_review')));
-  const objectiveTotal = rows.reduce((sum, line) => sum + Number(line.split(',')[9]), 0);
+  const objectiveTotal = rows.reduce((sum, line) => {
+    const match = line.match(/,(\\d+),NOT_ASSIGNED,NOT_ASSIGNED,NOT_CONFIRMED,/);
+    assert.ok(match, line);
+    return sum + Number(match[1]);
+  }, 0);
   assert.equal(objectiveTotal, 172);
 });
 
@@ -69,6 +73,6 @@ test('SS1 Home Management README records verified source fingerprint and topic c
   assert.match(text, /38 topics/);
   assert.match(text, /172/);
   assert.match(text, /579103712d31a57a69708b2c8511465e3ae9c40b78ab1693b0a0a92c86277633/);
-  assert.match(text, /60 pages/);
+  assert.match(text, /PDF page count: 60/);
   assert.match(text, /school offering and term\/week allocation remain unconfirmed/i);
 });
