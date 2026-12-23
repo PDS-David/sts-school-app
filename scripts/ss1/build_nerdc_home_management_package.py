@@ -62,7 +62,7 @@ def objectives_for(page,printed):
         if value: out.append((int(m.group(1)),value))
     corrections={
       (7,5):"develop a simple family budget to demonstrate how to manage financial resources effectively",
-      (25,6):"embark on a field trip to a local textile manufacturer, weaving centre, or dry-cleaning centre to obtain more practical skills and an understanding of the textile industry",
+      (25,6):"embark on a field trip to a local textile manufacturer, weaving center, or dry-cleaning center to obtain more physical practical skills and an understanding of the textile industry",
       (30,6):"describe the appropriate care and maintenance required for different types of clothing",
     }
     return [(n,corrections.get((printed,n),v)) for n,v in out]
