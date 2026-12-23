@@ -167,6 +167,16 @@ These questions are newly authored for this draft and are not represented as ver
 
 **Total: 15 marks.** Accept equivalent scientifically accurate wording. Do not require a particular local rock name unless the specimen has been independently identified.
 
+## Objective-level traceability
+
+| Objective ID | NERDC performance objective | Draft lesson evidence | Evidence still required |
+|---|---|---|---|
+| AG2-NERDC-PO-03-01 | Define rock. | Section 1; authored Question 1. | Geology/subject-lead review and marked learner definition. |
+| AG2-NERDC-PO-03-02 | Explain the types of rock and their description. | Section 2, including igneous, sedimentary and metamorphic groups; authored Questions 2 and 5. | Verify local specimen identities and mark a classification/description task. |
+| AG2-NERDC-PO-03-03 | Describe the processes of rock formation. | Sections 2–3 and rock-cycle activity; authored Questions 3, 4 and 6. | Subject-lead review of process sequence and a marked rock-cycle explanation. |
+
+The rock-cycle activity assesses conceptual sequencing. Handling or identifying local specimens requires teacher-approved, clean samples and specialist confirmation; learners must not taste samples, inhale dust or perform unapproved chemical tests.
+
 ## Evidence and approval required before package integration
 
 - Verify all examples and local specimens against a geology source or competent local specialist.
