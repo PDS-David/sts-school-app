@@ -26,7 +26,7 @@ The lesson explanations and activities are original paraphrases and teaching sup
 
 The NERDC topic register marks term allocation as `NOT_SPECIFIED`. This package therefore does not assign topics to First, Second or Third Term or invent week numbers.
 
-The existing school English e-note has only four first-term sections (Weeks 2–5): general Speech Work, Speech Work: Listening and Speaking, the /əʊ/ sound, and words associated with a place of worship. Those notes are retained as a separate legacy source. The crosswalk records possible theme overlap but does not claim exact equivalence without full page-level review. Weeks 1 and 6–12 are not supplied by that school e-note.
+The original school English DOCX contains a 13-week scheme table (Weeks 1–11 and Weeks 12–13 examination) but only four detailed lesson sections (Weeks 2–5). The scheme-only rows for Weeks 1 and 6–9 are retained; Weeks 10–11 are revision/test placeholders and Weeks 12–13 are an examination placeholder. The four detailed sections are separately extracted at `../../english-t1-school-source-extract.md`. The crosswalk records possible topic overlap but does not claim exact objective equivalence without teacher review.
 
 ## Review gates
 
