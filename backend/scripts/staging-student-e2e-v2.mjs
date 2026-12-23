@@ -177,6 +177,82 @@ try {
   );
   assert.ok(persisted.rows[0].n >= 1, 'student lesson progress must persist in PostgreSQL');
 
+  const ss3Username = 'staging_qa_ss3';
+  const ss3Pin = '739154';
+  const existingSs3 = await pool.query(
+    'SELECT id, pending_admin_review FROM users WHERE username=$1',
+    [ss3Username],
+  );
+  if (existingSs3.rows.length === 0) {
+    const ss3Registration = await request('/auth/self-register', {
+      method: 'POST',
+      body: {
+        role: 'student',
+        full_name: 'STS Staging QA SS3 Learner',
+        phone: '08012345679',
+        school_code: 'secondary',
+        username: ss3Username,
+        class_name: 'SS 3',
+        pin: ss3Pin,
+      },
+    });
+    assert.equal(ss3Registration.approval_required, true);
+  }
+  const ss3Account = await pool.query(
+    'SELECT id, pending_admin_review FROM users WHERE username=$1',
+    [ss3Username],
+  );
+  assert.equal(ss3Account.rows.length, 1);
+  if (ss3Account.rows[0].pending_admin_review) {
+    const pendingSs3 = await request('/registrations/pending', { token: adminLogin.access_token });
+    const targetSs3 = pendingSs3.registrations.find((row) => row.username === ss3Username);
+    assert.ok(targetSs3, 'SS3 student must appear in the school-scoped approval inbox');
+    await request(`/admin/users/${targetSs3.id}/approve`, {
+      method: 'POST',
+      token: adminLogin.access_token,
+      body: {},
+    });
+  }
+  const ss3Student = await pool.query('SELECT id FROM students WHERE user_id=$1', [ss3Account.rows[0].id]);
+  const ss3StudentId = ss3Student.rows[0]?.id;
+  assert.ok(ss3StudentId, 'SS3 student must have a linked student profile');
+  const ss3Login = await request('/auth/login', {
+    method: 'POST',
+    body: { username: ss3Username, pin: ss3Pin, school_code: 'secondary' },
+  });
+  assert.ok(ss3Login.access_token);
+  assert.equal(ss3Login.pending_admin_review, false);
+  const ss3Subjects = await request('/learning/ss23/subjects', { token: ss3Login.access_token });
+  assert.ok(Array.isArray(ss3Subjects.subjects) && ss3Subjects.subjects.length > 0,
+    'SS3 student must discover approved SS2/SS3 package subjects');
+  const ss3Preparation = await request('/learning/ss23/preparation', { token: ss3Login.access_token });
+  assert.ok(Array.isArray(ss3Preparation.units) && ss3Preparation.units.length > 0,
+    'SS3 student must receive examination-preparation units');
+  const ss3Unit = ss3Preparation.units[0];
+  const ss3Detail = await request(`/learning/ss23/units/${encodeURIComponent(ss3Unit.id)}`, {
+    token: ss3Login.access_token,
+  });
+  assert.ok(ss3Detail.unit && typeof ss3Detail.unit.body === 'string' && ss3Detail.unit.body.length > 100,
+    'SS3 preparation unit must deliver its source-backed content');
+  const ss3Generated = await request(`/learning/ss23/units/${encodeURIComponent(ss3Unit.id)}/generate`, {
+    method: 'POST',
+    token: ss3Login.access_token,
+    body: {},
+  });
+  assert.equal(ss3Generated.ok, true);
+  assert.ok(ss3Generated.lesson.practice_questions.length >= 5);
+  const ss3Progress = await request(`/learning/ss23/units/${encodeURIComponent(ss3Unit.id)}/progress`, {
+    method: 'POST',
+    token: ss3Login.access_token,
+    body: {},
+  });
+  assert.equal(ss3Progress.completed, true);
+  const ss3ProgressRows = await pool.query(
+    'SELECT count(*)::int AS n FROM student_curriculum_lesson_progress WHERE student_id=$1',
+    [ss3StudentId],
+  );
+  assert.ok(ss3ProgressRows.rows[0].n >= 1);
+
   console.log(JSON.stringify({
     result: 'PASS',
     checks: [
@@ -190,8 +266,11 @@ try {
       'five explained practice questions',
       'student progress persistence',
       '100 authenticated student-learning reads at 20 concurrent requests',
+      'SS3 subject discovery and exam-preparation unit delivery',
+      'SS3 AI preparation lesson generation and progress persistence',
     ],
-    class: 'SS 1',
+    class: 'SS 1 and SS 3',
+    ss3: { subjectCount: ss3Subjects.subjects.length, unitCount: ss3Preparation.units.length, generatedPracticeCount: ss3Generated.lesson.practice_questions.length },
     packageSubjectCount: subjects.subjects.length,
     packageLessonCount: lessonList.lessons.length,
     generatedPracticeCount: generated.lesson.practice_questions.length,
