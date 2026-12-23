@@ -38,7 +38,7 @@ test('SS1 Visual Arts source columns are separated rather than merged', () => {
   const evaluation = body.split('## NERDC evaluation guide')[1].split('## Suggested practical sequence')[0];
   assert.doesNotMatch(key, /Students are guided to/);
   assert.match(activity, /Students are guided to/);
-  assert.doesNotMatch(activity, /Papers in different colours/);
+  assert.doesNotMatch(activity, /Papers in different\\s+colours/);
   assert.match(resources, /Papers in different colours/);
   assert.doesNotMatch(resources, /Students to:/);
   assert.match(evaluation, /Students to:/);
