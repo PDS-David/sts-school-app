@@ -200,6 +200,9 @@ export function resolvePrimary4SourceDelivery(topic: Primary4Topic): Primary4Sou
   if (!source.trim()) return withheld('Curriculum source text is missing');
 
   const original = topicId === null ? undefined : records.get(topicId);
+  if (original && !(manifestData as { provenance: { original_archive_independently_rehashed: boolean } }).provenance.original_archive_independently_rehashed) {
+    return withheld('Original Primary 4 archive bytes have not been independently fingerprint-verified; exported text is not eligible for AI grounding');
+  }
   if (original) {
     if (normalize(topic.subject_name) !== normalize(original.subject) ||
         normalize(topic.term_label) !== normalize(original.term) ||
