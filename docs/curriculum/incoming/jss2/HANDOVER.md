@@ -156,3 +156,12 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - Checked the calculations for gravitational potential energy, kinetic energy, work and power. Safety instructions govern elastic-energy activities and hot-surface demonstrations.
 - Updated the source register, package README, validation report and supplementary content register. Intermediate Science now has 17/42 topics authored; 25 remain open.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science Topics 18–20 completion
+
+- Added lessons for Crude Oil and Petrochemicals (Topic 18), Refining Crude Oil (Topic 19) and Technology Materials (Topic 20).
+- Visually inspected the source topic tables on PDF pages 37, 38 and 40. Each lesson includes NERDC source locators, objectives, original teaching content, learning activities, assessment and model answers.
+- Added current NNPC evidence for refinery locations and status. Lessons explicitly distinguish where a refinery is located from whether it is currently operating; no unsupported operational claim is made.
+- Updated the Intermediate Science topic register, README, validation report and supplementary content register. The package now has 20/42 topics authored; 22 remain open.
+
