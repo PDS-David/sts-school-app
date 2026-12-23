@@ -25,3 +25,29 @@ test('Both core subject packages keep source and approval limitations visible',(
   assert.match(readme,/PENDING_APPROVAL/);assert.match(validation,/NOT YET APPROVED FOR STUDENT DELIVERY/);
  }
 });
+
+
+test('Core SS1 candidate packages have objective-aligned unassessed evidence registers',()=>{
+ const specs=[
+  ['citizenship-and-heritage',145],['digital-technologies',77],['economics',63],['food-and-nutrition',33]
+ ];
+ for(const [slug,count] of specs){
+  const root=join('docs/curriculum/incoming/ss1/student_packages',slug);
+  const objectiveLines=readFileSync(join(root,'OBJECTIVE_REGISTER.csv'),'utf8').trim().split(/\r?\n/);
+  const oh=csv(objectiveLines[0]),oi=oh.indexOf('objective_id');
+  assert.ok(oi>=0,slug+' missing stable objective_id');
+  const objectiveRows=objectiveLines.slice(1).map(csv);
+  const evidenceLines=readFileSync(join(root,'EVIDENCE_COMPLETION_REGISTER.csv'),'utf8').trim().split(/\r?\n');
+  const eh=csv(evidenceLines[0]),ei=eh.indexOf('objective_id'),li=eh.indexOf('lesson_file'),ci=eh.indexOf('completion_status'),ri=eh.indexOf('teacher_review_status');
+  const evidenceRows=evidenceLines.slice(1).map(csv);
+  assert.equal(objectiveRows.length,count,slug);
+  assert.equal(evidenceRows.length,count,slug);
+  assert.deepEqual(evidenceRows.map(r=>r[ei]),objectiveRows.map(r=>r[oi]),slug);
+  assert.equal(new Set(evidenceRows.map(r=>r[ei])).size,count,slug);
+  for(const row of evidenceRows){
+   assert.equal(row[ci],'not_assessed',slug);
+   assert.equal(row[ri],'pending_subject_lead_review',slug);
+   assert.ok(existsSync(join(root,row[li])),slug+': '+row[li]);
+  }
+ }
+});
