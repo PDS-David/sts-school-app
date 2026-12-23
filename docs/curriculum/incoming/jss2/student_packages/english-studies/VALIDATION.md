@@ -48,3 +48,20 @@ The 20 lesson files are listed in `README.md`; the topic-to-lesson and legacy-no
 ## 5. Non-scope confirmation
 
 No teacher reporting, application navigation, authentication, user permissions, database, production data or production import was changed.
+
+## 6. Content-column review — supplementary coverage completed
+
+A second review compared the lesson activities and examples with the NERDC content-knowledge and learning-activity columns, not only the performance-objective headings. It identified three content areas that needed stronger explicit evidence:
+
+- **Oral Comprehension (topic 2):** the first lesson used a budgeting passage but did not provide practice texts for the other listed social themes. Three original passages have now been added for religious tolerance/peaceful coexistence, child-protection awareness (including safe recognition of exploitation), and public taxation/services. Each has questions and model answers. The texts are age-appropriate and do not reproduce graphic or unsafe details.
+- **Critical Reading (topic 7):** the original lesson explained source checks but needed a worked misinformation example. A rumour-verification exercise and an unsupported health-claim example have now been added, with model responses that discourage forwarding unverified claims or acting on unsafe health information.
+- **Creating Good Skits (topic 19):** the original skit covered bullying prevention but did not explicitly address the NERDC's cultism example. A safe prevention scenario has now been added. It avoids reproducing recruitment symbols, initiation acts or harmful behaviour and focuses on refusal, safe exit and help-seeking.
+
+These additions are original teaching equivalents. They do not claim to be verbatim NERDC passages or textbook extracts.
+
+## 7. Remaining source/approval boundary
+
+- The revised NERDC English Studies PDF lists 20 ordered topics but does not assign them to terms or weeks. The older Lagos State scheme and online 2025 scheme reproductions are useful comparison evidence, but they do not constitute an approved timetable for this revised September 2025 curriculum. No term/week placement has been invented.
+- The supplied source archive does not identify a named recommended play. The package uses an original, class-appropriate play to teach the specified reading, appreciation and performance skills; a school-selected recommended text can be added when the English subject lead identifies it.
+- Subject-lead review and school timetable approval remain genuine human sign-off items. They do not represent missing lesson content, and must be completed before student delivery.
+- No production import, database write, deployment or student-facing release has occurred.
