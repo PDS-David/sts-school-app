@@ -1,7 +1,7 @@
 # SS2 Agricultural Science — package and assessment gap audit (2026-12-23)
 
 **Branch:** `curriculum/ss2-nerdc-source-intake-20261222`  
-**Pull request:** [#1244](https://github.com/PDS-David/sts-school-app/pull/1244) — draft, not merged  
+**Pull request:** [#1244](https://github.com/PDS-David/sts-school-app/pull/1244) — merged to `master` as a source-audit/corrective-planning checkpoint; the package remains `PENDING` and is not approved for student delivery  
 **Package:** `backend/src/db/ss23/subjects/agricultural-science.json`  
 **Purpose:** implementation-stage inventory of the current package; this is not approval or student-delivery clearance.
 
