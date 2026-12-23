@@ -18,6 +18,7 @@
 - 20 topic lesson drafts, each with source locator, source-aligned learning objectives, lesson content, learner activity, assessment and evidence expectations.
 - 49 objective-register rows, paraphrased from the official performance objectives and linked to official printed and physical PDF pages.
 - Topic-to-school-source crosswalk.
+- NERDC-to-school coverage gap report: `COVERAGE_GAP_REPORT.md`.
 - Draft 20-item assessment bank with answer guide.
 
 The lesson explanations and activities are original paraphrases and teaching supports. They do not reproduce the source curriculum verbatim. Performance objectives are paraphrased and retain source page locators.
