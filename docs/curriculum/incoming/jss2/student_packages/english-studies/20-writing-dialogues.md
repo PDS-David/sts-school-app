@@ -5,7 +5,7 @@
 **Focal competence:** Writing dialogues  
 **Source locator:** NERDC English Studies JSS 2, printed page 20; official PDF page 20.
 
-## Learning objective
+## Learning objectives
 
 By the end of the lesson, learners should be able to write a clear, realistic conversation between two or more characters.
 
