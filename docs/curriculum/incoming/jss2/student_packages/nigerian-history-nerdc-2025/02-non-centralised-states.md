@@ -6,7 +6,7 @@
 
 ## Source-aligned learning objectives
 
-Learners should explain non-centralised political organisation, describe its characteristics, name examples in pre-colonial Nigeria, locate relevant communities and explain the historical value of these systems.
+Learners should explain non-centralised political organisation, describe its characteristics, name examples in pre-colonial Nigeria, identify locations of centralised states in Nigeria and explain the historical value of these systems.
 
 ## Lesson content
 
