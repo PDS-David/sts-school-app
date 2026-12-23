@@ -21,7 +21,7 @@ The NERDC PDF lists the 20 topics but does not allocate them to school terms or 
 | 04-reading-with-fluency.md | Reading with Fluency | 4 | Authored reading passage, fluency routine and keyed assessment |
 | 05-writers-purpose.md | Reading to Understand the Writer’s Purpose | 5 | Authored text set, analysis and keyed assessment |
 | 06-contextual-word-meaning.md | Reading to Identify the Meanings of Words in Various Contexts | 6 | Authored context-clue lesson and keyed assessment |
-| 07-critical-reading.md | Critical Reading | 7 | Authored fact/opinion and source-evaluation lesson |
+| 07-critical-reading.md | Critical Reading | 7 | Fact/opinion, critical-reading steps, rumour and unsupported-health-claim verification |
 | 08-reading-for-summary.md | Reading for Summary | 8 | Authored passage, topic-sentence work and summary model |
 | 09-parts-of-speech-nouns-pronouns-verbs-adjectives.md | Nouns, Pronouns, Verbs and Adjectives | 9 | Authored grammar lesson and keyed assessment |
 | 10-parts-of-speech-adverbs-conjunctions-prepositions-interjections.md | Adverbs, Conjunctions, Prepositions and Interjections | 10 | Authored grammar lesson and keyed assessment |
