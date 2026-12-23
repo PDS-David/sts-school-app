@@ -12,3 +12,11 @@
 - School offering and teacher availability: not confirmed.
 - Full page-image verification, subject-lead review, practical safety review and local assessment approval: pending.
 - No production import, database write, migration, deployment or student-facing release.
+
+## Consolidated completion and assessment registers
+
+- Topic register: 22 rows, with source page ranges and objective counts.
+- Evidence/completion register: 89 rows aligned to the stable `OBJ` objective IDs; all remain `not_assessed` and `pending_subject_lead_review`.
+- Topic assessment bank: 22 draft prompts with marking guidance.
+- Source reconciliation and coverage-gap reports record source provenance, page mapping, unresolved visual review and school-offering decisions.
+- Register validation is automated in `tests/ss1-visual-arts-package.test.mts`.
