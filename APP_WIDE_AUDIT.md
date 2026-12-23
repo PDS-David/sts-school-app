@@ -796,7 +796,7 @@ function reused unchanged.
 
 
 
-## Part 6 — Finance Admin Role Audit (PR #1272; CI/merge pending)
+## Part 6 — Finance Admin Role Audit (completed; PR #1272 merged)
 
 This closes the prior exclusion recorded in Part 4. The role is distinct from Operations Admin and does not inherit the admin wildcard. The detailed permission matrix and evidence are maintained in [docs/ops/FINANCE_ADMIN_ROLE_AUDIT_20261117.md](docs/ops/FINANCE_ADMIN_ROLE_AUDIT_20261117.md).
 
@@ -817,7 +817,7 @@ The current application has manual invoice-status changes, not a separate paymen
 
 - Disposable PostgreSQL integration coverage exercises fee/invoice operations, campus isolation, audit history, role revocation, denied Operations Admin/teacher access, student-picker minimisation, term lookup scope and the narrow registration exception.
 - Backend and mobile typechecks plus the static least-privilege contract test run in PR #1272.
-- The finance integration suite passed; the latest full CI run is pending after the final selected-campus regression assertions. **Part 6 remains in progress until PR #1272's required checks pass and the implementation is merged into master.**
+- The finance integration suite and all PR #1272 checks passed. The implementation is merged into master as `df5c84c489c26db427860c467a5db0e224dae567`; post-merge master workflows are running.
 
 - Every finding is read directly from the actual current code, not
   inferred from a filename, a comment, or what a doc claims.
