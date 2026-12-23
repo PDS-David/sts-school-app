@@ -9,10 +9,10 @@
 | Practice ID | Origin label | Question focus | Marks | NERDC mapping | Disposition |
 |---|---|---|---:|---|---|
 | SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-Q1 | AUTHORED_SUPPLEMENT | Opportunity cost in a farm resource-allocation decision. | 3 | None direct | Legacy/enrichment economics concept; related to entrepreneurship planning but not a direct NERDC Topic 27 objective. |
-| SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-Q2 | AUTHORED_SUPPLEMENT | Calculate marginal and average product from a source output sequence. | 4 | None direct | Legacy/enrichment production economics; the referenced output sequence/table is not embedded in the question object. |
-| SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-Q3 | AUTHORED_SUPPLEMENT | Calculate marginal and average product from fertilizer-input table. | 4 | None direct | Legacy/enrichment production economics; the referenced table is not embedded in the question object. |
+| SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-Q2 | AUTHORED_SUPPLEMENT | Calculate marginal and average product from output data supplied directly in the question. | 4 | None direct | Legacy/enrichment production economics; the revised question supplies all output values directly; it is a self-contained authored teaching example. |
+| SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-Q3 | AUTHORED_SUPPLEMENT | Calculate marginal and average product from fertiliser-input and yield data supplied directly in the question. | 4 | None direct | Legacy/enrichment production economics; the revised question supplies all fertiliser/yield values directly; it is a self-contained authored teaching example. |
 | SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-T3-ECONOMICS-REVIEW | AUTHORED_SUPPLEMENT | Demand/supply definitions, laws and determinants. | 8 | None direct | Legacy/enrichment market economics; do not force into entrepreneurship objectives. |
-| SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-T3-ECONOMICS-MCQ | AUTHORED_SUPPLEMENT | Diminishing returns, TP/MP/AP and five MCQs. | 13 | None direct | Legacy/enrichment production economics; fertilizer table required for the stated MP/AP trend is not included in the question object. |
+| SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-T3-ECONOMICS-MCQ | AUTHORED_SUPPLEMENT | Structured assessment on diminishing returns, TP/MP/AP, a complete fertiliser-output data set and interpretation of zero/negative marginal product. | 13 | None direct | Legacy/enrichment production economics; the revised structured assessment supplies all data needed for MP/AP calculations; no missing table is required. |
 
 ## 2. Revised NERDC scope comparison
 
