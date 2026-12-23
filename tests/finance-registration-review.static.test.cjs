@@ -47,3 +47,14 @@ test('Finance Admin finance APIs require and enforce the selected campus', () =>
   assert.match(finance, /WHERE i\.id=\$1 AND st\.school_code=\$2/);
   assert.match(finance, /auditInTransaction/);
 });
+
+const academic = fs.readFileSync('backend/src/routes/academic.ts', 'utf8');
+const financeScreen = fs.readFileSync('mobile/src/screens/FinanceScreen.tsx', 'utf8');
+
+test('Finance Admin student and term lookups are pinned to the selected campus', () => {
+  assert.match(students, /const selectedSchool = req\.header\('x-school-code'\)/);
+  assert.match(students, /selectedSchool !== effectiveSchool/);
+  assert.match(academic, /const selectedSchool = req\.header\('x-school-code'\)/);
+  assert.match(academic, /requested !== selectedSchool/);
+  assert.equal((financeScreen.match(/headers: isFinanceAdmin && schoolCode \? \{ 'x-school-code': schoolCode \} : undefined/g) ?? []).length, 2);
+});
