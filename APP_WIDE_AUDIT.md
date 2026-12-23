@@ -806,7 +806,7 @@ This closes the prior exclusion recorded in Part 4. The role is distinct from Op
 - **Supporting reads:** selected-campus student invoice picker (minimum fields only) and selected-campus academic-term lookup.
 - **Narrow existing exception:** pending public registration review and approved teacher assignment allocation through the registration workflow only.
 - **Denied:** Operations Admin / global user management, messaging, broad student-detail access, teacher attendance/scores, curriculum and assessments.
-- **Campus isolation:** fee-item, invoice, student-picker and term requests require a valid selected-campus header. Query/body campus values must match it. Invoice creation validates student, term, fee items and class applicability; invoice status changes lock the invoice and student rows transactionally.
+- **Campus isolation:** Finance Admin is intentionally schoolless/cross-campus in the existing account model, but each fee-item, invoice, student-picker and term request must select one registered campus. The selected-campus header is required and query/body campus values must match it. Invoice creation validates student, term, fee items and class applicability; invoice status changes lock the invoice and student rows transactionally.
 - **Audit:** fee-item creation, invoice creation and invoice-status changes write hash-chained audit events in the same transaction as the financial mutation.
 
 ### Data-integrity limitations
