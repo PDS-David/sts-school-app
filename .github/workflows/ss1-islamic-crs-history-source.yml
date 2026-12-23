@@ -1,0 +1,60 @@
+name: SS1 Islamic Studies, CRS and Nigerian History source verification
+
+on:
+  push:
+    branches: [curriculum/ss1-islamic-crs-history-completion-20261223]
+    paths:
+      - ".github/workflows/ss1-islamic-crs-history-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ss1-religious-history-source-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify three official NERDC SS1 subject PDFs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Install PDF inspection tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+      - name: Download official NERDC source PDFs
+        run: |
+          curl --fail --location --retry 3 --retry-delay 2 "https://lmis.nerdcportals.com.ng/sss_1/necurrdc/18.pdf" -o "$RUNNER_TEMP/nerdc-islamic-studies-ss1.pdf"
+          curl --fail --location --retry 3 --retry-delay 2 "https://lmis.nerdcportals.com.ng/sss_1/necurrdc/17.pdf" -o "$RUNNER_TEMP/nerdc-crs-ss1.pdf"
+          curl --fail --location --retry 3 --retry-delay 2 "https://lmis.nerdcportals.com.ng/sss_1/necurrdc/15.pdf" -o "$RUNNER_TEMP/nerdc-nigerian-history-ss1.pdf"
+      - name: Verify source manifest fingerprints and page counts
+        run: |
+          test "$(stat -c '%s' "$RUNNER_TEMP/nerdc-islamic-studies-ss1.pdf")" = "1824346"
+          test "$(sha256sum "$RUNNER_TEMP/nerdc-islamic-studies-ss1.pdf" | cut -d' ' -f1)" = "eb2594e336bfb41022fd9a015b5f4d18189250d7b28a6917220a0c74b9e9da20"
+          pdfinfo "$RUNNER_TEMP/nerdc-islamic-studies-ss1.pdf" | grep '^Pages:' | grep -q '34'
+          test "$(stat -c '%s' "$RUNNER_TEMP/nerdc-crs-ss1.pdf")" = "1712402"
+          test "$(sha256sum "$RUNNER_TEMP/nerdc-crs-ss1.pdf" | cut -d' ' -f1)" = "88b5f2524cc2182800760468c84ef42dd45ee1580ad461e0ab93adad32fc1acd"
+          pdfinfo "$RUNNER_TEMP/nerdc-crs-ss1.pdf" | grep '^Pages:' | grep -q '34'
+          test "$(stat -c '%s' "$RUNNER_TEMP/nerdc-nigerian-history-ss1.pdf")" = "968637"
+          test "$(sha256sum "$RUNNER_TEMP/nerdc-nigerian-history-ss1.pdf" | cut -d' ' -f1)" = "b5cd035e46362f84f29b4234e644dbd11c63d19a51829263d3462ac23ed278b4"
+          pdfinfo "$RUNNER_TEMP/nerdc-nigerian-history-ss1.pdf" | grep '^Pages:' | grep -q '22'
+          for pdf in "$RUNNER_TEMP"/nerdc-*-ss1.pdf; do
+            pdftotext -layout -enc UTF-8 -eol unix "$pdf" "${pdf%.pdf}.txt"
+            sha256sum "$pdf"
+            pdfinfo "$pdf" | grep '^Pages:'
+          done
+      - name: Upload verified source PDFs and page-ordered text
+        uses: actions/upload-artifact@v4
+        with:
+          name: ss1-islamic-crs-nigerian-history-nerdc-sources
+          path: |
+            ${{ runner.temp }}/nerdc-islamic-studies-ss1.pdf
+            ${{ runner.temp }}/nerdc-islamic-studies-ss1.txt
+            ${{ runner.temp }}/nerdc-crs-ss1.pdf
+            ${{ runner.temp }}/nerdc-crs-ss1.txt
+            ${{ runner.temp }}/nerdc-nigerian-history-ss1.pdf
+            ${{ runner.temp }}/nerdc-nigerian-history-ss1.txt
+          if-no-files-found: error
+          retention-days: 7
