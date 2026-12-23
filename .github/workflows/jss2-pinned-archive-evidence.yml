@@ -53,7 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import csv, hashlib, zipfile, os
+          import csv, hashlib, zipfile, os, io
           from pathlib import PurePosixPath
           archive = "docs/curriculum/sources/JSS2-original.zip"
           with zipfile.ZipFile(archive) as z:
@@ -70,9 +70,23 @@ jobs:
                   if digest == "98cb11b52861f75ad6ebbfb0a3471a1717f850dd417598c9cd5b224b48bfd332":
                       status = "exact_corrupt_jss2_math_exclusion_candidate"
                   rows.append((info.filename, term, suffix, len(data), digest, status))
+          nested_rows = []
+          with zipfile.ZipFile(archive) as outer:
+              for info in outer.infolist():
+                  if info.is_dir() or not info.filename.lower().endswith(".zip"):
+                      continue
+                  with zipfile.ZipFile(io.BytesIO(outer.read(info.filename))) as nested:
+                      for member in nested.infolist():
+                          if member.is_dir(): continue
+                          payload=nested.read(member.filename)
+                          mp=PurePosixPath(member.filename)
+                          term=next((part for part in mp.parts if "TERM" in part.upper()), "")
+                          nested_rows.append((info.filename+"!"+member.filename,term,mp.suffix.lower(),len(payload),hashlib.sha256(payload).hexdigest(),"nested_zip_member"))
           with open(os.path.join(os.environ["RUNNER_TEMP"], "jss2-archive-source-audit.csv"), "w", newline="", encoding="utf-8") as f:
               w=csv.writer(f); w.writerow(["archive_path","term_folder","format","size_bytes","sha256","process_status"]); w.writerows(rows)
-          print(f"Audited {len(rows)} archive members; wrote source-level path/hash inventory.")
+          with open(os.path.join(os.environ["RUNNER_TEMP"], "jss2-nested-zip-source-audit.csv"), "w", newline="", encoding="utf-8") as f:
+              w=csv.writer(f); w.writerow(["archive_path","term_folder","format","size_bytes","sha256","process_status"]); w.writerows(nested_rows)
+          print(f"Audited {len(rows)} outer members and {len(nested_rows)} nested ZIP members.")
           PY
       - name: Extract archive without changing source bytes
         run: |
@@ -140,6 +154,7 @@ jobs:
           new=read(os.path.join(temp,"jss2-regenerated-topic-inventory.csv"))
           old_sources=read(os.path.join(root,"source_reconciliation.csv"))
           actual_sources=read(os.path.join(temp,"jss2-archive-source-audit.csv"))
+          nested_sources=read(os.path.join(temp,"jss2-nested-zip-source-audit.csv"))
           with open(os.path.join(temp,"jss2-before-after-reconciliation.md"),"w",encoding="utf-8") as out:
               out.write("# JSS2 source and topic reconciliation\n\n")
               out.write(f"- Baseline import-ready topic rows: {len(old)} (expected 372)\n")
@@ -196,6 +211,7 @@ jobs:
             ${{ runner.temp }}/jss2-run-identity.txt
             ${{ runner.temp }}/jss2-zip-integrity.txt
             ${{ runner.temp }}/jss2-archive-source-audit.csv
+            ${{ runner.temp }}/jss2-nested-zip-source-audit.csv
             ${{ runner.temp }}/jss2-extracted-files.txt
             ${{ runner.temp }}/jss2-importer-dryrun.txt
             ${{ runner.temp }}/jss2-regenerated-topic-inventory.csv
