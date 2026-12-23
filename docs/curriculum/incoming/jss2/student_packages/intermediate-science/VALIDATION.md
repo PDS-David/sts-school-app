@@ -183,3 +183,20 @@ Official references:
 The earlier completion counts in sections 5–13 are dated progress snapshots recorded during the work. The final source register now records **42/42 NERDC topics authored** and **0 open topic-content gaps**. All 42 topic rows have lesson paths and `content_status=COMPLETE`. The nine drone lessons are included in this total.
 
 The package is complete as authored curriculum content. It is **not yet approved for student delivery** because term/week allocation, subject-lead sign-off and any live drone demonstration permissions remain unapproved. No database write, production import, subject catalogue change or application navigation change occurred.
+
+
+## 16. Final structural validation results
+
+A final repository-level validation fetched every lesson referenced by the 42-row `TOPIC_REGISTER.csv`. All 42 passed these checks:
+
+- source locator present;
+- learning objectives present;
+- learning activities present;
+- assessment present;
+- model answers or project marking guide present;
+- `content_status=COMPLETE`;
+- physical PDF page locator equals printed page + 14;
+- source PDF SHA-256 matches the verified owner-uploaded PDF.
+
+**Result: 42/42 passed; 0 structural failures.** This confirms authored content completeness and file integrity. It does not replace subject-lead approval, timetable alignment or production import approval.
+
