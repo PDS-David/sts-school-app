@@ -67,8 +67,17 @@ def objectives_for(page,printed):
     }
     return [(n,corrections.get((printed,n),v)) for n,v in out]
 def header_value(page,label):
-    m=re.search(rf"{re.escape(label)}\s*:\s*(.+)",page.get_text("text"),re.I)
+    pattern = r"Learning Outcomes?\\s*:" if label.lower() == "learning outcome" else rf"{re.escape(label)}\\s*:"
+    m=re.search(pattern + r"\\s*(.+)",page.get_text("text"),re.I)
     return m.group(1).strip() if m else "Not separately stated on this page"
+def clean_column(page,xmin,xmax):
+    values=[]
+    for value in column_blocks(page,xmax,xmin):
+        value=value.strip()
+        if not value or re.fullmatch(r"\\d+",value): continue
+        if re.match(r"^(CONTENT|KNOWLEDGE AND SKILLS|LEARNING ACTIVITY|EVALUATION GUIDE)\\b",value,re.I): continue
+        values.append(value)
+    return values
 def slug(value): return re.sub(r"[^a-z0-9]+","-",value.lower()).strip("-")
 def activity(theme,title):
     key=(theme+" "+title).lower()
@@ -98,10 +107,17 @@ def main():
     out=args.output_dir; lessons=out/"lessons";lessons.mkdir(parents=True,exist_ok=True)
     topics=[];objectives=[];align=[];assess=[]
     for n,(theme,title,printed) in enumerate(TOPICS,1):
-        physical=printed+13;page=doc[physical-1];objs=objectives_for(page,printed)
+        physical=printed+13;page=doc[physical-1]
+        end_printed = TOPICS[n][2]-1 if n < len(TOPICS) else 46
+        end_physical = end_printed+13
+        topic_pages = [doc[p+12] for p in range(printed,end_printed+1)]
+        objs=objectives_for(page,printed)
         if not objs: raise SystemExit(f"No objectives extracted for topic {n}: {title}")
         tid=f"SS1-HM-NERDC25-T{n:02d}"
-        topics.append([tid,"SS1","Home Management","October 2025",n,theme,title,printed,physical,"NERDC_SOURCE"])
+        topics.append([tid,"SS1","Home Management","October 2025",n,theme,title,printed,end_printed,physical,end_physical,"NERDC_SOURCE"])
+        source_content = "\\n\\n".join("\\n".join(clean_column(pg,220,370)) for pg in topic_pages).strip()
+        source_activities = "\\n\\n".join("\\n".join(clean_column(pg,430,590)) for pg in topic_pages).strip()
+        source_evaluation = "\\n\\n".join("\\n".join(clean_column(pg,680,830)) for pg in topic_pages).strip()
         for oid,objective in objs:
             objectives.append([f"{tid}-OBJ{oid:02d}","SS1","Home Management","October 2025",n,theme,title,objective,"NERDC_SOURCE_TEXT_EXTRACTION_PENDING_VISUAL_QA",printed,physical,"pending_visual_and_subject_lead_review"])
         outcome=header_value(page,"Learning outcome");competence=header_value(page,"Focal competence")
@@ -131,10 +147,10 @@ def main():
           "- No school term/week, teacher assignment or student release is inferred."]
         (lessons/f"{n:02d}-{slug(title)}.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
         assess.append(f"## Topic {n} — {title}\n\n"+"\n".join(f"- {v}" for _,v in objs))
-        align.append(["SS1","Home Management","October 2025",n,theme,title,printed,physical,"NOT_SPECIFIED","NOT_ASSIGNED","NOT_ASSIGNED","NOT_CONFIRMED","NERDC_TOPIC_ONLY"])
-    write_csv(out/"SOURCE_TOPIC_INDEX.csv",["topic_id","class_name","subject","source_edition","nerdc_topic_number","theme","topic_name","official_printed_page","physical_pdf_page","source_origin"],topics)
+        align.append(["SS1","Home Management","October 2025",n,theme,title,printed,end_printed,physical,end_physical,"NOT_SPECIFIED","NOT_ASSIGNED","NOT_ASSIGNED","NOT_CONFIRMED","NERDC_TOPIC_ONLY"])
+    write_csv(out/"SOURCE_TOPIC_INDEX.csv",["topic_id","class_name","subject","source_edition","nerdc_topic_number","theme","topic_name","official_printed_page_start","official_printed_page_end","physical_pdf_page_start","physical_pdf_page_end","source_origin"],topics)
     write_csv(out/"OBJECTIVE_REGISTER.csv",["objective_id","class_name","subject","source_edition","nerdc_topic_number","theme","topic_name","source_performance_objective_text","source_origin","official_printed_page","physical_pdf_page","review_status"],objectives)
-    write_csv(out/"TOPIC_ALIGNMENT.csv",["class_name","subject","source_edition","nerdc_topic_number","theme","topic_name","official_printed_page","physical_pdf_page","nerdc_term_allocation","school_term","school_week","school_offering_status","alignment_status"],align)
+    write_csv(out/"TOPIC_ALIGNMENT.csv",["class_name","subject","source_edition","nerdc_topic_number","theme","topic_name","official_printed_page_start","official_printed_page_end","physical_pdf_page_start","physical_pdf_page_end","nerdc_term_allocation","school_term","school_week","school_offering_status","alignment_status"],align)
     (out/"ASSESSMENT_OBJECTIVE_BANK.md").write_text("# SS1 Home Management — objective-aligned assessment bank\n\nDraft prompts: turn each source performance objective into a written, oral, diagrammatic or supervised practical assessment. Mark allocations and accommodations require subject-lead approval.\n\n"+"\n\n".join(assess)+"\n",encoding="utf-8")
     (out/"VALIDATION.md").write_text("# SS1 Home Management package validation\n\n"
       f"- Official PDF bytes: {pdf.stat().st_size}\n- SHA-256: {actual}\n- PDF pages: {len(doc)}\n"
