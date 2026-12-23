@@ -148,3 +148,9 @@ These are separate revised-curriculum content packages. They do not replace the 
 
 Three additional source-backed lessons now cover NERDC Intermediate Science JSS 2 Topics 1–3: Drought, Deforestation and Oil Spillage. The source topic tables were visually inspected and each lesson has keyed assessment. The full Intermediate Science topic register now correctly records 42 topics and physical PDF page locators. Six of 42 topics are authored (1, 2, 3, 7, 8 and 9); the remaining 36 are still open. See `student_packages/intermediate-science/TOPIC_REGISTER.csv`, `README.md` and `VALIDATION.md`. The overall JSS2 curriculum remains incomplete; no production import occurred.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science Topics 4–6 update
+
+Three more revised NERDC topics now have authored lessons: Habitat, Relationships Between Organisms in the Same Habitat and Uniqueness of Humans. The source tables were visually inspected; all three lessons have keyed assessment. The Intermediate Science package now has 9/42 topics authored and 33 remaining. See `student_packages/intermediate-science/TOPIC_REGISTER.csv` and `VALIDATION.md`. No production import occurred.
+
