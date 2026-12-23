@@ -5,7 +5,7 @@
 
 ## Overview
 
-This is a **complete, production-ready** school management system that merges:
+This is the core-feature implementation of a school management system that merges:
 - **STSRPTApp** (Flask report/score management for Sow the Seed Schools, Ibadan)
 - **school-android-ecosystem** (messaging, weekly efforts, materials, assessments)
 
@@ -40,7 +40,7 @@ sts-school-app/
 |-----------|------------------------------------------------------------------------|
 | **student**  | View own report card, take assessments, view materials, message their class teacher, subject teachers, admin, their own parent(s), and their classmates (same class, same school) |
 | **parent**   | View ward's report card, weekly efforts, messages, fee invoices        |
-| **teacher**  | Maintain student records and academic reports for the assigned physical class; enter/edit scores; record attendance; enter subject, class-teacher and principal remarks; create subjects (not delete); update days opened and next-term date; directly promote, retain or remove students in the assigned class. |
+| **teacher**  | Maintain student records and academic reports for the assigned physical class; enter/edit scores; record attendance; enter subject and class-teacher remarks; create subjects (not delete); update days opened and next-term date; directly promote, retain or remove students in the assigned class. |
 | **admin**    | Manage users, terms, subjects, school-wide settings, Excel export and audit functions |
 | **finance_admin** | Dedicated finance workflows for invoices, payment records and financial reporting, with role-scoped access |
 
@@ -535,14 +535,16 @@ This was audited end-to-end (real Postgres, real login/token flow, real HTTP req
 - **JWT secrets silently fell back to a hardcoded default** (`'change-me'`) if not configured — meaning anyone could forge a valid admin token by reading the source. The server now refuses to start in production with these defaults still in place.
 - **A newly created student or parent login had no way to be connected to an actual student record.** A student account with no link couldn't take assessments, view their report, or message anyone; a parent account with no link would see zero children. Fixed: Admin → a student's detail page now has "Login Account" and "Parents/Guardians" sections to link (and unlink) both, verified with a real create → link → verify round-trip against a live database.
 
-### Real, currently-unaddressed limitations (be aware of these before rollout)
+### Operational limitations and release status
+
+The following release facts supersede older rollout notes in this historical audit section. See [`docs/RELEASE_READINESS_STATUS_2026-12-23.md`](docs/RELEASE_READINESS_STATUS_2026-12-23.md) for the dated evidence and current acceptance gates.
 - **Push notification code is implemented but still needs live-device verification.** The app registers Expo push tokens on successful device login, removes the current device token on logout, displays foreground notifications, and routes supported message/assessment/score taps. The backend sends pushes for supported message, score and assessment events through Expo and prunes unregistered device tokens. This has not been verified end-to-end against a real Android device/provider delivery in this session; an Expo ticket being accepted is not proof that a device received it. School announcements are in-app feed items and are explicitly not push-triggered.
-- **No APK has actually been built yet, but the config to build one now exists.** Pass 19 added `mobile/eas.json` (a `preview` profile that outputs an installable `.apk`, and a `production` profile for a Play Store `.aab`), matching the `eas build -p android --profile preview` command already documented above — that command would have failed before this pass since there was no `eas.json` at all. Building the actual APK still needs to happen from a machine with network access to Expo's build service (`expo.dev`) — this wasn't done as part of this pass since the sandboxed environment used for Passes 16–19 has no route to it (its network allowlist covers package registries only — npm, PyPI, crates, GitHub — not `expo.dev`, `dl.google.com`, or the Gradle plugin portal). To build it yourself: **first change `mobile/app.json → expo.extra.apiUrl`** away from `http://10.0.2.2:4000` (the Android-emulator-only loopback alias — a real phone can't reach it) to your backend's real, reachable URL, then run `npm install -g eas-cli && eas login && eas build -p android --profile preview` from `mobile/`. That produces a signed `.apk` you can sideload directly, no Play Store step needed.
+- **Android release acceptance is in progress.** A signed APK was previously produced from commit `96280aef34417f4610b32631bea75319b8797b61`; that artifact is not the release build for the current `master`. The Android emulator smoke workflow is being used to verify APK build, installation and actual app launch on the current branch. Do not treat the older artifact or a successful Gradle build as current release acceptance.
 - **Materials are link-based, not uploaded files.** Teachers paste a URL (e.g. a Google Drive link) rather than uploading a file to be hosted by this server. This is a reasonable, common approach for a small school (avoids needing S3/R2 setup) but means teachers need somewhere else to host the file first.
 - **Finance is record-keeping, not online payment.** Admin marks an invoice "paid" by hand; there's no Paystack/Flutterwave/card integration. Fine if fees are paid offline (bank transfer, cash) and just tracked here — not fine if you want parents to pay *inside* the app.
-- **The backend needs to actually be deployed somewhere reachable** (Render, Railway, a VPS, etc.) with a real Postgres database and HTTPS. Right now this is source code + a working local dev setup, not a live, hosted service.
+- **Production is hosted but not yet aligned with the current source.** The active Render service is `sts-school-app` at `https://sts-school-app.onrender.com`; its auto-deploy setting is off. At the 23 December 2026 verification point, it was live on commit `4e59deb1e11e1cf020dc500257e5f6f87e46a55b`, while `master` was `733cb1d02ad8affa1b24b6002f1917faa2d36ec5`. A release deployment and migration review are still required; no production deployment is authorised by this documentation change.
 
-None of these are "fake" features pretending to work — they're either genuinely functional pieces with an honest scope boundary (finance, materials), or clearly-labeled gaps (push, APK distribution) that need dedicated follow-up work rather than being quick fixes bundled into this pass. Happy to tackle any of them next — building a real push notification pipeline or setting up the EAS build would each be a good next step.
+The app has implemented core school-management, teacher reporting and student-learning workflows, but release acceptance remains evidence-based: current-master Android installation and launch, live-device push verification, curriculum acceptance and production alignment must be tracked separately. The dated release-readiness document records what was and was not verified at the time of review.
 
 ---
 
