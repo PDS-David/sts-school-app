@@ -145,5 +145,8 @@ for attempt in $(seq 1 5); do
   sleep 2
 done
 
+echo "Capturing the foreground application screen..."
+timeout 30s adb exec-out screencap -p > artifacts/android-emulator-screen.png || true
+
 echo "Android emulator smoke test passed: MainActivity remained foreground, the app process stayed alive, and no app ANR was reported."
 exit 0
