@@ -7,7 +7,7 @@
 
 The legacy school subject is labelled **Basic Science**. The revised NERDC JSS subject is **Intermediate Science**. The official subject list confirms the revised name; this package uses the NERDC subject name and preserves the legacy label only for crosswalks. It does not change the application's subject catalogue or navigation.
 
-The full NERDC source contains 42 topics (printed pages 1–52). `TOPIC_REGISTER.csv` lists all 42 topics and their physical PDF page locators. Thirty-three topics now have authored lessons: Drought, Deforestation, Oil Spillage, Growth and Developmental Changes, Growth and Developmental Stages of Plants, and Growth and Developmental Stages of Animals. The First-Term Week 6 gap in the legacy Basic Science scheme is separately filled by `../basic-science/WEEK6_GROWTH_AND_DEVELOPMENTAL_CHANGES.md`. The remaining 36 topics are tracked as not yet authored; they are not represented as complete.
+The full NERDC source contains 42 topics (printed pages 1–52). `TOPIC_REGISTER.csv` lists all 42 topics and their physical PDF page locators. All 42 topics now have authored lessons: Drought, Deforestation, Oil Spillage, Growth and Developmental Changes, Growth and Developmental Stages of Plants, and Growth and Developmental Stages of Animals. The First-Term Week 6 gap in the legacy Basic Science scheme is separately filled by `../basic-science/WEEK6_GROWTH_AND_DEVELOPMENTAL_CHANGES.md`. The remaining 36 topics are tracked as not yet authored; they are not represented as complete.
 
 ## Current lesson inventory
 
@@ -43,8 +43,25 @@ The full NERDC source contains 42 topics (printed pages 1–52). `TOPIC_REGISTER
 | Hydraulic and Pneumatic Machines | 40 | 31-hydraulic-and-pneumatic-machines.md | Complete |
 | Hydraulics and Pneumatics Project | 41 | 32-hydraulic-pneumatic-excavator-project.md | Complete |
 | Gears | 42 | 33-gears-and-gear-ratio.md | Complete |
+| Usage and Applications of Drones | 43 | 34-usage-and-applications-of-drones.md | Complete |
+| Drone Components and Parts | 45 | 35-drone-components-and-parts.md | Complete |
+| Drone Operations | 46 | 36-drone-operations.md | Complete |
+| Drone Design, Construction and Assembly | 47 | 37-drone-design-construction-and-assembly.md | Complete |
+| Drone Basics and Pilot Safety | 48 | 38-drone-basics-and-pilot-safety.md | Complete |
+| Future of Drones | 49 | 39-future-of-drones.md | Complete |
+| Drone Programming | 50 | 40-drone-programming.md | Complete |
+| Drones and Meteorology | 51 | 41-drones-and-meteorology.md | Complete |
+| Drone Navigation and Control | 52 | 42-drone-navigation-and-control.md | Complete |
 | Growth and Developmental Changes | 7 | ../basic-science/WEEK6_GROWTH_AND_DEVELOPMENTAL_CHANGES.md | Complete |
 | Growth and Developmental Stages of Plants | 9 | PLANT_GROWTH_AND_DEVELOPMENTAL_STAGES.md | Complete |
 | Growth and Developmental Stages of Animals | 11 | ANIMAL_GROWTH_AND_DEVELOPMENTAL_STAGES.md | Complete |
 
-**Completion:** 33/42 NERDC topics authored; 9 topics remain. The full source inventory is in `TOPIC_REGISTER.csv`.
+**Completion:** 42/42 NERDC topics authored; 0 topics remain. The full source inventory is in `TOPIC_REGISTER.csv`.
+
+## Drone delivery restriction
+
+The nine drone topics are complete as student-facing lessons, but actual student piloting is not part of the package. The NCAA RPAS Portal states that a person flying an RPA/UAV must be at least 16, register the aircraft and obtain approval. Nig.CARs Part 21 imposes further operating conditions. JSS 2 activities therefore use simulators, diagrams, non-flying models and, only if all approvals are secured, an eligible adult-led demonstration. See `DRONE_SAFETY_AND_REGULATORY_NOTE.md`.
+
+## Completion status
+
+**NERDC topic content:** 42/42 authored. Each topic has a lesson with source locator, objectives, learner activities, assessment and model answers or a project marking guide. **Term/week allocation and school subject-lead sign-off remain unapproved.** The package is not imported into production.
