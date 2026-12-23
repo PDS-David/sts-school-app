@@ -46,3 +46,33 @@ python3 -I ../docs/curriculum/incoming/jss1/tools/build_jss1_package.py /tmp/har
 
 ## Not covered here
 This archive contains JSS 1 only. Primary 1–6, JSS 2–3 and SS 1–3 (SS 3 exam-prep only) must come from other class packages and other agents' `incoming/<class>/` directories. No other directory was touched.
+
+## 2026-12-23 Agent 1 revised NERDC student-content packages
+
+Two separate JSS 1 student-content packages have been authored from the verified September 2025 NERDC source bundles:
+
+- **English Studies:** 17 original lessons covering all 17 source topics; includes a 17-row topic/objective coverage register and ordered alignment register.
+- **Physical and Health Education:** 18 original lessons covering all 18 source topics; includes an 18-row topic/objective coverage register and ordered alignment register.
+
+Both packages preserve the revised NERDC subject identities and do not silently merge them with legacy English Language or PHE. Term/week placement is not specified by the NERDC source bundles and remains unassigned pending school timetable approval.
+
+PHE lessons include specific safety boundaries for menstrual health, physical conditioning, contact sports, gymnastics, swimming, athletics, first aid and disaster response. Advanced or hazardous skills require qualified supervision and appropriate facilities; first aid content is not a substitute for professional medical care.
+
+The legacy JSS 1 archive issues listed earlier in this handover remain separate and unresolved; these revised NERDC lesson packages do not automatically repair missing legacy archive files or import records. No production import, database write, deployment or student-facing release occurred.
+
+## 2026-12-23 Agent 1 additional revised NERDC package
+
+- **Social and Citizenship Studies:** 29 original lessons for all 29 topics in the September 2025 NERDC source bundle; includes a 29-row topic-level outcome/performance-objective coverage register and ordered topic alignment register.
+- The package covers civic responsibilities, social vices and conflict, peace education, citizenship and rights, family/culture/socialization, harmful practices, climate/disaster/environmental safety, digital security, financial literacy, migration, trafficking and international relations.
+- Sensitive content is age-appropriate and non-graphic, with privacy, non-stigmatisation and safe reporting boundaries. Migration, smuggling and trafficking are distinguished using IOM and UNODC sources.
+- The international relations lesson explicitly includes international cooperation against trafficking and the protection of migrants.
+- The three revised JSS 1 packages now present are English Studies (17 topics), Physical and Health Education (18 topics) and Social and Citizenship Studies (29 topics). These do not automatically repair or replace legacy JSS1 source files or import records.
+- Term/week placement and mapping to legacy subject names remain subject-lead/school approval items. No production import, database write, deployment or student-facing release occurred.
+
+## 2026-12-23 Agent 1 revised NERDC Mathematics package
+
+- **Mathematics:** a source bundle has been extracted from the September 2025 NERDC PDF and registered in the topic-source audit (24 topics). All 24 topic lessons, the source performance-objective register and ordered alignment register have been authored.
+- The source table of contents lists Plane Shapes on printed page 19, but the extracted PDF page marker is printed page 20 immediately after page 18. This pagination anomaly is documented in the bundle and package validation; the lesson uses printed page 20. It is not silently corrected.
+- The subject register now records source extraction complete, but topic approval remains NOT_APPROVED and legacy archive disposition remains NOT_REVIEWED.
+- Revised JSS 1 student-content packages now include English Studies (17 topics), Mathematics (24 topics), Physical and Health Education (18 topics) and Social and Citizenship Studies (29 topics). Their term/week allocations remain unassigned pending school timetable approval.
+- These revised packages do not automatically repair legacy JSS1 archive files or import records. No production import, database write, deployment or student-facing release occurred.
