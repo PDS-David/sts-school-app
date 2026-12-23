@@ -25,7 +25,7 @@ The lesson explanations and activities are original paraphrases and teaching sup
 
 ## Term and week alignment
 
-The NERDC topic register marks term allocation as `NOT_SPECIFIED`. This package therefore does not assign topics to First, Second or Third Term or invent week numbers.
+The NERDC topic register marks term allocation as `NOT_SPECIFIED`. This package therefore does not assign topics to First, Second or Third Term or invent week numbers. No term or week assignment is inferred from topic page order.
 
 The original school English DOCX contains a 13-week scheme table (Weeks 1–11 and Weeks 12–13 examination) but only four detailed lesson sections (Weeks 2–5). The scheme-only rows for Weeks 1 and 6–9 are retained; Weeks 10–11 are revision/test placeholders and Weeks 12–13 are an examination placeholder. The four detailed sections are separately extracted at `../../english-t1-school-source-extract.md`. The crosswalk records possible topic overlap but does not claim exact objective equivalence without teacher review.
 
