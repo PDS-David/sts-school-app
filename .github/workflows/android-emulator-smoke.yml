@@ -2,6 +2,9 @@ name: Android emulator smoke test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - qa/android-emulator-smoke-20261223
 
 permissions:
   contents: read
