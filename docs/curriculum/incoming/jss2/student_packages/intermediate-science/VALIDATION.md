@@ -80,7 +80,7 @@ The three source tables were visually inspected together as page images. The Hab
 
 The four source tables were visually inspected as page images. The chemicals lesson distinguishes pure chemical substances from mixtures (the source's everyday examples include mixtures such as air, food, wood and sand) and uses conservative school safety rules. The solid-minerals lesson uses Nigerian locations from NEITI and NGSA references; it directs learners to current official mineral maps because deposits occur across multiple states and data may be updated.
 
-**Updated completion:** 20/42 NERDC topics authored; 22 remain open.
+**Updated completion:** 24/42 NERDC topics authored; 18 remain open.
 
 
 ## 9. Energy lessons (Topics 14–17)
@@ -108,3 +108,17 @@ The four source tables were visually inspected as page images. Formula examples 
 The source tables were visually inspected. The refinery lessons use current NNPC references for facility locations and carefully distinguish facility location from current operational status; they do not claim that all Nigerian refineries are currently operating. The Technology Materials lesson covers properties and selection of wood, metals, ceramics/glass, plastics, rubber and composites.
 
 **Updated completion:** 20/42 NERDC topics authored; 22 remain open.
+
+
+## 11. Geometric Construction lessons (Topics 21–24)
+
+| Lesson | NERDC topic/page | PDF page | Objectives | Activities | Assessment/key |
+|---|---|---:|---:|---|---|
+| `21-geometric-construction-circles.md` | Circles, p.28 | 42 | 6 | Yes | 6 questions with marking guide |
+| `22-geometric-construction-triangles.md` | Triangles, p.30 | 44 | 4 | Yes | 6 questions with model answers |
+| `23-geometric-construction-polygons.md` | Polygons, p.31 | 45 | 4 | Yes | 6 questions with model answers |
+| `24-geometric-construction-plane-figures.md` | Plane Figures, p.32 | 46 | 4 | Yes | 6 questions with model answers |
+
+The four source tables were visually inspected as page images. Construction guidance includes circles divided into equal parts, tangent/normal construction, triangle types with circumcircle/incircle construction, regular/irregular polygons, area-equivalent figures and radial-line enlargement/reduction. Calculation and geometric relationships were checked.
+
+**Updated completion:** 24/42 NERDC topics authored; 18 remain open.
