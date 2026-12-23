@@ -33,14 +33,15 @@ test('JSS2 English objective register contains 49 unique source-linked objective
 test('JSS2 English alignment leaves all official term allocations unassigned', () => {
   const text = readFileSync(path.join(pkg, 'TERM_ALIGNMENT_AND_SOURCE_CROSSWALK.csv'), 'utf8');
   const topicRows = text.split(/\r?\n/).filter(line => line.startsWith('NERDC_TOPIC,'));
-  const schoolRows = text.split(/\r?\n/).filter(line => line.startsWith('SCHOOL_NOTE,'));
+  const schemeRows = text.split(/\r?\n/).filter(line => line.startsWith('SCHOOL_SCHEME,'));
+  const detailedRows = text.split(/\r?\n/).filter(line => line.startsWith('SCHOOL_DETAILED_NOTE,'));
   assert.equal(topicRows.length, 20);
-  assert.equal(schoolRows.length, 4);
+  assert.equal(schemeRows.length, 12);
+  assert.equal(detailedRows.length, 4);
   assert.ok(topicRows.every(line => line.includes(',NOT_SPECIFIED,NOT_ASSIGNED,NOT_ASSIGNED,')));
-  assert.match(text, /LEGACY-W02/);
-  assert.match(text, /LEGACY-W03/);
-  assert.match(text, /LEGACY-W04/);
-  assert.match(text, /LEGACY-W05/);
+  assert.match(text, /SCHEME_ONLY_NO_DETAILED_NOTE/);
+  assert.match(text, /DETAILED_NOTE_PARSED/);
+  assert.match(text, /12–13|12 – 13/);
 });
 
 test('JSS2 English assessment bank covers all 20 topics', () => {
@@ -55,4 +56,14 @@ test('JSS2 English package identifies the exact September 2025 NERDC source', ()
   assert.match(text, /4f845ccc7fffe91185b14488bdb3c3763dd9cb978ed29d98a085a66732c00037/);
   assert.match(text, /term allocation.*NOT_SPECIFIED/i);
   assert.match(text, /No term or week assignment is inferred/i);
+});
+
+test('school English extraction preserves scheme table and four detailed lesson sections', () => {
+  const text = readFileSync(path.resolve(pkg, '..', '..', 'english-t1-school-source-extract.md'), 'utf8');
+  assert.match(text, /093e4e4183a9a97b69f2cd490dd0cb476ff3f3a5284d54e9d5b95b37f10ff7c7/);
+  assert.match(text, /Body paragraphs\/table rows extracted: 435/);
+  assert.match(text, /TABLE ROW \| 12 – 13 \| EXAMINATION/);
+  for (const week of ['WEEK TWO (2)', 'WEEK THREE (3)', 'WEEK FOUR (4)', 'WEEK FIVE (5)']) {
+    assert.ok(text.includes(week), `missing detailed source section ${week}`);
+  }
 });
