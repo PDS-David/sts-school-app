@@ -41,7 +41,7 @@ test('JSS2 English alignment leaves all official term allocations unassigned', (
   assert.ok(topicRows.every(line => line.includes(',NOT_SPECIFIED,NOT_ASSIGNED,NOT_ASSIGNED,')));
   assert.match(text, /SCHEME_ONLY_NO_DETAILED_NOTE/);
   assert.match(text, /DETAILED_NOTE_PARSED/);
-  assert.match(text, /12–13|12 – 13/);
+  assert.match(text, /,12-13,/);
 });
 
 test('JSS2 English assessment bank covers all 20 topics', () => {
