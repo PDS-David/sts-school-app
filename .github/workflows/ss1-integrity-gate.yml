@@ -57,3 +57,13 @@ jobs:
         run: node --import tsx backend/src/db/ss1/validateSubjectPackages.ts
       - name: Run Yoruba package regressions
         run: node --import tsx --test tests/ss1/yoruba.package.test.mts
+      - name: Incoming SS1 NERDC package and evidence-register regressions
+        run: |
+          node --import tsx --test \
+            tests/ss1/core-subjects.nerdc-package.test.mts \
+            tests/ss1/commerce.nerdc-package.test.mts \
+            tests/ss1/financial-accounting.nerdc-package.test.mts \
+            tests/ss1/marketing.nerdc-package.test.mts \
+            tests/ss1-home-management-package.test.mts \
+            tests/ss1-visual-arts-package.test.mts \
+            tests/ss1-islamic-crs-history-packages.test.mts
