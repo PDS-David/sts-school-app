@@ -202,3 +202,9 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - Topics 34–42 (drones) are adapted for JSS 2 legal/safety constraints. The NCAA portal requires a drone operator to be at least 16, register the aircraft and obtain approval; Nig.CARs Part 21 adds operating limits. Student activities use simulators, diagrams and non-flying models. A live demonstration requires an eligible, registered and approved adult operator and all permissions.
 - The Intermediate Science content package is complete as authored content. Term/week allocation and subject-lead approval remain outstanding; nothing was imported into production.
 
+
+
+## 2026-12-23 Agent 1 JSS2 completion snapshot
+
+Created `AGENT1_CURRICULUM_STATUS.md` as the consolidated handover. Current authored content: English Studies 20/20 (20/20 structural checks), Mathematics 16/16 (16/16 checks; 65 objective/sub-objective rows), Intermediate Science 42/42 (42/42 checks). The missing legacy Basic Science First-Term Week 6 is filled with a clearly labelled equivalent lesson. Other JSS2 subjects remain open, and term/week sequencing and school subject-lead sign-off remain outstanding. No production import occurred.
+
