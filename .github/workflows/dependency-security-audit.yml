@@ -43,7 +43,15 @@ jobs:
           node-version: 22
           cache: npm
       - name: Update to Expo SDK 56 recommended react-native-svg line
-        run: npm install --package-lock-only --ignore-scripts --workspace=mobile 'react-native-svg@~15.16.0'
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = 'mobile/package.json';
+          const pkg = JSON.parse(fs.readFileSync(path, 'utf8'));
+          pkg.dependencies['react-native-svg'] = '~15.16.0';
+          fs.writeFileSync(path, JSON.stringify(pkg, null, 2) + '\\n');
+          NODE
+          npm install --package-lock-only --ignore-scripts
       - name: Verify patched selector dependency tree
         run: |
           node - <<'NODE'
