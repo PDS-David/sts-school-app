@@ -100,3 +100,12 @@ The original ZIP is not mounted in this follow-up execution environment, so the 
 - The original school English DOCX contains a 13-week scheme table (Weeks 1–11 and Weeks 12–13 examination) but only four detailed lesson sections (Weeks 2–5). The scheme-only entries for Weeks 1 and 6–9 and the revision/test/examination placeholders for Weeks 10–13 are preserved in the crosswalk. The detailed sections are available in `english-t1-school-source-extract.md`.
 - **T1 detailed lesson coverage remains incomplete:** the school scheme lists Weeks 1–13, but detailed lesson notes are supplied only for Weeks 2–5. Weeks 1 and 6–9 have scheme topics without full lesson notes; Weeks 10–11 are revision/test placeholders and Weeks 12–13 are an examination placeholder. The NERDC topic package supplies subject-level content but does not by itself decide which topics the school intends to teach in each term/week.
 - Subject-lead review, detailed school-source comparison, term/week allocation, assessment approval and evidence/completion register sign-off remain open.
+
+## Nigerian History NERDC source package — 2026-12-23
+
+- Official September 2025 NERDC JSS 2 Nigerian History PDF: 20 pages; recorded SHA-256 `c38882f938eb5bf2e9ffe31b0496f612270f72d5e3e5fa04b9c15b31ca16f048`.
+- Official topic index: seven topics, printed pages 1–7 (physical PDF pages 12–18); term allocation is `NOT_SPECIFIED`.
+- Draft package: seven topic lesson files, 29 paraphrased objective IDs with source page locators, seven-row alignment register and 16 assessment prompts.
+- The subject is not currently present as an active subject in the JSS2 school coverage register. School offering, teacher availability and term/week allocation must be confirmed before treating the package as an active school curriculum.
+- Historical accuracy note: ancient Ghana/Wagadu is distinguished from the modern Republic of Ghana; historical rise/decline explanations are multi-causal and approximate.
+- Subject-lead review, school offering decision, local resource suitability and assessment approval remain open.
