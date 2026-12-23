@@ -5,10 +5,12 @@ on:
     branches: [curriculum/ss1-islamic-crs-history-completion-20261223]
     paths:
       - ".github/workflows/ss1-islamic-crs-history-source.yml"
+      - "scripts/ss1/build_nerdc_religious_history_packages.py"
+      - "tests/ss1-islamic-crs-history-packages.test.mts"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ss1-religious-history-source-${{ github.ref }}
@@ -20,6 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Check out curriculum branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - name: Install PDF inspection tools
         run: |
           sudo apt-get update -qq
@@ -45,6 +51,29 @@ jobs:
             sha256sum "$pdf"
             pdfinfo "$pdf" | grep '^Pages:'
           done
+      - name: Install PyMuPDF and build all three curriculum packages
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pymupdf
+          python scripts/ss1/build_nerdc_religious_history_packages.py \
+            --source-dir "$RUNNER_TEMP" \
+            --repo-root . \
+            --output-root docs/curriculum/incoming/ss1/student_packages
+      - name: Validate generated curriculum packages
+        run: node --test tests/ss1-islamic-crs-history-packages.test.mts
+      - name: Commit generated draft packages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/curriculum/incoming/ss1/student_packages/islamic-studies-nerdc-2025 docs/curriculum/incoming/ss1/student_packages/crs-nerdc-2025 docs/curriculum/incoming/ss1/student_packages/nigerian-history-nerdc-2025
+          if git diff --cached --quiet; then
+            echo "No generated package changes to commit."
+          else
+            git commit -m "docs(curriculum): generate SS1 religious studies and history packages"
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - name: Upload verified source PDFs and page-ordered text
         uses: actions/upload-artifact@v4
         with:
