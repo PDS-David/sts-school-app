@@ -62,8 +62,8 @@ test('SS1 religious studies and history alignment does not invent school terms o
 
 test('SS1 religious and history packages preserve separate source columns', () => {
   const samples = [
-    ['islamic-studies-nerdc-2025', '01-the-quran.md'],
-    ['crs-nerdc-2025', '01-gods-love-for-humanity.md'],
+    ['islamic-studies-nerdc-2025', '01-the-qur-an.md'],
+    ['crs-nerdc-2025', '01-god-s-love-for-humanity.md'],
     ['nigerian-history-nerdc-2025', '01-ecology-and-agricultural-production-in-nigeria.md'],
   ];
   for (const [folder, filename] of samples) {
