@@ -67,3 +67,18 @@ test('school English extraction preserves scheme table and four detailed lesson 
     assert.ok(text.includes(week), `missing detailed source section ${week}`);
   }
 });
+
+test('JSS2 English coverage gap report distinguishes absent and partial scheme evidence', () => {
+  const text = readFileSync(path.join(pkg, 'COVERAGE_GAP_REPORT.md'), 'utf8');
+  for (const topic of [
+    'Topic 1 — Debate',
+    'Topic 3 — Oral Summary',
+    'Topic 4 — Reading with Fluency',
+    'Topic 8 — Reading for Summary',
+    'Topic 12 — Sentence Types by Function',
+    'Topic 13 — Simple, Compound and Complex Sentence Structures',
+    'Topic 19 — Skit-Making',
+    'Topic 20 — Writing Dialogues',
+  ]) assert.ok(text.includes(topic), `missing gap entry ${topic}`);
+  assert.match(text, /No topic is silently removed/);
+});
