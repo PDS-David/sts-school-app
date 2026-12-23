@@ -106,3 +106,11 @@ No production or other database connection was made, no credentials other than a
 - Computer Studies First Term contributes nine lesson sections parsed from the 94-slide PPTX; eleven scheme-table entries remain held separately.
 - English First Term gaps and source week anomalies remain documented; no content or labels were inferred.
 - Unit, importer, and type regression suites passed. No production database connection, migration, seed, import, or deployment was used.
+
+
+## 2026-12-23 Agent 1 curriculum-content update
+
+The earlier statement that the overall JSS 2 package is NOT complete remains correct for the full 14-subject legacy archive: multiple subject/week gaps, corrupt or missing source material, conflicting labels and subject-expert reviews remain open.
+
+One specific curriculum gap has now been addressed at content level: a separate JSS 2 English Studies package covers all 20 topics in the September 2025 NERDC English Studies curriculum. See `student_packages/english-studies/README.md`, `JSS2_ENGLISH_STUDIES_ALIGNMENT.csv` and `student_packages/english-studies/VALIDATION.md`. The 20 lessons are complete as authored content and assessment, but the NERDC PDF does not specify term/week allocation; school sequence approval and subject-lead review remain outstanding. The legacy English import inventory is unchanged and is not to be treated as replaced or re-sequenced by this supplement.
+
