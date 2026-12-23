@@ -2,7 +2,7 @@
 
 **Validation date:** 2026-12-23 (updated after Environmental Hazards lessons)  
 **Official revised JSS subject:** Intermediate Science (NERDC JSS 1–3 subject list).  
-**Source PDF:** *New Revised Basic Education Curriculum: Intermediate Science JSS 2*, September 2025; SHA-256 `548f3699dde0851e0331308f0df30b8250ba6d5c1fe92932e96c2728d2143644`; 67 pages.  
+**Source PDF:** *New Revised Basic Education Curriculum: Intermediate Science JSS 2*, September 2025; official URL https://lmis.nerdcportals.com.ng/jss_2/necurrdc/14.pdf; SHA-256 `548f3699dde0851e0331308f0df30b8250ba6d5c1fe92932e96c2728d2143644`; 67 pages.  
 **Official subject-list evidence:** NERDC New FG Curriculum Press Release, page 3.
 
 ## 1. Lesson files and structural checks
