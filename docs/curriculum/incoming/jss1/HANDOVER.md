@@ -59,3 +59,12 @@ Both packages preserve the revised NERDC subject identities and do not silently 
 PHE lessons include specific safety boundaries for menstrual health, physical conditioning, contact sports, gymnastics, swimming, athletics, first aid and disaster response. Advanced or hazardous skills require qualified supervision and appropriate facilities; first aid content is not a substitute for professional medical care.
 
 The legacy JSS 1 archive issues listed earlier in this handover remain separate and unresolved; these revised NERDC lesson packages do not automatically repair missing legacy archive files or import records. No production import, database write, deployment or student-facing release occurred.
+
+## 2026-12-23 Agent 1 additional revised NERDC package
+
+- **Social and Citizenship Studies:** 29 original lessons for all 29 topics in the September 2025 NERDC source bundle; includes a 29-row topic-level outcome/performance-objective coverage register and ordered topic alignment register.
+- The package covers civic responsibilities, social vices and conflict, peace education, citizenship and rights, family/culture/socialization, harmful practices, climate/disaster/environmental safety, digital security, financial literacy, migration, trafficking and international relations.
+- Sensitive content is age-appropriate and non-graphic, with privacy, non-stigmatisation and safe reporting boundaries. Migration, smuggling and trafficking are distinguished using IOM and UNODC sources.
+- The international relations lesson explicitly includes international cooperation against trafficking and the protection of migrants.
+- The three revised JSS 1 packages now present are English Studies (17 topics), Physical and Health Education (18 topics) and Social and Citizenship Studies (29 topics). These do not automatically repair or replace legacy JSS1 source files or import records.
+- Term/week placement and mapping to legacy subject names remain subject-lead/school approval items. No production import, database write, deployment or student-facing release occurred.
