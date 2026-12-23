@@ -212,3 +212,34 @@ test('known technical and assessment blockers remain explicit', () => {
   assert.equal(week78.status, 'SOURCE_BODY_MAPPED');
   assert.ok(week78.anchors.includes('WEEK SEVEN AND EIGHT'));
 });
+
+
+test('corrective drafts trace all 49 partially covered and uncovered NERDC objectives', () => {
+  const registerPath = new URL('../../docs/ss23/sources/nerdc-october-2025/AGRICULTURAL_SCIENCE_CORRECTIVE_DRAFT_OBJECTIVE_REGISTER_20261223.md', import.meta.url);
+  const register = readFileSync(registerPath, 'utf8');
+  const ids = [...register.matchAll(/^\| (AG2-NERDC-PO-\d{2}-\d{2}) \|/gm)].map(match => match[1]);
+  assert.equal(ids.length, 49);
+  assert.equal(new Set(ids).size, 49);
+  const drafts = [
+    'DRAFT_LESSON_NURSERY_ESTABLISHMENT.md',
+    'DRAFT_LESSON_CLASSIFICATION_SELECTED_CROPS.md',
+    'DRAFT_LESSON_CULTIVATION_SELECTED_CROPS.md',
+    'DRAFT_LESSON_CLASSIFICATION_FARM_ANIMALS.md',
+    'DRAFT_LESSON_ANATOMY_PHYSIOLOGY_FARM_ANIMALS.md',
+    'DRAFT_LESSON_ANIMAL_REPRODUCTION.md',
+    'DRAFT_LESSON_LIVESTOCK_MANAGEMENT.md',
+    'DRAFT_LESSON_AGRICULTURAL_ENTREPRENEURSHIP.md',
+    'DRAFT_LESSON_ROCK_FORMATION.md',
+    'DRAFT_SUPPLEMENT_FERTILIZER_TECHNOLOGY.md',
+    'DRAFT_LESSON_AGRICULTURAL_POLLUTION.md',
+    'DRAFT_SUPPLEMENT_MACHINERY_MAINTENANCE_SAFETY.md',
+    'DRAFT_LESSON_PROBLEMS_AGRICULTURAL_MECHANIZATION.md',
+    'DRAFT_LESSON_SOURCES_FARM_POWER.md',
+  ];
+  for (const file of drafts) {
+    const lesson = readFileSync(new URL('../../docs/ss23/sources/nerdc-october-2025/' + file, import.meta.url), 'utf8');
+    assert.match(lesson, /Objective-level traceability/);
+    assert.match(lesson, /unsequenced|No term\/week allocation|No term\/week is assigned/i);
+  }
+  assert.match(register, /No matrix objective is promoted to verified/);
+});
