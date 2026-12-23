@@ -99,3 +99,13 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - The Construction page visibly prints “secluded angle”; the lesson records this exact wording and uses the standard included-angle construction as an explicit interpretation, pending subject-lead confirmation.
 - `VALIDATION.md` records structural checks, source visual inspection and calculation checks. Content is complete for the 16 NERDC topics; term/week allocation and subject-lead approval remain required before student delivery.
 - No database write, production import, deployment, teacher reporting, navigation, authentication or permission change occurred.
+
+
+## 2026-12-23 Agent 1 JSS subject alignment and science gap update
+
+- Added `JSS2_SUBJECT_ALIGNMENT_REGISTER.csv` using the official NERDC New FG Curriculum Press Release (p.3). It confirms that the revised JSS 1–3 subject is **Intermediate Science**, not Basic Science; **Digital Technologies** replaces the legacy Computer Studies label; and **Social and Citizenship Studies** is the revised subject where legacy Social Studies/Civic Education content may need consolidation. Trade subjects are option-based, so Agriculture, Basic Technology and Home Economics are not assigned a single replacement without school confirmation.
+- Filled the missing JSS 2 Basic Science First-Term Week 6 content slot with `student_packages/basic-science/WEEK6_GROWTH_AND_DEVELOPMENTAL_CHANGES.md`, an authored equivalent aligned to NERDC Intermediate Science Topic 7 (printed p.7 / PDF p.21).
+- Added two additional revised-curriculum supplements: plant growth stages (NERDC Topic 9, printed p.9) and animal growth stages (Topic 11, printed p.11), under `student_packages/intermediate-science/`.
+- The source PDF for Intermediate Science was visually checked; its SHA-256 is recorded in the package README/validation. `student_packages/intermediate-science/VALIDATION.md` documents the objective and safety checks.
+- These supplements do not rename the app's subject catalogue, alter navigation, or import data. The full 32-topic Intermediate Science curriculum still requires its remaining topic lessons and full topic-to-legacy crosswalk.
+
