@@ -9,7 +9,7 @@ const practice = new Map(unit.practice.map((item: any) => [item.id, item]));
 test('NERDC soil components and approximate mineral-soil model are distinguished', () => {
   assert.match(unit.body, /NERDC.*mineral matter, organic matter, soil air and soil water/);
   assert.match(unit.body, /NERDC page does not prescribe percentage values/);
-  assert.match(unit.body, /5% is \*\*soil organic matter\*\*/);
+  assert.match(unit.body, /5% fraction is \*\*soil organic matter\*\*/);
   assert.match(unit.body, /not percentages prescribed by NERDC/);
   assert.match(unit.body, /school note records a different 5% label/);
 });
