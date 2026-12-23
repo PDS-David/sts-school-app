@@ -15,3 +15,13 @@ test('New users default to the selected school and the School field is locked to
   assert.match(screen, /school_code: selectedSchoolCode \?\? ''/);
   assert.match(screen, /\{selectedSchoolCode \? \(\s*<View style=\{styles\.pickerWrap\}>\s*<Text style=\{styles\.userMeta\}>/);
 });
+
+
+test('Edit User nullable school values are omitted when unchanged and phone clearing is explicit', () => {
+  assert.match(screen, /school_code: string \| null; assigned_class: string \| null/);
+  assert.match(screen, /editUser && form\.role === editUser\.role/);
+  assert.match(screen, /delete payload\.school_code/);
+  assert.match(screen, /if \(form\.role === 'finance_admin'\)/);
+  assert.match(screen, /payload\.phone = form\.phone\.trim\(\) \|\| null/);
+  assert.match(screen, /editUser\.school_code !== null/);
+});

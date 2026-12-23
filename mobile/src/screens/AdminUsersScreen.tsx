@@ -19,7 +19,7 @@ import { ErrorBoundary } from '../components/ErrorBoundary';
 interface User {
   teacher_assignments?: Array<{ id: string; class_name: string; role: string; subject_id: number | null; status: string; review_note?: string | null }>;
   id: string; username: string; full_name: string; role: string;
-  school_code: string; assigned_class: string; is_active: boolean;
+  school_code: string | null; assigned_class: string | null; is_active: boolean;
   access_expires_at: string | null;
   assigned_subject_ids?: number[];
   assigned_class_names?: string[];
@@ -266,7 +266,8 @@ function AdminUsersScreenContent() {
       setInfoDialog({ title: 'Username required', message: 'Enter a username for this account.' });
       return;
     }
-    if (SCHOOL_ROLES.includes(form.role) && !form.school_code) {
+    if (SCHOOL_ROLES.includes(form.role) && !form.school_code &&
+        (!editUser || editUser.role !== form.role || editUser.school_code !== null)) {
       setInfoDialog({ title: 'School required', message: 'Select a school for this account.' });
       return;
     }
@@ -302,10 +303,20 @@ function AdminUsersScreenContent() {
       delete payload.assigned_subject_ids;
       delete payload.assigned_class_subjects;
     }
-    // The form keeps these as strings, but an empty value means "none"
-    // instead of '' so the server never stores an empty string for them.
-    // finance_admin belongs to no school: never send the school selected in the switcher.
-    payload.school_code = form.role === 'finance_admin' ? null : (form.school_code || null);
+    // Send school_code only when it is an intentional replacement. An existing
+    // NULL remains omitted on profile-only edits instead of being defaulted from
+    // the form's empty-string representation. finance_admin is always school-less.
+    if (form.role === 'finance_admin') {
+      payload.school_code = null;
+    } else if (editUser && form.role === editUser.role &&
+        (form.school_code ?? '') === (editUser.school_code ?? '')) {
+      delete payload.school_code;
+    } else {
+      payload.school_code = form.school_code || null;
+    }
+    // Empty phone input is an explicit clear. The server distinguishes this
+    // present-null value from an omitted phone field.
+    payload.phone = form.phone.trim() || null;
     if (!editUser || allocationChanged) {
       payload.assigned_class = form.assigned_class || null;
       payload.assigned_class_names = form.assigned_class_names;

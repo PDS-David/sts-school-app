@@ -16,6 +16,8 @@ on:
       - "backend/src/utils/pin.ts"
       - "backend/migrations/**"
       - "tests/backend-admin-user-school-scope.integration.test.mts"
+      - "mobile/src/screens/AdminUsersScreen.tsx"
+      - "tests/admin-users-school-scope.static.test.cjs"
       - "tests/backend-admin-finance-admin-provisioning.integration.test.mts"
       - "tests/backend-admin-registration-decisions.integration.test.mts"
       - "tests/backend-registration-verification.integration.test.mts"
@@ -76,5 +78,9 @@ jobs:
         run: node --import tsx --test tests/backend-admin-user-school-scope.integration.test.mts tests/backend-admin-finance-admin-provisioning.integration.test.mts tests/backend-admin-registration-decisions.integration.test.mts tests/backend-registration-verification.integration.test.mts tests/backend-student-self-claim-pending.integration.test.mts
       - name: Run consolidated class-term report completeness and idempotency regressions
         run: node --import tsx --test tests/backend-class-term-reports.integration.test.mts tests/backend-teacher-report-submissions.integration.test.mts
+      - name: Run administrator user-edit frontend contract checks
+        run: node --test tests/admin-users-school-scope.static.test.cjs
+      - name: Typecheck mobile application
+        run: npm run mobile:typecheck
       - name: Typecheck backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
