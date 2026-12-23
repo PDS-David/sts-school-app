@@ -73,3 +73,11 @@ test('package keeps approval and legacy-source reconciliation gates explicit', (
   assert.match(validation, /AUTHORED_DRAFT_COMPLETE — NOT YET APPROVED FOR STUDENT DELIVERY/);
   assert.match(validation, /legacy Commerce package/);
 });
+
+
+test('Commerce evidence register matches all 143 objectives and lesson files',()=>{
+ const evidence=readFileSync(join(root,'EVIDENCE_COMPLETION_REGISTER.csv'),'utf8').trim().split(/\r?\n/).map(parseCsvLine);
+ assert.equal(evidence.length-1,143);
+ assert.deepEqual(evidence.slice(1).map(r=>r[0]),objectives.map(r=>r[0]));
+ for(const r of evidence.slice(1)){assert.equal(r[6],'not_assessed');assert.equal(r[7],'pending_subject_lead_review');assert.ok(existsSync(join(root,r[3])),r[3]);}
+});
