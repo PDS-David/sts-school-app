@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import bcrypt from 'bcryptjs';
 import { pool } from '../dist/db/pool.js';
 
 const identity = await pool.query(
@@ -6,6 +7,24 @@ const identity = await pool.query(
 );
 assert.equal(identity.rows[0].name, 'sts_school_staging_db');
 assert.equal(identity.rows[0].bootstrapped, true);
+
+const adminPassword = process.env.STAGING_ADMIN_PASSWORD;
+assert.ok(adminPassword && adminPassword.length >= 12);
+const primaryAdmin = await pool.query(
+  'SELECT id,role,school_code,is_active FROM users WHERE username=$1',
+  ['staging_qa_primary_admin'],
+);
+if (primaryAdmin.rows.length === 0) {
+  const passwordHash = await bcrypt.hash(adminPassword, 10);
+  await pool.query(
+    "INSERT INTO users(username,password_hash,role,school_code,full_name,must_change_pw,is_active) VALUES($1,$2,'admin','primary','STS Staging Primary QA Administrator',FALSE,TRUE)",
+    ['staging_qa_primary_admin', passwordHash],
+  );
+} else {
+  assert.equal(primaryAdmin.rows[0].role, 'admin');
+  assert.equal(primaryAdmin.rows[0].school_code, 'primary');
+  assert.equal(primaryAdmin.rows[0].is_active, true);
+}
 
 const classes = [
   ...['Primary 1','Primary 2','Primary 3','Primary 4','Primary 5','Primary 6'].map(className => ({ className, schoolCode: 'primary' })),
