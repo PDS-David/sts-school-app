@@ -83,3 +83,10 @@ The official September 2025 NERDC JSS 2 Nigerian History source and its verified
 The package includes historical safeguards, including the distinction between the ancient Ghana Empire (Wagadu) and the modern Republic of Ghana, and avoids treating non-centralised political systems as systems without leadership.
 
 **School offering and term/week allocation remain unconfirmed.** Nigerian History is not present as an active subject in the current JSS2 school coverage register, and the NERDC topic index specifies no term allocation. The package is therefore a candidate source-backed subject package, not an approved school timetable commitment.
+
+
+## Integration workflow verification — 2026-12-23
+
+A separate JSS2 integration-branch workflow run (#295, Actions run `51249953977`) completed successfully after correcting an obsolete fixed-count assertion in the source-material workflow. The intake audit now compares the manifest's recorded file count with the actual incoming-file inventory rather than assuming a historical count of 14. Both the official NERDC source-material extraction job and the JSS2 source-archive audit job passed, including importer dry-run, refreshed-inventory checks and regression suites.
+
+This verifies that workflow run on the integration branch only. It does not close the school/subject approval items above, make the candidate lesson packages student-ready, or authorize an import. The separate PRs still require branch reconciliation and review before integration.
