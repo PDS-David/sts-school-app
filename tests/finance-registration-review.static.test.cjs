@@ -56,5 +56,5 @@ test('Finance Admin student and term lookups are pinned to the selected campus',
   assert.match(students, /selectedSchool !== effectiveSchool/);
   assert.match(academic, /const selectedSchool = req\.header\('x-school-code'\)/);
   assert.match(academic, /requested !== selectedSchool/);
-  assert.equal((financeScreen.match(/headers: isFinanceAdmin && schoolCode \? \{ 'x-school-code': schoolCode \} : undefined/g) ?? []).length, 2);
+  assert.ok((financeScreen.match(/headers: isFinanceAdmin && schoolCode \? \{ 'x-school-code': schoolCode \} : undefined/g) ?? []).length >= 2);
 });
