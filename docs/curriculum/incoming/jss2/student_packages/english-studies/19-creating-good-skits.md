@@ -81,3 +81,15 @@ A skit should not humiliate a real learner or reproduce harmful acts in detail. 
 ## Marking guide
 
 Questions 1–3: 1 mark each. Skit (10 marks): clear message (2); believable characters and setting (2); logical problem and resolution (2); natural dialogue and stage directions (2); safe, respectful performance (2). Total: 13 marks.
+
+## 4. Additional issue focus: resisting cult recruitment safely
+
+The NERDC content identifies the dangers of cultism as a possible skit issue. A school skit should communicate prevention and help-seeking without displaying signs, initiation acts, weapons, threats or other harmful details.
+
+A safe message may show a learner being pressured by a group that promises status or protection but demands secrecy or asks the learner to harm or intimidate others. The learner refuses, moves away from the unsafe situation and speaks to a trusted adult or appropriate school safeguarding contact. The skit should make clear that seeking help is responsible, not cowardly.
+
+**Planning prompt:** Create a three-minute skit titled *A Safer Choice*. Include a learner, a peer who offers support and a trusted adult. Show the pressure, a safe refusal and a responsible help-seeking response.
+
+**Assessment points:** identify the unsafe pressure (2 marks); show a safe refusal and exit (2); show appropriate help-seeking (2); use respectful, realistic dialogue (2); communicate a clear prevention message without reproducing harmful acts (2).
+
+This is an educational prevention scenario. Do not ask learners to disclose personal experiences in front of the class or to act out intimidation or recruitment.
