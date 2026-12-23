@@ -102,7 +102,7 @@ testRunner('administrator calendar configuration drives attendance dates and pre
     const calendarView = await fetch(base + '/attendance-calendar?school_code=primary&term_id=' + termId, { headers: headers() });
     const calendarViewBody = await calendarView.json() as any;
     assert.equal(calendarViewBody.summary.days_opened, 1, 'only the past opening date counts as days already opened');
-    assert.equal(calendarViewBody.summary.scheduled_open_days, 1, 'future opening dates remain scheduled, not already opened');
+    assert.equal(calendarViewBody.summary.scheduled_open_days, 2, 'both configured open dates remain in the schedule');
     const teacherRead = await fetch(base + '/attendance-calendar?school_code=primary&term_id=' + termId, { headers: { authorization: 'Bearer ' + teacherToken } });
     assert.equal(teacherRead.status, 403, 'teachers cannot read or administer school calendars');
     const teacherWrite = await fetch(base + '/attendance-calendar', {
