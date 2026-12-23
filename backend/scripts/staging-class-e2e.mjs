@@ -6,6 +6,18 @@ const base = String(process.env.STAGING_API_BASE_URL || '').replace(/\/+$/, '');
 const password = process.env.STAGING_ADMIN_PASSWORD;
 assert.ok(base.startsWith('https://') && password);
 
+for (const url of [`${base}/health/ready`, 'https://sts-school-staging-ai-mock.onrender.com/health']) {
+  let ready = false;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
+      if (response.ok) { ready = true; break; }
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 2000));
+  }
+  assert.equal(ready, true, `staging dependency did not become ready: ${new URL(url).hostname}`);
+}
+
 async function request(path, options = {}) {
   const response = await fetch(`${base}${path}`, {
     method: options.method || 'GET',
