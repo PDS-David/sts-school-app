@@ -7,7 +7,7 @@
 | Subject | NERDC field/role | Current package / source-index evidence | Agent 1 package status | School offering decision |
 |---|---|---:|---|---|
 | Marketing | Business elective | 15 | Draft package created; 73 objectives mapped | Confirm school pathway |
-| Home Management | Humanities elective | 17 index rows; topic/objective total unverified | Not yet authored | Confirm school pathway |
+| Home Management | Humanities elective | 17 index rows; full PDF verifies 38 topics and 172 performance-objective locators | Candidate package drafted: 38 lessons, 172 objective locators, assessment and evidence registers | Confirm school pathway |
 | Visual Arts | Humanities elective | 22 index rows; objective total unverified | Not yet authored | Confirm school pathway |
 | Islamic Studies | Humanities/religious elective | 28 index rows; objective total unverified | Not yet authored | Confirm relevant learner offering |
 | Christian Religious Studies | Humanities/religious elective | 21 index rows; objective total unverified | Not yet authored | Confirm relevant learner offering |
@@ -21,7 +21,7 @@
 | Digital Technologies | Core compulsory subject | 17 source topic pages | Draft package created; 77 objectives mapped | Core requirement; school timetable/resources still required |
 | Citizenship and Heritage Studies | Core compulsory subject | 34 topics | Draft package created; 145 objectives mapped | Core requirement; school timetable/resources still required |
 
-For unmatched subjects, the figures above are current row counts in `topic-outcome-index.csv`, not validated counts of topics or performance objectives. A row may summarize a thematic unit rather than one objective. Reconcile the original PDF contents and every topic page before publishing topic/objective totals. Exact source filenames, page counts and SHA-256 fingerprints are recorded in `docs/ss1/sources/nerdc-october-2025/manifest.csv`. See `UNMATCHED_SUBJECT_SOURCE_INDEX_RECONCILIATION.md` for the detailed counts and verification rules.
+For unmatched subjects, index-row counts are not automatically topic or performance-objective totals. Home Management is now reconciled from its full 60-page official PDF: 38 topics and 172 numbered performance-objective locators. The other unmatched subjects remain unverified until their PDF contents and topic pages are reconciled. Exact source filenames, page counts and SHA-256 fingerprints are recorded in `docs/ss1/sources/nerdc-october-2025/manifest.csv`. See `UNMATCHED_SUBJECT_SOURCE_INDEX_RECONCILIATION.md` for the detailed counts and verification rules.
 
 ## Decision rules
 
@@ -36,7 +36,7 @@ For unmatched subjects, the figures above are current row counts in `topic-outco
 
 ## Next Agent 1 sequence
 
-1. Reconcile the PDF contents and topic pages for Home Management, Visual Arts, Islamic Studies, Christian Religious Studies and Nigerian History; do not use index-row counts as topic/objective totals.
+1. Complete visual page inspection and subject-lead review for the Home Management candidate package; its source topic/objective inventory is now reconciled. Reconcile Visual Arts, Islamic Studies, Christian Religious Studies and Nigerian History from their complete PDFs; do not use index-row counts as topic/objective totals.
 2. Complete the six trade options as separate candidate packages, preserving the one-trade selection rule.
 3. Reconcile all existing SS1 subject matches against the legacy package evidence and blockers; do not overwrite legacy evidence.
 4. Extend the same objective-register and validation approach to SS2/SS3 and Primary/JSS levels as the handed-down source packs become available.
