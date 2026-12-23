@@ -6,6 +6,9 @@
 **Source SHA-256:** f5ec1c33caf64ebc5cac6bd8cc1de00dff5414007dbc734f2127c490ef413aab  
 **Extraction method:** pdftotext -layout; 29 topic titles and page mappings checked against the table of contents.
 
+- `TOPIC_EVIDENCE_COMPLETION_REGISTER.csv`: 29 topic-level evidence records, initially `not_assessed`; the current source register is not a full objective-level enumeration.
+- `ASSESSMENT_BANK.md`: 29 topic-level practice prompts; model answers and mark allocations remain pending subject-lead review.
+
 ## Scope and coverage
 
 The source bundle contains 29 ordered topics on printed pages 1–29. This package provides 29 original learner-facing lessons. Each lesson includes the NERDC source locator, learning objectives, explanations, activities and assessment with marking guidance.
