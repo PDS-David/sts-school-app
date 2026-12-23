@@ -13912,10 +13912,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W01-02-PASTURE-Q1",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 2nd Term, Week 1-2; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Pasture and Forage Crops: Types, Uses and Management\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Explain the difference between a pasture and a forage crop, and distinguish natural pasture from established pasture.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "A pasture is the land area on which grazing animals feed. A forage crop is a plant grown or collected for livestock feed. Natural pasture develops from naturally occurring vegetation; established pasture is deliberately sown and managed with selected forage species.",
           "explanation": "The answer distinguishes the feeding area from the plant material, then compares how the two pasture types become established.",
           "marks": 4,
@@ -13942,7 +13942,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "2nd Term, Week 1-2, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Pasture and Forage Crops: Types, Uses and Management\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -13952,10 +13952,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W01-02-PASTURE-Q2",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 2nd Term, Week 1-2; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Pasture and Forage Crops: Types, Uses and Management\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "State four factors that influence pasture distribution and explain two management practices that protect pasture productivity.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Distribution factors include climate, soil conditions and biotic influences such as grazing pressure, pests and diseases. Management practices include rotational grazing, which allows grazed plants to recover, and supplying or re-seeding failed patches to restore ground cover.",
           "explanation": "Credit is awarded for distinct factors and practices linked to their effect on pasture establishment or recovery.",
           "marks": 5,
@@ -13982,7 +13982,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "2nd Term, Week 1-2, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Pasture and Forage Crops: Types, Uses and Management\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -13992,28 +13992,28 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W01-02-PASTURE-T2-PASTURE-REVIEW",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Second Term, printed pages 2-3, Evaluations on natural and artificial pasture, forage uses and grass/legume examples.",
-          "question": "Compare natural and established pasture. State five uses of forage crops and give four pasture grasses and four legumes with the botanical names recorded in the source.",
+          "question_locator": "Authored self-contained pasture assessment aligned to the NERDC topic; no unavailable school-DOC page or wording is claimed.",
+          "question": "Compare natural and established pasture. State five uses of forage crops and give four examples of pasture grasses and four examples of pasture legumes by common name. State why local identification and suitability should be checked before planting.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
-          "answer": "Natural pasture grows without deliberate sowing and usually contains mixed grasses and legumes; its source describes lower fertility, mixed or less palatable species, regeneration and trampling tolerance. Established pasture is deliberately sown and managed with selected high-quality grasses and legumes, controlled weeds and suitable proportions. Uses include livestock feed, soil cover and erosion protection, green manure, mulch, hay or silage, and bedding. Source-listed grasses include elephant grass (Pennisetum purpureum), Guinea grass (Panicum maximum), carpet grass (Axonopus compressus) and Bahama grass (Cynodon dactylon). Source-listed legumes include Centro (Centrosema pubescens), Stylo (Stylosanthes gracilis), kudzu/puero (Pueraria phaseoloides) and sun hemp (Crotalaria juncea). These botanical names are reproduced as source labels pending nomenclature review.",
-          "explanation": "Natural pasture is spontaneous and diverse; established pasture is sown and managed. Forage uses and species examples are drawn from the original pages; botanical nomenclature remains subject to the package's separate technical blocker.",
+          "answer_locator": "Authored model answer and marking rubric; botanical identity and local suitability remain subject to specialist verification.",
+          "answer": "Natural pasture develops without deliberate sowing and usually contains a mixture of naturally occurring grasses and legumes. Established pasture is deliberately sown and managed with selected forage species. Uses of forage crops include livestock feed, soil cover and erosion protection, green manure, mulch, hay or silage, and bedding. Examples of tropical pasture grasses include elephant grass, Guinea grass, carpet grass and Rhodes grass. Examples of forage legumes include Centro, Stylo, kudzu/puero and sun hemp. Common names can refer to different species in different locations; botanical identity, local adaptation, seed quality and suitability must be confirmed before planting.",
+          "explanation": "The revised question tests pasture concepts and common examples without presenting unverified botanical names as settled facts. A local subject specialist must confirm species identity and suitability before the examples are used as a planting recommendation.",
           "marks": 9,
           "marking": [
             {
-              "criterion": "Accurately compares natural and established pasture.",
+              "criterion": "Compares natural and established pasture.",
               "marks": 2
             },
             {
-              "criterion": "States five distinct forage uses.",
+              "criterion": "States five valid uses of forage crops.",
               "marks": 3
             },
             {
-              "criterion": "Gives four source-listed grass examples with botanical names.",
+              "criterion": "Names four pasture grasses by common name.",
               "marks": 2
             },
             {
-              "criterion": "Gives four source-listed legume examples with botanical names.",
+              "criterion": "Names four pasture legumes by common name.",
               "marks": 2
             }
           ],
@@ -14022,7 +14022,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Second Term, printed pages 2-3, Evaluations on natural and artificial pasture, forage uses and grass/legume examples.",
+              "locator": "Term/week topic mapping only for \"Pasture and Forage Crops: Types, Uses and Management\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14032,29 +14032,37 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W01-02-PASTURE-T2-PASTURE-REVIEW-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Second Term, printed page 5, Weekend Assignment Sections A and B.",
-          "question": "Answer the five pasture multiple-choice items and explain the classification behind each answer. Then outline three factors affecting pasture productivity.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Pasture and Forage Crops: Types, Uses and Management\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
+          "question": "Answer the following short questions: (1) Is soil pH a climatic or an edaphic factor? (2) Is relative humidity climatic or edaphic? (3) Give three examples of biotic influences on pasture. (4) What is meant by supplying a pasture? (5) Is Gamba grass a grass or a legume? State three other factors that affect pasture productivity.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
-          "answer": "Answer key: 1 D (soil pH is edaphic, not climatic); 2 D (relative humidity is climatic, not edaphic); 3 A (diseases, pests, predators and parasites are biotic); 4 B (replanting failed pasture patches is supplying); 5 D (Gamba is a grass, not a legume). Productivity factors include persistence, competitiveness, resistance to trampling and drought, seed viability, pest and disease pressure, grazing pressure and management.",
-          "explanation": "Each answer is tied to the correct factor category or pasture-establishment term. The theory response should explain how productivity factors affect persistence and forage yield.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "Soil pH is an edaphic factor. Relative humidity is a climatic factor. Biotic influences include diseases, insect pests, grazing animals, predators and parasites. Supplying means filling bare or failed patches by replanting suitable pasture species. Gamba grass is a grass. Other productivity factors include persistence, competitiveness, resistance to trampling and drought, seed viability, pest and disease pressure, grazing pressure and management.",
+          "explanation": "All terms and examples are stated in the question. The responses distinguish soil properties, atmospheric conditions, living influences and a pasture-establishment operation.",
           "marks": 8,
           "marking": [
             {
-              "criterion": "Correctly answers and explains items 1-2.",
-              "marks": 2
-            },
-            {
-              "criterion": "Correctly answers and explains items 3-4.",
-              "marks": 2
-            },
-            {
-              "criterion": "Correctly answers item 5.",
+              "criterion": "Classifies soil pH as edaphic.",
               "marks": 1
             },
             {
-              "criterion": "Explains three productivity factors.",
-              "marks": 3
+              "criterion": "Classifies relative humidity as climatic.",
+              "marks": 1
+            },
+            {
+              "criterion": "Gives three valid biotic influences.",
+              "marks": 2
+            },
+            {
+              "criterion": "Explains supplying as replanting failed patches.",
+              "marks": 1
+            },
+            {
+              "criterion": "Identifies Gamba as a grass.",
+              "marks": 1
+            },
+            {
+              "criterion": "States three valid pasture-productivity factors.",
+              "marks": 2
             }
           ],
           "provenance": [
@@ -14062,7 +14070,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Second Term, printed page 5, Weekend Assignment Sections A and B.",
+              "locator": "Term/week topic mapping only for \"Pasture and Forage Crops: Types, Uses and Management\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14108,10 +14116,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W03-FOREST-MANAGEMENT-Q1",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 2nd Term, Week 3; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Forest Management, Conservation and Regeneration\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Differentiate forestry, silviculture and forest ecology.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Forestry is the management of forests and forest resources. Silviculture is the establishment, cultivation and tending of trees. Forest ecology studies the relationships among organisms and their forest environment.",
           "explanation": "Each term describes a different but related area: resource management, tree cultivation and ecological relationships.",
           "marks": 3,
@@ -14134,7 +14142,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "2nd Term, Week 3, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Forest Management, Conservation and Regeneration\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14144,10 +14152,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W03-FOREST-MANAGEMENT-Q2",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 2nd Term, Week 3; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Forest Management, Conservation and Regeneration\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Explain natural and artificial forest regeneration and give one difference between them.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Natural regeneration restores trees from seed, seedlings or regrowth already present in or near the forest. Artificial regeneration establishes trees by deliberate planting of seedlings or other planting material. Natural regeneration uses existing reproductive material; artificial regeneration requires people to establish new planting stock.",
           "explanation": "The comparison must identify the source of new trees in each method.",
           "marks": 5,
@@ -14170,7 +14178,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "2nd Term, Week 3, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Forest Management, Conservation and Regeneration\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14180,10 +14188,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W03-FOREST-MANAGEMENT-T2-FOREST-REVIEW",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Second Term, printed pages 6-7, Forest Evaluation and Importance of Forest.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Forest Management, Conservation and Regeneration\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Define a forest, name five forest trees and explain five benefits of forests.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "A forest is a large area dominated by trees and other vegetation, providing resources and habitat. Source-listed trees include iroko, obeche, mahogany, Nigerian walnut, ebony, camwood, opepe, afara, teak and abura. Benefits include food, fuel, medicinal materials, employment, wind protection, erosion control, habitat for wildlife, tourism, raw materials, soil nutrient cycling and environmental protection.",
           "explanation": "The response combines the source definition with examples and distinct economic, ecological and social benefits.",
           "marks": 9,
@@ -14206,7 +14214,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Second Term, printed pages 6-7, Forest Evaluation and Importance of Forest.",
+              "locator": "Term/week topic mapping only for \"Forest Management, Conservation and Regeneration\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14216,29 +14224,33 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W03-FOREST-MANAGEMENT-T2-FOREST-REVIEW-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Second Term, printed pages 7-9, Forest Management, General Evaluation and Weekend Assignment.",
-          "question": "Explain forest regulation, regeneration and the taungya system; state five effects of deforestation and answer the five forest multiple-choice items.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Forest Management, Conservation and Regeneration\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
+          "question": "Define forest regulation. Distinguish natural from artificial forest regeneration. Explain the taungya system. State five harmful effects of deforestation. Finally, distinguish afforestation from selective harvesting.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
-          "answer": "Forest regulation uses rules to prevent uncontrolled felling, burning and damage to reserves. Regeneration may be natural (new trees arise from existing seed or regrowth) or artificial (people plant seedlings). In taungya, food crops are grown between young trees during early plantation establishment. Deforestation can increase erosion, reduce soil fertility and moisture, reduce habitat and biodiversity, and disrupt local water and climate conditions. MCQ key: 1 B deforestation; 2 C hibiscus; 3 A afforestation; 4 A selective exploitation/harvesting (the source's 'selective exploration' is a wording error); 5 A loamy soil.",
-          "explanation": "The answer corrects the source's terminology while preserving its intended distinction. Forest management must protect regeneration and maintain long-term forest cover.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "Forest regulation is the planned control of forest use and activities to prevent depletion and damage. Natural regeneration occurs when trees establish from existing seed, coppice or other natural regrowth; artificial regeneration involves deliberate planting or sowing by people. In taungya, food crops are cultivated between young trees during the early stages of plantation establishment under an agreed management system. Deforestation can increase soil erosion, reduce soil fertility and moisture, destroy habitats and biodiversity, disrupt water cycles and contribute to local climate change. Afforestation establishes forest on land not recently forested; selective harvesting removes selected trees while retaining the remaining forest structure.",
+          "explanation": "These are independent, self-contained questions on forest management and conservation. The answer does not rely on any missing source multiple-choice options.",
           "marks": 13,
           "marking": [
             {
-              "criterion": "Explains forest regulation and both regeneration types.",
-              "marks": 3
-            },
-            {
-              "criterion": "Explains taungya accurately.",
+              "criterion": "Defines forest regulation.",
               "marks": 2
             },
             {
-              "criterion": "States five effects of deforestation.",
-              "marks": 3
+              "criterion": "Distinguishes natural and artificial regeneration.",
+              "marks": 2
             },
             {
-              "criterion": "Answers the five MCQs with explanations.",
+              "criterion": "Explains the taungya system.",
+              "marks": 2
+            },
+            {
+              "criterion": "States five harmful effects of deforestation.",
               "marks": 5
+            },
+            {
+              "criterion": "Distinguishes afforestation from selective harvesting.",
+              "marks": 2
             }
           ],
           "provenance": [
@@ -14246,7 +14258,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Second Term, printed pages 7-9, Forest Management, General Evaluation and Weekend Assignment.",
+              "locator": "Term/week topic mapping only for \"Forest Management, Conservation and Regeneration\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14301,10 +14313,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W04-FLORICULTURE-Q1",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 2nd Term, Week 4; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Floriculture and the Cultivation of Ornamental Plants\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "What is floriculture, and state four uses of ornamental plants.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Floriculture is the production and management of flowering and ornamental plants. Uses include beautification, shade, hedges or screening, gifts, employment, landscaping and teaching.",
           "explanation": "The definition identifies the horticultural activity; the examples should be distinct uses rather than repeated forms of decoration.",
           "marks": 6,
@@ -14323,7 +14335,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "2nd Term, Week 4, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Floriculture and the Cultivation of Ornamental Plants\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14333,10 +14345,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W04-FLORICULTURE-Q2",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 2nd Term, Week 4; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Floriculture and the Cultivation of Ornamental Plants\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Describe four steps involved in establishing and maintaining an ornamental plant bed.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Select a suitable well-drained site; obtain healthy seed or vegetative planting material; prepare the bed or container and plant at suitable spacing; water after planting and continue with weeding, mulching or organic manuring, pruning and protection as required.",
           "explanation": "Credit is given for a logical sequence from site and planting-material selection to establishment and maintenance.",
           "marks": 4,
@@ -14363,7 +14375,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "2nd Term, Week 4, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Floriculture and the Cultivation of Ornamental Plants\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14373,10 +14385,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W04-FLORICULTURE-T2-FLORICULTURE-REVIEW",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Second Term, printed pages 10-12, Floriculture Evaluations and General Evaluation.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Floriculture and the Cultivation of Ornamental Plants\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Define floriculture. Group ornamental plants as trees, shrubs or flowers, give examples, and state five propagation materials or methods and five maintenance practices.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Floriculture is the production and management of ornamental plants. Source examples include ornamental trees such as royal palm and neem; shrubs such as ixora, croton and hibiscus; and flowering plants such as canna lily, marigold and sunflower. Propagation may use seeds, stem cuttings, leaves, roots, stolons or rhizomes, depending on the species. Establishment and care include selecting a well-drained site, preparing beds or containers, planting healthy material at suitable spacing, watering, providing shade where needed, weeding, organic manuring, pruning and fencing.",
           "explanation": "Plant grouping and examples follow the school source, but disputed species assignments and spellings are not treated as final taxonomy. Maintenance practices are linked to establishment and survival.",
           "marks": 10,
@@ -14403,7 +14415,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Second Term, printed pages 10-12, Floriculture Evaluations and General Evaluation.",
+              "locator": "Term/week topic mapping only for \"Floriculture and the Cultivation of Ornamental Plants\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14413,25 +14425,29 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W04-FLORICULTURE-T2-FLORICULTURE-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Second Term, printed page 12, Floriculture Weekend Assignment and Section B.",
-          "question": "Answer the five floriculture multiple-choice items and state four benefits of ornamental plants.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Floriculture and the Cultivation of Ornamental Plants\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
+          "question": "Explain three benefits of ornamental plants. Distinguish an ornamental tree, shrub and herbaceous flowering plant, giving one example of each. State two ways ornamental plants may be propagated and one important maintenance practice.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
-          "answer": "Source-intended key: 1 D ixora; 2 D casuarinas; 3 D balsam (the source's placement under ornamental trees is not supported: Impatiens balsamina is an herbaceous annual); 4 D Panicum maximum (Kew records this as a synonym of Megathyrsus maximus in Poaceae, so it is a grass, not a legume); 5 C forage crops. Benefits include decoration, shade or fencing, employment and income, gifts, food or medicinal uses, air-quality benefits and teaching. The source's 'carnality' option remains unresolved; do not memorise or silently correct it without checking the original printed text.",
-          "explanation": "The answer key preserves the source-intended options while correcting two botanical classifications using external references. Balsam is an herbaceous annual, and Panicum maximum is a grass. The ambiguous 'carnality' spelling is deliberately left unresolved pending direct inspection of the original item.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "Garden balsam (Impatiens balsamina) is a herbaceous annual flowering plant, not a tree. Cauliflower (Brassica oleracea var. botrytis) is a vegetable crop, not a shrub. Panicum maximum, also recorded as Megathyrsus maximus, is a grass, not a legume. The source spelling “carnality” remains unresolved and must not be silently changed to “carnation” without checking the original printed page.",
+          "explanation": "These are factual botanical clarifications supported by the three linked external references in the unit provenance. The source spelling “carnality” is retained as unresolved evidence. The answer is an authored supplement and does not silently alter the source text.",
           "marks": 9,
           "marking": [
             {
-              "criterion": "Correctly answers and explains items 1-2.",
-              "marks": 2
-            },
-            {
-              "criterion": "Correctly answers and explains items 3-5, noting the disputed name.",
+              "criterion": "States three valid benefits.",
               "marks": 3
             },
             {
-              "criterion": "States four distinct benefits.",
-              "marks": 4
+              "criterion": "Distinguishes a tree, shrub and herbaceous flowering plant with examples.",
+              "marks": 3
+            },
+            {
+              "criterion": "States two suitable propagation methods.",
+              "marks": 2
+            },
+            {
+              "criterion": "States one valid maintenance practice.",
+              "marks": 1
             }
           ],
           "provenance": [
@@ -14439,7 +14455,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Second Term, printed page 12, Floriculture Weekend Assignment and Section B.",
+              "locator": "Term/week topic mapping only for \"Floriculture and the Cultivation of Ornamental Plants\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14530,10 +14546,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W05-06-CROP-DISEASES-Q1",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 2nd Term, Week 5-6; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Crop Diseases: Causes, Symptoms, Transmission and Management\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Differentiate a pathogen from a physiological factor that makes a crop susceptible to disease.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "A pathogen is an infectious disease-causing organism, such as a fungus, bacterium, virus or plant-parasitic nematode. A physiological factor is a non-living condition, such as nutrient deficiency, heat, salinity or unsuitable soil moisture, that stresses the plant or increases susceptibility; it is not itself a pathogen.",
           "explanation": "The answer must separate a living infectious agent from an environmental or nutritional condition.",
           "marks": 4,
@@ -14560,7 +14576,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "2nd Term, Week 5-6, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Crop Diseases: Causes, Symptoms, Transmission and Management\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14570,10 +14586,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W05-06-CROP-DISEASES-Q2",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 2nd Term, Week 5-6; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Crop Diseases: Causes, Symptoms, Transmission and Management\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Explain four routes by which crop pathogens can spread and state one preventive practice for each.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Spread may occur through infected seed or cuttings (use clean planting material); wind or rain splash (use suitable spacing and sanitation); contaminated tools (clean tools between plants or fields); and insect vectors (monitor vectors and use integrated, crop-appropriate controls).",
           "explanation": "Each route is paired with a plausible preventive practice; prevention must be appropriate to the route.",
           "marks": 4,
@@ -14592,7 +14608,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "2nd Term, Week 5-6, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Crop Diseases: Causes, Symptoms, Transmission and Management\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14602,10 +14618,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W05-06-CROP-DISEASES-T2-DISEASE-REVIEW",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Second Term, printed pages 15-16, Disease Evaluation and General Evaluation.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Crop Diseases: Causes, Symptoms, Transmission and Management\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Define plant disease and pathogen. State four pathogen groups, three non-infectious or physiological stress factors, five effects of disease and five routes of spread.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "A plant disease is a disruption of normal plant structure or function. A pathogen is an infectious agent. Major groups include fungi, bacteria, viruses and plant-parasitic nematodes; oomycetes such as Phytophthora are a separate group. Physiological stresses include nutrient imbalance, unsuitable moisture, salinity, temperature extremes and chemical injury. Effects include reduced yield and quality, malformation, plant death and reduced income. Spread may occur through rain splash, contaminated tools, infected planting material, wind, animals, insect vectors, visitors and weeds.",
           "explanation": "The answer distinguishes infectious agents from non-living stress factors and gives distinct effects and transmission routes.",
           "marks": 10,
@@ -14632,7 +14648,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Second Term, printed pages 15-16, Disease Evaluation and General Evaluation.",
+              "locator": "Term/week topic mapping only for \"Crop Diseases: Causes, Symptoms, Transmission and Management\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14642,29 +14658,37 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W05-06-CROP-DISEASES-T2-DISEASE-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Second Term, printed page 16, Disease Weekend Assignment and Cassava Mosaic theory prompt.",
-          "question": "Answer the five disease multiple-choice items and outline cassava mosaic under causal agent, transmission, symptoms and control.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Crop Diseases: Causes, Symptoms, Transmission and Management\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
+          "question": "Identify the general pathogen group responsible for maize rust and the pathogen group responsible for groundnut rosette. Explain why Phytophthora is not classified as a true fungus. Name the organism group that causes root-knot disease. Then describe cassava mosaic under four headings: causal agent, transmission, symptoms and control.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
-          "answer": "Source-intended key: 1 A algae (the item is over-general because some algae can cause plant disease); 2 B fungi (maize rust); 3 B virus (groundnut rosette); 4 C is the traditional source option for cocoa black pod; Phytophthora species include P. palmivora and P. megakarya, and are oomycetes rather than true fungi; 5 A nematode (root-knot). Cassava mosaic is caused by cassava mosaic begomoviruses, transmitted mainly by whiteflies and infected stem cuttings; symptoms include mosaic/mottling, leaf distortion and stunting. Control includes resistant varieties, clean planting material, removal of infected plants and integrated whitefly management.",
-          "explanation": "Two source MCQs are scientifically over-general or use outdated pathogen grouping; the answer explains the expected school response and the correction. Cocoa black pod is associated with Phytophthora species, which are oomycetes. The cassava mosaic response separates causal agent, transmission, symptoms and control.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "Maize rust is caused by fungi. Groundnut rosette is caused by a virus complex. Phytophthora belongs to the oomycetes (water moulds), a group distinct from true fungi. Root-knot disease is caused by plant-parasitic nematodes, especially Meloidogyne species. Cassava mosaic is caused by cassava mosaic begomoviruses. It is transmitted mainly by whiteflies and infected stem cuttings. Symptoms include leaf mosaic or mottling, leaf distortion and stunting. Management includes resistant varieties, clean planting materials, removal of infected plants and integrated whitefly management.",
+          "explanation": "The question provides the disease examples and required headings. It tests pathogen classification and a complete disease-management outline without depending on absent multiple-choice stems.",
           "marks": 9,
           "marking": [
             {
-              "criterion": "Answers items 1-3 with explanations.",
-              "marks": 3
-            },
-            {
-              "criterion": "Explains the Phytophthora classification issue for item 4.",
+              "criterion": "Identifies fungi as the cause group for maize rust.",
               "marks": 1
             },
             {
-              "criterion": "Answers item 5.",
+              "criterion": "Identifies a virus as the cause group for groundnut rosette.",
               "marks": 1
             },
             {
-              "criterion": "Covers all four cassava mosaic headings.",
-              "marks": 4
+              "criterion": "Explains the oomycete distinction.",
+              "marks": 2
+            },
+            {
+              "criterion": "Identifies nematodes as the root-knot cause group.",
+              "marks": 1
+            },
+            {
+              "criterion": "Covers cassava mosaic causal agent and transmission.",
+              "marks": 2
+            },
+            {
+              "criterion": "States symptoms and suitable control.",
+              "marks": 2
             }
           ],
           "provenance": [
@@ -14672,7 +14696,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Second Term, printed page 16, Disease Weekend Assignment and Cassava Mosaic theory prompt.",
+              "locator": "Term/week topic mapping only for \"Crop Diseases: Causes, Symptoms, Transmission and Management\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14835,24 +14859,28 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-Q1",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 2nd Term, Week 7-8; not represented as a verbatim source question.",
-          "question": "Distinguish chewing insects, piercing-and-sucking insects and stem borers by the way they damage crops.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Crop Pests: Types, Damage and Economic Importance\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
+          "question": "Describe the difference between chewing and piercing-and-sucking insect mouthparts. Explain why “stem borer” describes a feeding habit or damage location rather than a separate mouthpart type.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
-          "answer": "Chewing insects remove pieces of leaves or other plant tissue; piercing-and-sucking insects pierce plant tissue and withdraw sap; stem borers tunnel into stems and may damage internal tissues and interrupt movement of water or nutrients.",
-          "explanation": "The distinction is based on feeding mechanism and the resulting type of injury.",
-          "marks": 3,
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
+          "answer": "Chewing mouthparts bite, cut and grind plant tissue. Piercing-and-sucking mouthparts use slender structures to pierce plant tissue and withdraw sap or other fluids. “Stem borer” describes an insect larva that feeds within a stem; it is not a mouthpart category. Many stem-borer larvae have chewing mouthparts.",
+          "explanation": "The assessment separates anatomical mouthpart classification from the location or manner in which an insect damages a crop. Local pest examples must be confirmed by the subject specialist before being used as definitive identification keys.",
+          "marks": 4,
           "marking": [
             {
-              "criterion": "Describes chewing damage.",
+              "criterion": "Describes the action of chewing mouthparts.",
               "marks": 1
             },
             {
-              "criterion": "Describes piercing-and-sucking damage.",
+              "criterion": "Describes the action of piercing-and-sucking mouthparts.",
               "marks": 1
             },
             {
-              "criterion": "Describes boring damage.",
+              "criterion": "Explains that stem borer is a feeding/damage description, not a mouthpart type.",
+              "marks": 1
+            },
+            {
+              "criterion": "Notes that stem-borer larvae commonly have chewing mouthparts.",
               "marks": 1
             }
           ],
@@ -14861,7 +14889,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "2nd Term, Week 7-8, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Crop Pests: Types, Damage and Economic Importance\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14871,10 +14899,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-Q2",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 2nd Term, Week 7-8; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Crop Pests: Types, Damage and Economic Importance\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "State four ways crop pests can reduce the quantity or value of farm produce.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Pests can destroy leaves and reduce photosynthesis; bore into stems, fruits or tubers; damage or consume stored grains; and transmit disease or contaminate produce. These activities can reduce yield, quality and market price.",
           "explanation": "Any four distinct, correctly explained forms of loss are acceptable.",
           "marks": 4,
@@ -14901,7 +14929,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "2nd Term, Week 7-8, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Crop Pests: Types, Damage and Economic Importance\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14911,25 +14939,29 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-T2-PESTS-REVIEW",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Second Term, printed pages 17 and 20, Pest Evaluation, General Evaluation and Economic Importance.",
-          "question": "Define crop pest, list five pest groups, classify insect pests by feeding damage and explain five economic effects of pests.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Crop Pests: Types, Damage and Economic Importance\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
+          "question": "Define a crop pest. State four organism groups that may contain crop pests. Distinguish chewing from piercing-and-sucking insect mouthparts and explain four ways pests affect crop yield, quality or farm income.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
-          "answer": "A crop pest is an organism that causes damage to a crop or stored produce. Groups include insects, birds, rodents, monkeys or other mammals, humans and plant-parasitic nematodes. Insects may be chewing, piercing-and-sucking or boring pests. Pests reduce yield and quality, damage stored produce, transmit pathogens, cause injury that allows infection, raise control costs, reduce marketability and farm profit, and can kill plants.",
-          "explanation": "The classification is based on feeding or injury pattern; not every organism found in a field is automatically a pest.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
+          "answer": "A crop pest is an organism that damages crops or stored produce and causes or may cause economic loss. Groups include insects, birds, rodents and plant-parasitic nematodes; some mammals may also damage crops in particular settings. Chewing insects bite and remove plant tissue, while piercing-and-sucking insects pierce tissues and withdraw sap. Pests may reduce photosynthesis, bore into stems/fruits/tubers, damage stored produce, transmit pathogens, contaminate produce, raise control costs and reduce marketable yield or farm income.",
+          "explanation": "This assessment tests the biological group and mouthpart distinction separately from the location or type of crop damage. It avoids treating humans as a biological pest group and does not present “boring” as a mouthpart type.",
           "marks": 10,
           "marking": [
             {
-              "criterion": "Defines crop pest and lists five pest groups.",
+              "criterion": "Defines a crop pest in terms of crop/stored-produce damage.",
               "marks": 2
             },
             {
-              "criterion": "Explains the three insect-pest classes.",
-              "marks": 3
+              "criterion": "States four valid pest organism groups.",
+              "marks": 2
             },
             {
-              "criterion": "Explains five economic effects.",
-              "marks": 5
+              "criterion": "Distinguishes chewing from piercing-and-sucking mouthparts.",
+              "marks": 2
+            },
+            {
+              "criterion": "Explains four valid effects on yield, quality or income.",
+              "marks": 4
             }
           ],
           "provenance": [
@@ -14937,7 +14969,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Second Term, printed pages 17 and 20, Pest Evaluation, General Evaluation and Economic Importance.",
+              "locator": "Term/week topic mapping only for \"Crop Pests: Types, Damage and Economic Importance\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -14947,25 +14979,33 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-T2-PESTS-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Second Term, printed page 20, Pest Weekend Assignment and Cocoa Mirid/Monkey Evaluation.",
-          "question": "Answer the five pest multiple-choice items and describe two safe control measures for cocoa mirids and two for crop-raiding monkeys.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Crop Pests: Types, Damage and Economic Importance\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
+          "question": "Classify each of the following: (1) a monkey raiding a maize field, (2) a cocoa capsid, (3) a maize stem borer, and (4) a cotton strain bug. For each insect pest, state its main feeding-damage type. Then give two safe, non-poisoning ways to reduce crop damage by monkeys and two principles of integrated management for cocoa mirids.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
-          "answer": "Answer key: 1 D pests; 2 D monkey (not a rodent); 3 B capsids (piercing-and-sucking, not chewing); 4 A cereals (stem borers attack cereal stems); 5 C piercing-and-sucking (cotton strainers and mealybugs). For cocoa mirids, monitor and identify the pest, assess damage and beneficial organisms, and prioritise crop-appropriate non-chemical and integrated controls. If a chemical intervention is justified, verify that the exact product is currently registered for the intended crop and target pest in Nigeria; follow its current label, required protective precautions and pre-harvest interval. Do not use historic trade names from the school source as recommendations. For monkeys, use secure fencing or crop protection, non-injurious deterrents and coordinated habitat-aware management; do not recommend poisoning or indiscriminate killing.",
-          "explanation": "The answer prioritises monitoring and non-chemical IPM, then requires current Nigerian registration and label compliance for any chemical use. NAFDAC's current banned list must be checked; no product or dose is endorsed.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "A monkey is a mammal. A cocoa capsid is an insect pest that feeds by piercing and sucking. A maize stem borer is an insect whose larva bores into stems. A cotton strain bug is a piercing-and-sucking insect. Crop damage by monkeys may be reduced through secure crop protection or fencing and non-injurious deterrents combined with locally coordinated habitat-aware management. Integrated pest management (IPM) for cocoa mirids should begin with correct identification and monitoring, conservation of beneficial organisms, crop-appropriate cultural and biological measures, and a pesticide only if currently registered for the crop and target pest and used strictly according to its label.",
+          "explanation": "The task identifies the organisms directly and asks for their classification and safe management. Integrated pest management (IPM) combines monitoring, cultural and biological measures, and only a currently registered, label-compliant pesticide where justified. It does not reuse historic pesticide trade names or presume that a pesticide is suitable.",
           "marks": 9,
           "marking": [
             {
-              "criterion": "Correctly answers all five MCQs.",
-              "marks": 5
+              "criterion": "Classifies monkey as a mammal.",
+              "marks": 1
             },
             {
-              "criterion": "States two safe cocoa-mirid controls.",
+              "criterion": "Classifies capsid and cotton strain bug as piercing-and-sucking pests.",
               "marks": 2
             },
             {
-              "criterion": "States two safe monkey-management measures.",
+              "criterion": "Identifies stem-borer damage as boring.",
+              "marks": 1
+            },
+            {
+              "criterion": "Gives two safe monkey-management measures.",
               "marks": 2
+            },
+            {
+              "criterion": "States two sound IPM principles for cocoa mirids.",
+              "marks": 3
             }
           ],
           "provenance": [
@@ -14973,7 +15013,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Second Term, printed page 20, Pest Weekend Assignment and Cocoa Mirid/Monkey Evaluation.",
+              "locator": "Term/week topic mapping only for \"Crop Pests: Types, Damage and Economic Importance\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15073,10 +15113,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W09-PEST-CONTROL-Q1",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 2nd Term, Week 9; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Prevention and Control of Crop Pests\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Explain the four broad methods of crop-pest control and give one example of each.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Physical control removes or excludes pests, for example hand-picking or barriers. Cultural control changes farm practices, for example crop rotation or sanitation. Biological control uses natural enemies to suppress pests. Chemical control uses a correctly selected pesticide against an identified target pest.",
           "explanation": "Each method must be distinguished by how it works and paired with a suitable example.",
           "marks": 4,
@@ -15103,7 +15143,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "2nd Term, Week 9, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Prevention and Control of Crop Pests\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15113,10 +15153,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W09-PEST-CONTROL-Q2",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 2nd Term, Week 9; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Prevention and Control of Crop Pests\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "State four safety checks that must be made before a pesticide is used on a crop.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Confirm the pest and crop; check that the product is currently registered and labelled for that use; read and follow the label including dose, protective equipment and withholding period; and protect people, livestock, pollinators and water by preventing drift, spills and unsafe disposal.",
           "explanation": "Safety checks must be specific and must not rely on a remembered trade name or an unverified dose.",
           "marks": 4,
@@ -15143,7 +15183,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "2nd Term, Week 9, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Prevention and Control of Crop Pests\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15153,10 +15193,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W09-PEST-CONTROL-T2-PEST-CONTROL-REVIEW",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Second Term, printed pages 21-23, Pest-Control Evaluations and General Evaluation.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Prevention and Control of Crop Pests\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Explain physical, cultural, biological and chemical pest control, giving examples, and discuss two possible side effects of each method.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Physical control removes or excludes pests by hand-picking, traps, barriers or scare devices. Cultural control changes farming practice through rotation, sanitation, timely planting/harvesting and resistant varieties. Biological control uses natural enemies. Chemical control uses a correctly selected registered pesticide. Risks include injury to beneficial organisms, human or animal exposure, residues and water contamination (chemical); introduced organisms attacking non-target species or upsetting ecosystems (biological); fire escaping and damaging soil or beneficial organisms (burning); and injury to workers or wildlife from unsuitable physical methods. Pesticide classes include insecticides, rodenticides, avicides and nematicides.",
           "explanation": "Control methods are distinguished by mechanism. Side effects are matched to the method; chemical products must not be recommended by old trade name or guesswork.",
           "marks": 8,
@@ -15179,7 +15219,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Second Term, printed pages 21-23, Pest-Control Evaluations and General Evaluation.",
+              "locator": "Term/week topic mapping only for \"Prevention and Control of Crop Pests\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15189,29 +15229,37 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W09-PEST-CONTROL-T2-PEST-CONTROL-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Second Term, printed pages 22-23, Pest-Control Weekend Assignment and General Evaluation.",
-          "question": "Answer the five pest-control multiple-choice items and explain whether formulation type alone identifies an insecticide's mode of action.",
+          "question_locator": "Authored supplement aligned to the 2nd Term school unit \"Prevention and Control of Crop Pests\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
+          "question": "Explain physical, cultural, biological and chemical methods of crop-pest control, giving one example of each. Distinguish pesticide formulation from mode of action, using one example to show why the two descriptions are not interchangeable.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
-          "answer": "Answer key: 1 B birds (avicides); 2 the question has no scientifically valid single answer because liquid formulation does not establish systemic action; 3 C burrowing/boring (weevils); 4 B earthworm (generally beneficial, not a crop pest); 5 A butterfly is the intended exception in the source's adult-stage framing, but the item is ambiguous because caterpillars chew leaves. Powder, liquid, granule and gas describe formulation or physical form; contact, stomach and systemic describe different exposure or action properties and cannot be inferred from formulation alone.",
-          "explanation": "The answer refuses to reinforce a false mapping. The source question is retained as a documented correction, not as an endorsed fact.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "Physical control removes or excludes pests through hand-picking, traps or barriers. Cultural control changes farm practices through rotation, sanitation, timely planting or resistant varieties. Biological control uses natural enemies such as predators, parasitoids or pathogens. Chemical control uses an appropriate pesticide that is currently registered for the intended crop and pest and is applied according to its label. Formulation describes the physical form in which a product is supplied, such as powder, granule or liquid. Mode of action describes how the active ingredient affects the pest, for example through contact, ingestion or systemic action. A liquid formulation is not necessarily systemic; formulation alone does not identify mode of action.",
+          "explanation": "The question is self-contained and avoids the scientifically invalid inference that a liquid pesticide must be systemic. Chemical control remains subordinate to current registration, label compliance and IPM.",
           "marks": 7,
           "marking": [
             {
-              "criterion": "Answers avicide, weevil and earthworm items.",
-              "marks": 3
-            },
-            {
-              "criterion": "Identifies the liquid-formulation question as invalid.",
+              "criterion": "Explains physical control with an example.",
               "marks": 1
             },
             {
-              "criterion": "Explains the butterfly life-stage ambiguity.",
+              "criterion": "Explains cultural control with an example.",
               "marks": 1
             },
             {
-              "criterion": "States the difference between formulation and mode of action.",
+              "criterion": "Explains biological control with an example.",
+              "marks": 1
+            },
+            {
+              "criterion": "Explains chemical control with a safe registration/label condition.",
+              "marks": 1
+            },
+            {
+              "criterion": "Distinguishes formulation from mode of action.",
               "marks": 2
+            },
+            {
+              "criterion": "Explains why a liquid formulation does not prove systemic action.",
+              "marks": 1
             }
           ],
           "provenance": [
@@ -15219,7 +15267,7 @@
               "source_id": "SS23-SRC-cd612ad10f40",
               "source_sha256": "cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Second Term, printed pages 22-23, Pest-Control Weekend Assignment and General Evaluation.",
+              "locator": "Term/week topic mapping only for \"Prevention and Control of Crop Pests\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Second Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15283,10 +15331,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W01-02-WEEDS-Q1",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 3rd Term, Week 1-2; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Common Farm Weeds: Effects, Dispersal and Control\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Explain four ways weeds can reduce crop production.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Weeds compete with crops for light, water, nutrients and space; they may harbour pests or pathogens; interfere with field operations; and reduce produce quality or contaminate harvested material.",
           "explanation": "The answer should identify distinct mechanisms of competition or loss rather than repeat the same effect.",
           "marks": 4,
@@ -15313,7 +15361,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "3rd Term, Week 1-2, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Common Farm Weeds: Effects, Dispersal and Control\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15323,10 +15371,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W01-02-WEEDS-Q2",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 3rd Term, Week 1-2; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Common Farm Weeds: Effects, Dispersal and Control\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Describe four methods by which weed seeds or fruits are dispersed.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Wind carries light, winged or feathery seeds; water transports floating or water-resistant fruits; animals carry hooked or sticky seeds on their bodies or disperse seeds after eating fruits; and explosive dehiscence scatters seeds when dry pods split.",
           "explanation": "Each method is linked to a plausible dispersal mechanism.",
           "marks": 4,
@@ -15353,7 +15401,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "3rd Term, Week 1-2, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Common Farm Weeds: Effects, Dispersal and Control\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15363,10 +15411,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W01-02-WEEDS-T3-WEEDS-REVIEW",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Third Term, printed pages 2-4, Weed Evaluations and General Evaluation.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Common Farm Weeds: Effects, Dispersal and Control\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "State five benefits and five harmful effects of weeds, explain four seed-dispersal methods and give five reasons weeds are difficult to eradicate.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Benefits can include forage, food, medicinal materials, green manure, mulch, compost and materials for mats or baskets. Harmful effects include competition for light, water, nutrients and space, harbouring pests, interfering with field work, reducing yield and contaminating produce. Dispersal occurs by wind, animals, water and explosive pod splitting. Weeds are difficult to eradicate because they grow vigorously, produce many seeds, retain viable dormant seed, disperse efficiently, reproduce vegetatively and may have short life cycles.",
           "explanation": "The answer balances benefits and harms and connects each dispersal method to its mechanism. Weed-control difficulty is explained by reproductive and survival traits.",
           "marks": 10,
@@ -15389,7 +15437,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Third Term, printed pages 2-4, Weed Evaluations and General Evaluation.",
+              "locator": "Term/week topic mapping only for \"Common Farm Weeds: Effects, Dispersal and Control\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15399,21 +15447,37 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W01-02-WEEDS-T3-WEEDS-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Third Term, printed page 4, Weed Weekend Assignment and Theory.",
-          "question": "Answer the five weed multiple-choice items and describe four weed-control methods.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Common Farm Weeds: Effects, Dispersal and Control\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
+          "question": "Define a weed in the context of crop production. Explain four ways weed seeds or fruits may be dispersed. Distinguish manual/mechanical, cultural, biological and chemical weed control, giving one example of each.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
-          "answer": "Answer key: 1 B weed (a plant growing where it is not wanted in the crop); 2 C explosive mechanism (the source identifies Centro and related legumes with pod splitting); 3 D hoeing (physical/manual rather than cultural); 4 B mulching (cultural rather than physical); 5 C short life cycle. Control methods include mechanical, manual/physical, biological, cultural and chemical control; select the method for the weed and crop and avoid non-selective damage.",
-          "explanation": "The answer distinguishes cultural from physical practices and notes that herbicides require crop-specific registered use.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "A weed is a plant growing where it is not wanted and causing or likely to cause harm or interference. Seeds or fruits may be dispersed by wind, water, animals and explosive splitting of dry fruits or pods. Manual/mechanical control includes hand-pulling, hoeing or cultivation. Cultural control includes crop rotation, mulching, cover crops and suitable spacing. Biological control uses natural enemies or specific biological agents. Chemical control uses an appropriate herbicide according to its current label and only where registered and suitable for the crop and target weed.",
+          "explanation": "The assessment provides its own definition and required categories. It does not depend on the missing school multiple-choice stems or answer letters.",
           "marks": 9,
           "marking": [
             {
-              "criterion": "Answers all five MCQs with reasons.",
-              "marks": 5
+              "criterion": "Defines a weed in crop-production context.",
+              "marks": 1
             },
             {
-              "criterion": "Explains four control methods.",
+              "criterion": "Explains four seed/fruit dispersal methods.",
               "marks": 4
+            },
+            {
+              "criterion": "Distinguishes manual/mechanical control with an example.",
+              "marks": 1
+            },
+            {
+              "criterion": "Distinguishes cultural control with an example.",
+              "marks": 1
+            },
+            {
+              "criterion": "Distinguishes biological control with an example.",
+              "marks": 1
+            },
+            {
+              "criterion": "Distinguishes chemical control with a safe-use condition.",
+              "marks": 1
             }
           ],
           "provenance": [
@@ -15421,7 +15485,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Third Term, printed page 4, Weed Weekend Assignment and Theory.",
+              "locator": "Term/week topic mapping only for \"Common Farm Weeds: Effects, Dispersal and Control\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15467,10 +15531,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W03-04-CROP-IMPROVEMENT-Q1",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 3rd Term, Week 3-4; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Crop Improvement: Genetics, Selection and Breeding\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Distinguish genotype from phenotype and homozygous from heterozygous.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Genotype is the genetic constitution or allele combination of an organism for a trait; phenotype is the observable expression of the trait. Homozygous means the two alleles at a gene locus are the same, while heterozygous means they are different.",
           "explanation": "The answer gives both distinctions and uses allele language accurately.",
           "marks": 4,
@@ -15497,7 +15561,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "3rd Term, Week 3-4, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Crop Improvement: Genetics, Selection and Breeding\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15507,10 +15571,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W03-04-CROP-IMPROVEMENT-Q2",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 3rd Term, Week 3-4; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Crop Improvement: Genetics, Selection and Breeding\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Compare introduction, selection and hybridisation as crop-improvement methods.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Introduction brings a variety into a new area for evaluation and possible cultivation. Selection chooses plants with desirable traits from an existing population. Hybridisation crosses selected, genetically different parents to combine traits in offspring. Each method requires evaluation for adaptation, performance and unwanted risks.",
           "explanation": "Credit is given for a correct description of each method and a relevant evaluation consideration.",
           "marks": 4,
@@ -15537,7 +15601,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "3rd Term, Week 3-4, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Crop Improvement: Genetics, Selection and Breeding\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15547,10 +15611,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W03-04-CROP-IMPROVEMENT-T3-CROP-IMPROVEMENT-REVIEW",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Third Term, printed pages 5-7, Genetics Evaluation, Mendelian Laws and General Evaluation.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Crop Improvement: Genetics, Selection and Breeding\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "State five aims of crop improvement, define genotype, phenotype, allele, homozygous and heterozygous, and explain Mendel's laws with the limitation of independent assortment.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Aims include higher yield, improved quality and nutrition, adaptation, early maturity, uniformity and resistance to pests and diseases. Genotype is an organism's allele combination; phenotype is its observable expression in an environment; an allele is an alternative form of a gene; homozygous means two identical alleles at a locus; heterozygous means two different alleles. Segregation states that the two alleles of a gene separate during gamete formation. Independent assortment applies when genes assort independently; linked genes may be inherited together.",
           "explanation": "The answer corrects the source's oversimplified statement that all characters are inherited independently and uses allele terminology accurately.",
           "marks": 10,
@@ -15573,7 +15637,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Third Term, printed pages 5-7, Genetics Evaluation, Mendelian Laws and General Evaluation.",
+              "locator": "Term/week topic mapping only for \"Crop Improvement: Genetics, Selection and Breeding\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15583,28 +15647,28 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W03-04-CROP-IMPROVEMENT-T3-CROP-IMPROVEMENT-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Third Term, printed pages 6-7, Crop-Improvement General Evaluation and Weekend Assignment.",
-          "question": "Compare introduction, selection and hybridisation; state two advantages of breeding, two ways to improve productivity and answer the source's weekend multiple-choice item.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Crop Improvement: Genetics, Selection and Breeding\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
+          "question": "Define a gene and state why genes are described as units of inheritance. Compare introduction, selection and hybridisation as crop-improvement methods. State two possible benefits of successful crop breeding and two farm practices that can improve crop productivity.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
-          "answer": "Introduction brings a variety into a new area for evaluation; selection chooses plants with desired traits; hybridisation crosses genetically different parents of the same species. Breeding may produce hybrid vigour and faster-growing progeny, but inbreeding can reduce vigour. Productivity can improve through timely planting, suitable cultivation, manure/fertiliser, pest and disease control and adapted resistant varieties. Weekend answer: C genes are the unit of inheritance.",
-          "explanation": "The answer distinguishes the three methods and avoids treating introduction as automatically successful; new varieties must be evaluated for adaptation and biosecurity.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "A gene is a segment of genetic material that contributes to the inheritance of a characteristic; genes are described as units of inheritance because they are passed from parents to offspring and influence inherited traits. Introduction brings a variety into a new area for evaluation; selection chooses plants with desirable traits from an existing population; hybridisation crosses selected genetically different parents to combine traits. Successful breeding may improve yield, quality, adaptation, maturity or resistance. Farm productivity may also be improved through timely planting, suitable soil and water management, balanced nutrient supply, weed control and integrated pest and disease management.",
+          "explanation": "This is an independently authored structured assessment. It replaces a reference to unavailable source weekend multiple-choice wording with complete prompts and an answer guide.",
           "marks": 8,
           "marking": [
             {
-              "criterion": "Explains introduction, selection and hybridisation.",
+              "criterion": "Defines a gene and explains its role in inheritance.",
+              "marks": 2
+            },
+            {
+              "criterion": "Compares introduction, selection and hybridisation.",
               "marks": 3
             },
             {
-              "criterion": "States two breeding advantages.",
+              "criterion": "States two possible benefits of crop breeding.",
               "marks": 2
             },
             {
-              "criterion": "States two productivity practices.",
-              "marks": 2
-            },
-            {
-              "criterion": "Answers and explains the gene MCQ.",
+              "criterion": "States two sound farm practices to improve productivity.",
               "marks": 1
             }
           ],
@@ -15613,7 +15677,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Third Term, printed pages 6-7, Crop-Improvement General Evaluation and Weekend Assignment.",
+              "locator": "Term/week topic mapping only for \"Crop Improvement: Genetics, Selection and Breeding\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15668,10 +15732,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-Q1",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 3rd Term, Week 5-6; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Basic Agricultural Economics: Demand, Supply and Diminishing Returns\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "A farmer spends limited funds on fertiliser instead of repairing a store. Explain the opportunity cost of this decision.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "The opportunity cost is the value of the best alternative forgone. In this example it is the benefit the farmer would have gained from repairing the store, such as reduced storage loss, if that was the next-best use of the funds.",
           "explanation": "The answer identifies the forgone alternative, not simply the money spent on fertiliser.",
           "marks": 3,
@@ -15694,7 +15758,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "3rd Term, Week 5-6, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Basic Agricultural Economics: Demand, Supply and Diminishing Returns\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15704,12 +15768,12 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-Q2",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 3rd Term, Week 5-6; not represented as a verbatim source question.",
-          "question": "Using the source's output sequence for variable inputs 1 to 8, calculate marginal product for the fourth input and average product at input 4.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Basic Agricultural Economics: Demand, Supply and Diminishing Returns\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
+          "question": "A farm worker records the following total maize output when different numbers of workers are employed for the same working period: 1 worker — 20 kg; 2 workers — 34 kg; 3 workers — 46 kg; 4 workers — 60 kg. Calculate (a) the marginal product of the fourth worker and (b) the average product when four workers are employed.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
-          "answer": "At input 3, total product is 46 kg; at input 4, total product is 60 kg. Marginal product of the fourth input is 60 - 46 = 14 kg. Average product at input 4 is 60 / 4 = 15 kg per unit of variable input.",
-          "explanation": "Marginal product is the change in total output between adjacent input levels; average product is total output divided by the current variable-input quantity.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
+          "answer": "(a) Marginal product of the fourth worker = 60 kg − 46 kg = 14 kg. (b) Average product at four workers = 60 kg ÷ 4 = 15 kg per worker.",
+          "explanation": "The question provides all output values required. Marginal product is the change in total output when one additional worker is employed; average product is total output divided by the number of workers.",
           "marks": 4,
           "marking": [
             {
@@ -15730,7 +15794,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "3rd Term, Week 5-6, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Basic Agricultural Economics: Demand, Supply and Diminishing Returns\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15740,28 +15804,28 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-Q3",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored calculation exercise using the original Third Term printed page 12 fertilizer and maize-yield table.",
-          "question": "Using the source table, calculate marginal product per bag when fertilizer input rises from 8 to 12 bags, and calculate average product at 12 bags.",
+          "question_locator": "Authored assessment using the visually inspected legacy SS2 Agricultural Science Third Term source table (printed pp.12–13). The question is an authored task, not a verbatim source question.",
+          "question": "The legacy school source gives the following fertiliser-input and maize-yield data. Fertiliser input (bags): 0, 4, 8, 12, 16, 20, 24, 28, 32, 36. Maize yield (kg): 8, 24, 48, 80, 120, 150, 170, 180, 180, 170. Using the table, calculate (a) marginal product per additional bag when input rises from 8 to 12 bags and (b) average product per bag at 12 bags. State why marginal and average product at zero input are undefined.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored calculation and marking guide based on the source table; subject-lead review pending.",
-          "answer": "At 8 bags, total maize yield is 48 kg; at 12 bags it is 80 kg. Marginal product per bag = (80 − 48) ÷ (12 − 8) = 32 ÷ 4 = 8 kg per bag. Average product at 12 bags = 80 ÷ 12 = 6.67 kg per bag (to 2 decimal places).",
-          "explanation": "Marginal product is the change in total output divided by the change in the variable input. Average product is total output divided by the total quantity of variable input. Units must be stated: kilograms of maize per bag of fertilizer.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
+          "answer": "From 8 to 12 bags, marginal product per additional bag = (80 − 48) ÷ (12 − 8) = 32 ÷ 4 = 8 kg per bag. At 12 bags, average product = 80 ÷ 12 = 6.67 kg per bag (to two decimal places). At zero input, division by zero is undefined, so average product is undefined; marginal product at zero input has no preceding positive input level in the table from which to calculate an increment.",
+          "explanation": "The complete table is reproduced as source data from the visually inspected legacy school DOC, printed pp.12–13. The assessment wording, calculations and marking guide are authored. The source table's marginal-product sequence for inputs 4–36 is 4, 6, 8, 10, 7.5, 5, 2.5, 0 and −2.5 kg per bag; marginal and average product at zero input are undefined.",
           "marks": 4,
           "marking": [
             {
-              "criterion": "States MP = change in total product ÷ change in input.",
+              "criterion": "Identifies the relevant source values: 48 kg at 8 bags and 80 kg at 12 bags.",
               "marks": 1
             },
             {
-              "criterion": "Substitutes (80 − 48) ÷ (12 − 8) correctly.",
+              "criterion": "Calculates the input difference as 4 bags and output difference as 32 kg.",
               "marks": 1
             },
             {
-              "criterion": "Calculates MP as 8 kg per bag.",
+              "criterion": "Calculates marginal product as 8 kg per additional bag.",
               "marks": 1
             },
             {
-              "criterion": "Calculates AP as 80 ÷ 12 = 6.67 kg per bag.",
+              "criterion": "Calculates average product at 12 bags as 80 ÷ 12 = 6.67 kg per bag.",
               "marks": 1
             }
           ],
@@ -15770,7 +15834,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Third Term, printed page 12, Class Activity (WAEC PQ), fertilizer and maize-yield input-output table.",
+              "locator": "Legacy SS2 Agricultural Science Third Term DOC, printed pp.12–13: fertiliser-input/maize-yield table visually inspected; authored calculation task aligned to the source data.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15780,10 +15844,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-T3-ECONOMICS-REVIEW",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Third Term, printed pages 9-10, Demand and Supply Evaluations.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Basic Agricultural Economics: Demand, Supply and Diminishing Returns\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Define demand and supply, state the laws of demand and supply, and list five factors affecting each.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Demand is the quantity consumers are willing and able to buy at different prices over a period, other things equal. The law of demand states that higher price generally leads to lower quantity demanded. Demand factors include income, tastes, population, prices of related goods, expectations, festivals and taxation. Supply is the quantity producers are willing and able to offer at different prices over a period. The law of supply states that higher price generally leads to greater quantity supplied. Supply factors include input costs, technology, weather, taxes, government policy, related-goods prices, natural disasters and number of producers.",
           "explanation": "The answer distinguishes a demand schedule/curve from a supply schedule/curve and states the inverse and direct relationships respectively.",
           "marks": 8,
@@ -15810,7 +15874,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Third Term, printed pages 9-10, Demand and Supply Evaluations.",
+              "locator": "Term/week topic mapping only for \"Basic Agricultural Economics: Demand, Supply and Diminishing Returns\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15820,29 +15884,41 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-T3-ECONOMICS-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Third Term, printed pages 12-13, Diminishing Returns Class Activity, General Evaluation and Weekend Assignment.",
-          "question": "Explain diminishing returns, distinguish TP, MP and AP, and answer the five source multiple-choice items.",
+          "question_locator": "Authored structured assessment aligned to the legacy SS2 Agricultural Science Third Term source examples; printed pp.12–13 were visually inspected. No original question wording is claimed.",
+          "question": "Answer all parts. (A) Choose the best answer for each item. (1) When the price of a good rises, its quantity demanded generally: A. rises; B. falls; C. remains fixed in every case; D. becomes unlimited. (2) An increase in population will generally: A. increase market demand; B. reduce all demand; C. eliminate supply; D. have no possible effect on demand. (3) Opportunity cost is: A. the value of the best alternative forgone; B. every cost added together; C. only the cash paid; D. the selling price. (4) In the short run: A. at least one factor of production is fixed; B. every factor is variable; C. no factor can change; D. production must stop. (5) Which is a variable input in poultry production? A. land; B. feed; C. poultry house; D. incubator. (B) Define total product (TP), marginal product (MP) and average product (AP), and give the formulas for MP and AP. Using the source data below, calculate MP per bag between 8 and 12 bags and AP per bag at 12 bags. Input (bags): 4, 8, 12, 16. Output (kg): 24, 48, 80, 120. Explain zero and negative marginal product.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
-          "answer": "The law of diminishing returns applies in the short run when at least one factor is fixed; successive units of a variable input eventually add less to total output. TP is total output; MP = change in TP ÷ change in variable input; AP = TP ÷ units of variable input. MCQ key: 1 B lower quantity demanded; 2 A high demand with population increase, other things equal; 3 A opportunity cost is the value of the best forgone alternative; 4 A short run has at least one fixed factor; 5 B feed is a variable poultry input. The page 12-13 fertilizer table gives MP per bag 4, 6, 8, 10, 7.5, 5, 2.5, 0 and -2.5 kg; AP values are 6, 6, 6.67, 7.5, 7.5, 7.08, 6.43, 5.63 and 4.72 kg per bag for 4-36 bags.",
-          "explanation": "Marginal product is calculated between adjacent input levels; average product is total output divided by total input. A negative MP means total output falls.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
+          "answer": "(A) 1-B; 2-A; 3-A; 4-A; 5-B. (B) TP is total output produced. MP is the change in total output divided by the change in the variable input. AP is total output divided by the quantity of the variable input. MP between 8 and 12 bags = (80 − 48) ÷ (12 − 8) = 8 kg per bag. AP at 12 bags = 80 ÷ 12 = 6.67 kg per bag. Zero MP means an additional unit of input adds no output; negative MP means total output falls when more of the variable input is used.",
+          "explanation": "The five multiple-choice items are newly authored equivalents covering the concepts represented in the source's Weekend Assignment; their wording and options are not transcribed. The calculation stimulus uses values from the source table on printed pp.12–13. The answer key and marking guide are authored.",
           "marks": 13,
           "marking": [
             {
-              "criterion": "Explains the law and the fixed-factor condition.",
-              "marks": 2
-            },
-            {
-              "criterion": "Defines TP, MP and AP with formulas.",
-              "marks": 3
-            },
-            {
-              "criterion": "Answers the five MCQs with explanations.",
+              "criterion": "Selects the correct answer for each of the five authored multiple-choice items.",
               "marks": 5
             },
             {
-              "criterion": "Interprets the fertilizer table trend and units.",
-              "marks": 3
+              "criterion": "Defines TP and MP correctly.",
+              "marks": 2
+            },
+            {
+              "criterion": "Defines AP and gives both MP and AP formulas.",
+              "marks": 2
+            },
+            {
+              "criterion": "Calculates MP as 8 kg per bag.",
+              "marks": 1
+            },
+            {
+              "criterion": "Calculates AP as 6.67 kg per bag.",
+              "marks": 1
+            },
+            {
+              "criterion": "Explains zero marginal product.",
+              "marks": 1
+            },
+            {
+              "criterion": "Explains negative marginal product.",
+              "marks": 1
             }
           ],
           "provenance": [
@@ -15850,7 +15926,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Third Term, printed pages 12-13, Diminishing Returns Class Activity, General Evaluation and Weekend Assignment.",
+              "locator": "Legacy SS2 Agricultural Science Third Term DOC, printed pp.12–13: visually inspected economics data table and five-item Weekend Assignment; this package item is a newly authored equivalent, not a verbatim transcription.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15896,10 +15972,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W07-08-FARM-RECORDS-ACCOUNTS-Q1",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 3rd Term, Week 7-8; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Farm Records and Accounts: Financial Statements and Depreciation\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Distinguish a farm record from a farm account and give two examples of each.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "A farm record is a written document of farm activities, resources or production, such as a farm diary or yield record. A farm account is a financial statement or record of receipts, payments or financial position, such as a cash analysis account or profit-and-loss account.",
           "explanation": "The answer separates operational evidence from financial accounting and provides examples of both.",
           "marks": 4,
@@ -15926,7 +16002,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "3rd Term, Week 7-8, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Farm Records and Accounts: Financial Statements and Depreciation\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15936,10 +16012,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W07-08-FARM-RECORDS-ACCOUNTS-Q2",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 3rd Term, Week 7-8; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Farm Records and Accounts: Financial Statements and Depreciation\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "A plough costs ₦6,000, has a salvage value of ₦1,000 and a useful life of five years. Calculate total and annual straight-line depreciation.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Total depreciation = ₦6,000 − ₦1,000 = ₦5,000. Annual depreciation = ₦5,000 ÷ 5 = ₦1,000 per year.",
           "explanation": "The calculation uses the depreciable amount, not the full purchase price, as the numerator for annual straight-line depreciation.",
           "marks": 4,
@@ -15966,7 +16042,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "3rd Term, Week 7-8, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Farm Records and Accounts: Financial Statements and Depreciation\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15976,10 +16052,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W07-08-FARM-RECORDS-ACCOUNTS-T3-FARM-RECORDS-REVIEW",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Third Term, printed pages 13-15, Farm Records and Accounts Evaluations.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Farm Records and Accounts: Financial Statements and Depreciation\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Define farm records and farm accounts, state five reasons for keeping them, and list five types of farm record and five types of farm account.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Farm records are written evidence of farm activities; farm accounts summarise receipts, payments and financial position. Uses include monitoring prices, determining profit, assessing financial position, management decisions, loan applications, taxation, valuation, efficiency comparison, research and enterprise evaluation. Records include a farm diary, inventory, sales/purchase record, yield/production record, payroll/labour record and input-utilisation record. Accounts include sales, purchases, valuation, cash analysis, income statement, balance sheet and profit-and-loss account.",
           "explanation": "The response distinguishes operational records from financial accounts and names examples from the original pages.",
           "marks": 9,
@@ -16006,7 +16082,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Third Term, printed pages 13-15, Farm Records and Accounts Evaluations.",
+              "locator": "Term/week topic mapping only for \"Farm Records and Accounts: Financial Statements and Depreciation\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -16016,28 +16092,36 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W07-08-FARM-RECORDS-ACCOUNTS-T3-FARM-ACCOUNTS-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Third Term, printed pages 15-17, Accounting Terms, Depreciation Evaluation and Weekend Assignment.",
-          "question": "Define fixed and current assets, fixed and variable costs, liabilities, equity, liquidity, solvency, appreciation, depreciation and salvage value. Answer the five account multiple-choice items.",
+          "question_locator": "Authored source-based assessment using the visually inspected legacy SS2 Agricultural Science Third Term Segun Farms example, printed pp.14–15. It preserves the source's internal wording inconsistencies.",
+          "question": "The legacy school source's Segun Farms profit-and-loss table (printed pp.14–15) lists these debit items: cost of feed ₦500; cost of drugs ₦200; loss due to mortality ₦300; farm wages ₦400; transportation cost ₦300; depreciation ₦200; electricity bill ₦300. Its credit column, exactly as printed, lists: “Sales of spent layers” ₦2,000; eggs for domestic use ₦200; “Value of stick left” ₦600; and sales of spent layers ₦1,000. (1) Calculate total expenses before profit. (2) Calculate total credit. (3) Calculate the net profit as the balancing figure. (4) Identify the two wording inconsistencies preserved in the source when compared with its preceding data list.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
-          "answer": "Fixed assets are long-term resources not used up in one production cycle; current assets are cash or resources expected to be used or converted in the operating cycle. Fixed costs do not vary directly with output in the short run; variable costs change with production. Liabilities are debts; equity = assets − liabilities. Liquidity is ability to meet obligations when due; solvency is ability to cover total liabilities with assets. Appreciation is increase in value; depreciation is loss in value; salvage value is expected disposal value. MCQ key: 1 B debit side for opening valuation; 2 B liquidity; 3 C salvage value; 4 B farm diary; 5 C inventory. The Segun Farms data list ₦2,000 as egg sales; the printed table's label 'sales of spent layers' is a transcription error.",
-          "explanation": "The account terms are distinguished by time horizon and financial meaning. The source table label is corrected to match the source's own data list; teacher confirmation remains required.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
+          "answer": "Total expenses = ₦500 + ₦200 + ₦300 + ₦400 + ₦300 + ₦200 + ₦300 = ₦2,200. Total credit = ₦2,000 + ₦200 + ₦600 + ₦1,000 = ₦3,800. Net profit = ₦3,800 − ₦2,200 = ₦1,600. The preceding data list calls the ₦2,000 receipt “Sales of Eggs”, while the P&L table calls it “Sales of spent layers”. The source also prints “Value of stick left” for ₦600; “stock” may have been intended, but that correction is not verified and must not be silently imposed.",
+          "explanation": "The amounts and printed labels are transcribed from the visually inspected legacy source pages. The assessment prompt, arithmetic explanation and rubric are authored. The source's internal discrepancy is deliberately retained as evidence rather than silently corrected.",
           "marks": 10,
           "marking": [
             {
-              "criterion": "Defines and distinguishes assets, costs and liabilities.",
-              "marks": 3
+              "criterion": "Adds all seven debit expenses correctly to ₦2,200.",
+              "marks": 2
             },
             {
-              "criterion": "Explains equity, liquidity, solvency and asset value terms.",
-              "marks": 3
+              "criterion": "Adds the four credit entries correctly to ₦3,800.",
+              "marks": 2
             },
             {
-              "criterion": "Answers five MCQs.",
-              "marks": 3
+              "criterion": "Calculates net profit as ₦1,600.",
+              "marks": 2
             },
             {
-              "criterion": "Identifies the profit-and-loss table transcription error.",
+              "criterion": "Identifies the ₦2,000 “Sales of Eggs” versus “Sales of spent layers” inconsistency.",
+              "marks": 2
+            },
+            {
+              "criterion": "Identifies the printed “Value of stick left” wording.",
+              "marks": 1
+            },
+            {
+              "criterion": "Explains that the source discrepancy must be retained/flagged rather than silently corrected.",
               "marks": 1
             }
           ],
@@ -16046,7 +16130,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Third Term, printed pages 15-17, Accounting Terms, Depreciation Evaluation and Weekend Assignment.",
+              "locator": "Legacy SS2 Agricultural Science Third Term DOC, printed pp.14–15: Segun Farms preceding data list and P&L table visually inspected; authored assessment preserves source inconsistencies.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -16092,10 +16176,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W09-10-ANIMAL-NUTRITION-Q1",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 3rd Term, Week 9-10; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Animal Nutrition: Feed Classes, Nutrients and Balanced Rations\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Differentiate concentrates, roughages, succulents and supplements, giving one example of each.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Concentrates are relatively nutrient-dense and low in fibre, for example maize grain or groundnut cake. Roughages are fibrous feeds, for example hay or straw. Succulents have high moisture content, for example fresh grass or green forage. Supplements supply particular nutrients such as minerals or vitamins, for example a properly formulated mineral mix or salt lick.",
           "explanation": "The answer classifies each group by its main feeding characteristic and gives a suitable example.",
           "marks": 4,
@@ -16122,7 +16206,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "3rd Term, Week 9-10, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Animal Nutrition: Feed Classes, Nutrients and Balanced Rations\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -16132,10 +16216,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W09-10-ANIMAL-NUTRITION-Q2",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 3rd Term, Week 9-10; not represented as a verbatim source question.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Animal Nutrition: Feed Classes, Nutrients and Balanced Rations\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Explain the difference between a maintenance ration and a production ration and name three classes of livestock that may need a production ration.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "A maintenance ration supplies nutrients for normal body functions without a production demand. A production ration supplies additional nutrients for a productive purpose. Animals that may require it include lactating animals, pregnant animals, growing or fattening animals, broilers and laying birds.",
           "explanation": "The distinction is based on nutrient demand and purpose; examples must be production stages or classes.",
           "marks": 5,
@@ -16158,7 +16242,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "3rd Term, Week 9-10, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only for \"Animal Nutrition: Feed Classes, Nutrients and Balanced Rations\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -16168,10 +16252,10 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W09-10-ANIMAL-NUTRITION-T3-ANIMAL-NUTRITION-REVIEW",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Third Term, printed pages 18-22, Animal Nutrition Evaluations and Nutrient Functions.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Animal Nutrition: Feed Classes, Nutrients and Balanced Rations\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
           "question": "Define animal nutrition, classify livestock feeds and state the six nutrient classes with their main functions.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
           "answer": "Animal nutrition is the process by which animals obtain and use nutrients for maintenance, growth, repair, reproduction and production. Feed classes include concentrates (energy or protein), roughages, succulents and supplements. The six nutrient classes are carbohydrates, proteins, fats/oils, minerals, vitamins and water. Carbohydrates and fats provide energy; proteins supply amino acids for growth, tissue repair and enzymes; minerals support bones, fluid balance and physiological processes; vitamins regulate body functions; water supports digestion, transport, temperature control and waste removal. Minerals are inorganic nutrients; carbon, hydrogen, oxygen and nitrogen are not a separate mineral class.",
           "explanation": "The answer uses the source's six broad nutrient classes while correcting its mineral-element classification. Feed categories are defined by composition, fibre, moisture and nutrient density.",
           "marks": 10,
@@ -16198,7 +16282,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Third Term, printed pages 18-22, Animal Nutrition Evaluations and Nutrient Functions.",
+              "locator": "Term/week topic mapping only for \"Animal Nutrition: Feed Classes, Nutrients and Balanced Rations\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -16208,12 +16292,12 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W09-10-ANIMAL-NUTRITION-T3-ANIMAL-NUTRITION-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Third Term, printed pages 23-24, Protein/Ration Evaluations, General Evaluation and Weekend Assignment.",
-          "question": "Explain maintenance and production rations, define a balanced ration, state five protein functions and answer the five nutrient multiple-choice items.",
+          "question_locator": "Authored supplement aligned to the 3rd Term school unit \"Animal Nutrition: Feed Classes, Nutrients and Balanced Rations\". The legacy school-term DOC is present in the recovered Library archive and its member hash matches the source registry; this question is not claimed as verbatim source wording, and its exact page has not yet been compared.",
+          "question": "Define a balanced ration. Distinguish maintenance and production rations. State five functions of protein in livestock nutrition. Explain the importance of calcium, vitamin A, vitamin D, manganese and iodine in animal health, naming one deficiency condition or effect associated with each where appropriate.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
-          "answer": "A balanced ration supplies all essential nutrients in suitable amounts and proportions for an animal's species, age, health and production stage. Maintenance ration supports normal body functions; production ration supplies additional nutrients for growth, pregnancy, lactation, egg laying or work. Protein functions include tissue growth and repair, enzyme and hormone formation, reproduction and production of body structures. MCQ key: 1 B calcium; 2 A vitamin A (night blindness); 3 D vitamin D (rickets); 4 B manganese (trace mineral); 5 D iodine (goitre). Roughage characteristics include high fibre, lower digestibility than concentrates, and common examples such as hay, straw and crop residues; fibre thresholds depend on the classification system.",
-          "explanation": "The answer distinguishes ration purpose and connects nutrient deficiency to the correct nutrient. The source's roughage fibre threshold is contextualised to a named classification system elsewhere in the package.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "A balanced ration supplies all essential nutrients in suitable amounts and proportions for the animal's species, age, health and production stage. A maintenance ration supports normal body functions without additional production demand; a production ration supplies extra nutrients for growth, pregnancy, lactation, egg laying or work. Protein supports tissue growth and repair, enzyme formation, hormone formation, reproduction and production of body structures such as feathers or milk proteins. Calcium supports bones and eggshell formation; vitamin A supports vision and epithelial health; vitamin D supports calcium absorption and bone mineralisation; manganese supports normal skeletal development and enzyme functions; iodine is needed for thyroid-hormone production. Deficiency may cause weak bones or poor shell quality (calcium), night blindness (vitamin A), rickets or poor bone mineralisation (vitamin D), skeletal abnormalities such as perosis in poultry (manganese), and goitre (iodine).",
+          "explanation": "The question names all nutrients and the required response. Deficiency examples are general teaching associations and still require subject-lead review for age/species-specific wording.",
           "marks": 12,
           "marking": [
             {
@@ -16229,7 +16313,7 @@
               "marks": 3
             },
             {
-              "criterion": "Answers five nutrient MCQs with explanations.",
+              "criterion": "Explains calcium, vitamin A, vitamin D, manganese and iodine functions/deficiency effects.",
               "marks": 5
             }
           ],
@@ -16238,7 +16322,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Third Term, printed pages 23-24, Protein/Ration Evaluations, General Evaluation and Weekend Assignment.",
+              "locator": "Term/week topic mapping only for \"Animal Nutrition: Feed Classes, Nutrients and Balanced Rations\". The legacy source DOC is available in the recovered Library archive and hash-matches the source registry; this practice question's exact wording/page has not yet been independently compared.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -18632,8 +18716,8 @@
     {
       "id": "AG2-T2-ASSESSMENT-KEYS",
       "kind": "VERIFICATION",
-      "detail": "The package currently contains 24 authored-supplement practice records for Second-Term Agricultural Science; none is labelled as a verbatim ORIGINAL_SOURCE question. Draft answers and marking guidance exist for those supplements, but a question-by-question inventory of every original in-document assessment, ambiguous item and external textbook/WAEC assignment is not yet evidenced. Do not present these 24 authored questions as transcriptions of the school source.",
-      "required_action": "Inventory each assessment prompt in the original Second-Term document separately, including evaluation, general evaluation, class activity, weekend work and external textbook/WAEC assignments; map each to a source locator and a checked answer/marking guide, or record it as unavailable. Preserve the distinction between authored supplements and source-transcribed questions.",
+      "detail": "The legacy Second Term DOC is present in the recovered Library archive and its member hash/byte count matches the source registry. The source has not yet been visually reviewed page by page in this pass. The 24 package questions remain authored supplements, not verbatim transcriptions; original evaluation, general-evaluation, class-activity, weekend-work and external-textbook prompts still require source comparison.",
+      "required_action": "Visually inspect the relevant pages of the recovered Second Term DOC; inventory each source assessment and its stimulus/options; map or replace each required learner-facing assessment with a self-contained authored equivalent. Preserve source wording/provenance accurately and verify answers and mark-by-mark rubrics. Keep delivery blocked until subject-lead review.",
       "affected_ids": [
         "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W01-02-PASTURE",
         "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W03-FOREST-MANAGEMENT",
@@ -18667,8 +18751,8 @@
     {
       "id": "AG2-T3-ACCOUNTING-EXAMPLE",
       "kind": "FACT",
-      "detail": "The printed profit-and-loss table labels the ₦2,000 receipt as sales of spent layers, but the source data list it as sales of eggs. The table also spells 'stock' as 'stick' in the remaining-stock item.",
-      "required_action": "Correct the table transcription to match the source's own data list and obtain teacher confirmation before treating it as a model solution.",
+      "detail": "The legacy source was recovered and visually inspected (Third Term printed pp.14–15). The preceding data list identifies the ₦2,000 receipt as “Sales of Eggs”, while the P&L table labels the same amount “Sales of spent layers”; the source also prints “Value of stick left” for ₦600. The package now includes the complete figures, calculates expenses of ₦2,200, credits of ₦3,800 and net profit of ₦1,600, and preserves both wording issues.",
+      "required_action": "Subject lead must decide whether to retain the exact source labels with an explanatory note or publish an explicitly labelled correction. Do not silently change “Sales of spent layers” to “Sales of Eggs” in the P&L table or “stick” to “stock”. Verify the authored calculation and rubric.",
       "affected_ids": [
         "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W07-08-FARM-RECORDS-ACCOUNTS"
       ],
@@ -18687,8 +18771,8 @@
     {
       "id": "AG2-T3-ASSESSMENT-KEYS",
       "kind": "VERIFICATION",
-      "detail": "The package currently contains 21 authored-supplement practice records for Third-Term Agricultural Science; none is labelled as a verbatim ORIGINAL_SOURCE question. Draft answers and marking support exist for those supplements, but source assessment clusters for Weeks 1-10, the original input-output table, ambiguous wording and external textbook/WAEC assignments have not been reconciled one by one. Do not present these 21 authored questions as transcriptions of the school source.",
-      "required_action": "Inventory every original Third-Term evaluation, general-evaluation, class-activity, weekend and theory assessment and give each an exact source locator; inspect the original input-output table image; verify each answer and marking guide, or record the item as unavailable. Keep authored supplements clearly labelled and distinct from source questions.",
+      "detail": "The legacy Third Term DOC is available in the recovered Library archive and its member hash/byte count match the source registry. Printed pp.12–16 were visually inspected. The package now uses the verified economics table and Segun Farms figures, and includes authored equivalent questions for the five source MCQ concepts. The complete inventory of every original in-document assessment, all remaining page locators and all authored answer keys is not yet complete.",
+      "required_action": "Continue page-by-page comparison of the remaining source assessment clusters against the recovered Third Term DOC. Distinguish verbatim source questions from authored equivalents; verify every answer and mark allocation. Do not claim that the selected pp.12–16 review proves all 21 package questions are source-faithful.",
       "affected_ids": [
         "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W01-02-WEEDS",
         "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W03-04-CROP-IMPROVEMENT",
@@ -18707,6 +18791,17 @@
         "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W09-10-ANIMAL-NUTRITION"
       ],
       "blocks_delivery": false
+    },
+    {
+      "id": "AG2-T2-PASTURE-SPECIES",
+      "kind": "FACT",
+      "detail": "The authored pasture assessment uses common names only because the botanical names and local suitability of the pasture grass/legume list have not been independently verified against the unavailable school DOC and authoritative local agronomic references.",
+      "required_action": "Subject specialist must verify the botanical identity, common-name equivalence, identification features, seed availability and local suitability of each proposed pasture grass and legume. Update the teaching list only with verified names and retain clear distinction between school-source labels and factual corrections. Until then, do not present the species list as an approved local planting recommendation.",
+      "affected_ids": [
+        "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W01-02-PASTURE",
+        "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W01-02-PASTURE-T2-PASTURE-REVIEW"
+      ],
+      "blocks_delivery": true
     }
   ]
 }

@@ -133,9 +133,11 @@ test('pest-control supplement requires monitoring-led IPM and current Nigerian p
   assert.match(pests.body, /registered for the intended crop and use in Nigeria/);
   assert.match(pests.body, /pre-harvest interval/);
   assert.match(pests.body, /NAFDAC.*banned-pesticide list/);
-  const question = pests.practice.find(item => item.question.includes('five pest multiple-choice'));
+  const question = pests.practice.find(item => item.id === 'SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-T2-PESTS-MCQ');
   assert.ok(question);
-  assert.match(question.answer, /currently registered for the intended crop and target pest in Nigeria/);
+  assert.match(question.question, /Classify each of the following/);
+  assert.match(question.answer, /currently registered for the crop and target pest/);
+  assert.match(question.answer, /integrated pest management/i);
   for (const id of ['SS23-EXT-FAO-IPM', 'SS23-EXT-NAFDAC-PESTICIDE-REG', 'SS23-EXT-NAFDAC-BANNED-PESTICIDES-2026']) {
     assert.ok(pests.provenance.some(ref => ref.source_id === id));
     assert.ok(pkg.coverage.some(row => row.source_id === id && row.status === 'SUPPORTED' && row.unit_ids.includes(pests.id)));
@@ -209,4 +211,70 @@ test('known technical and assessment blockers remain explicit', () => {
   const week78 = farm.body_mapping.find(row => row.topic === 'Farm Records and Farm Accounts');
   assert.equal(week78.status, 'SOURCE_BODY_MAPPED');
   assert.ok(week78.anchors.includes('WEEK SEVEN AND EIGHT'));
+});
+
+
+test('corrective drafts trace all 49 partially covered and uncovered NERDC objectives', () => {
+  const registerPath = new URL('../../docs/ss23/sources/nerdc-october-2025/AGRICULTURAL_SCIENCE_CORRECTIVE_DRAFT_OBJECTIVE_REGISTER_20261223.md', import.meta.url);
+  const register = readFileSync(registerPath, 'utf8');
+  const ids = [...register.matchAll(/^\| (AG2-NERDC-PO-\d{2}-\d{2}) \|/gm)].map(match => match[1]);
+  assert.equal(ids.length, 49);
+  assert.equal(new Set(ids).size, 49);
+  const drafts = [
+    'DRAFT_LESSON_NURSERY_ESTABLISHMENT.md',
+    'DRAFT_LESSON_CLASSIFICATION_SELECTED_CROPS.md',
+    'DRAFT_LESSON_CULTIVATION_SELECTED_CROPS.md',
+    'DRAFT_LESSON_CLASSIFICATION_FARM_ANIMALS.md',
+    'DRAFT_LESSON_ANATOMY_PHYSIOLOGY_FARM_ANIMALS.md',
+    'DRAFT_LESSON_ANIMAL_REPRODUCTION.md',
+    'DRAFT_LESSON_LIVESTOCK_MANAGEMENT.md',
+    'DRAFT_LESSON_AGRICULTURAL_ENTREPRENEURSHIP.md',
+    'DRAFT_LESSON_ROCK_FORMATION.md',
+    'DRAFT_SUPPLEMENT_FERTILIZER_TECHNOLOGY.md',
+    'DRAFT_LESSON_AGRICULTURAL_POLLUTION.md',
+    'DRAFT_SUPPLEMENT_MACHINERY_MAINTENANCE_SAFETY.md',
+    'DRAFT_LESSON_PROBLEMS_AGRICULTURAL_MECHANIZATION.md',
+    'DRAFT_LESSON_SOURCES_FARM_POWER.md',
+  ];
+  for (const file of drafts) {
+    const lesson = readFileSync(new URL('../../docs/ss23/sources/nerdc-october-2025/' + file, import.meta.url), 'utf8');
+    assert.match(lesson, /Objective-level traceability/);
+    assert.match(lesson, /unsequenced|No term\/week allocation|No term\/week is assigned/i);
+  }
+  assert.match(register, /No matrix objective is promoted to verified/);
+});
+
+
+test('all 195 package practice items have an item-level assessment disposition', () => {
+  const mapFiles = [
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W01_SOIL.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W02_SOIL_FORMATION.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W03_FARM_MACHINERY.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W04_05_FARM_SURVEY.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W06_IRRIGATION_DRAINAGE.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W07_ENVIRONMENTAL_FACTORS.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W08_09_PLANT_NUTRIENTS.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T1_W10_FARMING_PRACTICES.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T2_W01_02_PASTURE.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T2_W03_FOREST_LEGACY.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T2_W04_FLORICULTURE_LEGACY.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T2_W05_06_CROP_DISEASES.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T2_W07_08_CROP_PESTS.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T2_W09_PEST_CONTROL.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T3_W01_02_WEEDS.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T3_W03_04_CROP_IMPROVEMENT_LEGACY.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T3_W05_06_AGRICULTURAL_ECONOMICS_LEGACY.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T3_W07_08_FARM_RECORDS_LEGACY.md',
+    'ASSESSMENT_OBJECTIVE_MAP_T3_W09_10_ANIMAL_NUTRITION.md',
+  ];
+  const mapped = new Set();
+  for (const file of mapFiles) {
+    const map = readFileSync(new URL('../../docs/ss23/sources/nerdc-october-2025/' + file, import.meta.url), 'utf8');
+    for (const match of map.matchAll(/^\|\s*((?:SUP-SS2|AG2)-[A-Z0-9-]+)\s*\|/gm)) mapped.add(match[1]);
+  }
+  const practiceIds = pkg.units.flatMap(unit => unit.practice.map(question => question.id));
+  assert.equal(practiceIds.length, 195);
+  assert.equal(mapped.size, 195);
+  for (const id of practiceIds) assert.ok(mapped.has(id), 'missing assessment disposition for ' + id);
+  for (const id of mapped) assert.ok(practiceIds.includes(id), 'assessment map contains unknown item ' + id);
 });
