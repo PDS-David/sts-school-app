@@ -18,7 +18,7 @@ The current branch package contains:
 | Coverage records marked `PARTIAL` | 25 | Evidence gaps remain. |
 | Coverage records marked `UNRESOLVED` | 5 | Decisions or technical reconciliation remain open. |
 | Coverage records marked `MARKER` | 4 | Administrative/source markers, not completed lesson objectives. |
-| Open items | 47 | These remain explicit blockers or review actions. |
+| Open items | 48 | These remain explicit blockers or review actions. |
 | Registered assets | 52 | Registration does not itself establish that an asset is rights-cleared or approved for student use. |
 | External reference records | 48 | Factual references support technical reconciliation; they do not substitute for subject-lead review. |
 
@@ -111,8 +111,18 @@ A fresh structural pass over the edited package found:
 - Every mark-by-mark rubric sums exactly to the declared item mark total.
 - Every practice provenance reference resolves to a registered source with a matching recorded SHA-256, class and term.
 - Every `ORIGINAL_SOURCE`-labelled item has an `ORIGINAL_SOURCE` provenance reference.
-- Package remains `PENDING`; all 19 units remain `DRAFT`, approval `PENDING`, verification `DEFERRED`; 47 open items remain.
+- Package remains `PENDING`; all 19 units remain `DRAFT`, approval `PENDING`, verification `DEFERRED`; 48 open items remain.
 
 This is an independent structural consistency check, not execution of the repository's Zod schema tests, source-integrity gate or full CI suite.
 
 At the latest head `7484bb8065e88e44f49d6db2d5e4c63e31d997e9`, GitHub Actions had created the SS23 package contract, SS23 package integrity, SS1 package integrity, combined teacher workflow, JSS3 asset and SS2/SS3 source-validation runs, all still pending when checked. No green CI result is claimed at this checkpoint.
+
+## 9. Technical consistency review and updated blocker count
+
+The draft technical corrections and the remaining subject-specialist, safety and rights gates are consolidated in [`AGRICULTURAL_SCIENCE_TECHNICAL_CONSISTENCY_REVIEW_20261223.md`](AGRICULTURAL_SCIENCE_TECHNICAL_CONSISTENCY_REVIEW_20261223.md).
+
+A new blocker, `AG2-T2-PASTURE-SPECIES`, was added because the botanical identity and local suitability of the pasture grass/legume list cannot be safely inferred from the unavailable school DOC. The assessment now uses common names only and asks for specialist verification before any planting recommendation. The package now has **48 open items**.
+
+A repeat structural check after the latest package edit confirms 19 units, 195 practice items, 195 unique question IDs, matching mark totals and valid registered provenance references. Package and unit states remain unchanged: `PENDING`, `DRAFT`, `PENDING` approval and `DEFERRED` verification.
+
+At PR head `effaa17c64d3d736d6124e17ce7deafb021097d0`, GitHub Actions had queued/pending the available workflow runs. No formal test or integrity-gate success is claimed yet.
