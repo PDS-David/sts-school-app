@@ -22,7 +22,8 @@
 | Topic lesson drafts | 20/20 present |
 | Objective register | 49 paraphrased objective rows with unique IDs |
 | Source locators | Printed and physical PDF page recorded |
-| Term/week crosswalk | 20 NERDC topics explicitly unassigned; 4 school e-note sections recorded separately |
+| Term/week crosswalk | 20 NERDC topics explicitly unassigned; 12 school scheme rows and 4 detailed lesson sections recorded separately |
+| Coverage gap report | Direct, partial and absent scheme evidence identified; school decisions listed |
 | Assessment bank | 20 topic-aligned prompts with answer guidance |
 | README and validation | Present |
 
