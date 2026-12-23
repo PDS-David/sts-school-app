@@ -14032,29 +14032,37 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W01-02-PASTURE-T2-PASTURE-REVIEW-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored supplement aligned to the NERDC topic and objectives for \"Pasture and Forage Crops: Types, Uses and Management\". The underlying school-term DOC is unavailable; no original school question or page is claimed.",
-          "question": "Answer the five pasture multiple-choice items and explain the classification behind each answer. Then outline three factors affecting pasture productivity.",
+          "question_locator": "Authored self-contained assessment aligned to the NERDC topic; not a transcription of unavailable school assessment questions.",
+          "question": "Answer the following short questions: (1) Is soil pH a climatic or an edaphic factor? (2) Is relative humidity climatic or edaphic? (3) Give three examples of biotic influences on pasture. (4) What is meant by supplying a pasture? (5) Is Gamba grass a grass or a legume? State three other factors that affect pasture productivity.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
-          "answer": "Answer key: 1 D (soil pH is edaphic, not climatic); 2 D (relative humidity is climatic, not edaphic); 3 A (diseases, pests, predators and parasites are biotic); 4 B (replanting failed pasture patches is supplying); 5 D (Gamba is a grass, not a legume). Productivity factors include persistence, competitiveness, resistance to trampling and drought, seed viability, pest and disease pressure, grazing pressure and management.",
-          "explanation": "Each answer is tied to the correct factor category or pasture-establishment term. The theory response should explain how productivity factors affect persistence and forage yield.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "Soil pH is an edaphic factor. Relative humidity is a climatic factor. Biotic influences include diseases, insect pests, grazing animals, predators and parasites. Supplying means filling bare or failed patches by replanting suitable pasture species. Gamba grass is a grass. Other productivity factors include persistence, competitiveness, resistance to trampling and drought, seed viability, pest and disease pressure, grazing pressure and management.",
+          "explanation": "All terms and examples are stated in the question. The responses distinguish soil properties, atmospheric conditions, living influences and a pasture-establishment operation.",
           "marks": 8,
           "marking": [
             {
-              "criterion": "Correctly answers and explains items 1-2.",
-              "marks": 2
-            },
-            {
-              "criterion": "Correctly answers and explains items 3-4.",
-              "marks": 2
-            },
-            {
-              "criterion": "Correctly answers item 5.",
+              "criterion": "Classifies soil pH as edaphic.",
               "marks": 1
             },
             {
-              "criterion": "Explains three productivity factors.",
-              "marks": 3
+              "criterion": "Classifies relative humidity as climatic.",
+              "marks": 1
+            },
+            {
+              "criterion": "Gives three valid biotic influences.",
+              "marks": 2
+            },
+            {
+              "criterion": "Explains supplying as replanting failed patches.",
+              "marks": 1
+            },
+            {
+              "criterion": "Identifies Gamba as a grass.",
+              "marks": 1
+            },
+            {
+              "criterion": "States three valid pasture-productivity factors.",
+              "marks": 2
             }
           ],
           "provenance": [
@@ -14216,29 +14224,33 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W03-FOREST-MANAGEMENT-T2-FOREST-REVIEW-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored supplement aligned to the NERDC topic and objectives for \"Forest Management, Conservation and Regeneration\". The underlying school-term DOC is unavailable; no original school question or page is claimed.",
-          "question": "Explain forest regulation, regeneration and the taungya system; state five effects of deforestation and answer the five forest multiple-choice items.",
+          "question_locator": "Authored self-contained assessment aligned to the NERDC topic; not a transcription of unavailable school assessment questions.",
+          "question": "Define forest regulation. Distinguish natural from artificial forest regeneration. Explain the taungya system. State five harmful effects of deforestation. Finally, distinguish afforestation from selective harvesting.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
-          "answer": "Forest regulation uses rules to prevent uncontrolled felling, burning and damage to reserves. Regeneration may be natural (new trees arise from existing seed or regrowth) or artificial (people plant seedlings). In taungya, food crops are grown between young trees during early plantation establishment. Deforestation can increase erosion, reduce soil fertility and moisture, reduce habitat and biodiversity, and disrupt local water and climate conditions. MCQ key: 1 B deforestation; 2 C hibiscus; 3 A afforestation; 4 A selective exploitation/harvesting (the source's 'selective exploration' is a wording error); 5 A loamy soil.",
-          "explanation": "The answer corrects the source's terminology while preserving its intended distinction. Forest management must protect regeneration and maintain long-term forest cover.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "Forest regulation is the planned control of forest use and activities to prevent depletion and damage. Natural regeneration occurs when trees establish from existing seed, coppice or other natural regrowth; artificial regeneration involves deliberate planting or sowing by people. In taungya, food crops are cultivated between young trees during the early stages of plantation establishment under an agreed management system. Deforestation can increase soil erosion, reduce soil fertility and moisture, destroy habitats and biodiversity, disrupt water cycles and contribute to local climate change. Afforestation establishes forest on land not recently forested; selective harvesting removes selected trees while retaining the remaining forest structure.",
+          "explanation": "These are independent, self-contained questions on forest management and conservation. The answer does not rely on any missing source multiple-choice options.",
           "marks": 13,
           "marking": [
             {
-              "criterion": "Explains forest regulation and both regeneration types.",
-              "marks": 3
-            },
-            {
-              "criterion": "Explains taungya accurately.",
+              "criterion": "Defines forest regulation.",
               "marks": 2
             },
             {
-              "criterion": "States five effects of deforestation.",
-              "marks": 3
+              "criterion": "Distinguishes natural and artificial regeneration.",
+              "marks": 2
             },
             {
-              "criterion": "Answers the five MCQs with explanations.",
+              "criterion": "Explains the taungya system.",
+              "marks": 2
+            },
+            {
+              "criterion": "States five harmful effects of deforestation.",
               "marks": 5
+            },
+            {
+              "criterion": "Distinguishes afforestation from selective harvesting.",
+              "marks": 2
             }
           ],
           "provenance": [
@@ -14413,25 +14425,29 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W04-FLORICULTURE-T2-FLORICULTURE-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored supplement aligned to the NERDC topic and objectives for \"Floriculture and the Cultivation of Ornamental Plants\". The underlying school-term DOC is unavailable; no original school question or page is claimed.",
-          "question": "Answer the five floriculture multiple-choice items and state four benefits of ornamental plants.",
+          "question_locator": "Authored self-contained assessment aligned to the NERDC topic; not a transcription of unavailable school assessment questions.",
+          "question": "Explain three benefits of ornamental plants. Distinguish an ornamental tree, shrub and herbaceous flowering plant, giving one example of each. State two ways ornamental plants may be propagated and one important maintenance practice.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
-          "answer": "Source-intended key: 1 D ixora; 2 D casuarinas; 3 D balsam (the source's placement under ornamental trees is not supported: Impatiens balsamina is an herbaceous annual); 4 D Panicum maximum (Kew records this as a synonym of Megathyrsus maximus in Poaceae, so it is a grass, not a legume); 5 C forage crops. Benefits include decoration, shade or fencing, employment and income, gifts, food or medicinal uses, air-quality benefits and teaching. The source's 'carnality' option remains unresolved; do not memorise or silently correct it without checking the original printed text.",
-          "explanation": "The answer key preserves the source-intended options while correcting two botanical classifications using external references. Balsam is an herbaceous annual, and Panicum maximum is a grass. The ambiguous 'carnality' spelling is deliberately left unresolved pending direct inspection of the original item.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "Ornamental plants provide decoration and improve the appearance of homes and public spaces; some provide shade or screening; and their production and sale can provide employment and income. An ornamental tree has a persistent woody trunk and a taller growth form, for example neem or royal palm. A shrub is a woody plant that branches near the base, for example ixora or croton. A herbaceous flowering plant has non-woody stems, for example garden balsam (Impatiens balsamina) or marigold. Propagation may be by seed or suitable vegetative methods such as cuttings. Maintenance includes watering, weeding, pruning, mulching, suitable manuring and pest monitoring.",
+          "explanation": "This is a newly authored classification and application exercise. It avoids relying on the unavailable source's multiple-choice wording or its unresolved 'carnality' option; botanical examples remain subject to the existing species-review gate.",
           "marks": 9,
           "marking": [
             {
-              "criterion": "Correctly answers and explains items 1-2.",
-              "marks": 2
-            },
-            {
-              "criterion": "Correctly answers and explains items 3-5, noting the disputed name.",
+              "criterion": "States three valid benefits.",
               "marks": 3
             },
             {
-              "criterion": "States four distinct benefits.",
-              "marks": 4
+              "criterion": "Distinguishes a tree, shrub and herbaceous flowering plant with examples.",
+              "marks": 3
+            },
+            {
+              "criterion": "States two suitable propagation methods.",
+              "marks": 2
+            },
+            {
+              "criterion": "States one valid maintenance practice.",
+              "marks": 1
             }
           ],
           "provenance": [
@@ -14642,29 +14658,37 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W05-06-CROP-DISEASES-T2-DISEASE-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored supplement aligned to the NERDC topic and objectives for \"Crop Diseases: Causes, Symptoms, Transmission and Management\". The underlying school-term DOC is unavailable; no original school question or page is claimed.",
-          "question": "Answer the five disease multiple-choice items and outline cassava mosaic under causal agent, transmission, symptoms and control.",
+          "question_locator": "Authored self-contained assessment aligned to the NERDC topic; not a transcription of unavailable school assessment questions.",
+          "question": "Identify the general pathogen group responsible for maize rust and the pathogen group responsible for groundnut rosette. Explain why Phytophthora is not classified as a true fungus. Name the organism group that causes root-knot disease. Then describe cassava mosaic under four headings: causal agent, transmission, symptoms and control.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
-          "answer": "Source-intended key: 1 A algae (the item is over-general because some algae can cause plant disease); 2 B fungi (maize rust); 3 B virus (groundnut rosette); 4 C is the traditional source option for cocoa black pod; Phytophthora species include P. palmivora and P. megakarya, and are oomycetes rather than true fungi; 5 A nematode (root-knot). Cassava mosaic is caused by cassava mosaic begomoviruses, transmitted mainly by whiteflies and infected stem cuttings; symptoms include mosaic/mottling, leaf distortion and stunting. Control includes resistant varieties, clean planting material, removal of infected plants and integrated whitefly management.",
-          "explanation": "Two source MCQs are scientifically over-general or use outdated pathogen grouping; the answer explains the expected school response and the correction. Cocoa black pod is associated with Phytophthora species, which are oomycetes. The cassava mosaic response separates causal agent, transmission, symptoms and control.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "Maize rust is caused by fungi. Groundnut rosette is caused by a virus complex. Phytophthora belongs to the oomycetes (water moulds), a group distinct from true fungi. Root-knot disease is caused by plant-parasitic nematodes, especially Meloidogyne species. Cassava mosaic is caused by cassava mosaic begomoviruses. It is transmitted mainly by whiteflies and infected stem cuttings. Symptoms include leaf mosaic or mottling, leaf distortion and stunting. Management includes resistant varieties, clean planting materials, removal of infected plants and integrated whitefly management.",
+          "explanation": "The question provides the disease examples and required headings. It tests pathogen classification and a complete disease-management outline without depending on absent multiple-choice stems.",
           "marks": 9,
           "marking": [
             {
-              "criterion": "Answers items 1-3 with explanations.",
-              "marks": 3
-            },
-            {
-              "criterion": "Explains the Phytophthora classification issue for item 4.",
+              "criterion": "Identifies fungi as the cause group for maize rust.",
               "marks": 1
             },
             {
-              "criterion": "Answers item 5.",
+              "criterion": "Identifies a virus as the cause group for groundnut rosette.",
               "marks": 1
             },
             {
-              "criterion": "Covers all four cassava mosaic headings.",
-              "marks": 4
+              "criterion": "Explains the oomycete distinction.",
+              "marks": 2
+            },
+            {
+              "criterion": "Identifies nematodes as the root-knot cause group.",
+              "marks": 1
+            },
+            {
+              "criterion": "Covers cassava mosaic causal agent and transmission.",
+              "marks": 2
+            },
+            {
+              "criterion": "States symptoms and suitable control.",
+              "marks": 2
             }
           ],
           "provenance": [
@@ -14947,25 +14971,33 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-T2-PESTS-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored supplement aligned to the NERDC topic and objectives for \"Crop Pests: Types, Damage and Economic Importance\". The underlying school-term DOC is unavailable; no original school question or page is claimed.",
-          "question": "Answer the five pest multiple-choice items and describe two safe control measures for cocoa mirids and two for crop-raiding monkeys.",
+          "question_locator": "Authored self-contained assessment aligned to the NERDC topic; not a transcription of unavailable school assessment questions.",
+          "question": "Classify each of the following: (1) a monkey raiding a maize field, (2) a cocoa capsid, (3) a maize stem borer, and (4) a cotton strain bug. For each insect pest, state its main feeding-damage type. Then give two safe, non-poisoning ways to reduce crop damage by monkeys and two principles of integrated management for cocoa mirids.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
-          "answer": "Answer key: 1 D pests; 2 D monkey (not a rodent); 3 B capsids (piercing-and-sucking, not chewing); 4 A cereals (stem borers attack cereal stems); 5 C piercing-and-sucking (cotton strainers and mealybugs). For cocoa mirids, monitor and identify the pest, assess damage and beneficial organisms, and prioritise crop-appropriate non-chemical and integrated controls. If a chemical intervention is justified, verify that the exact product is currently registered for the intended crop and target pest in Nigeria; follow its current label, required protective precautions and pre-harvest interval. Do not use historic trade names from the school source as recommendations. For monkeys, use secure fencing or crop protection, non-injurious deterrents and coordinated habitat-aware management; do not recommend poisoning or indiscriminate killing.",
-          "explanation": "The answer prioritises monitoring and non-chemical IPM, then requires current Nigerian registration and label compliance for any chemical use. NAFDAC's current banned list must be checked; no product or dose is endorsed.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "A monkey is a mammal. A cocoa capsid is an insect pest that feeds by piercing and sucking. A maize stem borer is an insect whose larva bores into stems. A cotton strain bug is a piercing-and-sucking insect. Crop damage by monkeys may be reduced through secure crop protection or fencing and non-injurious deterrents combined with locally coordinated habitat-aware management. Cocoa mirid management should begin with correct identification and monitoring, conservation of beneficial organisms, crop-appropriate cultural and biological measures, and a pesticide only if currently registered for the crop and target pest and used strictly according to its label.",
+          "explanation": "The task identifies the organisms directly and asks for their classification and safe management. It does not reuse historic pesticide trade names or presume that a pesticide is suitable.",
           "marks": 9,
           "marking": [
             {
-              "criterion": "Correctly answers all five MCQs.",
-              "marks": 5
+              "criterion": "Classifies monkey as a mammal.",
+              "marks": 1
             },
             {
-              "criterion": "States two safe cocoa-mirid controls.",
+              "criterion": "Classifies capsid and cotton strain bug as piercing-and-sucking pests.",
               "marks": 2
             },
             {
-              "criterion": "States two safe monkey-management measures.",
+              "criterion": "Identifies stem-borer damage as boring.",
+              "marks": 1
+            },
+            {
+              "criterion": "Gives two safe monkey-management measures.",
               "marks": 2
+            },
+            {
+              "criterion": "States two sound IPM principles for cocoa mirids.",
+              "marks": 3
             }
           ],
           "provenance": [
@@ -15189,29 +15221,37 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W09-PEST-CONTROL-T2-PEST-CONTROL-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored supplement aligned to the NERDC topic and objectives for \"Prevention and Control of Crop Pests\". The underlying school-term DOC is unavailable; no original school question or page is claimed.",
-          "question": "Answer the five pest-control multiple-choice items and explain whether formulation type alone identifies an insecticide's mode of action.",
+          "question_locator": "Authored self-contained assessment aligned to the NERDC topic; not a transcription of unavailable school assessment questions.",
+          "question": "Explain physical, cultural, biological and chemical methods of crop-pest control, giving one example of each. Distinguish pesticide formulation from mode of action, using one example to show why the two descriptions are not interchangeable.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
-          "answer": "Answer key: 1 B birds (avicides); 2 the question has no scientifically valid single answer because liquid formulation does not establish systemic action; 3 C burrowing/boring (weevils); 4 B earthworm (generally beneficial, not a crop pest); 5 A butterfly is the intended exception in the source's adult-stage framing, but the item is ambiguous because caterpillars chew leaves. Powder, liquid, granule and gas describe formulation or physical form; contact, stomach and systemic describe different exposure or action properties and cannot be inferred from formulation alone.",
-          "explanation": "The answer refuses to reinforce a false mapping. The source question is retained as a documented correction, not as an endorsed fact.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "Physical control removes or excludes pests through hand-picking, traps or barriers. Cultural control changes farm practices through rotation, sanitation, timely planting or resistant varieties. Biological control uses natural enemies such as predators, parasitoids or pathogens. Chemical control uses an appropriate pesticide that is currently registered for the intended crop and pest and is applied according to its label. Formulation describes the physical form in which a product is supplied, such as powder, granule or liquid. Mode of action describes how the active ingredient affects the pest, for example through contact, ingestion or systemic action. A liquid formulation is not necessarily systemic; formulation alone does not identify mode of action.",
+          "explanation": "The question is self-contained and avoids the scientifically invalid inference that a liquid pesticide must be systemic. Chemical control remains subordinate to current registration, label compliance and IPM.",
           "marks": 7,
           "marking": [
             {
-              "criterion": "Answers avicide, weevil and earthworm items.",
-              "marks": 3
-            },
-            {
-              "criterion": "Identifies the liquid-formulation question as invalid.",
+              "criterion": "Explains physical control with an example.",
               "marks": 1
             },
             {
-              "criterion": "Explains the butterfly life-stage ambiguity.",
+              "criterion": "Explains cultural control with an example.",
               "marks": 1
             },
             {
-              "criterion": "States the difference between formulation and mode of action.",
+              "criterion": "Explains biological control with an example.",
+              "marks": 1
+            },
+            {
+              "criterion": "Explains chemical control with a safe registration/label condition.",
+              "marks": 1
+            },
+            {
+              "criterion": "Distinguishes formulation from mode of action.",
               "marks": 2
+            },
+            {
+              "criterion": "Explains why a liquid formulation does not prove systemic action.",
+              "marks": 1
             }
           ],
           "provenance": [
@@ -15399,21 +15439,37 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W01-02-WEEDS-T3-WEEDS-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored supplement aligned to the NERDC topic and objectives for \"Common Farm Weeds: Effects, Dispersal and Control\". The underlying school-term DOC is unavailable; no original school question or page is claimed.",
-          "question": "Answer the five weed multiple-choice items and describe four weed-control methods.",
+          "question_locator": "Authored self-contained assessment aligned to the NERDC topic; not a transcription of unavailable school assessment questions.",
+          "question": "Define a weed in the context of crop production. Explain four ways weed seeds or fruits may be dispersed. Distinguish manual/mechanical, cultural, biological and chemical weed control, giving one example of each.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
-          "answer": "Answer key: 1 B weed (a plant growing where it is not wanted in the crop); 2 C explosive mechanism (the source identifies Centro and related legumes with pod splitting); 3 D hoeing (physical/manual rather than cultural); 4 B mulching (cultural rather than physical); 5 C short life cycle. Control methods include mechanical, manual/physical, biological, cultural and chemical control; select the method for the weed and crop and avoid non-selective damage.",
-          "explanation": "The answer distinguishes cultural from physical practices and notes that herbicides require crop-specific registered use.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "A weed is a plant growing where it is not wanted and causing or likely to cause harm or interference. Seeds or fruits may be dispersed by wind, water, animals and explosive splitting of dry fruits or pods. Manual/mechanical control includes hand-pulling, hoeing or cultivation. Cultural control includes crop rotation, mulching, cover crops and suitable spacing. Biological control uses natural enemies or specific biological agents. Chemical control uses an appropriate herbicide according to its current label and only where registered and suitable for the crop and target weed.",
+          "explanation": "The assessment provides its own definition and required categories. It does not depend on the missing school multiple-choice stems or answer letters.",
           "marks": 9,
           "marking": [
             {
-              "criterion": "Answers all five MCQs with reasons.",
-              "marks": 5
+              "criterion": "Defines a weed in crop-production context.",
+              "marks": 1
             },
             {
-              "criterion": "Explains four control methods.",
+              "criterion": "Explains four seed/fruit dispersal methods.",
               "marks": 4
+            },
+            {
+              "criterion": "Distinguishes manual/mechanical control with an example.",
+              "marks": 1
+            },
+            {
+              "criterion": "Distinguishes cultural control with an example.",
+              "marks": 1
+            },
+            {
+              "criterion": "Distinguishes biological control with an example.",
+              "marks": 1
+            },
+            {
+              "criterion": "Distinguishes chemical control with a safe-use condition.",
+              "marks": 1
             }
           ],
           "provenance": [
@@ -15583,28 +15639,28 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W03-04-CROP-IMPROVEMENT-T3-CROP-IMPROVEMENT-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored supplement aligned to the NERDC topic and objectives for \"Crop Improvement: Genetics, Selection and Breeding\". The underlying school-term DOC is unavailable; no original school question or page is claimed.",
-          "question": "Compare introduction, selection and hybridisation; state two advantages of breeding, two ways to improve productivity and answer the source's weekend multiple-choice item.",
+          "question_locator": "Authored self-contained assessment aligned to the NERDC topic; not a transcription of unavailable school assessment questions.",
+          "question": "Define a gene and state why genes are described as units of inheritance. Compare introduction, selection and hybridisation as crop-improvement methods. State two possible benefits of successful crop breeding and two farm practices that can improve crop productivity.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
-          "answer": "Introduction brings a variety into a new area for evaluation; selection chooses plants with desired traits; hybridisation crosses genetically different parents of the same species. Breeding may produce hybrid vigour and faster-growing progeny, but inbreeding can reduce vigour. Productivity can improve through timely planting, suitable cultivation, manure/fertiliser, pest and disease control and adapted resistant varieties. Weekend answer: C genes are the unit of inheritance.",
-          "explanation": "The answer distinguishes the three methods and avoids treating introduction as automatically successful; new varieties must be evaluated for adaptation and biosecurity.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "A gene is a segment of genetic material that contributes to the inheritance of a characteristic; genes are described as units of inheritance because they are passed from parents to offspring and influence inherited traits. Introduction brings a variety into a new area for evaluation; selection chooses plants with desirable traits from an existing population; hybridisation crosses selected genetically different parents to combine traits. Successful breeding may improve yield, quality, adaptation, maturity or resistance. Farm productivity may also be improved through timely planting, suitable soil and water management, balanced nutrient supply, weed control and integrated pest and disease management.",
+          "explanation": "This is an independently authored structured assessment. It replaces a reference to unavailable source weekend multiple-choice wording with complete prompts and an answer guide.",
           "marks": 8,
           "marking": [
             {
-              "criterion": "Explains introduction, selection and hybridisation.",
+              "criterion": "Defines a gene and explains its role in inheritance.",
+              "marks": 2
+            },
+            {
+              "criterion": "Compares introduction, selection and hybridisation.",
               "marks": 3
             },
             {
-              "criterion": "States two breeding advantages.",
+              "criterion": "States two possible benefits of crop breeding.",
               "marks": 2
             },
             {
-              "criterion": "States two productivity practices.",
-              "marks": 2
-            },
-            {
-              "criterion": "Answers and explains the gene MCQ.",
+              "criterion": "States two sound farm practices to improve productivity.",
               "marks": 1
             }
           ],
@@ -16228,12 +16284,12 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W09-10-ANIMAL-NUTRITION-T3-ANIMAL-NUTRITION-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored supplement aligned to the NERDC topic and objectives for \"Animal Nutrition: Feed Classes, Nutrients and Balanced Rations\". The underlying school-term DOC is unavailable; no original school question or page is claimed.",
-          "question": "Explain maintenance and production rations, define a balanced ration, state five protein functions and answer the five nutrient multiple-choice items.",
+          "question_locator": "Authored self-contained assessment aligned to the NERDC topic; not a transcription of unavailable school assessment questions.",
+          "question": "Define a balanced ration. Distinguish maintenance and production rations. State five functions of protein in livestock nutrition. Explain the importance of calcium, vitamin A, vitamin D, manganese and iodine in animal health, naming one deficiency condition or effect associated with each where appropriate.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
-          "answer": "A balanced ration supplies all essential nutrients in suitable amounts and proportions for an animal's species, age, health and production stage. Maintenance ration supports normal body functions; production ration supplies additional nutrients for growth, pregnancy, lactation, egg laying or work. Protein functions include tissue growth and repair, enzyme and hormone formation, reproduction and production of body structures. MCQ key: 1 B calcium; 2 A vitamin A (night blindness); 3 D vitamin D (rickets); 4 B manganese (trace mineral); 5 D iodine (goitre). Roughage characteristics include high fibre, lower digestibility than concentrates, and common examples such as hay, straw and crop residues; fibre thresholds depend on the classification system.",
-          "explanation": "The answer distinguishes ration purpose and connects nutrient deficiency to the correct nutrient. The source's roughage fibre threshold is contextualised to a named classification system elsewhere in the package.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; subject-lead review remains pending.",
+          "answer": "A balanced ration supplies all essential nutrients in suitable amounts and proportions for the animal's species, age, health and production stage. A maintenance ration supports normal body functions without additional production demand; a production ration supplies extra nutrients for growth, pregnancy, lactation, egg laying or work. Protein supports tissue growth and repair, enzyme formation, hormone formation, reproduction and production of body structures such as feathers or milk proteins. Calcium supports bones and eggshell formation; vitamin A supports vision and epithelial health; vitamin D supports calcium absorption and bone mineralisation; manganese supports normal skeletal development and enzyme functions; iodine is needed for thyroid-hormone production. Deficiency may cause weak bones or poor shell quality (calcium), night blindness (vitamin A), rickets or poor bone mineralisation (vitamin D), skeletal abnormalities such as perosis in poultry (manganese), and goitre (iodine).",
+          "explanation": "The question names all nutrients and the required response. Deficiency examples are general teaching associations and still require subject-lead review for age/species-specific wording.",
           "marks": 12,
           "marking": [
             {
@@ -16249,7 +16305,7 @@
               "marks": 3
             },
             {
-              "criterion": "Answers five nutrient MCQs with explanations.",
+              "criterion": "Explains calcium, vitamin A, vitamin D, manganese and iodine functions/deficiency effects.",
               "marks": 5
             }
           ],
