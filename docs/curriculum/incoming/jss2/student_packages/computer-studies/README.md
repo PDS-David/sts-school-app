@@ -11,7 +11,7 @@
 - Authored lesson drafts: 10 (Weeks 1–10 source sequence).
 - Authored objective register: 30 objective rows. These are **not** claimed to be verbatim NERDC performance objectives.
 - Revision/assessment draft: `REVISION_AND_ASSESSMENT.md`.
-- Alignment: `SS2_COMPUTER_STUDIES_ALIGNMENT.csv`.
+- Alignment: `JSS2_COMPUTER_STUDIES_ALIGNMENT.csv`.
 
 ## Important source reconciliation findings
 
