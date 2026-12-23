@@ -59,6 +59,12 @@ function sourceHeadingFor(sourceId, topic, officialPage) {
 }
 
 function sourceHeadingMatchFor(sourceId, topic, officialPage) {
+  // JSS1 English page 6's PDF text layer interleaves the first-column topic across
+  // multiple table rows. Match its distinctive first-column prefix, then retain
+  // the existing exact printed-page and page-uniqueness checks.
+  if (sourceId === 'JSS1_ENGLISH' && officialPage === '6' && topic === 'Reading Passages to Answer Literal, Inferential and Critical Questions') {
+    return 'Answer Literal,';
+  }
   if (sourceId === 'SS1_ENGLISH' && officialPage === '14' && topic === 'Register: Entrepreneurship') {
     return 'Register: Entrepreneurs hip';
   }
