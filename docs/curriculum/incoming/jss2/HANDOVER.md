@@ -75,3 +75,11 @@ The official September 2025 NERDC JSS 2 English Studies PDF is fingerprinted in 
 **No term/week allocation is assigned:** the NERDC source marks term allocation as `NOT_SPECIFIED`. The original school English DOCX contains a 13-week scheme table (Weeks 1–11 and Weeks 12–13 examination), but only four detailed lesson sections (Weeks 2–5). Weeks 1 and 6–9 are scheme-only entries; Weeks 10–11 are revision/test placeholders and Weeks 12–13 are an examination placeholder. The detailed source sections are now extracted at `english-t1-school-source-extract.md`; their content is compared separately from the scheme table. The importer’s four-topic count reflects detailed sections, not the full scheme table.
 
 The package is an official-source-backed topic draft, not a teacher-approved term scheme. Subject-lead review, school term/week allocation and objective-level comparison with the full school e-note remain open.
+
+## Nigerian History source package — 2026-12-23
+
+The official September 2025 NERDC JSS 2 Nigerian History source and its verified seven-topic index are recorded in the repository. An incoming draft package now contains seven lesson drafts, 29 paraphrased objective-register rows with printed/physical PDF locators, a topic alignment register and a 16-prompt assessment bank.
+
+The package includes historical safeguards, including the distinction between the ancient Ghana Empire (Wagadu) and the modern Republic of Ghana, and avoids treating non-centralised political systems as systems without leadership.
+
+**School offering and term/week allocation remain unconfirmed.** Nigerian History is not present as an active subject in the current JSS2 school coverage register, and the NERDC topic index specifies no term allocation. The package is therefore a candidate source-backed subject package, not an approved school timetable commitment.
