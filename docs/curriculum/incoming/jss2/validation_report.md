@@ -142,3 +142,9 @@ A third package now covers revised NERDC Nigerian History:
 - Historical source checks and explicit notes on uncertainty, cultural diversity and source limitations are recorded in its package validation.
 
 These are separate revised-curriculum content packages. They do not replace the 14-subject legacy import inventory or silently map revised subject identities to legacy subject names. The full JSS 2 multi-subject package is still NOT complete: the remaining revised NERDC PDFs and the legacy archive's missing/corrupt/conflicting source sections still require subject-level reconciliation and lesson coverage. Term/week placement and subject-lead approval remain separate release gates. No production import, database write, migration, deployment or student release has occurred.
+
+
+## 2026-12-23 Agent 1 Intermediate Science Topics 1–3 update
+
+Three additional source-backed lessons now cover NERDC Intermediate Science JSS 2 Topics 1–3: Drought, Deforestation and Oil Spillage. The source topic tables were visually inspected and each lesson has keyed assessment. The full Intermediate Science topic register now correctly records 42 topics and physical PDF page locators. Six of 42 topics are authored (1, 2, 3, 7, 8 and 9); the remaining 36 are still open. See `student_packages/intermediate-science/TOPIC_REGISTER.csv`, `README.md` and `VALIDATION.md`. The overall JSS2 curriculum remains incomplete; no production import occurred.
+
