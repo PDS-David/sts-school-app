@@ -240,6 +240,63 @@ try {
   });
   assert.equal(blockedSs3Unit.error, 'Unit not found');
 
+  const ss2Username = 'staging_qa_ss2';
+  const ss2Pin = '739155';
+  const existingSs2 = await pool.query(
+    'SELECT id, pending_admin_review FROM users WHERE username=$1',
+    [ss2Username],
+  );
+  if (existingSs2.rows.length === 0) {
+    const ss2Registration = await request('/auth/self-register', {
+      method: 'POST',
+      body: {
+        role: 'student',
+        full_name: 'STS Staging QA SS2 Learner',
+        phone: '08012345680',
+        school_code: 'secondary',
+        username: ss2Username,
+        class_name: 'SS 2',
+        pin: ss2Pin,
+      },
+    });
+    assert.equal(ss2Registration.approval_required, true);
+  }
+  const ss2Account = await pool.query(
+    'SELECT id, pending_admin_review FROM users WHERE username=$1',
+    [ss2Username],
+  );
+  assert.equal(ss2Account.rows.length, 1);
+  if (ss2Account.rows[0].pending_admin_review) {
+    const pendingSs2 = await request('/registrations/pending', { token: adminLogin.access_token });
+    const targetSs2 = pendingSs2.registrations.find((row) => row.username === ss2Username);
+    assert.ok(targetSs2, 'SS2 student must appear in the school-scoped approval inbox');
+    await request(`/admin/users/${targetSs2.id}/approve`, {
+      method: 'POST',
+      token: adminLogin.access_token,
+      body: {},
+    });
+  }
+  const ss2Login = await request('/auth/login', {
+    method: 'POST',
+    body: { username: ss2Username, pin: ss2Pin, school_code: 'secondary' },
+  });
+  assert.ok(ss2Login.access_token);
+  assert.equal(ss2Login.pending_admin_review, false);
+  const ss2Subjects = await request('/learning/ss23/subjects', { token: ss2Login.access_token });
+  assert.deepEqual(ss2Subjects.subjects, [],
+    'SS2 subject tiles must remain hidden while all SS2 packages are pending source/rights verification');
+  const ss2Lessons = await request('/learning/ss23/lessons', { token: ss2Login.access_token });
+  assert.deepEqual(ss2Lessons.units, [],
+    'SS2 instructional units must remain unavailable until packages pass delivery gates');
+  const ss2Preparation = await request('/learning/ss23/preparation', { token: ss2Login.access_token });
+  assert.deepEqual(ss2Preparation.units, [],
+    'SS2 students must not receive SS3 exam-preparation units');
+  const blockedSs2Unit = await request('/learning/ss23/units/SUP-SS2-AGRICULTURAL-SCIENCE-T1-W01-SOIL', {
+    token: ss2Login.access_token,
+    expectedStatus: 404,
+  });
+  assert.equal(blockedSs2Unit.error, 'Unit not found');
+
   console.log(JSON.stringify({
     result: 'PASS',
     checks: [
@@ -253,11 +310,15 @@ try {
       'five explained practice questions',
       'student progress persistence',
       '100 authenticated student-learning reads at 20 concurrent requests',
+      'SS2 registration, approval and authenticated sign-in',
+      'SS2 pending source/rights package delivery gate',
+      'SS2 cannot access pending units or SS3 preparation content',
       'SS3 registration, approval and authenticated sign-in',
       'SS3 pending source/rights package delivery gate',
       'SS3 cannot access SS2 lessons or bypass blocked package delivery',
     ],
-    class: 'SS 1 and SS 3',
+    class: 'SS 1, SS 2 and SS 3',
+    ss2: { subjectTiles: ss2Subjects.subjects.length, deliverableLessons: ss2Lessons.units.length, blockedPendingPackages: true },
     ss3: { subjectTiles: ss3Subjects.subjects.length, deliverablePreparationUnits: ss3Preparation.units.length, blockedPendingPackages: true },
     packageSubjectCount: subjects.subjects.length,
     packageLessonCount: lessonList.lessons.length,
