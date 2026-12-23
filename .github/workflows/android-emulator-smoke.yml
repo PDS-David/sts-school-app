@@ -62,7 +62,8 @@ jobs:
           target: google_apis
           profile: pixel_2
           emulator-boot-timeout: 900
-          disable-animations: false
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -memory 4096 -cores 2 -gpu swiftshader_indirect
+          disable-animations: true
           script: bash .github/scripts/android-emulator-smoke.sh
       - name: Upload APK and emulator diagnostics
         if: always()
