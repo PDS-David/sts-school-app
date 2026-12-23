@@ -32,7 +32,7 @@ services:
     rootDir: backend
     buildCommand: npm install --include=dev && npm run build
     startCommand: node scripts/staging-db-diagnose.mjs && npm run start
-    initialDeployHook: node scripts/staging-student-e2e.mjs
+    initialDeployHook: node scripts/staging-student-e2e-v2.mjs
     healthCheckPath: /health/ready
     autoDeployTrigger: off
     envVars:
