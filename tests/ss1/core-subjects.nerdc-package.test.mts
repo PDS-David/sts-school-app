@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+function csv(line){const out=[];let v='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(q&&c==='"'&&line[i+1]==='"'){v+='"';i++;}else if(c==='"')q=!q;else if(c===','&&!q){out.push(v);v='';}else v+=c;}assert.equal(q,false);out.push(v);return out;}
+test('Digital Technologies: all 77 objectives and 17 topic lessons are mapped',()=>{
+ const root='docs/curriculum/incoming/ss1/student_packages/digital-technologies';
+ const obj=readFileSync(join(root,'OBJECTIVE_REGISTER.csv'),'utf8').trim().split(/\r?\n/).slice(1).map(csv);
+ const map=readFileSync(join(root,'SS1_DIGITAL_TECHNOLOGIES_ALIGNMENT.csv'),'utf8').trim().split(/\r?\n/).slice(1).map(csv);
+ assert.equal(obj.length,77);assert.equal(new Set(obj.map(x=>x[0])).size,77);assert.equal(map.length,17);
+ for(const r of obj){assert.match(r[0],/^DT-SS1-T\d{2}-O\d{2}$/);assert.ok(existsSync(join(root,r[7])));}
+ map.forEach((r,i)=>{assert.equal(Number(r[0]),i+1);assert.ok(existsSync(join(root,r[5])));assert.equal(r[6],'AUTHORED_DRAFT_NOT_APPROVED');});
+});
+test('Citizenship and Heritage: all 145 objectives and 34 topics are mapped',()=>{
+ const root='docs/curriculum/incoming/ss1/student_packages/citizenship-and-heritage';
+ const obj=readFileSync(join(root,'OBJECTIVE_REGISTER.csv'),'utf8').trim().split(/\r?\n/).slice(1).map(csv);
+ const map=readFileSync(join(root,'SS1_CITIZENSHIP_AND_HERITAGE_ALIGNMENT.csv'),'utf8').trim().split(/\r?\n/).slice(1).map(csv);
+ assert.equal(obj.length,145);assert.equal(new Set(obj.map(x=>x[0])).size,145);assert.equal(map.length,34);
+ for(const r of obj){assert.match(r[0],/^CHS-SS1-T\d{2}-O\d{2}$/);assert.ok(existsSync(join(root,r[7])));}
+ map.forEach((r,i)=>{assert.equal(Number(r[0]),i+1);assert.ok(existsSync(join(root,r[6])));assert.equal(r[7],'AUTHORED_DRAFT_NOT_APPROVED');});
+});
+test('Both core subject packages keep source and approval limitations visible',()=>{
+ for(const root of ['docs/curriculum/incoming/ss1/student_packages/digital-technologies','docs/curriculum/incoming/ss1/student_packages/citizenship-and-heritage']){
+  const readme=readFileSync(join(root,'README.md'),'utf8'), validation=readFileSync(join(root,'VALIDATION.md'),'utf8');
+  assert.match(readme,/PENDING_APPROVAL/);assert.match(validation,/NOT YET APPROVED FOR STUDENT DELIVERY/);
+ }
+});
