@@ -23,7 +23,7 @@ on:
           - teacher-apk
           - teacher-apk-local
           - production-aab
-        default: teacher-apk
+        default: teacher-apk-local
 
 permissions:
   contents: read
