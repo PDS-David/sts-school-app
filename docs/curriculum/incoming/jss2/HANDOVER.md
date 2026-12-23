@@ -147,3 +147,12 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - The chemicals lesson distinguishes pure substances from mixtures and includes school-safe handling guidance.
 - Updated the Intermediate Science topic register, README, validation report and supplementary content register. The package now has 13/42 NERDC topics authored; 29 remain open.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science Topics 14–17 completion
+
+- Added source-backed lessons for Potential Energy (Topic 14), Kinetic Energy (Topic 15), Thermal Energy (Topic 16) and Work, Energy and Power (Topic 17).
+- Visually inspected the source topic tables on PDF pages 31, 33, 35 and 36. Each lesson includes NERDC objectives, original teaching content, worked examples, learner activities, assessment and model answers.
+- Checked the calculations for gravitational potential energy, kinetic energy, work and power. Safety instructions govern elastic-energy activities and hot-surface demonstrations.
+- Updated the source register, package README, validation report and supplementary content register. Intermediate Science now has 17/42 topics authored; 25 remain open.
+
