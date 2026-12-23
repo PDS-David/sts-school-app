@@ -76,3 +76,20 @@ In groups, read the passage and mark each statement F (fact/checkable) or O (opi
 5. Check the publisher and date; compare with a trusted source; inspect evidence; ask a teacher/adult.
 
 **Marking:** Questions 1–5: 1 mark each. Total: 5 marks.
+
+## 5. Worked example: checking a rumour
+
+A message in a class group says: “All schools in the state are closed tomorrow. Forward this message to everyone.” It gives no date, official notice or source.
+
+A critical reader should not forward it immediately. The reader should:
+1. identify the claim (schools are closed);
+2. check whether the message names an authority and gives a verifiable notice;
+3. look for the announcement on the relevant education ministry or school communication channel;
+4. compare the date and details with an independent reliable source;
+5. avoid forwarding the message until it is confirmed.
+
+The statement “I think the school should close tomorrow” is an opinion. The statement “The ministry published a closure notice dated…” is a checkable claim; it still needs to be verified against the actual notice.
+
+**Practice:** A post says a new medicine cures every illness but names no research, health authority or qualified source. Identify the unsupported claim and give two checks a reader should make before believing or sharing it.
+
+**Model answer:** The claim that one medicine cures every illness is unsupported. Check whether a recognised health authority or qualified medical source supports it and whether credible evidence is provided. Do not take or recommend medicine based on an unverified post.
