@@ -109,3 +109,12 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - The source PDF for Intermediate Science was visually checked; its SHA-256 is recorded in the package README/validation. `student_packages/intermediate-science/VALIDATION.md` documents the objective and safety checks.
 - These supplements do not rename the app's subject catalogue, alter navigation, or import data. The full 32-topic Intermediate Science curriculum still requires its remaining topic lessons and full topic-to-legacy crosswalk.
 
+## 2026-12-23 Agent 1 Nigerian History content update
+
+- Added a separate revised NERDC JSS 2 Nigerian History student package covering all seven topics in the September 2025 source bundle.
+- Package directory: `student_packages/nigerian-history/`.
+- Seven original lessons include source printed-page locators, learning objectives, learner-facing content, learning activities, assessment and model answers/marking guides.
+- Added a 29-row objective register and seven-row legacy-alignment register. Each of the 29 NERDC performance objectives is mapped to a lesson.
+- External teacher-verification sources include Cambridge University Press, University of Lagos, National Open University of Nigeria, the Metropolitan Museum of Art, National Geographic Education, South African History Online and OpenStax. Historical uncertainties and cultural diversity are stated rather than hidden.
+- NERDC does not specify term/week placement. No sequence has been invented. Subject-lead timetable approval and a decision on how revised Nigerian History relates to legacy History remain required.
+- No production import, database write, deployment, navigation, teacher reporting, authentication or permission change occurred.
