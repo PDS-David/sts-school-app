@@ -5,6 +5,9 @@
 **Source bundle:** docs/curriculum/nerdc-source-material/JSS1_PHE.json  
 **Source SHA-256:** ad9529230f2ddedb64c35accfdd3b00f5f9967626ff4f987360b23d4e8dfc18a
 
+- `TOPIC_EVIDENCE_COMPLETION_REGISTER.csv`: 18 topic-level evidence records, initially `not_assessed`; the current source register is not a full objective-level enumeration.
+- `ASSESSMENT_BANK.md`: 18 topic-level practice prompts; model answers and mark allocations remain pending subject-lead review.
+
 ## Scope and coverage
 
 The source bundle contains 18 ordered topics on printed pages 1–18. This package provides 18 original learner-facing lessons. Each lesson includes the source locator, learning objectives, teaching content, learning activities and assessment with marking guidance.
