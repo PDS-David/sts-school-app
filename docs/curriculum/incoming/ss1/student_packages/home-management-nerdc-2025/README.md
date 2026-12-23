@@ -1,6 +1,7 @@
 # SS1 Home Management — October 2025 NERDC draft package
 
 **Status: source verified; package generation automated; all school approval gates remain open.**
+- `RENDERED_PAGE_QA.md`: sample rendered-page checks recorded; complete page-by-page visual QA remains pending.
 
 ## Official source
 
