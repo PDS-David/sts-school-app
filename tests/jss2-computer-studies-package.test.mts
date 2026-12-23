@@ -63,3 +63,19 @@ test('source extraction preserves all 94 slides and its integrity fingerprints',
   assert.match(text, /055791a007d36d0a3b8217821a293fcdc6874b855563ffba72649c26554ba77c/);
   assert.match(text, /## Slide 94/);
 });
+
+test('JSS2 incoming manifest covers the extracted source and every Computer Studies package artefact', () => {
+  const manifest = readFileSync(path.join(root, 'manifest.sha256'), 'utf8');
+  const required = [
+    'computer-studies-t1-source-extract.md',
+    'student_packages/computer-studies/README.md',
+    'student_packages/computer-studies/VALIDATION.md',
+    'student_packages/computer-studies/OBJECTIVE_REGISTER.csv',
+    'student_packages/computer-studies/JSS2_COMPUTER_STUDIES_ALIGNMENT.csv',
+    'student_packages/computer-studies/REVISION_AND_ASSESSMENT.md',
+    ...Array.from({ length: 10 }, (_, index) =>
+      `student_packages/computer-studies/${String(index + 1).padStart(2, '0')}-`
+    ),
+  ];
+  for (const item of required) assert.ok(manifest.includes(item), `manifest missing ${item}`);
+});
