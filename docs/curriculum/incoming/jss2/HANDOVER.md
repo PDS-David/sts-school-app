@@ -67,3 +67,11 @@ This disposition is implemented in `backend/src/db/jss2CurriculumResolutions.ts`
 **Computer Studies source recovery follow-up — 2026-12-23:** the original JSS2 ZIP and PPTX member were rechecked by exact SHA-256 in GitHub Actions. A slide-order-preserving text extraction now records all 94 slides and 454 paragraph/table-row items at `computer-studies-t1-source-extract.md`. Ten authored equivalent lesson drafts, a 30-row authored objective register, alignment CSV, revision paper and answer guide are in `student_packages/computer-studies/`. The scheme/lesson conflict for Week 9 is explicitly held: the scheme says number-base conversion while the lesson slides teach binary arithmetic. Storage-unit, ROM and word-size overgeneralisations are corrected/qualified and recorded.
 
 The original PPTX is still unsupported by the importer; the extraction and lesson package are review artefacts, not import-ready database rows. Visual review of diagrams/images, subject-lead approval and the Week 9 decision remain open. English T1 and other week-label/source gaps remain open. JSS 2 is therefore not complete or import-ready.
+
+## English Studies source recovery — 2026-12-23
+
+The official September 2025 NERDC JSS 2 English Studies PDF is fingerprinted in `docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv` and its 20-topic index is in `docs/curriculum/secondary/jss2/NERDC_JSS2_ENGLISH_STUDIES_TOC.csv`. An incoming draft package now contains 20 topic lessons, 49 paraphrased source-objective rows with printed and physical PDF page locators, a school-note crosswalk, and a 20-topic assessment bank.
+
+**No term/week allocation is assigned:** the NERDC source marks term allocation as `NOT_SPECIFIED`. The existing school e-note still supplies only T1 Weeks 2–5. Its sections (Speech Work, listening/speaking, /əʊ/ sound and place-of-worship vocabulary) are recorded separately; possible theme overlap is not treated as exact objective equivalence. T1 Weeks 1 and 6–12 therefore remain unresolved at school-scheme level until the school confirms the intended term/week distribution.
+
+The package is an official-source-backed topic draft, not a teacher-approved term scheme. Subject-lead review, school term/week allocation and objective-level comparison with the full school e-note remain open.
