@@ -5,6 +5,8 @@
 **PDF SHA-256:** `bf1af409679ac22004c5d12e46d8040cebb9b701179b8b9d8db15fd103ec6e11`  
 **Source evidence:** `docs/ss1/sources/nerdc-october-2025/FOOD_AND_NUTRITION_OBJECTIVE_CROSSWALK.md`
 
+- `EVIDENCE_COMPLETION_REGISTER.csv`: 33 objective-level evidence rows, all initially `not_assessed` with subject-lead review pending.
+
 ## Topic coverage
 
 The crosswalk records 7 topics and 33 performance objectives. The original PDF pages for all topic groups were visually inspected in the source-intake work; the objective counts were independently checked against the PDF text layer. The second Food Preparation page repeats the same objective table and is not a separate topic.
