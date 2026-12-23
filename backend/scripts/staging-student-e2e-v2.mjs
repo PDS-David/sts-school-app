@@ -11,7 +11,7 @@ const studentPin = '684291';
 
 if (!base || !adminPassword) throw new Error('STAGING_API_BASE_URL and STAGING_ADMIN_PASSWORD are required.');
 
-async function request(path, { method = 'GET', token, body } = {}) {
+async function request(path, { method = 'GET', token, body, expectedStatus } = {}) {
   const response = await fetch(`${base}${path}`, {
     method,
     headers: {
@@ -22,6 +22,10 @@ async function request(path, { method = 'GET', token, body } = {}) {
     signal: AbortSignal.timeout(30_000),
   });
   const payload = await response.json().catch(() => ({}));
+  if (expectedStatus !== undefined) {
+    assert.equal(response.status, expectedStatus, `${method} ${path} must return HTTP ${expectedStatus}`);
+    return payload;
+  }
   if (!response.ok) {
     throw new Error(`${method} ${path} returned ${response.status}: ${JSON.stringify(payload)}`);
   }
@@ -250,8 +254,9 @@ try {
       'five explained practice questions',
       'student progress persistence',
       '100 authenticated student-learning reads at 20 concurrent requests',
-      'SS3 subject discovery and exam-preparation unit delivery',
-      'SS3 AI preparation lesson generation and progress persistence',
+      'SS3 registration, approval and authenticated sign-in',
+      'SS3 pending source/rights package delivery gate',
+      'SS3 cannot access SS2 lessons or bypass blocked package delivery',
     ],
     class: 'SS 1 and SS 3',
     ss3: { subjectTiles: ss3Subjects.subjects.length, deliverablePreparationUnits: ss3Preparation.units.length, blockedPendingPackages: true },
