@@ -56,12 +56,20 @@ The master source registry records three owner-supplied Agricultural Science sou
 | Second Term | `SS23-SRC-cd612ad10f40` | `2nd Term SS2 /2ND TERM S2 AGRICULTURAL SCIENCE.doc` | `cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5` | HEADER_VERIFIED |
 | Third Term | `SS23-SRC-6abb32818845` | `3rd Term SS2 /3RD TERM S2 AGRICULTURAL SCIENCE.doc` | `6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811` | HEADER_VERIFIED |
 
-The supplied `/mnt/data/SS2.zip` is the complete and final available source collection for this work. It contains 31 NERDC curriculum PDFs and does not contain these three school `.doc` members. The repository's `backend/src/db/ss23/sourceRegistry.json` contains metadata (including archive-member names and hashes), not the source document bytes. Per the owner's instruction on 2026-12-23, no further copies of absent source files are expected or will be requested. Therefore the 128 package questions labelled `ORIGINAL_SOURCE` must be treated as **legacy-source-labelled but unverified**; their exact wording, diagrams, tables and page locators cannot be certified against the absent school documents. Do not describe them as independently verified verbatim transcriptions. This is a permanent evidence limitation for this intake, not a pending upload request. Where an assessment stimulus or objective-matched assessment is missing, create a new, clearly labelled `AUTHORED_SUPPLEMENT` with complete self-contained data/diagrams and a checked answer/rubric; never fabricate a source transcription or claim the supplement came from the missing school notes. Preserve the source registry's historical hash metadata without claiming the binaries were available or re-hashed.
+The October 2025 revised-curriculum `/mnt/data/SS2.zip` is a separate archive containing the 31 NERDC PDFs. The three legacy school-term DOC files listed above are not members of that revised-curriculum ZIP, but they are present in the Library archive `SSS 2-20260507T072840Z-3-001.zip` (archive SHA-256 `a97506c7f030a6e9604a13ae0aab30f59563a1473ec682f647459549dd9e1153`). I materialized that Library archive and independently re-hashed each member; all three member hashes and byte counts exactly match the repository source registry:
+
+| Term | Bytes | Verified member SHA-256 |
+|---|---:|---|
+| First Term | 10,759,168 | `225f920d3751892fcdd870b7c2bfb35ed6d773e70f317a60e72c07445e621316` |
+| Second Term | 344,064 | `cd612ad10f404af75ceb55b288d606e49ab534388dda2151239b9114180f82b5` |
+| Third Term | 408,064 | `6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811` |
+
+The earlier statement that these school DOCs were unavailable was incorrect: it conflated the revised NERDC `SS2.zip` with the separate legacy school-source archive. The source files are available and no further copy is required. The 128 package questions labelled `ORIGINAL_SOURCE` are now **verifiable against available source bytes**, but they are not yet all page-by-page verified. Only the pages listed in `AGRICULTURAL_SCIENCE_LEGACY_SOURCE_VISUAL_REVIEW_20261223.md` have been visually checked in this pass. Treat the remaining 128-item comparison as a review backlog, not a permanent evidence limitation. Preserve any inconsistencies in the source itself; do not silently correct them or claim a source transcription where the package question is authored.
 
 ## 4. Provenance and answer-key findings
 
 - Every practice item has provenance metadata, but a provenance record alone does not establish that the question text is an exact transcription.
-- The 128 `ORIGINAL_SOURCE` labels are not source-page verified in this intake. Preserve the legacy label only as historical package metadata and surface the unverified status wherever these items are reviewed; do not use that label as proof of fidelity or rights.
+- The 128 `ORIGINAL_SOURCE` items still require page-by-page verification. Their owner-supplied legacy source DOCs are now available in the Library archive and hash-match the source registry; selected pages 11–16 were visually inspected in this pass. The legacy label alone still does not prove exact transcription or rights.
 - The 195 answer records are authored supplements. Each requires subject review against the question, current technical evidence and the intended mark allocation.
 - The existing marking arrays are structurally present for all 195 items. Reviewers must still check whether criteria add up to the stated mark total, whether alternate correct answers are accepted, and whether the expected response matches the cognitive verb in the objective.
 - The 108-objective matrix currently maps curriculum objectives to candidate lesson coverage, but none of the 195 practice objects has an explicit `objective_id`/objective-ID array. A question-to-objective mapping is still required before objective-level assessment coverage can be claimed.
@@ -71,7 +79,7 @@ The supplied `/mnt/data/SS2.zip` is the complete and final available source coll
 
 | Unit | Package items mapped | Crosswalk | Current limitation |
 |---|---:|---|---|
-| T1 W1 Soil | 19 | `ASSESSMENT_OBJECTIVE_MAP_T1_W01_SOIL.md` | Objective links are provisional; original source DOC bytes unavailable; 5% composition, liming and classification-system decisions remain open. |
+| T1 W1 Soil | 19 | `ASSESSMENT_OBJECTIVE_MAP_T1_W01_SOIL.md` | Objective links are provisional; source printed p.11 was inspected and contains the sedimentation prompt but no jar illustration; the package jar SVG is a separate authored aid. 5% composition, liming and classification-system decisions remain open. |
 | T1 W2 Soil formation | 18 | `ASSESSMENT_OBJECTIVE_MAP_T1_W02_SOIL_FORMATION.md` | Objective links are provisional; full MCQ options unavailable; horizon figure/text, pH/productivity and textural-triangle issues remain open. |
 | T1 W3 Farm machinery | 17 | `ASSESSMENT_OBJECTIVE_MAP_T1_W03_FARM_MACHINERY.md` | Objective links are provisional; full MCQ options unavailable; attachment/adjustment and practical servicing are not evidenced by written questions. |
 | T1 W4–5 Farm survey/planning | 16 | `ASSESSMENT_OBJECTIVE_MAP_T1_W04_05_FARM_SURVEY.md` | Objective links are provisional; full MCQ options unavailable; no GPS practical and no actual theodolite use is evidenced. |
@@ -87,8 +95,8 @@ The supplied `/mnt/data/SS2.zip` is the complete and final available source coll
 | T2 W9 Pest control | 4 | `ASSESSMENT_OBJECTIVE_MAP_T2_W09_PEST_CONTROL.md` | All four items are authored; one question/rubric mark mismatch and current crop/target pesticide-label review remain open. |
 | T3 W1–2 Common farm weeds | 4 | `ASSESSMENT_OBJECTIVE_MAP_T3_W01_02_WEEDS.md` | All four items are authored; local botanical identity, human/animal effects, toxicity/forage safety and weed-album practical evidence remain open. |
 | T3 W3–4 Crop improvement | 4 | `ASSESSMENT_OBJECTIVE_MAP_T3_W03_04_CROP_IMPROVEMENT_LEGACY.md` | All four items are authored; no standalone NERDC SS2 crop-improvement objective exists. Owner/subject-lead legacy/enrichment disposition remains open. |
-| T3 W5–6 Basic agricultural economics | 5 | `ASSESSMENT_OBJECTIVE_MAP_T3_W05_06_AGRICULTURAL_ECONOMICS_LEGACY.md` | All five items are authored; no standalone NERDC SS2 economics objective exists. Three table-dependent calculation items lack embedded stimuli; owner/subject-lead legacy disposition remains open. |
-| T3 W7–8 Farm records/accounts | 4 | `ASSESSMENT_OBJECTIVE_MAP_T3_W07_08_FARM_RECORDS_LEGACY.md` | All four items are authored; no standalone NERDC SS2 farm-records objective exists. The Segun Farms table/MCQ stimulus is missing and accounting terminology needs review. |
+| T3 W5–6 Basic agricultural economics | 5 | `ASSESSMENT_OBJECTIVE_MAP_T3_W05_06_AGRICULTURAL_ECONOMICS_LEGACY.md` | All five items are authored; no standalone NERDC SS2 economics objective exists. The source fertiliser/yield table and five weekend MCQs are visually verified on printed pp.12–13; package items still need alignment to the exact source values/options and subject-lead review. |
+| T3 W7–8 Farm records/accounts | 4 | `ASSESSMENT_OBJECTIVE_MAP_T3_W07_08_FARM_RECORDS_LEGACY.md` | All four items are authored; no standalone NERDC SS2 farm-records objective exists. The Segun Farms P&L example is visually verified on printed pp.14–15, including source-label inconsistencies; package stimulus and authored MCQs still need reconciliation and accounting terminology review. |
 | T3 W9–10 Animal nutrition | 4 | `ASSESSMENT_OBJECTIVE_MAP_T3_W09_10_ANIMAL_NUTRITION.md` | All four items are authored; PO-26-05 malnutrition and species-specific feed-formulation assessment are missing from package questions; specialist review remains open. |
 
 All 19 existing units and all 195 practice items now have a first-pass item-level assessment disposition: direct/supporting NERDC mapping where applicable, or explicit legacy/enrichment status where no direct objective exists. Source-page fidelity, answer-key correctness, practical evidence and approvals remain open. Do not infer that the 108-objective matrix alone completes question-level coverage.
@@ -131,7 +139,7 @@ For each of the 195 items:
 
 ## 8. Disposition
 
-This inventory completes a metadata pass over all 195 existing practice items and records first-pass item-level objective mapping or legacy/enrichment disposition for all 19 units. It does **not** complete source transcription verification, approved objective mapping, answer-key correctness review, practical evidence or subject-lead approval. The original-source transcription claim remains unverified; the equivalent-authored assessment route is the approved path for missing evidence.
+This inventory completes a metadata pass over all 195 existing practice items and records first-pass item-level objective mapping or legacy/enrichment disposition for all 19 units. It does **not** complete source transcription verification, approved objective mapping, answer-key correctness review, practical evidence or subject-lead approval. Full original-source transcription verification remains incomplete, but the source docs are available; selected pages are documented in the visual-review report. Use an authored assessment aid only where the original source itself lacks a required diagram or other stimulus.
 
 No package JSON, source registry, database, deployment or student-delivery state is changed by this inventory. Agricultural Science remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled; SS2 Biology remains gated.
 
@@ -139,3 +147,8 @@ No package JSON, source registry, database, deployment or student-delivery state
 ## 9. Global marking/stimulus audit
 
 `AGRICULTURAL_SCIENCE_ASSESSMENT_MARKING_STRUCTURE_AUDIT.md` records the mechanical audit: all 195 items have unique IDs, non-empty questions/answers/marking arrays and numeric marking totals matching the declared marks. It also records the four exact duplicate prompt groups, five diagram/table stimulus dependencies and the distinction between question-origin labels and authored answer origins. Numeric mark agreement does not prove rubric completeness or technical correctness.
+
+
+## 10. Visual source review update (2026-12-23)
+
+The source-file recovery and selected page-by-page observations are recorded in `AGRICULTURAL_SCIENCE_LEGACY_SOURCE_VISUAL_REVIEW_20261223.md`. The revised NERDC SS2 PDF archive and the legacy school-term DOC archive are separate collections. The legacy DOC member hashes match the source registry exactly. This corrects the earlier unavailability statement without implying that all 128 original-source-labelled questions have been fully compared.
