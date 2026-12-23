@@ -11,7 +11,7 @@
 | SUP-SS2-AGRICULTURAL-SCIENCE-T3-W07-08-FARM-RECORDS-ACCOUNTS-Q1 | AUTHORED_SUPPLEMENT | Distinguish farm records and accounts; give examples. | 4 | PO-27-03 supporting only | Record keeping supports management of an agricultural enterprise, but this is not a direct NERDC financial-accounting objective. Preserve as legacy/enrichment. |
 | SUP-SS2-AGRICULTURAL-SCIENCE-T3-W07-08-FARM-RECORDS-ACCOUNTS-Q2 | AUTHORED_SUPPLEMENT | Calculate straight-line depreciation. | 4 | None direct | Legacy/enrichment accounting calculation; preserve pending owner/subject-lead decision. |
 | SUP-SS2-AGRICULTURAL-SCIENCE-T3-W07-08-FARM-RECORDS-ACCOUNTS-T3-FARM-RECORDS-REVIEW | AUTHORED_SUPPLEMENT | Definitions, uses, types of farm records and accounts. | 9 | PO-27-03 supporting only | Supports enterprise management/record keeping but goes beyond the NERDC performance objective. |
-| SUP-SS2-AGRICULTURAL-SCIENCE-T3-W07-08-FARM-RECORDS-ACCOUNTS-T3-FARM-ACCOUNTS-MCQ | AUTHORED_SUPPLEMENT | Asset/cost/liability and financial-position terms; five account MCQs. | 10 | None direct | Legacy/enrichment accounting literacy; table/MCQ stimulus and terminology require review. |
+| SUP-SS2-AGRICULTURAL-SCIENCE-T3-W07-08-FARM-RECORDS-ACCOUNTS-T3-FARM-ACCOUNTS-MCQ | AUTHORED_SUPPLEMENT | Complete farm scenario: classify current/fixed assets and liability; calculate equity; distinguish liquidity/solvency; define depreciation/residual value; identify fixed/variable costs. | 10 | None direct | Legacy/enrichment accounting literacy; the revised question supplies a complete scenario and all figures; it no longer depends on an absent source table or MCQ options. |
 
 ## 2. Revised NERDC scope comparison
 
@@ -44,6 +44,6 @@ Choose whether this unit should:
 - be moved to another class/term under the approved school scheme; or
 - be retained as optional supplementary reading without assessment weight.
 
-If retained, restore the full Segun Farms data table and MCQ options, correct the depreciation definition and obtain accounting/subject-lead review. Do not delete, re-sequence or report the unit as a direct revised NERDC SS2 topic until the decision is recorded.
+If retained, obtain accounting/subject-lead review of the authored scenario, asset classifications and financial terminology. The absent school source table is not expected again and is not being reconstructed. Do not delete, re-sequence or report the unit as a direct revised NERDC SS2 topic until the decision is recorded.
 
 **Disposition:** All four questions are inventoried as authored legacy/enrichment. Q2 arithmetic is correct; the depreciation definition and table-dependent MCQ remain review items. No package JSON or answer key has changed. No source registry, database, deployment or student-delivery state has changed.
