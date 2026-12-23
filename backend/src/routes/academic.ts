@@ -74,8 +74,17 @@ router.get('/terms', async (req, res) => {
     } else {
       sc = requested ?? null;
     }
-  } else if (user.role === 'finance_admin' && requested) {
-    sc = requested;
+  } else if (user.role === 'finance_admin') {
+    const selectedSchool = req.header('x-school-code')?.trim();
+    if (!requested || !selectedSchool) {
+      return res.status(400).json({ error: 'Select a school before accessing finance term options.' });
+    }
+    if (requested !== selectedSchool) {
+      return res.status(403).json({ error: 'Term lookup must match the selected finance campus.' });
+    }
+    const { rows: schools } = await query('SELECT 1 FROM schools WHERE code=$1', [selectedSchool]);
+    if (!schools[0]) return res.status(400).json({ error: 'Select a valid school.' });
+    sc = selectedSchool;
   }
   await refreshCalendarDaysOpened(sc);
   const { rows } = await query(
