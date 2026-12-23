@@ -37,5 +37,8 @@
   "workspaces": [
     "backend",
     "mobile"
-  ]
+  ],
+  "devDependencies": {
+    "metro": "^0.84.5"
+  }
 }
