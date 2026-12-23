@@ -100,3 +100,19 @@ A further nine later-term assessment bundles were converted from answer keys tha
 - Third Term: weeds; crop improvement; animal nutrition.
 
 The revised questions state the task directly, provide any data needed, include authored answers and retain mark totals/rubrics. They no longer ask students to answer unseen source MCQs or memorise source answer letters. The unresolved botanical spelling and classification issues, disease taxonomy review, pest-control registration/safety review and animal-nutrition specialist review remain open; the new question wording does not close those technical gates.
+
+## 8. Package-level structural check after assessment edits
+
+A fresh structural pass over the edited package found:
+
+- 19 units and 195 practice items remain present.
+- All 195 question IDs are unique.
+- Every item has a non-empty question, answer and substantive explanation.
+- Every mark-by-mark rubric sums exactly to the declared item mark total.
+- Every practice provenance reference resolves to a registered source with a matching recorded SHA-256, class and term.
+- Every `ORIGINAL_SOURCE`-labelled item has an `ORIGINAL_SOURCE` provenance reference.
+- Package remains `PENDING`; all 19 units remain `DRAFT`, approval `PENDING`, verification `DEFERRED`; 47 open items remain.
+
+This is an independent structural consistency check, not execution of the repository's Zod schema tests, source-integrity gate or full CI suite.
+
+At the latest head `7484bb8065e88e44f49d6db2d5e4c63e31d997e9`, GitHub Actions had created the SS23 package contract, SS23 package integrity, SS1 package integrity, combined teacher workflow, JSS3 asset and SS2/SS3 source-validation runs, all still pending when checked. No green CI result is claimed at this checkpoint.
