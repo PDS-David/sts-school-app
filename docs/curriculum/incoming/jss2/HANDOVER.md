@@ -118,3 +118,13 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - External teacher-verification sources include Cambridge University Press, University of Lagos, National Open University of Nigeria, the Metropolitan Museum of Art, National Geographic Education, South African History Online and OpenStax. Historical uncertainties and cultural diversity are stated rather than hidden.
 - NERDC does not specify term/week placement. No sequence has been invented. Subject-lead timetable approval and a decision on how revised Nigerian History relates to legacy History remain required.
 - No production import, database write, deployment, navigation, teacher reporting, authentication or permission change occurred.
+
+
+## 2026-12-23 Agent 1 Intermediate Science environmental topic completion
+
+- Created original, source-backed lessons for NERDC Intermediate Science JSS 2 Topics 1–3: Drought (printed p.1), Deforestation (p.2) and Oil Spillage (p.3). Source pages were visually inspected; each lesson includes objectives, teaching content, activities, assessment and model answers.
+- Corrected the Intermediate Science source register's physical PDF page locators to printed page + 14; the full register contains 42 topics.
+- The Intermediate Science package now has six completed topics (1, 2, 3, 7, 8 and 9) out of 42. The remaining 36 topics remain open and are explicitly listed in `TOPIC_REGISTER.csv`.
+- The missing legacy Basic Science First-Term Week 6 slot remains filled by the separate Growth and Developmental Changes lesson (NERDC Intermediate Science Topic 7).
+- Updated `JSS2_SUPPLEMENTARY_CONTENT_REGISTER.csv` and the Intermediate Science validation report. No production import or subject-catalogue/navigation change occurred.
+
