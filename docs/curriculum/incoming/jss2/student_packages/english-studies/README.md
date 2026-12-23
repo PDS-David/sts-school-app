@@ -33,7 +33,7 @@ The NERDC PDF lists the 20 topics but does not allocate them to school terms or 
 | 16-formal-and-informal-letter-writing.md | Formal and Informal Letter Writing | 16 | Authored letter models, format guide and rubric |
 | 17-reading-class-appropriate-plays.md | Reading Class-Appropriate Plays | 17 | Original play, features and keyed assessment |
 | 18-reading-and-appreciating-short-plays.md | Reading and Appreciation of Short Plays | 18 | Original play appreciation and performance rubric |
-| 19-creating-good-skits.md | Creating Good Skits | 19 | Original skit, planning guide and performance rubric |
+| 19-creating-good-skits.md | Creating Good Skits | 19 | Original skit, planning guide, bullying/cultism prevention scenario and performance rubric |
 | 20-writing-dialogues.md | Writing Dialogues | 20 | Original dialogue, writing guide and keyed assessment |
 
 **Content completion:** 20/20 NERDC topics have a lesson, source locator, learning objectives, original teaching content, learning activities and assessment with model answers or a performance rubric. See `VALIDATION.md` and `JSS2_ENGLISH_STUDIES_ALIGNMENT.csv`.
