@@ -5,11 +5,16 @@ on:
     branches:
       - curriculum/nerdc-topic-source-material-20261130
       - curriculum/nerdc-source-material-import-20261130
+      - curriculum/agent1-completion-20261223
     paths:
       - '.github/workflows/nerdc-topic-source-material.yml'
       - 'scripts/build-nerdc-topic-source-material.mjs'
       - 'docs/curriculum/**/NERDC_*_TOC.csv'
       - 'tests/nerdc-topic-source-material.test.mjs'
+      - 'docs/curriculum/incoming/jss2/**'
+      - 'tests/jss2-*-package.test.mts'
+      - 'package.json'
+      - 'package-lock.json'
 
 permissions:
   contents: write
@@ -74,6 +79,16 @@ jobs:
 
       - name: Validate generated source material
         run: node --test tests/nerdc-topic-source-material.test.mjs
+
+      - name: Install repository test dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Validate JSS2 source-backed packages and evidence registers
+        run: |
+          node --import tsx --test \
+            tests/jss2-computer-studies-package.test.mts \
+            tests/jss2-english-nerdc-package.test.mts \
+            tests/jss2-nigerian-history-nerdc-package.test.mts
 
       - name: Commit generated source material to this branch
         shell: bash
