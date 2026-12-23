@@ -1,0 +1,74 @@
+name: SS1 Home Management source and package validation
+
+on:
+  push:
+    branches: [curriculum/ss1-home-management-completion-20261223]
+    paths:
+      - "scripts/ss1/build_nerdc_home_management_package.py"
+      - "tests/ss1-home-management-package.test.mts"
+      - ".github/workflows/ss1-home-management-package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ss1-home-management-package-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-commit:
+    name: Verify NERDC source and build 38 SS1 Home Management lessons
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out curriculum branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install source extraction dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pymupdf
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+      - name: Download official NERDC source
+        run: |
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --user-agent "Mozilla/5.0 (compatible; curriculum-source-review/1.0)" \
+            "https://lmis.nerdcportals.com.ng/sss_1/necurrdc/27.pdf" \
+            --output "$RUNNER_TEMP/nerdc-home-management-ss1.pdf"
+      - name: Build source-backed topic package
+        run: |
+          python scripts/ss1/build_nerdc_home_management_package.py \
+            --pdf "$RUNNER_TEMP/nerdc-home-management-ss1.pdf" \
+            --output-dir docs/curriculum/incoming/ss1/student_packages/home-management-nerdc-2025
+          pdftotext -layout -enc UTF-8 -eol unix \
+            "$RUNNER_TEMP/nerdc-home-management-ss1.pdf" \
+            "$RUNNER_TEMP/home-management-source-extract.txt"
+      - name: Validate generated package
+        run: node --test tests/ss1-home-management-package.test.mts
+      - name: Commit generated draft package
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/curriculum/incoming/ss1/student_packages/home-management-nerdc-2025
+          if git diff --cached --quiet; then
+            echo "No generated package changes to commit."
+          else
+            git commit -m "docs(curriculum): generate SS1 Home Management draft lessons"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+      - name: Upload source PDF and page-ordered extraction for visual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: ss1-home-management-nerdc-source-review
+          path: |
+            ${{ runner.temp }}/nerdc-home-management-ss1.pdf
+            ${{ runner.temp }}/home-management-source-extract.txt
+          if-no-files-found: error
+          retention-days: 7
