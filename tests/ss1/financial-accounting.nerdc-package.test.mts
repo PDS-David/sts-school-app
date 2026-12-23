@@ -30,3 +30,11 @@ test('package remains pending formal approval and source reconciliation',()=>{
  const readme=readFileSync(join(root,'README.md'),'utf8'), validation=readFileSync(join(root,'VALIDATION.md'),'utf8');
  assert.match(readme,/PENDING_APPROVAL/);assert.match(validation,/NOT YET APPROVED FOR STUDENT DELIVERY/);assert.match(validation,/legacy source aliases/);
 });
+
+
+test('Financial Accounting evidence register matches all 87 objectives and lesson files',()=>{
+ const evidence=readFileSync(join(root,'EVIDENCE_COMPLETION_REGISTER.csv'),'utf8').trim().split(/\r?\n/).map(csv);
+ assert.equal(evidence.length-1,87);
+ assert.deepEqual(evidence.slice(1).map(r=>r[0]),objectives.map(r=>r[0]));
+ for(const r of evidence.slice(1)){assert.equal(r[6],'not_assessed');assert.equal(r[7],'pending_subject_lead_review');assert.ok(existsSync(join(root,r[3])),r[3]);}
+});
