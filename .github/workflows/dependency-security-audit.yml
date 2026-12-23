@@ -8,8 +8,16 @@ on:
       - "package-lock.json"
       - "backend/package.json"
       - "backend/package-lock.json"
+      - "mobile/package.json"
       - ".github/workflows/dependency-security-audit.yml"
       - "docs/backend-security/dependency-exceptions.md"
+  push:
+    branches:
+      - curriculum/jss2-complete-integration-20261222
+    paths:
+      - "mobile/package.json"
+      - "package-lock.json"
+      - ".github/workflows/dependency-security-audit.yml"
 
 permissions:
   contents: read
@@ -19,7 +27,50 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  refresh-mobile-svg-dependency:
+    name: Refresh the patched Expo SDK 56 SVG dependency lock
+    if: github.event_name == 'push' && github.ref_name == 'curriculum/jss2-complete-integration-20261222'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out trusted branch push
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Update to Expo SDK 56 recommended react-native-svg line
+        run: npm install --package-lock-only --ignore-scripts --workspace=mobile 'react-native-svg@~15.16.0'
+      - name: Verify patched selector dependency tree
+        run: |
+          node - <<'NODE'
+          const lock = require('./package-lock.json');
+          const svg = lock.packages['node_modules/react-native-svg'];
+          const selector = lock.packages['node_modules/css-select'];
+          const domutils = lock.packages['node_modules/domutils'];
+          if (!svg || !selector || !domutils) throw new Error('SVG dependency tree is incomplete');
+          if (!/^15\\.16\\./.test(svg.version)) throw new Error('Unexpected react-native-svg version: ' + svg.version);
+          if (Number(selector.version.split('.')[0]) < 7) throw new Error('css-select is not on the patched major: ' + selector.version);
+          if (!/^4\\./.test(domutils.version)) throw new Error('domutils is not on the patched major: ' + domutils.version);
+          console.log({reactNativeSvg: svg.version, cssSelect: selector.version, domutils: domutils.version});
+          NODE
+      - name: Commit the reviewed lockfile update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mobile/package.json package-lock.json
+          if git diff --cached --quiet; then
+            echo "Dependency lock is already current."
+            exit 0
+          fi
+          git commit -m "fix(deps): patch SVG selector denial-of-service advisories"
+          git push
+
   npm-audit:
+    if: github.event_name == 'pull_request'
     name: Enforce backend production dependency security
     runs-on: ubuntu-latest
     timeout-minutes: 15
