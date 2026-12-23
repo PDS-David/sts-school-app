@@ -18,10 +18,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-emulator-smoke-${{ github.ref }}
-  # Cancel obsolete queued emulator configurations when a newer smoke workflow
-  # commit is pushed; only the latest runner/image combination is relevant.
-  cancel-in-progress: true
+  group: android-emulator-smoke-${{ github.ref }}-${{ github.sha }}
+  # Give each commit its own group so a queued historical emulator run cannot
+  # block the current configuration and a new run cannot cancel itself.
+  cancel-in-progress: false
 
 jobs:
   android-smoke:
