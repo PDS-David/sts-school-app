@@ -1,6 +1,7 @@
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolvePrimary5SourceDelivery, safePrimary5Topic } from '../backend/src/utils/primary5Delivery.ts';
+import { resolvePrimary5SourceDelivery, resolvePrimary5SourceDeliveryAgainstRecords, safePrimary5Topic } from '../backend/src/utils/primary5Delivery.ts';
 
 const primary5 = {
   id: 5001, school_code: 'primary', class_name: 'Primary 5',
@@ -31,4 +32,47 @@ test('a Primary 5 topic without a stable ID remains withheld', () => {
   const result = resolvePrimary5SourceDelivery({ ...primary5, id: undefined });
   assert.equal(result?.kind, 'withheld');
   assert.match(result.reason, /stable database identity/i);
+});
+
+
+test('Primary 5 exact verified source identity is deliverable when every manifest field and hash matches', () => {
+  const source = 'NERDC verified source extract for Primary 5 Basic Science: Living Things.';
+  const sourceHash = createHash('sha256').update(source, 'utf8').digest('hex');
+  const topic = { ...primary5, source_reference: source };
+  const result = resolvePrimary5SourceDeliveryAgainstRecords(topic, [{
+    id: 5001, subject: 'Basic Science', term: '1st Term', order_index: 1,
+    title: 'Living Things', source_sha256: sourceHash, review_flag: 'APPROVED_VERIFIED',
+  }]);
+  assert.deepEqual(result, {
+    kind: 'matched', topicId: 5001, sourceHash,
+    reviewRequired: false, reviewFlag: 'APPROVED_VERIFIED',
+  });
+});
+
+test('Primary 5 rejects a topic whose source bytes do not match an otherwise exact manifest record', () => {
+  const approvedSource = 'Verified source bytes for Primary 5 Basic Science.';
+  const approvedHash = createHash('sha256').update(approvedSource, 'utf8').digest('hex');
+  const result = resolvePrimary5SourceDeliveryAgainstRecords(
+    { ...primary5, source_reference: 'changed source bytes' },
+    [{
+      id: 5001, subject: 'Basic Science', term: '1st Term', order_index: 1,
+      title: 'Living Things', source_sha256: approvedHash, review_flag: 'APPROVED_VERIFIED',
+    }],
+  );
+  assert.equal(result?.kind, 'withheld');
+  assert.match(result.reason, /fingerprint mismatch/i);
+});
+
+test('Primary 5 rejects a topic whose title or subject identity differs from the manifest', () => {
+  const source = 'Verified source bytes for Primary 5 Basic Science.';
+  const sourceHash = createHash('sha256').update(source, 'utf8').digest('hex');
+  const result = resolvePrimary5SourceDeliveryAgainstRecords(
+    { ...primary5, title: 'Non-matching topic', source_reference: source },
+    [{
+      id: 5001, subject: 'Basic Science', term: '1st Term', order_index: 1,
+      title: 'Living Things', source_sha256: sourceHash, review_flag: 'APPROVED_VERIFIED',
+    }],
+  );
+  assert.equal(result?.kind, 'withheld');
+  assert.match(result.reason, /identity differs/i);
 });
