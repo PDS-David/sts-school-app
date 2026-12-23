@@ -2,7 +2,8 @@
 // node --import tsx --test tests/ss1/biology.package.test.mts
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { packageSchema } from '../../backend/src/db/ss1/subjectPackageSchema.ts';
 import { applyRules } from '../../backend/src/db/ss1/compiler.ts';
@@ -110,3 +111,30 @@ test('Any delivery corrections bind to the registered source and a same-term rep
 });
 
 // The full-source compiler/parser comparison is a separate integration check and remains deferred.
+
+
+test('Biology topic-level evidence and practice banks cover all 20 registered topics', () => {
+  const root = 'docs/curriculum/incoming/ss1/student_packages/biology';
+  const topics = readFileSync(join(root, 'OBJECTIVE_REGISTER.csv'), 'utf8').trim().split(/\r?\n/).slice(1);
+  const evidence = readFileSync(join(root, 'TOPIC_EVIDENCE_COMPLETION_REGISTER.csv'), 'utf8').trim().split(/\r?\n/);
+  const evidenceRows = evidence.slice(1);
+  assert.equal(topics.length, 20);
+  assert.equal(evidenceRows.length, 20);
+  const topicIds = topics.map(line => {
+    const m = /^"?(\d+)"?,/.exec(line);
+    assert(m);
+    return `BIO-SS1-T${m[1].padStart(2, '0')}`;
+  });
+  const evidenceIds = evidenceRows.map(line => /^"([^"]+)"/.exec(line)?.[1]);
+  assert.deepEqual(evidenceIds, topicIds);
+  for (const line of evidenceRows) {
+    assert.match(line, /,"not_assessed","pending_subject_lead_review",/);
+    const m = /^"[^"]+","[^"]+","([^"]+)"/.exec(line);
+    assert(m && existsSync(join(root, m[1])), `missing Biology evidence lesson locator: ${m?.[1]}`);
+  }
+  const bank = readFileSync(join(root, 'ASSESSMENT_BANK.md'), 'utf8');
+  assert.equal((bank.match(/^## Topic /gm) || []).length, 20);
+  assert.equal((bank.match(/^- \*\*Practice prompt:\*/gm) || []).length, 20);
+  assert.match(bank, /not an approved examination paper/);
+  assert.match(bank, /objective-level evidence register can be claimed/);
+});
