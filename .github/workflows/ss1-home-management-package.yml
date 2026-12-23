@@ -1,11 +1,14 @@
-name: SS1 Home Management source and package validation
+name: SS1 Home Management and Visual Arts source/package validation
 
 on:
   push:
     branches: [curriculum/ss1-home-management-completion-20261223]
     paths:
       - "scripts/ss1/build_nerdc_home_management_package.py"
+      - "scripts/ss1/extract_nerdc_home_management.py"
+      - "scripts/ss1/build_nerdc_visual_arts_package.py"
       - "tests/ss1-home-management-package.test.mts"
+      - "tests/ss1-visual-arts-package.test.mts"
       - ".github/workflows/ss1-home-management-package.yml"
   workflow_dispatch:
 
@@ -13,14 +16,14 @@ permissions:
   contents: write
 
 concurrency:
-  group: ss1-home-management-package-${{ github.ref }}
+  group: ss1-agent1-ss1-package-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build-and-commit:
-    name: Verify NERDC source and build 38 SS1 Home Management lessons
+    name: Verify official NERDC PDFs and build SS1 draft lessons
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Check out curriculum branch
         uses: actions/checkout@v4
@@ -36,13 +39,19 @@ jobs:
           python -m pip install pymupdf
           sudo apt-get update -qq
           sudo apt-get install -y -qq poppler-utils
-      - name: Download official NERDC source
+      - name: Download official NERDC Home Management source
         run: |
           curl --fail --location --retry 3 --retry-delay 2 \
             --user-agent "Mozilla/5.0 (compatible; curriculum-source-review/1.0)" \
             "https://lmis.nerdcportals.com.ng/sss_1/necurrdc/27.pdf" \
             --output "$RUNNER_TEMP/nerdc-home-management-ss1.pdf"
-      - name: Build source-backed topic package
+      - name: Download official NERDC Visual Arts source
+        run: |
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --user-agent "Mozilla/5.0 (compatible; curriculum-source-review/1.0)" \
+            "https://lmis.nerdcportals.com.ng/sss_1/necurrdc/24.pdf" \
+            --output "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf"
+      - name: Build and fingerprint Home Management package
         run: |
           python scripts/ss1/build_nerdc_home_management_package.py \
             --pdf "$RUNNER_TEMP/nerdc-home-management-ss1.pdf" \
@@ -50,27 +59,41 @@ jobs:
           python scripts/ss1/extract_nerdc_home_management.py \
             --pdf "$RUNNER_TEMP/nerdc-home-management-ss1.pdf" \
             --output "$RUNNER_TEMP/home-management-source-extract.md"
-      - name: Validate generated package
-        run: node --test tests/ss1-home-management-package.test.mts
-      - name: Commit generated draft package
+      - name: Build and fingerprint Visual Arts package
+        run: |
+          python scripts/ss1/build_nerdc_visual_arts_package.py \
+            --pdf "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf" \
+            --repo-root . \
+            --output-dir docs/curriculum/incoming/ss1/student_packages/visual-arts-nerdc-2025
+          pdftotext -layout -enc UTF-8 -eol unix \
+            "$RUNNER_TEMP/nerdc-visual-arts-ss1.pdf" \
+            "$RUNNER_TEMP/visual-arts-source-extract.txt"
+      - name: Validate both generated curriculum packages
+        run: |
+          node --test tests/ss1-home-management-package.test.mts
+          node --test tests/ss1-visual-arts-package.test.mts
+      - name: Commit generated draft packages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/curriculum/incoming/ss1/student_packages/home-management-nerdc-2025
+          git add docs/curriculum/incoming/ss1/student_packages/visual-arts-nerdc-2025
           if git diff --cached --quiet; then
             echo "No generated package changes to commit."
           else
-            git commit -m "docs(curriculum): generate SS1 Home Management draft lessons"
+            git commit -m "docs(curriculum): regenerate SS1 Home Management and Visual Arts drafts"
             git fetch origin "${GITHUB_REF_NAME}"
             git rebase "origin/${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
-      - name: Upload source PDF and page-ordered extraction for visual review
+      - name: Upload source PDFs and page-ordered text for visual review
         uses: actions/upload-artifact@v4
         with:
-          name: ss1-home-management-nerdc-source-review
+          name: ss1-home-management-visual-arts-nerdc-source-review
           path: |
             ${{ runner.temp }}/nerdc-home-management-ss1.pdf
             ${{ runner.temp }}/home-management-source-extract.md
+            ${{ runner.temp }}/nerdc-visual-arts-ss1.pdf
+            ${{ runner.temp }}/visual-arts-source-extract.txt
           if-no-files-found: error
           retention-days: 7
