@@ -28,6 +28,7 @@ import { listStudentSs1Lessons, getStudentSs1Lesson, listStudentSs1Assets, readS
 import { listStudentSs23Units, listStudentSs23Subjects, getStudentSs23Unit, listStudentSs23Assets, readStudentSs23Asset, studentSs23UnitPreview, safeStudentSs23Unit, type Ss23ClassName } from '../db/ss23/studentDelivery.js';
 import { resolvePrimary4SourceDelivery, safePrimary4Topic, primary4WithdrawnAssessmentIds, primary4AssessmentDeliverable, retireStalePrimary4Cache } from '../utils/primary4Delivery.js';
 import { resolvePrimary5SourceDelivery, safePrimary5Topic } from '../utils/primary5Delivery.js';
+// Primary 5 source delivery shares the existing authenticated learning and AI lesson pipeline.
 
 // Term PINs remain available, but enforcement starts only when explicitly enabled.
 // Read per request (value is constant in a running server) so tests can exercise PIN on and off in one process.
