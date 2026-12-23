@@ -1,6 +1,12 @@
 name: SS1 cross-subject package audit
 
 on:
+  push:
+    branches: [curriculum/ss1-agent1-priority-packages-20261223]
+    paths:
+      - "docs/curriculum/incoming/ss1/**"
+      - "tests/ss1/**"
+      - ".github/workflows/ss1-cross-subject-package-audit.yml"
   pull_request:
     branches: [master]
     paths:
@@ -15,6 +21,11 @@ on:
       - "scripts/ss1/**"
       - "tests/ss1/technical-drawing.*.test.mts"
       - "tests/ss1/government.package.test.mts"
+      - "tests/ss1/commerce.nerdc-package.test.mts"
+      - "tests/ss1/financial-accounting.nerdc-package.test.mts"
+      - "tests/ss1/marketing.nerdc-package.test.mts"
+      - "tests/ss1/core-subjects.nerdc-package.test.mts"
+      - "docs/curriculum/incoming/ss1/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/ss1-cross-subject-package-audit.yml"
@@ -53,9 +64,14 @@ jobs:
           python scripts/ss1/prepare_sources.py \
             --archive docs/ss1/sources/SSS1-original.zip \
             --output "$RUNNER_TEMP/ss1-staged"
-      - name: Run Government package regression tests
+      - name: Run Government and new NERDC package regression tests
         run: |
-          node --import tsx --test tests/ss1/government.package.test.mts
+          node --import tsx --test \
+            tests/ss1/government.package.test.mts \
+            tests/ss1/commerce.nerdc-package.test.mts \
+            tests/ss1/financial-accounting.nerdc-package.test.mts \
+            tests/ss1/marketing.nerdc-package.test.mts \
+            tests/ss1/core-subjects.nerdc-package.test.mts
           node --import tsx backend/src/db/ss1/validateSubjectPackages.ts government
       - name: Install WMF conversion tools
         run: |
