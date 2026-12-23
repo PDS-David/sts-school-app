@@ -35,15 +35,15 @@ const students = fs.readFileSync('backend/src/routes/students.ts', 'utf8');
 const finance = fs.readFileSync('backend/src/routes/finance.ts', 'utf8');
 
 test('Finance Admin student lookup returns invoice-minimum fields only', () => {
-  assert.match(students, /const financeProjection = 's\\.id,s\\.full_name,rrm\\.class_name AS class_name,s\\.school_code'/);
-  assert.match(students, /if \\(user\\.role === 'finance_admin'\\)\\s*\\{\\s*return res\\.status\\(403\\)/);
-  assert.doesNotMatch(students.match(/const financeProjection[\\s\\S]*?;/)?.[0] ?? '', /date_of_birth|gender|parents|phone|email/);
+  assert.match(students, /const financeProjection = 's\.id,s\.full_name,rrm\.class_name AS class_name,s\.school_code'/);
+  assert.match(students, /if \(user\.role === 'finance_admin'\)\s*\{\s*return res\.status\(403\)/);
+  assert.doesNotMatch(students.match(/const financeProjection[\s\S]*?;/)?.[0] ?? '', /date_of_birth|gender|parents|phone|email/);
 });
 
 test('Finance Admin finance APIs require and enforce the selected campus', () => {
   assert.match(finance, /async function selectedFinanceSchool/);
-  assert.match(finance, /st\\.school_code=\\$\\{params\\.length\\}/);
-  assert.match(finance, /student\\.school_code !== selectedSchool/);
-  assert.match(finance, /WHERE i\\.id=\\$1 AND st\\.school_code=\\$2/);
+  assert.match(finance, /st\.school_code=\$\{params\.length\}/);
+  assert.match(finance, /student\.school_code !== selectedSchool/);
+  assert.match(finance, /WHERE i\.id=\$1 AND st\.school_code=\$2/);
   assert.match(finance, /auditInTransaction/);
 });
