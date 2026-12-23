@@ -1,10 +1,16 @@
 # SS 1 Agent 1 revised curriculum packages
 
 ## Authored packages in this branch
-- **Food and Nutrition:** 7/7 October 2025 NERDC topic lessons, covering all 33 source performance objectives. See student_packages/food-and-nutrition/README.md and VALIDATION.md.
 
-This package is based on the source-intake crosswalk and source-page inspection record. It is kept separate from the legacy SS1 package until formal source-alias, subject-lead and school delivery approvals are complete.
+- **Commerce:** 27/27 October 2025 NERDC topic lessons, mapped to all 143 source performance objectives. Includes an objective register, ordered topic alignment and validation report. See `student_packages/commerce/README.md` and `VALIDATION.md`.
+- **Economics:** 15/15 October 2025 NERDC topic lessons, covering all 63 source performance objectives. See `student_packages/economics/README.md` and `VALIDATION.md`.
+- **Food and Nutrition:** 7/7 October 2025 NERDC topic lessons, covering all 33 source performance objectives. See `student_packages/food-and-nutrition/README.md` and `VALIDATION.md`.
+- **Biology:** a separate authored package is present in this branch; its scope and validation are recorded in `student_packages/biology/README.md` and `VALIDATION.md`.
 
-No term/week allocation has been invented. No production import, database write, deployment or student-facing release has occurred. Other SS1 subjects are not represented as complete by this README.
+## Source and approval boundaries
 
-- **Economics:** 15/15 October 2025 NERDC topic lessons covering all 63 source performance objectives. See student_packages/economics/README.md and VALIDATION.md.
+These packages are based on the October 2025 NERDC source-intake records, objective crosswalks and source-page inspection evidence. They remain separate from legacy SS1 packages until source-alias reconciliation, objective-level review, subject-lead review and school delivery approvals are complete.
+
+No term/week allocation is invented where the NERDC source does not specify one. A complete draft lesson set is not automatically approved for student delivery. Package-specific validation reports identify remaining factual, assessment, legacy-source and approval gates.
+
+No production import, database write, deployment or student-facing release has occurred. Other SS1 subjects not listed above are not represented as complete by this README.
