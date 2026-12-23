@@ -27,10 +27,10 @@ Pronunciation can vary among recognised English accents. Use the school's approv
 A consonant is produced when airflow is partly or fully obstructed by the lips, teeth, tongue or another part of the vocal tract.
 
 - **Stops/plosives:** airflow is briefly stopped and released, as in /p/, /b/, /t/, /d/, /k/ and /g/.
-- **Fricatives:** air passes through a narrow space, creating friction, as in /f/, /v/, /s/, /z/, /sh/ and /h/.
-- **Nasals:** air passes through the nose, as in /m/, /n/ and /ng/ (the final sound in *sing*).
+- **Fricatives:** air passes through a narrow space, creating friction, as in /f/, /v/, /s/, /z/, /ʃ/ and /h/.
+- **Nasals:** air passes through the nose, as in /m/, /n/ and /ŋ/ (the final sound in *sing*).
 - **Liquids:** examples include /l/ and /r/ in many English varieties.
-- **Semivowels/glides:** examples include /w/ and /y/ (the first sound in *yes*).
+- **Semivowels/glides:** examples include /w/ and /j/ (the first sound in *yes*).
 
 Some classifications vary slightly across phonetics textbooks. The important task is to recognise the sound and produce it clearly.
 
