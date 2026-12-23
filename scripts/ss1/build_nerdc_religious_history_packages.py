@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build source-backed SS1 Islamic Studies, CRS and Nigerian History packages."""
 from __future__ import annotations
-import argparse, csv, hashlib, re
+import argparse, csv, hashlib, re, unicodedata
 from pathlib import Path
 import fitz
 
@@ -126,6 +126,9 @@ def header_value(page, label):
     return match.group(1).strip() if match else ""
 
 def slug(text):
+    text = text.replace("’", "").replace("'", "")
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(char for char in text if not unicodedata.combining(char))
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 def teacher_activity(subject, title):
