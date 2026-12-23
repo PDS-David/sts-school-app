@@ -27,6 +27,7 @@ import { resolveEnglishDelivery, safeEnglishTopic, safeEnglishSupplementTopic, r
 import { listStudentSs1Lessons, getStudentSs1Lesson, listStudentSs1Assets, readStudentSs1Asset, studentSs1LessonPreview, safeStudentSs1Lesson } from '../db/ss1/studentDelivery.js';
 import { listStudentSs23Units, listStudentSs23Subjects, getStudentSs23Unit, listStudentSs23Assets, readStudentSs23Asset, studentSs23UnitPreview, safeStudentSs23Unit, type Ss23ClassName } from '../db/ss23/studentDelivery.js';
 import { resolvePrimary4SourceDelivery, safePrimary4Topic, primary4WithdrawnAssessmentIds, primary4AssessmentDeliverable, retireStalePrimary4Cache } from '../utils/primary4Delivery.js';
+import { resolvePrimary5SourceDelivery, safePrimary5Topic } from '../utils/primary5Delivery.js';
 
 // Term PINs remain available, but enforcement starts only when explicitly enabled.
 // Read per request (value is constant in a running server) so tests can exercise PIN on and off in one process.
@@ -865,7 +866,7 @@ router.get('/subjects', requirePerm('topics.read'), requireRole('student'), asyn
        AND (t.class_name IS NULL OR t.class_name=$2)
   `, [student.school_code, student.class_name]);
   const visibleTopics = rawTopics
-    .map((topic: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(topic))), user.role))))
+    .map((topic: any) => safePrimary5Topic(safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(topic))), user.role)))))
     .filter((topic: any) => topic.primary4_delivery?.hide_from_student !== true);
   const topicSubjectMap = new Map<number, { id: number; name: string }>();
   for (const topic of visibleTopics) {
@@ -940,7 +941,7 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
 
   const { rows: rawRows } = await query(sql, params);
   // Subject-specific delivery corrections are applied before any topic payload reaches a learner.
-  const projectedRows = rawRows.map((r: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(r))), user.role))));
+  const projectedRows = rawRows.map((r: any) => safePrimary5Topic(safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(r))), user.role)))));
   // Retired outline/merged Primary 4 source rows remain visible to staff for audit, but not to students or parents.
   const rows = viewerClasses
     ? projectedRows.filter((r: any) => r.primary4_delivery?.hide_from_student !== true)
@@ -1451,6 +1452,8 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   }
   // Primary 4 lessons are grounded only in source rows whose identity and source_reference hash
   // match the supplied read-only export. Short source notes remain visibly flagged to pupils.
+  const primary5Delivery = resolvePrimary5SourceDelivery(topic);
+  if (primary5Delivery?.kind === 'withheld') return res.status(403).json({ error: 'This Primary 5 lesson is unavailable until its source is verified and approved.' });
   const primary4Delivery = resolvePrimary4SourceDelivery(topic);
   if (primary4Delivery && (primary4Delivery.kind === 'withheld' || primary4Delivery.source !== 'primary4-export')) {
     await retireStalePrimary4Cache(query, topic.id, primary4Delivery);
@@ -1768,6 +1771,8 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
   }
   // Primary 4 lessons are grounded only in source rows whose identity and source_reference hash
   // match the supplied read-only export. Short source notes remain visibly flagged to pupils.
+  const primary5Delivery = resolvePrimary5SourceDelivery(topic);
+  if (primary5Delivery?.kind === 'withheld') return res.status(403).json({ error: 'This Primary 5 lesson is unavailable until its source is verified and approved.' });
   const primary4Delivery = resolvePrimary4SourceDelivery(topic);
   if (primary4Delivery && (primary4Delivery.kind === 'withheld' || primary4Delivery.source !== 'primary4-export')) {
     await retireStalePrimary4Cache(query, topic.id, primary4Delivery);
