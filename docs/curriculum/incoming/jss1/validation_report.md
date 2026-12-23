@@ -111,3 +111,11 @@ Separate student lesson packages are now present for two revised NERDC JSS 1 sub
 The source bundles and their September 2025 edition/source fingerprints are preserved. English sample passages and literary practice stories are original classroom materials and are not represented as textbook extracts or traditional stories from named communities. PHE practical content contains explicit supervision and safety requirements, and first-aid guidance is checked against WHO and Red Cross materials.
 
 The earlier legacy JSS 1 archive gaps, missing source files, provenance decisions and importer-resolution questions remain unresolved and are not silently treated as repaired by these revised-curriculum packages. Term/week allocation for the revised source topics remains unassigned because the source bundle does not specify it. Subject-lead review and school timetable approval remain required before student delivery. No production import, database write, migration, deployment or release occurred.
+
+## 2026-12-23 Agent 1 Social and Citizenship Studies package
+
+A separate revised NERDC JSS 1 Social and Citizenship Studies package now covers all 29 source topics with 29 original lessons, a topic-level objective register and an ordered alignment register. The source PDF fingerprint and extraction provenance are preserved.
+
+The package addresses all five source themes: civic responsibilities/social justice; culture/identity; environment/sustainability; digital economy/financial literacy; and globalization/international relations. It includes explicit safe handling for crime, harmful practices, epidemics, cyber threats, migration and trafficking. The migration/trafficking distinction is checked against IOM and UNODC materials, and international relations includes cooperation against trafficking.
+
+Revised JSS 1 packages now include English Studies (17/17), Physical and Health Education (18/18) and Social and Citizenship Studies (29/29). The legacy JSS 1 archive gaps, missing source files, provenance decisions and importer-resolution questions remain separate and unresolved. Term/week allocation and subject mapping remain school approval items. No production import, database write, migration, deployment or release occurred.
