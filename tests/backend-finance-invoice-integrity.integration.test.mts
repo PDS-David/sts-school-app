@@ -10,6 +10,7 @@ import studentsRouter from '../backend/src/routes/students.js';
 import registrationsRouter from '../backend/src/routes/registrations.js';
 import adminRouter from '../backend/src/routes/admin.js';
 import messagesRouter from '../backend/src/routes/messages.js';
+import academicRouter from '../backend/src/routes/academic.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
 
 after(async () => {
@@ -490,6 +491,8 @@ test('fee item creation rejects invalid amounts and unknown or missing campuses'
       await new Promise<void>(resolve => server!.close(() => resolve()));
     }
     if (createdIds.length) await query('DELETE FROM fee_items WHERE id=ANY($1::int[])', [createdIds]);
+    await query("DELETE FROM report_roster_memberships WHERE student_id=$1", [pickerStudentId]);
+    await query("DELETE FROM students WHERE id=$1", [pickerStudentId]);
     await query('UPDATE users SET is_active=FALSE WHERE id=$1', [financeAdmin.id]);
   }
 });
@@ -641,12 +644,19 @@ test('Finance Admin is limited to the explicit registration-review exception, no
   console.log('[finance-test] Finance Admin API boundaries started');
   const fetchBounded = (url: string, init: RequestInit = {}) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
   const financeAdmin = await createInvoiceViewer('api-boundaries', 'finance_admin');
+  const { rows: pickerStudents } = await query(
+    "INSERT INTO students(full_name,class_name,school_code,admission_number) VALUES('Finance Picker Student','Primary 4','primary',$1) RETURNING id",
+    [`FINPICK-${randomUUID()}`],
+  );
+  const pickerStudentId = String(pickerStudents[0].id);
+  await query("INSERT INTO report_roster_memberships(student_id,class_name,source_class_name,status) VALUES($1,'Primary 4','Primary 4','active')", [pickerStudentId]);
   let server: Server | undefined;
   try {
     const app = express();
     app.use(express.json());
     app.use('/finance', financeRouter);
     app.use('/students', studentsRouter);
+    app.use('/academic', academicRouter);
     app.use('/registrations', registrationsRouter);
     app.use('/admin', adminRouter);
     app.use('/messages', messagesRouter);
@@ -668,8 +678,28 @@ test('Finance Admin is limited to the explicit registration-review exception, no
     const messages = await fetchBounded(`${base}/messages`, { headers });
     assert.equal(messages.status, 403, 'Finance Admin has no message-read permission');
 
-    const studentDetail = await fetchBounded(`${base}/students/${randomUUID()}`, { headers });
+    const studentDetail = await fetchBounded(`${base}/students/${pickerStudentId}`, { headers });
     assert.equal(studentDetail.status, 403, 'Finance Admin cannot use the broad student detail endpoint');
+
+    const rosterMissingCampus = await fetchBounded(`${base}/students?school_code=primary`, { headers });
+    assert.equal(rosterMissingCampus.status, 400, 'finance student picker requires the selected campus header');
+    const rosterWrongCampus = await fetchBounded(`${base}/students?school_code=secondary`, { headers: { ...headers, 'x-school-code': 'primary' } });
+    assert.equal(rosterWrongCampus.status, 403, 'finance student picker cannot override the selected campus');
+    const roster = await fetchBounded(`${base}/students?school_code=primary`, { headers: { ...headers, 'x-school-code': 'primary' } });
+    assert.equal(roster.status, 200);
+    const rosterPayload = await roster.json() as { students: Array<Record<string, unknown>> };
+    const pickerRow = rosterPayload.students.find(student => student.id === pickerStudentId);
+    assert.ok(pickerRow, 'the selected-campus invoice student is available');
+    for (const sensitive of ['gender', 'date_of_birth', 'admission_number', 'created_at']) {
+      assert.equal(Object.hasOwn(pickerRow, sensitive), false, `finance student picker must omit ${sensitive}`);
+    }
+
+    const termsMissingCampus = await fetchBounded(`${base}/academic/terms?school_code=primary`, { headers });
+    assert.equal(termsMissingCampus.status, 400, 'finance term lookup requires the selected campus header');
+    const termsWrongCampus = await fetchBounded(`${base}/academic/terms?school_code=secondary`, { headers: { ...headers, 'x-school-code': 'primary' } });
+    assert.equal(termsWrongCampus.status, 403, 'finance term lookup cannot override the selected campus');
+    const terms = await fetchBounded(`${base}/academic/terms?school_code=primary`, { headers: { ...headers, 'x-school-code': 'primary' } });
+    assert.equal(terms.status, 200);
   } finally {
     if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
     await query('DELETE FROM users WHERE id=$1', [financeAdmin.id]);
