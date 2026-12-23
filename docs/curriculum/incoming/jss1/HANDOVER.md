@@ -76,3 +76,20 @@ The legacy JSS 1 archive issues listed earlier in this handover remain separate 
 - The subject register now records source extraction complete, but topic approval remains NOT_APPROVED and legacy archive disposition remains NOT_REVIEWED.
 - Revised JSS 1 student-content packages now include English Studies (17 topics), Mathematics (24 topics), Physical and Health Education (18 topics) and Social and Citizenship Studies (29 topics). Their term/week allocations remain unassigned pending school timetable approval.
 - These revised packages do not automatically repair legacy JSS1 archive files or import records. No production import, database write, deployment or student-facing release occurred.
+
+
+## 2026-12-23 Agent 1 topic-level evidence and examination-practice completion
+
+Added a `TOPIC_EVIDENCE_COMPLETION_REGISTER.csv` and `ASSESSMENT_BANK.md` to each of the four revised JSS1 NERDC student-content packages:
+
+| Subject | Source topics | Topic evidence records | Practice prompts |
+|---|---:|---:|---:|
+| English Studies | 17 | 17 | 17 |
+| Mathematics | 24 | 24 | 24 |
+| Physical and Health Education | 18 | 18 | 18 |
+| Social and Citizenship Studies | 29 | 29 | 29 |
+| **Total** | **88** | **88** | **88** |
+
+These source registers summarize learning outcomes and objective coverage by topic; they do not enumerate every performance objective individually. Accordingly, these are explicitly topic-level evidence and practice resources, not a claim of 88 objective-level registers. Every topic starts `not_assessed`, with subject-lead review pending. Each evidence row points to its actual lesson file. Term/week assignment remains unassigned where the source does not specify it. Model answers and mark allocations require subject-lead review.
+
+The new regression test checks all 88 topic IDs, evidence references, lesson-file locators, unassessed states, practice prompts and topic counts. It is included in the existing SS1 integrity workflow on this branch; verification will be reported after the PR workflow completes.
