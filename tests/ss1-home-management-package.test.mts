@@ -1,0 +1,47 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const pkg = path.resolve(here, '..', 'docs', 'curriculum', 'incoming', 'ss1', 'student_packages', 'home-management-nerdc-2025');
+
+test('SS1 Home Management has all 38 NERDC topics and individual lesson drafts', () => {
+  const index = readFileSync(path.join(pkg, 'SOURCE_TOPIC_INDEX.csv'), 'utf8');
+  const rows = index.split(/\r?\n/).filter(line => line.startsWith('"SS1",'));
+  assert.equal(rows.length, 38);
+  const lessons = readdirSync(path.join(pkg, 'lessons')).filter(name => /^\d{2}-.*\.md$/.test(name));
+  assert.equal(lessons.length, 38);
+  for (const name of lessons) {
+    const body = readFileSync(path.join(pkg, 'lessons', name), 'utf8');
+    assert.match(body, /Source locator:/);
+    assert.match(body, /Source performance objectives/);
+    assert.match(body, /Assessment and evidence/);
+    assert.match(body, /subject-lead approval pending/);
+    assert.match(body, /No school term\/week/);
+  }
+});
+
+test('SS1 Home Management objective register has 172 unique stable source-linked IDs', () => {
+  const text = readFileSync(path.join(pkg, 'OBJECTIVE_REGISTER.csv'), 'utf8');
+  const ids = [...text.matchAll(/^(SS1-HM-NERDC25-T\d{2}-OBJ\d{2}),/gm)].map(m => m[1]);
+  assert.equal(ids.length, 172);
+  assert.equal(new Set(ids).size, 172);
+  assert.match(text, /NERDC_SOURCE_TEXT_EXTRACTION_PENDING_VISUAL_QA/);
+  assert.match(text, /pending_visual_and_subject_lead_review/);
+});
+
+test('SS1 Home Management term alignment does not invent term or week assignments', () => {
+  const text = readFileSync(path.join(pkg, 'TOPIC_ALIGNMENT.csv'), 'utf8');
+  const rows = text.split(/\r?\n/).filter(line => line.startsWith('"SS1",'));
+  assert.equal(rows.length, 38);
+  assert.ok(rows.every(line => line.includes('"NOT_SPECIFIED","NOT_ASSIGNED","NOT_ASSIGNED","NOT_CONFIRMED"')));
+});
+
+test('SS1 Home Management package pins the official source and records approval gates', () => {
+  const text = readFileSync(path.join(pkg, 'VALIDATION.md'), 'utf8');
+  assert.match(text, /579103712d31a57a69708b2c8511465e3ae9c40b78ab1693b0a0a92c86277633/);
+  assert.match(text, /visual QA and subject-lead approval: pending/);
+  assert.match(text, /No production import/);
+});
