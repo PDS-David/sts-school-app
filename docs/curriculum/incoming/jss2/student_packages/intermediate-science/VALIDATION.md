@@ -80,7 +80,7 @@ The three source tables were visually inspected together as page images. The Hab
 
 The four source tables were visually inspected as page images. The chemicals lesson distinguishes pure chemical substances from mixtures (the source's everyday examples include mixtures such as air, food, wood and sand) and uses conservative school safety rules. The solid-minerals lesson uses Nigerian locations from NEITI and NGSA references; it directs learners to current official mineral maps because deposits occur across multiple states and data may be updated.
 
-**Updated completion:** 24/42 NERDC topics authored; 18 remain open.
+**Updated completion:** 29/42 NERDC topics authored; 13 remain open.
 
 
 ## 9. Energy lessons (Topics 14–17)
@@ -122,3 +122,18 @@ The source tables were visually inspected. The refinery lessons use current NNPC
 The four source tables were visually inspected as page images. Construction guidance includes circles divided into equal parts, tangent/normal construction, triangle types with circumcircle/incircle construction, regular/irregular polygons, area-equivalent figures and radial-line enlargement/reduction. Calculation and geometric relationships were checked.
 
 **Updated completion:** 24/42 NERDC topics authored; 18 remain open.
+
+
+## 12. Project and workshop lessons (Topics 25–29)
+
+| Lesson | NERDC topic/page | PDF page | Objectives | Activities | Assessment/key |
+|---|---|---:|---:|---|---|
+| `25-mobile-phone-stand-project.md` | Mobile Phone Stand Project, p.34 | 48 | 1 project objective | Yes | 5-point project rubric |
+| `26-woodwork-tools.md` | Woodwork Tools, p.35 | 49 | 4 | Yes | 5 questions with model answers |
+| `27-woodwork-machines.md` | Woodwork Machines, p.36 | 50 | 4 | Yes | 5 questions with model answers |
+| `28-metalwork-machines.md` | Metalwork Machines, p.37 | 51 | 4 | Yes | 5 questions with model answers |
+| `29-belt-and-chain-drives.md` | Belt and Chain Drives, p.38 | 52 | 5 | Yes | 6 questions with model answers |
+
+The five source tables were visually inspected as page images. Workshop lessons distinguish identification/understanding from operation: power-tool, welding, grinding and cutting tasks require trained adults and direct supervision. The mobile-phone-stand project uses low-cost cardboard and a paper device model; it does not require learners to cut or drill with powered tools. The belt-drive speed example was checked.
+
+**Updated completion:** 29/42 NERDC topics authored; 13 remain open.
