@@ -89,7 +89,7 @@ import {
   resolveJss1ParsedTopic,
   resolveJss1SubjectName,
 } from './jss1CurriculumResolutions.js';
-import { applyJss2SourceTextResolution, resolveJss2SubjectName } from './jss2CurriculumResolutions.js';
+import { applyJss2SourceTextResolution, isJss2SourceExcluded, resolveJss2SubjectName } from './jss2CurriculumResolutions.js';
 import { applyJss3SourceTextResolution, canonicalJss3Week, resolveJss3ParsedTopic } from './jss3CurriculumResolutions.js';
 import {
   assertNoJss3PendingLeak, findJss3PendingLeaks, partitionJss3PendingEntries, pendingEntryKey, unconfirmedJss3PendingEntries,
@@ -659,6 +659,14 @@ Always run once WITHOUT --yes first to see the full breakdown.`);
 
       const bytes = readFileSync(filePath);
       const sourceHash = createHash('sha256').update(bytes).digest('hex');
+      if (
+        schoolCode === 'secondary'
+        && validClassNames.includes('JSS 2')
+        && isJss2SourceExcluded(path.basename(filePath), termLabel, sourceHash)
+      ) {
+        console.log(`  verified JSS2 source excluded from topic rows: ${sourceIdentity(filePath)}`);
+        continue;
+      }
       const crossClassDuplicate = crossClassByteDuplicate(
         sourceByteOwners, sourceHash, sourceIdentity(filePath), path.basename(filePath), validClassNames,
       );

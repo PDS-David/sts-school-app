@@ -57,3 +57,21 @@ All other 41 nested-zip copies are byte-identical to the top-level copies (the n
 
 ## Not done (by design)
 No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no merge.
+
+## Agent 1 follow-up disposition — 2026-12-23
+
+The corrupt 162-byte companion file `JSS2 1ST TERM_/ 2 MATHEMATICS.docx` is now explicitly excluded from topic extraction **only** when all three identity checks match: exact basename (including its leading space), 1st Term, and the recorded SHA-256 `98cb11b52861f75ad6ebbfb0a3471a1717f850dd417598c9cd5b224b48bfd332`. The sibling `JSS 2 MATHEMATICS.docx` remains the source for the nine T1 Mathematics rows. A changed replacement file will not be excluded and must be reviewed again.
+
+This disposition is implemented in `backend/src/db/jss2CurriculumResolutions.ts` and wired into the dry-run/importer scan. Regression tests cover the exact match and three near-miss cases in `tests/jss2-source-exclusions.test.mts`; the test is included in `npm run test:static`.
+
+**Computer Studies source recovery follow-up — 2026-12-23:** the original JSS2 ZIP and PPTX member were rechecked by exact SHA-256 in GitHub Actions. A slide-order-preserving text extraction now records all 94 slides and 454 paragraph/table-row items at `computer-studies-t1-source-extract.md`. Ten authored equivalent lesson drafts, a 30-row authored objective register, alignment CSV, revision paper and answer guide are in `student_packages/computer-studies/`. The scheme/lesson conflict for Week 9 is explicitly held: the scheme says number-base conversion while the lesson slides teach binary arithmetic. Storage-unit, ROM and word-size overgeneralisations are corrected/qualified and recorded.
+
+The original PPTX is still unsupported by the importer; the extraction and lesson package are review artefacts, not import-ready database rows. Visual review of diagrams/images, subject-lead approval and the Week 9 decision remain open. English T1 and other week-label/source gaps remain open. JSS 2 is therefore not complete or import-ready.
+
+## English Studies source recovery — 2026-12-23
+
+The official September 2025 NERDC JSS 2 English Studies PDF is fingerprinted in `docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv` and its 20-topic index is in `docs/curriculum/secondary/jss2/NERDC_JSS2_ENGLISH_STUDIES_TOC.csv`. An incoming draft package now contains 20 topic lessons, 49 paraphrased source-objective rows with printed and physical PDF page locators, a school-note crosswalk, and a 20-topic assessment bank.
+
+**No term/week allocation is assigned:** the NERDC source marks term allocation as `NOT_SPECIFIED`. The original school English DOCX contains a 13-week scheme table (Weeks 1–11 and Weeks 12–13 examination), but only four detailed lesson sections (Weeks 2–5). Weeks 1 and 6–9 are scheme-only entries; Weeks 10–11 are revision/test placeholders and Weeks 12–13 are an examination placeholder. The detailed source sections are now extracted at `english-t1-school-source-extract.md`; their content is compared separately from the scheme table. The importer’s four-topic count reflects detailed sections, not the full scheme table.
+
+The package is an official-source-backed topic draft, not a teacher-approved term scheme. Subject-lead review, school term/week allocation and objective-level comparison with the full school e-note remain open.

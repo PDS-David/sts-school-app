@@ -51,7 +51,7 @@ Held (not import-ready): Computer Studies 1st Term, 11 scheme rows from `E- note
 Command (dry-run only):
 `cd backend && npx tsx src/db/ingestTopics.ts --root <extracted archive> --school-code secondary`
 
-Result: 372 rows parsed from 41 files, 14 subjects, **AUDIT BLOCKED** by exactly two conditions: 1 file failed to read (`2 MATHEMATICS.docx`) and 1 unsupported format (`E- note Jss 2.pptx`). No duplicate, fallback-subject, collision or suspicious-title blockers. Log: `import_ready/importer_dryrun_log.txt`. The importer will keep blocking until those two files are resolved or excluded by the owner.
+Result at the original intake: 372 rows parsed from 41 files, 14 subjects, **AUDIT BLOCKED** by two conditions: 1 file failed to read (`2 MATHEMATICS.docx`) and 1 unsupported format (`E- note Jss 2.pptx`). The corrupt Mathematics companion now has an exact-fingerprint, exact-term, exact-basename exclusion in `backend/src/db/jss2CurriculumResolutions.ts`; it is not replaced with invented content. The PPTX remains unsupported and held. No duplicate, fallback-subject, collision or suspicious-title blockers were reported in the original audit. Log: `import_ready/importer_dryrun_log.txt`.
 Also: 24 rows have source text under 60 characters (scheme-style entries, mostly Revision/Examination weeks and short PHE/Basic Technology items); importer reports them as spot-check items.
 
 ## Existing tests run
@@ -73,3 +73,30 @@ Not run: full `npm test`, typecheck and DB-backed suites (dependencies not fully
 ## Safety
 
 No production or other database connection was made, no credentials other than a GitHub token for pushing the branch were used, no migrations/seeds/imports were run, nothing was deployed or merged.
+
+## Agent 1 follow-up — 2026-12-23
+
+The 162-byte zero-filled Mathematics companion is fingerprint-dispositioned as an unusable duplicate/companion, while the valid sibling `JSS 2 MATHEMATICS.docx` supplies the nine T1 Mathematics rows. The importer now skips only the file with the exact basename, 1st-Term location and SHA-256 recorded in `source_reconciliation.csv`. A regression suite verifies exact-match exclusion and rejects changed bytes, a different term and a different filename.
+
+The original ZIP is not mounted in this follow-up execution environment, so the importer has **not** been rerun against the archive after this change. Consequently, the expected reduction from two audit blockers to one is not reported as a verified run. The original Computer Studies PPTX remains unsupported by the importer, but its source text has since been extracted from the fingerprint-verified archive. The extraction covers all 94 slides and 454 paragraph/table-row items. A 10-lesson authored-equivalent draft package, 30-row objective register, alignment register and revision/assessment draft now exist. Visual review of slide imagery and subject-lead approval remain open; the extracted text is not import-ready.
+
+## Computer Studies T1 source recovery and draft package — 2026-12-23
+
+- The source ZIP SHA-256 and PPTX member SHA-256 were checked by the new GitHub Actions extraction workflow before processing.
+- All 94 slides were traversed in presentation order; 454 text paragraphs/table rows were emitted. Slide 1 is retained as an explicitly empty-text slide. The extraction notes that visual assets and animations are not represented.
+- Ten lesson drafts cover the source's instructional slide sequence, with 30 stable objective IDs. All objectives are labelled authored equivalents, extensions, updates or corrections—not verbatim NERDC objectives.
+- Week 9 remains an explicit scheme/lesson conflict. The scheme says “Conversion of Number Bases”; slides 76–84 teach binary addition, subtraction and multiplication.
+- The package includes an authored revision/assessment draft and answer guide. These are not official examination materials.
+- Factual clarifications include decimal versus binary storage prefixes (NIST/IEC), architecture-dependent word size and qualified ROM behaviour.
+- The original PPTX itself remains unsupported by the importer. No DOCX conversion, importer rows, database writes or student-facing release are claimed.
+- Subject-lead review, visual inspection of all slide figures, local equipment/safety review and approval of the Week 9 mapping remain outstanding.
+
+## English Studies NERDC source package — 2026-12-23
+
+- Official September 2025 JSS 2 English Studies PDF: 34 pages; recorded SHA-256 `4f845ccc7fffe91185b14488bdb3c3763dd9cb978ed29d98a085a66732c00037`.
+- Official topic index: 20 topics, printed pages 1–20 (physical PDF pages 13–32).
+- Draft package: 20 topic lesson files, 49 unique paraphrased source-objective IDs, page-level source locators, school-note crosswalk and a 20-topic assessment bank.
+- NERDC term allocation is `NOT_SPECIFIED`; no school term or week was inferred from topic order.
+- The original school English DOCX contains a 13-week scheme table (Weeks 1–11 and Weeks 12–13 examination) but only four detailed lesson sections (Weeks 2–5). The scheme-only entries for Weeks 1 and 6–9 and the revision/test/examination placeholders for Weeks 10–13 are preserved in the crosswalk. The detailed sections are available in `english-t1-school-source-extract.md`.
+- **T1 detailed lesson coverage remains incomplete:** the school scheme lists Weeks 1–13, but detailed lesson notes are supplied only for Weeks 2–5. Weeks 1 and 6–9 have scheme topics without full lesson notes; Weeks 10–11 are revision/test placeholders and Weeks 12–13 are an examination placeholder. The NERDC topic package supplies subject-level content but does not by itself decide which topics the school intends to teach in each term/week.
+- Subject-lead review, detailed school-source comparison, term/week allocation, assessment approval and evidence/completion register sign-off remain open.

@@ -1,0 +1,12 @@
+class_name,subject,term,scheme_week,scheme_topic,lesson_file,source_slides,lesson_slide_heading,alignment_status,notes
+JSS 2,Computer Studies,1st Term,1,Revision / Classification of Computers,01-classification-of-computers.md,2-13,Week One — Classification of Computer,PARTIAL,Scheme includes revision; source contains classification lesson but no separate revision lesson
+JSS 2,Computer Studies,1st Term,2,The Computer System,02-computer-system-and-data-processing.md,14-19,Week 2 — The Computer System,MATCH,Authored objective set; source content retained
+JSS 2,Computer Studies,1st Term,3,Hardware Components,03-computer-hardware-components.md,20-33,Week 3 — The Hardware Components,MATCH,Technical clarifications on ROM and memory are explicitly documented
+JSS 2,Computer Studies,1st Term,4,Software,04-computer-software.md,34-39,Week 4 — Software,MATCH,Source classification retained; safe installation added as authored extension
+JSS 2,Computer Studies,1st Term,5,Peopleware,05-peopleware-and-computer-roles.md,40-43,Week 5 — Peopleware,MATCH,Responsible-use objective is an authored extension
+JSS 2,Computer Studies,1st Term,6,Operating System,06-operating-systems.md,44-52,Week 6 — Operating System,MATCH,Outdated examples retained as historical context; modern examples added
+JSS 2,Computer Studies,1st Term,7-8,Number Bases,07-number-systems-binary-and-decimal.md;08-octal-and-hexadecimal-number-systems.md,53-75,Week 7/8 — Number Bases,MATCH_WITHIN_COMBINED_BLOCK,Two authored teaching units remain within the source's combined Week 7/8 label
+JSS 2,Computer Studies,1st Term,9,Conversion of Number Bases,09-binary-arithmetic.md,76-84,Week 9 — Binary Addition & Subtraction,SCHEME_LESSON_CONFLICT,Scheme says conversion of number bases; lesson slides teach binary arithmetic including multiplication. Teacher confirmation required; no silent reassignment
+JSS 2,Computer Studies,1st Term,10,Units of Storage in Computer,10-data-storage-units.md,85-94,Week 10 — Unit of Storage in Computer,MATCH,Decimal and binary prefixes corrected and cited
+JSS 2,Computer Studies,1st Term,11,Revision,REVISION_AND_ASSESSMENT.md,AUTHORED_REVIEW,Authored review across source topics,AUTHORED_EQUIVALENT,No separate revision slides; review exercises are original and mapped to this package
+JSS 2,Computer Studies,1st Term,12,Examination,REVISION_AND_ASSESSMENT.md,AUTHORED_ASSESSMENT,Authored assessment paper,AUTHORED_EQUIVALENT,Assessment is a draft classroom paper, not an official examination or approved marking scheme
