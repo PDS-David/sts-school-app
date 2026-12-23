@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { pool } from '../dist/db/pool.js';
 import { createStagingAdmin } from '../dist/db/createStagingAdmin.js';
+import './staging-class-e2e.mjs';
 
 const base = (process.env.STAGING_API_BASE_URL || '').replace(/\/+$/, '');
 const adminPassword = process.env.STAGING_ADMIN_PASSWORD;
