@@ -88,3 +88,21 @@ For every proposed new or revised lesson:
 ## 6. Current disposition
 
 This proposal does not change any package JSON, source registry, database, deployment or student-delivery state. The owner's 2026-12-23 instruction confirms the supplied SS2.zip is the complete/final source collection; the three absent school DOC files are unavailable and will not be requested again. The source-fidelity limitation is explicit and permanent for this intake. Original, clearly labelled equivalent lessons/assessments are authorised where evidence is missing, but they must never be represented as transcriptions of the unavailable school notes. Agricultural Science remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled. SS2 Biology remains gated. The 108-objective evidence reviews remain first-pass audit evidence, not final verification.
+
+
+## 3. Implementation checkpoint — 2026-12-23
+
+The first corrective-draft and traceability pass has now been completed for every objective that the package-level matrix classifies as partial or uncovered:
+
+- **30 uncovered objectives** across Topics 6, 10, 11, 22, 23, 24, 25 and 27 now have unsequenced authored lesson drafts.
+- **19 partial objectives** across Topics 3, 4, 8, 19, 20 and 21 now have unsequenced corrective lesson/supplement drafts.
+- All **49 objectives** have objective-level traceability rows consolidated in `AGRICULTURAL_SCIENCE_CORRECTIVE_DRAFT_OBJECTIVE_REGISTER_20261223.md`.
+- The crop-classification, rock-formation and fertilizer-technology drafts were given explicit objective traceability where it was missing.
+- The package-level status remains unchanged: 59 candidate objectives still require direct package verification; the 19 partial and 30 uncovered dispositions are not promoted merely because draft files exist.
+
+The draft inventory is not a school timetable. No term/week placement is assigned, and no legacy-only lesson is removed or silently replaced. The fertilizer “according to purpose” classification (PO-04-02), the agrochemical/agronomical wording in Topic 11, and the mechanization identify/describe verb difference remain explicit subject-lead decisions.
+
+The 8 new-topic drafts include proposed assessments; practical objectives still require teacher-observed learner evidence. In particular, nursery transplanting and crop cultivation are not complete practical skills until performed and recorded under school-approved conditions. Farm-animal anatomy, reproduction and management content requires animal-science/veterinary review. Local crop/weed/pasture identity and suitability require local specialist verification.
+
+The package now contains 19 units, 195 practice items and 48 open items (47 blocking). All units remain DRAFT; package status remains PENDING; content approval remains PENDING; verification remains DEFERRED. No new corrective draft has been inserted into package JSON pending owner/subject-lead sequencing and approval.
+
