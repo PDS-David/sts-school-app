@@ -2,21 +2,28 @@
 
 ## Authored packages
 
-- **Citizenship and Heritage Studies:** 34 topics in seven thematic units, mapped to 145 performance objectives. Includes an objective register, topic alignment and validation report. See `student_packages/citizenship-and-heritage/README.md` and `VALIDATION.md`.
-- **Digital Technologies:** 17 NERDC topic lessons, mapped to 77 performance objectives. Includes an objective register, topic alignment and validation report. See `student_packages/digital-technologies/README.md` and `VALIDATION.md`.
-- **Marketing:** 15/15 October 2025 NERDC topic lessons, mapped to 73 source performance objectives. Includes an objective register, ordered topic alignment and validation report. See `student_packages/marketing/README.md` and `VALIDATION.md`.
-- **Commerce:** 27/27 October 2025 NERDC topic lessons, mapped to all 143 source performance objectives. Includes an objective register, ordered topic alignment and validation report. See `student_packages/commerce/README.md` and `VALIDATION.md`.
-- **Financial Accounting:** 17/17 October 2025 NERDC topic lessons, mapped to all 87 source performance objectives. Includes an objective register, ordered topic alignment and validation report. See `student_packages/financial-accounting/README.md` and `VALIDATION.md`.
-- **Economics:** 15/15 October 2025 NERDC topic lessons, covering all 63 source performance objectives. See `student_packages/economics/README.md` and `VALIDATION.md`.
-- **Food and Nutrition:** 7/7 October 2025 NERDC topic lessons, covering all 33 source performance objectives. See `student_packages/food-and-nutrition/README.md` and `VALIDATION.md`.
-- **Biology:** 20/20 September 2025 NERDC topic lessons authored, with an objective register and ordered alignment. See `student_packages/biology/README.md` and `VALIDATION.md`.
+- **Citizenship and Heritage Studies:** 34 topics, 145 performance objectives.
+- **Digital Technologies:** 17 topics, 77 performance objectives.
+- **Marketing:** 15 topics, 73 performance objectives.
+- **Commerce:** 27 topics, 143 performance objectives.
+- **Financial Accounting:** 17 topics, 87 performance objectives.
+- **Economics:** 15 topics, 63 performance objectives.
+- **Food and Nutrition:** 7 topics, 33 performance objectives.
+- **Biology:** 20 topic lessons, with objective register and ordered alignment.
+- **Home Management (candidate):** 38 topics, 172 performance-objective locators, 38 lesson drafts, assessment and evidence registers.
+- **Visual Arts (candidate):** 22 topics, 89 extracted performance objectives, 22 lesson drafts, assessment and evidence registers.
+- **Islamic Studies (candidate):** 21 topics, 82 performance objectives, 21 lesson drafts.
+- **Christian Religious Studies (candidate):** 21 topics, 74 performance objectives, 21 lesson drafts.
+- **Nigerian History (candidate):** 10 topics, 32 performance objectives, 10 lesson drafts.
+
+The Home Management, Visual Arts, Islamic Studies, CRS and Nigerian History candidate packages are maintained in their dedicated subject package directories. Their source fingerprints, topic/objective totals and subject-specific safeguards are recorded in each package README and VALIDATION file.
 
 ## Source and approval boundaries
 
-The October 2025 packages are based on the SS1 source-intake records, objective crosswalks and source-page inspection evidence. Biology is based on the September 2025 NERDC source bundle. All incoming packages remain separate from legacy SS1 packages until source-alias reconciliation, objective-level review, subject-lead review and school delivery approvals are complete.
+The October 2025 packages are based on the SS1 source-intake records, objective crosswalks and source-page extraction evidence. Biology is based on the September 2025 NERDC source bundle. Incoming packages remain separate from legacy SS1 packages until rendered-page verification, objective-level review, subject-lead review and school delivery approvals are complete.
 
-No term/week allocation is invented where the NERDC source does not specify one. A complete draft lesson set is not automatically approved for student delivery. Package-specific validation reports identify remaining factual, assessment, legacy-source and approval gates.
+No term/week allocation is invented where the NERDC source does not specify one. A complete draft lesson set is not automatically approved for student delivery. Package-specific validation reports identify remaining factual, assessment, safety, legacy-source and approval gates.
 
-For Citizenship and Heritage Studies, some physical-page offsets still require source-page image confirmation. For Marketing, independent page-image verification of the objective transcription remains outstanding. Those limitations are explicitly recorded in their validation reports.
+Some extracted objective text and topic titles still require independent rendered-page verification. See each package's VALIDATION.md and SOURCE_REVIEW_NOTES.md for exact limits.
 
-No production import, database write, deployment or student-facing release has occurred. Other SS1 subjects not listed above are not represented as complete by this README.
+No production import, database write, migration, deployment or student-facing release has occurred. Other SS1 subjects not listed above are not represented as complete by this README.
