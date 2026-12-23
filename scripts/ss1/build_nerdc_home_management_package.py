@@ -67,8 +67,8 @@ def objectives_for(page,printed):
     }
     return [(n,corrections.get((printed,n),v)) for n,v in out]
 def header_value(page,label):
-    pattern = r"Learning Outcomes?\s*:" if label.lower() == "learning outcome" else rf"{re.escape(label)}\s*:"
-    m=re.search(pattern + r"\s*(.+)",page.get_text("text"),re.I)
+    pattern = r"Learning Outcomes?\\s*:?" if label.lower() == "learning outcome" else rf"{re.escape(label)}\\s*:?"
+    m=re.search(pattern + r"\\s*([^\\n]+)",page.get_text("text"),re.I)
     return m.group(1).strip() if m else "Not separately stated on this page"
 def clean_column(page,xmin,xmax):
     values=[]
