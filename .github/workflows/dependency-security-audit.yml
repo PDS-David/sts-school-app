@@ -52,9 +52,9 @@ jobs:
           const selector = lock.packages['node_modules/css-select'];
           const domutils = lock.packages['node_modules/domutils'];
           if (!svg || !selector || !domutils) throw new Error('SVG dependency tree is incomplete');
-          if (!/^15\\.16\\./.test(svg.version)) throw new Error('Unexpected react-native-svg version: ' + svg.version);
+          if (!/^15\.16\./.test(svg.version)) throw new Error('Unexpected react-native-svg version: ' + svg.version);
           if (Number(selector.version.split('.')[0]) < 7) throw new Error('css-select is not on the patched major: ' + selector.version);
-          if (!/^4\\./.test(domutils.version)) throw new Error('domutils is not on the patched major: ' + domutils.version);
+          if (!/^4\./.test(domutils.version)) throw new Error('domutils is not on the patched major: ' + domutils.version);
           console.log({reactNativeSvg: svg.version, cssSelect: selector.version, domutils: domutils.version});
           NODE
       - name: Commit the reviewed lockfile update
