@@ -158,6 +158,14 @@ try {
 
     const lesson = await request(`/learning/topics/${topic.rows[0].id}/lesson`, { method: 'POST', token: login.access_token, body: {} });
     assert.equal(lesson.ok, true);
+    if (item.className === 'Primary 4') {
+      assert.equal(lesson.lesson, undefined);
+      assert.equal(lesson.practice_questions.length, 0);
+      assert.ok(String(lesson.note).includes('temporarily unavailable'),
+        'unverified Primary 4 source content must remain withheld rather than be taught by AI');
+      journeys.push({ class: item.className, school: item.school, subjects: true, lesson: 'withheld-by-source-gate', practiceQuestions: 0, progress: false });
+      continue;
+    }
     assert.ok(lesson.lesson.sections.length >= 2);
     assert.ok(lesson.practice_questions.length >= 5);
     assert.ok(lesson.practice_questions.every(q => q.options.length === 4 && q.correct_keys.length && q.explanation.length >= 8));
