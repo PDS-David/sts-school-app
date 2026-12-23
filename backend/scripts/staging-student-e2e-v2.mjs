@@ -80,6 +80,12 @@ try {
   });
   assert.ok(adminLogin.access_token, 'staging admin login must issue an access token');
 
+  const primaryAdminLogin = await request('/auth/login', {
+    method: 'POST',
+    body: { username: 'staging_qa_primary_admin', password: adminPassword, school_code: 'primary' },
+  });
+  assert.ok(primaryAdminLogin.access_token);
+
   const existingStudent = await pool.query(
     'SELECT id, pending_admin_review FROM users WHERE username=$1',
     [studentUsername],
