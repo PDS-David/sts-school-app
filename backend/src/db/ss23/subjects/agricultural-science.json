@@ -15704,12 +15704,12 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-Q2",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item based on 3rd Term, Week 5-6; not represented as a verbatim source question.",
-          "question": "Using the source's output sequence for variable inputs 1 to 8, calculate marginal product for the fourth input and average product at input 4.",
+          "question_locator": "Original authored exercise; complete data are supplied in the question and are not copied from the unavailable school DOC.",
+          "question": "A farm worker records the following total maize output when different numbers of workers are employed for the same working period: 1 worker — 20 kg; 2 workers — 34 kg; 3 workers — 46 kg; 4 workers — 60 kg. Calculate (a) the marginal product of the fourth worker and (b) the average product when four workers are employed.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guidance; subject-lead review pending.",
-          "answer": "At input 3, total product is 46 kg; at input 4, total product is 60 kg. Marginal product of the fourth input is 60 - 46 = 14 kg. Average product at input 4 is 60 / 4 = 15 kg per unit of variable input.",
-          "explanation": "Marginal product is the change in total output between adjacent input levels; average product is total output divided by the current variable-input quantity.",
+          "answer_locator": "Authored model answer and mark-by-mark rubric; the data are a self-contained teaching example, not a recovered source table.",
+          "answer": "(a) Marginal product of the fourth worker = 60 kg − 46 kg = 14 kg. (b) Average product at four workers = 60 kg ÷ 4 = 15 kg per worker.",
+          "explanation": "The question provides all output values required. Marginal product is the change in total output when one additional worker is employed; average product is total output divided by the number of workers.",
           "marks": 4,
           "marking": [
             {
@@ -15730,7 +15730,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "3rd Term, Week 5-6, source lesson and scheme of work",
+              "locator": "Term/week topic mapping only; numerical data in this authored exercise are original and are not attributed to the unavailable school DOC.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15740,12 +15740,12 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-Q3",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored calculation exercise using the original Third Term printed page 12 fertilizer and maize-yield table.",
-          "question": "Using the source table, calculate marginal product per bag when fertilizer input rises from 8 to 12 bags, and calculate average product at 12 bags.",
+          "question_locator": "Original authored calculation exercise; complete data are supplied in the question and are not copied from the unavailable school DOC.",
+          "question": "A farmer applies 8 bags of fertiliser and harvests 48 kg of maize. After increasing the application to 12 bags, the harvest is 80 kg. Assuming the same land area and other relevant conditions, calculate (a) marginal product per additional bag of fertiliser and (b) average product per bag when 12 bags are used.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored calculation and marking guide based on the source table; subject-lead review pending.",
-          "answer": "At 8 bags, total maize yield is 48 kg; at 12 bags it is 80 kg. Marginal product per bag = (80 − 48) ÷ (12 − 8) = 32 ÷ 4 = 8 kg per bag. Average product at 12 bags = 80 ÷ 12 = 6.67 kg per bag (to 2 decimal places).",
-          "explanation": "Marginal product is the change in total output divided by the change in the variable input. Average product is total output divided by the total quantity of variable input. Units must be stated: kilograms of maize per bag of fertilizer.",
+          "answer_locator": "Authored calculation and mark-by-mark rubric using the self-contained data stated in the question.",
+          "answer": "(a) Marginal product per bag = (80 − 48) kg ÷ (12 − 8) bags = 32 ÷ 4 = 8 kg per bag. (b) Average product at 12 bags = 80 kg ÷ 12 bags = 6.67 kg per bag (to two decimal places).",
+          "explanation": "Marginal product is the change in total output divided by the change in variable input. Average product is total output divided by the total quantity of variable input. The question contains the complete data and does not require a missing source table.",
           "marks": 4,
           "marking": [
             {
@@ -15770,7 +15770,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Third Term, printed page 12, Class Activity (WAEC PQ), fertilizer and maize-yield input-output table.",
+              "locator": "Term/week topic mapping only; numerical data in this authored exercise are original and are not attributed to the unavailable school DOC.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -15820,29 +15820,41 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W05-06-ECONOMIC-PRINCIPLES-T3-ECONOMICS-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Third Term, printed pages 12-13, Diminishing Returns Class Activity, General Evaluation and Weekend Assignment.",
-          "question": "Explain diminishing returns, distinguish TP, MP and AP, and answer the five source multiple-choice items.",
+          "question_locator": "Authored self-contained assessment on diminishing returns and product measures; not a transcription of unavailable school assessment questions.",
+          "question": "(1) State the condition about fixed and variable factors under which the law of diminishing returns is explained. (2) Define total product (TP), marginal product (MP) and average product (AP), giving a formula for MP and AP. (3) A farm uses 4, 8, 12 and 16 bags of fertiliser and obtains 24, 48, 80 and 120 kg of maize respectively. Calculate MP per bag between 8 and 12 bags and AP at 12 bags. (4) Explain what a zero marginal product and a negative marginal product mean.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
-          "answer": "The law of diminishing returns applies in the short run when at least one factor is fixed; successive units of a variable input eventually add less to total output. TP is total output; MP = change in TP ÷ change in variable input; AP = TP ÷ units of variable input. MCQ key: 1 B lower quantity demanded; 2 A high demand with population increase, other things equal; 3 A opportunity cost is the value of the best forgone alternative; 4 A short run has at least one fixed factor; 5 B feed is a variable poultry input. The page 12-13 fertilizer table gives MP per bag 4, 6, 8, 10, 7.5, 5, 2.5, 0 and -2.5 kg; AP values are 6, 6, 6.67, 7.5, 7.5, 7.08, 6.43, 5.63 and 4.72 kg per bag for 4-36 bags.",
-          "explanation": "Marginal product is calculated between adjacent input levels; average product is total output divided by total input. A negative MP means total output falls.",
+          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; no original multiple-choice answer letters are reproduced.",
+          "answer": "The law of diminishing returns applies in the short run when at least one factor of production is fixed while additional units of a variable factor are used. TP is total output. MP = change in TP ÷ change in the variable input. AP = TP ÷ units of variable input. Between 8 and 12 bags, MP = (80 − 48) ÷ (12 − 8) = 8 kg per bag. At 12 bags, AP = 80 ÷ 12 = 6.67 kg per bag. Zero MP means an additional unit of input adds no output; negative MP means total output falls when more of the variable input is used.",
+          "explanation": "All data needed for the calculations are included in the question. The assessment checks the fixed-factor condition, product definitions, formula use, units and interpretation of marginal product.",
           "marks": 13,
           "marking": [
             {
-              "criterion": "Explains the law and the fixed-factor condition.",
+              "criterion": "States that at least one factor is fixed while a variable factor is increased in the short run.",
               "marks": 2
             },
             {
-              "criterion": "Defines TP, MP and AP with formulas.",
-              "marks": 3
+              "criterion": "Defines TP and MP correctly.",
+              "marks": 2
             },
             {
-              "criterion": "Answers the five MCQs with explanations.",
-              "marks": 5
+              "criterion": "Defines AP and gives both MP and AP formulas.",
+              "marks": 2
             },
             {
-              "criterion": "Interprets the fertilizer table trend and units.",
-              "marks": 3
+              "criterion": "Calculates marginal product as 8 kg per bag.",
+              "marks": 2
+            },
+            {
+              "criterion": "Calculates average product as 6.67 kg per bag.",
+              "marks": 2
+            },
+            {
+              "criterion": "Explains zero marginal product.",
+              "marks": 1
+            },
+            {
+              "criterion": "Explains negative marginal product.",
+              "marks": 2
             }
           ],
           "provenance": [
@@ -15850,7 +15862,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Third Term, printed pages 12-13, Diminishing Returns Class Activity, General Evaluation and Weekend Assignment.",
+              "locator": "Term/week topic mapping only; this is an independently authored assessment, not a transcription of the unavailable school DOC.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
@@ -16016,28 +16028,36 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W07-08-FARM-RECORDS-ACCOUNTS-T3-FARM-ACCOUNTS-MCQ",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Third Term, printed pages 15-17, Accounting Terms, Depreciation Evaluation and Weekend Assignment.",
-          "question": "Define fixed and current assets, fixed and variable costs, liabilities, equity, liquidity, solvency, appreciation, depreciation and salvage value. Answer the five account multiple-choice items.",
+          "question_locator": "Authored self-contained farm-accounting assessment; not a transcription of unavailable school assessment questions or tables.",
+          "question": "A farm has cash of ₦120,000, machinery worth ₦300,000 and livestock valued at ₦180,000. It also owes a bank ₦150,000. (1) Identify one current asset, two fixed assets (assuming the livestock are kept for breeding), and the liability. (2) Calculate the farm owner's equity. (3) State one difference between liquidity and solvency. (4) Explain the meaning of depreciation and salvage value. (5) Give one example each of a fixed cost and a variable cost in farm production.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored answer key and marking guide for the source assessment cluster; teacher review pending.",
-          "answer": "Fixed assets are long-term resources not used up in one production cycle; current assets are cash or resources expected to be used or converted in the operating cycle. Fixed costs do not vary directly with output in the short run; variable costs change with production. Liabilities are debts; equity = assets − liabilities. Liquidity is ability to meet obligations when due; solvency is ability to cover total liabilities with assets. Appreciation is increase in value; depreciation is loss in value; salvage value is expected disposal value. MCQ key: 1 B debit side for opening valuation; 2 B liquidity; 3 C salvage value; 4 B farm diary; 5 C inventory. The Segun Farms data list ₦2,000 as egg sales; the printed table's label 'sales of spent layers' is a transcription error.",
-          "explanation": "The account terms are distinguished by time horizon and financial meaning. The source table label is corrected to match the source's own data list; teacher confirmation remains required.",
+          "answer_locator": "Authored model answer and mark-by-mark rubric using the complete scenario stated in the question.",
+          "answer": "Cash is a current asset. Machinery and breeding livestock are fixed assets. The bank loan is a liability. Total assets = ₦120,000 + ₦300,000 + ₦180,000 = ₦600,000. Equity = assets − liabilities = ₦600,000 − ₦150,000 = ₦450,000. Liquidity is the ability to meet short-term obligations when due; solvency is the ability to meet total liabilities from the value of assets over time. Depreciation is the reduction in an asset's recorded value over its useful life; salvage value is its estimated residual value at disposal. Land rent may be a fixed cost; feed used for livestock production is a variable cost.",
+          "explanation": "The task supplies all figures needed for the equity calculation. Asset classification depends on the stated assumption that the livestock are retained for breeding; livestock held for sale would normally be treated differently.",
           "marks": 10,
           "marking": [
             {
-              "criterion": "Defines and distinguishes assets, costs and liabilities.",
-              "marks": 3
+              "criterion": "Correctly classifies cash as a current asset, machinery and breeding livestock as fixed assets, and the bank loan as a liability.",
+              "marks": 2
             },
             {
-              "criterion": "Explains equity, liquidity, solvency and asset value terms.",
-              "marks": 3
+              "criterion": "Totals assets as ₦600,000.",
+              "marks": 1
             },
             {
-              "criterion": "Answers five MCQs.",
-              "marks": 3
+              "criterion": "Calculates equity as ₦450,000 using assets less liabilities.",
+              "marks": 2
             },
             {
-              "criterion": "Identifies the profit-and-loss table transcription error.",
+              "criterion": "Distinguishes liquidity from solvency.",
+              "marks": 2
+            },
+            {
+              "criterion": "Defines depreciation and salvage value.",
+              "marks": 2
+            },
+            {
+              "criterion": "Gives valid fixed-cost and variable-cost examples.",
               "marks": 1
             }
           ],
@@ -16046,7 +16066,7 @@
               "source_id": "SS23-SRC-6abb32818845",
               "source_sha256": "6abb32818845fa3739f287d2cc3e274149313bfb381074a623a2bce8c02b2811",
               "role": "ORIGINAL_SOURCE",
-              "locator": "Third Term, printed pages 15-17, Accounting Terms, Depreciation Evaluation and Weekend Assignment.",
+              "locator": "Term/week topic mapping only; this is an independently authored assessment and does not reproduce the unavailable school DOC table or questions.",
               "rights": "Owner-supplied school curriculum source; student reuse remains pending subject-lead confirmation.",
               "attribution": "Sow the Seed School, SS2 Agricultural Science Third Term E-Learning Note.",
               "reuse_status": "PENDING"
