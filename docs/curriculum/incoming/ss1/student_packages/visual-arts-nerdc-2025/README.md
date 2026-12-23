@@ -16,13 +16,7 @@
 
 ## Package contents
 
-The build workflow generates:
-- 22 individual lesson drafts under lessons/.
-- SOURCE_TOPIC_INDEX.csv with topic titles, theme fields and printed/physical page ranges.
-- OBJECTIVE_REGISTER.csv with 89 extracted source performance objectives and stable IDs.
-- TOPIC_ALIGNMENT.csv with all school term/week fields deliberately unassigned.
-- ASSESSMENT_OBJECTIVE_BANK.md, an objective-aligned assessment prompt bank.
-- VALIDATION.md with source fingerprint and generated counts.
+The build workflow generates 22 individual lesson drafts, SOURCE_TOPIC_INDEX.csv, OBJECTIVE_REGISTER.csv with 89 extracted source performance objectives and stable IDs, TOPIC_ALIGNMENT.csv with all school term/week fields deliberately unassigned, and ASSESSMENT_OBJECTIVE_BANK.md. The consolidated package also includes TOPIC_REGISTER.csv, EVIDENCE_COMPLETION_REGISTER.csv (89 objective-level rows initially not assessed), ASSESSMENT_BANK.md (22 topic prompts), SOURCE_RECONCILIATION.md, COVERAGE_GAP_REPORT.md and VALIDATION.md.
 
 Each lesson carries the source learning outcome, focal competence, performance objectives, Knowledge and Skills, Key Competencies and Values, Learning Activities, Teaching and Learning Resources, and Evaluation Guide. Teacher-authored practical sequence suggestions are clearly separated from the NERDC source columns.
 
