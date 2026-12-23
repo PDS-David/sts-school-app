@@ -26,6 +26,7 @@ on:
       - 'docs/curriculum/primary1-6/**'
       - 'docs/curriculum/secondary/**'
       - 'docs/curriculum/nerdc-source-material/**'
+      - 'docs/curriculum/jss1-jss2-revised/**'
       - 'scripts/build-nerdc-topic-source-material.mjs'
       - 'tests/nerdc-topic-source-material.test.mjs'
       - 'tests/nerdc-source-material-import.test.mts'
