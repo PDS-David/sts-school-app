@@ -51,7 +51,7 @@ Held (not import-ready): Computer Studies 1st Term, 11 scheme rows from `E- note
 Command (dry-run only):
 `cd backend && npx tsx src/db/ingestTopics.ts --root <extracted archive> --school-code secondary`
 
-Result: 372 rows parsed from 41 files, 14 subjects, **AUDIT BLOCKED** by exactly two conditions: 1 file failed to read (`2 MATHEMATICS.docx`) and 1 unsupported format (`E- note Jss 2.pptx`). No duplicate, fallback-subject, collision or suspicious-title blockers. Log: `import_ready/importer_dryrun_log.txt`. The importer will keep blocking until those two files are resolved or excluded by the owner.
+Result at the original intake: 372 rows parsed from 41 files, 14 subjects, **AUDIT BLOCKED** by two conditions: 1 file failed to read (`2 MATHEMATICS.docx`) and 1 unsupported format (`E- note Jss 2.pptx`). The corrupt Mathematics companion now has an exact-fingerprint, exact-term, exact-basename exclusion in `backend/src/db/jss2CurriculumResolutions.ts`; it is not replaced with invented content. The PPTX remains unsupported and held. No duplicate, fallback-subject, collision or suspicious-title blockers were reported in the original audit. Log: `import_ready/importer_dryrun_log.txt`.
 Also: 24 rows have source text under 60 characters (scheme-style entries, mostly Revision/Examination weeks and short PHE/Basic Technology items); importer reports them as spot-check items.
 
 ## Existing tests run
@@ -73,3 +73,9 @@ Not run: full `npm test`, typecheck and DB-backed suites (dependencies not fully
 ## Safety
 
 No production or other database connection was made, no credentials other than a GitHub token for pushing the branch were used, no migrations/seeds/imports were run, nothing was deployed or merged.
+
+## Agent 1 follow-up — 2026-12-23
+
+The 162-byte zero-filled Mathematics companion is fingerprint-dispositioned as an unusable duplicate/companion, while the valid sibling `JSS 2 MATHEMATICS.docx` supplies the nine T1 Mathematics rows. The importer now skips only the file with the exact basename, 1st-Term location and SHA-256 recorded in `source_reconciliation.csv`. A regression suite verifies exact-match exclusion and rejects changed bytes, a different term and a different filename.
+
+The original ZIP is not mounted in this follow-up execution environment, so the importer has **not** been rerun against the archive after this change. Consequently, the expected reduction from two audit blockers to one is not reported as a verified run. The unsupported Computer Studies PPTX remains the outstanding format blocker; its 94-slide content must be converted/extracted and reviewed before it can be treated as curriculum material.
