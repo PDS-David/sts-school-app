@@ -51,14 +51,16 @@ jobs:
           pkg.dependencies['react-native-svg'] = '~15.16.0';
           fs.writeFileSync(path, JSON.stringify(pkg, null, 2) + '\n');
           NODE
-          npm install --package-lock-only --ignore-scripts
+          npm install --package-lock-only --ignore-scripts --workspace=mobile
       - name: Verify patched selector dependency tree
         run: |
           node - <<'NODE'
           const lock = require('./package-lock.json');
+          const mobile = require('./mobile/package.json');
           const svg = lock.packages['node_modules/react-native-svg'];
           const selector = lock.packages['node_modules/css-select'];
           const domutils = lock.packages['node_modules/domutils'];
+          if (mobile.dependencies['react-native-svg'] !== '~15.16.0') throw new Error('Mobile manifest was not updated: ' + mobile.dependencies['react-native-svg']);
           if (!svg || !selector || !domutils) throw new Error('SVG dependency tree is incomplete');
           if (!/^15\.16\./.test(svg.version)) throw new Error('Unexpected react-native-svg version: ' + svg.version);
           if (Number(selector.version.split('.')[0]) < 7) throw new Error('css-select is not on the patched major: ' + selector.version);
