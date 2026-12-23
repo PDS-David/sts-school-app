@@ -151,3 +151,35 @@ The five source tables were visually inspected as page images. Workshop lessons 
 The four source tables were visually inspected as part of the PDF pages 48–56 contact sheet. Project materials are low-pressure, hand-operated and classroom-safe. The hydraulics model uses water-filled syringes without needles or compressors. Gear-ratio calculations were checked.
 
 **Updated completion:** 33/42 NERDC topics authored; 9 remain open.
+
+
+## 14. Drone lessons and legal delivery restrictions (Topics 34–42)
+
+| Lesson | NERDC topic/page | PDF page | Objectives | Activities | Assessment/key |
+|---|---|---:|---:|---|---|
+| `34-usage-and-applications-of-drones.md` | Usage and Applications of Drones, p.43 | 57 | 5 | Yes | 5 questions with model answers |
+| `35-drone-components-and-parts.md` | Drone Components and Parts, p.45 | 59 | 4 | Yes | 5 questions with model answers |
+| `36-drone-operations.md` | Drone Operations, p.46 | 60 | 5 | Yes | 5 questions with model answers |
+| `37-drone-design-construction-and-assembly.md` | Drone Design, Construction and Assembly, p.47 | 61 | 5 | Yes | 5 questions with project marking guide |
+| `38-drone-basics-and-pilot-safety.md` | Drone Basics and Pilot Safety, p.48 | 62 | 4 | Yes | 5 questions with model answers |
+| `39-future-of-drones.md` | Future of Drones, p.49 | 63 | 3 | Yes | 5 questions with model answers |
+| `40-drone-programming.md` | Drone Programming, p.50 | 64 | 4 | Yes | 5 questions with model answers |
+| `41-drones-and-meteorology.md` | Drones and Meteorology, p.51 | 65 | 5 | Yes | 5 questions with model answers |
+| `42-drone-navigation-and-control.md` | Drone Navigation and Control, p.52 | 66 | 4 | Yes | 5 questions with model answers |
+
+The nine source tables were visually inspected in the PDF pages 57 and 59–66 contact sheet. Each lesson was structurally checked for source locator, learning objectives, activities, assessment and model answers/rubric.
+
+### Legal adaptation required for student delivery
+
+The NCAA RPAS Portal states that a person flying an RPA/UAV must be at least 16, register the aircraft and obtain approval. Nig.CARs Part 21 section 21.1.1.5 sets additional conditions for educational/research operations, including below 400 ft AGL, VLOS, outside a 10 km radius of an aerodrome/helipad/heliport unless otherwise prescribed, and not over congested areas; restricted/prohibited/danger/Special Use Areas require prior authorisation. The JSS 2 package therefore uses simulators, diagrams and non-flying models by default. Actual student piloting is not authorised by this curriculum package. Any live demonstration requires a legally eligible, registered and approved operator and all school/authority permissions. See `DRONE_SAFETY_AND_REGULATORY_NOTE.md`.
+
+Official references:
+- NCAA RPAS Portal: https://rpas.ncaa.gov.ng/
+- NCAA Nig.CARs Part 21: https://www.ncaa.gov.ng/media/wabn2axn/nigcars-part-21-remotely-piloted-aircraft-system.pdf
+- NCAA announcement of the digital drone portal (13 May 2026): https://www.ncaa.gov.ng/media/news/ncaa-launches-new-digital-drone-regulation-portal/
+
+## 15. Final validation snapshot — 2026-12-23
+
+The earlier completion counts in sections 5–13 are dated progress snapshots recorded during the work. The final source register now records **42/42 NERDC topics authored** and **0 open topic-content gaps**. All 42 topic rows have lesson paths and `content_status=COMPLETE`. The nine drone lessons are included in this total.
+
+The package is complete as authored curriculum content. It is **not yet approved for student delivery** because term/week allocation, subject-lead sign-off and any live drone demonstration permissions remain unapproved. No database write, production import, subject catalogue change or application navigation change occurred.
