@@ -1,3 +1,7 @@
+> **ARCHIVAL STATUS — 23 December 2026:** This handoff contains historical local-development instructions and is retained for audit history only. Do not follow its old localhost, migration, account, or production-target steps without re-verifying the current repository and environment. Current application/release facts are recorded in `docs/RELEASE_READINESS_STATUS_2026-12-23.md`. Current app API configuration is in `mobile/app.json` and environment overrides; production is the active Render service `sts-school-app`, not the suspended legacy backend. No production deployment or database mutation is authorised by this note.
+
+---
+
 # HANDOFF — local backend now correctly targeted, one migration away from resuming Task B test (2026-09)
 
 Read AGENT_CONTINUATION.md first. git fetch && git log --oneline -5
