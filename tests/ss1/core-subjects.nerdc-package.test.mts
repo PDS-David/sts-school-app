@@ -37,7 +37,7 @@ test('Core SS1 candidate packages have objective-aligned unassessed evidence reg
   const oh=csv(objectiveLines[0]),oi=oh.indexOf('objective_id');
   assert.ok(oi>=0,slug+' missing stable objective_id');
   const objectiveRows=objectiveLines.slice(1).map(csv);
-  const evidenceLines=readFileSync(join(root,'EVIDENCE_COMPLETION_REGISTER.csv'),'utf8').trim().split(/\r?\n');
+  const evidenceLines=readFileSync(join(root,'EVIDENCE_COMPLETION_REGISTER.csv'),'utf8').trim().split(/\r?\n/);
   const eh=csv(evidenceLines[0]),ei=eh.indexOf('objective_id'),li=eh.indexOf('lesson_file'),ci=eh.indexOf('completion_status'),ri=eh.indexOf('teacher_review_status');
   const evidenceRows=evidenceLines.slice(1).map(csv);
   assert.equal(objectiveRows.length,count,slug);
