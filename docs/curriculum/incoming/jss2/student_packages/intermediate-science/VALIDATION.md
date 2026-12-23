@@ -67,3 +67,17 @@ The three source topic tables were visually inspected together as a page-image c
 The three source tables were visually inspected together as page images. The Habitat lesson clarifies that arboreal means tree-dwelling and that air is a medium rather than a complete habitat. The Uniqueness of Humans lesson preserves the source objective but corrects the overstatement that no other animal communicates or uses tools: it teaches the distinctive human combination and complexity of those abilities.
 
 **Updated completion:** 9/42 NERDC topics authored; 33 remain open.
+
+
+## 8. Resources and chemicals lessons (Topics 10–13)
+
+| Lesson | NERDC topic/page | PDF page | Objectives | Activities | Assessment/key |
+|---|---|---:|---:|---|---|
+| `10-plant-based-resources.md` | Plant-Based Resources, p.12 | 26 | 5 | Yes | 6 questions with model answers |
+| `11-animal-resources.md` | Animal Resources, p.13 | 27 | 4 | Yes | 6 questions with model answers |
+| `12-chemicals-and-safety.md` | Chemicals, p.14 | 28 | 4 | Yes | 6 questions with model answers |
+| `13-solid-minerals-and-nonliving-resources.md` | Resources from Non-living Matter, p.16 | 30 | 5 | Yes | 6 questions with model answers |
+
+The four source tables were visually inspected as page images. The chemicals lesson distinguishes pure chemical substances from mixtures (the source's everyday examples include mixtures such as air, food, wood and sand) and uses conservative school safety rules. The solid-minerals lesson uses Nigerian locations from NEITI and NGSA references; it directs learners to current official mineral maps because deposits occur across multiple states and data may be updated.
+
+**Updated completion:** 13/42 NERDC topics authored; 29 remain open.
