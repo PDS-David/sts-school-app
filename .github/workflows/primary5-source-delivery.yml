@@ -1,0 +1,32 @@
+name: Primary 5 source-verified student delivery
+
+on:
+  pull_request:
+    paths:
+      - "backend/src/utils/primary5Delivery.ts"
+      - "backend/src/db/primary5/**"
+      - "backend/src/routes/learning.ts"
+      - "tests/primary5-source-delivery.test.mts"
+      - "backend/package.json"
+      - "backend/package-lock.json"
+      - ".github/workflows/primary5-source-delivery.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  primary5-source-delivery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        run: npm ci --prefix backend
+      - name: Test Primary 5 source delivery gate and backend build
+        run: npm run test:primary5 --prefix backend
