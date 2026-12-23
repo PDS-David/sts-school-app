@@ -1,3 +1,7 @@
+> **ARCHIVAL STATUS — 23 December 2026:** The dated handoff entries below are historical session notes, not current instructions. Their statements that the app-wide audit is not started, that work must be performed manually by the owner, or that production/APK deployment is unavailable are superseded by current GitHub/Render automation and the dated release-readiness record at `docs/RELEASE_READINESS_STATUS_2026-12-23.md`. Do not execute old production-database commands or assume an old blocker remains open without re-verifying current state. Preserve this file's historical audit trail; append new work with a current date and evidence.
+
+---
+
 # TODO
 
 > **HANDOFF 2026-09-13 (database-compatibility + role-by-role audit —
