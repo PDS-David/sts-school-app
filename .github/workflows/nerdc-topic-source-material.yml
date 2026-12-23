@@ -257,7 +257,7 @@ jobs:
           npm run typecheck
 
       # The intake builder is idempotent; only deterministic evidence is committed.
-      - name: Upload deterministic JSS2 forensics for trusted push publishing
+      - name: Upload deterministic JSS2 forensic files
         uses: actions/upload-artifact@v4
         with:
           name: jss2-source-forensics
@@ -267,7 +267,12 @@ jobs:
             docs/curriculum/verification/jss2-source-forensics/importer_dryrun_rows.json
             docs/curriculum/verification/jss2-source-forensics/source_week_markers.csv
             docs/curriculum/verification/jss2-source-forensics/targeted_source_excerpts.md
-            docs/curriculum/incoming/jss2/
+          if-no-files-found: error
+      - name: Upload refreshed JSS2 intake files
+        uses: actions/upload-artifact@v4
+        with:
+          name: jss2-intake-files
+          path: docs/curriculum/incoming/jss2/
           if-no-files-found: error
 
   publish-verified-source-material:
@@ -299,7 +304,13 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: jss2-source-forensics
-          path: .
+          path: docs/curriculum/verification/jss2-source-forensics/
+      - name: Download refreshed JSS2 intake files
+        if: github.ref_name == 'curriculum/jss2-complete-integration-20261222'
+        uses: actions/download-artifact@v4
+        with:
+          name: jss2-intake-files
+          path: docs/curriculum/incoming/jss2/
       - name: Commit generated evidence
         shell: bash
         run: |
