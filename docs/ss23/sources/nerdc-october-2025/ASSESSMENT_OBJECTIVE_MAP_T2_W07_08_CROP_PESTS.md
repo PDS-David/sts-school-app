@@ -16,37 +16,35 @@
 
 | Practice ID | Origin label | Question focus | Marks | Objective mapping | Mapping status / review note |
 |---|---|---|---:|---|---|
-| SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-Q1 | AUTHORED_SUPPLEMENT | Distinguish chewing, piercing-sucking and stem borers by crop damage. | 3 | PO-15-02 | Direct for the distinction between chewing and piercing-and-sucking mouthparts and the separation of stem-borer feeding location from mouthpart anatomy. Local pest examples remain subject to specialist verification. |
+| SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-Q1 | AUTHORED_SUPPLEMENT | Distinguish chewing and piercing-and-sucking mouthparts; explain why stem-borer is a feeding/damage description rather than a mouthpart type. | 4 | PO-15-02 | Direct written evidence for the key distinction. Local pest examples and a labelled identification resource still need specialist approval. |
 | SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-Q2 | AUTHORED_SUPPLEMENT | Four ways pests reduce quantity/value of produce. | 4 | PO-15-01; PO-15-04 | Direct for crop damage and economic effect. |
-| SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-T2-PESTS-REVIEW | AUTHORED_SUPPLEMENT | Define crop pest, state valid pest organism groups, distinguish chewing/piercing-and-sucking mouthparts and explain economic effects. | 10 | PO-15-01; PO-15-02; PO-15-04 | Improved written evidence: the revised review question distinguishes mouthparts from damage and removes humans from the biological pest-group list. Local examples remain to be verified. |
-| SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-T2-PESTS-MCQ | AUTHORED_SUPPLEMENT | Classify monkey, cocoa capsid, maize stem borer and cotton strain bug; describe non-injurious monkey management and IPM principles for cocoa mirids. | 9 | PO-15-02; PO-15-03; PO-15-04 | Candidate written evidence for selected pest classification and management. Verify pest names and crop associations; controls must remain IPM-first and locally approved. |
+| SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-T2-PESTS-REVIEW | AUTHORED_SUPPLEMENT | Define crop pest, state four organism groups, distinguish mouthparts and explain effects on yield, quality and income. | 10 | PO-15-01; PO-15-02; PO-15-04 | Improved written evidence. The item removes humans from the biological pest-group list and separates mouthpart anatomy from damage. |
+| SUP-SS2-AGRICULTURAL-SCIENCE-T2-W07-08-CROP-PESTS-T2-PESTS-MCQ | AUTHORED_SUPPLEMENT | Classify monkey, cocoa capsid, maize stem borer and cotton strain bug; describe non-injurious monkey management and IPM principles for cocoa mirids. | 9 | PO-15-02; PO-15-03; PO-15-04 | Candidate written evidence for selected pest classification and management. Verify pest names and crop associations; controls remain IPM-first and locally approved. |
 
 ## 3. Objective coverage result from this unit's questions
 
 | NERDC objective | Evidence from this unit | Assessment judgement |
 |---|---|---|
 | PO-15-01 meaning/effects of pests | Q2 and pest review. | Candidate direct written evidence; confirm the pest definition and examples. |
-| PO-15-02 mouthpart classification | Q1 and review currently classify by feeding damage; MCQ tests selected mouthpart terms. | Not adequately assessed. Add a separate mouthpart anatomy table (chewing, piercing-sucking and rasping-sucking where a verified local example is used), and distinguish it from feeding location/damage. |
-| PO-15-03 control/prevention | MCQ cocoa-mirid and monkey controls. | Partial: safe examples are present, but no full integrated-control assessment across the NERDC pest examples. |
-| PO-15-04 economic importance | Q2 and review. | Candidate direct evidence; ensure positive/negative effects are contextual and marks are allocated clearly. |
+| PO-15-02 mouthpart classification | Q1 and review distinguish chewing from piercing-and-sucking mouthparts; stem-borer is separately described as a feeding/damage location. | Improved written evidence, but a labelled mouthpart diagram and verified local pest examples are still required for identification. |
+| PO-15-03 control/prevention | Authored assessment on safe monkey deterrence and cocoa-mirid IPM. | Partial: selected control examples are present, but a complete integrated-control assessment across the NERDC pest examples remains outstanding. |
+| PO-15-04 economic importance | Q2 and review. | Candidate direct written evidence; ensure effects and marks are clear and contextually accurate. |
 
 ## 4. Technical and assessment review findings
 
 1. All four questions are authored supplements, not verbatim school-source questions.
-2. The package Q1 and review item have been rewritten to distinguish mouthpart anatomy from feeding location/damage. Stem-borer larvae commonly have chewing mouthparts. The companion record `DECISION_CROP_PEST_MOUTHPARTS.md` remains the technical reference.
-3. Stem- and pod-borer larvae commonly use chewing mouthparts; “boring” describes where/how they feed, not a separate mouthpart.
-4. The revised review question no longer lists humans as a biological pest group. It uses insects, birds, rodents and plant-parasitic nematodes, with other mammals only where relevant to a specific crop-damage context.
-5. The five MCQs are not a substitute for local pest identification. Species/host examples and economic impacts require entomology/extension review.
-6. Cocoa mirid controls must remain IPM-first. Do not add pesticide product names, rates or schedules unless current Nigerian registration and the exact crop/target label are verified.
-7. Monkey management must be non-injurious and context-specific; do not recommend poisoning or indiscriminate killing.
+2. Q1 and the review item now distinguish mouthpart anatomy from feeding location/damage. Stem-borer larvae commonly have chewing mouthparts; “boring” is not a separate mouthpart type.
+3. The review question no longer lists humans as a biological pest group. It uses insects, birds, rodents and plant-parasitic nematodes, with other mammals considered only in a specific crop-damage context.
+4. The assessment does not yet establish local pest identification. Species/host examples and economic impacts require entomology/extension review.
+5. Cocoa mirid controls must remain IPM-first. Do not add pesticide product names, rates or schedules unless current Nigerian registration and the exact crop/target label are verified.
+6. Monkey management must be non-injurious and context-specific; do not recommend poisoning or indiscriminate killing.
 
 ## 5. Closure actions
 
-- Use `DECISION_CROP_PEST_MOUTHPARTS.md` and `DECISION_CROP_PEST_TABLE_RECONCILIATION.md` to correct the question/answer terminology and verify the NERDC pest examples.
-- The authored Q1 and review assessment now directly distinguish chewing and piercing-and-sucking mouthparts from stem-borer damage location. A labelled diagram and verified local pest examples are still needed before the objective can be considered fully assessed.
-- Subject lead reviews the “humans” classification and the exact five pest groups.
-- Entomology/extension specialist checks cocoa mirid identity, crop associations and integrated-control examples.
-- Add a safe pest-identification task using approved images/field observations; no learner pesticide mixing or application.
+- Subject lead and entomology/extension specialist verify the NERDC pest examples, local species/host associations and the mouthpart classification.
+- Add a labelled, rights-cleared mouthpart diagram and a safe pest-identification task using approved images or teacher-controlled field observation.
+- Complete an integrated-control assessment for the relevant pest groups; no learner pesticide mixing or application.
 - Keep question mapping, local species verification, practical observation and approval as separate evidence fields.
+
 
 **Disposition:** This completes the first question-to-objective mapping for T2 W7–8 only. It does not close mouthpart classification or local pest-table specialist review. No package JSON, source registry, database, deployment or student-delivery state has changed.
