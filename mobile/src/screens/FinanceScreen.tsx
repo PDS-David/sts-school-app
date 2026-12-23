@@ -141,8 +141,8 @@ export default function FinanceScreen({ navigation }: any) {
     setTerms([]);
     try {
       const [s, t] = await Promise.all([
-        api.get('/students', { params: { school_code: schoolCode ?? undefined } }),
-        api.get('/academic/terms', { params: { school_code: schoolCode ?? undefined } }),
+        api.get('/students', { params: { school_code: schoolCode ?? undefined }, headers: isFinanceAdmin && schoolCode ? { 'x-school-code': schoolCode } : undefined }),
+        api.get('/academic/terms', { params: { school_code: schoolCode ?? undefined }, headers: isFinanceAdmin && schoolCode ? { 'x-school-code': schoolCode } : undefined }),
       ]);
       if (requestId !== invoiceOptionsRequestRef.current) return;
       setStudents(s.data.students ?? []);
