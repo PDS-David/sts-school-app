@@ -309,7 +309,7 @@ try {
       'AI adapter contract and lesson schema validation (synthetic mock)',
       'five explained practice questions',
       'student progress persistence',
-      '100 authenticated student-learning reads at 20 concurrent requests',
+      '100 authenticated student-learning reads at 5 concurrent requests',
       'SS2 registration, approval and authenticated sign-in',
       'SS2 pending source/rights package delivery gate',
       'SS2 cannot access pending units or SS3 preparation content',
