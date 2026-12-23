@@ -135,6 +135,29 @@ const RULES: Record<string, Rule> = {
   ),
 };
 
+
+
+/**
+ * The 162-byte zero-filled companion Mathematics DOCX in the JSS2 T1
+ * archive is corrupt and contains no recoverable lesson content. Exclude
+ * only this exact file identity and hash; a replacement must be reviewed.
+ */
+const JSS2_CORRUPT_MATHS = {
+  basename: ' 2 MATHEMATICS.docx',
+  termLabel: '1st Term',
+  sha256: '98cb11b52861f75ad6ebbfb0a3471a1717f850dd417598c9cd5b224b48bfd332',
+} as const;
+
+export function isJss2SourceExcluded(
+  basename: string,
+  termLabel: string,
+  sourceSha256: string,
+): boolean {
+  return basename === JSS2_CORRUPT_MATHS.basename
+    && termLabel === JSS2_CORRUPT_MATHS.termLabel
+    && sourceSha256 === JSS2_CORRUPT_MATHS.sha256;
+}
+
 /** True only for the reviewed JSS2 source files that carry a resolution. */
 export function hasJss2SourceResolution(basename: string, termLabel: string): boolean {
   return Object.prototype.hasOwnProperty.call(RULES, `${termLabel}/${basename}`);
