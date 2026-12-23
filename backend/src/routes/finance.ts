@@ -147,7 +147,7 @@ router.get('/invoices', async (req, res) => {
   const params: unknown[] = [];
   if (selectedSchool) {
     params.push(selectedSchool);
-    sql += ` AND st.school_code=${params.length}`;
+    sql += ` AND st.school_code=$${params.length}`;
   }
 
   if (user.role === 'parent') {
