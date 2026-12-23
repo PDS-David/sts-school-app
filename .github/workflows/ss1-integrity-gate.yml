@@ -61,6 +61,7 @@ jobs:
         run: |
           node --import tsx --test \
             tests/ss1/core-subjects.nerdc-package.test.mts \
+            tests/ss1/biology.package.test.mts \
             tests/ss1/commerce.nerdc-package.test.mts \
             tests/ss1/financial-accounting.nerdc-package.test.mts \
             tests/ss1/marketing.nerdc-package.test.mts \
