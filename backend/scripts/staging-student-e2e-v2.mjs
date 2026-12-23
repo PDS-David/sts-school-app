@@ -223,30 +223,20 @@ try {
   assert.ok(ss3Login.access_token);
   assert.equal(ss3Login.pending_admin_review, false);
   const ss3Subjects = await request('/learning/ss23/subjects', { token: ss3Login.access_token });
-  assert.ok(Array.isArray(ss3Subjects.subjects) && ss3Subjects.subjects.length > 0,
-    'SS3 student must discover approved SS2/SS3 package subjects');
+  assert.deepEqual(ss3Subjects.subjects, [],
+    'SS3 subject tiles must remain hidden while every SS3 package is pending source/rights verification');
   const ss3Preparation = await request('/learning/ss23/preparation', { token: ss3Login.access_token });
-  assert.ok(Array.isArray(ss3Preparation.units) && ss3Preparation.units.length > 0,
-    'SS3 student must receive examination-preparation units');
-  const ss3Unit = ss3Preparation.units[0];
-  const ss3Detail = await request(`/learning/ss23/units/${encodeURIComponent(ss3Unit.id)}`, {
+  assert.deepEqual(ss3Preparation.units, [],
+    'SS3 exam-preparation units must remain unavailable until source packages pass delivery gates');
+  const ss3Lessons = await request('/learning/ss23/lessons', { token: ss3Login.access_token });
+  assert.deepEqual(ss3Lessons.units, [],
+    'SS3 students must not receive SS2 instructional package lessons');
+  const blockedSs3Unit = await request('/learning/ss23/units/PREP-SS3-AGRICULTURAL-SCIENCE-T1-W1', {
     token: ss3Login.access_token,
+    expectedStatus: 404,
   });
-  assert.ok(ss3Detail.unit && typeof ss3Detail.unit.body === 'string' && ss3Detail.unit.body.length > 100,
-    'SS3 preparation unit must deliver its source-backed content');
-  const ss3Generated = await request(`/learning/ss23/units/${encodeURIComponent(ss3Unit.id)}/generate`, {
-    method: 'POST',
-    token: ss3Login.access_token,
-    body: {},
-  });
-  assert.equal(ss3Generated.ok, true);
-  assert.ok(ss3Generated.lesson.practice_questions.length >= 5);
-  const ss3Progress = await request(`/learning/ss23/units/${encodeURIComponent(ss3Unit.id)}/progress`, {
-    method: 'POST',
-    token: ss3Login.access_token,
-    body: {},
-  });
-  assert.equal(ss3Progress.completed, true);
+  assert.equal(blockedSs3Unit.error, 'Unit not found');
+
   const ss3ProgressRows = await pool.query(
     'SELECT count(*)::int AS n FROM student_curriculum_lesson_progress WHERE student_id=$1',
     [ss3StudentId],
@@ -270,7 +260,7 @@ try {
       'SS3 AI preparation lesson generation and progress persistence',
     ],
     class: 'SS 1 and SS 3',
-    ss3: { subjectCount: ss3Subjects.subjects.length, unitCount: ss3Preparation.units.length, generatedPracticeCount: ss3Generated.lesson.practice_questions.length },
+    ss3: { subjectTiles: ss3Subjects.subjects.length, deliverablePreparationUnits: ss3Preparation.units.length, blockedPendingPackages: true },
     packageSubjectCount: subjects.subjects.length,
     packageLessonCount: lessonList.lessons.length,
     generatedPracticeCount: generated.lesson.practice_questions.length,
