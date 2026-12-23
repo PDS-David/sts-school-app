@@ -7,11 +7,11 @@
 | Subject | NERDC field/role | Current package / source-index evidence | Agent 1 package status | School offering decision |
 |---|---|---:|---|---|
 | Marketing | Business elective | 15 | Draft package created; 73 objectives mapped | Confirm school pathway |
-| Home Management | Humanities elective | 17 index rows; topic/objective total unverified | Not yet authored | Confirm school pathway |
-| Visual Arts | Humanities elective | 22 index rows; objective total unverified | Not yet authored | Confirm school pathway |
-| Islamic Studies | Humanities/religious elective | 28 index rows; objective total unverified | Not yet authored | Confirm relevant learner offering |
-| Christian Religious Studies | Humanities/religious elective | 21 index rows; objective total unverified | Not yet authored | Confirm relevant learner offering |
-| Nigerian History | Humanities elective; source cover-series discrepancy | 10 index rows; objective total unverified | Not yet authored | Confirm source/title discrepancy and school pathway |
+| Home Management | Humanities elective | 38 topics; 172 objectives; 60-page source fingerprint verified | Draft package generated; PR #1258 | Confirm school pathway, subject lead and practical delivery |
+| Visual Arts | Humanities elective | 22 topics; 89 objectives; 39-page source fingerprint verified | Draft package generated; PR #1262 | Confirm school pathway, subject lead and practical safety |
+| Islamic Studies | Humanities/religious elective | 21 topics; 82 objectives; 34-page source fingerprint verified | Draft package generated; PR #1261 | Confirm relevant learner offering and subject lead |
+| Christian Religious Studies | Humanities/religious elective | 21 topics; 74 objectives; 34-page source fingerprint verified | Draft package generated; PR #1261 | Confirm relevant learner offering and subject lead |
+| Nigerian History | Humanities elective; source cover-series discrepancy | 10 topics; 32 objectives; 22-page source fingerprint verified | Draft package generated; PR #1261 | Confirm source/title discrepancy and school pathway |
 | Crop Production and Horticulture | One of six approved trade options | 21 index rows; objective total unverified | Not yet authored | Keep as an option; school selects trade offered |
 | Computer Hardware and GSM Repairs | One of six approved trade options | 14 index rows; objective total unverified | Not yet authored | Keep as an option; school selects trade offered |
 | Beauty and Cosmetology | One of six approved trade options | 15 index rows; objective total unverified | Not yet authored | Keep as an option; school selects trade offered |
@@ -36,7 +36,6 @@ For unmatched subjects, the figures above are current row counts in `topic-outco
 
 ## Next Agent 1 sequence
 
-1. Reconcile the PDF contents and topic pages for Home Management, Visual Arts, Islamic Studies, Christian Religious Studies and Nigerian History; do not use index-row counts as topic/objective totals.
-2. Complete the six trade options as separate candidate packages, preserving the one-trade selection rule.
-3. Reconcile all existing SS1 subject matches against the legacy package evidence and blockers; do not overwrite legacy evidence.
-4. Extend the same objective-register and validation approach to SS2/SS3 and Primary/JSS levels as the handed-down source packs become available.
+1. Complete the six trade options as separate candidate packages, starting with Crop Production and Horticulture; preserve the one-trade selection rule and do not infer the school's chosen trade.
+2. Reconcile all existing SS1 subject matches against the legacy package evidence and blockers; do not overwrite legacy evidence.
+3. Extend the objective-register and validation approach to SS2/SS3 and Primary/JSS levels as the handed-down source packs become available.
