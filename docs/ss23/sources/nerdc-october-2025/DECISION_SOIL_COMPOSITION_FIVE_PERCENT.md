@@ -41,11 +41,11 @@ The correction is therefore unambiguous at the technical level: where the lesson
 ## 4. Required repository follow-up
 
 1. Subject lead confirms the correction for the school lesson and its answer keys.
-2. Update the student-facing diagram, explanatory text and any affected practice/assessment answer keys so they consistently say **5% organic matter**.
+2. The Week 1 draft lesson text, authored Q05 and NERDC-aligned component answer have now been corrected to say **5% organic matter** in the approximate model. The legacy school-source wording remains recorded as a discrepancy. Any school diagram and original source assessment still require review and sign-off.
 3. Add a note that the values are approximate and refer to a typical/idealized mineral soil, not a universal fixed composition.
 4. Preserve the four NERDC component names and cite the NERDC PDF page separately from the external source used to support the illustrative percentages.
 5. Re-run content/assessment validation and obtain teacher approval before any package status or delivery change.
 
 ## 5. Disposition
 
-This resolves the technical question; it does not close the package blocker. The lesson JSON, source registry, database, deployment and student-delivery state remain unchanged. Agricultural Science remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.
+This resolves the technical question; it does not close the package blocker. The Week 1 lesson JSON draft and authored practice answer have been corrected in the pending package. The source registry, database, deployment and student-delivery state remain unchanged. The subject-lead approval gate remains open. Agricultural Science remains PENDING; units remain DRAFT; verification remains DEFERRED; student delivery remains disabled.

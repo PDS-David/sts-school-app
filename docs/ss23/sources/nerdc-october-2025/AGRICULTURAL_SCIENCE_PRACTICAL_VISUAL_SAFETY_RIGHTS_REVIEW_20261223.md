@@ -1,7 +1,7 @@
 # SS2 Agricultural Science — practical, visual, safety and rights review (2026-12-23)
 
 **Branch:** `curriculum/ss2-nerdc-source-intake-20261222`  
-**Pull request:** [#1244](https://github.com/PDS-David/sts-school-app/pull/1244) — open draft  
+**Pull request:** [#1244](https://github.com/PDS-David/sts-school-app/pull/1244) — merged to `master` as an audit checkpoint; no practical, asset or student-delivery approval is granted  
 **Status:** implementation audit; no practical, asset or student-delivery approval is granted.
 
 ## 1. Asset inventory

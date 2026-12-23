@@ -2,7 +2,7 @@ name: SS23 package integrity gate
 # Not path-filtered (same policy as the SS1 gate): runs on every PR and every push to master.
 on:
   push:
-    branches: [master]
+    branches: [master, curriculum/ss2-agricultural-science-soil-correction-20261223]
   pull_request:
     branches: [master]
   workflow_dispatch:
