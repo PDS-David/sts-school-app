@@ -58,11 +58,11 @@ def column_bounds(page, templates):
         if value is None:
             values[name] = nearest[name]
     return {
-        "objectives": (values["objectives"] - 40, values["content"] - 40),
-        "content": (values["content"] - 40, values["key"] - 1),
-        "key": (values["key"] - 40, values["activity"] - 20),
-        "activity": (values["activity"] - 20, values["teaching"] - 20),
-        "resources": (values["teaching"] - 20, values["evaluation"] - 30),
+        "objectives": (values["objectives"] - 40, values["content"] - 30),
+        "content": (values["content"] - 40, values["key"] - 30),
+        "key": (values["key"] - 30, values["activity"] - 30),
+        "activity": (values["activity"] - 30, values["teaching"] - 30),
+        "resources": (values["teaching"] - 30, values["evaluation"] - 30),
         "evaluation": (values["evaluation"] - 30, page.rect.width),
     }
 
