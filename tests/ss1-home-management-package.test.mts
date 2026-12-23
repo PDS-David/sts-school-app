@@ -19,7 +19,7 @@ test('SS1 Home Management has all 38 NERDC topics and individual lesson drafts',
     assert.match(body, /Source performance objectives/);
     assert.match(body, /Assessment and evidence/);
     assert.match(body, /subject-lead approval pending/);
-    assert.match(body, /No school term\/week/);
+    assert.match(body, /School term\/week:\*\* Not assigned/);
   }
 });
 
