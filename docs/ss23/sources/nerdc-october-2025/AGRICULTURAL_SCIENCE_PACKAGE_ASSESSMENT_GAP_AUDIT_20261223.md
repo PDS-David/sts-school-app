@@ -93,3 +93,10 @@ These are original assessment supplements. Their values and scenarios are teachi
 - First-term legacy questions remain source-labelled but unverified because the school DOC is unavailable. Their existing locators must not be interpreted as independent source-fidelity verification.
 
 The schema requires authored answer explanations and marking criteria to total the declared marks. The package was restructured without changing lesson approval, implementation or verification states. Automated CI validation is required to confirm the edited package; successful structural checks alone will not clear subject, safety, rights or owner approval gates.
+
+A further nine later-term assessment bundles were converted from answer keys that referred to missing source multiple-choice stems/options into self-contained authored structured questions:
+
+- Second Term: pasture/forage; forest management; floriculture; crop diseases; crop pests; pest control.
+- Third Term: weeds; crop improvement; animal nutrition.
+
+The revised questions state the task directly, provide any data needed, include authored answers and retain mark totals/rubrics. They no longer ask students to answer unseen source MCQs or memorise source answer letters. The unresolved botanical spelling and classification issues, disease taxonomy review, pest-control registration/safety review and animal-nutrition specialist review remain open; the new question wording does not close those technical gates.
