@@ -2,6 +2,9 @@
 
 ## Authored packages in this branch
 
+- **Citizenship and Heritage Studies:** 34 topics in seven thematic units, mapped to 145 performance objectives. Includes an objective register, topic alignment and validation report. See `student_packages/citizenship-and-heritage/README.md` and `VALIDATION.md`.
+- **Digital Technologies:** 17 NERDC topic lessons, mapped to 77 performance objectives. Includes an objective register, topic alignment and validation report. See `student_packages/digital-technologies/README.md` and `VALIDATION.md`.
+
 - **Marketing:** 15/15 October 2025 NERDC topic lessons, mapped to 73 source performance objectives. Includes an objective register, ordered topic alignment and validation report. See `student_packages/marketing/README.md` and `VALIDATION.md`.
 
 - **Commerce:** 27/27 October 2025 NERDC topic lessons, mapped to all 143 source performance objectives. Includes an objective register, ordered topic alignment and validation report. See `student_packages/commerce/README.md` and `VALIDATION.md`.
