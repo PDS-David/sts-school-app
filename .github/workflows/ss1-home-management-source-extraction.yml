@@ -1,0 +1,52 @@
+name: SS1 Home Management NERDC source extraction
+
+on:
+  push:
+    branches: [curriculum/ss1-home-management-source-review-20261223]
+    paths:
+      - "scripts/ss1/extract_nerdc_home_management.py"
+      - ".github/workflows/ss1-home-management-source-extraction.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ss1-home-management-source-extraction-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  extract:
+    name: Download, fingerprint and extract official 60-page NERDC source
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source-review branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Install PDF inspection tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+      - name: Download official NERDC PDF
+        run: |
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --user-agent "Mozilla/5.0 (compatible; curriculum-source-review/1.0)" \
+            "https://lmis.nerdcportals.com.ng/sss_1/necurrdc/27.pdf" \
+            --output "$RUNNER_TEMP/nerdc-home-management-ss1.pdf"
+          stat -c "Downloaded bytes: %s" "$RUNNER_TEMP/nerdc-home-management-ss1.pdf"
+      - name: Verify PDF fingerprint and extract all pages
+        run: |
+          python scripts/ss1/extract_nerdc_home_management.py \
+            --pdf "$RUNNER_TEMP/nerdc-home-management-ss1.pdf" \
+            --output "$RUNNER_TEMP/home-management-source-extract.md"
+          sha256sum "$RUNNER_TEMP/nerdc-home-management-ss1.pdf"
+          pdfinfo "$RUNNER_TEMP/nerdc-home-management-ss1.pdf" | grep '^Pages:'
+      - name: Upload source-review artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ss1-home-management-nerdc-source-text
+          path: ${{ runner.temp }}/home-management-source-extract.md
+          if-no-files-found: error
+          retention-days: 7
