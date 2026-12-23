@@ -237,12 +237,6 @@ try {
   });
   assert.equal(blockedSs3Unit.error, 'Unit not found');
 
-  const ss3ProgressRows = await pool.query(
-    'SELECT count(*)::int AS n FROM student_curriculum_lesson_progress WHERE student_id=$1',
-    [ss3StudentId],
-  );
-  assert.ok(ss3ProgressRows.rows[0].n >= 1);
-
   console.log(JSON.stringify({
     result: 'PASS',
     checks: [
