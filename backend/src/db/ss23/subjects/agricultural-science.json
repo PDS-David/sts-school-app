@@ -13992,28 +13992,28 @@
         {
           "id": "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W01-02-PASTURE-T2-PASTURE-REVIEW",
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored supplement aligned to the NERDC topic and objectives for \"Pasture and Forage Crops: Types, Uses and Management\". The underlying school-term DOC is unavailable; no original school question or page is claimed.",
-          "question": "Compare natural and established pasture. State five uses of forage crops and give four pasture grasses and four legumes with the botanical names recorded in the source.",
+          "question_locator": "Authored self-contained pasture assessment aligned to the NERDC topic; no unavailable school-DOC page or wording is claimed.",
+          "question": "Compare natural and established pasture. State five uses of forage crops and give four examples of pasture grasses and four examples of pasture legumes by common name. State why local identification and suitability should be checked before planting.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and mark-by-mark rubric; not a recovered school answer key. Subject-lead review remains pending.",
-          "answer": "Natural pasture grows without deliberate sowing and usually contains mixed grasses and legumes; its source describes lower fertility, mixed or less palatable species, regeneration and trampling tolerance. Established pasture is deliberately sown and managed with selected high-quality grasses and legumes, controlled weeds and suitable proportions. Uses include livestock feed, soil cover and erosion protection, green manure, mulch, hay or silage, and bedding. Source-listed grasses include elephant grass (Pennisetum purpureum), Guinea grass (Panicum maximum), carpet grass (Axonopus compressus) and Bahama grass (Cynodon dactylon). Source-listed legumes include Centro (Centrosema pubescens), Stylo (Stylosanthes gracilis), kudzu/puero (Pueraria phaseoloides) and sun hemp (Crotalaria juncea). These botanical names are reproduced as source labels pending nomenclature review.",
-          "explanation": "Natural pasture is spontaneous and diverse; established pasture is sown and managed. Forage uses and species examples are drawn from the original pages; botanical nomenclature remains subject to the package's separate technical blocker.",
+          "answer_locator": "Authored model answer and marking rubric; botanical identity and local suitability remain subject to specialist verification.",
+          "answer": "Natural pasture develops without deliberate sowing and usually contains a mixture of naturally occurring grasses and legumes. Established pasture is deliberately sown and managed with selected forage species. Uses of forage crops include livestock feed, soil cover and erosion protection, green manure, mulch, hay or silage, and bedding. Examples of tropical pasture grasses include elephant grass, Guinea grass, carpet grass and Bahama grass. Examples of forage legumes include Centro, Stylo, kudzu/puero and sun hemp. Common names can refer to different species in different locations; botanical identity, local adaptation, seed quality and suitability must be confirmed before planting.",
+          "explanation": "The revised question tests pasture concepts and common examples without presenting unverified botanical names as settled facts. A local subject specialist must confirm species identity and suitability before the examples are used as a planting recommendation.",
           "marks": 9,
           "marking": [
             {
-              "criterion": "Accurately compares natural and established pasture.",
+              "criterion": "Compares natural and established pasture.",
               "marks": 2
             },
             {
-              "criterion": "States five distinct forage uses.",
+              "criterion": "States five valid uses of forage crops.",
               "marks": 3
             },
             {
-              "criterion": "Gives four source-listed grass examples with botanical names.",
+              "criterion": "Names four pasture grasses by common name.",
               "marks": 2
             },
             {
-              "criterion": "Gives four source-listed legume examples with botanical names.",
+              "criterion": "Names four pasture legumes by common name.",
               "marks": 2
             }
           ],
@@ -18783,6 +18783,17 @@
         "SUP-SS2-AGRICULTURAL-SCIENCE-T3-W09-10-ANIMAL-NUTRITION"
       ],
       "blocks_delivery": false
+    },
+    {
+      "id": "AG2-T2-PASTURE-SPECIES",
+      "kind": "FACT",
+      "detail": "The authored pasture assessment uses common names only because the botanical names and local suitability of the pasture grass/legume list have not been independently verified against the unavailable school DOC and authoritative local agronomic references.",
+      "required_action": "Subject specialist must verify the botanical identity, common-name equivalence, identification features, seed availability and local suitability of each proposed pasture grass and legume. Update the teaching list only with verified names and retain clear distinction between school-source labels and factual corrections. Until then, do not present the species list as an approved local planting recommendation.",
+      "affected_ids": [
+        "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W01-02-PASTURE",
+        "SUP-SS2-AGRICULTURAL-SCIENCE-T2-W01-02-PASTURE-T2-PASTURE-REVIEW"
+      ],
+      "blocks_delivery": true
     }
   ]
 }
