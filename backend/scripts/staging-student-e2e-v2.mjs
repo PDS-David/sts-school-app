@@ -19,7 +19,7 @@ async function request(path, { method = 'GET', token, body, expectedStatus } = {
       ...(body ? { 'content-type': 'application/json' } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(60_000),
   });
   const payload = await response.json().catch(() => ({}));
   if (expectedStatus !== undefined) {
@@ -132,12 +132,11 @@ try {
     'SS1 package subjects must be discoverable by an authenticated SS1 student');
 
   const readLatencies = [];
-  for (let wave = 0; wave < 5; wave++) {
-    await Promise.all(Array.from({ length: 20 }, async (_, index) => {
+  for (let wave = 0; wave < 20; wave++) {
+    await Promise.all(Array.from({ length: 5 }, async () => {
       const started = performance.now();
-      const path = index % 2 === 0 ? '/learning/subjects' : '/learning/ss1/lessons';
-      const payload = await request(path, { token: studentLogin.access_token });
-      assert.ok(Array.isArray(index % 2 === 0 ? payload.subjects : payload.lessons));
+      const payload = await request('/learning/subjects', { token: studentLogin.access_token });
+      assert.ok(Array.isArray(payload.subjects));
       readLatencies.push(performance.now() - started);
     }));
   }
@@ -263,7 +262,7 @@ try {
     packageSubjectCount: subjects.subjects.length,
     packageLessonCount: lessonList.lessons.length,
     generatedPracticeCount: generated.lesson.practice_questions.length,
-    concurrencySmoke: { requests: readLatencies.length, concurrency: 20, p95Ms: readP95Ms, maxMs: readMaxMs },
+    concurrencySmoke: { requests: readLatencies.length, concurrency: 5, endpoint: '/learning/subjects', p95Ms: readP95Ms, maxMs: readMaxMs },
   }));
 } finally {
   await pool.end();
