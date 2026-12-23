@@ -43,6 +43,32 @@ const lessonFor = (prompt) => {
   };
 };
 
+
+const practiceQuestionsFor = (prompt) => {
+  const match = prompt.match(/Per-concept adaptive targets:\\s*(\\[[\\s\\S]*?\\])\\s*Class:/i);
+  const targets = match ? JSON.parse(match[1]) : [];
+  const focused = targets.filter(target => target.focus === true);
+  const pool = focused.length ? focused : targets;
+  if (!pool.length) throw new Error('No allowed adaptive concept targets in staging prompt');
+  return Array.from({ length: 5 }, (_, index) => {
+    const target = pool[index % pool.length];
+    return {
+      concept: target.concept,
+      difficulty: target.difficulty,
+      question: `Which statement correctly applies the completed lesson concept: ${target.concept}?`,
+      options: [
+        { key: 'A', text: `A lesson-grounded explanation of ${target.concept}.` },
+        { key: 'B', text: 'An unrelated statement.' },
+        { key: 'C', text: 'A statement that reverses the lesson concept.' },
+        { key: 'D', text: 'A statement unsupported by the lesson.' },
+      ],
+      correct_answer: 'A',
+      explanation: `Option A is correct because it applies the completed lesson concept ${target.concept}; the other options are not supported by the lesson.`,
+      marks: 1,
+    };
+  });
+};
+
 const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && req.url === '/health') return send(res, 200, { ok: true });
   if (req.method !== 'POST' || req.url !== '/generate') return send(res, 404, { error: 'Not found' });
@@ -58,10 +84,17 @@ const server = http.createServer(async (req, res) => {
   if (typeof body.prompt !== 'string' || typeof body.task !== 'string') {
     return send(res, 400, { error: 'prompt and task are required' });
   }
-  if (body.task !== 'curriculum-lesson') {
-    return send(res, 501, { error: 'This staging mock only supports curriculum-lesson generation' });
+  if (body.task === 'curriculum-lesson') {
+    return send(res, 200, { text: JSON.stringify(lessonFor(body.prompt)) });
   }
-  return send(res, 200, { text: JSON.stringify(lessonFor(body.prompt)) });
+  if (body.task === 'generate-questions') {
+    try {
+      return send(res, 200, { text: JSON.stringify({ questions: practiceQuestionsFor(body.prompt) }) });
+    } catch (error) {
+      return send(res, 422, { error: error instanceof Error ? error.message : 'Invalid staging practice prompt' });
+    }
+  }
+  return send(res, 501, { error: `Unsupported staging task: ${body.task}` });
 });
 
 server.listen(Number(process.env.PORT || 10000), '0.0.0.0', () => {
