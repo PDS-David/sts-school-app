@@ -78,7 +78,11 @@ test('SS1 Visual Arts topic and objective evidence registers are complete and ID
   const evidenceIds = [...evidence.matchAll(/^(SS1-VA-NERDC25-T\d{2}-OBJ\d{2}),/gm)].map(m => m[1]);
   assert.equal(evidenceIds.length, 89);
   assert.deepEqual(evidenceIds, objectiveIds);
-  assert.ok(evidence.split(/\r?\n/).filter(line => line.startsWith('SS1-VA-NERDC25-T')).every(line => line.includes(',not_assessed,pending_subject_lead_review,')));
+  const evidenceHeader = evidence.split(/\r?\n/)[0].split(',');
+  assert.deepEqual(evidenceHeader, ['objective_id', 'topic_id', 'evidence_ref', 'lesson_file', 'evidence_expectation', 'evidence_file', 'completion_status', 'teacher_review_status', 'reviewer', 'review_date']);
+  const evidenceRows = evidence.split(/\r?\n/).filter(line => line.startsWith('SS1-VA-NERDC25-T'));
+  assert.equal(evidenceRows.length, 89);
+  assert.ok(evidenceRows.every(line => line.includes(',not_assessed,pending_subject_lead_review,,') || line.endsWith(',not_assessed,pending_subject_lead_review,,') || line.endsWith(',not_assessed,pending_subject_lead_review,')));
 });
 
 test('SS1 Visual Arts assessment and source-gap reports cover all topics and preserve approval gates', () => {
