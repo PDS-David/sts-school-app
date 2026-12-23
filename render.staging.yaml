@@ -1,5 +1,28 @@
 # Isolated disposable staging only; never connected to production data.
 services:
+  - type: keyvalue
+    name: sts-school-staging-kv
+    region: frankfurt
+    plan: free
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+    persistenceMode: off
+
+  - type: web
+    name: sts-school-staging-ai-mock
+    runtime: node
+    region: frankfurt
+    plan: free
+    branch: testing/student-staging-environment-20261223
+    rootDir: backend
+    buildCommand: npm install --include=dev
+    startCommand: node scripts/staging-ai-mock.mjs
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: AI_AGENT_SERVICE_KEY
+        generateValue: true
+
   - type: web
     name: sts-school-staging-api
     runtime: node
@@ -9,6 +32,7 @@ services:
     rootDir: backend
     buildCommand: npm install --include=dev && npm run build
     startCommand: npm run db:bootstrap && npm run start
+    initialDeployHook: node scripts/staging-student-e2e.mjs
     healthCheckPath: /health/ready
     autoDeployTrigger: off
     envVars:
@@ -18,6 +42,21 @@ services:
         fromDatabase:
           name: sts-school-staging-db
           property: connectionString
+      - key: RATE_LIMIT_REDIS_URL
+        fromService:
+          type: keyvalue
+          name: sts-school-staging-kv
+          property: connectionString
+      - key: AI_AGENT_SERVICE_URL
+        fromService:
+          type: web
+          name: sts-school-staging-ai-mock
+          property: hostport
+      - key: AI_AGENT_SERVICE_KEY
+        fromService:
+          type: web
+          name: sts-school-staging-ai-mock
+          envVarKey: AI_AGENT_SERVICE_KEY
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET
@@ -26,6 +65,10 @@ services:
         generateValue: true
       - key: BACKUP_PASSPHRASE
         generateValue: true
+      - key: STAGING_ADMIN_PASSWORD
+        generateValue: true
+      - key: STAGING_API_BASE_URL
+        value: https://sts-school-staging-api.onrender.com
 
 databases:
   - name: sts-school-staging-db
