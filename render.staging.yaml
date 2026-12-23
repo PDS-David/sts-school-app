@@ -53,7 +53,7 @@ services:
           name: sts-school-staging-kv
           property: connectionString
       - key: AI_AGENT_SERVICE_URL
-        value: http://sts-school-staging-ai-mock:10000
+        value: https://sts-school-staging-ai-mock.onrender.com
       - key: AI_AGENT_SERVICE_KEY
         fromService:
           type: web
