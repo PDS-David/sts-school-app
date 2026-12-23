@@ -31,6 +31,41 @@ test('approved archive correction takes precedence over the superseded Primary 4
   }
 });
 
+test('unverified original archive provenance blocks exported Primary 4 text from student AI grounding', () => {
+  const record = manifest.records.find((item: any) => item.id === 300) as any;
+  const topic = {
+    id: record.id, school_code: 'primary', class_name: 'Primary 4',
+    subject_name: record.subject, term_label: record.term, order_index: record.order_index,
+    title: record.title, source_reference: outline, summary: 'stale summary', generated_assessment_id: 17,
+  };
+  const result = resolvePrimary4SourceDelivery(topic);
+  assert.equal(result?.kind, 'withheld');
+  if (result?.kind === 'withheld') assert.match(result.reason, /archive bytes.*independently fingerprint-verified/i);
+  const safe = safePrimary4Topic(topic);
+  assert.equal(safe.source_reference, null);
+  assert.equal(safe.summary, null);
+  assert.equal(safe.generated_assessment_id, null);
+});
+
+test('Basic Science short-source flags remain withheld or use an approved verified correction only', () => {
+  const flagged = (manifest.records as any[]).filter(record => record.subject === 'Basic Science' && record.review_flag !== 'CONTENT_PRESENT');
+  assert.ok(flagged.length > 0);
+  const corrections = new Map((archiveCorrections.corrections as any[]).map(record => [record.topic_id, record]));
+  const hidden = new Set(archiveCorrections.hidden_topic_ids as number[]);
+  for (const record of flagged) {
+    if (hidden.has(record.id)) {
+      const topic = { id: record.id, school_code: 'primary', class_name: 'Primary 4', subject_name: record.subject, term_label: record.term, order_index: record.order_index, title: record.title, source_reference: 'outline only', summary: 'stale', generated_assessment_id: 99 };
+      assert.equal(resolvePrimary4SourceDelivery(topic)?.kind, 'withheld', String(record.id));
+      continue;
+    }
+    const correction = corrections.get(record.id) as any;
+    assert.ok(correction, `Basic Science short-source row ${record.id} lacks an approved replacement or explicit suppression`);
+    assert.equal(correction.content_approval, 'APPROVED', String(record.id));
+    assert.equal(correction.pedagogical_verification, 'VERIFIED', String(record.id));
+    assert.equal(correction.assessment_rebuild_status, 'VERIFIED', String(record.id));
+  }
+});
+
 test('source delivery does not match another class, school, subject, term, title, order or changed body', () => {
   assert.equal(resolvePrimary4SourceDelivery({ ...baseTopic, class_name: 'Primary 5' }), null);
   assert.equal(resolvePrimary4SourceDelivery({ ...baseTopic, school_code: 'secondary' }), null);
