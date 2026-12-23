@@ -55,6 +55,7 @@ jobs:
           target: google_apis
           profile: pixel_2
           emulator-boot-timeout: 900
+          disable-animations: false
           script: bash .github/scripts/android-emulator-smoke.sh
       - name: Upload APK and emulator diagnostics
         if: always()
