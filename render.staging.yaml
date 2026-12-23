@@ -68,6 +68,8 @@ services:
         generateValue: true
       - key: BACKUP_PASSPHRASE
         generateValue: true
+      - key: STAGING_BUILD_MARKER
+        value: rate-limit-prefix-fix-1
 
   - type: web
     name: sts-school-staging-e2e-runner
