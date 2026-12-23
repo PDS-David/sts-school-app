@@ -1,0 +1,116 @@
+# Isolated disposable staging only; never connected to production data.
+# Retry after the authenticated AI endpoint and rate-limit namespace corrections.
+services:
+  - type: keyvalue
+    name: sts-school-staging-kv
+    region: frankfurt
+    plan: free
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+    persistenceMode: off
+
+  - type: web
+    name: sts-school-staging-ai-mock
+    runtime: node
+    region: frankfurt
+    plan: free
+    branch: testing/student-staging-environment-20261223
+    rootDir: backend
+    buildCommand: npm install --include=dev
+    startCommand: node scripts/staging-ai-mock.mjs
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: AI_AGENT_SERVICE_KEY
+        generateValue: true
+
+  - type: web
+    name: sts-school-staging-api
+    runtime: node
+    region: frankfurt
+    plan: free
+    branch: testing/student-staging-environment-20261223
+    rootDir: backend
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run db:bootstrap && npm run start
+    healthCheckPath: /health/ready
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sts-school-staging-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "false"
+      - key: RATE_LIMIT_REDIS_URL
+        fromService:
+          type: keyvalue
+          name: sts-school-staging-kv
+          property: connectionString
+      - key: AI_AGENT_SERVICE_URL
+        value: https://sts-school-staging-ai-mock.onrender.com
+      - key: AI_AGENT_SERVICE_KEY
+        fromService:
+          type: web
+          name: sts-school-staging-ai-mock
+          envVarKey: AI_AGENT_SERVICE_KEY
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: PIN_PEPPER
+        generateValue: true
+      - key: BACKUP_PASSPHRASE
+        generateValue: true
+      - key: STAGING_BUILD_MARKER
+        value: rate-limit-prefix-fix-1
+
+  - type: web
+    name: sts-school-staging-e2e-runner
+    runtime: node
+    region: frankfurt
+    plan: free
+    branch: testing/student-staging-environment-20261223
+    rootDir: backend
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: sleep 90 && node scripts/staging-student-e2e-v2.mjs && node scripts/staging-ss3-delivery-gate-smoke.mjs && node scripts/staging-keepalive.mjs
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sts-school-staging-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "false"
+      - key: STAGING_ADMIN_PASSWORD
+        generateValue: true
+      - key: STAGING_E2E_ATTEMPT
+        value: "5"
+      - key: STAGING_API_BASE_URL
+        value: https://sts-school-staging-api.onrender.com
+
+databases:
+  - name: sts-school-staging-db
+    region: frankfurt
+    plan: free
+    postgresMajorVersion: "18"
+    databaseName: sts_school_staging_db
+    user: sts_school_staging_db_user
+    ipAllowList:
+      - source: 216.24.60.108/32
+        description: ChatGPT staging database diagnostics
+      - source: 216.24.60.109/32
+        description: ChatGPT staging database diagnostics
+      - source: 216.24.60.110/32
+        description: ChatGPT staging database diagnostics

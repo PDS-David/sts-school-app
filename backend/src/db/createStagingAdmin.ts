@@ -34,7 +34,7 @@ export const MAX_PASSWORD_BYTES = 72;
 export const BCRYPT_COST = 10;
 
 /** Only newly designated staging/test database names. Never a bare or production-looking name. */
-export const DESIGNATED_DB_NAME = /^(staging|stg|jss3_staging|jss3_test)_[a-z0-9_]{1,48}$/;
+export const DESIGNATED_DB_NAME = /^(staging|stg|jss3_staging|jss3_test|sts_school_staging)_[a-z0-9_]{1,48}$/;
 const FORBIDDEN_DB_FRAGMENT = /prod|live/;
 /** Lower-case; the login route lower-cases usernames before lookup. */
 export const USERNAME_PATTERN = /^[a-z0-9][a-z0-9._-]{2,31}$/;
@@ -219,7 +219,7 @@ Optional:
   --acknowledge-staging-only   required with --apply
   --confirm-database <name>    required with --apply; must equal the connected current_database()
 Environment: DATABASE_URL (designated staging database; use NODE_ENV=production only as the SSL switch
-for a managed database). Allowed database names: staging_*, stg_*, jss3_staging_*, jss3_test_*.
+for a managed database). Allowed database names: staging_*, stg_*, jss3_staging_*, jss3_test_*, sts_school_staging_* (Render staging resource names).
 Exit codes: 0 ok / dry run, 1 refused or failed, 2 usage error.
 `;
 

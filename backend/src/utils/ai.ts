@@ -67,7 +67,8 @@ dotenv.config();
 const SHARED_SERVICE_TIMEOUT_MS = 15_000;
 
 async function _callSharedService(prompt: string, task: string): Promise<string> {
-  const baseUrl = process.env.AI_AGENT_SERVICE_URL!.replace(/\/+$/, '');
+  const configuredUrl = process.env.AI_AGENT_SERVICE_URL!;
+  const baseUrl = (/^https?:\/\//i.test(configuredUrl) ? configuredUrl : "http://" + configuredUrl).replace(/\/+$/, '');
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), SHARED_SERVICE_TIMEOUT_MS);
 
