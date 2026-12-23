@@ -1,6 +1,6 @@
 # JSS 2 Science growth-cluster supplement — validation
 
-**Validation date:** 2026-12-23  
+**Validation date:** 2026-12-23 (updated after Environmental Hazards lessons)  
 **Official revised JSS subject:** Intermediate Science (NERDC JSS 1–3 subject list).  
 **Source PDF:** *New Revised Basic Education Curriculum: Intermediate Science JSS 2*, September 2025; SHA-256 `548f3699dde0851e0331308f0df30b8250ba6d5c1fe92932e96c2728d2143644`; 67 pages.  
 **Official subject-list evidence:** NERDC New FG Curriculum Press Release, page 3.
@@ -37,3 +37,20 @@ The NERDC JSS subject list names **Intermediate Science**, not Basic Science, fo
 **Term/week allocation:** the Basic Science Week 6 placement is a proposed content-gap fill between the existing Week 5 and Week 7 notes. The plant and animal life-cycle lessons are additional NERDC Intermediate Science content and remain unsequenced until the full revised subject map is approved.
 
 **Release:** subject-lead review is required before student delivery. No database write, production import, subject catalogue change or navigation change occurred.
+
+
+## 5. Additional Environmental Hazards lessons (Topics 1–3)
+
+| Lesson | NERDC topic/page | PDF page | Objectives | Activities | Assessment/key |
+|---|---|---:|---:|---|---|
+| `01-drought.md` | Drought, p.1 | 15 | 3 | Yes | 6 questions with model answers |
+| `02-deforestation.md` | Deforestation, p.2 | 16 | 4 | Yes | 6 questions with model answers |
+| `03-oil-spillage.md` | Oil Spillage, p.3 | 17 | 5 | Yes | 6 questions with model answers |
+
+The three source topic tables were visually inspected together as a page-image contact sheet. Each lesson was structurally checked for a source locator, learning objectives, learner activities, assessment and model answers. Safety guidance explicitly prohibits learners from touching or attempting to clean oil spills.
+
+## 6. Full source register status
+
+`TOPIC_REGISTER.csv` records all 42 topics in the JSS 2 Intermediate Science PDF and their corrected physical PDF page locators (printed page + 14). Six topics now have authored lessons: Topics 1, 2, 3, 7, 8 and 9. The remaining 36 topics are still open and must not be reported as complete.
+
+**Updated completion:** 6/42 topics authored. The First-Term Basic Science Week 6 lesson is an authored equivalent for the legacy gap; it is not a recovered original DOCX.
