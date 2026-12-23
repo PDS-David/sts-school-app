@@ -2,6 +2,7 @@
 
 **Legacy school alignment:** JSS 2 Basic Science, First Term, missing Week 6 slot between Week 5 “Definition of Growth and Development” and Week 7 “Temporary and Permanent Changes”.  
 **Revised NERDC alignment:** Intermediate Science JSS 2, “Growth and Developmental Changes”, printed page 7; owner-uploaded PDF page 21.  
+**Source locator:** NERDC Intermediate Science JSS 2, printed page 7; owner-uploaded PDF page 21.  
 **Official source URL:** https://lmis.nerdcportals.com.ng/jss_2/necurrdc/14.pdf  
 **Source SHA-256:** `548f3699dde0851e0331308f0df30b8250ba6d5c1fe92932e96c2728d2143644`.  
 **Status:** Original authored equivalent for the missing week; the NERDC subject is officially named Intermediate Science at JSS level. This lesson is not represented as a recovered school DOCX.
