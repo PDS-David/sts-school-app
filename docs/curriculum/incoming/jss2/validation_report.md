@@ -154,3 +154,9 @@ Three additional source-backed lessons now cover NERDC Intermediate Science JSS 
 
 Three more revised NERDC topics now have authored lessons: Habitat, Relationships Between Organisms in the Same Habitat and Uniqueness of Humans. The source tables were visually inspected; all three lessons have keyed assessment. The Intermediate Science package now has 9/42 topics authored and 33 remaining. See `student_packages/intermediate-science/TOPIC_REGISTER.csv` and `VALIDATION.md`. No production import occurred.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science Topics 10–13 update
+
+Four additional lessons now cover Plant-Based Resources, Animal Resources, Chemicals and Resources from Non-living Matter. The source pages were visually inspected; lessons include keyed assessments. Nigerian mineral examples are supported by NEITI and NGSA references. The Intermediate Science package now has 13/42 topics authored and 29 remaining. See `student_packages/intermediate-science/TOPIC_REGISTER.csv` and `VALIDATION.md`. No production import occurred.
+
