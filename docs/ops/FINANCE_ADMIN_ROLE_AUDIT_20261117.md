@@ -19,6 +19,10 @@ The finance role is intentionally cross-school across the two configured campuse
 
 The RBAC map grants `finance_admin` `finance.read`, `finance.write` and `students.read`. `GET /academic/terms` has a deliberate finance-admin read branch for the selected campus, while term creation/editing remains Operations Admin-only. Student roster lookup is limited to invoice-picker fields (student ID, name, class and campus); direct student-detail reads are denied. It does not grant `messages.read`, `messages.write`, `users.manage`, `attendance.write`, `scores.write`, `topics.write` or `assessments.write`.
 
+## Current campus-scope model
+
+Finance Admin accounts are intentionally provisioned without a single `school_code`; the existing role is cross-campus across the application's registered schools. That does not permit unscoped reads or writes: each finance request must select one registered campus, and any query/body school code must match the `x-school-code` header. This reflects the existing account model rather than inventing a per-campus assignment system. If the product later introduces per-finance-admin campus assignments, the selector must be checked against that assignment list instead of the current all-registered-schools scope.
+
 ## Permission matrix
 
 | Resource or operation | View | Create | Edit / approve | Delete / reverse / export | Enforcement and scope |
