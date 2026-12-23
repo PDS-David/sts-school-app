@@ -19,9 +19,82 @@ Applying conflicts resolution strategies in everyday scenario
 2. outline the causes of family conflicts
 3. suggest ways of solving conflicts in the family
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Meaning of family 
+conflicts. 
+2. Causes of family 
+conflicts. 
+3. Ways of solving 
+conflicts in the 
+family. 
+Skills 
+Applying conflicts 
+resolution strategies 
+in everyday scenario.
+
+## NERDC key competencies and values
+
+AND VALUES
+Collaboration as 
+students demonstrate 
+ability to work 
+effectively and 
+respectfully with 
+diverse teams while 
+brainstorming on the 
+meaning and causes 
+of conflict in the 
+family. 
+Empathy as students 
+try to understand and 
+share the feelings of 
+others by considering 
+their point of view.
+
+## NERDC learning activity (source text extraction)
+
+ACTIVITY
+ Documentaries on
+Students are guided 
+to: 
+1. Brainstorm in 
+groups on the 
+meaning and causes 
+of conflict in the 
+family. 
+2. Engage in group 
+discussion on 
+different ways of 
+resolving conflicts in 
+the family.
+conflicts resolutions 
+in the family 
+ Guest speaker
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Documentaries on
+conflicts resolutions 
+in the family 
+ Guest speaker
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. state the meaning 
+of family conflicts; 
+2. enumerate the 
+causes of family 
+conflicts; 
+3. write ways of 
+solving conflicts in 
+the family.
 
 ## Suggested learning sequence (teacher-authored draft)
 

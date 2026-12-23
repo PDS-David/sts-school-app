@@ -22,9 +22,165 @@ Creating meal plan that incorporates a variety of foods to ensure it is nutritio
 5. identify common problems in meal planning and their solutions
 6. relate the link between nutrition, personal well-being and overall health
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Balanced diet. 
+2. Factors influencing 
+meal planning. 
+3. Guidelines for:  
+ 
+meal planning 
+ 
+Menu writing. 
+4. Meal planning for 
+special occasions 
+and ceremonies. 
+5. Common 
+problems in meal 
+planning and their 
+solutions. 
+ 
+Skills 
+1. Creating meal plan 
+that incorporates a 
+variety of foods to 
+ensure it is 
+nutritionally. 
+2. Presenting meal 
+plans and justifying 
+choices based on 
+nutrition, budget, 
+and other factors.
+Critical thinking as 
+students explore and 
+evaluate alternative 
+explanations to those 
+presented by others 
+while discussing the 
+meaning of balanced 
+diet and the factors 
+influencing meal 
+planning. 
+Collaboration as 
+students demonstrate 
+ability to work effectively 
+and respectfully with 
+diverse teams while 
+brainstorming on 
+common problems in 
+meal planning with 
+solutions, stating the 
+relationship between 
+nutrition, personal well-
+being and overall health. 
+Active Listening as 
+students focus on 
+understanding the other 
+person's perspective and 
+reflect back what they 
+have said to ensure 
+understanding.
+
+## NERDC key competencies and values
+
+AND VALUES
+Critical thinking as 
+students explore and 
+evaluate alternative 
+explanations to those 
+presented by others 
+while discussing the 
+meaning of balanced 
+diet and the factors 
+influencing meal 
+planning. 
+Collaboration as 
+students demonstrate 
+ability to work effectively 
+and respectfully with 
+diverse teams while 
+brainstorming on 
+common problems in 
+meal planning with 
+solutions, stating the 
+relationship between 
+nutrition, personal well-
+being and overall health. 
+Active Listening as 
+students focus on 
+understanding the other 
+person's perspective and 
+reflect back what they 
+have said to ensure 
+understanding.
+
+## NERDC learning activity (source text extraction)
+
+ACTIVITY
+ Cooking utensils 
+ Chats showing
+Students are guided 
+to: 
+1. Engage in group 
+discussion on the 
+meaning of 
+balanced diet and 
+the factors 
+influencing meal 
+planning. 
+2. Participate in group 
+work to write the 
+guidelines for meal 
+planning and meal 
+writing. 
+3. Brainstorm in 
+groups on common 
+problems in meal 
+planning with 
+solutions, stating 
+the relationship 
+between nutrition, 
+personal well-being 
+and overall health.
+menu types 
+ Guest speaker 
+ Food stuffs
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Cooking utensils 
+ Chats showing
+menu types 
+ Guest speaker 
+ Food stuffs
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. explain the meaning 
+of balanced diet; 
+2. list the factors 
+influencing meal 
+planning; 
+3. outline guidelines 
+for meal planning 
+and menu writing; 
+4. design a meal plan 
+that incorporates a 
+variety of foods to 
+ensure it is 
+nutritionally 
+adequate; 
+5. state the 
+relationship 
+between nutrition, 
+personal well-being 
+and overall health.
 
 ## Suggested learning sequence (teacher-authored draft)
 

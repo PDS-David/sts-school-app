@@ -20,9 +20,112 @@ Applying constructive solutions to disagreements and learning to apologize and f
 3. outline ways of resolving crisis in the family
 4. state the negative effects of unresolved family crisis
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Meaning of family 
+crisis. 
+2. Different types and 
+causes of family 
+crisis.  
+3. Ways of resolving 
+crisis in the family. 
+4. Negative effects of 
+unresolved family 
+crisis. 
+Skills 
+Applying constructive 
+solutions to 
+disagreements and 
+learning to apologize 
+and forgive.
+
+## NERDC key competencies and values
+
+AND VALUES
+Critical thinking as 
+students explore and 
+evaluate alternative 
+explanations to those 
+presented by others 
+while discussing the 
+meaning and types of 
+crises, mentioning 
+the ways of resolving 
+crisis in the family. 
+Collaboration as 
+students incorporate 
+group input and 
+feedback into the 
+work while discussion 
+on the negative 
+effects of unresolved 
+family crisis. 
+Emotional 
+Regulation as 
+students remain calm 
+and patient during a 
+disagreement, as 
+letting emotions take 
+over can prevent a 
+resolution.
+
+## NERDC learning activity (source text extraction)
+
+ACTIVITY
+ Guest speaker 
+ Documentaries on
+Students are guided 
+to: 
+1. Engage in group 
+discussion on the 
+meaning and types 
+of family crisis. 
+2. Brainstorm in 
+groups on various 
+ways of resolving 
+crisis in the family. 
+3. Participate in group 
+discussion on the 
+negative effects of 
+unresolved family 
+crisis. 
+4. Role-play a 
+hypothetical family-
+related crisis 
+scenario 
+demonstrating 
+ways of resolving 
+the crisis.
+ways of resolving 
+crisis
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Guest speaker 
+ Documentaries on
+ways of resolving 
+crisis
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. state the meaning 
+of family crisis; 
+2. outline different 
+types and causes of 
+family crisis; 
+3. enumerate ways of 
+resolving crisis in 
+the family; 
+4. narrate the 
+negative effects of 
+unresolved family 
+crisis.
 
 ## Suggested learning sequence (teacher-authored draft)
 

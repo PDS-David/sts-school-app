@@ -22,9 +22,201 @@ Applying proper care and maintaining different types of clothing
 5. justify the selection of specific garments for a particular function or event
 6. describe the appropriate care and maintenance required for different types of clothing
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Meaning and 
+importance of 
+wardrobe planning. 
+2. Factors to consider 
+when planning a 
+wardrobe: 
+ Age 
+ Profession 
+ Social status 
+ Climate. 
+3. Steps involved for 
+planning a 
+wardrobe. 
+4. Care and 
+maintenance for 
+different types of 
+clothing. 
+ 
+Skills 
+1. Planning a budget 
+for purchasing new 
+clothing items to 
+supplement an 
+existing wardrobe 
+based on identified 
+needs.  
+2. Applying proper 
+care and 
+maintaining
+
+SKILLS
+different types of 
+clothing.
+
+## NERDC key competencies and values
+
+KEY COMPETENCES
+AND VALUES
+Creativity and 
+Innovation as 
+students use 
+imagination beyond 
+knowledge provided 
+to generate new 
+ideas to enrich 
+learning while 
+showcasing outfits for 
+a job interview, a 
+wedding, or a casual 
+outing in a drama 
+form. 
+ICT and Digital 
+competence as 
+students use digital 
+technologies 
+(computers, PDAs, 
+media players, GPS, 
+etc.), 
+communication/netw
+orking tools and 
+social networks 
+appropriately while 
+accessing and 
+watching online 
+resources using ICT 
+gadgets for articles, 
+videos, and 
+interactive guides on
+
+AND VALUES
+wardrobe planning 
+and maintenance. 
+Responsibility as 
+students take 
+responsibility for 
+actions in 
+accomplishing a task 
+while applying proper 
+care and maintaining 
+different types of 
+fabrics.
+
+## NERDC learning activity (source text extraction)
+
+LEARNING
+ACTIVITY
+Students are guided 
+to: 
+1. Brainstorm in 
+groups on the 
+meaning and 
+importance of a 
+wardrobe planning, 
+identifying various 
+factors that 
+influence wardrobe 
+needs. 
+2. Engage in group 
+activity to role-play 
+a scene on 
+planning, selecting 
+and showcasing 
+outfits for a job 
+interview, a 
+wedding, or a casual 
+outing. 
+3. Participate in group 
+activity to access 
+and watch online 
+resources using ICT 
+gadgets for articles, 
+videos, and 
+interactive guides 
+on wardrobe 
+planning and 
+maintenance.
+
+ACTIVITY
+
+## NERDC teaching and learning resources
+
+TEACHING AND
+LEARNING 
+RESOURCES
+ Fashion magazines
+and catalogs 
+showing different 
+clothing styles, 
+colors, and current 
+trends for various 
+occasions 
+ Posters/charts
+illustrating principles 
+like color 
+coordination, body 
+shape, and the 
+difference between 
+casual and formal 
+wear 
+ Measuring tape and
+scissors 
+ Various fabric
+samples (e.g., 
+cotton, silk, denim) 
+ Dressmaker's
+carbon, tailors' 
+chalk, and a tracing 
+wheel 
+ Worksheet  
+ Guest speaker 
+ Articles/video clips
+and interactive 
+guides on wardrobe
+
+LEARNING 
+RESOURCES
+planning and 
+maintenance
+
+## NERDC evaluation guide (source text extraction)
+
+EVALUATION
+GUIDE
+Students to: 
+1. describe the 
+meaning and 
+importance of 
+wardrobe planning; 
+2. outline various 
+factors that 
+influence wardrobe 
+needs; 
+3. narrate how to 
+build a versatile 
+wardrobe that 
+meets both daily 
+and special 
+occasion needs; 
+4. give reasons why it 
+is important to 
+select specific 
+garments for a 
+particular function 
+or event; 
+5. highlight care and 
+maintenance 
+required for 
+different types of 
+clothing.
+
+GUIDE
 
 ## Suggested learning sequence (teacher-authored draft)
 

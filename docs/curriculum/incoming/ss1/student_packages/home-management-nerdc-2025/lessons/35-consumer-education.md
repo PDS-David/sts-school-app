@@ -7,7 +7,7 @@
 
 ## NERDC learning outcome
 
-Not separately stated on this page
+Develop attitude and skills for problem solving strategies in handling daily consumption challenges
 
 ## Focal competence
 
@@ -18,9 +18,84 @@ Purchasing and consuming goods and services wisely
 1. explain the meaning of consumer and consumer education
 2. discuss importance of consumer education
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Meaning of 
+consumer and 
+consumer 
+education. 
+2. Importance of 
+consumer 
+education.
+
+## NERDC key competencies and values
+
+AND VALUES
+Information 
+Literacy as students 
+evaluate information 
+critically and 
+competently on 
+meaning of consumer 
+and consumer 
+education. 
+Respect for others 
+as students manage 
+personal affairs not 
+to interfere with 
+tasks and projects.
+
+## NERDC learning activity (source text extraction)
+
+Students are guided 
+to brainstorm in 
+group on the meaning 
+and importance of 
+consumer and 
+consumer education.
+ Audio visual aids
+and documentaries 
+on consumer 
+education 
+ Charts and posters
+showcasing 
+information on 
+consumer 
+education 
+ ICT/Digital tools to
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Audio visual aids
+and documentaries 
+on consumer 
+education 
+ Charts and posters
+showcasing 
+information on 
+consumer 
+education 
+ ICT/Digital tools to
+source for 
+information on 
+consumer 
+education
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. describe meaning of 
+consumer and 
+consumer 
+education; 
+2. explain importance 
+of consumer 
+education.
 
 ## Suggested learning sequence (teacher-authored draft)
 

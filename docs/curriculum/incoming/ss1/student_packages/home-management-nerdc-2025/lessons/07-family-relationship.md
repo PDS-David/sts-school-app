@@ -22,9 +22,190 @@ Applying basic conflict resolution strategies in daily life scenario
 5. mention the ways of strengthening family relationship
 6. apply basic conflict resolution strategies to a hypothetical family disagreement
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Family 
+relationship: 
+ Meaning 
+ Types:
+o Nuclear 
+o Extended 
+o Single-parent 
+ Dynamics:
+o Affection 
+o Closeness 
+o Conflict. 
+2. Roles of family 
+members:
+ Expected 
+ Actual roles of
+parent, children 
+and siblings. 
+3. Family 
+environment and 
+relationship: 
+ Supportive 
+ Conflict-ridden. 
+4. Ways of 
+strengthening 
+family relationship. 
+5. Conflict resolution 
+strategies. 
+Skills 
+1. Applying basic 
+conflict resolution
+
+SKILLS
+strategies in daily 
+life scenario.
+
+## NERDC key competencies and values
+
+AND VALUES
+Collaboration as 
+students demonstrate 
+ability to work 
+effectively and 
+respectfully with 
+diverse teams while 
+discussing the 
+meaning, types, 
+dynamics of family 
+relationships, roles of 
+various family 
+members in a 
+household and the 
+environmental impact 
+on a child’s 
+development and 
+behaviour, and the 
+ways of 
+strengthening family 
+relationship. 
+ICT and Digital 
+competences as 
+students Use digital 
+technologies 
+(computers, PDAs, 
+media players, GPS, 
+etc.), appropriately to 
+access information on 
+different types of 
+families (e.g., nuclear, 
+extended, blended).
+
+AND VALUES
+
+## NERDC learning activity (source text extraction)
+
+ACTIVITY
+ Posters/charts/diag
+Students are guided 
+to: 
+1. Brainstorm in 
+groups on the 
+meaning, types and 
+dynamics of family 
+relationship. 
+2. Engage in group 
+discussion on the 
+roles of various 
+family members in a 
+household and the 
+environmental 
+impact on a child’s 
+development and 
+behaviour, ways of 
+strengthening family 
+relationship. 
+3. Research in groups 
+the internet using 
+ICT devices and 
+appropriate search 
+engines and other 
+sources like library 
+to search and 
+document different 
+types of families 
+(e.g., nuclear, 
+extended, blended). 
+4. Create a scrapbook 
+or a digital journal 
+that captures family
+rams to illustrate 
+concepts such as 
+roles within a 
+family, 
+communication 
+styles, and conflict 
+resolution steps 
+ Guest speaker 
+ Worksheets for
+reinforcement 
+activities like 
+creating family 
+trees or analyzing 
+case studies 
+ Video clips or
+
+ACTIVITY
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Posters/charts/diag
+rams to illustrate 
+concepts such as 
+roles within a 
+family, 
+communication 
+styles, and conflict 
+resolution steps 
+ Guest speaker 
+ Worksheets for
+reinforcement 
+activities like 
+creating family 
+trees or analyzing 
+case studies 
+ Video clips or
+documentaries that 
+explore different 
+family dynamics, 
+themes, and issues
+
+LEARNING 
+RESOURCES
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. state the meaning 
+of family 
+relationship; 
+2. outline different 
+types and dynamics 
+of family 
+relationship; 
+3. differentiate 
+between expected 
+and actual roles of 
+various family 
+members in a 
+household; 
+4. narrate how 
+different family 
+environments and 
+relationships impact 
+a child's 
+development and 
+behaviour.
+
+GUIDE
 
 ## Suggested learning sequence (teacher-authored draft)
 

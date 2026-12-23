@@ -21,9 +21,210 @@ Applying ways of enhancing effective communication in the family
 4. outline the hindrances to effective communication in the family
 5. suggest ways of enhancing effective communication in the family
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+AND VALUES
+Knowledge 
+1. Communication in 
+the family: 
+ Meaning 
+ Importance 
+ Types. 
+2. Hindrances to 
+effective 
+communication in 
+the family. 
+3. Ways of enhancing 
+effective 
+communication in 
+the family. 
+Skills 
+Applying ways of 
+enhancing effective 
+communication in the 
+family
+Communication as 
+students use correct 
+language structure 
+and relevant 
+vocabulary 
+effectively in a 
+range of social and 
+cultural contexts 
+while discussing the 
+importance and 
+types of 
+communication in 
+family relationships, 
+naming the 
+hindrances to 
+effective 
+communication in 
+the family. 
+Critical thinking 
+as students Analyze 
+and evaluate major 
+alternative points of 
+view while analyzing 
+of a hypothetical 
+family 
+communication 
+breakdown, 
+identifying the 
+specific barriers to 
+effective 
+communication.
+
+## NERDC key competencies and values
+
+AND VALUES
+Communication as 
+students use correct 
+language structure 
+and relevant 
+vocabulary 
+effectively in a 
+range of social and 
+cultural contexts 
+while discussing the 
+importance and 
+types of 
+communication in 
+family relationships, 
+naming the 
+hindrances to 
+effective 
+communication in 
+the family. 
+Critical thinking 
+as students Analyze 
+and evaluate major 
+alternative points of 
+view while analyzing 
+of a hypothetical 
+family 
+communication 
+breakdown, 
+identifying the 
+specific barriers to 
+effective 
+communication.
+Students are guided to: 
+1. Engage in a group 
+discussion on the 
+meaning, importance and 
+types of communication in 
+family relationships, 
+naming the hindrances to 
+effective communication 
+in the family. 
+2. In groups, analyze a 
+given scenario of a 
+hypothetical family 
+communication 
+breakdown, identifying 
+the specific barriers to 
+effective communication. 
+3. Act out a common family 
+situation, such as 
+discussing chores, making 
+plans, or resolving 
+conflicts, to practice their 
+skills in a safe 
+environment. 
+4. Participate in groups to 
+act out emotions or 
+scenarios using only body 
+language and facial 
+expressions, with the rest 
+of the class guessing 
+what they are 
+communicating.
+
+## NERDC learning activity (source text extraction)
+
+ Images or short
+Students are guided to: 
+1. Engage in a group 
+discussion on the 
+meaning, importance and 
+types of communication in 
+family relationships, 
+naming the hindrances to 
+effective communication 
+in the family. 
+2. In groups, analyze a 
+given scenario of a 
+hypothetical family 
+communication 
+breakdown, identifying 
+the specific barriers to 
+effective communication. 
+3. Act out a common family 
+situation, such as 
+discussing chores, making 
+plans, or resolving 
+conflicts, to practice their 
+skills in a safe 
+environment. 
+4. Participate in groups to 
+act out emotions or 
+scenarios using only body 
+language and facial 
+expressions, with the rest 
+of the class guessing 
+what they are 
+communicating.
+video clips of people 
+communicating 
+ Infographics to
+visually represent 
+data on 
+communication 
+styles or the impact 
+of communication 
+on family 
+relationships 
+ Recorded
+
+## NERDC teaching and learning resources
+
+ Images or short
+video clips of people 
+communicating 
+ Infographics to
+visually represent 
+data on 
+communication 
+styles or the impact 
+of communication 
+on family 
+relationships 
+ Recorded
+conversations
+
+## NERDC evaluation guide (source text extraction)
+
+Students to: 
+1. Explain the 
+meaning, 
+importance and 
+types of 
+communication in 
+the family; 
+2. enumerate the 
+hindrances to 
+effective 
+communication in 
+the family; 
+3. identify the specific 
+barriers to effective 
+dialogue; 
+4. describe ways of 
+enhancing effective 
+communication in 
+the family.
 
 ## Suggested learning sequence (teacher-authored draft)
 

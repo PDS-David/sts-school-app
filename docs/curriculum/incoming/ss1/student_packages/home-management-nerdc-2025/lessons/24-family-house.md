@@ -19,9 +19,91 @@ Caring and maintaining family house
 2. identify different types of family houses
 3. describe how to care and maintenance of the family house
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Meaning and 
+importance of 
+family house. 
+2. Types of family 
+houses. 
+3. Care and 
+maintenance of 
+the family house. 
+ 
+Skills 
+Caring and 
+maintaining the family 
+house.
+
+## NERDC key competencies and values
+
+AND VALUES
+ICT and Digital 
+competences as 
+students assess, 
+retrieve and 
+exchange information 
+on meaning and 
+importance of family 
+house
+Critical Thinking as 
+students think 
+imaginatively and 
+evaluate ideas in a 
+meaningful way 
+before arriving at a 
+conclusion on 
+different ways of 
+caring and 
+maintaining the 
+family house.
+
+## NERDC learning activity (source text extraction)
+
+Students are guided 
+to: 
+1. Students search 
+the internet to 
+assess 
+information on 
+the meaning and 
+importance of 
+family house. 
+2. Work in group 
+identify different 
+ways of caring 
+and maintenance 
+of the family 
+house.
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Visual Aids 
+ Charts 
+ On-line learning
+platform e.g. You 
+Tube
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to:
+1. state the 
+meaning and 
+importance of 
+family house; 
+2. enumerate and 
+describe different 
+types of family 
+houses; 
+3. describe how to 
+care and 
+maintenance of 
+the family house.
 
 ## Suggested learning sequence (teacher-authored draft)
 

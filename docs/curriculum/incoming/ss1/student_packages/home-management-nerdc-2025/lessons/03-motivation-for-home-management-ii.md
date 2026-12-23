@@ -19,9 +19,220 @@ Developing the ability to adjust to unexpected changes in plans or household nee
 2. differentiate between internal and external motivators in home management tasks
 3. create bingo cards (physical or digital vision boards) with motivational strategies/factors
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Factors/strategies 
+affecting 
+motivation in 
+Home 
+Management. 
+2. Ways of 
+maintaining 
+motivation for 
+Home 
+Management: 
+ Internal
+motivators 
+ External
+motivators. 
+ 
+Skills 
+1. Making bingo 
+cards (physical or 
+digital vision 
+boards) with 
+motivational 
+strategies or 
+factors. 
+2. Developing the 
+ability to adjust to 
+unexpected 
+changes in plans 
+or household 
+needs without 
+getting 
+discouraged.
+
+SKILLS
+
+## NERDC key competencies and values
+
+AND VALUES
+Collaboration as 
+students exercise 
+flexibility and 
+willingness to be 
+helpful in making 
+necessary 
+compromises to 
+accomplish a common 
+goal while sharing 
+their personal values, 
+needs, and goals, and 
+then discuss how 
+these factors motivate 
+their behavior at 
+home. 
+Creativity and 
+Innovation as 
+students use 
+imagination beyond 
+knowledge provided 
+to generate new ideas 
+to enrich learning 
+while acting a 
+scenario or analyzing 
+case studies to 
+understand how 
+motivation influences 
+decision-making in 
+areas like meal 
+planning, budgeting, 
+and time 
+management.
+
+AND VALUES
+Leadership as 
+students manage 
+personal affairs not to 
+interfere with tasks 
+and projects while 
+creating physical or 
+digital vision boards 
+to visually represent 
+their long-term goals 
+for their future 
+homes, connecting 
+motivation to concrete 
+aspirations. 
+Critical thinking as 
+students think 
+imaginatively and 
+evaluate ideas in a 
+meaningful way 
+before arriving at a 
+conclusion while 
+reflecting on a past 
+home management 
+experience, 
+identifying three 
+things they did well 
+("stars"), and one 
+area for improvement 
+("wish").
+
+## NERDC learning activity (source text extraction)
+
+ACTIVITY
+ Charts showing
+Students are guided 
+to: 
+1. Share their 
+personal values, 
+needs, and goals, 
+and then discuss 
+how these factors 
+motivate their 
+behavior at home. 
+2. Act out scenarios 
+or analyze case 
+studies to 
+understand how 
+motivation 
+influences 
+decision-making 
+in areas like meal 
+planning, 
+budgeting, and 
+time 
+management. 
+3. Create physical or 
+digital vision 
+boards to visually 
+represent their 
+long-term goals 
+for their future 
+homes, 
+connecting 
+motivation to 
+concrete 
+aspirations.
+roles of family 
+members 
+ Cardboard 
+ Maker 
+ Documentaries on
+motivation for 
+home 
+management 
+ Digital devices like
+mobile phones, 
+DVD recorders etc. 
+ Video clips
+
+ACTIVITY
+4. Reflect on a past 
+home 
+management 
+experience, 
+identify three 
+things they did 
+well ("stars"), and 
+one area for 
+improvement 
+("wish").
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Charts showing
+roles of family 
+members 
+ Cardboard 
+ Maker 
+ Documentaries on
+motivation for 
+home 
+management 
+ Digital devices like
+mobile phones, 
+DVD recorders etc. 
+ Video clips
+showcasing 
+motivational 
+strategies for 
+effective home 
+management
+
+LEARNING 
+RESOURCES
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. describe the 
+factors/strategies 
+affecting 
+motivation in 
+Home 
+Management; 
+2. distinguish 
+between internal 
+and external 
+motivators in home 
+management 
+tasks; 
+3. make bingo cards 
+(physical or digital 
+vision boards) with 
+motivational 
+strategies/factors.
+
+GUIDE
 
 ## Suggested learning sequence (teacher-authored draft)
 

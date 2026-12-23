@@ -1,39 +1,39 @@
-topic_id,class_name,subject,source_edition,nerdc_topic_number,theme,topic_name,official_printed_page,physical_pdf_page,source_origin
-SS1-HM-NERDC25-T01,SS1,Home Management,October 2025,1,Principles of Home Management,Meaning and Importance of Home Management,1,14,NERDC_SOURCE
-SS1-HM-NERDC25-T02,SS1,Home Management,October 2025,2,Principles of Home Management,Motivation for Home Management I,3,16,NERDC_SOURCE
-SS1-HM-NERDC25-T03,SS1,Home Management,October 2025,3,Principles of Home Management,Motivation for Home Management II,5,18,NERDC_SOURCE
-SS1-HM-NERDC25-T04,SS1,Home Management,October 2025,4,Principles of Home Management,Family Resources,7,20,NERDC_SOURCE
-SS1-HM-NERDC25-T05,SS1,Home Management,October 2025,5,Family Living,Family Life Cycle,9,22,NERDC_SOURCE
-SS1-HM-NERDC25-T06,SS1,Home Management,October 2025,6,Family Living,Family Needs,10,23,NERDC_SOURCE
-SS1-HM-NERDC25-T07,SS1,Home Management,October 2025,7,Family Living,Family Relationship,11,24,NERDC_SOURCE
-SS1-HM-NERDC25-T08,SS1,Home Management,October 2025,8,Family Living,Family Crisis,13,26,NERDC_SOURCE
-SS1-HM-NERDC25-T09,SS1,Home Management,October 2025,9,Family Living,Family Values,14,27,NERDC_SOURCE
-SS1-HM-NERDC25-T10,SS1,Home Management,October 2025,10,Family Living,Communication in the Family,15,28,NERDC_SOURCE
-SS1-HM-NERDC25-T11,SS1,Home Management,October 2025,11,Family Living,Decision Making,16,29,NERDC_SOURCE
-SS1-HM-NERDC25-T12,SS1,Home Management,October 2025,12,Family Living,Conflicts Resolution in the Family,17,30,NERDC_SOURCE
-SS1-HM-NERDC25-T13,SS1,Home Management,October 2025,13,Feeding the Family,Food Nutrients,18,31,NERDC_SOURCE
-SS1-HM-NERDC25-T14,SS1,Home Management,October 2025,14,Feeding the Family,Nutritional Needs of Family Members,19,32,NERDC_SOURCE
-SS1-HM-NERDC25-T15,SS1,Home Management,October 2025,15,Feeding the Family,Meal Planning,20,33,NERDC_SOURCE
-SS1-HM-NERDC25-T16,SS1,Home Management,October 2025,16,Feeding the Family,"Cooking Equipment, Utensils and Table Ware",21,34,NERDC_SOURCE
-SS1-HM-NERDC25-T17,SS1,Home Management,October 2025,17,Feeding the Family,Cooking Terms and Techniques/Methods,22,35,NERDC_SOURCE
-SS1-HM-NERDC25-T18,SS1,Home Management,October 2025,18,Clothing the Family,"Meaning, Types and Functions of Clothing",23,36,NERDC_SOURCE
-SS1-HM-NERDC25-T19,SS1,Home Management,October 2025,19,Clothing the Family,Household Linen,24,37,NERDC_SOURCE
-SS1-HM-NERDC25-T20,SS1,Home Management,October 2025,20,Clothing the Family,Textiles I,25,38,NERDC_SOURCE
-SS1-HM-NERDC25-T21,SS1,Home Management,October 2025,21,Clothing the Family,Textiles II,27,40,NERDC_SOURCE
-SS1-HM-NERDC25-T22,SS1,Home Management,October 2025,22,Clothing the Family,Fabric Construction,28,41,NERDC_SOURCE
-SS1-HM-NERDC25-T23,SS1,Home Management,October 2025,23,Clothing the Family,Wardrobe Planning,30,43,NERDC_SOURCE
-SS1-HM-NERDC25-T24,SS1,Home Management,October 2025,24,Housing the Family,Family House,32,45,NERDC_SOURCE
-SS1-HM-NERDC25-T25,SS1,Home Management,October 2025,25,Housing the Family,Choosing Family House,33,46,NERDC_SOURCE
-SS1-HM-NERDC25-T26,SS1,Home Management,October 2025,26,Housing the Family,Setting Up a Home,34,47,NERDC_SOURCE
-SS1-HM-NERDC25-T27,SS1,Home Management,October 2025,27,Entrepreneur,Concept of Entrepreneurship,35,48,NERDC_SOURCE
-SS1-HM-NERDC25-T28,SS1,Home Management,October 2025,28,Entrepreneur,Concept of Money,36,49,NERDC_SOURCE
-SS1-HM-NERDC25-T29,SS1,Home Management,October 2025,29,Entrepreneur,Business Start-up in Textiles,37,50,NERDC_SOURCE
-SS1-HM-NERDC25-T30,SS1,Home Management,October 2025,30,Entrepreneur,Career Opportunities in Home Management,38,51,NERDC_SOURCE
-SS1-HM-NERDC25-T31,SS1,Home Management,October 2025,31,Entrepreneur,Enterprise Skills in Home Management,39,52,NERDC_SOURCE
-SS1-HM-NERDC25-T32,SS1,Home Management,October 2025,32,Entrepreneur,Entrepreneurial Skills in Home Management,40,53,NERDC_SOURCE
-SS1-HM-NERDC25-T33,SS1,Home Management,October 2025,33,Entrepreneur,Record Keeping in the Home-based Business,41,54,NERDC_SOURCE
-SS1-HM-NERDC25-T34,SS1,Home Management,October 2025,34,Entrepreneur,Marketing Textiles Products (Goods and Services),42,55,NERDC_SOURCE
-SS1-HM-NERDC25-T35,SS1,Home Management,October 2025,35,Consumer Education,Consumer Education,43,56,NERDC_SOURCE
-SS1-HM-NERDC25-T36,SS1,Home Management,October 2025,36,Consumer Education,Rights and Responsibilities of the Consumer,44,57,NERDC_SOURCE
-SS1-HM-NERDC25-T37,SS1,Home Management,October 2025,37,Consumer Education,Consumer Information,45,58,NERDC_SOURCE
-SS1-HM-NERDC25-T38,SS1,Home Management,October 2025,38,Consumer Education,"Problem-Solving, Resilience and Adaptability Skills in Home Management",46,59,NERDC_SOURCE
+topic_id,class_name,subject,source_edition,nerdc_topic_number,theme,topic_name,official_printed_page_start,official_printed_page_end,physical_pdf_page_start,physical_pdf_page_end,source_origin
+SS1-HM-NERDC25-T01,SS1,Home Management,October 2025,1,Principles of Home Management,Meaning and Importance of Home Management,1,2,14,15,NERDC_SOURCE
+SS1-HM-NERDC25-T02,SS1,Home Management,October 2025,2,Principles of Home Management,Motivation for Home Management I,3,4,16,17,NERDC_SOURCE
+SS1-HM-NERDC25-T03,SS1,Home Management,October 2025,3,Principles of Home Management,Motivation for Home Management II,5,6,18,19,NERDC_SOURCE
+SS1-HM-NERDC25-T04,SS1,Home Management,October 2025,4,Principles of Home Management,Family Resources,7,8,20,21,NERDC_SOURCE
+SS1-HM-NERDC25-T05,SS1,Home Management,October 2025,5,Family Living,Family Life Cycle,9,9,22,22,NERDC_SOURCE
+SS1-HM-NERDC25-T06,SS1,Home Management,October 2025,6,Family Living,Family Needs,10,10,23,23,NERDC_SOURCE
+SS1-HM-NERDC25-T07,SS1,Home Management,October 2025,7,Family Living,Family Relationship,11,12,24,25,NERDC_SOURCE
+SS1-HM-NERDC25-T08,SS1,Home Management,October 2025,8,Family Living,Family Crisis,13,13,26,26,NERDC_SOURCE
+SS1-HM-NERDC25-T09,SS1,Home Management,October 2025,9,Family Living,Family Values,14,14,27,27,NERDC_SOURCE
+SS1-HM-NERDC25-T10,SS1,Home Management,October 2025,10,Family Living,Communication in the Family,15,15,28,28,NERDC_SOURCE
+SS1-HM-NERDC25-T11,SS1,Home Management,October 2025,11,Family Living,Decision Making,16,16,29,29,NERDC_SOURCE
+SS1-HM-NERDC25-T12,SS1,Home Management,October 2025,12,Family Living,Conflicts Resolution in the Family,17,17,30,30,NERDC_SOURCE
+SS1-HM-NERDC25-T13,SS1,Home Management,October 2025,13,Feeding the Family,Food Nutrients,18,18,31,31,NERDC_SOURCE
+SS1-HM-NERDC25-T14,SS1,Home Management,October 2025,14,Feeding the Family,Nutritional Needs of Family Members,19,19,32,32,NERDC_SOURCE
+SS1-HM-NERDC25-T15,SS1,Home Management,October 2025,15,Feeding the Family,Meal Planning,20,20,33,33,NERDC_SOURCE
+SS1-HM-NERDC25-T16,SS1,Home Management,October 2025,16,Feeding the Family,"Cooking Equipment, Utensils and Table Ware",21,21,34,34,NERDC_SOURCE
+SS1-HM-NERDC25-T17,SS1,Home Management,October 2025,17,Feeding the Family,Cooking Terms and Techniques/Methods,22,22,35,35,NERDC_SOURCE
+SS1-HM-NERDC25-T18,SS1,Home Management,October 2025,18,Clothing the Family,"Meaning, Types and Functions of Clothing",23,23,36,36,NERDC_SOURCE
+SS1-HM-NERDC25-T19,SS1,Home Management,October 2025,19,Clothing the Family,Household Linen,24,24,37,37,NERDC_SOURCE
+SS1-HM-NERDC25-T20,SS1,Home Management,October 2025,20,Clothing the Family,Textiles I,25,26,38,39,NERDC_SOURCE
+SS1-HM-NERDC25-T21,SS1,Home Management,October 2025,21,Clothing the Family,Textiles II,27,27,40,40,NERDC_SOURCE
+SS1-HM-NERDC25-T22,SS1,Home Management,October 2025,22,Clothing the Family,Fabric Construction,28,29,41,42,NERDC_SOURCE
+SS1-HM-NERDC25-T23,SS1,Home Management,October 2025,23,Clothing the Family,Wardrobe Planning,30,31,43,44,NERDC_SOURCE
+SS1-HM-NERDC25-T24,SS1,Home Management,October 2025,24,Housing the Family,Family House,32,32,45,45,NERDC_SOURCE
+SS1-HM-NERDC25-T25,SS1,Home Management,October 2025,25,Housing the Family,Choosing Family House,33,33,46,46,NERDC_SOURCE
+SS1-HM-NERDC25-T26,SS1,Home Management,October 2025,26,Housing the Family,Setting Up a Home,34,34,47,47,NERDC_SOURCE
+SS1-HM-NERDC25-T27,SS1,Home Management,October 2025,27,Entrepreneur,Concept of Entrepreneurship,35,35,48,48,NERDC_SOURCE
+SS1-HM-NERDC25-T28,SS1,Home Management,October 2025,28,Entrepreneur,Concept of Money,36,36,49,49,NERDC_SOURCE
+SS1-HM-NERDC25-T29,SS1,Home Management,October 2025,29,Entrepreneur,Business Start-up in Textiles,37,37,50,50,NERDC_SOURCE
+SS1-HM-NERDC25-T30,SS1,Home Management,October 2025,30,Entrepreneur,Career Opportunities in Home Management,38,38,51,51,NERDC_SOURCE
+SS1-HM-NERDC25-T31,SS1,Home Management,October 2025,31,Entrepreneur,Enterprise Skills in Home Management,39,39,52,52,NERDC_SOURCE
+SS1-HM-NERDC25-T32,SS1,Home Management,October 2025,32,Entrepreneur,Entrepreneurial Skills in Home Management,40,40,53,53,NERDC_SOURCE
+SS1-HM-NERDC25-T33,SS1,Home Management,October 2025,33,Entrepreneur,Record Keeping in the Home-based Business,41,41,54,54,NERDC_SOURCE
+SS1-HM-NERDC25-T34,SS1,Home Management,October 2025,34,Entrepreneur,Marketing Textiles Products (Goods and Services),42,42,55,55,NERDC_SOURCE
+SS1-HM-NERDC25-T35,SS1,Home Management,October 2025,35,Consumer Education,Consumer Education,43,43,56,56,NERDC_SOURCE
+SS1-HM-NERDC25-T36,SS1,Home Management,October 2025,36,Consumer Education,Rights and Responsibilities of the Consumer,44,44,57,57,NERDC_SOURCE
+SS1-HM-NERDC25-T37,SS1,Home Management,October 2025,37,Consumer Education,Consumer Information,45,45,58,58,NERDC_SOURCE
+SS1-HM-NERDC25-T38,SS1,Home Management,October 2025,38,Consumer Education,"Problem-Solving, Resilience and Adaptability Skills in Home Management",46,46,59,59,NERDC_SOURCE

@@ -21,9 +21,208 @@ Creating charts or diagrams classifying different resources available to a famil
 4. classify resources into categories such as monetary and non-monetary
 5. develop a simple family budget to demonstrate how to manage financial resources effectively
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Family Resources: 
+ Meaning 
+ Types:
+o Human (e.g.,
+time, skills, 
+energy) 
+o Material (e.g.,
+food, housing, 
+appliances) 
+o Financial
+Resources. 
+ Importance of
+family resources. 
+2. Characteristics of 
+resources. 
+3. Classification of 
+resources. 
+4. Factors affecting 
+use of family 
+resources. 
+ 
+Skills 
+1. Creating charts or 
+diagrams to identify 
+and classify the 
+different resources 
+available to a 
+typical family 
+(human, material, 
+community).
+
+SKILLS
+
+## NERDC key competencies and values
+
+AND VALUES
+Communication as 
+students use oral and 
+written language to 
+discuss in a logical 
+and appealing manner 
+while differentiating 
+amongst various types 
+of family resources 
+and their importance 
+family well-being and 
+the achievement of 
+goals.  
+Research and 
+Problem Solving as 
+students produce new 
+knowledge based on 
+research of existing 
+information and 
+concepts and sound 
+judgment in 
+developing viable 
+solutions while 
+researching and 
+making group 
+presentations on 
+reports or visual aids 
+(e.g., a poster, a 
+presentation) 
+explaining the 
+importance of one 
+type of family
+
+AND VALUES
+resource for the 
+quality of family life. 
+Critical thinking as 
+students explore and 
+evaluate alternative 
+explanations to those 
+presented by others 
+while taking turns 
+classifying resources 
+into categories such 
+as monetary and non-
+monetary and stating 
+their difference. 
+Creativity and 
+Innovation as 
+students generate 
+original ideas and 
+apply them in learning 
+situations while 
+developing simple 
+family budget to 
+demonstrate how to 
+manage financial 
+resources effectively.
+
+## NERDC learning activity (source text extraction)
+
+ACTIVITY
+ Worksheets for
+Students are 
+guided to: 
+1. Participate in 
+group discussion 
+to state the 
+differences 
+amongst various 
+types of family 
+resources and 
+their importance 
+family well-being 
+and the 
+achievement of 
+goals. 
+2. Research and 
+present in 
+groups, short 
+reports or a visual 
+aid (e.g., a 
+poster, a 
+presentation) 
+explaining the 
+importance of 
+one type of family 
+resource for the 
+quality of family 
+life. 
+3. Take turns in 
+groups to classify 
+resources into 
+categories such 
+as monetary and
+students to classify 
+resources, solve 
+management 
+problems, or create 
+a family budget 
+ Charts/posters/ or
+
+ACTIVITY
+non-monetary 
+and state their 
+difference. 
+4. Engage in group 
+activity to 
+develop simple 
+family budget to 
+demonstrate how 
+to manage 
+financial 
+resources 
+effectively.
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Worksheets for
+students to classify 
+resources, solve 
+management 
+problems, or create 
+a family budget 
+ Charts/posters/ or
+slideshows to 
+illustrate the 
+classification of 
+resources (human, 
+material, non-
+material) and the 
+resource 
+management cycle.
+
+LEARNING 
+RESOURCES
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. write and 
+categorise types 
+of family 
+resources; 
+2. enumerate the 
+importance of 
+different types of 
+family resources; 
+3. create charts or 
+diagrams to 
+identify and 
+classify the 
+different 
+resources 
+available to a 
+typical family 
+(human, material, 
+community).
+
+GUIDE
 
 ## Suggested learning sequence (teacher-authored draft)
 

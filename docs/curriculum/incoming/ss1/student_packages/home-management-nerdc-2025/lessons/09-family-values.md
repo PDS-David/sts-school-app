@@ -20,9 +20,144 @@ Demonstrating understanding of values to solve hypothetical family-related scena
 3. analyze how negative values affect individual and family behaviour
 4. propose ways to foster and maintain values within a family setting
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Family values: 
+ Meaning 
+ Importance and 
+ Types. 
+2. Factors that 
+influence value 
+systems: 
+ Culture 
+ Religion 
+ Socioeconomic
+status. 
+3. Ways of teaching 
+and maintaining 
+values in the family. 
+Skills 
+Demonstrating 
+understanding of 
+values to solve 
+hypothetical family-
+related scenarios
+
+## NERDC key competencies and values
+
+AND VALUES
+Collaboration as 
+students assume 
+shared responsibility 
+for collaborative 
+work, and value the 
+individual 
+contributions made 
+by each team 
+member while 
+brainstorming on the 
+meaning, importance, 
+types of family values 
+and factors that 
+influence a family’s 
+value system. 
+Leadership as 
+students manage 
+personal affairs not 
+to interfere with tasks 
+and projects while 
+conducting research 
+on types of families 
+and how their unique 
+structures might 
+influence family 
+values.
+
+## NERDC learning activity (source text extraction)
+
+ACTIVITY
+ Posters/charts
+Students are guided 
+to: 
+1. Brainstorms in 
+groups on the 
+meaning, 
+importance, types 
+of family values and 
+factors that 
+influence a family’s 
+value system. 
+2. In groups, research 
+and make 
+presentations to 
+the whole class on 
+different types of 
+families (e.g., 
+nuclear, extended, 
+blended), and 
+discuss how their 
+unique structures 
+might influence 
+family values. 
+3. Write a personal 
+statement or create 
+a mind map 
+outlining the most 
+important values in 
+their own family 
+and why they are 
+significant.
+showing how to 
+maintain healthy 
+family relationships 
+and upholding 
+values.  
+ Documentaries on
+importance of value 
+system in the 
+family 
+ Guest speaker
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Posters/charts
+showing how to 
+maintain healthy 
+family relationships 
+and upholding 
+values.  
+ Documentaries on
+importance of value 
+system in the 
+family 
+ Guest speaker
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. explain the 
+meaning, 
+importance and 
+types of family 
+values; 
+2. outline factors that 
+can influence a 
+family's value 
+system; 
+3. narrate how 
+negative values 
+affect individual 
+and family 
+behaviour; 
+4. write ways to foster 
+and maintain values 
+within a family 
+setting.
 
 ## Suggested learning sequence (teacher-authored draft)
 

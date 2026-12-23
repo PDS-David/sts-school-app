@@ -20,9 +20,182 @@ Applying decision-making steps to real-life home management scenarios
 3. highlight the importance of decision-making in Home Management
 4. analyze personal and family decisions, considering the potential advantages and disadvantages of each alternative
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Decision-making: 
+ Meaning 
+ Type:
+Communication as 
+students develop, 
+implement, and 
+communicate new 
+ideas to others 
+effectively while 
+discussing the 
+meaning, types, 
+steps involved and 
+the importance of 
+decision-making 
+process in home 
+management listing. 
+Research and 
+Problem Solving as 
+students identify and 
+ask significant 
+questions that clarify 
+various points of view 
+and lead to better 
+solutions while 
+analyzing household 
+problems to find 
+logical solutions.
+o Programmed 
+o Non-
+programmed. 
+2. Steps in decision-
+making:
+ Clarifying the
+problem 
+ Gathering
+information 
+ Evaluating options 
+ Acting on the
+decision and 
+ Reviewing the
+results. 
+2. Importance of 
+decision-making in 
+Home Management. 
+3. Challenges in 
+decision-making and 
+its possible solutions. 
+Skills 
+Applying steps of the 
+decision-making process 
+to real-life home 
+management scenarios, 
+such as budgeting or 
+meal planning
+
+## NERDC key competencies and values
+
+AND VALUES
+Communication as 
+students develop, 
+implement, and 
+communicate new 
+ideas to others 
+effectively while 
+discussing the 
+meaning, types, 
+steps involved and 
+the importance of 
+decision-making 
+process in home 
+management listing. 
+Research and 
+Problem Solving as 
+students identify and 
+ask significant 
+questions that clarify 
+various points of view 
+and lead to better 
+solutions while 
+analyzing household 
+problems to find 
+logical solutions.
+Students are guided to: 
+1. In groups discuss the 
+meaning, types, steps 
+involved and the 
+importance of decision-
+making process in 
+home management. 
+2. Engage in a group 
+discussion to analyse 
+hypothetical personal 
+and family decisions, 
+listing the potential 
+advantages and 
+disadvantages of each 
+alternative. 
+3. Individually, identifying 
+household problems, 
+such as a budget deficit 
+or a chore imbalance. 
+4.  In group, analyze 
+household problems to 
+find logical solutions. 
+5. outline steps of the 
+decision-making 
+process to real-life 
+home management 
+scenarios, such as 
+budgeting or meal 
+planning.
+
+## NERDC learning activity (source text extraction)
+
+ Flowcharts to
+Students are guided to: 
+1. In groups discuss the 
+meaning, types, steps 
+involved and the 
+importance of decision-
+making process in 
+home management. 
+2. Engage in a group 
+discussion to analyse 
+hypothetical personal 
+and family decisions, 
+listing the potential 
+advantages and 
+disadvantages of each 
+alternative. 
+3. Individually, identifying 
+household problems, 
+such as a budget deficit 
+or a chore imbalance. 
+4.  In group, analyze 
+household problems to 
+find logical solutions. 
+5. outline steps of the 
+decision-making 
+process to real-life 
+home management 
+scenarios, such as 
+budgeting or meal 
+planning.
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Flowcharts to
+visually map out the 
+steps of a decision-
+making process for 
+specific problems.
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. state the meaning 
+and types of 
+decision-making in 
+home 
+management; 
+2. enumerate steps 
+of decision-making 
+process; 
+3. outline the 
+importance of 
+decision-making in 
+Home 
+Management.
 
 ## Suggested learning sequence (teacher-authored draft)
 

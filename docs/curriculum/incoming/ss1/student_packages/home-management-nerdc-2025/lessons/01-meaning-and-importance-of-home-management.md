@@ -21,9 +21,188 @@ Applying Home Management steps in daily life activities
 4. create a simple Home Management plan for a week
 5. create a budget/plan/a meal and make a cleaning schedule for cleaning for a hypothetical family for seven days
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Meaning of Home 
+Management. 
+2. Importance of 
+Home 
+Management. 
+3. Steps in Home 
+Management 
+practice. 
+ 
+Skills 
+1. Applying Home 
+Management steps 
+in daily life 
+activities. 
+2. Creating a Home 
+Management 
+budget, plan and 
+schedule.
+
+SKILLS
+
+## NERDC key competencies and values
+
+KEY 
+COMPETENCES
+AND VALUES
+Collaboration as 
+students assume 
+shared responsibility 
+for collaborative 
+work, and value the 
+individual 
+contributions made 
+by each team 
+member while 
+discussing the 
+meaning of home 
+management. 
+ 
+Critical Thinking 
+as students think 
+imaginatively and 
+evaluate ideas in a 
+meaningful way 
+before arriving at a 
+conclusion while 
+enumerating the 
+importance and 
+steps of home 
+management. 
+ 
+ICT and Digital 
+Competences as 
+students use digital 
+technologies 
+(computers, PDAs, 
+media players, GPS,
+
+AND VALUES
+
+## NERDC learning activity (source text extraction)
+
+LEARNING
+ACTIVITY
+ 
+Documentaries 
+on effective 
+home 
+management 
+practices and 
+their impact on 
+family well-being 
+ 
+Charts/Posters 
+illustrating 
+principles of 
+home 
+management, 
+family roles, and 
+resource 
+management 
+ 
+Worksheets for 
+students to 
+complete 
+exercises or 
+activities related 
+to home 
+management 
+ 
+Guest Speaker to 
+speak about the 
+importance of 
+home 
+management
+Students are guided 
+to: 
+1. Engage in group 
+discussion on the 
+meaning of home 
+management. 
+2. Take turns from 
+each group, 
+mentioning the 
+importance and 
+steps of home 
+management. 
+3. Source more 
+information on 
+the importance of 
+home 
+management 
+from appropriate 
+search engines 
+like google, 
+chrome, etc. 
+4. In group create a 
+Home 
+Management 
+plan for a week 
+and make 
+presentation to 
+the whole class
+
+## NERDC teaching and learning resources
+
+TEACHING AND
+LEARNING 
+RESOURCES
+ 
+Documentaries 
+on effective 
+home 
+management 
+practices and 
+their impact on 
+family well-being 
+ 
+Charts/Posters 
+illustrating 
+principles of 
+home 
+management, 
+family roles, and 
+resource 
+management 
+ 
+Worksheets for 
+students to 
+complete 
+exercises or 
+activities related 
+to home 
+management 
+ 
+Guest Speaker to 
+speak about the 
+importance of 
+home 
+management
+
+## NERDC evaluation guide (source text extraction)
+
+EVALUATION
+GUIDE
+Students to:
+1. describe home 
+management; 
+2. enumerate the 
+importance of 
+home 
+management; 
+3. create a Home 
+Management 
+budget, plan and 
+schedule for a 
+family of 5 
+members.
 
 ## Suggested learning sequence (teacher-authored draft)
 

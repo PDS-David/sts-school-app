@@ -7,7 +7,7 @@
 
 ## NERDC learning outcome
 
-Not separately stated on this page
+Exhibit positive attitudes and demonstration of enterprise and entrepreneurial skills
 
 ## Focal competence
 
@@ -21,9 +21,145 @@ Utilizing entrepreneurial skills in Home Management in establishing and running 
 4. differences between enterprise and entrepreneurial skills in Home Management
 5. explain steps in starting home- based business
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Meaning and 
+importance of 
+entrepreneurial 
+skills in Home 
+Management. 
+2. Different types of 
+entrepreneurial 
+opportunities in 
+Home 
+Management. 
+3. Qualities of a 
+home-based 
+entrepreneur. 
+4. Differences 
+between 
+enterprise and 
+entrepreneurial 
+skills in Home 
+Management. 
+5. Steps in starting 
+home-based 
+business. 
+Skills 
+Setting up home-
+based business.
+Entrepreneurship 
+as students apply 
+entrepreneurial 
+attitudes and 
+approaches to 
+challenges and 
+opportunities in 
+school and in life on 
+entrepreneurial 
+opportunities. 
+Critical thinking as 
+students interpret 
+information and draw 
+conclusions based on 
+the best analysis on 
+steps in starting 
+home-based business.
+
+## NERDC key competencies and values
+
+AND VALUES
+Entrepreneurship 
+as students apply 
+entrepreneurial 
+attitudes and 
+approaches to 
+challenges and 
+opportunities in 
+school and in life on 
+entrepreneurial 
+opportunities. 
+Critical thinking as 
+students interpret 
+information and draw 
+conclusions based on 
+the best analysis on 
+steps in starting 
+home-based business.
+
+## NERDC learning activity (source text extraction)
+
+Students are guided 
+to: 
+1. Brainstorm on the 
+meaning, 
+importance and 
+types  of 
+entrepreneurial 
+skills, differentiate 
+between types of 
+entrepreneurial 
+opportunities in 
+Home Management. 
+2. In groups search 
+and entrepreneurial 
+opportunities 
+available in the 
+school. 
+3. Brainstorm in group 
+on the steps in 
+starting home-
+based business.
+ Audio visual aids
+and digital 
+resources 
+ Charts and posters 
+ Resource persons 
+ Field Trips/ 
+Excursions to some
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Audio visual aids
+and digital 
+resources 
+ Charts and posters 
+ Resource persons 
+ Field Trips/ 
+Excursions to some
+enterprise outfits
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. explain the 
+meaning, 
+importance and 
+types of 
+entrepreneurial 
+skills in home 
+management; 
+2. distinguish types of 
+entrepreneurial 
+opportunities in 
+home management; 
+3. discuss qualities of 
+a home-based 
+entrepreneur; 
+4. narrate the 
+differences between 
+enterprise and 
+entrepreneurial 
+skills in home 
+management; 
+5. outline steps in 
+starting home-
+based business.
 
 ## Suggested learning sequence (teacher-authored draft)
 

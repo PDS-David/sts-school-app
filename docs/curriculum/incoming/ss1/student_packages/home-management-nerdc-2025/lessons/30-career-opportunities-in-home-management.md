@@ -7,7 +7,7 @@
 
 ## NERDC learning outcome
 
-Not separately stated on this page
+Recognize career/job opportunities in Home Management
 
 ## Focal competence
 
@@ -20,9 +20,123 @@ Applying home management skills in choosing career for economic sustainability
 3. state and describe factors to consider when choosing career in home management
 4. outline and discuss challenges and prospects in choosing career in Home Management careers
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Meaning and 
+importance of 
+career in Home 
+Management.  
+2. Career opportunities 
+in Home 
+Management. 
+3. Factors to consider 
+when choosing 
+career in Home. 
+Management 
+4. Challenges and 
+prospects in 
+choosing Home 
+Management 
+careers. 
+Skills 
+Applying home 
+management skills in 
+choosing career for 
+economic 
+sustainability.
+ICT and Digital 
+competences as 
+students use 
+technology as a tool 
+to research, organize, 
+evaluate, and 
+communicate 
+information on career 
+opportunities in home 
+management.
+
+## NERDC key competencies and values
+
+AND VALUES
+ICT and Digital 
+competences as 
+students use 
+technology as a tool 
+to research, organize, 
+evaluate, and 
+communicate 
+information on career 
+opportunities in home 
+management.
+
+## NERDC learning activity (source text extraction)
+
+Students are guided 
+to: 
+1. Brainstorm in 
+groups on the 
+meaning and 
+importance of 
+career in home 
+management. 
+2. In groups 
+participate in a 
+research using ICT 
+gadgets to search 
+from the  internet to 
+access and retrieve 
+relevant information 
+on career 
+opportunities in 
+Home Management.
+ Visual aids 
+ Charts 
+ On-line learning
+platform e.g. You 
+Tube 
+ Resource persons
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Visual aids 
+ Charts 
+ On-line learning
+platform e.g. You 
+Tube 
+ Resource persons
+on career 
+opportunities in 
+Home Management
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. meaning and 
+importance of 
+career in home 
+management;  
+2. describe career 
+opportunities in 
+home management; 
+3. outline factors to 
+consider when 
+choosing career in 
+home management; 
+4. enumerate 
+challenges and 
+prospects in 
+choosing home 
+management 
+careers; 
+5. research and write 
+a term paper on a 
+chosen career in 
+Home Management.
 
 ## Suggested learning sequence (teacher-authored draft)
 

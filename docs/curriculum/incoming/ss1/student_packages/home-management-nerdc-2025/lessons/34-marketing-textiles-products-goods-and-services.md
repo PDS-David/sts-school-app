@@ -7,7 +7,7 @@
 
 ## NERDC learning outcome
 
-Not separately stated on this page
+Recognize Marketing and its importance in enterprise startup
 
 ## Focal competence
 
@@ -22,9 +22,136 @@ Demonstrating Enterprise Marketing Knowledge and Skills in daily scenario
 5. explain marketing strategies
 6. identify different means of marketing
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Meaning of 
+market and 
+marketing. 
+2. Basic 
+characteristics of 
+a market. 
+3. Importance of 
+marketing. 
+4. Factors in 
+selecting a 
+market.   
+5. Strategies for 
+marketing: 
+● Target markets 
+● Marketing Mix (4 
+Ps) - Product, 
+Price, Place and 
+Promotion.  
+6. Means of 
+marketing: 
+● Traditional 
+marketing 
+● Digital marketing.
+
+## NERDC key competencies and values
+
+AND VALUES
+Communication as 
+students 
+communicates and 
+conveys confidently 
+and effectively 
+information and ideas 
+to brainstorm on the 
+meaning and 
+importance of 
+marketing. 
+Information 
+literacy as students 
+access information 
+efficiently and 
+effectively from 
+online and other 
+sources on the 
+characteristics of 
+markets.
+
+## NERDC learning activity (source text extraction)
+
+Students are guided 
+to: 
+1. Brainstorm on the 
+meaning of 
+market and 
+marketing  
+2. Search online and 
+other sources the 
+characteristics of 
+markets. 
+3. Discuss in groups 
+the importance of 
+marketing and 
+factors that 
+determine the 
+choice of target 
+markets.
+● Samples of trade 
+related products  
+● Workbooks 
+● Invite trade 
+practitioners  
+● Pictorials charts 
+depicting traditional 
+methods 
+● ICT Digital devices 
+to source 
+information on 
+marketing textiles 
+products (Good and 
+Services)
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+● Samples of trade 
+related products  
+● Workbooks 
+● Invite trade 
+practitioners  
+● Pictorials charts 
+depicting traditional 
+methods 
+● ICT Digital devices 
+to source 
+information on 
+marketing textiles 
+products (Good and 
+Services)
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. describe the 
+meaning and 
+characteristics of 
+marketing; 
+2. discuss why 
+marketing is 
+important in 
+textiles 
+production; 
+3. enumerate factors 
+to consider in 
+choosing target 
+market in textiles 
+production 
+business; 
+4. discuss how 
+different methods 
+of marketing can 
+be used to 
+promote textiles 
+products and 
+services.
 
 ## Suggested learning sequence (teacher-authored draft)
 

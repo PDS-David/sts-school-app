@@ -20,9 +20,121 @@ Recognizing the value of entrepreneurship for societal well-being
 3. differentiate between intrapreneur and entrepreneur
 4. identify the challenges of entrepreneurship practices in Nigeria
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Meaning of 
+entrepreneurship. 
+2. Benefits of 
+entrepreneurship. 
+3. The entrepreneur 
+and entrepreneur: 
+● Types 
+● Characteristics  
+● Skills/ 
+competencies 
+● Functions 
+● Factors 
+influencing 
+intrapreneur and 
+entrepreneur. 
+4. Challenges of 
+entrepreneurship 
+in Nigeria: 
+● Funding 
+● Basic 
+infrastructure 
+● Lack of skills and 
+values.
+
+## NERDC key competencies and values
+
+AND VALUES
+Collaboration as 
+students becomes 
+open and responsive 
+to new and diverse 
+perspectives in 
+brainstorming on 
+meaning and benefits 
+of entrepreneurship.  
+Information 
+literacy as students 
+uses digital 
+technology to search 
+online for information 
+on the differences 
+between the 
+entrepreneur and the 
+intrapreneur. 
+Entrepreneurship 
+as students 
+understand 
+obligations of parties 
+involved in 
+employment while 
+discussing on the 
+challenges of 
+entrepreneurship 
+practices in Nigeria.
+
+## NERDC learning activity (source text extraction)
+
+Students are guided 
+to: 
+1. Brainstorm in 
+groups on the 
+meaning and 
+benefits of 
+entrepreneurship. 
+2. Search the 
+internet and other 
+sources for 
+information on the 
+differences 
+between the 
+entrepreneur and 
+the intrapreneur. 
+3. Engage in a 
+debate on the 
+challenges of 
+entrepreneurship 
+practices in 
+Nigeria.
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+● ICT devices 
+● Workbooks  
+● Pictorial books in 
+trade areas 
+● Video clips 
+● Cardboards and 
+markers
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. explain the 
+meaning of 
+entrepreneurship; 
+2. discuss why 
+entrepreneurship 
+is important; 
+3. outline the 
+characteristics of 
+successful 
+entrepreneurs and 
+intrapreneurs; 
+4. enumerate the 
+challenges of 
+entrepreneurship 
+practices in 
+Nigeria.
 
 ## Suggested learning sequence (teacher-authored draft)
 

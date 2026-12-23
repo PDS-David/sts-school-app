@@ -21,9 +21,172 @@ Investigating and presenting the specific nutritional requirements for different
 4. create a sample menu for a specific family member (e.g., a pregnant woman) that is both nutritious and budget-friendly
 5. design a nutritional guide
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Different groups of 
+people in the family 
+and their roles. 
+2. Nutritional needs of 
+different groups in 
+the family. 
+Skills 
+1. Investigating and 
+presenting the 
+specific nutritional 
+requirements for 
+different stages of 
+life. 
+2. Creating balanced 
+meal plans based 
+on age and health, 
+budgeting for 
+groceries.
+Research and 
+Problem Solving as 
+students explain 
+phenomena based on 
+findings from 
+information gathered 
+or provided while 
+investigating and 
+making presentations 
+on specific nutritional 
+requirements for 
+different stages of 
+life, such as infants, 
+pregnant women, 
+adolescents, and the 
+elderly. 
+Creativity and 
+Innovation as 
+generate original 
+ideas and apply them 
+in learning situations 
+while creating 
+balanced meal plans 
+based on age and 
+health, budgeting for 
+groceries.
+
+## NERDC key competencies and values
+
+AND VALUES
+Research and 
+Problem Solving as 
+students explain 
+phenomena based on 
+findings from 
+information gathered 
+or provided while 
+investigating and 
+making presentations 
+on specific nutritional 
+requirements for 
+different stages of 
+life, such as infants, 
+pregnant women, 
+adolescents, and the 
+elderly. 
+Creativity and 
+Innovation as 
+generate original 
+ideas and apply them 
+in learning situations 
+while creating 
+balanced meal plans 
+based on age and 
+health, budgeting for 
+groceries.
+
+## NERDC learning activity (source text extraction)
+
+ACTIVITY
+ Charts/Posters
+Students are guided 
+to: 
+1. Investigate and 
+present on the 
+specific nutritional 
+requirements for 
+different stages of 
+life, such as infants, 
+pregnant women, 
+adolescents, and 
+the elderly. 
+2. Create balanced 
+meal plans based 
+on age and health, 
+budgeting for 
+groceries
+displaying the food 
+pyramid, food 
+groups, or the 
+balanced plate 
+method to visually 
+reinforce concepts 
+ Flipcharts for
+interactive 
+explanations, 
+demonstrations, and 
+for group work 
+ Video clips on topics
+like food hygiene, 
+cooking techniques, 
+and the importance 
+of nutrition for 
+specific family 
+members 
+ Guest
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Charts/Posters
+displaying the food 
+pyramid, food 
+groups, or the 
+balanced plate 
+method to visually 
+reinforce concepts 
+ Flipcharts for
+interactive 
+explanations, 
+demonstrations, and 
+for group work 
+ Video clips on topics
+like food hygiene, 
+cooking techniques, 
+and the importance 
+of nutrition for 
+specific family 
+members 
+ Guest
+speaker/community 
+health worker
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. describe the 
+different groups of 
+people in the family 
+and their roles; 
+2. outline the specific 
+nutritional needs of 
+different family 
+members; 
+3. describe the 
+impacts of nutrition 
+on the physical and 
+cognitive health of 
+different family 
+members; 
+4. create a nutritional 
+guide.
 
 ## Suggested learning sequence (teacher-authored draft)
 

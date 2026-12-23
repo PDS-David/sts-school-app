@@ -21,9 +21,149 @@ Demonstrating care of clothing in daily scenario
 4. show proper care, ironing and folding techniques for various clothing
 5. discuss the importance of appropriate heat settings and safety in ironing
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Meaning of clothing. 
+2. Basic Components 
+of clothing. 
+3. Types of clothing: 
+ Formal 
+ Ethnic 
+ Sportwear 
+ Casual. 
+4. Primary functions of 
+clothing. 
+5. Reasons for wearing 
+clothing. 
+6. Factors influencing 
+clothing choices and 
+behaviour. 
+7. Care for clothing. 
+Skills 
+Demonstrating care of 
+clothing in daily 
+scenario.
+
+## NERDC key competencies and values
+
+AND VALUES
+Collaboration as 
+students assume 
+shared responsibility 
+for collaborative work, 
+and value the 
+individual 
+contributions made by 
+each team member 
+on the meaning of 
+clothing with their 
+basic components, 
+classifying different 
+types and stating their 
+primary functions. 
+Research and 
+Problem Solving as 
+students explain 
+phenomena based on 
+findings from 
+information gathered 
+while making 
+presentations to the 
+entire class on the 
+different functions of 
+clothing and how 
+these functions 
+influence our choices
+
+## NERDC learning activity (source text extraction)
+
+ACTIVITY
+Students are guided 
+to:
+1. Brainstorm in group 
+on the meaning of 
+clothing with their 
+basic components, 
+classifying different 
+types and stating 
+their primary 
+functions. 
+2. In groups create a 
+visual chart 
+classifying different 
+clothing (e.g., 
+casual, formal, 
+ethnic, sportswear) 
+and their typical 
+functions. 
+3. Research in group 
+and make 
+presentations to 
+the entire class on 
+the different 
+functions of 
+clothing, such as 
+protection from 
+elements, modesty, 
+or status, and how 
+these functions 
+influence our 
+choices.
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Collection of
+clothing images for 
+students to sort into 
+appropriate 
+categories and 
+justify their choices 
+based on function 
+ Swatches of
+different types of 
+fabrics showing how 
+different materials 
+are used for 
+different functions 
+and styles 
+ Fashion magazines
+and pattern books 
+ Charts illustrating
+the functions of 
+clothing (e.g., 
+protection, 
+decoration, 
+modesty) and the 
+different types or 
+classifications 
+ Videos on the
+history of fashion, 
+the production of 
+clothing
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. categorize different 
+types of clothing; 
+2. articulate the 
+functions of various 
+clothing items in 
+different contexts; 
+3. describe the factors 
+influencing clothing 
+choices and 
+behaviour; 
+4. narrate the 
+importance of 
+appropriate heat 
+settings and safety 
+in ironing.
 
 ## Suggested learning sequence (teacher-authored draft)
 

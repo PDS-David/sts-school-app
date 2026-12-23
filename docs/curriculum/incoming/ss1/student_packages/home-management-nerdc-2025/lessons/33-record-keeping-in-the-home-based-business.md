@@ -7,7 +7,7 @@
 
 ## NERDC learning outcome
 
-Not separately stated on this page
+Exhibit positive attitudes and demonstration of enterprise and entrepreneurial skills
 
 ## Focal competence
 
@@ -19,9 +19,131 @@ Utilizing record Keeping skills in sustaining a home-based Business
 2. state and discuss different types of record keeping in home
 3. describe ways of keeping record and how to prepare a record book for home- based business
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Meaning and 
+importance of 
+record keeping.  
+2. Types of record 
+keeping in home. 
+3. Ways of keeping 
+record and how 
+to prepare a 
+record book for 
+home-based 
+business. 
+Skills 
+Keeping records of 
+home-based business.
+Information 
+Literacy as students 
+manage the flow of 
+information from a 
+wide variety of 
+sources on meaning, 
+importance and types 
+of record keeping. 
+ 
+ICT and Digital 
+competences as 
+students assess, 
+retrieve and 
+exchange information 
+via internet or cell 
+phones ways of 
+keeping records and 
+how to prepare a 
+record book for 
+home-based 
+business.
+
+## NERDC key competencies and values
+
+AND VALUES
+Information 
+Literacy as students 
+manage the flow of 
+information from a 
+wide variety of 
+sources on meaning, 
+importance and types 
+of record keeping. 
+ 
+ICT and Digital 
+competences as 
+students assess, 
+retrieve and 
+exchange information 
+via internet or cell 
+phones ways of 
+keeping records and 
+how to prepare a 
+record book for 
+home-based 
+business.
+
+## NERDC learning activity (source text extraction)
+
+Students are guided 
+to: 
+1. In groups discuss 
+the meaning, 
+importance and 
+types of record 
+keeping. 
+2. Search the internet 
+access and retrieve 
+information on ways 
+of keeping record 
+and how to prepare 
+a record book for 
+home-based 
+business.
+ Audio visual aids
+and digital 
+Resources 
+ Charts and posters 
+ Digital tools 
+ Samples of record
+books e.g. sales and 
+purchase books 
+ Calculator 
+ Resource persons
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Audio visual aids
+and digital 
+Resources 
+ Charts and posters 
+ Digital tools 
+ Samples of record
+books e.g. sales and 
+purchase books 
+ Calculator 
+ Resource persons
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. explain the 
+meaning and 
+importance of 
+record keeping;  
+2. state types of 
+record keeping in 
+the home; 
+3. describe ways of 
+keeping record 
+and how to 
+prepare a record 
+book for home-
+based business.
 
 ## Suggested learning sequence (teacher-authored draft)
 

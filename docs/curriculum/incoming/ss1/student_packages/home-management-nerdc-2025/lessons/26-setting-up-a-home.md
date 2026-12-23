@@ -7,7 +7,7 @@
 
 ## NERDC learning outcome
 
-Not separately stated on this page
+Develop and demonstrate basic entrepreneurial skills in Home Management
 
 ## Focal competence
 
@@ -20,9 +20,117 @@ Utilizing the skills effectively and efficiently in arranging home furniture
 3. explain guidelines for arranging furniture and fixtures in different functional areas of the home
 4. How can furniture and fixtures be arranged in different functional areas of the home
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+1. Difference between 
+a house and home. 
+2.  Types of furniture 
+and fixture for 
+different functional 
+areas of a home. 
+3.  Guidelines for 
+arranging furniture 
+and fixtures in 
+different functional 
+areas of the home. 
+4. Arrangement of 
+furniture and 
+fixtures in different 
+functional areas of 
+the home. 
+ 
+Skills 
+Arranging furniture 
+and fixtures in 
+different functional 
+areas of the home.
+
+## NERDC key competencies and values
+
+AND VALUES
+Critical thinking as 
+students explore and 
+evaluate alternative 
+explanations to those 
+presented by others 
+on different types 
+furniture and fixture 
+for different functional 
+areas of a home. 
+ 
+ICT and Digital 
+competences as 
+students assess, 
+retrieve and exchange 
+information via 
+internet or cell phones 
+on arrangement of 
+furniture and fixtures 
+in different functional 
+areas of the home.
+
+## NERDC learning activity (source text extraction)
+
+Students are guided 
+to:
+1. Brainstorm in 
+groups on 
+differentiating 
+between a house 
+and home and 
+types of furniture 
+and fixture for 
+different functional 
+areas of a home. 
+2. In groups, access, 
+retrieve from the 
+internet using ICT 
+gadgets and watch 
+video clips on how 
+furniture and 
+fixtures in different 
+functional areas of 
+the home are 
+arranged.
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Visual Aids 
+ Charts 
+ On-line learning
+platform e.g. You 
+Tube 
+ Samples of
+furniture/fixtures
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. explain the 
+difference between a 
+house and home; 
+2. state and discuss 
+types of furniture 
+and fixture for 
+different functional 
+areas of a home; 
+3. Outline and describe 
+guidelines for 
+arranging furniture 
+and fixtures in 
+different functional 
+areas of the home; 
+4. practice and 
+demonstrate how to 
+arrange furniture 
+and fixtures in 
+different functional 
+areas of the home 
+using the classroom.
 
 ## Suggested learning sequence (teacher-authored draft)
 

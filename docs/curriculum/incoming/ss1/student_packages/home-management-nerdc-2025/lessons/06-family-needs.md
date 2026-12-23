@@ -21,9 +21,152 @@ Applying the concepts of needs, wants, goals, and standards to real-life scenari
 4. differentiate between family needs and wants
 5. explain concepts of needs, wants, goals, and standards to real-life scenarios
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Family needs: 
+ Meaning 
+ Types 
+ Classes 
+ Importance 
+ Roles of members. 
+2. Factors influencing 
+family needs. 
+3. Wants: 
+ Meaning 
+ Categories 
+4. Difference between 
+family needs and 
+wants. 
+ 
+Skills 
+Applying the concepts of 
+needs, wants, goals, and 
+standards to real-life 
+scenarios.
+Critical thinking as 
+students think 
+imaginatively and 
+evaluate ideas in a 
+meaningful way 
+before arriving at a 
+conclusion on the 
+concept of family, 
+types, classes, 
+importance and roles 
+of family members. 
+Collaboration as 
+students demonstrate 
+ability to work 
+effectively and 
+respectfully with 
+diverse teams on 
+factors that influence 
+family needs and 
+categories of wants. 
+Communication as 
+students use oral and 
+written language to 
+debate a variety of 
+themes in a logical 
+and appealing manner 
+on family needs, 
+wants, goals and 
+standards.
+
+## NERDC key competencies and values
+
+AND VALUES
+Critical thinking as 
+students think 
+imaginatively and 
+evaluate ideas in a 
+meaningful way 
+before arriving at a 
+conclusion on the 
+concept of family, 
+types, classes, 
+importance and roles 
+of family members. 
+Collaboration as 
+students demonstrate 
+ability to work 
+effectively and 
+respectfully with 
+diverse teams on 
+factors that influence 
+family needs and 
+categories of wants. 
+Communication as 
+students use oral and 
+written language to 
+debate a variety of 
+themes in a logical 
+and appealing manner 
+on family needs, 
+wants, goals and 
+standards.
+
+## NERDC learning activity (source text extraction)
+
+ACTIVITY
+Students are guided to: 
+1. Research the 
+concept of family, 
+identify different 
+types of families 
+(nuclear, blended, 
+extended). 
+2. Take turns in groups 
+to mention factors 
+that influence family 
+needs and 
+categorize wants. 
+3. Engage in a group 
+debate on family 
+needs, wants, goals 
+and standards.
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Visual aids like
+family albums, 
+charts, and 
+posters showing 
+different family 
+structures, 
+sizes, and 
+needs.
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. state the 
+meaning and 
+types of family 
+needs; 
+2. narrate the roles 
+of family 
+members; 
+3. outline the 
+factors 
+influencing family 
+needs; 
+4. distinguish 
+between family 
+needs and 
+wants; 
+5. describe 
+concepts of 
+needs, wants, 
+goals, and 
+standards to 
+real-life 
+scenarios.
 
 ## Suggested learning sequence (teacher-authored draft)
 

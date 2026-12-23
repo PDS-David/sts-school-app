@@ -7,7 +7,7 @@
 
 ## NERDC learning outcome
 
-Not separately stated on this page
+Demonstrate real-life and critical thinking skills in solving individuals and family challenges
 
 ## Focal competence
 
@@ -19,9 +19,104 @@ Solving emerging issues in the home and daily life
 2. describe the importance of adaptability skills in Home Management
 3. identify ways of developing problem- solving, resilience and adaptability skills
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+1. Meaning, 
+importance of 
+problem-solving, 
+and resilience skills 
+in Home 
+Management 
+2. Meaning and 
+importance of 
+adaptability skills in 
+Home Management 
+3. Ways of developing 
+problem-solving, 
+resilience and 
+adaptability skills. 
+ 
+Skills 
+Solving emerging 
+issues in the home 
+and daily life.
+
+## NERDC key competencies and values
+
+AND VALUES
+Research and 
+Problem Solving as 
+students solve 
+different kinds of non-
+familiar problems in 
+both conventional and 
+innovative ways while 
+adopting exercising 
+adaptability, problem-
+solving, and resilience 
+skills in challenging 
+situations. 
+Perseverance as 
+students demonstrate 
+ways of being resolute 
+while solving 
+problems in the home
+
+## NERDC learning activity (source text extraction)
+
+Students are guided 
+to: 
+1. Brainstorm in 
+groups on the 
+meaning, 
+importance of 
+problem solving, 
+and resilience skills 
+in the home. 
+2. Participate in groups 
+to identify ways of 
+developing problem-
+solving, resilience 
+and adaptability 
+skills.
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Audio visual aids
+and digital 
+resources on 
+problem solving and 
+resilience skills in 
+Home Management 
+ Charts and posters
+showing ways of 
+solving emerging 
+issues in the home 
+ ICT/Digital tools
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. describe the 
+meaning, 
+importance of 
+problem-solving, 
+and resilience skills 
+in home 
+management; 
+2. explain meaning 
+and importance of 
+adaptability skills in 
+home management; 
+3. highlight ways of 
+developing 
+problem-solving, 
+resilience and 
+adaptability skills.
 
 ## Suggested learning sequence (teacher-authored draft)
 

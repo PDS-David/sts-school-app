@@ -21,9 +21,171 @@ Creating visual representation of the family life cycle, clearly showing the sta
 4. outline ways of managing family problems
 5. create a family tree for their own families to see how different generations have gone through different stages of the family life cycle
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Family life cycle: 
+ Meaning 
+ Types. 
+2. Stages of family life 
+cycle:
+Collaboration as 
+students become open 
+and responsive to new 
+and diverse 
+perspectives while 
+discussing the 
+meaning, types and 
+different stages of 
+family life cycle. 
+Creativity and 
+Innovation as 
+students create new 
+and worthwhile ideas 
+(both incremental and 
+radical concepts) while 
+making presentations, 
+posters, or 
+informational charts to 
+illustrate the stages of 
+the family life cycle, 
+the challenges, and the 
+skills needed to 
+transition between 
+stages.
+ Beginning 
+ Expanding 
+ Developing 
+ Contracting. 
+3. Characteristics and 
+problems of each stage 
+of family life cycle. 
+4. Ways of managing 
+family problems. 
+ 
+Skills
+1. Creating visual 
+representation of the 
+family life cycle, clearly 
+showing the stages 
+and key transitions. 
+2. Create or use existing 
+family albums, charts, 
+or posters to show 
+different types of 
+families and how they 
+change over time.
+
+## NERDC key competencies and values
+
+AND VALUES
+Collaboration as 
+students become open 
+and responsive to new 
+and diverse 
+perspectives while 
+discussing the 
+meaning, types and 
+different stages of 
+family life cycle. 
+Creativity and 
+Innovation as 
+students create new 
+and worthwhile ideas 
+(both incremental and 
+radical concepts) while 
+making presentations, 
+posters, or 
+informational charts to 
+illustrate the stages of 
+the family life cycle, 
+the challenges, and the 
+skills needed to 
+transition between 
+stages.
+
+## NERDC learning activity (source text extraction)
+
+ACTIVITY
+Students are guided to: 
+1. Brainstorm in groups 
+on the meaning, types 
+and different stages of 
+family life cycle. 
+2. Make presentations, 
+posters, or 
+informational charts to 
+illustrate the stages of 
+the family life cycle, 
+the challenges, and 
+the skills needed to 
+transition between 
+stages. 
+3. Act out scenarios in 
+groups, representing 
+different family life 
+cycle stages to 
+understand the roles, 
+responsibilities and 
+challenges involved. 
+4. Create a family tree 
+for their own families 
+to see how different 
+generations have 
+gone through different 
+stages of the family 
+life cycle.
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Family life cycle
+chart 
+ Short videos
+showing stages of 
+the family life 
+cycle and related 
+concepts like 
+family cohesion 
+ Family album
+showing Create 
+or use existing 
+family albums, 
+charts, or posters 
+to show different 
+types of families 
+and how they 
+change over time
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. describe how 
+family size, roles, 
+and 
+responsibilities 
+change 
+throughout the 
+cycle; 
+2. analyse how 
+family life cycle 
+influences family 
+resource 
+management and 
+decision-making; 
+3. create a visual 
+representation of 
+the family life 
+cycle, clearly 
+showing the 
+stages and key 
+transitions; 
+4. enumerate ways 
+of managing 
+family problems.
 
 ## Suggested learning sequence (teacher-authored draft)
 

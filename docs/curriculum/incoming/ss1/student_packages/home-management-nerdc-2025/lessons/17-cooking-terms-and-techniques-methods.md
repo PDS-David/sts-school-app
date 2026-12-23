@@ -20,9 +20,147 @@ Preparing simple dishes
 3. describe the guidelines for using various techniques/method s of cooking
 4. prepare a simple dish
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Cooking terms, 
+techniques/methods
+. 
+2. Advantages and 
+disadvantages of 
+each method of 
+cooking.  
+3. Guidelines for using 
+various 
+techniques/methods 
+of cooking. 
+Skills 
+Preparing a simple 
+dish.
+Critical thinking as 
+students think 
+imaginatively and 
+evaluate ideas in a 
+meaningful way before 
+arriving at a conclusion 
+while explaining the 
+meaning of cooking 
+terms, 
+techniques/methods, 
+stating the advantages 
+and disadvantages of 
+each method of 
+cooking. 
+Creativity and 
+Innovation as 
+students use 
+imagination beyond 
+knowledge provided to 
+generate new ideas to 
+enrich learning while 
+preparing simple dishes. 
+Honesty as students  
+demonstrate sincerity 
+using appropriate and 
+accurate ingredients 
+while performing 
+cooking skills.
+
+## NERDC key competencies and values
+
+AND VALUES
+Critical thinking as 
+students think 
+imaginatively and 
+evaluate ideas in a 
+meaningful way before 
+arriving at a conclusion 
+while explaining the 
+meaning of cooking 
+terms, 
+techniques/methods, 
+stating the advantages 
+and disadvantages of 
+each method of 
+cooking. 
+Creativity and 
+Innovation as 
+students use 
+imagination beyond 
+knowledge provided to 
+generate new ideas to 
+enrich learning while 
+preparing simple dishes. 
+Honesty as students  
+demonstrate sincerity 
+using appropriate and 
+accurate ingredients 
+while performing 
+cooking skills.
+
+## NERDC learning activity (source text extraction)
+
+ACTIVITY
+ Cooking equipment/
+Students are guided 
+to: 
+1. Brainstorm in 
+groups on the 
+meaning of cooking 
+terms, 
+techniques/methods
+, stating the 
+advantages and 
+disadvantages of 
+each method of 
+cooking. 
+2. Engage in group 
+discussions on the 
+guidelines for using 
+various 
+techniques/methods 
+of cooking. 
+3. Individually prepare 
+a simple dish.
+Utensils/items 
+ Cooking ingredients 
+ Food stuff 
+ Documentaries on
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Cooking equipment/
+Utensils/items 
+ Cooking ingredients 
+ Food stuff 
+ Documentaries on
+cooking terms and 
+techniques/ 
+Methods
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. Describe the 
+meaning of cooking 
+terms, techniques/ 
+methods; 
+2. highlight the 
+advantages and 
+disadvantages of 
+each method of 
+cooking; 
+3. narrate the 
+guidelines for using 
+various 
+techniques/methods 
+of cooking; 
+4. prepare a simple 
+dish.
 
 ## Suggested learning sequence (teacher-authored draft)
 

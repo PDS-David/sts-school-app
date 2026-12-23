@@ -22,9 +22,208 @@ Sketching fashion ideas and applying design concepts to fabrics
 5. recognize common problems with sewing machines
 6. attach facings and fastenings like zippers or buttons neatly
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Concept of fabric 
+construction: 
+ Basic stiches 
+ Garment making 
+ Machine skills 
+ Pattern drafting. 
+2. Types of fabric: 
+ Woven 
+ Knitted fabrics. 
+3. Properties of fabric. 
+4. Limitations of 
+different fabric 
+constructions: 
+ Durability 
+ Stretch. 
+5. Common problems 
+with sewing 
+machines 
+ Machine skipping
+stitches 
+ Tangled thread.
+Skills 
+1. Practice sewing 
+straight stitches and 
+other fundamental 
+seams by hand or 
+machine.
+
+SKILLS
+2. Attaching facings 
+and fastenings like 
+zippers or buttons 
+neatly. 
+3. Identifying and 
+troubleshooting 
+common sewing 
+machine faults. 
+4. Sketching fashion 
+ideas and applying 
+design concepts to 
+fabrics.
+
+## NERDC key competencies and values
+
+KEY COMPETENCES
+AND VALUES
+Critical thinking as 
+students analyze and 
+evaluate major 
+alternative points of 
+view while 
+brainstorming on the 
+meaning of fabric 
+construction. 
+Creativity and 
+Innovation as 
+students take 
+initiative to explore 
+challenges and ideas 
+in order to construct 
+new concepts while 
+practicing how to sew 
+straight stitches and 
+other fundamental 
+seams by hand or 
+machine, attach 
+facings and 
+fastenings neatly on 
+fabric, sketch fashion 
+ideas and apply 
+design concept on 
+fabrics. 
+Patience as 
+students patently 
+apply fabric 
+construction skills to
+
+AND VALUES
+make different design 
+patterns on fabrics.
+
+## NERDC learning activity (source text extraction)
+
+LEARNING
+ACTIVITY
+Students are guided 
+to: 
+1. Brainstorm in 
+groups on the 
+meaning of fabric 
+construction, stating 
+the differences 
+between various 
+types of fabric and 
+their properties. 
+2. Engage in group 
+discussion on the 
+processes of fabric 
+construction stating 
+the limitations of 
+different fabric 
+constructions and 
+the appropriate uses 
+for each. 
+3. Participate in group 
+discussion to 
+identify and 
+troubleshooting 
+common sewing 
+machine faults. 
+4. Individually, practice 
+sewing straight 
+stitches and other 
+fundamental seams 
+by hand or machine,
+
+ACTIVITY
+attach facings and 
+fastenings neatly on 
+fabric, sketch 
+fashion ideas and 
+apply design 
+concept on fabrics.
+
+## NERDC teaching and learning resources
+
+TEACHING AND
+LEARNING 
+RESOURCES
+ Various types of
+fabrics to help 
+students identify 
+and differentiate 
+them based on 
+fiber, weave, and 
+finish 
+ Sewing and
+construction tools 
+(measuring tapes, 
+scissors, pins, 
+needles, 
+dressmaker's 
+carbon, chalk, and 
+seam rippers) 
+ Sewing machines
+Irons, ironing 
+boards, and other 
+pressing equipment 
+for finishing 
+garments 
+ Photographs
+showing fabrics, 
+garments, and 
+techniques 
+ Posters and charts
+that summarize key 
+information on 
+textile types, care
+
+LEARNING 
+RESOURCES
+symbols, or the 
+sewing process
+
+## NERDC evaluation guide (source text extraction)
+
+EVALUATION
+GUIDE
+Students to: 
+1. describe the 
+concept of fabric 
+construction; 
+2. distinguish between 
+various types of 
+fabric and their 
+properties; 
+3. enumerate the 
+fundamental 
+processes of fabric 
+construction; 
+4. narrate the 
+limitations of 
+different fabric 
+constructions and 
+the appropriate uses 
+for each; 
+5. outline and 
+troubleshoot 
+common sewing 
+machine faults; 
+6. create a design 
+using straight 
+stitches and other 
+fundamental seams 
+by hand or machine 
+on a fabric.
+
+GUIDE
 
 ## Suggested learning sequence (teacher-authored draft)
 

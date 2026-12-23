@@ -7,7 +7,7 @@
 
 ## NERDC learning outcome
 
-Not separately stated on this page
+Exhibit positive attitudes and demonstration of enterprise and entrepreneurial skills
 
 ## Focal competence
 
@@ -20,9 +20,97 @@ Exhibiting positive attitudes, enterprise and entrepreneurial skills to managing
 3. discuss ways of developing and improving enterprise skills in home management
 4. identify qualities of a good enterprising home maker
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+knowledge 
+1. Meaning and 
+importance of 
+enterprise skills in 
+home management. 
+2. Types of enterprise 
+skills in home 
+management. 
+3. Ways of developing 
+and improving 
+enterprise skills in 
+home management. 
+4. Qualities of a good 
+enterprising home 
+make.  
+Skills 
+Identifying ways of 
+developing and 
+improving enterprise 
+skills in home 
+management.
+
+## NERDC key competencies and values
+
+AND VALUES
+Entrepreneurship 
+as students apply 
+entrepreneurial 
+attitudes and 
+approaches to 
+challenges and 
+opportunities in 
+school and in life on 
+ways of developing 
+and improving 
+enterprise skills.  
+ 
+Critical thinking as 
+students weigh up 
+evidence and make 
+appropriate decisions 
+based on experience 
+and relevant learning 
+on qualities of a good 
+enterprising home 
+maker.
+
+## NERDC learning activity (source text extraction)
+
+students are guided 
+to: 
+ Brainstorm in
+ Audio visual aids
+and digital 
+resources 
+ Charts and posters 
+ Resource persons 
+ Field
+groups on types of 
+enterprise skills and 
+qualities of a good 
+enterprising home 
+maker. 
+ Engage in a group
+activity to search, 
+retrieve information 
+on ways of 
+developing and 
+improving 
+enterprise skills.
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Audio visual aids
+and digital 
+resources 
+ Charts and posters 
+ Resource persons 
+ Field
+Trips/Excursions to 
+some enterprise 
+outfits
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
 
 ## Suggested learning sequence (teacher-authored draft)
 

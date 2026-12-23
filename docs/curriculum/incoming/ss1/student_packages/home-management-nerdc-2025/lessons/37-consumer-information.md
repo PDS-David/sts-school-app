@@ -7,7 +7,7 @@
 
 ## NERDC learning outcome
 
-Not separately stated on this page
+Apply basic life skills to make informed choices
 
 ## Focal competence
 
@@ -19,9 +19,91 @@ Understanding the importance of consumer information for daily scenario
 2. enumerate agencies providing consumer information in Nigeria
 3. identify of lack consumer information on the family well-being
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge
+1. Meaning, 
+importance and 
+sources of 
+consumer 
+information. 
+2. Agencies providing 
+consumer 
+information in 
+Nigeria. 
+3. Effects of lack of 
+consumer 
+information on the 
+family well-being.
+
+## NERDC key competencies and values
+
+AND VALUES
+Information 
+Literacy as students 
+evaluate information 
+critically and 
+competently on 
+agencies providing 
+consumer information 
+in Nigeria.
+
+## NERDC learning activity (source text extraction)
+
+Students are guided 
+to: 
+1. Engage in a group 
+discussion on the 
+meaning, 
+importance and 
+sources of consumer 
+information. 
+2. Visit agencies 
+providing consumer 
+information in 
+Nigeria. 
+3. Discuss in groups 
+consequences of 
+lack consumer 
+information on the 
+family well-being.
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Audio visual aids
+and digital 
+resources 
+ Charts and posters
+on consumer 
+information in 
+Nigeria 
+ Digital tools 
+ Field trips to
+common protection 
+agencies 
+ Guest speaker
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. explain the 
+meaning, 
+importance and 
+sources of 
+consumer 
+information; 
+2. outline agencies 
+providing consumer 
+information in 
+Nigeria; 
+3. discuss effects of 
+lack consumer 
+information on the 
+family well-being.
 
 ## Suggested learning sequence (teacher-authored draft)
 

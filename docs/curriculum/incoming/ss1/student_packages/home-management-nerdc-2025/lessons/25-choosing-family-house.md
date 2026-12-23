@@ -7,7 +7,7 @@
 
 ## NERDC learning outcome
 
-Not separately stated on this page
+Develop and demonstrate basic entrepreneurial skills in Home Management
 
 ## Focal competence
 
@@ -20,9 +20,94 @@ Utilizing home management skills effectively in choosing family house
 3. explain ways of choosing a house for family house
 4. discuss the guidelines for choosing a family house
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge
+1. Factors influencing 
+the choice of family 
+house. 
+2. Factors influence 
+the design of family 
+house. 
+3. Ways of choosing a 
+house for the 
+family. 
+4. Guidelines for 
+choosing a family 
+house. 
+ 
+Skills 
+Identifying guidelines 
+for choosing a family 
+house.
+
+## NERDC key competencies and values
+
+AND VALUES
+Information 
+Literacy as students 
+access information 
+efficiently (time) and 
+effectively (sources) 
+on factors influence 
+the designing and 
+design of family 
+house. 
+ 
+Collaboration as 
+students demonstrate 
+ability to work 
+effectively and 
+respectfully with 
+diverse teams sharing 
+ideas on guidelines for 
+choosing a family 
+house.
+
+## NERDC learning activity (source text extraction)
+
+Students are guided 
+to: 
+1. Source information 
+from variety of 
+source on the 
+choice and design 
+of a family house. 
+2.  In groups discuss 
+and brainstorm on 
+factors influencing 
+choice and design 
+of family house.
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Visual Aids 
+ Charts 
+ On-line learning
+platform e.g. You 
+Tube
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. outline the factors 
+influence the choice 
+of family house; 
+2. list and explain 
+factors influence the 
+design of family 
+house; 
+3. describe ways of 
+choosing a house 
+for family; 
+4. explain the 
+guidelines for 
+choosing a family 
+house.
 
 ## Suggested learning sequence (teacher-authored draft)
 

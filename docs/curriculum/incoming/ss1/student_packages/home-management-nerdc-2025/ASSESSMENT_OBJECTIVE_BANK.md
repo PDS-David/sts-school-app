@@ -154,7 +154,7 @@ Draft prompts: turn each source performance objective into a written, oral, diag
 - create a fabric swatch book or mood board, labelling each fibric with its fiber content, origin, and suggested use
 - carryout a simple tests on different fabrics to measure properties like absorbency and shrinkage
 - Use fabric paints to create designs or learn techniques like batik, tie-dye, or screen printing on fabric
-- embark on a field trip to a local textile manufacturer, weaving centre, or dry-cleaning centre to obtain more practical skills and an understanding of the textile industry
+- embark on a field trip to a local textile manufacturer, weaving center, or dry-cleaning center to obtain more physical practical skills and an understanding of the textile industry
 
 ## Topic 21 — Textiles II
 

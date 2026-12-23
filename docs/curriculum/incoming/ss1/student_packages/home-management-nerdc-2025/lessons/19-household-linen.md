@@ -21,9 +21,181 @@ Demonstrating proper laundry techniques/procedures different types of household 
 4. practice sewing skills to mend tears and sew on buttons to extend the life of linens
 5. demonstrate proper laundry techniques/procedur es like washing, drying, and ironing different types of household linen including stain removal for different types of stains
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Meaning and 
+importance of 
+household linen. 
+2. Types and uses of 
+household linen. 
+3. Selection and care 
+of household linen. 
+4. Repairs and storage 
+of household linen. 
+ 
+Skills 
+1. Practicing sewing 
+skills to mend tears 
+and sew on buttons 
+to extend the life of 
+linens. 
+2. Demonstrating 
+proper laundry 
+techniques/procedur
+es like washing, 
+drying, and ironing 
+different types of 
+household linen 
+including stain 
+removal for different 
+types of stains.
+Critical thinking as 
+students analyze and 
+evaluate major alternative 
+points of view while 
+discussing the meaning and 
+importance, types, uses of 
+household linen and factors 
+to consider when selecting 
+household linen. 
+Research and Problem 
+Solving as students explain 
+phenomena based on 
+findings from information 
+gathered or provided on 
+proper techniques/ 
+procedures like washing, 
+drying, and ironing different 
+types of household linen 
+including stain removal for 
+different types of stains. 
+Motivation as students 
+becomes 
+motivated to adopt and 
+promote proper techniques/ 
+procedures like washing, 
+drying, and ironing different 
+types of household linen 
+including stain removal for 
+different types of stains.
+
+## NERDC key competencies and values
+
+VALUES
+Critical thinking as 
+students analyze and 
+evaluate major alternative 
+points of view while 
+discussing the meaning and 
+importance, types, uses of 
+household linen and factors 
+to consider when selecting 
+household linen. 
+Research and Problem 
+Solving as students explain 
+phenomena based on 
+findings from information 
+gathered or provided on 
+proper techniques/ 
+procedures like washing, 
+drying, and ironing different 
+types of household linen 
+including stain removal for 
+different types of stains. 
+Motivation as students 
+becomes 
+motivated to adopt and 
+promote proper techniques/ 
+procedures like washing, 
+drying, and ironing different 
+types of household linen 
+including stain removal for 
+different types of stains.
+
+## NERDC learning activity (source text extraction)
+
+ACTIVITY
+Students are guided 
+to: 
+1. Participate in group 
+discussion on the 
+meaning and 
+importance, types, 
+uses of household 
+linen and factors to 
+consider when 
+selecting household 
+linen. 
+2. Individually practice 
+sewing skills to 
+mend tears and 
+sew on buttons to 
+extend the life of 
+linens. 
+3. In group research 
+and make 
+presentations to the 
+entire class on 
+proper techniques/ 
+procedures like 
+washing, drying, 
+and ironing 
+different types of 
+household linen 
+including stain 
+removal for 
+different types of 
+stains.
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Various types of
+fabrics 
+ Finished Linen
+Products (bed sheet, 
+towel, table clothes, 
+curtains etc.) 
+ Sewing and Repair
+Kits 
+ Pictures or charts
+showing different 
+types of linen, 
+patterns, and the 
+different rooms they 
+are used in 
+(bedroom, parlour, 
+kitchen etc.) 
+ Stain removers and
+washing agents. 
+ Video clips showing
+how to choose, care 
+for, and use 
+household linens
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. state the meaning 
+and importance of 
+household linen; 
+2. outline the different 
+types and uses of 
+household linen; 
+3. enumerate the 
+factors to consider 
+when selecting 
+household linen; 
+4. highlight 
+techniques/procedu
+res for proper 
+laundry of different 
+types of household 
+linen.
 
 ## Suggested learning sequence (teacher-authored draft)
 

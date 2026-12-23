@@ -22,9 +22,148 @@ Demonstrating good understanding of financial discipline
 5. create a savings card
 6. show how to carefully record savings
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Meaning and 
+Evolution of 
+money. 
+2. Uses of money. 
+3. Saving money: 
+● Meaning 
+● importance 
+● Methods of saving 
+money. 
+4. Sources of 
+funding for 
+textiles production 
+start-up:  
+● Personal sources 
+● Family sources. 
+ 
+Skills 
+1. Designing and 
+making savings 
+card. 
+2. Demonstrating how 
+to carefully record 
+savings.
+Collaboration as students 
+becomes open and responsive 
+to new and diverse 
+perspectives, while 
+brainstorming on the 
+meaning, origin and uses of 
+money.  
+Communication as students 
+communicates and conveys 
+confidently and effectively 
+information and ideas through 
+discussing on the importance 
+and methods of saving 
+money. 
+Creativity and Innovation 
+as students use a wide range 
+of idea-creation techniques to 
+design a savings card, and 
+demonstrate how to carefully 
+record their savings. 
+ICT and Digital 
+competences as students 
+use digital technology to 
+search online for information 
+on the sources of starting-up 
+funds.
+
+## NERDC key competencies and values
+
+VALUES
+Collaboration as students 
+becomes open and responsive 
+to new and diverse 
+perspectives, while 
+brainstorming on the 
+meaning, origin and uses of 
+money.  
+Communication as students 
+communicates and conveys 
+confidently and effectively 
+information and ideas through 
+discussing on the importance 
+and methods of saving 
+money. 
+Creativity and Innovation 
+as students use a wide range 
+of idea-creation techniques to 
+design a savings card, and 
+demonstrate how to carefully 
+record their savings. 
+ICT and Digital 
+competences as students 
+use digital technology to 
+search online for information 
+on the sources of starting-up 
+funds.
+
+## NERDC learning activity (source text extraction)
+
+Students are guided 
+to: 
+1. Brainstorm in 
+groups on the 
+meaning, origin and 
+uses of money.  
+2. Participate in a 
+group discussion on 
+the importance and 
+methods of saving 
+money. 
+3. design a savings 
+card, and 
+demonstrate how to 
+carefully record their 
+savings. 
+4. search online for 
+information on the 
+sources of funding 
+for textiles 
+production start-up.
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+● Samples of local 
+currencies in 
+different 
+denominations 
+● Samples of a piggy 
+banks 
+● Cardboard paper to 
+design a card for 
+recording savings 
+● Savings chart  
+● Digital devices
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. describe the 
+meaning, origin, 
+and uses of 
+money; 
+2. explain why it is 
+important to save 
+money;  
+3. enumerate the 
+sources of funds 
+for textiles 
+production start-
+up; 
+4. create savings 
+cards.
 
 ## Suggested learning sequence (teacher-authored draft)
 

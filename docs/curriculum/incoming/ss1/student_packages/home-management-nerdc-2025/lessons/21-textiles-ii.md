@@ -20,9 +20,137 @@ Utilizing different textile skills for economic sustainability
 3. practice using sewing machines for straight stitches and learn basic hand-sewing techniques for repairs and embellishments
 4. sew simple garments from a pattern, focusing on skills like attaching facings and fastenings neatly
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Skills 
+1. Creating textile 
+items using 
+fundamentals of 
+knitting and 
+crocheting. 
+2. embellishing fabric 
+through embroidery 
+or applique 
+techniques. 
+3. Using sewing 
+machines for 
+straight stitches and 
+learning basic hand-
+sewing techniques 
+for repairs and 
+embellishments. 
+4. Sewing simple 
+garments from a 
+pattern, focusing on 
+skills like attaching 
+facings and 
+fastenings neatly.
+
+## NERDC key competencies and values
+
+AND VALUES
+Creativity and 
+Innovation as 
+students use 
+imagination beyond 
+knowledge provided 
+to generate new ideas 
+to enrich learning 
+while practicing 
+knitting and 
+crocheting to create 
+items like throws or 
+other furnishings, 
+embellish fabric 
+through embroidery 
+or applique 
+techniques. 
+Perseverance as 
+students use textile 
+skills to make 
+different designs on 
+garments for 
+economic 
+sustainability.
+
+## NERDC learning activity (source text extraction)
+
+ACTIVITY
+Students are guided 
+to: 
+1. Individually practice 
+knitting and 
+crocheting to create 
+items like throws or 
+other furnishings, 
+embellish fabric 
+through embroidery 
+or applique 
+techniques. 
+2. Individually, use 
+sewing machines to 
+make straight 
+stitches and make 
+design a fabric using 
+embellishment 
+technique using 
+hand-sewing. 
+3. Make garments 
+from a pattern and 
+attach facings and 
+fastenings neatly.
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Various types of
+fabrics to help 
+students identify 
+and differentiate 
+them based on 
+fiber, weave, and 
+finish 
+ Sewing and
+construction tools 
+(measuring tapes, 
+scissors, pins, 
+needles, 
+dressmaker's 
+carbon, chalk, and 
+seam rippers) 
+ Sewing machines
+Irons, ironing 
+boards, and other 
+pressing equipment 
+for finishing 
+garments 
+ Photographs
+showing fabrics, 
+garments, and 
+techniques 
+ Posters and charts
+that summarize key 
+information on 
+textile types, care 
+symbols, or the 
+sewing process
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. create items using 
+knitting and 
+crocheting; 
+2. make different 
+embroidery designs 
+on fabric; 
+3. make garments 
+from a pattern and 
+attach facings and 
+fastenings neatly.
 
 ## Suggested learning sequence (teacher-authored draft)
 

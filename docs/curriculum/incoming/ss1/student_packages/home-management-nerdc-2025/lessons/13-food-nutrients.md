@@ -22,9 +22,154 @@ Identifying nutritional deficiencies or imbalances in a diet and develop solutio
 5. identify the six main classes of nutrients and their sources in common foods
 6. identify nutritional deficiencies or imbalances in a diet and develop solutions to correct them
 
-## NERDC content reference
+## NERDC knowledge and skills (source text extraction)
 
-Use the Knowledge and Skills column on the cited source page as the authoritative content outline. Check the rendered page image before final teacher approval.
+SKILLS
+Knowledge 
+1. Nutrients: 
+ Meaning 
+ Importance 
+ Classes 
+ Functions of
+nutrients. 
+2. Sources of different 
+food nutrients. 
+3. Deficiency diseases 
+of food nutrients. 
+4. Ways/methods of 
+retaining food 
+nutrients. 
+ 
+Skills 
+Identifying nutritional 
+deficiencies or 
+imbalances in a diet 
+and develop solutions 
+to correct them.
+
+## NERDC key competencies and values
+
+AND VALUES
+Communication as 
+students develop and 
+communicate formal 
+messages and speech 
+appropriate to the 
+target recipient or 
+audience on the 
+meaning and 
+importance of 
+nutrients in the body. 
+Leadership as 
+students set goals, 
+assign and execute 
+tasks successfully 
+while analyzing a 
+given meal plan to 
+determine if it is 
+balanced and meets 
+the body's nutritional 
+needs, compare the 
+nutritional value of 
+different foods within 
+the same food group.
+
+## NERDC learning activity (source text extraction)
+
+ACTIVITY
+ Charts showing
+Students are guided 
+to:
+classes of food web 
+chain 
+ Charts that
+1. Engage in group to 
+discuss the 
+meaning and 
+importance of 
+nutrients in the 
+body. 
+2. Brainstorm in 
+groups to analyze 
+a given meal plan 
+to determine if it is 
+balanced and 
+meets the body's 
+nutritional needs, 
+compare the 
+nutritional value of 
+different foods 
+within the same 
+food group. 
+3. Take turns in 
+groups to identify 
+classes of nutrients 
+and their sources 
+in common foods, 
+nutritional 
+imbalances in a 
+diet and develop 
+solutions to correct 
+them.
+categorize foods by 
+nutrient content 
+ Visual diagrams of
+the human body to 
+show how different 
+nutrients are used 
+and where they are 
+absorbed 
+ Worksheets for
+
+## NERDC teaching and learning resources
+
+LEARNING 
+RESOURCES
+ Charts showing
+classes of food web 
+chain 
+ Charts that
+categorize foods by 
+nutrient content 
+ Visual diagrams of
+the human body to 
+show how different 
+nutrients are used 
+and where they are 
+absorbed 
+ Worksheets for
+students to practice 
+identifying nutrients 
+in a given meal, 
+planning a balanced 
+diet, or calculating 
+nutrient intake
+
+## NERDC evaluation guide (source text extraction)
+
+GUIDE
+Students to: 
+1. describe the 
+meaning and 
+importance of 
+nutrients in the 
+body; 
+2. outline specific 
+classes and 
+functions of each 
+nutrient class in the 
+body; 
+3. sort foods into 
+groups based on 
+their primary 
+nutrients; 
+4. enumerate 
+nutritional 
+deficiencies or 
+imbalances in a diet 
+and develop 
+solutions to correct 
+them.
 
 ## Suggested learning sequence (teacher-authored draft)
 
