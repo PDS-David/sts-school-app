@@ -178,3 +178,9 @@ Three additional lessons now cover Crude Oil and Petrochemicals, Refining Crude 
 
 Four lessons now cover Geometric Construction: Circles, Triangles, Polygons and Plane Figures. The source pages were visually inspected and construction steps were checked. The Intermediate Science package now has 24/42 topics authored and 18 remaining. See `student_packages/intermediate-science/TOPIC_REGISTER.csv` and `VALIDATION.md`. No production import occurred.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science Topics 25–29 update
+
+Five additional lessons now cover the Mobile Phone Stand Project, Woodwork Tools, Woodwork Machines, Metalwork Machines and Belt and Chain Drives. Source pages were visually inspected; safety and maintenance guidance is included. The Intermediate Science package now has 29/42 topics authored and 13 remaining. See `student_packages/intermediate-science/TOPIC_REGISTER.csv` and `VALIDATION.md`. No production import occurred.
+
