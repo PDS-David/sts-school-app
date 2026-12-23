@@ -10,9 +10,9 @@
 
 | Disposition | Objectives | Meaning |
 |---|---:|---|
-| SUPPORTED | 14 | Existing lesson evidence directly addresses the objective at theory/assessment level; practical observation may still be required where the verb demands performance. |
-| PARTIAL | 40 | Relevant lesson content exists but does not fully meet the stated scope, assessment or practical demand. |
-| UNRESOLVED | 24 | No sufficient lesson/assessment evidence is currently identified. |
+| SUPPORTED | 12 | Existing lesson evidence directly addresses the objective at theory/assessment level; practical observation may still be required where the verb demands performance. |
+| PARTIAL | 36 | Relevant lesson content exists but does not fully meet the stated scope, assessment or practical demand. |
+| UNRESOLVED | 30 | No sufficient lesson/assessment evidence is currently identified. |
 | **Total** | **78** | Objective-level screening; not approval or delivery certification. |
 
 **Package snapshot:** `backend/src/db/ss1/subjects/biology.json` contains 48 authored/supplementary lessons, 104 legacy coverage rows and 124 open items. Package status is `IMPLEMENTED`, but that historical status does not mean the October 2025 revised NERDC objectives are all covered. This crosswalk does not change package approval, verification or delivery states.
