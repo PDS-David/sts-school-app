@@ -7,7 +7,7 @@
 
 The legacy school subject is labelled **Basic Science**. The revised NERDC JSS subject is **Intermediate Science**. The official subject list confirms the revised name; this package uses the NERDC subject name and preserves the legacy label only for crosswalks. It does not change the application's subject catalogue or navigation.
 
-The full NERDC source contains 42 topics (printed pages 1–52). `TOPIC_REGISTER.csv` lists all 42 topics and their physical PDF page locators. Six topics now have authored lessons: Drought, Deforestation, Oil Spillage, Growth and Developmental Changes, Growth and Developmental Stages of Plants, and Growth and Developmental Stages of Animals. The First-Term Week 6 gap in the legacy Basic Science scheme is separately filled by `../basic-science/WEEK6_GROWTH_AND_DEVELOPMENTAL_CHANGES.md`. The remaining 36 topics are tracked as not yet authored; they are not represented as complete.
+The full NERDC source contains 42 topics (printed pages 1–52). `TOPIC_REGISTER.csv` lists all 42 topics and their physical PDF page locators. Nine topics now have authored lessons: Drought, Deforestation, Oil Spillage, Growth and Developmental Changes, Growth and Developmental Stages of Plants, and Growth and Developmental Stages of Animals. The First-Term Week 6 gap in the legacy Basic Science scheme is separately filled by `../basic-science/WEEK6_GROWTH_AND_DEVELOPMENTAL_CHANGES.md`. The remaining 36 topics are tracked as not yet authored; they are not represented as complete.
 
 ## Current lesson inventory
 
@@ -16,8 +16,11 @@ The full NERDC source contains 42 topics (printed pages 1–52). `TOPIC_REGISTER
 | Drought | 1 | 01-drought.md | Complete |
 | Deforestation | 2 | 02-deforestation.md | Complete |
 | Oil Spillage | 3 | 03-oil-spillage.md | Complete |
+| Habitat | 4 | 04-habitat.md | Complete |
+| Relationships Between Organisms in the Same Habitat | 5 | 05-relationships-between-organisms.md | Complete |
+| Uniqueness of Humans | 6 | 06-uniqueness-of-humans.md | Complete |
 | Growth and Developmental Changes | 7 | ../basic-science/WEEK6_GROWTH_AND_DEVELOPMENTAL_CHANGES.md | Complete |
 | Growth and Developmental Stages of Plants | 9 | PLANT_GROWTH_AND_DEVELOPMENTAL_STAGES.md | Complete |
 | Growth and Developmental Stages of Animals | 11 | ANIMAL_GROWTH_AND_DEVELOPMENTAL_STAGES.md | Complete |
 
-**Completion:** 6/42 NERDC topics authored; 36 topics remain. The full source inventory is in `TOPIC_REGISTER.csv`.
+**Completion:** 9/42 NERDC topics authored; 33 topics remain. The full source inventory is in `TOPIC_REGISTER.csv`.
