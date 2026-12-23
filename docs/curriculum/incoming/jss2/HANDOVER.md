@@ -90,3 +90,16 @@ The package includes historical safeguards, including the distinction between th
 A separate JSS2 integration-branch workflow run (#295, Actions run `51249953977`) completed successfully after correcting an obsolete fixed-count assertion in the source-material workflow. The intake audit now compares the manifest's recorded file count with the actual incoming-file inventory rather than assuming a historical count of 14. Both the official NERDC source-material extraction job and the JSS2 source-archive audit job passed, including importer dry-run, refreshed-inventory checks and regression suites.
 
 This verifies that workflow run on the integration branch only. It does not close the school/subject approval items above, make the candidate lesson packages student-ready, or authorize an import. The separate PRs still require branch reconciliation and review before integration.
+
+
+## Objective evidence registers and verification — 2026-12-23
+
+Added `EVIDENCE_COMPLETION_REGISTER.csv` to the three candidate packages:
+
+- Computer Studies: 30 objective/evidence rows; authored-equivalent outcomes remain pending subject review.
+- English Studies: 49 NERDC-paraphrased objective/evidence rows.
+- Nigerian History: 29 NERDC-paraphrased objective/evidence rows.
+
+All 108 evidence records have stable IDs, topic IDs, lesson-file locators and evidence expectations. Completion status is `not_assessed`; teacher/subject review is pending. Regression tests assert one-to-one objective/evidence ID alignment, uniqueness, resolvable lesson paths and the unassessed state.
+
+The package/integrity workflow [#51255390453](https://github.com/PDS-David/sts-school-app/actions/runs/51255390453) passed, including the three JSS2 package/evidence test suites. This validates package structure and locators, not subject-lead approval or learner release.
