@@ -42,6 +42,8 @@ services:
         fromDatabase:
           name: sts-school-staging-db
           property: connectionString
+      - key: DATABASE_SSL
+        value: "false"
       - key: RATE_LIMIT_REDIS_URL
         fromService:
           type: keyvalue
