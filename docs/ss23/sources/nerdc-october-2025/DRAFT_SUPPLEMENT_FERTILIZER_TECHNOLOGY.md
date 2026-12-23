@@ -237,6 +237,17 @@ These questions are newly authored for this draft and are not represented as ver
 
 **Total: 25 marks.** The assessment tests source and nutrient-composition classification. It does not close the NERDC “according to purpose” objective; that requires the subject-lead decision and a separately approved assessment item.
 
+## Objective-level traceability
+
+| Objective ID | NERDC performance objective | Draft lesson evidence | Current disposition / evidence still required |
+|---|---|---|---|
+| AG2-NERDC-PO-04-01 | Explain the meaning of fertilizer and purpose of fertilizer application. | Sections 1 and 8; authored Question 1. | Draft coverage; subject-lead review and a marked explanation of purpose are required. |
+| AG2-NERDC-PO-04-02 | Classify fertilizers according to purpose. | Section 4 identifies a possible purpose-based classification but does not prescribe categories. | **Not closed.** Subject lead must resolve the NERDC wording against its content column, which instead describes source and nutrient-composition classifications; then approve categories and a matching assessment. |
+| AG2-NERDC-PO-04-03 | Mention the advantages and disadvantages of fertilizer application to agriculture. | Section 6; authored Question 6. | Draft coverage; subject-lead review and a marked balanced comparison are required. |
+| AG2-NERDC-PO-04-04 | Discuss methods of fertilizer application and methods of storage. | Sections 5 and 7; authored Questions 4–5. | Draft coverage; agronomy/safety review and a marked application/storage scenario are required. |
+
+**Safety boundary:** this lesson does not authorise learners to handle or apply fertilizer. Any school demonstration requires approved materials, teacher control, appropriate PPE, hygiene, storage and disposal arrangements, and locally verified product instructions.
+
 ## Evidence and approval required before package integration
 
 - Subject lead confirms the purpose-based classification categories required by the NERDC performance objective.
