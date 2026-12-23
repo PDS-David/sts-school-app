@@ -90,3 +90,13 @@ The original ZIP is not mounted in this follow-up execution environment, so the 
 - Factual clarifications include decimal versus binary storage prefixes (NIST/IEC), architecture-dependent word size and qualified ROM behaviour.
 - The original PPTX itself remains unsupported by the importer. No DOCX conversion, importer rows, database writes or student-facing release are claimed.
 - Subject-lead review, visual inspection of all slide figures, local equipment/safety review and approval of the Week 9 mapping remain outstanding.
+
+## English Studies NERDC source package — 2026-12-23
+
+- Official September 2025 JSS 2 English Studies PDF: 34 pages; recorded SHA-256 `4f845ccc7fffe91185b14488bdb3c3763dd9cb978ed29d98a085a66732c00037`.
+- Official topic index: 20 topics, printed pages 1–20 (physical PDF pages 13–32).
+- Draft package: 20 topic lesson files, 49 unique paraphrased source-objective IDs, page-level source locators, school-note crosswalk and a 20-topic assessment bank.
+- NERDC term allocation is `NOT_SPECIFIED`; no school term or week was inferred from topic order.
+- The existing school e-note has four T1 sections (Weeks 2–5). These are preserved as legacy source items and not automatically treated as direct equivalents of NERDC topics.
+- **T1 coverage remains incomplete at school scheme level:** Weeks 1 and 6–12 are not present in the existing school e-note. The new NERDC topic package supplies subject-level content but does not resolve which topics the school intends to teach in each term/week.
+- Subject-lead review, detailed school-source comparison, term/week allocation, assessment approval and evidence/completion register sign-off remain open.
