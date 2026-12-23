@@ -107,6 +107,9 @@ export function createPostgresRateLimitStore(namespace: string): Store {
   let windowMs = 60_000;
 
   return {
+    // express-rate-limit uses the store prefix to distinguish independent
+    // namespaces when multiple limiters run for the same request/IP.
+    prefix: namespace,
     init(options: Options) {
       if (Number.isFinite(options.windowMs) && options.windowMs > 0) {
         windowMs = Math.ceil(options.windowMs);
