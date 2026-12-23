@@ -165,3 +165,12 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - Added current NNPC evidence for refinery locations and status. Lessons explicitly distinguish where a refinery is located from whether it is currently operating; no unsupported operational claim is made.
 - Updated the Intermediate Science topic register, README, validation report and supplementary content register. The package now has 20/42 topics authored; 22 remain open.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science Topics 21–24 completion
+
+- Added lessons for Geometric Construction: Circles (Topic 21), Triangles (Topic 22), Polygons (Topic 23) and Plane Figures (Topic 24).
+- Visually inspected the source topic tables on PDF pages 42, 44, 45 and 46. Each lesson includes source locators, objectives, worked construction steps, learner activities, assessment and keyed answers/marking guide.
+- Added full circumcircle and incircle construction steps; circle tangent/normal construction; regular polygon central-angle method; and equal-area and radial-line enlargement/reduction methods.
+- Updated the Intermediate Science topic register, README, validation report and supplementary content register. The package now has 24/42 topics authored; 18 remain open.
+
