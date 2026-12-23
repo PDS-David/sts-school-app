@@ -7,7 +7,7 @@
 
 The legacy school subject is labelled **Basic Science**. The revised NERDC JSS subject is **Intermediate Science**. The official subject list confirms the revised name; this package uses the NERDC subject name and preserves the legacy label only for crosswalks. It does not change the application's subject catalogue or navigation.
 
-The full NERDC source contains 42 topics (printed pages 1–52). `TOPIC_REGISTER.csv` lists all 42 topics and their physical PDF page locators. Twenty topics now have authored lessons: Drought, Deforestation, Oil Spillage, Growth and Developmental Changes, Growth and Developmental Stages of Plants, and Growth and Developmental Stages of Animals. The First-Term Week 6 gap in the legacy Basic Science scheme is separately filled by `../basic-science/WEEK6_GROWTH_AND_DEVELOPMENTAL_CHANGES.md`. The remaining 36 topics are tracked as not yet authored; they are not represented as complete.
+The full NERDC source contains 42 topics (printed pages 1–52). `TOPIC_REGISTER.csv` lists all 42 topics and their physical PDF page locators. Twenty-four topics now have authored lessons: Drought, Deforestation, Oil Spillage, Growth and Developmental Changes, Growth and Developmental Stages of Plants, and Growth and Developmental Stages of Animals. The First-Term Week 6 gap in the legacy Basic Science scheme is separately filled by `../basic-science/WEEK6_GROWTH_AND_DEVELOPMENTAL_CHANGES.md`. The remaining 36 topics are tracked as not yet authored; they are not represented as complete.
 
 ## Current lesson inventory
 
@@ -30,8 +30,12 @@ The full NERDC source contains 42 topics (printed pages 1–52). `TOPIC_REGISTER
 | Crude Oil and Petrochemicals | 23 | 18-crude-oil-and-petrochemicals.md | Complete |
 | Refining Crude Oil | 24 | 19-refining-crude-oil.md | Complete |
 | Technology Materials | 26 | 20-technology-materials.md | Complete |
+| Geometric Construction: Circles | 28 | 21-geometric-construction-circles.md | Complete |
+| Geometric Construction: Triangles | 30 | 22-geometric-construction-triangles.md | Complete |
+| Geometric Construction: Polygons | 31 | 23-geometric-construction-polygons.md | Complete |
+| Geometric Construction: Plane Figures | 32 | 24-geometric-construction-plane-figures.md | Complete |
 | Growth and Developmental Changes | 7 | ../basic-science/WEEK6_GROWTH_AND_DEVELOPMENTAL_CHANGES.md | Complete |
 | Growth and Developmental Stages of Plants | 9 | PLANT_GROWTH_AND_DEVELOPMENTAL_STAGES.md | Complete |
 | Growth and Developmental Stages of Animals | 11 | ANIMAL_GROWTH_AND_DEVELOPMENTAL_STAGES.md | Complete |
 
-**Completion:** 20/42 NERDC topics authored; 22 topics remain. The full source inventory is in `TOPIC_REGISTER.csv`.
+**Completion:** 24/42 NERDC topics authored; 18 topics remain. The full source inventory is in `TOPIC_REGISTER.csv`.
