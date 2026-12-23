@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -26,26 +26,36 @@ export default function ReportSubmissionInboxScreen() {
   const [working, setWorking] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const loadVersion = useRef(0);
 
   const load = useCallback(async (silent = false) => {
-    if (!selectedSchoolCode) { setSubmissions([]); setLoading(false); setRefreshing(false); return; }
+    const version = ++loadVersion.current;
+    if (!selectedSchoolCode) { setSubmissions([]); setLoading(false); setRefreshing(false); setError(''); return; }
     if (silent) setRefreshing(true);
-    else setLoading(true);
+    else { setLoading(true); setRefreshing(false); setSubmissions([]); }
     setError('');
     try {
       const { data } = await api.get('/report-submissions', {
         params: { school_code: selectedSchoolCode, status: statusFilter },
       });
+      if (version !== loadVersion.current) return;
       setSubmissions(Array.isArray(data?.submissions) ? data.submissions : []);
     } catch (e: any) {
+      if (version !== loadVersion.current) return;
       setError(e?.response?.data?.error ?? 'Could not load teacher report submissions.');
     } finally {
-      if (silent) setRefreshing(false);
-      else setLoading(false);
+      if (version === loadVersion.current) {
+        setRefreshing(false);
+        setLoading(false);
+      }
     }
   }, [selectedSchoolCode, statusFilter]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    // Ignore responses from a previous school/filter or an unmounted screen.
+    return () => { ++loadVersion.current; };
+  }, [load]);
 
   const download = async (item: any) => {
     setWorking(item.id);
