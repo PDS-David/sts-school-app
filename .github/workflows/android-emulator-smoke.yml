@@ -6,6 +6,7 @@ on:
     branches:
       - master
       - qa/android-emulator-aosp-smoke-20261223
+      - qa/android-emulator-kvm-smoke-20261223
     paths:
       - 'mobile/**'
       - 'package.json'
@@ -45,6 +46,10 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0 emulator system-images;android-35;default;x86_64'
+      - name: Verify hardware-accelerated emulator support
+        run: |
+          test -e /dev/kvm || { echo 'KVM is unavailable on this runner; refusing a TCG-only launch test that has already produced a false startup failure.'; exit 1; }
+          emulator -accel-check
       - name: Generate Android native project
         working-directory: mobile
         run: npx expo prebuild --platform android --non-interactive
@@ -62,15 +67,13 @@ jobs:
       - name: Install and launch APK on Android emulator
         timeout-minutes: 45
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 35
           arch: x86_64
           target: default
           profile: pixel_2
           emulator-boot-timeout: 900
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -no-sim -memory 3072 -cores 2 -gpu swiftshader_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -no-sim -memory 4096 -cores 2 -gpu swiftshader_indirect
           disable-animations: false
           script: bash .github/scripts/android-emulator-smoke.sh
       - name: Upload APK and emulator diagnostics
