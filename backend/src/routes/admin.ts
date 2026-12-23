@@ -510,10 +510,28 @@ router.post('/users/:id/reissue-activation-code', async (req, res) => {
 
 router.put('/users/:id', async (req, res) => {
   const { full_name, role, school_code, assigned_class, assigned_class_names, assigned_subject_ids, assigned_class_subjects, is_active, phone, email, access_expires_at, clear_expiry, revocation_reason } = req.body ?? {};
-  const schoolCodeN = blankToNull(school_code);
+  const hasSchoolCode = school_code !== undefined;
+  const hasPhone = phone !== undefined;
+  const hasEmail = email !== undefined;
+  if (hasSchoolCode && school_code !== null && typeof school_code !== 'string') {
+    return res.status(400).json({ error: 'school_code must be a string or null.' });
+  }
+  const schoolCodeN = blankToNull(typeof school_code === 'string' ? school_code.trim() : school_code);
   const assignedClassN = blankToNull(assigned_class);
-  const phoneN = blankToNull(phone);
-  const emailN = blankToNull(email);
+  if (phone !== undefined && phone !== null && typeof phone !== 'string') {
+    return res.status(400).json({ error: 'phone must be a string or null.' });
+  }
+  const phoneN = blankToNull(typeof phone === 'string' ? phone.trim() : phone);
+  if (phoneN !== null && (typeof phoneN !== 'string' || phoneN.replace(/\D/g, '').length < 10 || phoneN.replace(/\D/g, '').length > 15)) {
+    return res.status(400).json({ error: 'Phone number must contain 10 to 15 digits, or be explicitly cleared.' });
+  }
+  if (email !== undefined && email !== null && typeof email !== 'string') {
+    return res.status(400).json({ error: 'email must be a string or null.' });
+  }
+  const emailN = blankToNull(typeof email === 'string' ? email.trim() : email);
+  if (emailN !== null && (typeof emailN !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailN))) {
+    return res.status(400).json({ error: 'A valid email address is required, or explicitly clear the field.' });
+  }
   const reactivating = is_active === true;
   const hasSubjectIds = assigned_subject_ids !== undefined;
   const hasClassNames = assigned_class_names !== undefined;
@@ -544,7 +562,18 @@ router.put('/users/:id', async (req, res) => {
         return { user: null, conflict: 'Rejected teacher registrations must be restored to review, not reactivated as ordinary accounts.' };
       }
       const nextRole = role ?? current.role;
-      const nextSchool = schoolCodeN ?? current.school_code;
+      if (hasSchoolCode && schoolCodeN === null && current.school_code !== null && nextRole !== 'finance_admin') {
+        throw new TeacherAssignmentValidationError('A school assignment cannot be cleared for this role. Select a valid school instead.');
+      }
+      if (hasSchoolCode && schoolCodeN !== null) {
+        const { rows: validSchools } = await client.query('SELECT code FROM schools WHERE code=$1', [schoolCodeN]);
+        if (!validSchools.length) {
+          throw new TeacherAssignmentValidationError('The selected school_code does not identify an existing school.');
+        }
+      }
+      const nextSchool = nextRole === 'finance_admin'
+        ? null
+        : (hasSchoolCode ? schoolCodeN : current.school_code);
       const teacherClassExplicit = nextRole === 'teacher' && hasAssignedClass;
       const nextClass = (nextRole === 'admin' || nextRole === 'finance_admin')
         ? null
@@ -660,21 +689,23 @@ router.put('/users/:id', async (req, res) => {
         `UPDATE users SET full_name=COALESCE($1,full_name), role=COALESCE($2,role),
            username=COALESCE($16,username),
            can_manage_all_schools=CASE WHEN COALESCE($2,role)='admin' THEN can_manage_all_schools ELSE FALSE END,
-           school_code=COALESCE($3,school_code),
+           school_code=CASE WHEN $17 THEN $3 ELSE school_code END,
            assigned_class=CASE WHEN COALESCE($2,role) IN ('admin','finance_admin') THEN NULL
                                WHEN $15 THEN $4
-                               ELSE COALESCE($4,assigned_class) END,
+                               ELSE assigned_class END,
            assigned_class_names=CASE WHEN COALESCE($2,role) IN ('admin','finance_admin') THEN '{}'::text[]
                                      WHEN $13 THEN $14::text[] ELSE assigned_class_names END,
            is_active=COALESCE($5,is_active),
-           phone=COALESCE($6,phone), email=COALESCE($7,email),
+           phone=CASE WHEN $18 THEN $6 ELSE phone END,
+           email=CASE WHEN $19 THEN $7 ELSE email END,
            access_expires_at = CASE WHEN $9 THEN NULL ELSE COALESCE($8, access_expires_at) END,
            revocation_reason = CASE WHEN $11 THEN NULL ELSE COALESCE($12, revocation_reason) END
          WHERE id=$10 RETURNING id,username,role,is_active,access_expires_at,revocation_reason`,
-        [full_name, role, schoolCodeN, assignedClassN, is_active, phoneN, emailN,
+        [full_name, role, nextRole === 'finance_admin' ? null : schoolCodeN, assignedClassN, is_active, phoneN, emailN,
          access_expires_at === undefined ? null : normalizeAccessExpiry(access_expires_at),
          shouldClearExpiry, req.params.id, reactivating, revocation_reason ?? null,
-         hasClassNames || convertedType, nextClassNames, teacherClassExplicit, nextUsername],
+         hasClassNames || convertedType, nextClassNames, teacherClassExplicit, nextUsername,
+         hasSchoolCode || nextRole === 'finance_admin', hasPhone, hasEmail],
       );
       if (!rows[0]) return { user: null };
       if (nextUsername && nextUsername !== current.username) {

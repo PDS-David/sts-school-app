@@ -234,8 +234,8 @@ test('teacher access expiry survives profile edits and clears only on explicit a
     );
     classId = Number(classes[0].id);
     await query(
-      'UPDATE users SET assigned_class=$2,access_expires_at=$3::date WHERE id=$1',
-      [teacher.id, className, '2027-01-15'],
+      'UPDATE users SET assigned_class=$2,access_expires_at=$3::date,phone=$4,email=$5 WHERE id=$1',
+      [teacher.id, className, '2027-01-15', '08012345678', 'expiry.teacher@example.test'],
     );
     const started = await startServer();
     server = started.server;
@@ -246,6 +246,39 @@ test('teacher access expiry survives profile edits and clears only on explicit a
     });
 
     assert.equal((await put({ full_name: 'Updated Teacher Profile' })).status, 200);
+    const preservedProfile = await query('SELECT school_code,assigned_class,phone,email FROM users WHERE id=$1', [teacher.id]);
+    assert.equal(preservedProfile.rows[0].school_code, 'primary',
+      'an omitted school_code must preserve the existing school assignment');
+    assert.equal(preservedProfile.rows[0].assigned_class, className,
+      'an omitted assigned_class must preserve the existing class assignment');
+    assert.equal(preservedProfile.rows[0].phone, '08012345678',
+      'an unrelated profile edit must not erase the saved phone');
+    assert.equal(preservedProfile.rows[0].email, 'expiry.teacher@example.test',
+      'an omitted email must preserve the saved address');
+
+    assert.equal((await put({ phone: null })).status, 200,
+      'an explicit null phone value is a deliberate clear');
+    let contact = await query('SELECT phone,email FROM users WHERE id=$1', [teacher.id]);
+    assert.equal(contact.rows[0].phone, null);
+    assert.equal(contact.rows[0].email, 'expiry.teacher@example.test');
+
+    assert.equal((await put({ phone: '08012345679', email: 'changed.teacher@example.test' })).status, 200);
+    contact = await query('SELECT phone,email FROM users WHERE id=$1', [teacher.id]);
+    assert.equal(contact.rows[0].phone, '08012345679');
+    assert.equal(contact.rows[0].email, 'changed.teacher@example.test');
+
+    assert.equal((await put({ phone: '' })).status, 200,
+      'an explicitly empty phone field is normalized to SQL NULL');
+    contact = await query('SELECT phone,email FROM users WHERE id=$1', [teacher.id]);
+    assert.equal(contact.rows[0].phone, null);
+    assert.equal(contact.rows[0].email, 'changed.teacher@example.test');
+
+    assert.equal((await put({ email: '' })).status, 200,
+      'an explicitly empty email field is normalized to SQL NULL');
+    contact = await query('SELECT phone,email FROM users WHERE id=$1', [teacher.id]);
+    assert.equal(contact.rows[0].phone, null);
+    assert.equal(contact.rows[0].email, null);
+
     assert.equal((await put({ access_expires_at: '2027-01-15' })).status, 200);
     let expiry = await query('SELECT access_expires_at FROM users WHERE id=$1', [teacher.id]);
     assert.equal(new Date(expiry.rows[0].access_expires_at).toISOString(), '2027-01-16T00:00:00.000Z',
@@ -388,5 +421,51 @@ test('school-bound administrators cannot access operational records outside thei
     if (classIds.length) await query('DELETE FROM class_access_codes WHERE school_code IN (\'primary\',\'secondary\') AND class_name=$1', [className]);
     if (classIds.length) await query('DELETE FROM classes WHERE id=ANY($1::int[])', [classIds]);
     await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[globalAdmin.id, primaryAdmin.id]]);
+  }
+});
+
+
+test('admin user edits preserve nullable fields and validate explicit school changes', async () => {
+  const actor = await createUser('null-integrity-actor', 'admin', null, 'test-hash');
+  const target = await createUser('null-integrity-target', 'admin', null, 'test-hash');
+  let server: Server | undefined;
+  try {
+    const started = await startServer();
+    server = started.server;
+    const put = (body: Record<string, unknown>) => fetch(started.baseUrl + '/users/' + target.id, {
+      method: 'PUT',
+      headers: { Authorization: 'Bearer ' + actor.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    assert.equal((await put({ full_name: 'Edited Null Assignment User' })).status, 200);
+    let fields = await query('SELECT school_code,assigned_class,phone,email FROM users WHERE id=$1', [target.id]);
+    assert.equal(fields.rows[0].school_code, null, 'SQL NULL school_code must remain NULL when omitted');
+    assert.equal(fields.rows[0].assigned_class, null, 'SQL NULL assigned_class must remain NULL when omitted');
+    assert.equal(fields.rows[0].phone, null, 'SQL NULL phone must remain NULL when omitted');
+    assert.equal(fields.rows[0].email, null, 'SQL NULL email must remain NULL when omitted');
+
+    assert.equal((await put({ school_code: 'primary' })).status, 200,
+      'a valid, explicit school replacement is accepted');
+    fields = await query('SELECT school_code,assigned_class,phone,email FROM users WHERE id=$1', [target.id]);
+    assert.equal(fields.rows[0].school_code, 'primary');
+    assert.equal(fields.rows[0].assigned_class, null);
+    assert.equal(fields.rows[0].phone, null);
+    assert.equal(fields.rows[0].email, null);
+
+    assert.equal((await put({ school_code: null })).status, 400,
+      'clearing an assigned school is rejected for a non-finance role');
+    fields = await query('SELECT school_code,assigned_class,phone,email FROM users WHERE id=$1', [target.id]);
+    assert.equal(fields.rows[0].school_code, 'primary',
+      'an invalid explicit clearing operation must not mutate the stored school');
+    assert.equal(fields.rows[0].assigned_class, null);
+    assert.equal(fields.rows[0].phone, null);
+    assert.equal(fields.rows[0].email, null);
+  } finally {
+    if (server) {
+      server.closeAllConnections();
+      await new Promise<void>(resolve => server!.close(() => resolve()));
+    }
+    await query('DELETE FROM users WHERE id=ANY($1::uuid[])', [[target.id, actor.id]]);
   }
 });
