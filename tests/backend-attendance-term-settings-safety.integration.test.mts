@@ -95,12 +95,12 @@ async function withFixture(
   try {
     await query("UPDATE terms SET is_current=FALSE WHERE school_code IN ('primary','secondary')");
     const { rows: pt } = await query(
-      `INSERT INTO terms(name,academic_year,school_code,days_opened,next_term_begins,is_current)
-       VALUES('1st Term',$1,'primary',$2,$3,TRUE) RETURNING id`, [year, daysOpened, nextTerm]);
+      `INSERT INTO terms(name,academic_year,school_code,days_opened,next_term_begins,is_current,start_date,end_date)
+       VALUES('1st Term',$1,'primary',$2,$3,TRUE,DATE '2026-09-01',DATE '2026-12-31') RETURNING id`, [year, daysOpened, nextTerm]);
 
     const { rows: st } = await query(
-      `INSERT INTO terms(name,academic_year,school_code,days_opened,next_term_begins,is_current)
-       VALUES('1st Term',$1,'secondary',$2,'Secondary date',TRUE) RETURNING id`, [year, daysOpened]);
+      `INSERT INTO terms(name,academic_year,school_code,days_opened,next_term_begins,is_current,start_date,end_date)
+       VALUES('1st Term',$1,'secondary',$2,'Secondary date',TRUE,DATE '2026-09-01',DATE '2026-12-31') RETURNING id`, [year, daysOpened]);
 
     const termId = Number(pt[0].id);
     const otherSchoolTermId = Number(st[0].id);
