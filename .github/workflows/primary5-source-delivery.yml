@@ -25,6 +25,6 @@ jobs:
         with:
           node-version: 22
       - name: Install backend dependencies
-        run: npm ci --prefix backend
+        run: npm install --prefix backend --no-audit --no-fund
       - name: Test Primary 5 source delivery gate and backend build
         run: npm run test:primary5 --prefix backend
