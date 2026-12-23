@@ -24,7 +24,7 @@ testRunner('administrator calendar configuration drives attendance dates and pre
   const suffix = randomUUID();
   const pastOpenDay = lagosDate(-2);
   const futureOpenDay = lagosDate(3);
-  const missingDate = lagosDate(1);
+  const missingDate = lagosDate(-1);
   const pastHoliday = lagosDate(-3);
   const futureHoliday = lagosDate(4);
   const pastClosed = lagosDate(-4);
