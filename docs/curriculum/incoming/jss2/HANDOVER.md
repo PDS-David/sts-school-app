@@ -128,3 +128,12 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - The missing legacy Basic Science First-Term Week 6 slot remains filled by the separate Growth and Developmental Changes lesson (NERDC Intermediate Science Topic 7).
 - Updated `JSS2_SUPPLEMENTARY_CONTENT_REGISTER.csv` and the Intermediate Science validation report. No production import or subject-catalogue/navigation change occurred.
 
+
+
+## 2026-12-23 Agent 1 Intermediate Science Topics 4–6 completion
+
+- Added source-backed JSS 2 Intermediate Science lessons for Habitat (Topic 4), Relationships Between Organisms in the Same Habitat (Topic 5) and Uniqueness of Humans (Topic 6).
+- The source topic tables on owner-uploaded PDF pages 18–20 were visually inspected. Each lesson has the NERDC printed-page locator, performance objectives, original teaching content, learning activities, assessment and model answers.
+- The Habitat lesson clarifies the source's “air or tree (arboreal)” wording; the Uniqueness of Humans lesson avoids the scientifically inaccurate absolute claim that no other animal communicates or uses tools.
+- Updated `TOPIC_REGISTER.csv`, `JSS2_SUPPLEMENTARY_CONTENT_REGISTER.csv`, README and validation report. The Intermediate Science package now has 9/42 topics authored; 33 remain open.
+
