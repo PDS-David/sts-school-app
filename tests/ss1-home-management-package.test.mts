@@ -17,6 +17,10 @@ test('SS1 Home Management has all 38 NERDC topics and individual lesson drafts',
     const body = readFileSync(path.join(pkg, 'lessons', name), 'utf8');
     assert.match(body, /Source locator:/);
     assert.match(body, /Source performance objectives/);
+    assert.match(body, /NERDC knowledge and skills/);
+    assert.match(body, /NERDC learning activity/);
+    assert.match(body, /NERDC evaluation guide/);
+    assert.doesNotMatch(body, /Not separately stated on this page/);
     assert.match(body, /Assessment and evidence/);
     assert.match(body, /subject-lead approval pending/);
     assert.match(body, /School term\/week:\*\* Not assigned/);
