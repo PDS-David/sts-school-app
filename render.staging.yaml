@@ -1,4 +1,5 @@
 # Isolated disposable staging only; never connected to production data.
+# Retry after the authenticated AI endpoint and rate-limit namespace corrections.
 services:
   - type: keyvalue
     name: sts-school-staging-kv
