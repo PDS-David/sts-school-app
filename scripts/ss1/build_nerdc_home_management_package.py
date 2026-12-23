@@ -67,8 +67,8 @@ def objectives_for(page,printed):
     }
     return [(n,corrections.get((printed,n),v)) for n,v in out]
 def header_value(page,label):
-    pattern = r"Learning Outcomes?\\s*:?" if label.lower() == "learning outcome" else rf"{re.escape(label)}\\s*:?"
-    m=re.search(pattern + r"\\s*([^\\n]+)",page.get_text("text"),re.I)
+    pattern = r"Learning Outcomes?\s*:?" if label.lower() == "learning outcome" else rf"{re.escape(label)}\s*:?"
+    m=re.search(pattern + r"\s*([^\n]+)",page.get_text("text"),re.I)
     return m.group(1).strip() if m else "Not separately stated on this page"
 def clean_column(page,xmin,xmax):
     values=[]
@@ -115,9 +115,9 @@ def main():
         if not objs: raise SystemExit(f"No objectives extracted for topic {n}: {title}")
         tid=f"SS1-HM-NERDC25-T{n:02d}"
         topics.append([tid,"SS1","Home Management","October 2025",n,theme,title,printed,end_printed,physical,end_physical,"NERDC_SOURCE"])
-        source_content = "\\n\\n".join("\\n".join(clean_column(pg,220,370)) for pg in topic_pages).strip()
-        source_activities = "\\n\\n".join("\\n".join(clean_column(pg,430,590)) for pg in topic_pages).strip()
-        source_evaluation = "\\n\\n".join("\\n".join(clean_column(pg,680,830)) for pg in topic_pages).strip()
+        source_content = "\n\n".join("\n".join(clean_column(pg,220,370)) for pg in topic_pages).strip()
+        source_activities = "\n\n".join("\n".join(clean_column(pg,430,590)) for pg in topic_pages).strip()
+        source_evaluation = "\n\n".join("\n".join(clean_column(pg,680,830)) for pg in topic_pages).strip()
         for oid,objective in objs:
             objectives.append([f"{tid}-OBJ{oid:02d}","SS1","Home Management","October 2025",n,theme,title,objective,"NERDC_SOURCE_TEXT_EXTRACTION_PENDING_VISUAL_QA",printed,physical,"pending_visual_and_subject_lead_review"])
         outcome=header_value(page,"Learning outcome");competence=header_value(page,"Focal competence")
