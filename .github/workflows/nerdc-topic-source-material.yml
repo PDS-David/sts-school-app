@@ -1,4 +1,5 @@
 name: NERDC Topic Source Material Extraction
+# Re-runs the full fingerprinted 12-source extraction after page-layout matcher corrections.
 
 on:
   push:
