@@ -108,18 +108,28 @@ jobs:
           name: official-nerdc-pdf-text
           path: ${{ runner.temp }}/nerdc-pdf-text
       - name: Generate all 12 verified source bundles and aggregate audit
-        run: node scripts/build-nerdc-topic-source-material.mjs --text-dir "${{ runner.temp }}/nerdc-pdf-text" --output-dir docs/curriculum/nerdc-source-material
+        id: generate-source-bundles
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="${{ runner.temp }}/nerdc-source-material"
+          rm -rf "$out"
+          node scripts/build-nerdc-topic-source-material.mjs --text-dir "${{ runner.temp }}/nerdc-pdf-text" --output-dir "$out"
+          test -f "$out/NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json"
+          mkdir -p docs/curriculum/nerdc-source-material
+          cp -a "$out/." docs/curriculum/nerdc-source-material/
+          echo "complete=true" >> "$GITHUB_OUTPUT"
       - name: Run Primary 1-6 source-resolution and inventory tests
         working-directory: backend
         run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts ../tests/jss2-source-exclusions.test.mts ../tests/secondary-nerdc-register.test.mts ../tests/nerdc-topic-source-material.test.mjs ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts
       - name: Build backend
         run: npm run build --prefix backend
       - name: Upload regenerated verified source bundles and aggregate audit
-        if: always()
+        if: steps.generate-source-bundles.outputs.complete == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: nerdc-verified-topic-source-bundles
-          path: docs/curriculum/nerdc-source-material/
+          path: ${{ runner.temp }}/nerdc-source-material/
           if-no-files-found: error
           retention-days: 30
 
