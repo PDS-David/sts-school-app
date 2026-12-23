@@ -159,6 +159,8 @@ async function withFixture(
           return { ...entry, expected_version: entry.expected_version ?? Number(rows[0]?.version ?? 0) };
         }));
         await query("INSERT INTO attendance_calendar_days(school_code,term_id,calendar_date,day_type) SELECT t.school_code,t.id,DATE '2026-12-18' - gs.n,'open' FROM terms t CROSS JOIN LATERAL generate_series(0,GREATEST(t.days_opened,0)-1) AS gs(n) WHERE t.id=$1 AND t.days_opened>0 ON CONFLICT(term_id,calendar_date) DO NOTHING", [body.term_id]);
+        const { rows: calendarProof } = await query("SELECT day_type FROM attendance_calendar_days WHERE term_id=$1 AND calendar_date=DATE '2026-12-18'", [body.term_id]);
+        if (!calendarProof[0]) throw new Error(`attendance fixture did not create its open calendar date for term ${body.term_id}`);
         return fetch(`${baseUrl}/attendance/bulk`, { method: 'PUT', headers: { authorization: `Bearer ${actor.token}`, 'content-type': 'application/json', 'Idempotency-Key': randomUUID() }, body: JSON.stringify({ ...body, attendance_date: '2026-12-18', entries }) });
       },
       post: (actor, body) => send('POST', '/academic/terms', actor, body),
@@ -568,7 +570,7 @@ test('teachers cannot change days_opened through the API, whoever they are and w
 test('teachers can record and manage attendance for their assigned class', async () => {
   await withFixture({ daysOpened: 60 }, async c => {
     const first = await c.bulk(c.teacherA, { term_id: c.termId, entries: [{ student_id: c.studentA, days_present: 50 }] });
-    assert.equal(first.status, 200);
+    assert.equal(first.status, 200, JSON.stringify(await first.clone().json().catch(() => null)));
     const edit = await c.bulk(c.teacherA, { term_id: c.termId, entries: [{ student_id: c.studentA, days_present: 52 }] });
     assert.equal(edit.status, 200);
     const { rows: currentAttendance } = await query('SELECT version FROM attendance WHERE student_id=$1 AND term_id=$2', [c.studentA, c.termId]);
