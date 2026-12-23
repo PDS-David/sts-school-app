@@ -76,6 +76,8 @@ on:
       - 'tests/primary1-6-nerdc-register.test.mts'
       - 'backend/src/db/jss1CurriculumResolutions.ts'
       - 'tests/jss1-source-resolution-regressions.test.mts'
+      - 'tests/jss2-source-exclusions.test.mts'
+      - 'backend/src/db/jss2CurriculumResolutions.ts'
       - '.github/workflows/primary1-6-source-audit.yml'
   workflow_dispatch:
 
