@@ -6,7 +6,7 @@
 **Source locator:** NERDC Mathematics JSS 2, printed page 8; owner-uploaded PDF page 21.  
 **Proposed school alignment:** Second-Term Week 1 supplement, subject to timetable approval.
 
-## Learning objective
+## Learning objectives
 
 By the end of the lesson, learners should be able to solve simple equations in one variable and apply them to word problems.
 
