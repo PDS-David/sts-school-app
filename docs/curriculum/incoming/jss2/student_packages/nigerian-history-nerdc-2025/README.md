@@ -2,6 +2,9 @@
 
 **Status: topic-level source package complete as a draft; school offering and term/week allocation remain unconfirmed.**
 
+
+- `EVIDENCE_COMPLETION_REGISTER.csv` contains 29 objective-level evidence rows. Every row starts as `not_assessed`; teacher/subject review remains pending.
+
 ## Source provenance
 
 - Issuing body: Nigerian Educational Research and Development Council (NERDC), Federal Ministry of Education.
