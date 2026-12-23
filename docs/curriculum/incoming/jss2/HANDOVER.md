@@ -74,3 +74,16 @@ No lessons written, no DB access, no `--yes`, no migrations/seeds, no deploy, no
 - Computer Studies First Term has nine importer-parsed lesson sections. Eleven scheme-table entries remain held separately; Revision and Examination are placeholders.
 - Source week anomalies and missing source material remain visible for owner review; no week labels or lesson content were invented.
 - No production database connection, write, migration, import, or deployment occurred.
+
+
+## 2026-12-23 Agent 1 curriculum-content completion update
+
+- Created a source-backed JSS 2 English Studies student lesson package covering all 20 topics in the September 2025 NERDC English Studies curriculum.
+- Package directory: `docs/curriculum/incoming/jss2/student_packages/english-studies/`.
+- Each of the 20 lesson files includes its NERDC printed-page locator, learning objectives, original learner-facing teaching content, learning activities, assessment and model answers/performance rubric.
+- The source PDF is the official NERDC JSS 2 English Studies curriculum at `https://lmis.nerdcportals.com.ng/jss_2/necurrdc/1.pdf`; the repository source bundle records SHA-256 `4f845ccc7fffe91185b14488bdb3c3763dd9cb978ed29d98a085a66732c00037`.
+- The 20 lessons are original authored equivalents; they do not claim to reproduce NERDC wording or any unavailable school textbook.
+- `JSS2_ENGLISH_STUDIES_ALIGNMENT.csv` compares each NERDC topic with the existing legacy school notes. The four First-Term legacy notes and the existing Second-/Third-Term phonics notes remain preserved as additional school content.
+- `VALIDATION.md` confirms structural completeness of 20/20 lessons. The NERDC curriculum does not allocate the 20 topics to terms/weeks; the package is therefore content-complete but sequence-unassigned. English subject-lead review and school timetable approval remain required before student delivery.
+- No DB write, production import, deployment, navigation, teacher-reporting, authentication or permission change occurred.
+
