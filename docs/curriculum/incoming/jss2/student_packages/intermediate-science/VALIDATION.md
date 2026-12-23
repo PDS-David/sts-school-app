@@ -80,7 +80,7 @@ The three source tables were visually inspected together as page images. The Hab
 
 The four source tables were visually inspected as page images. The chemicals lesson distinguishes pure chemical substances from mixtures (the source's everyday examples include mixtures such as air, food, wood and sand) and uses conservative school safety rules. The solid-minerals lesson uses Nigerian locations from NEITI and NGSA references; it directs learners to current official mineral maps because deposits occur across multiple states and data may be updated.
 
-**Updated completion:** 29/42 NERDC topics authored; 13 remain open.
+**Updated completion:** 33/42 NERDC topics authored; 9 remain open.
 
 
 ## 9. Energy lessons (Topics 14–17)
@@ -137,3 +137,17 @@ The four source tables were visually inspected as page images. Construction guid
 The five source tables were visually inspected as page images. Workshop lessons distinguish identification/understanding from operation: power-tool, welding, grinding and cutting tasks require trained adults and direct supervision. The mobile-phone-stand project uses low-cost cardboard and a paper device model; it does not require learners to cut or drill with powered tools. The belt-drive speed example was checked.
 
 **Updated completion:** 29/42 NERDC topics authored; 13 remain open.
+
+
+## 13. Belt/chain drive, hydraulics and gears lessons (Topics 30–33)
+
+| Lesson | NERDC topic/page | PDF page | Objectives | Activities | Assessment/key |
+|---|---|---:|---:|---|---|
+| `30-belt-and-chain-drive-model-project.md` | Belt and Chain Drives Project, p.39 | 53 | 1 project objective | Yes | 5-point project rubric |
+| `31-hydraulic-and-pneumatic-machines.md` | Hydraulic and Pneumatic Machines, p.40 | 54 | 6 | Yes | 6 questions with model answers |
+| `32-hydraulic-pneumatic-excavator-project.md` | Hydraulics and Pneumatics Project, p.41 | 55 | 4 | Yes | 5-point project rubric |
+| `33-gears-and-gear-ratio.md` | Gears, p.42 | 56 | 6 | Yes | 6 questions with model answers |
+
+The four source tables were visually inspected as part of the PDF pages 48–56 contact sheet. Project materials are low-pressure, hand-operated and classroom-safe. The hydraulics model uses water-filled syringes without needles or compressors. Gear-ratio calculations were checked.
+
+**Updated completion:** 33/42 NERDC topics authored; 9 remain open.
