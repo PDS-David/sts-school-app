@@ -80,17 +80,18 @@ test('JSS2 incoming manifest covers the extracted source and every Computer Stud
   for (const item of required) assert.ok(manifest.includes(item), `manifest missing ${item}`);
 });
 
+
 test('objective evidence register is complete, source-linked and starts unassessed', () => {
   const evidence = readFileSync(path.join(pkg, 'EVIDENCE_COMPLETION_REGISTER.csv'), 'utf8');
   const objective = readFileSync(path.join(pkg, 'OBJECTIVE_REGISTER.csv'), 'utf8');
-  const objectiveIds = [...objective.matchAll(/^((JSS2-CS-T1-W\d{2}-\d{2})),/gm)].map(m => m[1]);
-  const evidenceRows = evidence.split(/\\r?\\n/).filter(line => line.startsWith('"JSS2-'));
-  const evidenceIds = [...evidence.matchAll(/^"((JSS2-CS-T1-W\d{2}-\d{2}))",/gm)].map(m => m[1]);
+  const objectiveIds = [...objective.matchAll(/^(JSS2-CS-T1-W\d{2}-\d{2}),/gm)].map(m => m[1]);
+  const evidenceRows = evidence.match(/^"JSS2-.*$/gm) || [];
+  const evidenceIds = [...evidence.matchAll(/^"(JSS2-CS-T1-W\d{2}-\d{2})",/gm)].map(m => m[1]);
   assert.equal(objectiveIds.length, 30);
   assert.equal(evidenceIds.length, 30);
   assert.deepEqual(evidenceIds, objectiveIds);
   assert.equal(new Set(evidenceIds).size, 30);
-  assert.match(evidence.split(/\\r?\\n/)[0], /^objective_id,topic_id,evidence_ref,lesson_file,/);
+  assert.match(evidence.split('\n')[0], /^objective_id,topic_id,evidence_ref,lesson_file,/);
   assert.ok(evidenceRows.every(line => line.includes(',"not_assessed","draft_pending_subject_review","",""')));
   const locators = [...evidence.matchAll(/^"[^"]+","[^"]+","[^"]+","([^"]+)"/gm)].map(m => m[1]);
   assert.equal(locators.length, 30);
