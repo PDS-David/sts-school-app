@@ -149,3 +149,8 @@ A direct ID-set comparison found 195 unique package practice IDs, 195 unique map
 The four affected maps were reconciled after the latest question edits: pasture uses common-name examples with an explicit species-verification gate; crop pests now distinguish mouthpart anatomy from feeding damage; agricultural economics calculations include complete authored data; and the farm-accounts question contains its complete scenario rather than relying on an absent source table.
 
 A repository test now asserts this 195-to-195 item-level mapping. Formal CI remains the final executable confirmation.
+
+
+## 2026-12-23 draft correction — soil composition
+
+The Week 1 soil lesson body and authored assessment now distinguish the revised NERDC component list from the legacy school-source wording. The NERDC page lists mineral matter, organic matter, soil air and soil water without prescribing percentages. The approximate mineral-topsoil model is presented as 45% mineral matter, 5% organic matter, 25% water and 25% air; the legacy “5% living organisms” label remains documented as a source discrepancy. Coverage `COV-SS2-AG-T1-COMPOSITION` remains `UNRESOLVED` and open item `AG2-T1-SOIL-COMPOSITION` still blocks delivery pending subject-lead approval. No unit approval, verification or student release was granted.

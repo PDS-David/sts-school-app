@@ -2299,8 +2299,8 @@
         "Explain the source's soil-composition figures and identify the unresolved 5% label discrepancy.",
         "Recommend suitable practices for improving or protecting sandy and clayey soils."
       ],
-      "body": "# Week 1 — Soil: meaning, types, composition and properties\n\n## What soil is and why farmers study it\nSoil is the loose, weathered material forming the upper layer of the land in which plants root and grow. It anchors plants and supplies water, air and mineral nutrients. Soil is not simply ground-up rock: it also contains organic matter, pore spaces, water, air and living organisms. Its properties influence which crops can grow well and how a farmer should manage the land.\n\n## Three broad soil types in the school source\n**Sandy soil** contains a high proportion of large sand particles. It feels gritty, has relatively large pore spaces, drains quickly and is usually well aerated. It holds less water and may lose soluble nutrients through leaching. The source notes cassava, cotton and groundnut as examples of crops grown on sandy soil. Because loose soil can be washed or blown away when bare, protect it with cover crops and mulch.\n\n**Clayey soil** contains a high proportion of very fine particles. It feels smooth when dry and sticky when wet. Its small pore spaces allow it to hold much water, but drainage and air movement are slower. Wet clay can be moulded into a ribbon or cast; when it dries it may become hard. Add suitable organic matter to improve its structure. Apply lime only when a soil test or reliable assessment confirms that acidity needs correction.\n\n**Loamy soil** is a workable mixture of sand, silt and clay with useful organic matter. It is generally crumbly, easier to cultivate than heavy clay, and can hold water while still allowing drainage and aeration. These balanced properties make loam suitable for many crops, although crop choice must still consider climate, nutrients, drainage and the crop's needs.\n\n## Compare the soils\n| Property | Sandy | Clayey | Loamy |\n|---|---|---|---|\n| Feel | Gritty | Smooth; sticky when wet | Crumbly and workable |\n| Pore spaces | Generally larger | Generally smaller | A useful mixture |\n| Drainage | Fast | Slow | Moderate when well structured |\n| Water holding | Low | High | Moderate |\n| Aeration | Usually good | Can be poor when wet/compacted | Usually favourable |\n| Management priority | Add organic matter; keep soil covered | Improve structure and drainage | Maintain organic matter and avoid compaction |\n\n## Managing sandy and clayey soils\nFor sandy soil, the school source recommends cover crops, compost or farmyard manure, mulching and avoiding bush burning. These practices add or protect organic matter and reduce the time bare soil is exposed. For clayey soil, organic manure can improve aggregation and workability. Do not apply lime automatically: it is a remedy for excessive acidity, not a universal soil conditioner.\n\n## Soil composition — a source discrepancy to resolve\nThe supplied school note lists 45% mineral matter, 25% water, 25% air and 5% “soil living organisms”. A commonly used model for a typical mineral soil instead lists about 45% mineral matter, 5% organic matter, 25% water and 25% air. Organic matter and living organisms are related, but they are not interchangeable labels. This lesson preserves the school-source wording as evidence and flags the 5% label for subject-lead review; it must not be silently changed in the student release.\n\n## Check your understanding\nYou should be able to define soil, compare sandy/clayey/loamy soil, explain why loam is often useful for crop production, and name practices that improve or protect sandy and clayey soils.",
-      "body_sha256": "603660e89e496880ed0c22a2832cd7d57b7ee00ab76523ea7fb2039e613e1081",
+      "body": "# Week 1 — Soil: meaning, types, composition and properties\n\n## What soil is and why farmers study it\nSoil is the loose, weathered material forming the upper layer of the land in which plants root and grow. It anchors plants and supplies water, air and mineral nutrients. Soil is not simply ground-up rock: it also contains organic matter, pore spaces, water, air and living organisms. Its properties influence which crops can grow well and how a farmer should manage the land.\n\n## Three broad soil types in the school source\n**Sandy soil** contains a high proportion of large sand particles. It feels gritty, has relatively large pore spaces, drains quickly and is usually well aerated. It holds less water and may lose soluble nutrients through leaching. The source notes cassava, cotton and groundnut as examples of crops grown on sandy soil. Because loose soil can be washed or blown away when bare, protect it with cover crops and mulch.\n\n**Clayey soil** contains a high proportion of very fine particles. It feels smooth when dry and sticky when wet. Its small pore spaces allow it to hold much water, but drainage and air movement are slower. Wet clay can be moulded into a ribbon or cast; when it dries it may become hard. Add suitable organic matter to improve its structure. Apply lime only when a soil test or reliable assessment confirms that acidity needs correction.\n\n**Loamy soil** is a workable mixture of sand, silt and clay with useful organic matter. It is generally crumbly, easier to cultivate than heavy clay, and can hold water while still allowing drainage and aeration. These balanced properties make loam suitable for many crops, although crop choice must still consider climate, nutrients, drainage and the crop's needs.\n\n## Compare the soils\n| Property | Sandy | Clayey | Loamy |\n|---|---|---|---|\n| Feel | Gritty | Smooth; sticky when wet | Crumbly and workable |\n| Pore spaces | Generally larger | Generally smaller | A useful mixture |\n| Drainage | Fast | Slow | Moderate when well structured |\n| Water holding | Low | High | Moderate |\n| Aeration | Usually good | Can be poor when wet/compacted | Usually favourable |\n| Management priority | Add organic matter; keep soil covered | Improve structure and drainage | Maintain organic matter and avoid compaction |\n\n## Managing sandy and clayey soils\nFor sandy soil, the school source recommends cover crops, compost or farmyard manure, mulching and avoiding bush burning. These practices add or protect organic matter and reduce the time bare soil is exposed. For clayey soil, organic manure can improve aggregation and workability. Do not apply lime automatically: it is a remedy for excessive acidity, not a universal soil conditioner.\n\n## Soil composition — NERDC components and the approximate model\nThe October 2025 NERDC SS2 Agricultural Science curriculum, Topic 2 (PDF page 15; printed topic footer page 2), identifies four main components of soil: **mineral matter, organic matter, soil air and soil water**. The NERDC page does not prescribe percentage values for these components.\n\nA commonly used illustrative model for a typical, well-conditioned mineral topsoil gives the following approximate volume proportions:\n\n| Component | Approximate volume |\n|---|---:|\n| Mineral matter | 45% |\n| Organic matter | 5% |\n| Soil water | 25% |\n| Soil air | 25% |\n| **Total** | **100%** |\n\nIn this model, the 5% fraction is **soil organic matter**, not “soil living organisms”. Organic matter includes decomposing plant and animal residues, microbial residues and other organic compounds. Living organisms are present and important in soil, but they are not the separate 5% fraction in this four-part model.\n\nThese values are an illustrative model, not percentages prescribed by NERDC and not fixed values for every soil. Actual proportions vary with soil type, management, compaction and moisture; air and water proportions change particularly strongly as soil wets and dries.\n\nThe supplied school note records a different 5% label (“soil living organisms”). That wording is preserved as a source-fidelity discrepancy for teacher review; it must not be taught as the correct label for the 45/5/25/25 model. The technical correction is recorded in `DECISION_SOIL_COMPOSITION_FIVE_PERCENT.md`. The package remains pending subject-lead approval.\n## Check your understanding\nYou should be able to define soil, compare sandy/clayey/loamy soil, explain why loam is often useful for crop production, and name practices that improve or protect sandy and clayey soils.",
+      "body_sha256": "58514bbc1080e47812b020ad3a37c23ecbb2845388fe14f413fb9840323fdf8d",
       "practice": [
         {
           "id": "AG2-T1-W01-Q01",
@@ -2560,36 +2560,36 @@
         },
         {
           "id": "AG2-T1-W01-Q05",
-          "question": "Record the four soil-composition percentages exactly as stated in the supplied school note. Identify the item that requires review against the external reference.",
-          "answer": "The school note states: mineral matter 45%, soil water 25%, soil air 25%, and soil living organisms 5%. The 5% label requires review: the common mineral-soil model cited by Illinois Extension identifies that fraction as organic matter, not all living organisms.",
-          "explanation": "The answer preserves the original school-source wording and distinguishes it from the external reference. Do not silently replace the school's label until the subject lead resolves the discrepancy.",
+          "question": "In the common approximate 45/5/25/25 model for typical mineral topsoil, identify the 5% component and explain how this differs from the supplied school note.",
+          "answer": "The 5% component is soil organic matter. The illustrative model is approximately 45% mineral matter, 5% organic matter, 25% soil water and 25% soil air. NERDC lists the four components but does not prescribe these percentages. The school note's label “soil living organisms” is a documented discrepancy; living organisms are present but are not the 5% fraction.",
+          "explanation": "The 45/5/25/25 values are an approximate teaching model for typical mineral topsoil, not a universal composition or a percentage table prescribed by NERDC.",
           "marks": 5,
           "marking": [
             {
-              "criterion": "Mineral matter 45%.",
+              "criterion": "Identifies the 5% fraction as soil organic matter.",
               "marks": 1
             },
             {
-              "criterion": "Soil water 25%.",
+              "criterion": "Gives approximately 45% mineral matter.",
               "marks": 1
             },
             {
-              "criterion": "Soil air 25%.",
+              "criterion": "Gives approximately 25% soil water.",
               "marks": 1
             },
             {
-              "criterion": "Records the source's 5% living-organisms label.",
+              "criterion": "Gives approximately 25% soil air.",
               "marks": 1
             },
             {
-              "criterion": "Identifies the 5% label as an unresolved discrepancy.",
+              "criterion": "Explains that NERDC gives no percentages and that living organisms are not the 5% fraction.",
               "marks": 1
             }
           ],
           "question_origin": "AUTHORED_SUPPLEMENT",
-          "question_locator": "Authored practice item for Soil: Meaning, Types, Composition and Properties; not copied from the original source assessment.",
+          "question_locator": "Authored practice item for Soil: Meaning, Types, Composition and Properties; corrected against NERDC Topic 2 and the technical soil-composition decision record.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and mark-by-mark marking guide; subject review pending.",
+          "answer_locator": "Authored model answer and marking guide; subject-lead approval remains pending.",
           "provenance": [
             {
               "source_id": "SS23-SRC-225f920d3751",
@@ -2694,9 +2694,9 @@
           "question_locator": "Week One, General Evaluation Q2; Theory Q1(b)",
           "question": "List the components of soil and their respective percentage composition.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guide; subject review pending.",
-          "answer": "As recorded in the school note: mineral matter 45%, water 25%, air 25%, and soil living organisms 5%. The 5% label is flagged for review because the common mineral-soil model identifies that fraction as organic matter.",
-          "explanation": "The answer deliberately records the supplied source wording. Illinois Extension gives the common model as 45% mineral matter, 5% organic matter, 25% air and 25% water; the school source's label must be approved before release.",
+          "answer_locator": "Transcription of Week One General Evaluation Q2 with an authored source-discrepancy explanation; compare NERDC Topic 2, PDF page 15 (printed topic page 2).",
+          "answer": "As printed in the supplied school note: mineral matter 45%, water 25%, air 25% and soil living organisms 5%. This answer records the legacy school source wording only. The revised NERDC curriculum lists mineral matter, organic matter, soil air and soil water without assigning percentages; the common approximate 45/5/25/25 mineral-soil model uses 5% organic matter, not living organisms.",
+          "explanation": "This is retained as a source-fidelity exercise. The legacy school's 5% label is not the technically correct label for the common idealized mineral-soil model.",
           "marks": 4,
           "marking": [
             {
@@ -3330,9 +3330,9 @@
           "question_locator": "Week One, Theory Q1(b)",
           "question": "List four components of soil.",
           "answer_origin": "AUTHORED_SUPPLEMENT",
-          "answer_locator": "Authored model answer, explanation and marking guide; subject review pending.",
-          "answer": "The four components listed in the school note are mineral matter, water, air and soil living organisms. Organic matter is also an important part of soil and is the label used for the 5% fraction in the common mineral-soil model.",
-          "explanation": "The response follows the source's four-part list while making the 5% terminology discrepancy explicit for teacher review.",
+          "answer_locator": "Authored model answer aligned to NERDC SS2 Agricultural Science Topic 2 (PDF page 15; printed topic page 2); discrepancy with the legacy school note retained.",
+          "answer": "The revised NERDC curriculum lists mineral matter, organic matter, soil air and soil water. The supplied school note instead lists soil living organisms in place of organic matter; this is a documented source discrepancy. In the common approximate mineral-soil model, the 5% fraction is organic matter, not living organisms.",
+          "explanation": "Award marks for the four NERDC components. Do not mark “living organisms” as a substitute for organic matter in the revised-curriculum answer.",
           "marks": 4,
           "marking": [
             {
@@ -3340,15 +3340,15 @@
               "marks": 1
             },
             {
-              "criterion": "Water.",
+              "criterion": "Organic matter.",
               "marks": 1
             },
             {
-              "criterion": "Air.",
+              "criterion": "Soil air.",
               "marks": 1
             },
             {
-              "criterion": "Soil living organisms, as stated in the source.",
+              "criterion": "Soil water.",
               "marks": 1
             }
           ],
@@ -16421,8 +16421,8 @@
       ],
       "evidence": [
         {
-          "locator": "Original source composition list",
-          "explanation": "The school note labels the 5% fraction as living organisms; Illinois Extension describes 5% organic matter in the common mineral-soil model."
+          "locator": "NERDC-AGSC-SS2-curriculum.pdf, PDF page 15 (printed topic page 2), Topic 2; Illinois Extension Soil Basics; DECISION_SOIL_COMPOSITION_FIVE_PERCENT.md",
+          "explanation": "NERDC lists mineral matter, organic matter, soil air and soil water but assigns no percentages. The technical finding is that the 5% fraction in the common approximate mineral-soil model is organic matter. The Week 1 draft lesson and authored assessment now state this correction; the legacy school-source label remains documented. Subject-lead approval is still outstanding."
         }
       ]
     },
@@ -18269,8 +18269,8 @@
     {
       "id": "AG2-T1-SOIL-COMPOSITION",
       "kind": "FACT",
-      "detail": "The source labels 5% of soil composition as living organisms, while a commonly used mineral-soil model identifies about 5% as organic matter. The draft lesson explicitly records this discrepancy and does not silently replace the school source's figure. The class convention and the way the source difference is taught still require subject-lead approval.",
-      "required_action": "Subject lead must approve the correct teaching statement and whether to amend the source mapping or present the discrepancy explicitly.",
+      "detail": "The supplied school note labels the 5% fraction as “soil living organisms”, while the common idealized mineral-soil model identifies about 5% as organic matter. NERDC Topic 2 lists mineral matter, organic matter, soil air and soil water but does not prescribe percentages. The Week 1 draft lesson and authored assessment now state the technical correction while preserving the legacy source discrepancy. Subject-lead approval remains pending.",
+      "required_action": "Subject lead must approve the corrected teaching statement and decide how the legacy school-source wording is to be annotated in the source note/answer key. Confirm that any student-facing diagram, explanatory text and assessment consistently label the 5% model fraction as organic matter and state that the percentages are approximate, not NERDC-prescribed.",
       "affected_ids": [
         "SUP-SS2-AGRICULTURAL-SCIENCE-T1-W01-SOIL",
         "SS23-SRC-225f920d3751",
