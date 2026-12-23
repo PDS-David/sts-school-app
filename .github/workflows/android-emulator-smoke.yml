@@ -43,7 +43,7 @@ jobs:
         working-directory: mobile/android
         run: ./gradlew --no-daemon --console=plain --stacktrace assembleDebug
       - name: Install and launch APK on Android emulator
-        timeout-minutes: 20
+        timeout-minutes: 35
         uses: reactivecircus/android-emulator-runner@v2
         env:
           # ubuntu-latest currently has no nested KVM acceleration; newer Emulator builds
