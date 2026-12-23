@@ -1,6 +1,7 @@
 # SS 1 Marketing — revised NERDC student package
 
 - `EVIDENCE_COMPLETION_REGISTER.csv`: 73 objective-level evidence rows, all initially `not_assessed` with subject-lead review pending.
+- `ASSESSMENT_BANK.md`: 73 source-objective-led practice prompts across 15 topics; model answers and mark allocations remain pending subject-lead verification.
 
 ## Source and scope
 This incoming package addresses the October 2025 NERDC Marketing SSS 1 curriculum. The owner-upload manifest records source file `NERDC-MARKETING-SS1-curriculum.pdf`, 27 pages, SHA-256 `bc48c7634c894141c1f37625bcd92e69bed0f43158d2c5fe0984e7a7bebc48fe`. The NERDC LMIS SSS1 Business subject catalogue links Marketing to the viewer entry `viewer/sss_1/31`. The accessible curriculum rendering identifies the same title and October 2025 edition.
