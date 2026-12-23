@@ -1,0 +1,21 @@
+{
+  "schema_version": "primary5-source-manifest-v1",
+  "class_name": "Primary 5",
+  "school_code": "primary",
+  "archive": {
+    "sha256": "1cb76583aaa8ecf145e1cd394a3c72be06c34432f625b45c61f6d3af4fe8e4b4",
+    "integrity_status": "ZIP_INTEGRITY_VERIFIED",
+    "member_count": 46
+  },
+  "provenance": {
+    "source_to_topic_mapping_status": "NOT_COMPLETED",
+    "original_source_fingerprints_status": "NOT_COMPLETED",
+    "note": "Archive integrity does not establish per-source topic provenance. No topic is eligible for student delivery until source-level records are extracted, fingerprinted, mapped and approved."
+  },
+  "expected_terms": [
+    "1st Term",
+    "2nd Term",
+    "3rd Term"
+  ],
+  "records": []
+}
