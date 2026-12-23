@@ -20,6 +20,7 @@ test('SS1 Home Management has all 38 NERDC topics and individual lesson drafts',
     assert.match(body, /NERDC knowledge and skills/);
     assert.match(body, /NERDC learning activity/);
     assert.match(body, /NERDC evaluation guide/);
+    assert.doesNotMatch(body, /No text extracted from this column/);
     assert.doesNotMatch(body, /Not separately stated on this page/);
     assert.match(body, /Assessment and evidence/);
     assert.match(body, /subject-lead approval pending/);
