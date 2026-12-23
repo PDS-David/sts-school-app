@@ -58,17 +58,17 @@ try {
   }
 
 
-  const secondaryAdmin = await pool.query('SELECT id,role,school_code,is_active FROM users WHERE username=$1', ['staging_qa_admin']);
-  if (!secondaryAdmin.rows.length) {
+  const secondaryAdminRecord = await pool.query('SELECT id,role,school_code,is_active FROM users WHERE username=$1', ['staging_qa_admin']);
+  if (!secondaryAdminRecord.rows.length) {
     const hash = await bcrypt.hash(password, 10);
     await pool.query(
       "INSERT INTO users(username,password_hash,role,school_code,full_name,must_change_pw,is_active) VALUES($1,$2,'admin','secondary','STS Staging Secondary QA Administrator',FALSE,TRUE)",
       ['staging_qa_admin', hash],
     );
   } else {
-    assert.equal(secondaryAdmin.rows[0].role, 'admin');
-    assert.equal(secondaryAdmin.rows[0].school_code, 'secondary');
-    assert.equal(secondaryAdmin.rows[0].is_active, true);
+    assert.equal(secondaryAdminRecord.rows[0].role, 'admin');
+    assert.equal(secondaryAdminRecord.rows[0].school_code, 'secondary');
+    assert.equal(secondaryAdminRecord.rows[0].is_active, true);
   }
 
   const fixtureClasses = [
