@@ -57,8 +57,8 @@ test('Primary 4 exported topics are checked against fingerprinted original archi
       String(item.status).startsWith('EXTRACTED_') &&
       basename(String(item.member)).toLocaleLowerCase('en') === basename(String(row.source_file ?? '')).toLocaleLowerCase('en')
     );
-    const exactMatches = enoughTextForMatch ? [...extracted.entries()]
-      .filter(([, text]) => normalize(text).includes(needle)) : []
+    const exactMatches = (enoughTextForMatch ? [...extracted.entries()]
+      .filter(([, text]) => normalize(text).includes(needle)) : [])
       .map(([textFile]) => inventory.records.find((item: any) => item.text_file === textFile))
       .filter(Boolean);
     const uniqueMatches = exactMatches.filter((item: any, index: number, items: any[]) =>
