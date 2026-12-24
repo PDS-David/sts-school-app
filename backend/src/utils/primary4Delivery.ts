@@ -332,7 +332,7 @@ export async function retireStalePrimary4Cache(
   topicId: unknown,
   delivery: Primary4SourceDelivery,
 ) {
-  const fingerprint = delivery.kind === 'matched' ? delivery.sourceHash : '__withheld__';
+  const fingerprint = delivery.kind === 'matched' && !delivery.reviewRequired ? delivery.sourceHash : '__withheld__';
   const tombstone = `${PRIMARY4_WITHDRAWN_ASSESSMENT_PREFIX}${String(delivery.topicId ?? topicId)}`;
   const clearSummary = delivery.kind === 'withheld' || delivery.source === 'archive-correction' || (delivery.kind === 'matched' && delivery.reviewRequired);
   const { rows } = await query(
