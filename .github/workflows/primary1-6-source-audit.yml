@@ -265,14 +265,14 @@ jobs:
             downloaded_bytes="${rest##*|}"
 
             if [[ "$status" == "000" || "$status" == "NETWORK_ERROR" || -z "$status" ]]; then
-              printf '%s,%s,%s,%s,%s,%s,%s,,NETWORK_UNAVAILABLE_HTTP_000\\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "${downloaded_bytes:-0}" "$expected_sha" >> "$report"
+              printf '%s,%s,%s,%s,%s,%s,%s,,NETWORK_UNAVAILABLE_HTTP_000\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "${downloaded_bytes:-0}" "$expected_sha" >> "$report"
               unavailable=$((unavailable + 1))
               echo "::warning::Official NERDC host could not be reached for $source_id after retry; committed source fingerprint and archive checks remain independently tested."
               continue
             fi
 
             if [[ "$status" != "200" ]] || [[ ! -f "$out" ]] || ! head -c 5 "$out" | grep -q '^%PDF-'; then
-              printf '%s,%s,%s,%s,%s,%s,%s,,NOT_RETRIEVED_HTTP_%s\\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "${downloaded_bytes:-0}" "$expected_sha" "$status" >> "$report"
+              printf '%s,%s,%s,%s,%s,%s,%s,,NOT_RETRIEVED_HTTP_%s\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "${downloaded_bytes:-0}" "$expected_sha" "$status" >> "$report"
               echo "Official NERDC PDF returned a non-PDF HTTP response: $source_id (HTTP $status)" >&2
               exit 1
             fi
@@ -317,4 +317,4 @@ jobs:
         with:
           name: official-nerdc-pdf-text
           path: ${{ runner.temp }}/nerdc-pdf-text/
-          if-no-files-found: error
+          if-no-files-found: warn
