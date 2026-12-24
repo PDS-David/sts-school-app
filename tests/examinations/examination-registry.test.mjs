@@ -37,7 +37,7 @@ test('state pathways resolve from each school's independently registered jurisdi
   assert.equal(state.state_code, null);
   const statePaths = registry.examination_pathways.filter(p => ['STATE_BECE', 'STATE_COMMON_ENTRANCE'].includes(p.exam_code));
   assert.ok(statePaths.length >= 2);
-  for (const p of statePaths) assert.equal(p.jurisdiction_id, 'NG-STATE-PENDING');
+  for (const p of statePaths) assert.equal(p.jurisdiction_id, 'SCHOOL-REGISTERED-STATE');
   assert.equal(registry.authorities.find(a => a.authority_id === 'STATE_AUTHORITY_RESOLVED_PER_SCHOOL').state_code, null);
 });
 
