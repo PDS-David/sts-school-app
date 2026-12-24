@@ -78,17 +78,19 @@ The command stages only the three requested JSS1 bundles when activation IDs are
 
 The JSS1 CRS authored lesson supplement is included as a targeted teacher/student resource with four objectives, Bible-account coverage, activities and a 20-mark assessment. The generic active topic route uses the official source reference to generate the learner's topic lesson and assessment. The PHE and Social and Citizenship Studies topic resources already exist in their student-package folders and are covered by content-presence tests.
 
-## Current verification limitation
+## Verification status
 
-The latest GitHub Actions fingerprint job could not re-download the official NERDC PDFs because the source host timed out (HTTP 000). The source bundles retain the previously recorded SHA-256 values and exact block/page provenance, and the repository-side heading/content checks pass. A fresh network fingerprint run is still required before describing the PDFs as re-downloaded and reverified in this run.
+The official PDF fingerprint job completed successfully in GitHub Actions for this source-audit run. The four JSS1 source PDFs and the SS1 English PDF matched their committed byte lengths and SHA-256 fingerprints. The source audit generated and committed the bundles; the exact six-topic test asserts the official page, printed page, physical PDF page, source block and substantive Learning Outcome content.
+
+The repository checks verify source identity and content projection. They do not, by themselves, prove a live authenticated student session or a production database activation.
 
 ## Important examples of preserved provenance
 
 - JSS1 Physical & Health Education TOC page 1 is printed as page 2 in the PDF; both references are retained.
-- SS1 English page 14 has two topic rows under one shared Learning Outcome. The builder is configured to split that page at the distinct topic headings, retaining shared source-block provenance; the SS1 English bundle is not yet part of the committed audit.
-- The JSS2 English PDF has TOC/body-heading differences for the short-play and skit topics. The canonical TOC wording is retained for learners and the detailed-page heading is stored separately when that bundle is generated.
+- SS1 English page 14 has two topic rows under one shared Learning Outcome. The builder splits that page at the distinct topic headings, retaining shared source-block provenance; the SS1 English bundle is committed.
+- The JSS2 English PDF has TOC/body-heading differences for the short-play and skit topics. The canonical TOC wording is retained for learners and the detailed-page heading is stored separately.
 
-These are source-grounding records for the AI lesson generator, not student-facing lessons or a declaration that any class/subject is ready for release. No package activation or student access is implied.
+The JSS1 CRS, PHE and Social/Citizenship lessons are present in the student-package folders. The SS1 English idioms, noun-phrase and mood/tone/purpose supplements are included in the implemented English package and its student-delivery adapter. The targeted JSS1 activation command is implemented, but the staging/production database write and live authenticated student session have not yet been executed. No school term is inferred for the JSS1 packages.
 
 
 ## Separate JSS1 Mathematics extraction (not a generated/importer bundle)
