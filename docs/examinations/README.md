@@ -29,7 +29,9 @@ State pathways in the planning registry are templates. The actual authority and 
 
 ## Implementation
 
-- backend/migrations/0036_school_state_jurisdictions.sql: independently stores a verified/pending state jurisdiction per school; existing schools are not assigned a guessed state.
+- backend/migrations/0036_school_state_jurisdictions.sql: independently stores a verified/pending state jurisdiction per school and constrains codes to Nigeria's supported states/FCT; existing schools are not assigned a guessed state.
+- GET/PUT /admin/school-jurisdiction and POST /admin/school-jurisdiction/verify: authenticated global-admin operations scoped to the currently selected school; cross-school target mismatches are rejected. Assignment resets verification, and each successful assignment/verification is audited.
+- tests/examinations/nationwide-jurisdiction.integration.test.mts: uses a disposable PostgreSQL database to validate migration rollback/recovery, existing-school preservation, authenticated endpoint behavior, tenant isolation, jurisdiction changes and audit metadata.
 - backend/src/services/examinationPathwayResolver.ts: school/class/year/jurisdiction/adoption/syllabus-gate resolver. It never activates delivery.
 - tests/examinations/nationwide-jurisdiction-resolver.test.mts: proves two different-state schools cannot receive each other's state pathway and national pathways remain separately adopted.
 - examination-registry.schema.json: registry contract.
