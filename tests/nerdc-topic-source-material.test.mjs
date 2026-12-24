@@ -142,10 +142,12 @@ test('NERDC source material audit records all twelve PDFs and distinguishes mapp
   assert.equal(audit.schema_version, 'nerdc-topic-source-material-audit-v1');
   assert.equal(audit.source_count, 12);
   assert.equal(audit.topic_count, 233);
-  assert.equal(audit.mapped_topic_count, 228);
-  assert.equal(audit.unresolved_topic_count, 5);
+  assert.equal(audit.mapped_topic_count, 227);
+  assert.equal(audit.unresolved_topic_count, 6);
   assert.equal(audit.extracted_block_count, audit.mapped_block_count + audit.unmapped_block_count);
-  assert.equal(audit.mapped_block_count + audit.unmapped_block_count, 222);
+  assert.equal(audit.mapped_block_count + audit.unmapped_block_count, 251);
+  assert.equal(audit.mapped_block_count, 225);
+  assert.equal(audit.unmapped_block_count, 26);
   assert.equal(audit.sources.length, 12);
 
   const unresolved = audit.sources.flatMap(source => source.unresolved_topics ?? []);
@@ -154,15 +156,22 @@ test('NERDC source material audit records all twelve PDFs and distinguishes mapp
     'JSS1_PHE:Disaster and risk management:17',
     'JSS1_SOCIAL_CITIZENSHIP:Common Crimes and Insecurity:4',
     'SS1_ENGLISH:Comprehension: Reading to Identify the writer’s mood, tone and purpose and the relationship between purpose and tone:29',
+    'SS1_ENGLISH:Idiomatic Expressions:22',
     'SS1_ENGLISH:Noun Phrase:28',
   ].sort());
-  assert.ok(unresolved.every(item =>
-    item.reason === 'NO_EXACT_TOPIC_HEADING_MATCH' &&
+  const noExactHeading = unresolved.filter(item => item.reason === 'NO_EXACT_TOPIC_HEADING_MATCH');
+  assert.equal(noExactHeading.length, 5);
+  assert.ok(noExactHeading.every(item =>
     item.matching_pdf_page_count === 0 &&
     item.exact_printed_page_match_count === 0 &&
     item.previous_printed_page_match_count === 0 &&
     item.next_printed_page_match_count === 0
   ));
+  const insufficient = unresolved.find(item => item.topic === 'Idiomatic Expressions');
+  assert.equal(insufficient.reason, 'INSUFFICIENT_SOURCE_MATERIAL');
+  assert.equal(insufficient.matching_pdf_page_count, 1);
+  assert.equal(insufficient.exact_printed_page_match_count, 1);
+  assert.equal(insufficient.source_material_character_count, 173);
 });
 
 
