@@ -149,7 +149,7 @@ test('NERDC source material audit records all twelve PDFs and distinguishes mapp
   assert.equal(audit.sources.length, 12);
 
   const unresolved = audit.sources.flatMap(source => source.unresolved_topics ?? []);
-  assert.deepEqual(unresolved.map(item => \`\${item.source_id ?? 'JSS1_PHE'}:\${item.topic}:\${item.official_page}\`), [
+  assert.deepEqual(unresolved.map(item => \`\${item.source_id}:\${item.topic}:\${item.official_page}\`), [
     'JSS1_PHE:Disaster and risk management:17',
   ]);
   assert.equal(unresolved[0].reason, 'NO_EXACT_TOPIC_HEADING_MATCH');
