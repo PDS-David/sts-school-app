@@ -150,7 +150,8 @@ test('NERDC source material audit records all twelve PDFs and distinguishes mapp
   const auditUrl = new URL('NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json', root);
   assert(existsSync(auditUrl), 'aggregate source audit must be committed');
   const audit = JSON.parse(readFileSync(auditUrl, 'utf8'));
-  assert.equal(audit.source_count, expected.length);\n  assert.equal(audit.topic_count, expected.reduce((sum, source) => sum + source.count, 0));
+  assert.equal(audit.source_count, expected.length);
+  assert.equal(audit.topic_count, expected.reduce((sum, source) => sum + source.count, 0));
   assert.equal(audit.schema_version, 'nerdc-topic-source-material-audit-v1');
   assert.equal(audit.source_count, 12);
   assert.equal(audit.topic_count, 233);
