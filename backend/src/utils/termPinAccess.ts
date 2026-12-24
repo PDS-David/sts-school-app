@@ -1,16 +1,20 @@
 /**
  * Term-independent NERDC topics have no term allocation in the official source.
- * When term PIN enforcement is enabled, require at least one successfully
- * redeemed school term PIN for these topics. Topics with an explicit term
- * still require the matching PIN. This preserves the PIN gate without
- * inventing a term assignment.
+ * When term PIN enforcement is enabled, gate these topics using the school's
+ * currently selected term PIN. This controls access without writing or
+ * implying a curriculum term assignment. Explicit-term topics still require
+ * the matching term PIN.
  */
 export function termPinAllowsTopic(
   termLabel: string | null | undefined,
   redeemedTerms: ReadonlySet<string>,
   enforced: boolean,
+  currentTermLabel?: string | null,
 ): boolean {
   if (!enforced) return true;
-  if (termLabel == null || termLabel.trim() === '') return redeemedTerms.size > 0;
-  return redeemedTerms.has(termLabel);
+  const requiredTerm = termLabel == null || termLabel.trim() === ''
+    ? currentTermLabel
+    : termLabel;
+  return typeof requiredTerm === 'string' && requiredTerm.trim() !== ''
+    && redeemedTerms.has(requiredTerm);
 }
