@@ -93,11 +93,14 @@ for (const source of expected) {
     for (const topic of doc.topics) {
       assert(topic.topic.length > 0);
       assert(topic.source_heading.length > 0);
+      assert(topic.source_heading_match.length > 0);
+      assert.equal(topic.source_heading_match_kind,
+        topic.source_heading_match === topic.source_heading ? 'EXACT_SOURCE_HEADING' : 'PDF_LAYOUT_FRAGMENT');
       assert(topic.source_block_indices.length > 0);
       assert.equal(topic.source_block_index, topic.source_block_indices[0]);
       assert(topic.pdf_learning_outcome.length > 0);
       assert(topic.source_material.length > 500);
-      assert(containsTopicTitle(topic.source_material, topic.source_heading));
+      assert(containsTopicTitle(topic.source_material, topic.source_heading_match));
       assert.equal(topic.class, source.cls);
       assert.equal(topic.subject, source.subject);
     }
