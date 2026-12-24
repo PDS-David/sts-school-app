@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
@@ -67,6 +67,7 @@ test('authenticated Primary 5 students receive only exact source-matched topics 
   let server: Server | undefined;
   const topicIds: number[] = [];
   const subjectRows: number[] = [];
+  let pendingAssetId: number | undefined;
 
   try {
     for (const subject of [...new Set(mappings.map(item => item.subject))]) {
@@ -89,6 +90,16 @@ test('authenticated Primary 5 students receive only exact source-matched topics 
       topicIds.push(mapping.id);
     }
 
+    // A mapped but unapproved topic may not expose cached lesson content or attached assets.
+    const pendingAssetBytes = Buffer.from('primary5 owner approval pending asset');
+    const pendingAssetHash = createHash('sha256').update(pendingAssetBytes).digest('hex');
+    const { rows: pendingAssets } = await query(
+      `INSERT INTO topic_assets(topic_id,asset_key,kind,mime,sha256,caption,sort_order,displayed,bytes)
+       VALUES($1,$2,'image','image/png',$3,'Pending approval asset',1,TRUE,$4) RETURNING id`,
+      [73, 'p5-owner-pending-test-asset', pendingAssetHash, pendingAssetBytes],
+    );
+    pendingAssetId = Number(pendingAssets[0].id);
+
     // An unregistered topic remains withheld; a registered topic is also
     // tested after its title is deliberately changed below.
     const unmappedId = 900001;
@@ -108,6 +119,19 @@ test('authenticated Primary 5 students receive only exact source-matched topics 
     const response = await getTopics(student.token);
     assert.equal(response.status, 200);
     const payload = await response.json() as { topics: Array<Record<string, any>> };
+
+    const pendingAssetList = await fetch(started.baseUrl + '/topics/73/assets', {
+      headers: { Authorization: 'Bearer ' + student.token },
+    });
+    assert.equal(pendingAssetList.status, 200);
+    assert.deepEqual((await pendingAssetList.json() as { assets: unknown[] }).assets, [],
+      'unapproved Primary 5 topic assets must not be listed');
+    assert.ok(pendingAssetId);
+    const pendingAssetBytesResponse = await fetch(started.baseUrl + '/assets/' + pendingAssetId, {
+      headers: { Authorization: 'Bearer ' + student.token },
+    });
+    assert.equal(pendingAssetBytesResponse.status, 404,
+      'unapproved Primary 5 topic asset bytes must not be retrievable');
     const byId = new Map(payload.topics.map(topic => [Number(topic.id), topic]));
 
     for (const mapping of mappings) {
