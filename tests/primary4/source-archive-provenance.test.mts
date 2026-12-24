@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile, writeFile } from 'node:fs/promises';
+import { basename, resolve } from 'node:path';
+import test from 'node:test';
+
+const repoRoot = process.cwd();
+const manifest = JSON.parse(await readFile(resolve(repoRoot, 'backend/src/db/primary4/sourceManifest.json'), 'utf8'));
+const exported = JSON.parse(await readFile(resolve(repoRoot, 'tests/fixtures/primary4/topic-source-export.json'), 'utf8'));
+
+const sha256 = (value: Uint8Array | string) =>
+  createHash('sha256').update(value).digest('hex');
+const normalize = (value: string) =>
+  value.normalize('NFKC')
+    .replace(/[\u2022\u25AA\u25E6\u25CF\u25A0\u25C6\u00B7]/g, ' ')
+    .replace(/\s+/g, ' ').trim().toLocaleLowerCase('en');
+
+test('Primary 4 exported topics are checked against fingerprinted original archive documents', async () => {
+  const recoveryDir = process.env.PRIMARY4_RECOVERY_DIR;
+  assert.ok(recoveryDir, 'workflow must supply the original Primary 4 archive recovery artifact');
+  const inventory = JSON.parse(await readFile(resolve(recoveryDir, 'inventory/inventory.json'), 'utf8'));
+  assert.equal(inventory.archive_sha256, manifest.provenance.original_archive_sha256);
+  assert.equal(inventory.archive_sha256, '69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5');
+  assert.equal(inventory.outer_member_count, 44);
+  assert.equal(inventory.recursive_member_count, 72);
+  assert.equal(inventory.records.filter((item: any) => String(item.status).startsWith('EXTRACTED_')).length, 69);
+  assert.equal(exported.row_count, 248);
+  assert.equal(exported.rows.length, 248);
+  assert.equal(manifest.records.length, 248);
+
+  const extracted = new Map<string, string>();
+  const extractedHashes = new Map<string, string>();
+  for (const item of inventory.records) {
+    if (!item.text_file || !String(item.status).startsWith('EXTRACTED_')) continue;
+    const path = resolve(recoveryDir, 'inventory', item.text_file);
+    const bytes = await readFile(path);
+    const hash = sha256(bytes);
+    extracted.set(item.text_file, bytes.toString('utf8'));
+    extractedHashes.set(item.text_file, hash);
+  }
+
+  const report: Array<Record<string, unknown>> = [];
+  for (const row of exported.rows) {
+    const record = manifest.records.find((item: any) => item.id === row.id);
+    assert.ok(record, 'missing Primary 4 manifest row ' + row.id);
+    assert.equal(record.subject, row.subject);
+    assert.equal(record.term, row.term_label);
+    assert.equal(record.order_index, row.order_index);
+    assert.equal(record.title, row.title);
+    const sourceHash = sha256(row.source_reference);
+    assert.equal(sourceHash, record.source_sha256, 'source-reference fingerprint changed for topic ' + row.id);
+
+    const needle = normalize(row.source_reference);
+    assert.ok(needle.length >= 80, 'source reference too short for a provenance match: ' + row.id);
+    const basenameCandidates = inventory.records.filter((item: any) =>
+      String(item.status).startsWith('EXTRACTED_') &&
+      basename(String(item.member)).toLocaleLowerCase('en') === basename(String(row.source_file ?? '')).toLocaleLowerCase('en')
+    );
+    const exactMatches = [...extracted.entries()]
+      .filter(([, text]) => normalize(text).includes(needle))
+      .map(([textFile]) => inventory.records.find((item: any) => item.text_file === textFile))
+      .filter(Boolean);
+    const uniqueMatches = exactMatches.filter((item: any, index: number, items: any[]) =>
+      items.findIndex(other => other.member === item.member && other.sha256 === item.sha256) === index
+    );
+    const existing = record.source_provenance?.matched === true;
+    if (existing) {
+      assert.equal(uniqueMatches.length, 1, 'existing Primary 4 verified topic must resolve to exactly one original member: ' + row.id);
+      assert.equal(uniqueMatches[0].member, record.source_provenance.archive_member);
+      assert.equal(uniqueMatches[0].sha256, record.source_provenance.archive_member_sha256);
+      assert.equal(record.source_provenance.extracted_text_sha256,
+        extractedHashes.get(uniqueMatches[0].text_file));
+    }
+    report.push({
+      id: row.id, subject: row.subject, term: row.term_label, order_index: row.order_index,
+      title: row.title, source_file: row.source_file,
+      source_file_candidate_count: basenameCandidates.length,
+      exact_member_match_count: uniqueMatches.length,
+      exact_member_matches: uniqueMatches.map((item: any) => ({
+        member: item.member, sha256: item.sha256, text_file: item.text_file,
+        extracted_text_sha256: extractedHashes.get(item.text_file),
+      })),
+      existing_verified: existing,
+      disposition: existing ? 'ALREADY_VERIFIED' :
+        uniqueMatches.length === 1 ? 'CANDIDATE_MATCH_REQUIRES_MANIFEST_REVIEW' :
+        uniqueMatches.length > 1 ? 'AMBIGUOUS_MULTIPLE_ORIGINAL_MEMBERS' : 'NO_EXACT_ARCHIVE_TEXT_MATCH',
+    });
+  }
+
+  const matched = report.filter(item => Number(item.exact_member_match_count) === 1);
+  const alreadyVerified = report.filter(item => item.existing_verified === true);
+  assert.equal(alreadyVerified.length, 1, 'only the currently approved topic-337 source mapping is pre-verified');
+  assert.equal(alreadyVerified[0].id, 337);
+  const output = resolve(process.env.RUNNER_TEMP ?? '/tmp', 'primary4-source-match-report.json');
+  await writeFile(output, JSON.stringify({
+    archive_sha256: inventory.archive_sha256,
+    topic_count: report.length,
+    unique_exact_member_match_count: matched.length,
+    already_verified_count: alreadyVerified.length,
+    candidate_matches_requiring_manifest_review: matched.length - alreadyVerified.length,
+    rows: report,
+  }, null, 2) + '\\n');
+  console.log('[PRIMARY4_SOURCE_MATCH_AUDIT]', JSON.stringify({
+    topic_count: report.length,
+    unique_exact_member_match_count: matched.length,
+    already_verified_count: alreadyVerified.length,
+    candidate_matches_requiring_manifest_review: matched.length - alreadyVerified.length,
+    report_path: output,
+  }));
+});
