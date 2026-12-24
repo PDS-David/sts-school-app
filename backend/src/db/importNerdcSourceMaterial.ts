@@ -225,7 +225,7 @@ export function canonicalSubjectName(sourceId: SourceId, sourceSubject: string):
     P1_IGBO: 'Igbo',
     P1_HAUSA: 'Hausa', P2_HAUSA: 'Hausa',
     P1_PHYSICAL_HEALTH_EDUCATION: 'Physical & Health Education', P2_PHE: 'Physical & Health Education',
-    P1_CRS: 'CRS', P2_CRS: 'CRS', JSS1_CRS: 'CRS',
+    P1_CRS: 'CRS', P2_CRS: 'CRS', JSS1_CRS: 'CRS/IRS',
     P1_ISLAMIC_STUDIES: 'Islamic Studies', P2_ISLAMIC_STUDIES: 'Islamic Studies',
     P1_ARABIC: 'Arabic Language',
   };
