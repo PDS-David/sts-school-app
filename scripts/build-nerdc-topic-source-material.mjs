@@ -361,7 +361,7 @@ for (const source of selectedSources) {
     const continuations = continuationPages.get(pdfPageIndex) ?? [];
     const pageRows = assignments.map(assignment => assignment.row);
     const tocPage = pageRows[0][index.official_page];
-    const combinedMaterial = [pageMaterial.page_text, ...continuations.map(page => page.page_text)].join('\\n\\n');
+    const combinedMaterial = [pageMaterial.page_text, ...continuations.map(page => page.blocks.map(block => block.source_material).join('\n\n'))].join('\n\n');
     const mapped = splitPageBlock(combinedMaterial, pageRows, source.id, tocPage, index);
     const usable = mapped.filter(item => item.sourceMaterial.trim().length > 500);
     for (const item of mapped.filter(item => item.sourceMaterial.trim().length <= 500)) {
