@@ -94,6 +94,9 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
   if (sourceId === 'SS1_ENGLISH' && officialPage === '33' && topic === 'Digital Communication (communication on the social media )') {
     return 'Digital Communicatio';
   }
+  if (sourceId === 'SS1_DIGITAL_TECHNOLOGIES' && officialPage === '15' && topic === 'Basic Statistical Measures and Their Graphical Representations') {
+    return 'Basic Statistical Measures';
+  }
   return sourceHeadingFor(sourceId, topic, officialPage);
 }
 
@@ -290,6 +293,8 @@ for (const source of sources) {
     for (const item of mapped) {
       const row = item.row;
       const topic = row[index.topic];
+      const sourceHeading = sourceHeadingFor(source.id, topic, row[index.official_page]);
+      const sourceHeadingMatch = sourceHeadingMatchFor(source.id, topic, row[index.official_page]);
       const outcomeMatches = [...item.sourceMaterial.matchAll(/^\s*Learning\s+Outcomes?\s*:\s*([^\r\n]+)/gim)];
       const pdfOutcome = [...new Set(outcomeMatches.map(match => match[1].trim()).filter(Boolean))].join('; ');
       if (!pdfOutcome) throw new Error(source.id + ': missing PDF learning outcome for ' + topic);
@@ -298,7 +303,9 @@ for (const source of sources) {
         subject: row[index.subject],
         theme: row[index.theme],
         topic,
-        source_heading: sourceHeadingFor(source.id, topic, row[index.official_page]),
+        source_heading: sourceHeading,
+        source_heading_match: sourceHeadingMatch,
+        source_heading_match_kind: sourceHeadingMatch === sourceHeading ? 'EXACT_SOURCE_HEADING' : 'PDF_LAYOUT_FRAGMENT',
         official_page: row[index.official_page],
         pdf_printed_page: pageMaterial.printed_page,
         pdf_page_offset: Number(pageMaterial.printed_page) - Number(row[index.official_page]),
