@@ -6,7 +6,7 @@
     "basis": "User-supplied read-only database export primary4-topics-export.json",
     "source_documents_included": false,
     "original_archive_independently_rehashed": false,
-    "note": "Original archive container fingerprint is verified. Topic 337 (Basic Science, 2nd Term, order 1, Composition of soil) is additionally tied to its exact original archive member: binary SHA-256 16bd62...; extracted text SHA-256 ac0ab9...; the complete exported source_reference SHA-256 d55d6e... is a normalized contiguous substring of the extracted original document. Other exported topics remain withheld until individually matched. Global original_archive_independently_rehashed remains false; per-topic proof is accepted only when all fields are present and the exact normalized substring test passes.",
+    "note": "11 existing topic mappings retain exact original archive member proof. A fresh audit (run 51491247015) identified 142 additional topic rows whose matching archive paths are duplicate aliases with identical binary SHA-256, identical extracted-text SHA-256, and matching term directory; these are candidates for alias-list manifest review and are not yet runtime mappings. 49 rows still match multiple distinct source binaries; 26 have no exact archive text match; 20 have source references too short for automated matching. Do not choose arbitrary members or treat source provenance as owner release approval.",
     "original_archive_recovered": true,
     "original_archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
     "archive_recovery_run_id": 51471309708,
@@ -20,7 +20,9 @@
     },
     "source_to_topic_mapping_status": "PARTIAL",
     "archive_container_fingerprint_verified": true,
-    "verified_topic_mapping_count": 1
+    "verified_topic_mapping_count": 11,
+    "same_content_alias_candidates": 142,
+    "distinct_content_ambiguities": 49
   },
   "expected_subjects": [
     "Agricultural Science",
