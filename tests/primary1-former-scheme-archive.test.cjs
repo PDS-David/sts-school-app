@@ -25,11 +25,11 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  assert.match(audit,/ZIP entries: 42/);assert.match(audit,/30 distinct Word document binaries/);
  assert.match(audit,/exact duplicate copies: 9/);
  assert.ok(reconciliation.includes("**77** | **58** | **80** | **80**"));
- assert.ok(reconciliation.includes("**82** | **82**"));
+ assert.ok(reconciliation.includes("**84** | **82**"));
  assert.ok(reconciliation.includes("**First-term English:** 10 source headings vs 2 live rows"));
  assert.ok(reconciliation.includes("**First-term Basic Science:** 9 source headings vs 2 live rows"));
  assert.ok(reconciliation.includes("**First-term CCA:** 5 source headings vs 1 live row"));
  assert.ok(reconciliation.includes("**Second-term Mathematics:** five source headings are now extracted and match the five live rows"));
- assert.match(reconciliation,/Third-term PHE:/);
+ assert.match(reconciliation,/Third-term PHE:/);\n assert.ok(reconciliation.includes('Both **Democratic Rights** and **Civic Rights** are absent from the live register'));
  assert.match(reconciliation,/Third-term Basic Science:/);
 });
