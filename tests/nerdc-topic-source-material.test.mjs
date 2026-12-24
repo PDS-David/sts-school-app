@@ -7,7 +7,7 @@ const expected = [
   { id: 'P1_CCA', count: 16, cls: 'Primary 1', subject: 'Cultural & Creative Arts', sha256: '14401149d1dd2249f1e443d40d771be2bf99dd83ce7536163311cfc2cc0bbe3b' },
   { id: 'P4_CRS', count: 11, cls: 'Primary 4', subject: 'Christian Religious Studies', sha256: 'e446b1a7c6adae310d520cc4696de4a060a4b9260391ed05e4c3771866e3f3bc' },
   { id: 'JSS1_PHE', count: 18, cls: 'JSS1', subject: 'Physical & Health Education', sha256: 'ad9529230f2ddedb64c35accfdd3b00f5f9967626ff4f987360b23d4e8dfc18a' },
-  { id: 'JSS1_CRS', count: 16, cls: 'JSS1', subject: 'CRS', sha256: '6c465aa9d01935c6956ac897fd91066aa112a6e94b9e926e9c6a91b2995f2b' },
+  { id: 'JSS1_CRS', count: 16, cls: 'JSS1', subject: 'CRS', sha256: '6c465aa9d01935c6956ac897fd91066aa112a6e94b9e926e9e6c3a91b2995f2b' },
   { id: 'JSS1_ENGLISH', count: 17, cls: 'JSS1', subject: 'English Studies', sha256: 'b7d866a706627d80429a88c0c35654a3138605d8b764d3d57e87f073085673b5' },
   { id: 'JSS1_SOCIAL_CITIZENSHIP', count: 29, cls: 'JSS1', subject: 'Social and Citizenship Studies', sha256: 'f5ec1c33caf64ebc5cac6bd8cc1de00dff5414007dbc734f2127c490ef413aab' },
   { id: 'JSS2_NIGERIAN_HISTORY', count: 7, cls: 'JSS2', subject: 'Nigerian History', sha256: 'c38882f938eb5bf2e9ffe31b0496f612270f72d5e3e5fa04b9c15b31ca16f048' },
@@ -67,7 +67,7 @@ test('NERDC source material audit records all twelve source PDFs and 233 topic r
   assert.equal(audit.extracted_block_count, audit.mapped_block_count + audit.unmapped_block_count);
   assert.equal(audit.extracted_block_count, 251);
   assert.equal(audit.mapped_block_count, 251);
-  assert.equal(audit.continuation_block_count, 20);
+  assert.equal(audit.continuation_block_count, 19);
   assert.equal(audit.unmapped_block_count, 0);
   assert.equal(audit.mapped_block_count + audit.unmapped_block_count, audit.extracted_block_count);
   assert.equal(audit.sources.length, 12);
@@ -170,7 +170,6 @@ test('continuation pages are attached only by exact learning-outcome, focal-comp
     ['SS2_VISUAL_ARTS', 'Ancient Arts of Egypt, East and Southern Africa', '31'],
     ['SS2_VISUAL_ARTS', 'Digital Portfolio', '33'],
     ['SS2_VISUAL_ARTS', 'Entrepreneurship Art', '35'],
-    ['SS1_ENGLISH', 'Idiomatic Expressions', '22'],
   ];
   const cache = new Map();
   for (const [sourceId, topicTitle, page] of expectations) {
@@ -184,13 +183,13 @@ test('continuation pages are attached only by exact learning-outcome, focal-comp
     assert.ok(topic.source_material.includes('[CONTINUATION PAGE ' + page + ']'));
   }
   const audit = JSON.parse(readFileSync(new URL('NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json', root), 'utf8'));
-  assert.equal(audit.continuation_block_count, 20);
+  assert.equal(audit.continuation_block_count, 19);
   const ss1English = JSON.parse(readFileSync(new URL('SS1_ENGLISH.json', root), 'utf8'));
   assert.equal(ss1English.unmapped_blocks.length, 0);
   const idiomatic = ss1English.topics.find(topic => topic.topic === 'Idiomatic Expressions');
   assert.equal(idiomatic?.pdf_printed_page, '21');
-  assert.deepEqual(idiomatic?.continuation_source_pages, ['22']);
-  assert.ok(idiomatic?.source_material.includes('[CONTINUATION PAGE 22]'));
+  assert.equal(idiomatic?.continuation_source_pages, undefined,
+    'the following printed page is the separate Phrasal verbs topic, not a continuation');
 });
 
 test('genuine TOC/detail-heading discrepancies are explicitly preserved without inventing matches', t => {
