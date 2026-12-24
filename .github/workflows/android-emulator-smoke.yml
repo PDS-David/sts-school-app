@@ -6,6 +6,7 @@ on:
     branches:
       - master
       - qa/android-emulator-aosp-smoke-20261223
+      - qa/android-emulator-launch-verify-20261224
     paths:
       - 'mobile/**'
       - 'package.json'
