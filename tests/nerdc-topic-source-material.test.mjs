@@ -46,7 +46,7 @@ function containsTopicTitle(block, topic) {
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
     const fragments = [];
-    for (let end = start; end < Math.min(cells.length, start + 8); end++) {
+    for (let end = start; end < Math.min(cells.length, start + 12); end++) {
       if (cells[end]) fragments.push(cells[end]);
       const candidate = normalize(fragments.join(' '));
       if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '))) return true;
@@ -66,6 +66,27 @@ test('short and wrapped topic names match only their NERDC topic-column headings
 
 test('JSS1 English interleaved page-6 heading is anchored to its distinctive first-column prefix', () => {
   assert.equal(containsTopicTitle('Answer Literal, passages and', 'Answer Literal,'), true);
+});
+
+test('JSS1 English page-9 wrapped heading matches the fingerprinted official PDF topic column exactly', () => {
+  const officialPage = [
+    '   TOPIC      PERFORMANCE               CONTENT-',
+    '               OBJECTIVES          KNOWLEDGE AND',
+    '                                         SKILLS',
+    '                Students should      Knowledge',
+    'Parts of',
+    '                be able to:          1. Adverbs: Meaning,',
+    'speech:',
+    'Adverbs,        1. Explain the',
+    'Conjunctions,      meaning and',
+    'Prepositions       features of',
+    'and                Adverbs,',
+    'Interjections',
+  ].join('\\n');
+  assert.equal(
+    containsTopicTitle(officialPage, 'Parts of speech: Adverbs, Conjunctions, Prepositions and Interjections'),
+    true,
+  );
 });
 
 test('NERDC source material audit records all twelve source PDFs and 233 topic records', t => {
