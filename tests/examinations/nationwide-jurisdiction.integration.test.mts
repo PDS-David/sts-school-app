@@ -114,7 +114,7 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
     await query("INSERT INTO public.schools(code,name) VALUES('jurisdiction-test','Jurisdiction Test School')");
     let response = await call('GET', '/school-jurisdiction', 'jurisdiction-test');
     assert.equal(response.status, 200);
-    body = await response.json() as any;
+    let body = await response.json() as any;
     assert.equal(body.jurisdiction.school_code, 'jurisdiction-test');
     assert.equal(body.jurisdiction.state_code, null);
     // Missing, malformed and unsupported jurisdiction values fail closed.
@@ -131,7 +131,7 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
       school_code: 'primary', state_code: 'NG-LA',
     });
     assert.equal(response.status, 200);
-    let body = await response.json() as any;
+    body = await response.json() as any;
     assert.equal(body.jurisdiction.verification_status, 'PENDING');
     assert.equal(body.jurisdiction.state_code, 'NG-LA');
     assert.equal((await call('POST', '/school-jurisdiction/verify', 'primary', { school_code: 'primary' })).status, 409);
