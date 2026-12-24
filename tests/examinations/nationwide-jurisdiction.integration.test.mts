@@ -153,6 +153,14 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
     assert.equal(body.jurisdiction.state_code, 'NG-OY');
     assert.equal(body.jurisdiction.verification_status, 'VERIFIED');
 
+    // Once the foreign tenant has real data, the selected Primary tenant still
+    // cannot retrieve it, overwrite it or verify it.
+    assert.equal((await call('GET', '/school-jurisdiction?school_code=secondary', 'primary')).status, 403);
+    assert.equal((await call('PUT', '/school-jurisdiction', 'primary', {
+      school_code: 'secondary', state_code: 'NG-LA', source_reference: 'attempted-cross-tenant-overwrite',
+    })).status, 403);
+    assert.equal((await call('POST', '/school-jurisdiction/verify', 'primary', { school_code: 'secondary' })).status, 403);
+
     // Changing a school's jurisdiction revokes the prior verification immediately.
     response = await call('PUT', '/school-jurisdiction', 'primary', {
       school_code: 'primary', state_code: 'NG-AB', source_reference: 'updated-school-registration-record:primary',
