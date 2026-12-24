@@ -18,12 +18,17 @@ function packageVersion(entry, expectedName) {
   throw new Error(`Unable to locate package metadata for ${expectedName}`);
 }
 
-function replaceOnce(source, before, after, label) {
-  const first = source.indexOf(before);
-  if (first < 0 || source.indexOf(before, first + before.length) >= 0) {
-    throw new Error(`Expected exactly one ${label} marker while patching css-select`);
+function insertBeforeDefaultOptions(source, definition, label) {
+  const adapterIndex = source.indexOf('adapter: DomUtils');
+  if (adapterIndex < 0) {
+    throw new Error(`Expected ${label} adapter marker while patching css-select`);
   }
-  return source.slice(0, first) + after + source.slice(first + before.length);
+  const marker = 'const defaultOptions = {';
+  const markerIndex = source.lastIndexOf(marker, adapterIndex);
+  if (markerIndex < 0) {
+    throw new Error(`Expected ${label} defaultOptions declaration while patching css-select`);
+  }
+  return source.slice(0, markerIndex) + definition + source.slice(markerIndex);
 }
 
 function patchAdapter(file, mode) {
@@ -44,18 +49,16 @@ function patchAdapter(file, mode) {
       importLine,
       importLine + '\nimport { isTag } from "domhandler";',
     );
-    source = replaceOnce(
+    source = insertBeforeDefaultOptions(
       source,
-      'const defaultOptions = {',
-      'const defaultAdapter = Object.assign(Object.create(null), DomUtils, { isTag });\nconst defaultOptions = {',
-      'ESM defaultOptions',
+      'const defaultAdapter = Object.assign(Object.create(null), DomUtils, { isTag });\n',
+      'ESM',
     );
   } else {
-    source = replaceOnce(
+    source = insertBeforeDefaultOptions(
       source,
-      'const defaultOptions = {',
-      'const defaultAdapter = Object.assign(Object.create(null), DomUtils, { isTag: require("domhandler").isTag });\nconst defaultOptions = {',
-      'CommonJS defaultOptions',
+      'const defaultAdapter = Object.assign(Object.create(null), DomUtils, { isTag: require("domhandler").isTag });\n',
+      'CommonJS',
     );
   }
 
