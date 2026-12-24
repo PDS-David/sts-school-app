@@ -1099,6 +1099,12 @@ router.get('/topics/:id/assets', requirePerm('topics.read'), async (req, res) =>
        FROM topics t LEFT JOIN subjects s ON s.id=t.subject_id WHERE t.id=$1 AND t.school_code=$2${scope}`, params,
   );
   if (!visible[0]) return res.json({ assets: [], attributions: [] });
+  const primary5AssetDelivery = resolvePrimary5SourceDelivery(visible[0]);
+  if ((user.role === 'student' || user.role === 'parent') &&
+      (primary5AssetDelivery?.kind === 'withheld' ||
+       (primary5AssetDelivery?.kind === 'matched' && primary5AssetDelivery.reviewRequired))) {
+    return res.json({ assets: [], attributions: [] });
+  }
   const primary4AssetTopic = safePrimary4Topic(visible[0]);
   if ((user.role === 'student' || user.role === 'parent') && (primary4AssetTopic as any).primary4_delivery?.hide_from_student === true) {
     return res.json({ assets: [], attributions: [] });
@@ -1198,6 +1204,15 @@ router.get('/assets/:id', requirePerm('topics.read'), async (req, res) => {
     params,
   );
   if (!meta[0] || await studentTopicSequenceLocked(user, meta[0] && { ...meta[0], id: meta[0].topic_id, order_index: meta[0].order_index }, req.learningAccessPolicy)) return res.status(404).json({ error: 'Asset not found' });
+  const primary5AssetDelivery = resolvePrimary5SourceDelivery({
+    ...meta[0],
+    id: meta[0].topic_id,
+  });
+  if ((user.role === 'student' || user.role === 'parent') &&
+      (primary5AssetDelivery?.kind === 'withheld' ||
+       (primary5AssetDelivery?.kind === 'matched' && primary5AssetDelivery.reviewRequired))) {
+    return res.status(404).json({ error: 'Asset not found' });
+  }
   if (meta[0].school_code === 'secondary' && meta[0].class_name === 'SS 1' && meta[0].subject_name === 'Agricultural Science' &&
       !agriculturalScienceAssetDeliverable(meta[0], meta[0])) return res.status(404).json({ error: 'Asset not found' });
   if (meta[0].school_code === 'secondary' && meta[0].class_name === 'SS 1' && meta[0].subject_name === 'Mathematics' &&
@@ -1595,15 +1610,23 @@ router.post('/topics/:id/progress', requirePerm('topics.complete'), requireRole(
   const student = identity.student;
 
   const { rows: topics } = await query(
-    `SELECT id, school_code, class_name, subject_id, term_label, order_index,
+    `SELECT t.*, sub.name AS subject_name,
             (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank
-       FROM topics t WHERE id=$1`,
+       FROM topics t LEFT JOIN subjects sub ON sub.id=t.subject_id WHERE t.id=$1`,
     [req.params.id],
   );
   const topic = topics[0];
   if (!topic) return res.status(404).json({ error: 'Topic not found' });
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
     return res.status(403).json({ error: 'This topic is not available to you' });
+  }
+  const primary5ProgressDelivery = resolvePrimary5SourceDelivery(topic);
+  if (primary5ProgressDelivery?.kind === 'withheld' ||
+      (primary5ProgressDelivery?.kind === 'matched' && primary5ProgressDelivery.reviewRequired)) {
+    return res.status(403).json({
+      error: 'Primary 5 progress cannot be recorded until the exact source mapping and owner release approval are complete.',
+      code: 'PRIMARY5_OWNER_RELEASE_REQUIRED',
+    });
   }
   if (await studentTopicSequenceLocked(user, topic, req.learningAccessPolicy)) {
     return res.status(403).json({ error: 'This topic is locked. Complete the required preceding topic first.' });
