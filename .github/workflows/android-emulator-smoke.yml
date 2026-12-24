@@ -1,4 +1,5 @@
 name: Android emulator smoke test
+# Keep the branch push trigger available for a fresh hardware-accelerated acceptance run.
 
 on:
   workflow_dispatch:
