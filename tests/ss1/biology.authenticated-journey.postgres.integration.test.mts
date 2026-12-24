@@ -159,7 +159,7 @@ test('approved SS1 Biology authenticated student journey: access, generation, pr
       ),'answer keys and explanations are not exposed before server marking');
       assert.equal(providerRequests.length,1);
       assert.equal(providerRequests[0].task,'curriculum-lesson');
-      assert.match(providerRequests[0].prompt,/Class: SS 1[\\s\\S]*Subject: Biology/);
+      assert.match(providerRequests[0].prompt,/Class: SS 1[\s\S]*Subject: Biology/);
       assert.equal(usageEvents.some(event=>event.provider==='shared-agent-service' && event.feature==='curriculum-lesson'),true);
 
       const questions=generatedLessonFixture.practice_questions;
