@@ -144,10 +144,16 @@ This approval does **not** extend to the newer October 2025 NERDC Biology packag
 |---|---|---|
 | Owner release approval | **APPROVED** | Exact commit/blob approval above |
 | Package integrity | **PASS** | SS1 package-integrity CI run `51466615108`: type checks, Biology package tests, validator and package integrity checks passed |
-| Authenticated roster authorization | NOT YET DEMONSTRATED | Run with a synthetic student identity and disposable database |
-| Student topic access | NOT YET DEMONSTRATED | Verify class/school/subject scoping through authenticated routes |
-| AI lesson generation | NOT YET DEMONSTRATED | Execute the approved Biology lesson route and record actual provider |
-| Practice and assessment | NOT YET DEMONSTRATED | Verify generated practice, answer submission, marking and explanations |
-| Progress persistence/retrieval | NOT YET DEMONSTRATED | Verify persisted progress through a second authenticated request |
+| Authenticated roster authorization | **PASS — disposable PostgreSQL CI** | Run 51469174864; synthetic SS1 students authenticated through the actual `requireAuth` and student-roster middleware |
+| Student topic access | **PASS — disposable PostgreSQL CI** | Approved Biology lesson listed and fetched through `/learning/ss1/lessons` |
+| AI lesson generation | **PASS — test provider** | `POST /learning/ss1/lessons/:lessonId/generate` returned a validated lesson and persisted its cache |
+| Provider identity | **SHARED AGENT SERVICE TEST ADAPTER** | One observed HTTP `/generate` request; `[AI Usage]` log identifies `shared-agent-service`. This was a local deterministic test adapter, not a live Gemini request. |
+| Practice and assessment | **PASS — test fixture + mobile marking helper** | Five generated MCQs; selected answers marked 1/5 in the deterministic fixture; correctness and per-question explanations asserted |
+| Progress persistence/retrieval | **PASS — disposable PostgreSQL CI** | Progress POST persisted; subsequent lesson GET returned `completed=true` for the same learner |
+| Cross-student progress isolation | **PASS — negative authorization** | A second SS1 learner retrieved the same curriculum lesson but saw `completed=false`; no progress row existed for that learner |
+| Unauthorized content | **PASS — negative authorization** | JSS3 learner received 404 for SS1 Biology detail, generation and progress endpoints |
+| Production provider/runtime | **NOT TESTED** | No production credentials, deployed provider route or production database was used |
 
-The newer October 2025 NERDC Biology package remains a separate incoming package requiring its own review and approval. The approval above does not alter its status. No production import, migration, merge or deployment is authorized.
+**Execution record:** run [51469174864](https://github.com/PDS-David/sts-school-app/actions/runs/51469174864), tested commit `2b1911cf8caf2a3dbe19204a595cb610f32084c0`; 3 tests passed, 0 failed, 0 skipped; backend build passed. Exact package commit/blob and the approval sidecar were asserted by the test. The test did not modify the package bytes.
+
+The newer October 2025 NERDC Biology package remains a separate incoming package requiring its own review and approval. The approval above does not alter its status. This CI run demonstrates the authenticated journey in a disposable test environment only; it does not establish live production provider availability or authorize a production import, migration, merge or deployment.
