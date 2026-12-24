@@ -39,7 +39,7 @@ test('topic 337 is individually fingerprinted against its original Basic Science
   const source = await readFile(new URL('../fixtures/primary4/topic-337-source-reference.txt', import.meta.url), 'utf8');
   const excerpt = await readFile(new URL('../fixtures/primary4/topic-337-original-document-excerpt.txt', import.meta.url), 'utf8');
   const hash = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex');
-  const normalizeSource = (value: string) => value.normalize('NFKC').replace(/\\s+/g, ' ').trim().toLocaleLowerCase('en');
+  const normalizeSource = (value: string) => value.normalize('NFKC').replace(/\s+/g, ' ').trim().toLocaleLowerCase('en');
   assert.equal(hash(source), record.source_sha256);
   assert.equal(hash(source), record.source_provenance.source_reference_sha256);
   assert.equal(normalizeSource(excerpt).includes(normalizeSource(source)), true,
@@ -74,7 +74,7 @@ test('unverified original archive provenance blocks exported Primary 4 text from
   };
   const result = resolvePrimary4SourceDelivery(topic);
   assert.equal(result?.kind, 'withheld');
-  if (result?.kind === 'withheld') assert.match(result.reason, /archive bytes.*independently fingerprint-verified/i);
+  if (result?.kind === 'withheld') assert.match(result.reason, /archive member has not been independently matched/i);
   const safe = safePrimary4Topic(topic);
   assert.equal(safe.source_reference, null);
   assert.equal(safe.summary, null);
