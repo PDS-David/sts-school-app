@@ -1,6 +1,6 @@
 # JSS 1 CRS — Call to Repentance validation
 
-**Status:** Targeted lesson content implemented; source-bundle extraction and app-route verification remain separate checks.
+**Status:** Targeted lesson content and exact source mapping implemented; repository regression checks cover the source page and student-topic delivery path. Database activation and deployed authenticated student testing remain separate operational steps.
 
 | Check | Result |
 |---|---|
@@ -24,6 +24,6 @@
 
 ## Remaining technical checks
 
-- The official PDF source-material bundle must pass the repository's exact-page and substantive-block extraction tests.
-- The topic must be staged through the NERDC package importer after the generated bundle is present.
-- The generic student-topic route and authenticated JSS1 learner journey must be verified before student-facing release.
+- The committed JSS1 CRS bundle contains 16 mapped topics and records zero unresolved topics; the exact page-13 Call to Repentance mapping is asserted by the source regression test.
+- The targeted activation command stages and activates only the three requested JSS1 packages, including CRS/IRS, and leaves term_id/term_label NULL.
+- The repository tests cover the source-to-topic and student-route projections. A live authenticated JSS1 student session still needs to be exercised against the deployed staging API after activation.
