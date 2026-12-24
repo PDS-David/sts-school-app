@@ -16,26 +16,52 @@ Ambiguous or missing mappings fail closed. Unmatched PDF blocks are preserved se
 
 ## Current committed extraction
 
-The committed audit file `NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json` currently records **7 generated source documents and 118 topic records**:
+The committed audit file `NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json` records **12 fingerprint-pinned source documents and 233 TOC topics**. All 233 topics now have exact topic-heading mappings and substantive source material; **zero topics remain unresolved**.
 
 | Source | Class / subject | Topics |
 |---|---|---:|
 | P1_CCA | Primary 1 Cultural & Creative Arts | 16 |
 | P4_CRS | Primary 4 Christian Religious Studies | 11 |
 | JSS1_PHE | JSS1 Physical & Health Education | 18 |
+| JSS1_CRS | JSS1 Christian Religious Studies | 16 |
 | JSS1_ENGLISH | JSS1 English Studies | 17 |
 | JSS1_SOCIAL_CITIZENSHIP | JSS1 Social and Citizenship Studies | 29 |
 | JSS2_NIGERIAN_HISTORY | JSS2 Nigerian History | 7 |
 | SS1_BIOLOGY | SS1 Biology | 20 |
-| **Total** | **7 source documents** | **118** |
+| JSS2_ENGLISH | JSS2 English Studies | 20 |
+| SS1_ENGLISH | SS1 English Language | 40 |
+| SS1_DIGITAL_TECHNOLOGIES | SS1 Digital Technologies | 17 |
+| SS2_VISUAL_ARTS | SS2 Visual Arts | 22 |
+| **Total** | **12 source documents** | **233** |
 
-The staging importer accepts only the six generated Primary/JSS bundles above (98 topic records). SS1 Biology is retained as source-grounding evidence for the separate SS1 package-delivery path; it is not inserted into the generic topics table by this importer.
+The aggregate source-block accounting is **251 extracted blocks = 232 mapped blocks + 19 preserved unmapped blocks**. The 19 unmatched blocks remain available for later reconciliation; they have not been assigned to topics by guesswork.
 
-## Configured extraction candidates not yet in the committed audit
+## Six-topic closure
 
-The builder script also defines additional source candidates, but their JSON bundles are not present in the committed audit and are **not stageable by this importer yet**: JSS1 CRS, JSS2 English Studies, SS1 English Language, SS1 Digital Technologies and SS2 Visual Arts. Their source fingerprints alone do not mean their topic-block extraction is complete.
+The six previously unresolved topics are now mapped to their original extracted blocks:
 
-Primary 4 Basic Digital Literacy remains a mandatory P4 subject, but its 23-topic register is not part of the current generated output. The official PDF's TOC pages 20 and 24 have no matching extracted Learning Outcome page blocks (the PDF page-number inventory jumps from 19 to 21). No page offset or missing outcome has been guessed. It must be resolved before its source material is imported or the P4 subject is marked content-verified.
+| Class / subject | Official topic page | PDF printed page | Physical PDF page index | Source block |
+|---|---:|---:|---:|---:|
+| JSS1 CRS — Call to Repentance | 13 | 14 | 26 | 14 |
+| JSS1 PHE — Disaster and risk management | 17 | 18 | 30 | 17 |
+| JSS1 Social and Citizenship Studies — Common Crimes and Insecurity | 4 | 4 | 18 | 4 |
+| SS1 English — Idiomatic Expressions | 22 | 21 | 35 | 21 |
+| SS1 English — Noun Phrase | 28 | 27 | 41 | 27 |
+| SS1 English — Comprehension: writer’s mood, tone and purpose | 29 | 28 | 42 | 28 |
+
+The detailed SS1 English PDF heading for the TOC topic **Noun Phrase** is printed as **“Nouns Phrase”**; the TOC title remains canonical while the detailed heading is retained in `source_heading`. The source-block extractor also handles the wrapped first-column headings and the objective-column text spill without relaxing page uniqueness.
+
+The staging importer now includes JSS1 CRS alongside the existing Primary/JSS source bundles. SS1 English remains on its separate SS1 subject-package delivery path and is not inserted through the generic JSS importer.
+
+## Staging and student visibility
+
+The generic NERDC importer remains **staging-only**. It writes to `nerdc_curriculum_packages` and `nerdc_curriculum_topics`; staged packages are not student-visible and do not overwrite legacy topic rows. Package activation remains a separate operation because the NERDC PDFs do not allocate these topics to school terms. No term has been inferred for the JSS1 topics.
+
+The SS1 English mood/tone/purpose supplement is included in the existing SS1 English package and the authenticated SS1 lesson-delivery tests. Its current first-term grouping is explicitly marked provisional because the NERDC source does not specify a term. The JSS1 CRS lesson supplement is authored and validated as a targeted lesson file; generic student-route activation still needs the staged package workflow and an authenticated JSS1 journey check.
+
+## Current verification limitation
+
+The latest GitHub Actions fingerprint job could not re-download the official NERDC PDFs because the source host timed out (HTTP 000). The source bundles retain the previously recorded SHA-256 values and exact block/page provenance, and the repository-side heading/content checks pass. A fresh network fingerprint run is still required before describing the PDFs as re-downloaded and reverified in this run.
 
 ## Important examples of preserved provenance
 
