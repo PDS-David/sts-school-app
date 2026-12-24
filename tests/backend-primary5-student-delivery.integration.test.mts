@@ -117,6 +117,9 @@ test('authenticated Primary 5 students receive only exact source-matched topics 
       if (mapping.verified) {
         assert.equal(topic.primary5_delivery?.review_required, true, 'CONTENT_PRESENT must not be promoted to owner approval');
         assert.equal(topic.primary5_delivery?.review_flag, 'CONTENT_PRESENT');
+        assert.equal(topic.summary, null, 'cached lesson summaries must remain hidden before owner release approval');
+        assert.equal(topic.generated_assessment_id, null, 'cached assessment references must remain hidden before owner release approval');
+        assert.match(String(topic.description), /awaiting owner release approval/i);
       } else {
         assert.equal(topic.summary, null, 'unverified archive source must not expose stale generated content');
         assert.equal(topic.generated_assessment_id, null);
@@ -153,6 +156,20 @@ test('authenticated Primary 5 students receive only exact source-matched topics 
       body: JSON.stringify({}),
     });
     assert.equal(pendingLegacyComplete.status, 403);
+
+    const pendingProgress = await fetch(started.baseUrl + '/topics/' + verifiedMapping.id + '/progress', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + student.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    assert.equal(pendingProgress.status, 403);
+    const pendingProgressBody = await pendingProgress.json() as { code?: string };
+    assert.equal(pendingProgressBody.code, 'PRIMARY5_OWNER_RELEASE_REQUIRED');
+    const completion = await query(
+      'SELECT COUNT(*)::int AS count FROM topic_completions WHERE topic_id=$1 AND student_id=$2',
+      [verifiedMapping.id, student.studentId],
+    );
+    assert.equal(completion.rows[0].count, 0, 'unapproved Primary 5 topics cannot create learner progress');
 
     await query("UPDATE topics SET title='Tampered title' WHERE id=$1", [verifiedMapping.id]);
     const mismatchedResponse = await getTopics(student.token);
