@@ -31,6 +31,9 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  assert.ok(reconciliation.includes("**First-term CCA:** 5 source headings vs 1 live row"));
  assert.ok(reconciliation.includes("**Second-term Mathematics:** five source headings are extracted and match the five live rows"));
  assert.match(reconciliation,/Third-term PHE:/);
- assert.ok(reconciliation.includes('Week Two\'s **Democratic Rights** block is absent, and Week Three\'s **Civic Rights** lesson content is not represented as a separate live occurrence'));
+ assert.ok(reconciliation.includes("Week Two's **Democratic Rights** block is absent"));
+ assert.ok(reconciliation.includes("Week Three's lesson content is **Civic Rights**"));
+ assert.ok(reconciliation.includes("eight source week blocks vs seven live rows"));
+ assert.ok(reconciliation.includes("week 10 `Generating energy` lesson"));
  assert.match(reconciliation,/Third-term Basic Science:/);
 });
