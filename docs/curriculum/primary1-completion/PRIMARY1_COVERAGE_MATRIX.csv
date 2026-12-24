@@ -1,0 +1,16 @@
+subject_category,requirement,source_options,nerdc_bundles,nerdc_topics,legacy_live_subject_label,legacy_live_topics,legacy_source_hash_rows,legacy_archive_extracted_topic_headings,nerdc_term_allocation,delivery_evidence
+English Studies,REQUIRED,English Studies,P1_ENGLISH,24,English Language,23,4,31,NOT_SPECIFIED,Source/topics verified; existing live topics use generic student learning routes; revised NERDC package remains staged.
+Mathematics,REQUIRED,Mathematics,P1_MATHEMATICS,19,Mathematics,19,4,13,NOT_SPECIFIED,Source/topics verified; existing live topics use generic student learning routes; revised NERDC package remains staged.
+Basic Science,REQUIRED,Basic Science,P1_BASIC_SCIENCE,11,Basic Science,20,5,23,NOT_SPECIFIED,Source/topics verified; existing live topics use generic student learning routes; revised NERDC package remains staged.
+Physical and Health Education,REQUIRED,Physical and Health Education,P1_PHYSICAL_HEALTH_EDUCATION,9,Physical & Health Education,12,4,12,NOT_SPECIFIED,Source/topics verified; existing live topics use generic student learning routes; revised NERDC package remains staged.
+Nigerian Languages,REQUIRED_ONE_OF,Hausa | Igbo | Yoruba,P1_HAUSA | P1_IGBO | P1_YORUBA,54,,0,0,0,NOT_SPECIFIED,Choose one language only; all three bundles are separate source options.
+Religious Studies,REQUIRED_ONE_OF,CRS | Islamic Studies,P1_CRS | P1_ISLAMIC_STUDIES,17,,0,0,0,NOT_SPECIFIED,Choose one religious-study option only.
+Nigerian History,REQUIRED,Nigerian History,P1_NIGERIAN_HISTORY,6,,0,0,0,NOT_SPECIFIED,Source/topics verified; no corresponding legacy subject label in the production snapshot.
+Social and Citizenship Studies,REQUIRED,Social and Citizenship Studies,P1_SOCIAL_CITIZENSHIP_STUDIES,17,Social Studies,25,4,25,NOT_SPECIFIED,Do not treat legacy Social Studies as equivalent without a source-backed mapping.
+Cultural & Creative Arts,REQUIRED,Cultural & Creative Arts,P1_CCA,16,Cultural & Creative Arts,21,4,25,NOT_SPECIFIED,Source/topics verified; existing legacy records remain separate.
+Arabic Language,OPTIONAL,Arabic,P1_ARABIC,5,,0,0,0,NOT_SPECIFIED,Optional only; not a substitute for the required Nigerian-language choice.
+Agricultural Science,LEGACY_ONLY,Not in revised Primary 1 NERDC register,,0,Agricultural Science,8,1,8,Not applicable,Legacy published content; preserve separately.
+Basic Technology,LEGACY_ONLY,Not in revised Primary 1 NERDC register,,0,Basic Technology,27,4,26,Not applicable,Legacy published content; preserve separately.
+Civic Education,LEGACY_ONLY,Not in revised Primary 1 NERDC register,,0,Civic Education,17,3,19,Not applicable,Legacy published content; preserve separately.
+Computer Studies,LEGACY_ONLY,Not in revised Primary 1 NERDC register,,0,Computer Studies,28,4,28,Not applicable,Legacy published content; preserve separately.
+Home Economics,LEGACY_ONLY,Not in revised Primary 1 NERDC register,,0,Home Economics,20,2,20,Not applicable,Legacy published content; preserve separately.

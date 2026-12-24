@@ -31,6 +31,47 @@ The committed audit file `NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json` currently reco
 
 The staging importer accepts only the six generated Primary/JSS bundles above (98 topic records). SS1 Biology is retained as source-grounding evidence for the separate SS1 package-delivery path; it is not inserted into the generic topics table by this importer.
 
+
+## Additional committed Primary source JSON outside the generated audit
+
+A fresh read-only inventory of the current repository tree found **23 additional Primary source JSON bundles** that are already committed but are not included in the seven-document generated audit above. These bundles must not be described as missing or as unextracted merely because they were produced by the separate owner-upload extraction workflow rather than by `build-nerdc-topic-source-material.mjs`.
+
+| Class | Source bundle | Topics |
+|---|---|---:|
+| Primary 1 | P1_ARABIC | 5 |
+| Primary 1 | P1_BASIC_SCIENCE | 11 |
+| Primary 1 | P1_CRS | 11 |
+| Primary 1 | P1_ENGLISH | 24 |
+| Primary 1 | P1_HAUSA | 23 |
+| Primary 1 | P1_IGBO | 14 |
+| Primary 1 | P1_ISLAMIC_STUDIES | 6 |
+| Primary 1 | P1_MATHEMATICS | 19 |
+| Primary 1 | P1_NIGERIAN_HISTORY | 6 |
+| Primary 1 | P1_PHYSICAL_HEALTH_EDUCATION | 9 |
+| Primary 1 | P1_SOCIAL_CITIZENSHIP_STUDIES | 17 |
+| Primary 1 | P1_YORUBA | 17 |
+| **Primary 1 subtotal** | **12 bundles** | **162** |
+| Primary 2 | P2_BASIC_SCIENCE | 12 |
+| Primary 2 | P2_CRS | 18 |
+| Primary 2 | P2_ENGLISH | 16 |
+| Primary 2 | P2_HAUSA | 20 |
+| Primary 2 | P2_ISLAMIC_STUDIES | 7 |
+| Primary 2 | P2_MATHEMATICS | 15 |
+| Primary 2 | P2_NIGERIAN_HISTORY | 6 |
+| Primary 2 | P2_PHE | 13 |
+| Primary 2 | P2_YORUBA | 18 |
+| **Primary 2 subtotal** | **9 bundles** | **125** |
+| Primary 4 | P4_ENGLISH | 19 |
+| Primary 4 | P4_MATHEMATICS | 22 |
+| **Primary 4 subtotal** | **2 bundles** | **41** |
+| **Total additional** | **23 bundles** | **328** |
+
+The inventory was checked directly against each JSON file on `master`. All 328 topic records have a non-empty extracted `source_material` field and a populated PDF/registered learning-outcome field. The bundles retain September 2025 edition metadata and a source-binary SHA-256. Most record an owner-upload date rather than an original NERDC portal document number/URL; that locator limitation is retained and is not silently converted into a public URL or a claim of independent binary re-hashing.
+
+These 23 bundles are additional to the seven generated-audit documents above (the seven-document audit already includes P1_CCA and P4_CRS). Thus the repository currently contains 30 Primary/JSS/SS1 source JSON documents across the two extraction workflows, not only the seven counted by `NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json`. The generated audit JSON remains a report of the builder's own output and has deliberately not been falsified or expanded to include files it did not generate.
+
+**Delivery boundary:** these 328 topic/source blocks are not learner-ready lesson packages, independently quality-assured assessment packages, owner-approved package snapshots, or student-delivery authorization. They improve source/topic coverage evidence for Primary 1, Primary 2 and Primary 4 only. They do not make those classes complete and do not change any production record or student-access setting.
+
 ## Configured extraction candidates not yet in the committed audit
 
 The builder script also defines additional source candidates, but their JSON bundles are not present in the committed audit and are **not stageable by this importer yet**: JSS1 CRS, JSS2 English Studies, SS1 English Language, SS1 Digital Technologies and SS2 Visual Arts. Their source fingerprints alone do not mean their topic-block extraction is complete.
