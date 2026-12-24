@@ -8,10 +8,10 @@
 - The three nested term archives contain 30 distinct Word document binaries; no duplicate binaries occur within the nested archives.
 - The archive extraction workflow independently reassembles and fingerprints the outer archive, hashes all 39 top-level documents, verifies each against the 30 nested source documents, and confirms the nine repeated copies.
 - Actual legacy subject identities: 11.
-- Corrected readable source heading total: **239** (77 first term, 80 second term, 82 third term).
+- Corrected readable source heading total: **241** (77 first term, 80 second term, 84 third term).
 
 All 30 distinct nested Word documents now yield extracted text. This includes the second-term Mathematics document and both third-term Basic Science documents, previously marked unreadable. The former PHE-labelled third-term file is a distinct binary whose extracted content is Computer Studies material; it is not evidence for a PHE scheme and is excluded from PHE coverage. It is not byte-identical to the ICT file.
 
-The 239 count preserves distinct source-week allocations while removing repeated document-layout blocks within first-term Basic Science and CCA. It includes five second-term Mathematics headings and four headings from each of the two distinct third-term Basic Science documents. See `ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_RECONCILIATION_FINAL.md` for the term-by-term comparison with the 220 live rows and the remaining source/title mismatches.
+The 241 count preserves distinct source-week allocations while removing repeated document-layout blocks within first-term Basic Science and CCA. It includes five second-term Mathematics headings, four headings from each of the two distinct third-term Basic Science documents, and visually verified seventh topics in third-term Mathematics and Basic Technology. See `ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_RECONCILIATION_FINAL.md` for the term-by-term comparison with the 220 live rows and the remaining source/title mismatches.
 
 No production database write, migration, import, activation, approval-state change, deployment or access-setting change was performed.
