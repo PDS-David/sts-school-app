@@ -152,7 +152,10 @@ for (const mapping of realPrimary5Mappings) {
     const safe = safePrimary5Topic(topic);
     assert.equal(safe.primary5_delivery.status, 'source-match');
     assert.equal(safe.primary5_delivery.review_required, true);
-    assert.equal(safe.summary, 'stale cached summary');
-    assert.equal(safe.generated_assessment_id, 99);
+    assert.equal(safe.primary5_delivery.review_flag, 'CONTENT_PRESENT');
+    assert.equal(safe.source_reference, null);
+    assert.equal(safe.summary, null, 'cached lesson summaries remain hidden until owner release');
+    assert.equal(safe.generated_assessment_id, null, 'cached assessment links remain hidden until owner release');
+    assert.match(String(safe.description), /awaiting owner release approval/i);
   });
 }
