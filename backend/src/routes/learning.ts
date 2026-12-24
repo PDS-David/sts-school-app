@@ -1776,8 +1776,9 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
       [student.id],
     );
     const redeemedTerms = new Set(pinRows.map((row: any) => String(row.term_label)));
-    const currentTermLabel = await currentSchoolTermLabel(student.school_code);
-    const pinOk = termPinAllowsTopic(topic.term_label, redeemedTerms, termPinEnforced(req.learningAccessPolicy), currentTermLabel);
+    const pinEnforced = termPinEnforced(req.learningAccessPolicy);
+    const currentTermLabel = pinEnforced ? await currentSchoolTermLabel(student.school_code) : null;
+    const pinOk = termPinAllowsTopic(topic.term_label, redeemedTerms, pinEnforced, currentTermLabel);
     const verdict = resolveSequenceGroup(siblingRows, new Set(passRows.map((r: any) => r.topic_id)), pinOk).get(topic.id);
     if (verdict?.locked) {
       return res.status(403).json({ error: verdict.is_sequence_first
