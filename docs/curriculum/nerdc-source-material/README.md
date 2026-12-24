@@ -36,6 +36,19 @@ The committed audit file `NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json` records **12 f
 
 The aggregate source-block accounting is **251 extracted blocks = 232 mapped blocks + 19 preserved unmapped blocks**. The 19 unmatched blocks remain available for later reconciliation; they have not been assigned to topics by guesswork.
 
+## Additional Primary source bundles in this directory
+
+The directory also contains **25 separate owner-uploaded Primary source JSON bundles** maintained through the Primary 1–6 source inventory rather than the 12-document generated audit above:
+
+| Class | Committed source JSON bundles | Topic records |
+|---|---:|---:|
+| Primary 1 | 13 | 178 |
+| Primary 2 | 9 | 125 |
+| Primary 4 | 3 | 52 |
+| **Total** | **25** | **355** |
+
+These Primary bundles are not included in the 12-source / 233-topic audit totals above. The Primary 2 source register records 11 of 13 subject rows as topic-and-outcome verified; two owner-uploaded PDFs (Cultural & Creative Arts and Social and Citizenship Studies) still lack committed JSON source bundles. Primary 3, Primary 5 and Primary 6 source extraction remains incomplete. Primary 4 Basic Digital Literacy remains a separate 23-topic source-mapping blocker described below. None of these source or topic counts, by themselves, establishes a complete lesson, assessment or student-delivery package.
+
 ## Six-topic closure
 
 The six previously unresolved topics are now mapped to their original extracted blocks:
@@ -71,7 +84,7 @@ Existing approved lesson content is preserved. No external subject-lead approval
 
 ## Verification status
 
-The official PDF fingerprint job completed successfully in GitHub Actions for this source-audit run. The four JSS1 source PDFs and the SS1 English PDF matched their committed byte lengths and SHA-256 fingerprints. The source audit generated and committed the bundles; the exact six-topic test asserts the official page, printed page, physical PDF page, source block and substantive Learning Outcome content.
+The CI source audit verifies the committed source fingerprints, extracted topic mappings, source-page projections and source-archive checks. The optional fresh-download job reports each official NERDC PDF as either freshly fingerprint-verified or `NETWORK_UNAVAILABLE`; it does not count HTTP 000 as a fingerprint pass. The latest refresh attempt received HTTP 000 from all 14 official URLs after retry, so fresh remote re-verification remains unconfirmed. This is distinct from the passing committed source/archive integrity checks. Real HTTP errors, non-PDF responses, byte-size changes and SHA-256 mismatches remain hard failures.
 
 The repository checks verify source identity and content projection. They do not, by themselves, prove a live authenticated student session or a production database activation.
 
@@ -81,7 +94,7 @@ The repository checks verify source identity and content projection. They do not
 - SS1 English page 14 has two topic rows under one shared Learning Outcome. The builder splits that page at the distinct topic headings, retaining shared source-block provenance; the SS1 English bundle is committed.
 - The JSS2 English PDF has TOC/body-heading differences for the short-play and skit topics. The canonical TOC wording is retained for learners and the detailed-page heading is stored separately.
 
-The JSS1 CRS, PHE and Social/Citizenship lessons are present in the student-package folders. The SS1 English idioms, noun-phrase and mood/tone/purpose supplements are included in the implemented English package and its student-delivery adapter. The targeted JSS1 activation command is implemented, but the staging/production database write and live authenticated student session have not yet been executed. No school term is inferred for the JSS1 packages.
+JSS1 CRS, PHE and Social/Citizenship lesson assets are retained for owner review, but the source packages are not student-visible. Whole-package activation is blocked for all three until an exact owner approval covers the complete source package version and every topic; the single approved CRS “Call to Repentance” lesson does not authorize activation of the full CRS source bundle. The SS1 English idioms and noun-phrase lessons retain their existing owner approvals; the mood/tone/purpose supplement remains `PENDING` with no approval reference and is withheld from authenticated student delivery. No database staging, activation, production write or deployment has been performed. No school term is inferred from the NERDC sources.
 
 
 ## Separate JSS1 Mathematics extraction (not a generated/importer bundle)

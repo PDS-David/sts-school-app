@@ -380,7 +380,7 @@ for (const source of sources) {
   };
   const outputPath = path.join(outputDir, `${source.id}.json`);
   writeFileSync(outputPath, JSON.stringify(document, null, 2) + '\n');
-  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: data.length, mapped_topic_count: topics.length, unresolved_topic_count: unresolvedTopics.length, unresolved_topics: unresolvedTopics, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: outputPath });
+  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: data.length, mapped_topic_count: topics.length, unresolved_topic_count: unresolvedTopics.length, unresolved_topics: unresolvedTopics, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: path.posix.join('docs/curriculum/nerdc-source-material', `${source.id}.json`) });
 }
 
 writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JSON.stringify({
