@@ -82,7 +82,7 @@ test('JSS1 English page-9 wrapped heading matches the fingerprinted official PDF
     'Prepositions       features of',
     'and                Adverbs,',
     'Interjections',
-  ].join('\\n');
+  ].join('\n');
   assert.equal(
     containsTopicTitle(officialPage, 'Parts of speech: Adverbs, Conjunctions, Prepositions and Interjections'),
     true,
@@ -95,7 +95,7 @@ test('JSS1 Social and Citizenship Studies reconstructs the split heading before 
     'Family as a    Student should be able     Knowledge                  Communication as        Students are guided to:      Relevant pictures   Students to:',
     'Primary        to:                        1. Meaning of              students use correct    1. List different social     Charts              1. explain why the',
     'Social Group   1. state the meaning           primary social         language structure          groups they belong       Posters                 family is considered',
-  ].join('\\n');
+  ].join('\n');
   assert.equal(
     containsTopicTitle(officialPage, 'Family as a Primary Social Group'),
     true,
