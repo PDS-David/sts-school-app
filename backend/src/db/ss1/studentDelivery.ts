@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPackages } from './loader.js';
 import type { SubjectPackage } from './subjectPackageSchema.js';
+import { hasExactOwnerApproval } from './ownerApproval.js';
 
 export type StudentSs1Lesson = SubjectPackage['lessons'][number] & {
   subject_slug: string;
@@ -38,6 +39,8 @@ export function listStudentSs1Lessons(subjectName?: string): StudentSs1Lesson[] 
   return packages.flatMap(subjectPackage => {
     if (subjectPackage.package_status !== 'IMPLEMENTED' ||
         subjectPackage.open_items.some(item => item.blocks_delivery)) return [];
+    const packageFile = path.join(moduleDir, 'subjects', `${subjectPackage.subject_slug}.json`);
+    if (!hasExactOwnerApproval(packageFile, 'SS 1', subjectPackage.canonical_subject, repositoryRoot)) return [];
     if (expectedSubject && normalize(subjectPackage.canonical_subject) !== expectedSubject) return [];
     return subjectPackage.lessons.filter(isStudentDeliverable).map(lesson => ({
       ...lesson,
