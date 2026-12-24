@@ -41,8 +41,9 @@ test('active NERDC JSS1 packages replace legacy topic rows in the student subjec
   assert.match(topicHandler, /active_package\.status='ACTIVE'/);
   assert.match(route, /termPinAllowsTopic\(topic\.term_label, redeemedTerms, termPinEnforced/);
   assert.match(route, /termPinAllowsTopic\(group\[0\]\.term_label, redeemedTermLabels, termPinEnforced/);
-  assert.match(route, /SELECT term_label FROM term_access_pins WHERE student_id=\$1 AND redeemed_at IS NOT NULL/);
-  assert.doesNotMatch(route, /term_label == null \|\| redeemed/);
+  assert.match(route, /term_label IS NOT DISTINCT FROM \$3/);
+  assert.match(route, /superseded_by_active_package/);
+  assert.match(route, /t\.curriculum_source='LEGACY'/);
 });
 
 test('adaptive practice consumes validated cached lessons and never raw imported source_reference', async () => {
