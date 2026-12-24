@@ -160,6 +160,14 @@ test('NERDC source material audit records all twelve PDFs and distinguishes mapp
   assert.equal(audit.extracted_block_count, audit.mapped_block_count + audit.unmapped_block_count);
   assert.equal(audit.extracted_block_count, 251, 'all extracted Learning Outcome blocks must remain accounted for');
   assert.equal(audit.sources.length, 12);
+  for (const source of audit.sources) {
+    assert.equal(
+      source.output,
+      `docs/curriculum/nerdc-source-material/${source.source_id}.json`,
+      `${source.source_id} audit output must be a stable repository-relative path`,
+    );
+    assert.equal(source.output.startsWith('/'), false);
+  }
 
   const unresolved = audit.sources.flatMap(source => source.unresolved_topics ?? []);
   assert.deepEqual(unresolved, [], 'every official TOC topic must have an exact, substantive source mapping');
