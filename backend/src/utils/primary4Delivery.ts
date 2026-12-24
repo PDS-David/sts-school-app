@@ -14,6 +14,18 @@ type ManifestRecord = {
   source_chars: number;
   source_words: number;
   review_flag: ReviewFlag;
+  source_provenance?: {
+    status: string;
+    archive_sha256: string;
+    archive_member: string;
+    archive_member_sha256: string;
+    extracted_text_path: string;
+    extracted_text_sha256: string;
+    source_reference_sha256: string;
+    match_method: string;
+    match_fixture: string;
+    matched: boolean;
+  };
 };
 type ArchiveCorrection = {
   topic_id: number;
@@ -200,8 +212,23 @@ export function resolvePrimary4SourceDelivery(topic: Primary4Topic): Primary4Sou
   if (!source.trim()) return withheld('Curriculum source text is missing');
 
   const original = topicId === null ? undefined : records.get(topicId);
-  if (original && !(manifestData as { provenance: { original_archive_independently_rehashed: boolean } }).provenance.original_archive_independently_rehashed) {
-    return withheld('Original Primary 4 archive bytes have not been independently fingerprint-verified; exported text is not eligible for AI grounding');
+  const globalArchiveVerified = (manifestData as { provenance: { original_archive_independently_rehashed: boolean; original_archive_sha256?: string } }).provenance.original_archive_independently_rehashed;
+  const proof = original?.source_provenance;
+  const topicArchiveVerified = Boolean(
+    original && proof &&
+    proof.status === 'VERIFIED' &&
+    proof.archive_sha256 === (manifestData as { provenance: { original_archive_sha256?: string } }).provenance.original_archive_sha256 &&
+    proof.archive_member.trim() &&
+    /^[a-f0-9]{64}$/.test(proof.archive_member_sha256) &&
+    proof.extracted_text_path.trim() &&
+    /^[a-f0-9]{64}$/.test(proof.extracted_text_sha256) &&
+    proof.source_reference_sha256 === original.source_sha256 &&
+    proof.match_method === 'NORMALIZED_CONTIGUOUS_SUBSTRING' &&
+    proof.match_fixture.trim() &&
+    proof.matched === true
+  );
+  if (original && !globalArchiveVerified && !topicArchiveVerified) {
+    return withheld('Original Primary 4 archive member has not been independently matched to this topic; exported text is not eligible for AI grounding');
   }
   if (original) {
     if (normalize(topic.subject_name) !== normalize(original.subject) ||
