@@ -346,6 +346,12 @@ test('authenticated student subject and topic journey is class-isolated across a
       server.closeAllConnections();
       await new Promise<void>(resolve => server!.close(() => resolve()));
     }
+    if (aiServer) {
+      aiServer.closeAllConnections();
+      await new Promise<void>(resolve => aiServer!.close(() => resolve()));
+    }
+    if (previousAiServiceUrl === undefined) delete process.env.AI_AGENT_SERVICE_URL;
+    else process.env.AI_AGENT_SERVICE_URL = previousAiServiceUrl;
     if (topicIds.length) {
       await query('DELETE FROM topic_completions WHERE topic_id=ANY($1::int[])', [topicIds]);
       await query('DELETE FROM topics WHERE id=ANY($1::int[])', [topicIds]);
