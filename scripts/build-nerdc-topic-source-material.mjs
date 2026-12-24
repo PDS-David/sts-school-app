@@ -114,7 +114,7 @@ function findTopicHeading(lines, title) {
   // objectives and evaluation text that repeat the topic phrase.
   const headerIndex = lines.findIndex((line, index) =>
     /\bTOPIC\b/i.test(line) &&
-    lines.slice(index, index + 3).some(candidate => /\bPERFORMANCE\b/i.test(candidate))
+    lines.slice(index, index + 3).some(candidate => /PERFORMAN/i.test(candidate))
   );
   if (headerIndex < 0) return -1;
   const header = lines.slice(headerIndex, headerIndex + 3).join(' ');
