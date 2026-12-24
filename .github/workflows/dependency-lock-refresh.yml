@@ -34,9 +34,11 @@ jobs:
           node-version: '24.19.0'
           cache: npm
       - name: Regenerate the lockfile from patched manifest constraints
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: npm install --package-lock-only --force --ignore-scripts --no-audit --no-fund
       - name: Verify clean locked installation
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Report resolved security-sensitive package versions
+        run: npm ls css-select domutils mammoth --all
       - name: Exercise parser and document conversion dependencies
         run: node --import tsx --test tests/backend-dependency-smoke.test.mts
       - name: Capture full dependency audit details
@@ -63,7 +65,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dependency-remediation-audit
-          path: npm-audit.json
+          path: |
+            npm-audit.json
+            package-lock.json
           if-no-files-found: warn
       - name: Commit generated lockfile to this remediation branch
         shell: bash
