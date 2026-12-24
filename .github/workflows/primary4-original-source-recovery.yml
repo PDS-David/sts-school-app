@@ -94,7 +94,7 @@ jobs:
       - name: Upload Primary 4 original-source evidence
         uses: actions/upload-artifact@v4
         with:
-          name: primary4-original-source-recovery-${ github.run_id }
-          path: ${ runner.temp }/primary4-recovery/
+          name: primary4-original-source-recovery-${{ github.run_id }}
+          path: ${{ runner.temp }}/primary4-recovery/
           if-no-files-found: error
           retention-days: 30
