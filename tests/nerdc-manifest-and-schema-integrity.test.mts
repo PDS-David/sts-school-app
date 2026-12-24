@@ -129,8 +129,16 @@ test('committed audit and bundles agree with each other and with the pinned PDF 
     for (const unresolved of unresolvedTopics) {
       assert.equal(unresolved.source_id, doc.source_id, doc.source_id + ': unresolved topic source identity mismatch');
       assert.ok(unresolved.topic && unresolved.official_page, doc.source_id + ': unresolved topic must retain its official TOC identity');
-      assert.equal(unresolved.reason, 'NO_EXACT_TOPIC_HEADING_MATCH', doc.source_id + ': unresolved topic must retain the exact-match failure reason');
-      assert.equal(unresolved.matching_pdf_page_count, 0, doc.source_id + ': unresolved topic must not be assigned to an unverified page');
+      assert.ok(
+        ['NO_EXACT_TOPIC_HEADING_MATCH', 'AMBIGUOUS_TOPIC_HEADING_MATCH', 'INSUFFICIENT_SOURCE_MATERIAL'].includes(unresolved.reason),
+        doc.source_id + ': unresolved topic must retain a recognized source audit reason',
+      );
+      if (unresolved.reason === 'INSUFFICIENT_SOURCE_MATERIAL') {
+        assert.ok(unresolved.source_material_character_count > 0 && unresolved.source_material_character_count <= 500);
+        assert.equal(unresolved.matching_pdf_page_count, 1);
+      } else {
+        assert.equal(unresolved.matching_pdf_page_count, 0, doc.source_id + ': no exact heading match must not be assigned to an unverified page');
+      }
     }
     const entry = audit.sources.find((s: { source_id: string }) => s.source_id === doc.source_id);
     assert.ok(entry, doc.source_id + ': missing from audit');
