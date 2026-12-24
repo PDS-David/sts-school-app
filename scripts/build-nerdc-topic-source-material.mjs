@@ -82,8 +82,8 @@ function findTopicHeading(lines, title) {
   const direct = lines.findIndex(line => {
     const candidate = normalize(line);
     if (!candidate) return false;
-    if (candidate === wanted) return true;
     if (headerIndex >= 0) return false;
+    if (candidate === wanted) return true;
     if (wanted.split(' ').length === 1) {
       const raw = line.trimStart();
       return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\s{2,}/.test(raw.slice(wanted.length));
