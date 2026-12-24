@@ -9,25 +9,13 @@
   "binary_sha256": "ad9529230f2ddedb64c35accfdd3b00f5f9967626ff4f987360b23d4e8dfc18a",
   "extraction_method": "pdftotext -layout; each mapped TOC topic is assigned only by an exact topic-column heading and unique printed-page match; unresolved topics are recorded separately and never assigned to a page without an exact match; all Learning Outcome blocks on mapped pages are retained",
   "topic_count": 18,
-  "mapped_topic_count": 17,
-  "unresolved_topic_count": 1,
-  "unresolved_topics": [
-    {
-      "source_id": "JSS1_PHE",
-      "topic": "Disaster and risk management",
-      "official_page": "17",
-      "match_title": "Disaster and risk management",
-      "reason": "NO_EXACT_TOPIC_HEADING_MATCH",
-      "matching_pdf_page_count": 0,
-      "exact_printed_page_match_count": 0,
-      "previous_printed_page_match_count": 0,
-      "next_printed_page_match_count": 0
-    }
-  ],
-  "mapped_page_count": 17,
+  "mapped_topic_count": 18,
+  "unresolved_topic_count": 0,
+  "unresolved_topics": [],
+  "mapped_page_count": 18,
   "extracted_block_count": 18,
-  "mapped_block_count": 17,
-  "unmapped_block_count": 1,
+  "mapped_block_count": 18,
+  "unmapped_block_count": 0,
   "topics": [
     {
       "class": "JSS1",
@@ -320,6 +308,24 @@
     {
       "class": "JSS1",
       "subject": "Physical & Health Education",
+      "theme": "Safety and emergency preparedness",
+      "topic": "Disaster and risk management",
+      "source_heading": "Disaster and risk management",
+      "official_page": "17",
+      "pdf_printed_page": "18",
+      "pdf_page_offset": 1,
+      "pdf_page_index": 30,
+      "registered_learning_outcome": "Identify hazards and disaster-prone areas",
+      "pdf_learning_outcome": "Identify disaster and risk-prone areas in their environment",
+      "source_material": "Learning outcome: Identify disaster and risk-prone areas in their environment\nFocal competency: Recognizing disaster risks and applying safety measures to protect self and others\nTOPIC         PERFORMANCE             CONTENT –                  KEY COMPETENCIES AND            LEARNING                    TEACHING AND      EVALUATION\n              OBJECTIVES              KNOWLEDGE AND              VALUES                          ACTIVITIES                  LEARNING          GUIDE\n                                      SKILLS                                                                                 RESOURCES\nDisaster and Students should be       Knowledge                  Information Literacy as         Students are guided to:        • Posters      Students to:\nrisk         able to:                1. Meaning of:              Students use information        1 Participate in whole         • Charts       1 discuss the\nmanagement 1. explain the                 • disaster             accurately to discuss the          class discussion on         • Fire            meaning of\n                 meaning of disaster      • risk                 meaning of disaster and risk       the meaning of                 Extinguishe    disaster and\n                 and risk                      management        management.                        disaster and risk              r,             risk\n                 management;         2. Types of disaster:       Critical thinking as students      management.                 • Sand            management\n             2. identify types of        • natural               think imaginatively and         2 Participation in whole          Bucket.        ;\n                 disaster;               • man made              evaluate ideas on the risk         class discussion on         • Blanket      2 discuss the\n             3. identify risk        3. Risk associated with     associated with disaster and       the types of disaster.      • Safety          types of\n                 associated with         disaster.               disaster prone areas.           3 Brainstorm and                  Goggle         disaster with\n                 disaster;           4. Disaster prone areas     Environmental Literacy as          discuss in groups           • Safety          example;\n             4. demonstrate              in the community.       students demonstrate               identification of              Helmet      3 describe how\n                 disaster            5. Management of            knowledge and understanding        disaster prone areas        • Safety          to identify\n                 management skills.      disaster.               of the environment and the         in the community.              Boot           disaster\n                                      Skills                     circumstances and conditions    4 Participation in whole       • Apron, etc.     prone areas\n                                      Demonstrating how to       affecting it in regards to         class discussion on                           in the\n                                      prevent/control            disaster prone areas.              the management of                             community.\n                                      disaster.                  Creativity and innovation          disaster.\n                                                                 as Students respond\n                                                                 creatively to the variety of\n                                                                 challenges encountered\n                                                                 during disaster and how to\n                                                                 manage them.\n                                                                 Perseverance as students\n                                                                 develop resilience which is\n                                                                 ability to withstand and\n                                                                 recover from disasters.\n\n\n                                                                                18",
+      "source_block_index": 17,
+      "source_block_indices": [
+        17
+      ]
+    },
+    {
+      "class": "JSS1",
+      "subject": "Physical & Health Education",
       "theme": "Recreation",
       "topic": "Recreation, Leisure and Dance Activities",
       "source_heading": "Recreation, Leisure and Dance Activities",
@@ -336,11 +342,5 @@
       ]
     }
   ],
-  "unmapped_blocks": [
-    {
-      "source_page": "18",
-      "source_block_index": 17,
-      "source_material": "Learning outcome: Identify disaster and risk-prone areas in their environment\nFocal competency: Recognizing disaster risks and applying safety measures to protect self and others\nTOPIC         PERFORMANCE             CONTENT –                  KEY COMPETENCIES AND            LEARNING                    TEACHING AND      EVALUATION\n              OBJECTIVES              KNOWLEDGE AND              VALUES                          ACTIVITIES                  LEARNING          GUIDE\n                                      SKILLS                                                                                 RESOURCES\nDisaster and Students should be       Knowledge                  Information Literacy as         Students are guided to:        • Posters      Students to:\nrisk         able to:                1. Meaning of:              Students use information        1 Participate in whole         • Charts       1 discuss the\nmanagement 1. explain the                 • disaster             accurately to discuss the          class discussion on         • Fire            meaning of\n                 meaning of disaster      • risk                 meaning of disaster and risk       the meaning of                 Extinguishe    disaster and\n                 and risk                      management        management.                        disaster and risk              r,             risk\n                 management;         2. Types of disaster:       Critical thinking as students      management.                 • Sand            management\n             2. identify types of        • natural               think imaginatively and         2 Participation in whole          Bucket.        ;\n                 disaster;               • man made              evaluate ideas on the risk         class discussion on         • Blanket      2 discuss the\n             3. identify risk        3. Risk associated with     associated with disaster and       the types of disaster.      • Safety          types of\n                 associated with         disaster.               disaster prone areas.           3 Brainstorm and                  Goggle         disaster with\n                 disaster;           4. Disaster prone areas     Environmental Literacy as          discuss in groups           • Safety          example;\n             4. demonstrate              in the community.       students demonstrate               identification of              Helmet      3 describe how\n                 disaster            5. Management of            knowledge and understanding        disaster prone areas        • Safety          to identify\n                 management skills.      disaster.               of the environment and the         in the community.              Boot           disaster\n                                      Skills                     circumstances and conditions    4 Participation in whole       • Apron, etc.     prone areas\n                                      Demonstrating how to       affecting it in regards to         class discussion on                           in the\n                                      prevent/control            disaster prone areas.              the management of                             community.\n                                      disaster.                  Creativity and innovation          disaster.\n                                                                 as Students respond\n                                                                 creatively to the variety of\n                                                                 challenges encountered\n                                                                 during disaster and how to\n                                                                 manage them.\n                                                                 Perseverance as students\n                                                                 develop resilience which is\n                                                                 ability to withstand and\n                                                                 recover from disasters.\n\n\n                                                                                18"
-    }
-  ]
+  "unmapped_blocks": []
 }
