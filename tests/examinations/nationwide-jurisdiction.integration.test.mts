@@ -59,7 +59,7 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
     }
 
     const applied = runMigration('--all');
-    assert.match(applied, /Applied 0036 0036_school_state_jurisdictions\\.sql/);
+    assert.match(applied, /Applied 0036 0036_school_state_jurisdictions\.sql/);
     process.env.DATABASE_URL = targetUrl;
     process.env.DATABASE_SSL = 'false';
     process.env.NODE_ENV = 'test';
