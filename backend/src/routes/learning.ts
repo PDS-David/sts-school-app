@@ -1454,7 +1454,13 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   // Primary 4 lessons are grounded only in source rows whose identity and source_reference hash
   // match the supplied read-only export. Short source notes remain visibly flagged to pupils.
   const primary5Delivery = resolvePrimary5SourceDelivery(topic);
-  if (primary5Delivery?.kind === 'withheld') return res.status(403).json({ error: 'This Primary 5 lesson is unavailable until its source is verified and approved.' });
+  if (primary5Delivery?.kind === 'withheld' ||
+      (primary5Delivery?.kind === 'matched' && primary5Delivery.reviewRequired)) {
+    return res.status(403).json({
+      error: 'This Primary 5 lesson is unavailable until its exact source mapping and owner release approval are complete.',
+      code: 'PRIMARY5_OWNER_RELEASE_REQUIRED',
+    });
+  }
   const primary4Delivery = resolvePrimary4SourceDelivery(topic);
   if (primary4Delivery && (primary4Delivery.kind === 'withheld' || primary4Delivery.source !== 'primary4-export')) {
     await retireStalePrimary4Cache(query, topic.id, primary4Delivery);
@@ -1773,7 +1779,13 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
   // Primary 4 lessons are grounded only in source rows whose identity and source_reference hash
   // match the supplied read-only export. Short source notes remain visibly flagged to pupils.
   const primary5Delivery = resolvePrimary5SourceDelivery(topic);
-  if (primary5Delivery?.kind === 'withheld') return res.status(403).json({ error: 'This Primary 5 lesson is unavailable until its source is verified and approved.' });
+  if (primary5Delivery?.kind === 'withheld' ||
+      (primary5Delivery?.kind === 'matched' && primary5Delivery.reviewRequired)) {
+    return res.status(403).json({
+      error: 'This Primary 5 lesson is unavailable until its exact source mapping and owner release approval are complete.',
+      code: 'PRIMARY5_OWNER_RELEASE_REQUIRED',
+    });
+  }
   const primary4Delivery = resolvePrimary4SourceDelivery(topic);
   if (primary4Delivery && (primary4Delivery.kind === 'withheld' || primary4Delivery.source !== 'primary4-export')) {
     await retireStalePrimary4Cache(query, topic.id, primary4Delivery);
