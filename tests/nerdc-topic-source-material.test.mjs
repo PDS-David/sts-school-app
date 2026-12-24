@@ -26,8 +26,8 @@ function containsTopicTitle(block, topic) {
   const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMAN(?:CE)?\b/i.test(line));
   if (lines.some(line => {
     const candidate = normalize(line);
-    if (candidate === wanted) return true;
     if (headerIndex >= 0) return false;
+    if (candidate === wanted) return true;
     if (wanted.split(' ').length === 1) {
       const raw = line.trimStart();
       return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\s{2,}/.test(raw.slice(wanted.length));
@@ -40,6 +40,8 @@ function containsTopicTitle(block, topic) {
     const matches = ['Pupils should', 'Students should', 'Student should', 'Learners should']
       .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
       .filter(position => position >= 0);
+    const numberedObjective = /\\s+\\d+\\.\\s+\\S/.exec(line);
+    if (numberedObjective) matches.push(numberedObjective.index);
     return matches.length ? Math.min(...matches) : -1;
   }).filter(position => position >= 0);
   const columnEnd = objectiveStarts.length ? Math.min(...objectiveStarts) : (header ? (header.search(/\bPERFORMANCE\b/i) >= 0 ? header.search(/\bPERFORMANCE\b/i) : header.search(/\bPERFORMAN\b/i)) : -1);
