@@ -64,7 +64,7 @@ The following gates are intentionally independent: source verification, package 
 | Primary 2 | 11/13 subject-option slots source-verified in the Primary 1–6 register; two subject-option source gaps remain. | No complete class package demonstrated. | Not established. | Not established. | Not authorized by this work. | Not demonstrated. | Not demonstrated. | Not tested. | Resolve two missing subject-option sources and map topics. |
 | Primary 3 | Revised NERDC source inventory not retrieved; former official archive ZIP fingerprint is verified, but topic-level mapping is incomplete. | No completed legacy fallback package demonstrated. | Not established. | Not established. | Not authorized by this work. | Not demonstrated. | Not demonstrated. | Not tested. | Extract former official archive by subject and term; match each source text to actual topics before implementing legacy fallback. |
 | Primary 4 | Original archive recovered; 11 exact topic-to-source mappings; 237 remain unresolved. | Provenance resolver and package checks pass; unresolved topics withheld. | Subject/topic curriculum approval remains separate. | No class-wide release approval established. | Only individually approved content may be exposed; no broad release. | Not demonstrated end-to-end. | Not demonstrated. | Not tested. | Investigate 191 ambiguous member matches individually; preserve 26 no-match and 20 insufficient-text holds. |
-| Primary 5 | Five exact mappings across Basic Science, CCA, Computer Studies and Social Studies; 209/214 topics remain unmapped. | Source resolver and exact identity/hash checks pass. CI: run 51487912868, 13 resolver/provenance tests and one authenticated topic-route integration test passed. | Not established for all five mappings. | All five retain CONTENT_PRESENT; no owner release approval. | Topic-route test passes under test fixtures; no production student-release activation. | Full lesson/practice/assessment journey not demonstrated. | Not demonstrated. | Not tested. | Expand mappings; correct stale manifest metadata; obtain explicit owner approval before any release. |
+| Primary 5 | Six exact mappings across Basic Science, CCA, Computer Studies and Social Studies; 208/214 topics remain unmapped. | Source resolver and exact identity/hash checks pass. CI: run 51487912868, 13 resolver/provenance tests and one authenticated topic-route integration test passed. | Not established for all five mappings. | All five retain CONTENT_PRESENT; no owner release approval. | Topic-route test passes under test fixtures; no production student-release activation. | Full lesson/practice/assessment journey not demonstrated. | Not demonstrated. | Not tested. | Expand mappings; correct stale manifest metadata; obtain explicit owner approval before any release. |
 | Primary 6 | Basic Six archive fingerprinted; NECO NCEE registration and timetable fingerprints are eligibility/structure evidence, not topic syllabus. | No approved preparation package. | Official topic-level NCEE syllabus not verified. | None. | Exam-preparation access remains closed. | Not demonstrated. | Not demonstrated. | Not tested. | Confirm target exam and retrieve official topic-level syllabus; approve subjects and preparation packages. |
 | JSS1 | Four revised NERDC sources extracted: PHE 18, CRS 16, English 17, Social & Citizenship 29 (80 topics). Original archive fingerprinted. | Bundles verified; class-wide packages and remaining-subject reconciliation incomplete. | Not established class-wide. | Not established. | No broad release. | Not demonstrated. | Not demonstrated. | Not tested. | Reconcile remaining JSS1 subjects and implement route-backed content with source provenance. |
 | JSS2 | Accepted 46-member/372-row/41-group read-only reconciliation; revised English and Nigerian History source bundles add 27 topics. | Importer safeguards and corrupt-Mathematics exclusion retained; Computer Studies PPTX held separately. | Not established. | Not established. | Student access verification pending. | Not demonstrated. | Not demonstrated. | Not tested. | Complete curriculum approval and authenticated student route checks; no production import authorized. |
@@ -188,3 +188,29 @@ The tests prove that `CONTENT_PRESENT` does not grant release: cached summary/as
 - JSS2's 372-row read-only reconciliation remains accepted; no import.
 - P6/JSS3/SS3 remain exam-preparation-only with no topic-level syllabus approval yet.
 - No merge, production import, migration, deployment or student-release activation occurred.
+
+
+## Superseding corrections and latest passing validation — 24 December 2026, 02:37 UTC
+
+### Primary 5: six exact mappings, not five
+
+The earlier statement that topic 25 was withheld because `term_id` was NULL was too strict. A read-only production topic query confirms `term_label = '1st Term'`, which is the field used by the Primary 5 delivery resolver. The exact source-to-topic mapping is now promoted into the runtime manifest:
+- Topic 25, Computer Studies, 1st Term, order 1, `THE COMPUTER SYSTEM`.
+- Source-reference SHA-256: `3cf77fcf12fbac65e4ef950fdcbe19d9fe46ba7e452545ac208cef8888181c3e`.
+- Original archive member SHA-256: `ec7ae513ef963e462b4ec61cd248bac8d1c49b29d8fe49e3fccbfca9b09fe0af`.
+- Extracted-text SHA-256: `a5cf65a5c7dcb1dcfbcc9e3f825c6df5e2e458b163809c3196949aa138db9fb0`.
+- The exact normalized source-reference excerpt is verified against the original archive text.
+
+Primary 5 runtime manifest now has **6** exact mappings (IDs 25, 68, 73, 80, 144, 170) across four subjects and all three terms. The two remaining unmatched candidates are IDs 1 and 34. All six remain `CONTENT_PRESENT`, owner-review-required and blocked from student lesson generation until explicit owner approval. The Primary 5 integration/provenance workflow for the six-mapping head is run **51492563829**, commit `e35c543e1121e10a61e5e12c8bd070d5fabd005b`; it is queued at this checkpoint. The previous five-mapping owner-release regression run 51490877529 passed, but does not validate the newly added sixth mapping.
+
+### Primary 4: owner-release gate validation passed
+
+PR #1276 head `57913c4ba03d8a395baf21ac331aa05d9c4993d2` passed run **51492681460**:
+- 40/40 Primary 4 focused tests passed.
+- 1/1 original archive source-provenance audit passed.
+- 0 failures, 0 skipped.
+- Artifact ID **17730646360** contains the 248-topic source-match report.
+
+The run also validates the new owner-release boundary: exact `CONTENT_PRESENT` source matches are still marked review-required; cached lesson and assessment references are hidden; lesson generation, legacy completion, progress writes and asset retrieval are blocked pending explicit owner release. The existing 11 exact archive mappings remain; 142 same-byte alias candidates remain pending manifest review, 49 distinct-content ambiguities remain held, 26 no-exact-match rows and 20 short-source rows remain held. This does not create a student journey or authorize release.
+
+The latest class matrix continues to distinguish exact source mapping from owner approval and actual student delivery. No merge, production import, migration, deployment or student-release activation occurred.
