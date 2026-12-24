@@ -27,6 +27,7 @@ import { resolveEnglishDelivery, safeEnglishTopic, safeEnglishSupplementTopic, r
 import { listStudentSs1Lessons, getStudentSs1Lesson, listStudentSs1Assets, readStudentSs1Asset, studentSs1LessonPreview, safeStudentSs1Lesson } from '../db/ss1/studentDelivery.js';
 import { listStudentSs23Units, listStudentSs23Subjects, getStudentSs23Unit, listStudentSs23Assets, readStudentSs23Asset, studentSs23UnitPreview, safeStudentSs23Unit, type Ss23ClassName } from '../db/ss23/studentDelivery.js';
 import { resolvePrimary4SourceDelivery, safePrimary4Topic, primary4WithdrawnAssessmentIds, primary4AssessmentDeliverable, retireStalePrimary4Cache } from '../utils/primary4Delivery.js';
+import { resolvePrimary5SourceDelivery, safePrimary5Topic } from '../utils/primary5Delivery.js';
 
 // Term PINs remain available, but enforcement starts only when explicitly enabled.
 // Read per request (value is constant in a running server) so tests can exercise PIN on and off in one process.
@@ -865,7 +866,7 @@ router.get('/subjects', requirePerm('topics.read'), requireRole('student'), asyn
        AND (t.class_name IS NULL OR t.class_name=$2)
   `, [student.school_code, student.class_name]);
   const visibleTopics = rawTopics
-    .map((topic: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(topic))), user.role))))
+    .map((topic: any) => safePrimary5Topic(safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(topic))), user.role)))))
     .filter((topic: any) => topic.primary4_delivery?.hide_from_student !== true);
   const topicSubjectMap = new Map<number, { id: number; name: string }>();
   for (const topic of visibleTopics) {
@@ -940,7 +941,7 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
 
   const { rows: rawRows } = await query(sql, params);
   // Subject-specific delivery corrections are applied before any topic payload reaches a learner.
-  const projectedRows = rawRows.map((r: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(r))), user.role))));
+  const projectedRows = rawRows.map((r: any) => safePrimary5Topic(safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(r))), user.role)))));
   // Retired outline/merged Primary 4 source rows remain visible to staff for audit, but not to students or parents.
   const rows = viewerClasses
     ? projectedRows.filter((r: any) => r.primary4_delivery?.hide_from_student !== true)
@@ -1097,6 +1098,12 @@ router.get('/topics/:id/assets', requirePerm('topics.read'), async (req, res) =>
        FROM topics t LEFT JOIN subjects s ON s.id=t.subject_id WHERE t.id=$1 AND t.school_code=$2${scope}`, params,
   );
   if (!visible[0]) return res.json({ assets: [], attributions: [] });
+  const primary5AssetDelivery = resolvePrimary5SourceDelivery(visible[0]);
+  if ((user.role === 'student' || user.role === 'parent') &&
+      (primary5AssetDelivery?.kind === 'withheld' ||
+       (primary5AssetDelivery?.kind === 'matched' && primary5AssetDelivery.reviewRequired))) {
+    return res.json({ assets: [], attributions: [] });
+  }
   const primary4AssetTopic = safePrimary4Topic(visible[0]);
   const primary4AssetDelivery = resolvePrimary4SourceDelivery(visible[0]);
   if ((user.role === 'student' || user.role === 'parent') &&
@@ -1200,6 +1207,12 @@ router.get('/assets/:id', requirePerm('topics.read'), async (req, res) => {
     params,
   );
   if (!meta[0] || await studentTopicSequenceLocked(user, meta[0] && { ...meta[0], id: meta[0].topic_id, order_index: meta[0].order_index }, req.learningAccessPolicy)) return res.status(404).json({ error: 'Asset not found' });
+  const primary5AssetDelivery = resolvePrimary5SourceDelivery({ ...meta[0], id: meta[0].topic_id });
+  if ((user.role === 'student' || user.role === 'parent') &&
+      (primary5AssetDelivery?.kind === 'withheld' ||
+       (primary5AssetDelivery?.kind === 'matched' && primary5AssetDelivery.reviewRequired))) {
+    return res.status(404).json({ error: 'Asset not found' });
+  }
   const primary4AssetDelivery = resolvePrimary4SourceDelivery({ ...meta[0], id: meta[0].topic_id });
   if ((user.role === 'student' || user.role === 'parent') &&
       (primary4AssetDelivery?.kind === 'withheld' ||
@@ -1459,6 +1472,14 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
         note: 'This English Language topic is temporarily unavailable pending subject approval and verification.' });
     }
   }
+  const primary5Delivery = resolvePrimary5SourceDelivery(topic);
+  if (primary5Delivery?.kind === 'withheld' ||
+      (primary5Delivery?.kind === 'matched' && primary5Delivery.reviewRequired)) {
+    return res.status(403).json({
+      error: 'This Primary 5 lesson is unavailable until its exact source mapping and owner release approval are complete.',
+      code: 'PRIMARY5_OWNER_RELEASE_REQUIRED',
+    });
+  }
   // Primary 4 lessons are grounded only in source rows whose identity and source_reference hash
   // match the supplied read-only export. Short source notes remain visibly flagged to pupils.
   const primary4Delivery = resolvePrimary4SourceDelivery(topic);
@@ -1612,6 +1633,14 @@ router.post('/topics/:id/progress', requirePerm('topics.complete'), requireRole(
   if (!topic) return res.status(404).json({ error: 'Topic not found' });
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
     return res.status(403).json({ error: 'This topic is not available to you' });
+  }
+  const primary5ProgressDelivery = resolvePrimary5SourceDelivery(topic);
+  if (primary5ProgressDelivery?.kind === 'withheld' ||
+      (primary5ProgressDelivery?.kind === 'matched' && primary5ProgressDelivery.reviewRequired)) {
+    return res.status(403).json({
+      error: 'Primary 5 progress cannot be recorded until the exact source mapping and owner release approval are complete.',
+      code: 'PRIMARY5_OWNER_RELEASE_REQUIRED',
+    });
   }
   const primary4ProgressDelivery = resolvePrimary4SourceDelivery(topic);
   if (primary4ProgressDelivery?.kind === 'withheld' ||
@@ -1791,6 +1820,14 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
         delivery_correction: { id: englishDelivery.correctionId, status: 'withheld', provenance: 'withheld pending English approval/verification' },
         note: 'This English Language topic is temporarily unavailable pending subject approval and verification.' });
     }
+  }
+  const primary5Delivery = resolvePrimary5SourceDelivery(topic);
+  if (primary5Delivery?.kind === 'withheld' ||
+      (primary5Delivery?.kind === 'matched' && primary5Delivery.reviewRequired)) {
+    return res.status(403).json({
+      error: 'This Primary 5 lesson is unavailable until its exact source mapping and owner release approval are complete.',
+      code: 'PRIMARY5_OWNER_RELEASE_REQUIRED',
+    });
   }
   // Primary 4 lessons are grounded only in source rows whose identity and source_reference hash
   // match the supplied read-only export. Short source notes remain visibly flagged to pupils.
