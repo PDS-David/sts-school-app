@@ -332,9 +332,15 @@ export function parseArgs(argv: string[]) {
   return { apply, sourceDir: path.resolve(process.cwd(), sourceDir), activatePackages: uniqueActivations };
 }
 
-export async function readDocuments(sourceDir: string): Promise<SourceDocument[]> {
+export async function readDocuments(sourceDir: string, requestedSourceIds?: string[]): Promise<SourceDocument[]> {
   const documents: SourceDocument[] = [];
-  for (const sourceId of SOURCES) {
+  const sourcesToRead = requestedSourceIds?.length
+    ? SOURCES.filter(sourceId => requestedSourceIds.includes(sourceId))
+    : SOURCES;
+  if (requestedSourceIds?.some(sourceId => !sourcesToRead.includes(sourceId))) {
+    throw new Error('One or more requested source IDs are not in the committed source allowlist.');
+  }
+  for (const sourceId of sourcesToRead) {
     const raw = await readFile(path.join(sourceDir, sourceId + '.json'), 'utf8');
     const doc = JSON.parse(raw) as SourceDocument;
     const expected = EXPECTED_SOURCE_IDENTITY[sourceId];
