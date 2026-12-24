@@ -40,3 +40,5 @@ Do not infer that an existing database matches the baseline. Capture the schema-
 18. `0034_admin_owned_teacher_report_deadlines.sql` adds one administrator-managed due date per school and term. The admin reporting schedule lists every approved teacher/class allocation, including missing and returned submissions. No Principal approval, acknowledgement or schedule action is required. Fresh-install `backend/schema.sql` stays in sync.
 
 - `0037_seed_jss1_social_and_citizenship_studies.sql` — adds the NERDC JSS1 Social and Citizenship Studies subject to the secondary subject catalogue.
+
+- `0038_canonicalize_staged_jss1_crs_package_subject.sql` — aligns an existing staged JSS1 CRS package with the canonical `CRS/IRS` secondary subject; active packages are untouched.
