@@ -26,6 +26,11 @@ test('PostgreSQL 18 migrations and live API: rights approval, eligibility, owner
         await client.query('INSERT INTO public.learning_access_settings VALUES(1,true,false,false)');
         ownsPublicSettingsFixture=true;
       }
+      // requireAuth validates x-school-code against public.schools. This test
+      // isolates the rest of its fixture under a private search_path schema,
+      // so provide the public-schema lookup relation used by that middleware.
+      await client.query('CREATE TABLE IF NOT EXISTS public.schools(code TEXT PRIMARY KEY)');
+      await client.query("INSERT INTO public.schools(code) VALUES('primary'),('secondary') ON CONFLICT(code) DO NOTHING");
       await client.query('CREATE EXTENSION IF NOT EXISTS pgcrypto');
       await client.query('CREATE TABLE schools(code TEXT PRIMARY KEY)');
       await client.query(`CREATE TABLE users(

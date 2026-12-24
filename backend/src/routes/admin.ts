@@ -1827,4 +1827,119 @@ router.post('/users/:id/restore-registration', async (req, res) => {
   return res.json({ ok: true, pending_admin_review: true, login_allowed: true, teacher_dashboard_access_granted: false });
 });
 
+
+// ── SCHOOL-SPECIFIC EXAMINATION JURISDICTION ──────────────────────────────────
+// State registration is stored per school. Submission is pending by default;
+// only a global administrator can verify it. No state is inferred from address.
+router.get('/school-jurisdiction', requireGlobalAdmin, async (req, res) => {
+  const requestedSchool = typeof req.query.school_code === 'string' ? req.query.school_code.trim() : undefined;
+  const scope = resolveAdminSchoolScope(req.user!, requestedSchool);
+  if (!scope.ok) return res.status(scope.status).json({ error: scope.error });
+  if (!req.user?.school_code || !scope.schoolCode) return res.status(400).json({ error: 'Select a school before accessing jurisdiction records.' });
+  const schoolCode = scope.schoolCode;
+  try {
+    const { rows } = await query(
+      `SELECT s.code AS school_code, s.name AS school_name, j.country_code, j.state_code,
+              j.verification_status, j.source_reference, j.verified_by, j.verified_at,
+              j.created_at, j.updated_at
+         FROM public.schools s
+         LEFT JOIN public.school_state_jurisdictions j ON j.school_code=s.code
+        WHERE s.code=$1`,
+      [schoolCode],
+    );
+    if (!rows[0]) return res.status(404).json({ error: 'School not found.' });
+    return res.json({ jurisdiction: rows[0] });
+  } catch (error: any) {
+    if (error?.code === '42P01') return res.status(503).json({ error: 'School jurisdiction storage is not installed. Apply migration 0036.' });
+    throw error;
+  }
+});
+
+router.put('/school-jurisdiction', requireGlobalAdmin, async (req, res) => {
+  const body = req.body ?? {};
+  const requestedSchool = typeof body.school_code === 'string' ? body.school_code.trim() : undefined;
+  const scope = resolveAdminSchoolScope(req.user!, requestedSchool);
+  if (!scope.ok) return res.status(scope.status).json({ error: scope.error });
+  if (!req.user?.school_code || !scope.schoolCode) return res.status(400).json({ error: 'Select a school before managing jurisdiction records.' });
+  const schoolCode = scope.schoolCode;
+  const stateCode = typeof body.state_code === 'string' ? body.state_code.trim().toUpperCase() : '';
+  const sourceReference = typeof body.source_reference === 'string' ? body.source_reference.trim() : '';
+  const supportedStates = new Set(["NG-AB","NG-AD","NG-AK","NG-AN","NG-BA","NG-BY","NG-BE","NG-BO","NG-CR","NG-DE","NG-EB","NG-ED","NG-EK","NG-EN","NG-FC","NG-GO","NG-IM","NG-JI","NG-KD","NG-KN","NG-KT","NG-KE","NG-KO","NG-KW","NG-LA","NG-NA","NG-NI","NG-OG","NG-ON","NG-OS","NG-OY","NG-PL","NG-RI","NG-SO","NG-TA","NG-YO","NG-ZA"]);
+  if (!requestedSchool || !supportedStates.has(stateCode) ||
+      Object.keys(body).some(key => !['school_code', 'state_code', 'source_reference'].includes(key)) ||
+      sourceReference.length > 1000) {
+    return res.status(400).json({ error: 'Provide the selected school_code, a supported Nigerian state_code, and an optional source_reference.' });
+  }
+  try {
+    const result = await withTransaction(async client => {
+      const { rows: schoolRows } = await client.query('SELECT code FROM public.schools WHERE code=$1 FOR UPDATE', [schoolCode]);
+      if (!schoolRows[0]) return { status: 404 as const };
+      const { rows } = await client.query(
+        `INSERT INTO public.school_state_jurisdictions
+           (school_code, country_code, state_code, verification_status, source_reference, verified_by, verified_at, updated_at)
+         VALUES ($1, 'NG', $2, 'PENDING', NULLIF($3,''), NULL, NULL, now())
+         ON CONFLICT (school_code) DO UPDATE
+           SET state_code=EXCLUDED.state_code, verification_status='PENDING',
+               source_reference=EXCLUDED.source_reference, verified_by=NULL, verified_at=NULL, updated_at=now()
+         RETURNING school_code, country_code, state_code, verification_status, source_reference, verified_by, verified_at`,
+        [schoolCode, stateCode, sourceReference],
+      );
+      await auditInTransaction(
+        client, req.user!, 'submit_school_examination_jurisdiction', 'school_state_jurisdiction', schoolCode,
+        'school state jurisdiction submitted for independent verification',
+        auditContextFromRequest(req, { schoolCode, metadata: { state_code: stateCode, verification_status: 'PENDING' } }),
+      );
+      return { status: 200 as const, jurisdiction: rows[0] };
+    });
+    if (result.status === 404) return res.status(404).json({ error: 'School not found.' });
+    return res.json({ jurisdiction: result.jurisdiction });
+  } catch (error: any) {
+    if (error?.code === '42P01') return res.status(503).json({ error: 'School jurisdiction storage is not installed. Apply migration 0036.' });
+    throw error;
+  }
+});
+
+router.post('/school-jurisdiction/verify', requireGlobalAdmin, async (req, res) => {
+  const body = req.body ?? {};
+  const requestedSchool = typeof body.school_code === 'string' ? body.school_code.trim() : undefined;
+  const scope = resolveAdminSchoolScope(req.user!, requestedSchool);
+  if (!scope.ok) return res.status(scope.status).json({ error: scope.error });
+  if (!req.user?.school_code || !scope.schoolCode) return res.status(400).json({ error: 'Select a school before verifying jurisdiction records.' });
+  const schoolCode = scope.schoolCode;
+  if (!requestedSchool || Object.keys(body).some(key => key !== 'school_code')) {
+    return res.status(400).json({ error: 'Provide only the selected school_code.' });
+  }
+  try {
+    const result = await withTransaction(async client => {
+      const { rows } = await client.query(
+        `SELECT school_code, state_code, verification_status, source_reference
+           FROM public.school_state_jurisdictions WHERE school_code=$1 FOR UPDATE`,
+        [schoolCode],
+      );
+      const current = rows[0];
+      if (!current) return { status: 404 as const };
+      if (!current.source_reference) return { status: 409 as const };
+      const { rows: updated } = await client.query(
+        `UPDATE public.school_state_jurisdictions
+            SET verification_status='VERIFIED', verified_by=$2, verified_at=now(), updated_at=now()
+          WHERE school_code=$1
+          RETURNING school_code, country_code, state_code, verification_status, source_reference, verified_by, verified_at`,
+        [schoolCode, req.user!.id],
+      );
+      await auditInTransaction(
+        client, req.user!, 'verify_school_examination_jurisdiction', 'school_state_jurisdiction', schoolCode,
+        'school state jurisdiction independently verified',
+        auditContextFromRequest(req, { schoolCode, metadata: { state_code: current.state_code, verification_status: 'VERIFIED' } }),
+      );
+      return { status: 200 as const, jurisdiction: updated[0] };
+    });
+    if (result.status === 404) return res.status(404).json({ error: 'School jurisdiction not found.' });
+    if (result.status === 409) return res.status(409).json({ error: 'A source reference is required before jurisdiction verification.' });
+    return res.json({ jurisdiction: result.jurisdiction });
+  } catch (error: any) {
+    if (error?.code === '42P01') return res.status(503).json({ error: 'School jurisdiction storage is not installed. Apply migration 0036.' });
+    throw error;
+  }
+});
+
 export default router;
