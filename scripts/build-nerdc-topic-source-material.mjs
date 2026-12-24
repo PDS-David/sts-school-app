@@ -60,10 +60,12 @@ function sourceHeadingFor(sourceId, topic, officialPage) {
   if (sourceId === 'JSS2_ENGLISH' && officialPage === '18') return 'Reading and Appreciating class-appropriate plays';
   if (sourceId === 'JSS2_ENGLISH' && officialPage === '19') return 'Skit-making';
   if (sourceId === 'SS1_ENGLISH' && officialPage === '31' && topic === 'Comprehension: Cyber Security/Online Safety') return 'Comprehensio n: Cyber Security/Online Safety';
+  if (sourceId === 'SS1_ENGLISH' && officialPage === '28' && topic === 'Noun Phrase') return 'Nouns Phrase';
   return topic;
 }
 
 function sourceHeadingMatchFor(sourceId, topic, officialPage) {
+  if (sourceId === 'SS1_ENGLISH' && officialPage === '28' && topic === 'Noun Phrase') return 'Nouns Phrase';
   if (sourceId === 'SS1_ENGLISH' && officialPage === '14' && topic === 'Register: Entrepreneurship') {
     return 'Register: Entrepreneurs hip';
   }
