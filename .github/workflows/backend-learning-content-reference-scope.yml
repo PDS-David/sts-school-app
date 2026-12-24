@@ -70,8 +70,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh run download 51469839167 --repo PDS-David/sts-school-app --name primary5-original-source-recovery-51469839167 --dir "$RUNNER_TEMP/primary5-recovery"
-          unzip -q "$RUNNER_TEMP/primary5-recovery/primary5-original-source-recovery-51469839167.zip" -d "$RUNNER_TEMP/primary5-original"
-          echo "PRIMARY5_RECOVERY_DIR=$RUNNER_TEMP/primary5-original" >> "$GITHUB_ENV"
+          echo "PRIMARY5_RECOVERY_DIR=$RUNNER_TEMP/primary5-recovery" >> "$GITHUB_ENV"
       - name: Verify real topic text against original archive fingerprints
         run: node --import tsx --test tests/primary5-source-archive-provenance.test.mts
       - name: Run topic asset delivery, school ownership and tamper regressions
