@@ -35,11 +35,26 @@ test('SS1 delivery requires a unique owner approval bound to the exact package G
   for (const subjectPackage of packages.filter(item => item.subject_slug !== 'biology')) {
     const packageFile = path.join(repositoryRoot, 'backend/src/db/ss1/subjects', `${subjectPackage.subject_slug}.json`);
     assert.equal(hasExactOwnerApproval(packageFile, 'SS 1', subjectPackage.canonical_subject, repositoryRoot), false);
-    assert.deepEqual(listStudentSs1Lessons(subjectPackage.canonical_subject), []);
+    const expected = subjectPackage.package_status === 'IMPLEMENTED' &&
+      !subjectPackage.open_items.some(item => item.blocks_delivery)
+      ? subjectPackage.lessons.filter(isStudentDeliverableSs1Lesson).map(lesson => lesson.id)
+      : [];
+    assert.deepEqual(
+      listStudentSs1Lessons(subjectPackage.canonical_subject).map(lesson => lesson.id),
+      expected,
+      `${subjectPackage.canonical_subject} must retain individually owner-approved lessons without requiring a Biology sidecar`,
+    );
   }
 
   assert.ok(listStudentSs1Lessons().length > 0);
-  assert.deepEqual([...new Set(listStudentSs1Lessons().map(lesson => lesson.canonical_subject))], ['Biology']);
+  assert.deepEqual(
+    [...new Set(listStudentSs1Lessons().map(lesson => lesson.canonical_subject))].sort(),
+    [...new Set(packages.flatMap(subjectPackage =>
+      subjectPackage.package_status === 'IMPLEMENTED' && !subjectPackage.open_items.some(item => item.blocks_delivery)
+        ? subjectPackage.lessons.filter(isStudentDeliverableSs1Lesson).map(() => subjectPackage.canonical_subject)
+        : [],
+    ))].sort(),
+  );
 });
 
 test('SS1 student delivery exposes approved implemented lessons without hiding deferred classroom verification', () => {
@@ -184,13 +199,17 @@ test('unapproved Technical Drawing figures are hidden from student asset lists a
 });
 
 
-test('SS1 lesson delivery is independent of teacher approval metadata', () => {
+test('SS1 lesson delivery requires an explicit owner content approval and reference', () => {
   const lesson = listStudentSs1Lessons()[0];
-  assert.ok(lesson, 'an implemented lesson fixture must exist');
+  assert.ok(lesson, 'an owner-approved lesson fixture must exist');
   const candidate = structuredClone(lesson);
   candidate.state.content_approval = 'PENDING';
   candidate.state.approval_reference = null;
-  assert.equal(isStudentDeliverableSs1Lesson(candidate), true, 'implemented lessons must not be gated by approval metadata');
+  assert.equal(isStudentDeliverableSs1Lesson(candidate), false);
+  candidate.state.content_approval = 'APPROVED';
+  assert.equal(isStudentDeliverableSs1Lesson(candidate), false, 'approval reference is mandatory');
+  candidate.state.approval_reference = 'owner-review:exact-package-version';
+  assert.equal(isStudentDeliverableSs1Lesson(candidate), true);
 });
 
 test('unlocked SS1 student lessons omit teacher answers and internal package state', () => {
