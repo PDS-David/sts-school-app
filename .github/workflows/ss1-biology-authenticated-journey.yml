@@ -10,7 +10,7 @@ on:
       - 'backend/src/utils/ai.ts'
       - 'backend/package.json'
       - 'mobile/src/screens/Ss1PackageLessonScreen.tsx'
-      - 'mobile/src/utils/curriculumPractice.ts'
+      - 'backend/migrations/0037_student_curriculum_practice_progress.sql'
       - 'tests/ss1/biology.*'
       - 'docs/curriculum/approvals/SS1_BIOLOGY_01219f42_OWNER_APPROVAL.json'
       - '.github/workflows/ss1-biology-authenticated-journey.yml'
@@ -44,7 +44,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24.19.0'
       - name: Install backend dependencies (backend has no committed lockfile)
         run: npm install --prefix backend --no-audit --no-fund
       - name: Run authenticated Biology student journey and backend build
