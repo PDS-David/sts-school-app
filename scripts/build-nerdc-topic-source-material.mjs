@@ -80,6 +80,9 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
   if (sourceId === 'JSS2_ENGLISH' && officialPage === '12' && topic === 'Sentence Types (function): Declarative, Interrogative, Imperative (command) and Exclamatory') {
     return 'Sentence Types';
   }
+  if (sourceId === 'SS1_ENGLISH' && officialPage === '13' && topic === 'Registers (Houses and homes, Family Relations, Medicine, Banking, Law)') {
+    return 'Registers';
+  }
   return sourceHeadingFor(sourceId, topic, officialPage);
 }
 
