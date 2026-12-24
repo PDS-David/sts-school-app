@@ -313,9 +313,9 @@ jobs:
             | xargs -r -d '\n' -P 4 -I '{}' "$RUNNER_TEMP/fetch-nerdc-pdf.sh" '{}' || download_status=$?
 
           cat "$report_dir"/*.csv 2>/dev/null >> "$report" || true
-          successes="$(grep -h -o 'PDF_AND_FINGERPRINT_OK' "$report_dir"/*.csv 2>/dev/null | wc -l | tr -d ' ')"
-          unavailable="$(grep -h -o 'NETWORK_UNAVAILABLE_HTTP_' "$report_dir"/*.csv 2>/dev/null | wc -l | tr -d ' ')"
-          hard_failures="$(grep -h -E -o 'NOT_RETRIEVED_HTTP_|HASH_OR_SIZE_MISMATCH' "$report_dir"/*.csv 2>/dev/null | wc -l | tr -d ' ')"
+          successes="$( { grep -h -o 'PDF_AND_FINGERPRINT_OK' "$report_dir"/*.csv 2>/dev/null || true; } | wc -l | tr -d ' ')"
+          unavailable="$( { grep -h -o 'NETWORK_UNAVAILABLE_HTTP_' "$report_dir"/*.csv 2>/dev/null || true; } | wc -l | tr -d ' ')"
+          hard_failures="$( { grep -h -E -o 'NOT_RETRIEVED_HTTP_|HASH_OR_SIZE_MISMATCH' "$report_dir"/*.csv 2>/dev/null || true; } | wc -l | tr -d ' ')"
           total="$(tail -n +2 "$manifest" | wc -l | tr -d ' ')"
           cat "$report"
           {
