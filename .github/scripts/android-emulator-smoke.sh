@@ -54,6 +54,7 @@ if [ -z "$package_name" ] || [ -z "$main_activity" ]; then
 fi
 echo "Resolved Android package: $package_name"
 echo "Resolved launcher activity: $main_activity"
+echo "Package ID and MAIN/LAUNCHER component were read from the generated native Android project."
 logcat_pid=""
 
 stop_live_logcat() {
