@@ -15,8 +15,8 @@
   "provenance": {
     "source_to_topic_mapping_status": "PARTIAL",
     "original_source_fingerprints_status": "PARTIAL",
-    "note": "The original 46-member archive is fingerprinted and its 3 nested archives are audited; 69 source document texts were extracted. Seven topic mappings now have exact production topic identities, independently queried source_reference SHA-256 values, and corroborating original archive-member fingerprints. Every mapping retains CONTENT_PRESENT and requires separate owner approval. Remaining records stay withheld.",
-    "verified_mapping_count": 7
+    "note": "The original 46-member archive is fingerprinted and its 3 nested archives are audited; 69 source document texts were extracted. Five topic mappings now have exact production topic identities, independently queried source_reference SHA-256 values, and corroborating original archive-member fingerprints. Every mapping retains CONTENT_PRESENT and requires separate owner approval. Remaining records stay withheld.",
+    "verified_mapping_count": 5
   },
   "expected_terms": [
     "1st Term",
