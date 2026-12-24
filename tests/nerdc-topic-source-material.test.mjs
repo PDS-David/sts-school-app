@@ -23,16 +23,18 @@ const normalize = value => value.normalize('NFKC').toLowerCase()
 function containsTopicTitle(block, topic) {
   const lines = block.split(/\r?\n/);
   const wanted = normalize(topic);
+  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMAN(?:CE)?\b/i.test(line));
   if (lines.some(line => {
     const candidate = normalize(line);
     if (candidate === wanted) return true;
+    if (headerIndex >= 0) return false;
     if (wanted.split(' ').length === 1) {
       const raw = line.trimStart();
       return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\s{2,}/.test(raw.slice(wanted.length));
     }
     return candidate.startsWith(wanted + ' ');
   })) return true;
-  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMAN(?:CE)?\b/i.test(line));
+
   const header = headerIndex >= 0 ? lines[headerIndex] : '';
   const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
     const matches = ['Pupils should', 'Students should', 'Student should', 'Learners should']
@@ -43,13 +45,17 @@ function containsTopicTitle(block, topic) {
   const columnEnd = objectiveStarts[0] ?? (header ? (header.search(/\bPERFORMANCE\b/i) >= 0 ? header.search(/\bPERFORMANCE\b/i) : header.search(/\bPERFORMAN\b/i)) : -1);
   if (columnEnd <= 0) return false;
   const cells = lines.map(line => line.slice(0, columnEnd).trim());
+  const compactWanted = wanted.replace(/\s+/g, '');
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
     const fragments = [];
-    for (let end = start; end < Math.min(cells.length, start + 12); end++) {
+    for (let end = start; end < Math.min(cells.length, start + 16); end++) {
       if (cells[end]) fragments.push(cells[end]);
       const candidate = normalize(fragments.join(' '));
-      if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '))) return true;
+      const compactCandidate = candidate.replace(/\s+/g, '');
+      const nextCell = cells.slice(end + 1, Math.min(cells.length, end + 5)).find(Boolean);
+      const continuesHeading = Boolean(nextCell && /^[([{]/.test(nextCell));
+      if (!continuesHeading && (candidate === wanted || compactCandidate === compactWanted)) return true;
     }
   }
   return false;
@@ -62,6 +68,32 @@ test('short and wrapped topic names match only their NERDC topic-column headings
   assert.equal(containsTopicTitle('Arts      Pupils should be able to state the meaning of Arts', 'Arts'), true);
   assert.equal(containsTopicTitle('TOPIC          PERFORMANCE\nScribbling and Pupils should be able\nDrawing        to: draw simple lines', 'Scribbling and Drawing'), true);
   assert.equal(containsTopicTitle(['TOPIC         PERFORMAN        CONTENT', '              CE               KNOWLEDGE', 'Human           Students', 'Beings Share    should be able to:', 'in God’s        to:', 'Creative       1. explain', 'Activities          meaning'].join('\n'), 'Human Beings Share in God’s Creative Activities'), true);
+});
+
+test('SS1 English long Registers heading is reconstructed exactly without matching its shorter prefix', () => {
+  const officialPage = [
+    '   TOPIC       PERFORMANCE           CONTENT-                     KEY COMPETENCIES',
+    '               OBJECTIVES            KNOWLEDGE AND                VALUES',
+    '                                  SKILLS',
+    'Registers    Students should be      Knowledge',
+    '(Houses      able to:',
+    'and homes,',
+    '             1. identify words',
+    'Family',
+    '             associated with',
+    'Relations,',
+    '             such fields as',
+    'Medicine,',
+    '             medicine,',
+    'Banking,',
+    '             banking, law, etc.',
+    'Law)',
+  ].join('\n');
+  assert.equal(
+    containsTopicTitle(officialPage, 'Registers (Houses and homes, Family Relations, Medicine, Banking, Law)'),
+    true,
+  );
+  assert.equal(containsTopicTitle(officialPage, 'Registers'), false);
 });
 
 test('JSS1 English interleaved page-6 heading is anchored to its distinctive first-column prefix', () => {
