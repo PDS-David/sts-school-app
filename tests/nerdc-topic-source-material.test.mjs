@@ -39,7 +39,7 @@ function containsTopicTitle(block, topic) {
   const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
     const matches = ['Pupils should', 'Students should', 'Student should', 'Learners should']
       .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
-      .filter(position => position >= 0);
+      .filter(position => position > 0);
     return matches.length ? Math.min(...matches) : -1;
   }).filter(position => position >= 0);
   const columnEnd = objectiveStarts.length ? Math.min(...objectiveStarts) : (header ? (header.search(/\bPERFORMANCE\b/i) >= 0 ? header.search(/\bPERFORMANCE\b/i) : header.search(/\bPERFORMAN\b/i)) : -1);
