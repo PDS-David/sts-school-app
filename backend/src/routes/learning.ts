@@ -216,6 +216,40 @@ function ss1ProgressKey(lesson: any): string {
   ].join('\\0')).digest('hex');
 }
 
+function ss1LessonCacheKey(lesson: any): string {
+  return `ss1:${encodeURIComponent(lesson.canonical_subject)}:${encodeURIComponent(lesson.term)}:${encodeURIComponent(String(lesson.id))}`;
+}
+
+async function packageLessonPracticeProgress(studentId: string, lessonKey: string) {
+  try {
+    const { rows } = await query(
+      `SELECT completed_at, practice_attempts, weak_areas
+         FROM student_curriculum_lesson_progress
+        WHERE student_id=$1 AND lesson_key=$2`,
+      [studentId, lessonKey],
+    );
+    const row = rows[0];
+    return {
+      completed: Boolean(row?.completed_at),
+      practice_attempts: Array.isArray(row?.practice_attempts) ? row.practice_attempts : [],
+      weak_areas: Array.isArray(row?.weak_areas) ? row.weak_areas : [],
+      practice_storage_available: true,
+    };
+  } catch (error: any) {
+    if (error?.code === '42P01') {
+      return { completed: false, practice_attempts: [], weak_areas: [], practice_storage_available: false };
+    }
+    if (error?.code === '42703') {
+      const { rows } = await query(
+        'SELECT completed_at FROM student_curriculum_lesson_progress WHERE student_id=$1 AND lesson_key=$2',
+        [studentId, lessonKey],
+      );
+      return { completed: Boolean(rows[0]?.completed_at), practice_attempts: [], weak_areas: [], practice_storage_available: false };
+    }
+    throw error;
+  }
+}
+
 function ss23ProgressKey(unit: any): string {
   const contentFingerprint = unit.body_sha256
     ?? createHash('sha256').update(String(unit.body ?? '')).digest('hex');
@@ -228,7 +262,7 @@ function ss23ProgressKey(unit: any): string {
 async function completedPackageLessonKeys(studentId: string, className: 'SS 1' | 'SS 2' | 'SS 3'): Promise<Set<string>> {
   try {
     const { rows } = await query(
-      'SELECT lesson_key FROM student_curriculum_lesson_progress WHERE student_id=$1 AND class_name=$2',
+      'SELECT lesson_key FROM student_curriculum_lesson_progress WHERE student_id=$1 AND class_name=$2 AND completed_at IS NOT NULL',
       [studentId, className],
     );
     return new Set(rows.map((row: any) => String(row.lesson_key)));
@@ -251,7 +285,8 @@ async function markPackageLessonCompleted(
     `INSERT INTO student_curriculum_lesson_progress
        (student_id, lesson_key, class_name, subject_name, term_label, lesson_title)
      VALUES ($1,$2,$3,$4,$5,$6)
-     ON CONFLICT (student_id, lesson_key) DO NOTHING`,
+     ON CONFLICT (student_id, lesson_key) DO UPDATE
+       SET completed_at=COALESCE(student_curriculum_lesson_progress.completed_at, now())`,
     [studentId, lessonKey, className, subject, term, title],
   );
   const { rows } = await query(
@@ -340,11 +375,14 @@ router.get('/ss1/lessons/:lessonId', requirePerm('topics.read'), async (req, res
   if (!unlockedTerms.has(lesson.term)) {
     return res.status(423).json({ error: 'Redeem the Term PIN to unlock lessons for this term.' });
   }
-  const completedKeys = await completedPackageLessonKeys(studentId, 'SS 1');
+  const progress = await packageLessonPracticeProgress(studentId, ss1ProgressKey(lesson));
   return res.json({
     lesson: {
       ...safeStudentSs1Lesson(lesson),
-      completed: completedKeys.has(ss1ProgressKey(lesson)),
+      completed: progress.completed,
+      practice_attempts: progress.practice_attempts,
+      weak_areas: progress.weak_areas,
+      practice_storage_available: progress.practice_storage_available,
       assets: listStudentSs1Assets(lesson.id).map(asset => ({
         id: asset.id,
         alt: asset.alt,
@@ -367,7 +405,7 @@ router.post('/ss1/lessons/:lessonId/generate', curriculumLessonLimiter, requireP
   }
   try {
     const result = await getOrGenerateCurriculumLesson({
-      cacheKey: `ss1:${encodeURIComponent(lesson.canonical_subject)}:${encodeURIComponent(lesson.term)}:${encodeURIComponent(String(lesson.id))}`,
+      cacheKey: ss1LessonCacheKey(lesson),
       input: {
         className: 'SS 1',
         subject: lesson.canonical_subject,
@@ -378,12 +416,119 @@ router.post('/ss1/lessons/:lessonId/generate', curriculumLessonLimiter, requireP
       },
       identity: { userId: req.user!.id, role: req.user!.role },
     });
-    return res.json({ ok: true, lesson: result.lesson, cached: result.cached });
+    const safeLesson = {
+      ...result.lesson,
+      practice_questions: result.lesson.practice_questions.map((question: any) => ({
+        stem: question.stem,
+        options: question.options,
+      })),
+    };
+    return res.json({ ok: true, lesson: safeLesson, cached: result.cached });
   } catch (error: any) {
     return res.status(error?.statusCode ?? 502).json({
       ok: false, error: error?.message ?? 'A complete lesson could not be generated. Please retry.',
       code: 'CURRICULUM_LESSON_GENERATION_FAILED',
     });
+  }
+});
+
+router.post('/ss1/lessons/:lessonId/practice', requireRole('student'), requirePerm('topics.read'), async (req, res) => {
+  const studentId = await ss1StudentId(req.user!);
+  if (!studentId) return res.status(404).json({ error: 'Lesson not found' });
+  const lesson = getStudentSs1Lesson(req.params.lessonId);
+  if (!lesson) return res.status(404).json({ error: 'Lesson not found' });
+  const unlockedTerms = await redeemedSs1Terms(studentId, req.learningAccessPolicy);
+  if (!unlockedTerms.has(lesson.term)) {
+    return res.status(423).json({ error: 'Redeem the Term PIN before submitting lesson practice.' });
+  }
+
+  const cacheKey = ss1LessonCacheKey(lesson);
+  const { rows: cachedRows } = await query(
+    `SELECT lesson_json FROM curriculum_generated_lessons
+      WHERE cache_key=$1 AND class_name='SS 1' AND subject_name=$2
+        AND term_label=$3 AND topic_title=$4
+      LIMIT 1`,
+    [cacheKey, lesson.canonical_subject, lesson.term, lesson.title],
+  );
+  const generatedLesson = cachedRows[0]?.lesson_json;
+  const questions = generatedLesson?.practice_questions;
+  if (!Array.isArray(questions) || questions.length === 0) {
+    return res.status(409).json({ error: 'Generate this lesson before submitting practice.', code: 'PRACTICE_NOT_READY' });
+  }
+
+  const answers = req.body?.answers;
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers)) {
+    return res.status(400).json({ error: 'answers must map each question index to an option key.' });
+  }
+  const keys = Object.keys(answers);
+  if (keys.length !== questions.length ||
+      keys.some(key => !/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= questions.length)) {
+    return res.status(400).json({ error: 'Submit exactly one answer for every practice question.' });
+  }
+
+  const results = [];
+  for (let index = 0; index < questions.length; index++) {
+    const question = questions[index];
+    const selected = answers[String(index)];
+    if (typeof selected !== 'string' || !Array.isArray(question.options) ||
+        !question.options.some((option: any) => option?.key === selected) ||
+        !Array.isArray(question.correct_keys) || question.correct_keys.length === 0 ||
+        typeof question.explanation !== 'string' || !question.explanation.trim()) {
+      return res.status(400).json({ error: 'One or more practice answers or generated questions are invalid.' });
+    }
+    results.push({
+      question_index: index,
+      stem: question.stem,
+      selected_answer: selected,
+      correct_keys: question.correct_keys,
+      is_correct: question.correct_keys.includes(selected),
+      explanation: question.explanation,
+    });
+  }
+
+  const score = results.filter(item => item.is_correct).length;
+  const total = results.length;
+  const weakAreas = results.filter(item => !item.is_correct).map(item => ({
+    question_index: item.question_index,
+    topic: item.stem,
+  }));
+  const attempt = {
+    attempted_at: new Date().toISOString(),
+    score,
+    total,
+    percentage: Math.round((score / total) * 100),
+  };
+
+  try {
+    await withTransaction(async client => {
+      await client.query(
+        `INSERT INTO student_curriculum_lesson_progress
+           (student_id,lesson_key,class_name,subject_name,term_label,lesson_title,
+            completed_at,practice_attempts,weak_areas)
+         VALUES($1,$2,'SS 1',$3,$4,$5,NULL,jsonb_build_array($6::jsonb),$7::jsonb)
+         ON CONFLICT(student_id,lesson_key) DO UPDATE SET
+           practice_attempts=(
+             SELECT COALESCE(jsonb_agg(attempt ORDER BY ordinal), '[]'::jsonb)
+               FROM jsonb_array_elements(
+                 COALESCE(student_curriculum_lesson_progress.practice_attempts,'[]'::jsonb)
+                 || EXCLUDED.practice_attempts
+               ) WITH ORDINALITY AS saved(attempt,ordinal)
+              WHERE ordinal > jsonb_array_length(
+                COALESCE(student_curriculum_lesson_progress.practice_attempts,'[]'::jsonb)
+                || EXCLUDED.practice_attempts
+              ) - 50
+           ),
+           weak_areas=EXCLUDED.weak_areas`,
+        [studentId, ss1ProgressKey(lesson), lesson.canonical_subject, lesson.term, lesson.title,
+          JSON.stringify(attempt), JSON.stringify(weakAreas)],
+      );
+    });
+    return res.json({ submitted: true, ...attempt, results, weak_areas: weakAreas });
+  } catch (error: any) {
+    if (error?.code === '42P01' || error?.code === '42703') {
+      return res.status(503).json({ error: 'Practice progress storage is not installed. Apply migration 0037 first.' });
+    }
+    throw error;
   }
 });
 
