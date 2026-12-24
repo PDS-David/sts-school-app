@@ -25,7 +25,11 @@ jobs:
         with:
           node-version: 22
       - name: Resolve lockfile and run reviewed postinstall patch
-        run: npm install --no-audit --no-fund
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm update css-select domutils --save=false --ignore-scripts --no-audit --no-fund
+          npm run postinstall
+          npm run postinstall --workspace=mobile
       - name: Verify exact dependency versions
         run: |
           npm ls css-select domutils mammoth --all
