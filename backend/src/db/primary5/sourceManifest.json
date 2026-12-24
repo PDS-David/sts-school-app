@@ -15,8 +15,8 @@
   "provenance": {
     "source_to_topic_mapping_status": "PARTIAL",
     "original_source_fingerprints_status": "PARTIAL",
-    "note": "The original 46-member archive is fingerprinted and its 3 nested archives are audited; 69 source document texts were extracted. Five topic mappings now have exact production topic identities, independently queried source_reference SHA-256 values, and corroborating original archive-member fingerprints. Every mapping retains CONTENT_PRESENT and requires separate owner approval. Remaining records stay withheld.",
-    "verified_mapping_count": 5
+    "note": "Six topic mappings now have exact production topic identities, including term_label (which is the application delivery identity even where legacy term_id is NULL), independently queried source_reference SHA-256 values, and corroborating original archive-member fingerprints. Every mapping retains CONTENT_PRESENT and requires separate owner approval. Topics 1 and 34 remain withheld because their source-reference excerpts do not match their candidate original documents.",
+    "verified_mapping_count": 6
   },
   "expected_terms": [
     "1st Term",
@@ -24,6 +24,22 @@
     "3rd Term"
   ],
   "records": [
+    {
+      "id": 25,
+      "subject": "Computer Studies",
+      "term": "1st Term",
+      "order_index": 1,
+      "title": "THE COMPUTER SYSTEM",
+      "source_sha256": "3cf77fcf12fbac65e4ef950fdcbe19d9fe46ba7e452545ac208cef8888181c3e",
+      "review_flag": "CONTENT_PRESENT",
+      "source_archive_member": "BASIC FIVE/1st Term Basic 5/PRY 5 IST TERM ICT.doc",
+      "source_binary_sha256": "ec7ae513ef963e462b4ec61cd248bac8d1c49b29d8fe49e3fccbfca9b09fe0af",
+      "source_extracted_text_file": "extracted_text/34ee17f743041281.txt",
+      "source_extracted_text_sha256": "a5cf65a5c7dcb1dcfbcc9e3f825c6df5e2e458b163809c3196949aa138db9fb0",
+      "source_text_match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+      "source_text_match_verified": true,
+      "source_text_verification": "The production topic has term_label 1st Term, order 1 and exact subject/title identity. Its source_reference SHA-256 is an exact normalized contiguous substring of the fingerprinted original 1st Term ICT document. term_id is NULL, but term_label is populated and is the application delivery identity. This proves source identity only; owner release approval remains separate."
+    },
     {
       "id": 68,
       "subject": "Basic Science",
