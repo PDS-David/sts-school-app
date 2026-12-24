@@ -1,3 +1,5 @@
+export const NIGERIAN_STATE_CODES = ["NG-AB","NG-AD","NG-AK","NG-AN","NG-BA","NG-BY","NG-BE","NG-BO","NG-CR","NG-DE","NG-EB","NG-ED","NG-EK","NG-EN","NG-FC","NG-GO","NG-IM","NG-JI","NG-KD","NG-KN","NG-KT","NG-KE","NG-KO","NG-KW","NG-LA","NG-NA","NG-NI","NG-OG","NG-ON","NG-OS","NG-OY","NG-PL","NG-RI","NG-SO","NG-TA","NG-YO","NG-ZA"] as const;
+
 export type ExaminationClass = 'PRIMARY_6' | 'JSS3' | 'SS3';
 
 export interface SchoolJurisdiction {
@@ -64,7 +66,7 @@ export function resolveExaminationPathways(input: ResolveExaminationPathwaysInpu
   const schoolRows = input.schoolJurisdictions.filter(row => row.schoolCode === input.schoolCode);
   if (schoolRows.length !== 1) return [];
   const school = schoolRows[0];
-  const schoolState = school.verificationStatus === 'VERIFIED' ? school.stateCode : null;
+  const schoolState = school.verificationStatus === 'VERIFIED' && NIGERIAN_STATE_CODES.includes(school.stateCode as typeof NIGERIAN_STATE_CODES[number]) ? school.stateCode : null;
 
   return input.pathways.filter(pathway => {
     if (pathway.year !== input.year || !pathway.targetClasses.includes(input.classCode)) return false;
