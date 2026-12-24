@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import express from 'express';
+// This database fixture is serialized with neighboring learning-content integration tests
+// because their authenticated students share the same school/class catalogue.
 import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import learningRouter from '../backend/src/routes/learning.js';
