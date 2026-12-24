@@ -210,12 +210,16 @@ test('the staging importer loads every committed Primary 1-2, Primary 4 and JSS 
     'P4_ENGLISH',
     'P4_MATHEMATICS',
     'JSS1_PHE',
+    'JSS1_CRS',
     'JSS1_ENGLISH',
     'JSS1_SOCIAL_CITIZENSHIP',
     'JSS2_NIGERIAN_HISTORY'
   ]);
-  assert.equal(documents.length, 29);
-  assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 426);
+  assert.equal(documents.length, 30);
+  assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 442);
+  const jss1Crs = documents.find(item => item.source_id === 'JSS1_CRS');
+  assert.equal(jss1Crs?.topic_count, 16);
+  assert.equal(jss1Crs?.topics.find(topic => topic.topic === 'Call to Repentance')?.official_page, '13');
   const p4English = documents.find(item => item.source_id === 'P4_ENGLISH');
   assert.equal(p4English?.topic_count, 19);
   assert.equal(p4English?.topics[0].topic, 'Simple Conversations/dialogues using appropriate modal auxiliaries');
