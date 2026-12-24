@@ -51,3 +51,12 @@ test('all pathway authority and jurisdiction references resolve; no subject appl
     assert.equal(p.applicability_status === 'CONFIRMED', false);
   }
 });
+
+test('school jurisdiction schema rejects unsupported state codes and requires package approval', () => {
+  const supported = schema.$defs.schoolJurisdiction.properties.state_code.enum;
+  assert.equal(supported.length, 37);
+  assert.ok(supported.includes('NG-LA'));
+  assert.ok(supported.includes('NG-OY'));
+  assert.ok(!supported.includes('NG-ZZ'));
+  assert.ok(schema.$defs.syllabusVersion.required.includes('package_approval_status'));
+});
