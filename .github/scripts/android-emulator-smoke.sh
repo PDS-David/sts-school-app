@@ -14,7 +14,7 @@ fi
 package_name="$(python3 - "$gradle_file" <<'PY'
 import re, sys
 text = open(sys.argv[1], encoding="utf-8").read()
-match = re.search(r'(?m)^\\s*applicationId\\s*(?:=\\s*)?["\\']([^"\\']+)["\\']', text)
+match = re.search(r"(?m)^\s*applicationId\s*(?:=\s*)?['"]([^'"]+)['"]", text)
 if not match:
     raise SystemExit("Could not resolve applicationId from generated app/build.gradle")
 print(match.group(1))
