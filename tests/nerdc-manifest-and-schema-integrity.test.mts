@@ -38,8 +38,8 @@ const manifest = [...builder.matchAll(/\{ id: '(\w+)', csv: '([^']+)', count: (\
   .map(m => ({ id: m[1], csv: m[2], count: Number(m[3]) }));
 
 const mjsTest = read('tests/nerdc-topic-source-material.test.mjs');
-const mjsExpected = [...mjsTest.matchAll(/\{ id: '(\w+)', count: (\d+), cls: '([^']+)', subject: '([^']+)' \}/g)]
-  .map(m => ({ id: m[1], count: Number(m[2]), cls: m[3], subject: m[4] }));
+const mjsExpected = [...mjsTest.matchAll(/\{ id: '(\w+)', count: (\d+), cls: '([^']+)', subject: '([^']+)', sha256: '([0-9a-f]{64})' \}/g)]
+  .map(m => ({ id: m[1], count: Number(m[2]), cls: m[3], subject: m[4], sha256: m[5] }));
 
 const importer = read('backend/src/db/importNerdcSourceMaterial.ts');
 const importerIdentity = Object.fromEntries([...importer.matchAll(/^\s+(\w+): \{ class: '([^']+)', subject: '([^']+)' \},$/gm)]
