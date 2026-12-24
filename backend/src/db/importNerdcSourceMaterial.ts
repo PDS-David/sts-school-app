@@ -328,6 +328,7 @@ export async function readDocuments(sourceDir: string): Promise<SourceDocument[]
         (sourceId === 'P4_MATHEMATICS' && doc.source_url === 'OWNER_UPLOADED_2026-12-22 (original portal file number not stated)')) ||
       doc.binary_sha256 !== EXPECTED_SOURCE_SHA256[sourceId] ||
       !Array.isArray(doc.topics) ||
+      (doc.unresolved_topics !== undefined && !Array.isArray(doc.unresolved_topics)) ||
       (doc.mapped_topic_count ?? doc.topics.length) !== doc.topics.length ||
       (doc.unresolved_topic_count ?? doc.unresolved_topics?.length ?? 0) !== (doc.unresolved_topics?.length ?? 0) ||
       doc.topic_count !== doc.topics.length + (doc.unresolved_topics?.length ?? 0)
@@ -339,7 +340,13 @@ export async function readDocuments(sourceDir: string): Promise<SourceDocument[]
       !topic.match_title?.trim() ||
       !['NO_EXACT_TOPIC_HEADING_MATCH', 'AMBIGUOUS_TOPIC_HEADING_MATCH'].includes(topic.reason) ||
       !Number.isInteger(topic.matching_pdf_page_count) ||
-      topic.matching_pdf_page_count < 0
+      topic.matching_pdf_page_count < 0 ||
+      !Number.isInteger(topic.exact_printed_page_match_count) ||
+      topic.exact_printed_page_match_count < 0 ||
+      !Number.isInteger(topic.previous_printed_page_match_count) ||
+      topic.previous_printed_page_match_count < 0 ||
+      !Number.isInteger(topic.next_printed_page_match_count) ||
+      topic.next_printed_page_match_count < 0
     )) throw new Error('Unresolved topic audit validation failed: ' + sourceId);
     if (doc.topics.some(topic =>
       topic.class !== doc.class ||
