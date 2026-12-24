@@ -95,7 +95,10 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
     return 'Digital Communicatio';
   }
   if (sourceId === 'SS1_ENGLISH' && officialPage === '31' && topic === 'Comprehension: Cyber Security/Online Safety') {
-    return 'Cyber Security/Online Safety';
+    // The PDF's first-column heading is split across adjacent rows:
+    // "Comprehensio" / "n: Cyber" / "Security/Onlin" / "-e Safety".
+    // This distinctive intact fragment is in the topic column, not the outcome.
+    return 'Security/Onlin';
   }
   if (sourceId === 'SS1_DIGITAL_TECHNOLOGIES' && officialPage === '15' && topic === 'Basic Statistical Measures and Their Graphical Representations') {
     return 'Basic Statistical Measures';
