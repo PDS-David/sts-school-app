@@ -64,9 +64,26 @@ export function resolvePrimary5SourceDelivery(topic: Primary5Topic): Primary5Sou
 /** Remove cached content and assessment references whenever Primary 5 provenance fails. */
 export function safePrimary5Topic<T extends Primary5Topic>(topic: T): T {
   const delivery = resolvePrimary5SourceDelivery(topic);
-  if (!delivery || delivery.kind === 'matched') {
-    if (!delivery) return topic;
-    return { ...topic, primary5_delivery: { status: 'source-match', review_required: delivery.reviewRequired, review_flag: delivery.reviewFlag } } as T;
+  if (!delivery) return topic;
+  if (delivery.kind === 'matched' && !delivery.reviewRequired) {
+    return {
+      ...topic,
+      primary5_delivery: { status: 'source-match', review_required: false, review_flag: delivery.reviewFlag },
+    } as T;
+  }
+  if (delivery.kind === 'matched') {
+    return {
+      ...topic,
+      source_reference: null,
+      summary: null,
+      generated_assessment_id: null,
+      description: 'This Primary 5 lesson is awaiting owner release approval.',
+      primary5_delivery: {
+        status: 'source-match',
+        review_required: true,
+        review_flag: delivery.reviewFlag,
+      },
+    } as T;
   }
   return {
     ...topic,
