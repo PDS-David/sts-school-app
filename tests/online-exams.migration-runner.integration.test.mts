@@ -19,7 +19,7 @@ const expectedVersions=readdirSync(new URL('../backend/migrations/',import.meta.
   .filter((version):version is string=>Boolean(version))
   .sort();
 
-test('PostgreSQL 18 migrations and JSS1 source-package activation preserve legacy topics', {
+test('PostgreSQL 18 migrations and JSS1 source-package staging preserve legacy topics and fail closed before owner approval', {
   skip:!connectionString?'TEST_DATABASE_URL is not configured (disposable PostgreSQL database required).':false,
 },async()=>{
   const admin=new Client({connectionString});
@@ -68,7 +68,7 @@ test('PostgreSQL 18 migrations and JSS1 source-package activation preserve legac
     const {rows:socialSubject}=await verifier.query("SELECT id FROM public.subjects WHERE school_code='secondary' AND name='Social and Citizenship Studies'");
     assert.ok(socialSubject[0]?.id,'0037 adds Social and Citizenship Studies to the secondary subject catalogue');
 
-    // Preserve legacy topic rows while activating the three exact JSS1 source packages.
+    // Stage the JSS1 source bundles, but do not activate any package without an exact owner-approved release.
     await verifier.query(`
       INSERT INTO topics(school_code,subject_id,class_name,title,description,curriculum_source)
       SELECT 'secondary',id,'JSS 1','Legacy sentinel: '||name,'must remain unchanged','LEGACY'
@@ -76,52 +76,85 @@ test('PostgreSQL 18 migrations and JSS1 source-package activation preserve legac
        WHERE school_code='secondary'
          AND name IN ('CRS/IRS','Physical & Health Education','Social and Citizenship Studies','English Language')
     `);
-    const activationOutput=execFileSync(process.execPath,[
-      '--import','tsx','src/db/importNerdcSourceMaterial.ts',
-      '--apply','--activate-package','JSS1_CRS,JSS1_PHE,JSS1_SOCIAL_CITIZENSHIP',
+    const stageOutput=execFileSync(process.execPath,[
+      '--import','tsx','src/db/importNerdcSourceMaterial.ts','--apply',
     ],{
       cwd:backendDirectory,
       env:{...env,CONFIRM_NERDC_SOURCE_IMPORT:'I_HAVE_REVIEWED_THE_DRY_RUN'},
       encoding:'utf8',
       stdio:['ignore','pipe','pipe'],
     });
-    const activation=JSON.parse(activationOutput);
-    assert.equal(activation.mode,'STAGE_AND_ACTIVATE_JSS1_PACKAGES');
-    assert.deepEqual(
-      activation.result.activated.map((item:any)=>({source_id:item.source_id,status:item.status,linked_topic_count:item.linked_topic_count})).sort((a:any,b:any)=>a.source_id.localeCompare(b.source_id)),
-      [
-        {source_id:'JSS1_CRS',status:'ACTIVE',linked_topic_count:16},
-        {source_id:'JSS1_PHE',status:'ACTIVE',linked_topic_count:18},
-        {source_id:'JSS1_SOCIAL_CITIZENSHIP',status:'ACTIVE',linked_topic_count:29},
-      ],
-    );
-    const {rows:activePackages}=await verifier.query(`
+    const staging=JSON.parse(stageOutput);
+    assert.equal(staging.mode,'STAGE_PACKAGES');
+    const selectedStaged=staging.result.staged
+      .filter((item:any)=>['JSS1_CRS','JSS1_PHE','JSS1_SOCIAL_CITIZENSHIP'].includes(item.source_id))
+      .map((item:any)=>({source_id:item.source_id,status:item.status,topic_count:item.topic_count}))
+      .sort((a:any,b:any)=>a.source_id.localeCompare(b.source_id));
+    assert.deepEqual(selectedStaged,[
+      {source_id:'JSS1_CRS',status:'staged',topic_count:16},
+      {source_id:'JSS1_PHE',status:'staged',topic_count:18},
+      {source_id:'JSS1_SOCIAL_CITIZENSHIP',status:'staged',topic_count:29},
+    ]);
+    const {rows:stagedPackages}=await verifier.query(`
       SELECT source_id,status,topic_count FROM nerdc_curriculum_packages
        WHERE source_id IN ('JSS1_CRS','JSS1_PHE','JSS1_SOCIAL_CITIZENSHIP')
        ORDER BY source_id
     `);
-    assert.deepEqual(activePackages,[
-      {source_id:'JSS1_CRS',status:'ACTIVE',topic_count:16},
-      {source_id:'JSS1_PHE',status:'ACTIVE',topic_count:18},
-      {source_id:'JSS1_SOCIAL_CITIZENSHIP',status:'ACTIVE',topic_count:29},
+    assert.deepEqual(stagedPackages,[
+      {source_id:'JSS1_CRS',status:'STAGED',topic_count:16},
+      {source_id:'JSS1_PHE',status:'STAGED',topic_count:18},
+      {source_id:'JSS1_SOCIAL_CITIZENSHIP',status:'STAGED',topic_count:29},
     ]);
-    const {rows:activatedTopics}=await verifier.query(`
-      SELECT curriculum_source,term_id,term_label,count(*)::int AS count,
-             count(*) FILTER (WHERE source_reference IS NOT NULL AND length(source_reference)>0)::int AS grounded
-        FROM topics
-       WHERE class_name='JSS 1' AND curriculum_source='NERDC'
-       GROUP BY curriculum_source,term_id,term_label
+    const {rows:stagedTopics}=await verifier.query(`
+      SELECT p.source_id,count(*)::int AS count,
+             count(*) FILTER (WHERE nt.topic_id IS NULL)::int AS unlinked
+        FROM nerdc_curriculum_topics nt
+        JOIN nerdc_curriculum_packages p ON p.id=nt.package_id
+       WHERE p.source_id IN ('JSS1_CRS','JSS1_PHE','JSS1_SOCIAL_CITIZENSHIP')
+       GROUP BY p.source_id ORDER BY p.source_id
     `);
-    assert.deepEqual(activatedTopics,[{curriculum_source:'NERDC',term_id:null,term_label:null,count:63,grounded:63}]);
+    assert.deepEqual(stagedTopics,[
+      {source_id:'JSS1_CRS',count:16,unlinked:16},
+      {source_id:'JSS1_PHE',count:18,unlinked:18},
+      {source_id:'JSS1_SOCIAL_CITIZENSHIP',count:29,unlinked:29},
+    ],'all 63 source topics are retained in staged provenance records without creating live topic rows');
+    const {rows:liveNerdcTopics}=await verifier.query(`
+      SELECT count(*)::int AS count FROM topics
+       WHERE class_name='JSS 1' AND curriculum_source='NERDC'
+    `);
+    assert.equal(liveNerdcTopics[0].count,0,'staged source material is not student-visible before owner approval');
     const {rows:linkedTopics}=await verifier.query('SELECT count(*)::int AS count FROM nerdc_curriculum_topics WHERE topic_id IS NOT NULL');
-    assert.equal(linkedTopics[0].count,63,'every staged source topic links to its canonical NERDC topic row');
+    assert.equal(linkedTopics[0].count,0,'staging does not link unapproved source topics into the live topic catalogue');
     const {rows:legacySentinels}=await verifier.query(`
       SELECT title,description,curriculum_source,order_index FROM topics
        WHERE title LIKE 'Legacy sentinel:%' ORDER BY title
     `);
-    assert.equal(legacySentinels.length,4,'activation does not delete legacy topic rows');
+    assert.equal(legacySentinels.length,4,'staging does not delete legacy topic rows');
     assert.ok(legacySentinels.every((row:any)=>row.description==='must remain unchanged'&&row.curriculum_source==='LEGACY'&&row.order_index===null),
-      'activation does not overwrite legacy topic content');
+      'staging does not overwrite legacy topic content');
+
+    let activationFailure:any=null;
+    try {
+      execFileSync(process.execPath,[
+        '--import','tsx','src/db/importNerdcSourceMaterial.ts',
+        '--apply','--activate-package','JSS1_CRS,JSS1_PHE,JSS1_SOCIAL_CITIZENSHIP',
+      ],{
+        cwd:backendDirectory,
+        env:{...env,CONFIRM_NERDC_SOURCE_IMPORT:'I_HAVE_REVIEWED_THE_DRY_RUN'},
+        encoding:'utf8',
+        stdio:['ignore','pipe','pipe'],
+      });
+    } catch (error:any) {
+      activationFailure=error;
+    }
+    assert.ok(activationFailure,'whole-package activation must be rejected without exact owner approval');
+    assert.match(String(activationFailure.stderr),/No exact owner-approved package release exists/);
+    const {rows:stillStaged}=await verifier.query(`
+      SELECT source_id,status,topic_count FROM nerdc_curriculum_packages
+       WHERE source_id IN ('JSS1_CRS','JSS1_PHE','JSS1_SOCIAL_CITIZENSHIP')
+       ORDER BY source_id
+    `);
+    assert.deepEqual(stillStaged,stagedPackages,'a rejected activation attempt leaves the staged packages unchanged');
     const {rows:studentProjection}=await verifier.query(`
       SELECT sub.name,count(*)::int AS topic_count
         FROM topics t JOIN subjects sub ON sub.id=t.subject_id
@@ -139,11 +172,11 @@ test('PostgreSQL 18 migrations and JSS1 source-package activation preserve legac
        GROUP BY sub.name ORDER BY sub.name
     `);
     assert.deepEqual(studentProjection,[
-      {name:'CRS/IRS',topic_count:16},
+      {name:'CRS/IRS',topic_count:1},
       {name:'English Language',topic_count:1},
-      {name:'Physical & Health Education',topic_count:18},
-      {name:'Social and Citizenship Studies',topic_count:29},
-    ],'student topic projection exposes active NERDC topics, suppresses only their legacy rows, and preserves unrelated subjects');
+      {name:'Physical & Health Education',topic_count:1},
+      {name:'Social and Citizenship Studies',topic_count:1},
+    ],'unapproved staged packages do not suppress the existing legacy student projection');
     const {rows:jurisdictionTable}=await verifier.query("SELECT to_regclass('public.school_state_jurisdictions') AS table_name");
     assert.ok(jurisdictionTable[0].table_name,'0036 school jurisdiction table exists after full migration sequence');
     const {rows:objects}=await verifier.query(`
