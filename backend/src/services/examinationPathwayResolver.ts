@@ -6,6 +6,12 @@ export interface SchoolJurisdiction {
   verificationStatus: 'PENDING' | 'VERIFIED' | 'REJECTED';
 }
 
+export interface ExaminationAuthority {
+  authorityId: string;
+  authorityType: 'NATIONAL_EXAMINATION_BOARD' | 'STATE_EXAMINATION_AUTHORITY';
+  stateCode: string | null;
+}
+
 export interface ExaminationPathway {
   pathwayId: string;
   authorityId: string;
@@ -39,7 +45,9 @@ export interface SchoolPathwayAdoption {
 export interface ResolveExaminationPathwaysInput {
   schoolCode: string;
   classCode: ExaminationClass;
+  authorityId?: string;
   year: number;
+  authorities: ExaminationAuthority[];
   schoolJurisdictions: SchoolJurisdiction[];
   pathways: ExaminationPathway[];
   schoolAdoptions: SchoolPathwayAdoption[];
@@ -60,6 +68,9 @@ export function resolveExaminationPathways(input: ResolveExaminationPathwaysInpu
 
   return input.pathways.filter(pathway => {
     if (pathway.year !== input.year || !pathway.targetClasses.includes(input.classCode)) return false;
+    if (input.authorityId && pathway.authorityId !== input.authorityId) return false;
+    const authority = input.authorities.find(item => item.authorityId === pathway.authorityId);
+    if (!authority || authority.authorityType !== pathway.authorityType || authority.stateCode !== pathway.stateCode) return false;
     if (pathway.applicabilityStatus !== 'CONFIRMED') return false;
 
     if (pathway.authorityType === 'STATE_EXAMINATION_AUTHORITY') {
