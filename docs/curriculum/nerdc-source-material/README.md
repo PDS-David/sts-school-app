@@ -55,9 +55,31 @@ The staging importer now includes JSS1 CRS alongside the existing Primary/JSS so
 
 ## Staging and student visibility
 
-The generic NERDC importer remains **staging-only**. It writes to `nerdc_curriculum_packages` and `nerdc_curriculum_topics`; staged packages are not student-visible and do not overwrite legacy topic rows. Package activation remains a separate operation because the NERDC PDFs do not allocate these topics to school terms. No term has been inferred for the JSS1 topics.
+The generic NERDC importer remains read-only by default. The explicit JSS1 activation path is now implemented for the three requested subjects only:
 
-The SS1 English mood/tone/purpose supplement is included in the existing SS1 English package and the authenticated SS1 lesson-delivery tests. Its current first-term grouping is explicitly marked provisional because the NERDC source does not specify a term. The JSS1 CRS lesson supplement is authored and validated as a targeted lesson file; generic student-route activation still needs the staged package workflow and an authenticated JSS1 journey check.
+- JSS1 CRS (canonical app subject: `CRS/IRS`)
+- JSS1 Physical & Health Education
+- JSS1 Social and Citizenship Studies
+
+The activation command reads and verifies only those three source bundles, stages them, creates source-linked NERDC topic rows, links each staged topic to its canonical topic row, and marks only those three packages `ACTIVE`. It does not update or delete legacy topic rows. Once a package is active, the student subject/topic queries use its NERDC topics instead of legacy topic rows for that class and subject. Activation is serialized by a transaction-scoped class/subject lock and refuses to replace a different active package.
+
+NERDC does not allocate these JSS1 topics to school terms. The activation path deliberately stores `term_id=NULL` and `term_label=NULL`; it does not invent a term. Existing term-PIN policy is preserved: an unallocated topic is not exempted from the school's term-PIN gate. Topic order follows the verified NERDC source order.
+
+Run from the `backend` directory after the migrations have been applied and the database connection points to the intended STS environment:
+
+```bash
+npm run db:nerdc-source-material -- --apply --activate-package JSS1_CRS,JSS1_PHE,JSS1_SOCIAL_CITIZENSHIP
+```
+
+For production, the existing explicit environment confirmation remains required:
+
+```bash
+CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN
+```
+
+The command stages only the three requested JSS1 bundles when activation IDs are supplied; it does not stage the other 27 accepted bundles. The generic importer does not activate SS1 English. SS1 English remains on its separate SS1 subject-package delivery path, where the mood/tone/purpose supplement is included and authenticated student-delivery tests cover it. Its first-term package grouping is explicitly provisional because the NERDC source does not specify a term.
+
+The JSS1 CRS authored lesson supplement is included as a targeted teacher/student resource with four objectives, Bible-account coverage, activities and a 20-mark assessment. The generic active topic route uses the official source reference to generate the learner's topic lesson and assessment. The PHE and Social and Citizenship Studies topic resources already exist in their student-package folders and are covered by content-presence tests.
 
 ## Current verification limitation
 
