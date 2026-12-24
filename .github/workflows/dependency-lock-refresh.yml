@@ -9,6 +9,14 @@ on:
       - 'backend/package.json'
       - 'tests/backend-dependency-smoke.test.mts'
       - '.github/workflows/dependency-lock-refresh.yml'
+  pull_request:
+    branches: [master]
+    paths:
+      - 'package.json'
+      - 'backend/package.json'
+      - 'package-lock.json'
+      - 'tests/backend-dependency-smoke.test.mts'
+      - '.github/workflows/dependency-lock-refresh.yml'
 
 permissions:
   contents: write
