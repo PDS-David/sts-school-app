@@ -7,6 +7,7 @@ on:
       - "backend/src/db/primary5/**"
       - "backend/src/routes/learning.ts"
       - "tests/primary5-source-delivery.test.mts"
+      - "tests/backend-primary5-student-delivery.integration.test.mts"
       - "backend/package.json"
       - "backend/package-lock.json"
       - ".github/workflows/primary5-source-delivery.yml"
@@ -18,7 +19,27 @@ permissions:
 jobs:
   primary5-source-delivery:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: primary5_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d primary5_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/primary5_test
+      NODE_ENV: test
+      FREE_LAUNCH_MODE: "true"
+      TERM_PIN_ENFORCED: "false"
+      CURRICULUM_SEQUENCE_ENFORCED: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,5 +47,9 @@ jobs:
           node-version: 22
       - name: Install backend dependencies
         run: npm install --prefix backend --no-audit --no-fund
+      - name: Bootstrap disposable PostgreSQL schema
+        run: npm run db:bootstrap --prefix backend
       - name: Test Primary 5 source delivery gate and backend build
         run: npm run test:primary5 --prefix backend
+      - name: Verify authenticated Primary 5 topic delivery and class isolation
+        run: node --import tsx --test tests/backend-primary5-student-delivery.integration.test.mts
