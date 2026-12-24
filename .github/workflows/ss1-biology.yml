@@ -1,5 +1,6 @@
 name: SS1 Biology verification
 # Package practice answer keys stay server-side until the authenticated learner submits responses.
+# Practice submissions are bound to the current package lesson context and rate-limited.
 on:
   push:
     branches: [master]
