@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const manifest = JSON.parse(await readFile(resolve(repoRoot, 'backend/src/db/primary5/sourceManifest.json'), 'utf8'));
+const candidates = JSON.parse(await readFile(resolve(repoRoot, 'backend/src/db/primary5/sourceCandidates.json'), 'utf8'));
 const mappings = [
   { id: 1, fixture: 'cca-arts-first-term.source.txt' },
   { id: 34, fixture: 'mathematics-reading-numbers-first-term.source.txt' },
@@ -36,9 +37,11 @@ test('Primary 5 source candidates are checked against original archive fingerpri
 
   const verifiedIds: number[] = [];
   for (const mapping of mappings) {
-    const record = manifest.records.find((item: any) => item.id === mapping.id);
-    assert.ok(record, 'missing Primary 5 manifest record ' + mapping.id);
+    const record = manifest.records.find((item: any) => item.id === mapping.id) ??
+      candidates.records.find((item: any) => item.id === mapping.id);
+    assert.ok(record, 'missing Primary 5 source record or candidate ' + mapping.id);
     assert.equal(record.review_flag, 'CONTENT_PRESENT', 'source verification must not auto-approve owner release');
+    const runtimeEnabled = manifest.records.some((item: any) => item.id === mapping.id);
 
     const member = inventory.records.find((item: any) =>
       item.archive_member === record.source_archive_member && item.sha256 === record.source_binary_sha256);
@@ -61,13 +64,16 @@ test('Primary 5 source candidates are checked against original archive fingerpri
       owner_release: record.review_flag,
     }));
 
-    if (record.source_text_match_verified === true) {
+    if (runtimeEnabled) {
+      assert.equal(record.source_text_match_verified, true);
       assert.equal(record.source_text_match_method, 'NORMALIZED_CONTIGUOUS_SUBSTRING');
       assert.equal(exactExcerptMatch, true, 'verified source mapping must remain an exact normalized excerpt: ' + mapping.id);
       verifiedIds.push(mapping.id);
     } else {
       assert.equal(record.source_text_match_verified, undefined,
-        'unverified candidates must not be promoted automatically');
+        'unverified candidates must remain outside the runtime manifest');
+      assert.equal(exactExcerptMatch, false,
+        'a candidate that failed source matching must not be represented as a delivery record');
     }
   }
   assert.deepEqual(verifiedIds, [68, 73, 80, 144, 170],
