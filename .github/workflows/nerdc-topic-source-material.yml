@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/nerdc-topic-source-material.yml'
       - 'scripts/build-nerdc-topic-source-material.mjs'
+      - 'tests/nerdc-topic-source-material.test.mjs'
 
 permissions:
   contents: write
