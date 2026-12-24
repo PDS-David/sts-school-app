@@ -8,10 +8,12 @@
       "url": "https://neco.gov.ng/2027%20NCEE%20REGISTRATION%20GUIDELINES.pdf",
       "kind": "OFFICIAL_EXAM_ELIGIBILITY_AND_STRUCTURE_PDF",
       "local_file": "NECO_2027_NCEE_REGISTRATION_GUIDELINES.pdf",
-      "fingerprint_status": "PENDING_CI_DOWNLOAD",
-      "sha256": null,
+      "fingerprint_status": "VERIFIED",
+      "sha256": "95a1d6b44e1d079b7003f46be408f82caa714d1d22c9c5d696840e112365e9b7",
       "syllabus": false,
-      "scope": "2027 NCEE into JSS 1 of Federal Unity Colleges"
+      "scope": "2027 NCEE into JSS 1 of Federal Unity Colleges",
+      "bytes": 292958,
+      "fingerprinted_on": "2026-12-24"
     },
     {
       "source_id": "NECO-NCEE-2027-TIMETABLE",
@@ -20,10 +22,12 @@
       "url": "https://neco.gov.ng/2027%20NCEE%20TIMETABLE.pdf",
       "kind": "OFFICIAL_EXAM_STRUCTURE_PDF",
       "local_file": "NECO_2027_NCEE_TIMETABLE.pdf",
-      "fingerprint_status": "PENDING_CI_DOWNLOAD",
-      "sha256": null,
+      "fingerprint_status": "VERIFIED",
+      "sha256": "e9f0656482b22e4595406ccdb19a4adaf1166fc3ab135094850c465955ff6525",
       "syllabus": false,
-      "scope": "2027 NCEE into JSS 1 of Federal Unity Colleges"
+      "scope": "2027 NCEE into JSS 1 of Federal Unity Colleges",
+      "bytes": 233866,
+      "fingerprinted_on": "2026-12-24"
     },
     {
       "source_id": "LAGOS-BECE-2026-GUIDELINES",
@@ -32,10 +36,12 @@
       "url": "https://examsboard.lagosstate.gov.ng/Bece.pdf",
       "kind": "OFFICIAL_EXAM_ELIGIBILITY_AND_RECOGNIZED_SUBJECTS_PDF",
       "local_file": "LAGOS_STATE_BECE_2026_GUIDELINES.pdf",
-      "fingerprint_status": "PENDING_CI_DOWNLOAD",
-      "sha256": null,
+      "fingerprint_status": "VERIFIED",
+      "sha256": "96fb67eee4215f34cda95cc2f36091f3259bd6d2e38f581b0050142834e7adae",
       "syllabus": false,
-      "scope": "2026 Lagos State BECE; applicability to this school not owner-confirmed"
+      "scope": "2026 Lagos State BECE; applicability to this school not owner-confirmed",
+      "bytes": 384297,
+      "fingerprinted_on": "2026-12-24"
     }
   ]
 }
