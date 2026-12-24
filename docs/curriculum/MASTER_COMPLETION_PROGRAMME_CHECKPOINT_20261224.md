@@ -214,3 +214,76 @@ PR #1276 head `57913c4ba03d8a395baf21ac331aa05d9c4993d2` passed run **5149268146
 The run also validates the new owner-release boundary: exact `CONTENT_PRESENT` source matches are still marked review-required; cached lesson and assessment references are hidden; lesson generation, legacy completion, progress writes and asset retrieval are blocked pending explicit owner release. The existing 11 exact archive mappings remain; 142 same-byte alias candidates remain pending manifest review, 49 distinct-content ambiguities remain held, 26 no-exact-match rows and 20 short-source rows remain held. This does not create a student journey or authorize release.
 
 The latest class matrix continues to distinguish exact source mapping from owner approval and actual student delivery. No merge, production import, migration, deployment or student-release activation occurred.
+
+
+---
+
+## Master curriculum completion register — latest verified checkpoint, 24 December 2026
+
+This section supersedes earlier completion claims in this document where they conflict with the evidence below. In particular, the 12-PDF NERDC extraction is **not** 233/233 mapped.
+
+### 12-class implementation register
+
+| Class | Class type and inventory | Verified sources and topic coverage | Implemented package and authenticated journey | Approval and release | Outstanding work |
+|---|---|---|---|---|---|
+| Primary 1 | Ordinary learning; 13 subject slots. Class-wide term allocation remains `NOT_SPECIFIED`. | Existing P1 source-status register records 13/13 subjects with topic/outcome verification (178 topic records). The newer 12-PDF audit includes P1 CCA 16/16 mapped. | A CCA source bundle exists; no complete approved runtime package or full authenticated lesson-to-progress journey is evidenced. | No student-delivery approval or production release recorded. | Reconcile the source inventories, allocate terms through the curriculum owner, stage/validate approved packages, and run the full student journey. |
+| Primary 2 | Ordinary learning; 13 subject slots. Terms not allocated. | 11/13 source rows verified (165 topic records); 2 sources not retrieved, including the revised Igbo source. | No complete approved package or authenticated journey evidenced. | No owner approval or student release. | Retrieve the two missing authoritative sources, complete mapping, and test lesson/practice/marking/progress. |
+| Primary 3 | Ordinary learning; 13 subject slots. Terms not allocated. | 0/13 sources retrieved in the current P1–P6 source-status register. | No verified package or authenticated journey. | No owner approval or student release. | Obtain authoritative sources and complete source-to-topic intake before implementation. |
+| Primary 4 | Ordinary learning; 16 subject slots. Terms not allocated. | 3/16 sources verified (75 topic records), 12 not retrieved and 1 TOC-only. The legacy archive manifest has 31 export rows (24 `CONTENT_PRESENT`, 7 `SHORT_SOURCE_REVIEW`) and 11 exact source mappings. | Primary 4 topic/lesson/practice integration and owner-release gates are merged through PR #1276. Focused validation passed 40/40 tests plus 1/1 archive provenance test. This is not a complete authenticated lesson-to-progress journey. | `CONTENT_PRESENT` remains owner-review-required. Student release stays blocked pending explicit approval. | Complete the remaining 13 source slots, obtain term allocation and owner release, then prove the full authenticated journey. |
+| Primary 5 | Ordinary learning; 16 subject slots. Revised NERDC source register currently shows 0/16 retrieved. | The original 46-member archive was fingerprinted and 69 document texts extracted. Current open PR #1284 has 5 exact topic mappings across 4 subjects; a sixth exact Computer Studies candidate (topic 25, 1st Term) is not in its runtime manifest. Earlier closed PR #1278 evidence had promoted that sixth mapping using the verified `term_label = '1st Term'` and exact source/archive hashes. | PRs #1283 and #1284 contain source projection and withholding logic, not a complete authenticated learning journey. PR #1283 has a failing source-delivery workflow; #1284 has no exact-head workflow evidence. | All 5 current manifest records are `CONTENT_PRESENT` and owner-review-required. No student lesson release is approved. | Reconcile topic 25 without inferring a term, correct the whitespace normalizer, keep the release gate fail-closed, complete source coverage, obtain owner approval, and test lesson generation through cross-student progress isolation. |
+| Primary 6 | Examination preparation only; 16 subject slots. | 0/16 official source rows retrieved in the current P1–P6 register. | No verified syllabus package, mock-exam journey or readiness system evidence. | No exam pathway or student release activated. | Verify applicable examination syllabus and jurisdiction, then obtain package and owner-release approval before mock delivery. |
+| JSS1 | Ordinary learning; 22 subjects in the revised subject register. Full term/option applicability still requires reconciliation. | Four fingerprinted revised NERDC PDFs are now extracted: English 17/17, CRS 15/16, PHE 17/18, Social and Citizenship Studies 28/29 — 77/80 mapped, 3 unresolved. | Source bundles are committed on PR #1286's branch. No complete approved package or full authenticated journey is evidenced. | Topic mapping does not constitute owner approval or student-delivery approval. | Resolve CRS “Call to Repentance”, PHE “Disaster and risk management”, and Social and Citizenship “Common Crimes and Insecurity” by exact source-page parsing or fingerprinted former-curriculum fallback. Complete the remaining subject inventory and journey. |
+| JSS2 | Ordinary learning; 22 subjects in the revised subject register. | Revised NERDC English 20/20 and Nigerian History 7/7 are mapped in the 12-PDF audit. The broader register still records 11 cover/fingerprint-only sources and 9 not retrieved. | No full approved package or authenticated journey evidenced. | No owner approval or student release. | Complete the remaining 20 subject sources, terms and mappings; then run the full authenticated journey. |
+| JSS3 | Examination preparation only; authoritative subject/option inventory is not yet complete. | PR #1277 merged source/asset validation, but this does not establish complete topic-level examination syllabus coverage. | No complete authenticated revision/mock/marking/readiness journey evidenced. | No examination pathway activated. | Verify the applicable syllabus and school-specific jurisdiction, complete topic mapping, then obtain package and owner-release approval. |
+| SS1 | Ordinary learning; the authoritative complete subject inventory still needs reconciliation. | Biology 20/20, Digital Technologies 17/17, English 37/40 — 74/77 mapped across 3 revised source PDFs. SS1 English has 3 unresolved topics. | Biology has the only full authenticated student journey currently evidenced: 1/1 journey test passed; formal examination integration passed 18 + 18 + 36 = 72 tests; package/delivery integrity tests passed, with one unrelated test skipped. The integration provider is deterministic, not a live external AI-provider run. | Owner approval is bound to the exact Biology snapshot: commit `01219f42d126f0f0c3bfcedca4189746d568f7df`, blob `7595aee193c4bf1d38aa276a854821cff90ea8e3`. This is test evidence, not production-release activation. Other SS1 sources remain unapproved. | Resolve the 3 English topics or use a fingerprinted former official source; inventory the remaining subjects and repeat the journey for each approved package. |
+| SS2 | Ordinary learning; authoritative complete subject inventory still needs reconciliation. | Visual Arts 22/22 mapped in the 12-PDF audit. PR #1277 includes SS2/SS3 source validation, not full student delivery. | No full authenticated lesson/practice/marking/progress journey evidenced. | No owner approval or student release recorded. | Complete the subject inventory, terms, packages and authenticated journey. |
+| SS3 | Examination preparation only; authoritative subject/option inventory is not yet complete. | PR #1277 maps WAEC 2026–27 eligibility only; eligibility is not a topic-level syllabus. | No mock examination, marking, weak-area or readiness journey evidenced. | No examination pathway activated. | Verify the applicable syllabus and school jurisdiction, map every topic, and obtain owner-release approval before activating mocks. |
+
+### Authoritative 12-PDF extraction result
+
+The fingerprinted source audit run [51509983997](https://github.com/PDS-David/sts-school-app/actions/runs/51509983997) passed **88 tests, 0 failed, 0 skipped** and generated 12 source bundles for 233 topic records:
+
+- 227 topic records mapped; 6 unresolved.
+- 251 learning-outcome blocks extracted; 226 mapped and 25 retained as unmapped.
+- The six unresolved topics are:
+  - JSS1 PHE — “Disaster and risk management” (official page 17).
+  - JSS1 CRS — “Call to Repentance” (official page 13).
+  - JSS1 Social and Citizenship Studies — “Common Crimes and Insecurity” (official page 4).
+  - SS1 English — “Noun Phrase” (official page 28).
+  - SS1 English — “Comprehension: Reading to Identify the writer’s mood, tone and purpose and the relationship between purpose and tone” (official page 29).
+  - SS1 English — “Idiomatic Expressions” (official page 22; insufficient extracted source material).
+- The source bundles and aggregate audit are present on PR #1286's branch. The importer rejects bundles containing unresolved topic mappings, so none of those incomplete subject packages can be staged as complete.
+- The JSS1 English wrapped-heading source now maps 17/17 topics in the generated bundle. The closed PR #1274 itself remains unmerged and concerns the fingerprinted JSS2 Maths source exclusion; do not describe that closed PR as the vehicle for the JSS1 English correction.
+- Exact-head checks on PR #1286 head `b144492d81eded4eaecf8554f788247e4ce7a08f` are marked `action_required`; owner approval of those GitHub Actions runs is still required. The successful 88-test run above is on the immediately preceding tested code head.
+
+### Integration and security state
+
+| PR | State at this checkpoint | Integration assessment |
+|---|---|---|
+| #1276 | Merged | Primary 4 source-provenance and owner-release gate is in master; it is not a complete student journey. |
+| #1277 | Merged | Source/asset and examination-eligibility evidence is integrated; it does not activate exam pathways. |
+| #1282 | Merged | School-specific examination jurisdiction architecture is in master; no school jurisdiction assignment or pathway activation is authorized. |
+| #1274 | Closed, unmerged | JSS2 Maths source exclusion work preserved on its branch. |
+| #1275 | Closed, unmerged | Android emulator installation/launch evidence is still absent. The exact-branch job was rerun and cancelled before execution; no APK acceptance artifact exists. |
+| #1278 | Closed, unmerged | Primary 5 source work preserved; the sixth mapping from its final evidence must not be lost in the rebased work. |
+| #1280 | Closed, unmerged | SS1 Biology exact-snapshot approval work is continued in #1285. |
+| #1283 | Open | Older Primary 5 rebased branch; its source-delivery workflow failed. |
+| #1284 | Open | Primary 5 rebased branch; five mappings, all owner-review-required; no exact-head workflow evidence. A review comment records the missing sixth mapping, whitespace-normalizer concern, full-journey gap and shared-file overlaps. |
+| #1285 | Open | SS1 Biology exact-head checks pass except the required dependency audit. The authenticated journey and formal assessment suites pass; dependency audit remains blocked by inherited DOM-parser advisories. |
+| #1286 | Open | Source extraction and bundle audit passed on the prior tested head; exact-head workflows require owner approval. Six topic mappings remain unresolved. |
+| #1287 | Open | Mammoth update to 1.13.1 and regression test pass. The dependency audit still reports 13 vulnerabilities: 7 moderate, 6 high, 0 critical. The unapproved high findings are `css-select` and `domutils`; an incompatible override was tested, failed runtime compatibility, and was removed. No security waiver was applied. |
+
+### Programme-wide implementation boundary
+
+The existing authenticated learning and class-practice engine supports lesson generation, practice, server-side marking, explanations and progress persistence. The evidence does **not** yet show those journeys completed across the 12 classes. SS1 Biology is the only full authenticated journey currently demonstrated. Primary 4 and Primary 5 have source and release-gate evidence, not complete student journeys.
+
+No production migration, deployment, school-state assignment, examination-pathway activation or student-release activation has been performed or authorized.
+
+### Next concrete execution order
+
+1. Obtain owner approval for PR #1286's exact-head GitHub Actions runs; then resolve the six source gaps using exact fingerprinted pages or former official curriculum sources. Do not relax exact matching.
+2. Resolve the Primary 5 topic-25 regression and helper normalization issue in coordination with the active #1284 branch; do not overwrite its work or merge the incomplete #1283/#1284 branches.
+3. Keep PR #1285 unmerged until a compatible upstream fix or reviewed backport clears the inherited `css-select/domutils` high findings and the required audit passes.
+4. Complete authenticated journeys for Primary 1–5, JSS1–2 and SS1–2 using only verified and owner-approved package snapshots.
+5. Build the separate examination-preparation journeys for Primary 6, JSS3 and SS3 only after syllabus applicability, package approval and school-specific jurisdiction are verified.
+6. Obtain actual Android emulator install/launch evidence for the exact KVM smoke branch; prior cancelled runs are not acceptance evidence.

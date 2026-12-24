@@ -2,10 +2,19 @@ name: Android emulator smoke test
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'mobile/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/android-emulator-smoke.yml'
+      - '.github/scripts/android-emulator-smoke.sh'
   push:
     branches:
       - master
       - qa/android-emulator-aosp-smoke-20261223
+      - qa/android-emulator-launch-verify-20261224
     paths:
       - 'mobile/**'
       - 'package.json'
@@ -70,7 +79,7 @@ jobs:
           target: default
           profile: pixel_2
           emulator-boot-timeout: 900
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -no-sim -memory 3072 -cores 2 -gpu swiftshader_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -no-sim -memory 4096 -cores 4 -gpu swiftshader_indirect
           disable-animations: false
           script: bash .github/scripts/android-emulator-smoke.sh
       - name: Upload APK and emulator diagnostics
