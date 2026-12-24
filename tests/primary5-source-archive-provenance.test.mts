@@ -70,5 +70,6 @@ test('Primary 5 source candidates are checked against original archive fingerpri
         'unverified candidates must not be promoted automatically');
     }
   }
-  assert.deepEqual(verifiedIds, [144], 'only the accepted Arts and craft source mapping is currently verified');
+  assert.deepEqual(verifiedIds, [68, 73, 80, 144, 170],
+    'only source candidates proven against their fingerprinted original archive members may be enabled');
 });
