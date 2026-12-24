@@ -302,7 +302,7 @@ for (const source of sources) {
   let lastMappedPageIndex = null;
   let lastMappedOutcome = null;
   const learningOutcomeFrom = material => {
-    const matches = [...String(material).matchAll(/^\\s*Learning\\s+Outcomes?\\s*:\\s*([^\\r\\n]+)/gim)];
+    const matches = [...String(material).matchAll(/^\s*Learning\s+Outcomes?\s*:\s*([^\r\n]+)/gim)];
     return matches.length === 1 ? matches[0][1].trim() : null;
   };
   const normalizeOutcome = value => String(value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -325,7 +325,7 @@ for (const source of sources) {
       : null;
     const hasKnownTopicHeading = data.some(row =>
       findTopicHeading(
-        page.page_text.split(/\\r?\\n/),
+        page.page_text.split(/\r?\n/),
         sourceHeadingMatchFor(source.id, row[index.topic], row[index.official_page]),
       ) >= 0
     );
