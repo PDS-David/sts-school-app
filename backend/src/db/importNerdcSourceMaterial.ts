@@ -1,24 +1,21 @@
 /**
  * Import fingerprinted NERDC topic sources.
  *
- * Default mode is read-only. --apply stages verified packages. The explicit
- * --activate-package option is limited to the three requested JSS1 packages;
- * activation inserts source-linked NERDC topic rows, links their staged rows,
- * and marks only those packages ACTIVE. It never updates or deletes legacy
- * topic rows. Because NERDC does not allocate these topics to school terms,
- * activation leaves term_id and term_label NULL and preserves existing
- * term-PIN policy.
+ * Default mode is read-only. --apply stages verified packages.
+ * Whole-package activation is fail-closed until an exact owner-approved
+ * package release record covers every topic in that source version. Approval
+ * of one lesson does not approve an entire subject source bundle. Staging
+ * never changes legacy topic rows or makes a package student-visible.
  */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { pool, withTransaction } from './pool.js';
 
-const ACTIVATABLE_SOURCE_IDS = new Set([
-  'JSS1_CRS',
-  'JSS1_PHE',
-  'JSS1_SOCIAL_CITIZENSHIP',
-]);
+// Intentionally empty: no complete JSS1 source bundle has an exact package-level
+// owner approval. The approved Call to Repentance lesson is one lesson only and
+// does not authorize activation of all 16 JSS1 CRS topics.
+const OWNER_APPROVED_SOURCE_IDS = new Set<string>();
 
 const SOURCES = [
   'P1_CCA',
@@ -319,8 +316,8 @@ export function parseArgs(argv: string[]) {
     i++;
   }
   const uniqueActivations = [...new Set(activatePackages)];
-  const unsupported = uniqueActivations.filter(sourceId => !ACTIVATABLE_SOURCE_IDS.has(sourceId));
-  if (unsupported.length) throw new Error('Only the requested JSS1 packages can be activated by this command: ' + unsupported.join(', '));
+  const unsupported = uniqueActivations.filter(sourceId => !OWNER_APPROVED_SOURCE_IDS.has(sourceId));
+  if (unsupported.length) throw new Error('No exact owner-approved package release exists for ' + unsupported.join(', '));
   if (uniqueActivations.length && !apply) throw new Error('--activate-package requires explicit --apply.');
   const dirIndex = argv.indexOf('--source-dir');
   const sourceDir = dirIndex >= 0 ? argv[dirIndex + 1] : '../docs/curriculum/nerdc-source-material';
@@ -446,8 +443,8 @@ async function stageDocuments(client: any, documents: SourceDocument[], apply: b
 }
 
 export function buildNerdcTopicActivationRows(document: SourceDocument, packageId: number, subjectId: number) {
-  if (!ACTIVATABLE_SOURCE_IDS.has(document.source_id)) {
-    throw new Error('This source package is not in the explicitly requested JSS1 activation set: ' + document.source_id);
+  if (!OWNER_APPROVED_SOURCE_IDS.has(document.source_id)) {
+    throw new Error('No exact owner-approved package release exists for ' + document.source_id);
   }
   const schoolCode = schoolCodeForClass(document.class);
   const className = canonicalClassName(document.class);
@@ -470,8 +467,8 @@ export function buildNerdcTopicActivationRows(document: SourceDocument, packageI
 }
 
 export async function activateStagedPackage(client: any, document: SourceDocument) {
-  if (!ACTIVATABLE_SOURCE_IDS.has(document.source_id)) {
-    throw new Error('This source package is not in the explicitly requested JSS1 activation set: ' + document.source_id);
+  if (!OWNER_APPROVED_SOURCE_IDS.has(document.source_id)) {
+    throw new Error('No exact owner-approved package release exists for ' + document.source_id);
   }
   if ((document.unresolved_topic_count ?? document.unresolved_topics?.length ?? 0) !== 0) {
     throw new Error(document.source_id + ': unresolved source topics block activation.');
