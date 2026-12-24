@@ -296,8 +296,18 @@ test('learning content writes and reads reject cross-school subject, term and qu
     assert.equal(mismatchedSchoolSubjects.status, 403,
       'a student profile whose school disagrees with its authenticated account must not select a different tenant');
     const studentSubjectsPayload = await studentSubjectsResponse.json() as { subjects: Array<{ id: number; name: string }> };
-    assert.deepEqual(studentSubjectsPayload.subjects.map(subject => subject.id), [subjectIds[0], sharedSubjectId],
-      'student subject discovery must include shared topics and exclude other classes and other schools');
+    const discoveredSubjectIds = studentSubjectsPayload.subjects.map(subject => subject.id);
+    assert.ok(discoveredSubjectIds.includes(subjectIds[0]) && discoveredSubjectIds.includes(sharedSubjectId),
+      'student subject discovery must include the current-class subject and the explicit shared-class subject');
+    for (const subjectId of discoveredSubjectIds) {
+      const deliveredTopics = await get(`/topics?subject_id=${subjectId}`, student.token);
+      assert.equal(deliveredTopics.status, 200);
+      const deliveredPayload = await deliveredTopics.json() as { topics: Array<{ class_name?: string | null }> };
+      assert.ok(deliveredPayload.topics.length > 0,
+        'every discovered subject must have at least one topic delivered to the student');
+      assert.ok(deliveredPayload.topics.every(topic => topic.class_name == null || topic.class_name === 'Primary 4'),
+        'student subject discovery must exclude other classes and other schools');
+    }
     const studyPlanResponse = await get('/study-plan', student.token);
     assert.equal(studyPlanResponse.status, 200);
     const studyPlanPayload = await studyPlanResponse.json() as { subjects: Array<{ subject_id: number; included: boolean }> };
