@@ -491,6 +491,7 @@ export async function activateStagedPackage(client: any, document: SourceDocumen
     throw new Error(document.source_id + ': expected exactly one ' + schoolCode + ' subject row for "' + subjectName + '", found ' + subjectResult.rows.length);
   }
   const subjectId = Number(subjectResult.rows[0].id);
+  await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`nerdc-package:${schoolCode}:${className}:${subjectName}`]);
   const activeConflicts = await client.query(
     `SELECT id, source_id, source_sha256 FROM nerdc_curriculum_packages
       WHERE school_code=$1 AND class_name=$2 AND subject_name=$3 AND status='ACTIVE' AND id<>$4
