@@ -316,7 +316,7 @@ test('the six requested topics have student teaching content, activities and ass
   assert.match(social, /Common Crimes and Insecurity/);
   assert.match(social, /printed page 4/);
   assert.match(social, /Assessment/);
-  assert.match(social, /Marking guide/);
+  assert.match(social, /Marking:/);
 
   for (const lesson of [mood, idioms, nounPhrase]) assert(lesson, 'SS1 English lesson must exist');
   assert.equal(mood.objectives.length, 5);
