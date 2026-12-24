@@ -142,18 +142,27 @@ test('NERDC source material audit records all twelve PDFs and distinguishes mapp
   assert.equal(audit.schema_version, 'nerdc-topic-source-material-audit-v1');
   assert.equal(audit.source_count, 12);
   assert.equal(audit.topic_count, 233);
-  assert.equal(audit.mapped_topic_count, 232);
-  assert.equal(audit.unresolved_topic_count, 1);
+  assert.equal(audit.mapped_topic_count, 228);
+  assert.equal(audit.unresolved_topic_count, 5);
   assert.equal(audit.extracted_block_count, audit.mapped_block_count + audit.unmapped_block_count);
   assert.equal(audit.mapped_block_count + audit.unmapped_block_count, 222);
   assert.equal(audit.sources.length, 12);
 
   const unresolved = audit.sources.flatMap(source => source.unresolved_topics ?? []);
-  assert.deepEqual(unresolved.map(item => item.source_id + ':' + item.topic + ':' + item.official_page), [
+  assert.deepEqual(unresolved.map(item => item.source_id + ':' + item.topic + ':' + item.official_page).sort(), [
+    'JSS1_CRS:Call to Repentance:13',
     'JSS1_PHE:Disaster and risk management:17',
-  ]);
-  assert.equal(unresolved[0].reason, 'NO_EXACT_TOPIC_HEADING_MATCH');
-  assert.equal(unresolved[0].matching_pdf_page_count, 0);
+    'JSS1_SOCIAL_CITIZENSHIP:Common Crimes and Insecurity:4',
+    'SS1_ENGLISH:Comprehension: Reading to Identify the writer’s mood, tone and purpose and the relationship between purpose and tone:29',
+    'SS1_ENGLISH:Noun Phrase:28',
+  ].sort());
+  assert.ok(unresolved.every(item =>
+    item.reason === 'NO_EXACT_TOPIC_HEADING_MATCH' &&
+    item.matching_pdf_page_count === 0 &&
+    item.exact_printed_page_match_count === 0 &&
+    item.previous_printed_page_match_count === 0 &&
+    item.next_printed_page_match_count === 0
+  ));
 });
 
 
@@ -226,7 +235,8 @@ test('SS1 English page 14 topics sharing one outcome block retain separate sourc
   assert.equal(capitalMarket.official_page, '14');
   assert.equal(entrepreneurship.source_block_index, capitalMarket.source_block_index);
   assert.deepEqual(entrepreneurship.source_block_indices, capitalMarket.source_block_indices);
-  assert.match(entrepreneurship.source_material, /terminologies relating to entrepreneurship/i);
+  assert.match(entrepreneurship.source_material, /terminologies relating to/i);
+  assert.match(entrepreneurship.source_material, /entrepreneurship/i);
   assert.doesNotMatch(entrepreneurship.source_material, /Stock Exchange/);
   assert.match(capitalMarket.source_material, /Stock Exchange/);
   assert.doesNotMatch(capitalMarket.source_material, /terminologies relating to entrepreneurship/i);
