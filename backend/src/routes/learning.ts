@@ -282,7 +282,7 @@ async function studentTopicSequenceLocked(user: AuthUser, topic: any, policy?: L
   ]);
   const passedIds = new Set(completionRows.filter((row: any) => row.passed === true).map((row: any) => Number(row.topic_id)));
   const redeemedTerms = new Set(pinRows.map((row: any) => String(row.term_label)));
-  const pinOk = !termPinEnforced(policy) || topic.term_label == null || redeemedTerms.has(String(topic.term_label));
+  const pinOk = !termPinEnforced(policy) || redeemedTerms.has(String(topic.term_label));
   return resolveSequenceGroup(group, passedIds, pinOk).get(Number(topic.id))?.locked ?? true;
 }
 
@@ -1011,7 +1011,7 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
       const seqById = new Map<number, { locked: boolean; sequence_position: number | null; is_sequence_first: boolean }>();
       if (curriculumSequenceEnforced(req.learningAccessPolicy)) {
         for (const group of groups.values()) {
-          const pinOk = !termPinEnforced(req.learningAccessPolicy) || group[0].term_label == null || redeemedTermLabels.has(group[0].term_label);
+          const pinOk = !termPinEnforced(req.learningAccessPolicy) || redeemedTermLabels.has(group[0].term_label);
           for (const [id, r] of resolveSequenceGroup(group, passedIds, pinOk)) {
             if (r.locked) lockedIds.add(id);
             seqById.set(id, r);
