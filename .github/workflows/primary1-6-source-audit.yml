@@ -313,9 +313,9 @@ jobs:
             | xargs -r -d '\n' -P 4 -I '{}' "$RUNNER_TEMP/fetch-nerdc-pdf.sh" '{}' || download_status=$?
 
           cat "$report_dir"/*.csv 2>/dev/null >> "$report" || true
-          successes="$(grep -h -o 'PDF_AND_FINGERPRINT_OK' "$report_dir"/*.csv 2>/dev/null | wc -l | tr -d ' ')"
-          unavailable="$(grep -h -o 'NETWORK_UNAVAILABLE_HTTP_' "$report_dir"/*.csv 2>/dev/null | wc -l | tr -d ' ')"
-          hard_failures="$(grep -h -E -o 'NOT_RETRIEVED_HTTP_|HASH_OR_SIZE_MISMATCH' "$report_dir"/*.csv 2>/dev/null | wc -l | tr -d ' ')"
+          successes="$( { grep -h -o 'PDF_AND_FINGERPRINT_OK' "$report_dir"/*.csv 2>/dev/null || true; } | wc -l | tr -d ' ')"
+          unavailable="$( { grep -h -o 'NETWORK_UNAVAILABLE_HTTP_' "$report_dir"/*.csv 2>/dev/null || true; } | wc -l | tr -d ' ')"
+          hard_failures="$( { grep -h -E -o 'NOT_RETRIEVED_HTTP_|HASH_OR_SIZE_MISMATCH' "$report_dir"/*.csv 2>/dev/null || true; } | wc -l | tr -d ' ')"
           total="$(tail -n +2 "$manifest" | wc -l | tr -d ' ')"
           cat "$report"
           {
@@ -327,8 +327,8 @@ jobs:
             echo
             cat "$report"
           } >> "$GITHUB_STEP_SUMMARY"
-          [[ "$download_status" -eq 0 && "$hard_failures" -eq 0 && "$((successes + unavailable))" -eq "$total" && "$total" -eq 14 ]] || {
-            echo "Expected 14 verified or network-unavailable official PDFs; verified $successes, unavailable $unavailable, hard failures $hard_failures (download status $download_status)." >&2
+          [[ "$hard_failures" -eq 0 && "$((successes + unavailable))" -eq "$total" && "$total" -eq 14 ]] || {
+            echo "Expected 14 verified or network-unavailable official PDFs; verified $successes, unavailable $unavailable, hard failures $hard_failures (downloader exit status $download_status is informational when HTTP 000 is recorded)." >&2
             exit 1
           }
       - name: Upload official NERDC PDF fingerprint report
