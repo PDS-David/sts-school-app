@@ -49,6 +49,7 @@ test('production migration runner applies the complete PostgreSQL 18 sequence th
     assert.match(incrementalOutput,/Applied 0018 0018_online_exam_submission_claim_fence\.sql/);
     assert.match(incrementalOutput,/Applied 0019 0019_pin_auth_sessions\.sql/);
     assert.match(incrementalOutput,/Applied 0020 0020_pin_gate_only_for_admin_issued_credentials\.sql/);
+    assert.match(incrementalOutput,/Applied 0036 0036_school_state_jurisdictions\.sql/);
 
     verifier=new Client({connectionString:target.toString()});
     await verifier.connect();
