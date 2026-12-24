@@ -69,8 +69,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: package-lock.json
-      - name: Install locked backend workspace dependencies
-        run: npm ci --workspace=backend --include-workspace-root=false --no-audit --no-fund
+      - name: Install locked monorepo dependencies
+        run: npm ci --no-audit --no-fund
       - name: Run Agricultural Science package tests (lesson body hashes, approvals, assets)
         run: node --import tsx --test tests/ss1/agricultural-science.package.test.mts
       - name: Run Agricultural Science asset-plan tests
