@@ -67,6 +67,82 @@ test('production migration runner applies the complete PostgreSQL 18 sequence th
     assert.equal(rows.find((row:any)=>row.version==='0038')?.name,'0038_canonicalize_staged_jss1_crs_package_subject.sql');
     const {rows:socialSubject}=await verifier.query("SELECT id FROM public.subjects WHERE school_code='secondary' AND name='Social and Citizenship Studies'");
     assert.ok(socialSubject[0]?.id,'0037 adds Social and Citizenship Studies to the secondary subject catalogue');
+
+    // Preserve legacy topic rows while activating the three exact JSS1 source packages.
+    await verifier.query(`
+      INSERT INTO topics(school_code,subject_id,class_name,title,description,curriculum_source)
+      SELECT 'secondary',id,'JSS 1','Legacy sentinel: '||name,'must remain unchanged','LEGACY'
+        FROM subjects
+       WHERE school_code='secondary'
+         AND name IN ('CRS/IRS','Physical & Health Education','Social and Citizenship Studies')
+    `);
+    const activationOutput=execFileSync(process.execPath,[
+      '--import','tsx','src/db/importNerdcSourceMaterial.ts',
+      '--apply','--activate-package','JSS1_CRS,JSS1_PHE,JSS1_SOCIAL_CITIZENSHIP',
+    ],{
+      cwd:backendDirectory,
+      env:{...env,CONFIRM_NERDC_SOURCE_IMPORT:'I_HAVE_REVIEWED_THE_DRY_RUN'},
+      encoding:'utf8',
+      stdio:['ignore','pipe','pipe'],
+    });
+    const activation=JSON.parse(activationOutput);
+    assert.equal(activation.mode,'STAGE_AND_ACTIVATE_JSS1_PACKAGES');
+    assert.deepEqual(
+      activation.result.activated.map((item:any)=>({source_id:item.source_id,status:item.status,linked_topic_count:item.linked_topic_count})),
+      [
+        {source_id:'JSS1_PHE',status:'ACTIVE',linked_topic_count:18},
+        {source_id:'JSS1_CRS',status:'ACTIVE',linked_topic_count:16},
+        {source_id:'JSS1_SOCIAL_CITIZENSHIP',status:'ACTIVE',linked_topic_count:29},
+      ],
+    );
+    const {rows:activePackages}=await verifier.query(`
+      SELECT source_id,status,topic_count FROM nerdc_curriculum_packages
+       WHERE source_id IN ('JSS1_CRS','JSS1_PHE','JSS1_SOCIAL_CITIZENSHIP')
+       ORDER BY source_id
+    `);
+    assert.deepEqual(activePackages,[
+      {source_id:'JSS1_CRS',status:'ACTIVE',topic_count:16},
+      {source_id:'JSS1_PHE',status:'ACTIVE',topic_count:18},
+      {source_id:'JSS1_SOCIAL_CITIZENSHIP',status:'ACTIVE',topic_count:29},
+    ]);
+    const {rows:activatedTopics}=await verifier.query(`
+      SELECT curriculum_source,term_id,term_label,count(*)::int AS count,
+             count(*) FILTER (WHERE source_reference IS NOT NULL AND length(source_reference)>500)::int AS grounded
+        FROM topics
+       WHERE class_name='JSS 1' AND curriculum_source='NERDC'
+       GROUP BY curriculum_source,term_id,term_label
+    `);
+    assert.deepEqual(activatedTopics,[{curriculum_source:'NERDC',term_id:null,term_label:null,count:63,grounded:63}]);
+    const {rows:linkedTopics}=await verifier.query('SELECT count(*)::int AS count FROM nerdc_curriculum_topics WHERE topic_id IS NOT NULL');
+    assert.equal(linkedTopics[0].count,63,'every staged source topic links to its canonical NERDC topic row');
+    const {rows:legacySentinels}=await verifier.query(`
+      SELECT title,description,curriculum_source,order_index FROM topics
+       WHERE title LIKE 'Legacy sentinel:%' ORDER BY title
+    `);
+    assert.equal(legacySentinels.length,3,'activation does not delete legacy topic rows');
+    assert.ok(legacySentinels.every((row:any)=>row.description==='must remain unchanged'&&row.curriculum_source==='LEGACY'&&row.order_index===null),
+      'activation does not overwrite legacy topic content');
+    const {rows:studentProjection}=await verifier.query(`
+      SELECT sub.name,count(*)::int AS topic_count
+        FROM topics t JOIN subjects sub ON sub.id=t.subject_id
+       WHERE t.school_code='secondary' AND t.class_name='JSS 1'
+         AND NOT (
+           t.curriculum_source='LEGACY'
+           AND EXISTS (
+             SELECT 1 FROM nerdc_curriculum_packages active_package
+              WHERE active_package.school_code=t.school_code
+                AND active_package.class_name=t.class_name
+                AND active_package.subject_name=sub.name
+                AND active_package.status='ACTIVE'
+           )
+         )
+       GROUP BY sub.name ORDER BY sub.name
+    `);
+    assert.deepEqual(studentProjection,[
+      {name:'CRS/IRS',topic_count:16},
+      {name:'Physical & Health Education',topic_count:18},
+      {name:'Social and Citizenship Studies',topic_count:29},
+    ],'student topic projection exposes the active NERDC topics and suppresses superseded legacy rows');
     const {rows:jurisdictionTable}=await verifier.query("SELECT to_regclass('public.school_state_jurisdictions') AS table_name");
     assert.ok(jurisdictionTable[0].table_name,'0036 school jurisdiction table exists after full migration sequence');
     const {rows:objects}=await verifier.query(`
