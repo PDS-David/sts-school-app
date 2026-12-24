@@ -88,9 +88,9 @@ test('authenticated student subject and topic journey is class-isolated across a
 
       const subjectId = subjectsBySchool.get(item.school)!;
       const { rows: topicRows } = await query(
-        `INSERT INTO topics(school_code,subject_id,class_name,title,summary,source_reference,source_file)
-         VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
-        [item.school, subjectId, item.name, `Journey topic ${item.name}`,
+        `INSERT INTO topics(id,school_code,subject_id,class_name,title,summary,source_reference,source_file)
+         VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+        [900000000 + index, item.school, subjectId, item.name, `Journey topic ${item.name}`,
           `Verified test lesson summary for ${item.name}.`,
           `INTERNAL TEST SOURCE — ${item.name}`, 'internal-test-source.pdf'],
       );
