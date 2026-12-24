@@ -101,9 +101,32 @@ test('real Primary 5 CCA archive topic is fingerprint-matched and delivered with
 });
 
 
+test('real Primary 5 candidates without exact original archive matches remain withheld', async () => {
+  const candidates = [
+    { id: 1, subject: 'Cultural & Creative Arts', term: '1st Term', order_index: 1, title: 'TOPIC: ARTS', hash: '32c056cd4322ed1b6cc0951606b07636af682558b9db1fa59a92817c719820f0', fixture: 'cca-arts-first-term.source.txt' },
+    { id: 34, subject: 'Mathematics', term: '1st Term', order_index: 1, title: 'Reading and Writing numbers up to One million in words And figures', hash: '103da4ff12bcce4e227811da981e3583439f231d377a36df9f833baf30a8e2f5', fixture: 'mathematics-reading-numbers-first-term.source.txt' },
+  ];
+  for (const candidate of candidates) {
+    const source = await readFile(new URL(`./fixtures/primary5/${candidate.fixture}`, import.meta.url), 'utf8');
+    assert.equal(createHash('sha256').update(source, 'utf8').digest('hex'), candidate.hash);
+    const topic = {
+      id: candidate.id, school_code: 'primary', class_name: 'Primary 5',
+      subject_name: candidate.subject, term_label: candidate.term,
+      order_index: candidate.order_index, title: candidate.title,
+      source_reference: source, summary: 'stale cached summary', generated_assessment_id: 99,
+    };
+    assert.deepEqual(resolvePrimary5SourceDelivery(topic), {
+      kind: 'withheld', topicId: candidate.id,
+      reason: 'Primary 5 source-to-topic mapping has not been verified',
+    });
+    const safe = safePrimary5Topic(topic);
+    assert.equal(safe.primary5_delivery.status, 'withheld');
+    assert.equal(safe.summary, null);
+    assert.equal(safe.generated_assessment_id, null);
+  }
+});
+
 const realPrimary5Mappings = [
-  { id: 1, subject: 'Cultural & Creative Arts', term: '1st Term', order_index: 1, title: 'TOPIC: ARTS', source_sha256: '32c056cd4322ed1b6cc0951606b07636af682558b9db1fa59a92817c719820f0', fixture: 'cca-arts-first-term.source.txt' },
-  { id: 34, subject: 'Mathematics', term: '1st Term', order_index: 1, title: 'Reading and Writing numbers up to One million in words And figures', source_sha256: '103da4ff12bcce4e227811da981e3583439f231d377a36df9f833baf30a8e2f5', fixture: 'mathematics-reading-numbers-first-term.source.txt' },
   { id: 68, subject: 'Basic Science', term: '2nd Term', order_index: 1, title: 'DOMESTIC ANIMALS', source_sha256: '9ff068035c61403fea9a05d967143da2318fd4549b04e4f15ab83356607859e7', fixture: 'basic-science-domestic-animals-second-term.source.txt' },
   { id: 73, subject: 'Cultural & Creative Arts', term: '2nd Term', order_index: 1, title: 'Modelling', source_sha256: '06af3c29fd8ac25f11908d819cad44e45c58298728aa15ddf65a3884bddea6a1', fixture: 'cca-modelling-second-term.source.txt' },
   { id: 80, subject: 'Computer Studies', term: '2nd Term', order_index: 1, title: 'Care of the computer', source_sha256: '9df8c375ee78d96103a6b714b135d963e74b3bb1293bb2831d53eb5d1b45884d', fixture: 'computer-studies-care-computer-second-term.source.txt' },
