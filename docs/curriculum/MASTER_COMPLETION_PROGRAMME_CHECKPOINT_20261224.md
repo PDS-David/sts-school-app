@@ -91,3 +91,21 @@ A reproducible metadata defect was found in the Primary 5 source manifest: `veri
 - The accepted 12-source extraction and 16 source-material assertions are not reopened.
 - No importer allowlist was expanded. No source assertion was removed or weakened.
 - No merge, production import, migration, deployment or student-release activation was performed.
+
+
+### Primary 5 source-candidate investigation — exact match, retained hold
+
+A read-only query against the existing production topic inventory identified Primary 5 topic ID 25:
+
+- Subject: Computer Studies.
+- Title: `THE COMPUTER SYSTEM`.
+- Order: 1.
+- Source file: `PRY 5 IST TERM ICT.doc`.
+- Production topic `term_id`: **NULL**.
+- Source-reference SHA-256: `3cf77fcf12fbac65e4ef950fdcbe19d9fe46ba7e452545ac208cef8888181c3e`.
+- Original archive member SHA-256: `ec7ae513ef963e462b4ec61cd248bac8d1c49b29d8fe49e3fccbfca9b09fe0af`.
+- Extracted text SHA-256: `a5cf65a5c7dcb1dcfbcc9e3f825c6df5e2e458b163809c3196949aa138db9fb0`.
+
+The original archive member is in the 1st Term ICT directory and the source-reference excerpt matches the extracted source text after the existing normalization rules. I added the exact source excerpt as a candidate fixture and recorded the candidate in `sourceCandidates.json` on PR #1278. It is **not** in the runtime manifest: the production topic row has no term binding, so the required subject/term/order/title identity is not fully established. It remains withheld as `TOPIC_TERM_BINDING_MISSING`; no database update or migration was made.
+
+This is a source-provenance candidate, not a sixth enabled mapping and not an owner approval. The updated provenance workflow is run 51489786469 on commit `2e4e17add155aa66a7a53fc8fb01242b95f833bf`; its final result is pending at this checkpoint.
