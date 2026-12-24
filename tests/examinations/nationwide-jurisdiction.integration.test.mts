@@ -179,6 +179,49 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
     })).status, 403);
     assert.equal((await call('POST', '/school-jurisdiction/verify', 'primary', { school_code: 'secondary' })).status, 403);
 
+    // Resolve the actual persisted jurisdictions through the eligibility service.
+    const { resolveExaminationPathways } = await import('../../backend/src/services/examinationPathwayResolver.ts');
+    const storedJurisdictions = await query(
+      "SELECT school_code,state_code,verification_status FROM public.school_state_jurisdictions ORDER BY school_code",
+    );
+    const resolverJurisdictions = storedJurisdictions.rows.map((row: any) => ({
+      schoolCode: row.school_code, stateCode: row.state_code, verificationStatus: row.verification_status,
+    }));
+    const authorities = [
+      { authorityId: 'LA-EXAMS', authorityType: 'STATE_EXAMINATION_AUTHORITY' as const, stateCode: 'NG-LA' },
+      { authorityId: 'OY-EXAMS', authorityType: 'STATE_EXAMINATION_AUTHORITY' as const, stateCode: 'NG-OY' },
+      { authorityId: 'NECO', authorityType: 'NATIONAL_EXAMINATION_BOARD' as const, stateCode: null },
+    ];
+    const pathways = [
+      { pathwayId: '2027-LA-BECE', authorityId: 'LA-EXAMS', authorityType: 'STATE_EXAMINATION_AUTHORITY' as const, stateCode: 'NG-LA', examCode: 'STATE_BECE', year: 2027, targetClasses: ['JSS3'] as const, applicabilityStatus: 'CONFIRMED' as const, adoptionStatus: 'ADOPTED_BY_SCHOOL' as const },
+      { pathwayId: '2027-OY-BECE', authorityId: 'OY-EXAMS', authorityType: 'STATE_EXAMINATION_AUTHORITY' as const, stateCode: 'NG-OY', examCode: 'STATE_BECE', year: 2027, targetClasses: ['JSS3'] as const, applicabilityStatus: 'CONFIRMED' as const, adoptionStatus: 'ADOPTED_BY_SCHOOL' as const },
+      { pathwayId: '2027-NECO-BECE', authorityId: 'NECO', authorityType: 'NATIONAL_EXAMINATION_BOARD' as const, stateCode: null, examCode: 'NECO_BECE', year: 2027, targetClasses: ['JSS3'] as const, applicabilityStatus: 'CONFIRMED' as const, adoptionStatus: 'ADOPTED_BY_SCHOOL' as const },
+    ];
+    const adoptions = [
+      { schoolCode: 'primary', pathwayId: '2027-LA-BECE', adoptionStatus: 'ADOPTED_BY_SCHOOL' as const },
+      { schoolCode: 'secondary', pathwayId: '2027-OY-BECE', adoptionStatus: 'ADOPTED_BY_SCHOOL' as const },
+      { schoolCode: 'primary', pathwayId: '2027-NECO-BECE', adoptionStatus: 'ADOPTED_BY_SCHOOL' as const },
+    ];
+    const syllabusGates = pathways.map(pathway => ({
+      pathwayId: pathway.pathwayId, authorityId: pathway.authorityId, stateCode: pathway.stateCode,
+      year: pathway.year, subjectId: 'MATHEMATICS', sourceKind: 'OFFICIAL_SYLLABUS' as const,
+      fingerprintStatus: 'VERIFIED' as const, verificationStatus: 'REVIEWED' as const,
+      packageApprovalStatus: 'APPROVED' as const, curriculumApprovalStatus: 'APPROVED' as const,
+      ownerReleaseStatus: 'APPROVED' as const,
+    }));
+    const primaryEligible = resolveExaminationPathways({
+      schoolCode: 'primary', classCode: 'JSS3', year: 2027, authorities,
+      schoolJurisdictions: resolverJurisdictions, pathways, schoolAdoptions: adoptions, syllabusGates,
+    });
+    const secondaryEligible = resolveExaminationPathways({
+      schoolCode: 'secondary', classCode: 'JSS3', year: 2027, authorities,
+      schoolJurisdictions: resolverJurisdictions, pathways, schoolAdoptions: adoptions, syllabusGates,
+    });
+    assert.deepEqual(primaryEligible.map(pathway => pathway.pathwayId).sort(), ['2027-LA-BECE', '2027-NECO-BECE']);
+    assert.deepEqual(secondaryEligible.map(pathway => pathway.pathwayId), ['2027-OY-BECE']);
+    assert.ok(!primaryEligible.some(pathway => pathway.stateCode === 'NG-OY'));
+    assert.ok(!secondaryEligible.some(pathway => pathway.stateCode === 'NG-LA'));
+
     // Changing a school's jurisdiction revokes the prior verification immediately.
     response = await call('PUT', '/school-jurisdiction', 'primary', {
       school_code: 'primary', state_code: 'NG-AB', source_reference: 'updated-school-registration-record:primary',
@@ -196,6 +239,15 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
       "SELECT state_code,verification_status FROM public.school_state_jurisdictions WHERE school_code='primary'",
     );
     assert.deepEqual(changedRows.rows, [{ state_code: 'NG-AB', verification_status: 'PENDING' }]);
+    const changedJurisdictions = resolverJurisdictions.map(row => row.schoolCode === 'primary'
+      ? { ...row, stateCode: 'NG-AB', verificationStatus: 'PENDING' as const }
+      : row);
+    const stalePrimaryEligibility = resolveExaminationPathways({
+      schoolCode: 'primary', classCode: 'JSS3', year: 2027, authorities,
+      schoolJurisdictions: changedJurisdictions, pathways, schoolAdoptions: adoptions, syllabusGates,
+    });
+    assert.deepEqual(stalePrimaryEligibility.map(pathway => pathway.pathwayId), ['2027-NECO-BECE'],
+      'a jurisdiction change invalidates the old state pathway while leaving an independently adopted national pathway separate');
 
     const audit = await query(
       `SELECT actor_id, action, entity, entity_id, school_code, metadata
