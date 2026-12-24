@@ -112,3 +112,19 @@ test('original Primary 1 former-scheme ZIP is fingerprinted and final source/liv
  assert.match(reconciliation,/First-term CCA: 5 source headings vs 1 live row/);
  assert.match(reconciliation,/third-term PHE content/);
 });
+
+
+test('Primary 1 original archive extraction independently verifies all outer duplicate document copies',()=>{
+ const extraction=JSON.parse(fs.readFileSync(path.join(__dirname,'..','artifacts','primary1-source-extraction','primary1-source-extraction.json'),'utf8'));
+ assert.equal(extraction.archive_sha256,'ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0');
+ assert.equal(extraction.outer_entry_count,42);
+ assert.equal(extraction.nested_term_archive_count,3);
+ assert.equal(extraction.outer_document_count,39);
+ assert.equal(extraction.outer_unique_document_count,30);
+ assert.equal(extraction.outer_duplicate_document_count,9);
+ assert.equal(extraction.outer_document_members.length,39);
+ assert.equal(extraction.unique_document_count,30);
+ assert.equal(extraction.documents.length,30);
+ assert.equal(extraction.nested_duplicate_document_count,0);
+ assert.ok(extraction.documents.every(x=>x.text && x.text.length>0));
+});

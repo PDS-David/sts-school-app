@@ -30,7 +30,7 @@ if (nestedArchives.length !== 3) {
 }
 
 const outerEntries = Object.values(outer.files).filter(file => !file.dir);
-const outerDocumentFiles = outerEntries.filter(file => /\\.(doc|docx|docm)$/i.test(file.name));
+const outerDocumentFiles = outerEntries.filter(file => /\.(doc|docx|docm)$/i.test(file.name));
 console.log('PRIMARY1_OUTER_ARCHIVE_ENTRIES', JSON.stringify(outerEntries.map(file => ({ name: file.name, extension: path.extname(file.name).toLowerCase() }))));
 const tempDir = await mkdtemp(path.join(os.tmpdir(), 'primary1-source-'));
 const unique = new Map();
