@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
-import express from 'express';
+import express from '../../backend/node_modules/express/index.js';
 import test, { after } from 'node:test';
 import { pool, query } from '../../backend/src/db/pool.js';
 import learningRouter from '../../backend/src/routes/learning.js';
