@@ -104,13 +104,13 @@ test('original Primary 1 former-scheme ZIP is fingerprinted and final source/liv
  const reconciliation=read('ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_RECONCILIATION_FINAL.md');
  assert.match(audit,/ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0/);
  assert.match(audit,/ZIP entries: 42/);
- assert.match(audit,/30 distinct document binaries/);
- assert.match(audit,/nine exact duplicate copies/);
+ assert.match(audit,/30 distinct Word document binaries/);
+ assert.match(audit,/exact duplicate copies: 9/);
  assert.ok(reconciliation.includes("**77** | **58** | **80** | **80**"));
  assert.ok(reconciliation.includes("**82** | **82**"));
- assert.match(reconciliation,/First-term English: 10 source headings vs 2 live rows/);
- assert.match(reconciliation,/First-term Basic Science: 9 source headings vs 2 live rows/);
- assert.match(reconciliation,/First-term CCA: 5 source headings vs 1 live row/);
+ assert.match(reconciliation,/\\*\\*First-term English:\\*\\* 10 source headings vs 2 live rows/);
+ assert.match(reconciliation,/\\*\\*First-term Basic Science:\\*\\* 9 source headings vs 2 live rows/);
+ assert.match(reconciliation,/\\*\\*First-term CCA:\\*\\* 5 source headings vs 1 live row/);
  assert.match(reconciliation,/Third-term PHE:/);
  assert.match(reconciliation,/Third-term Basic Science:/);
 });

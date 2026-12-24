@@ -26,9 +26,9 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  assert.match(audit,/exact duplicate copies: 9/);
  assert.ok(reconciliation.includes("**77** | **58** | **80** | **80**"));
  assert.ok(reconciliation.includes("**82** | **82**"));
- assert.match(reconciliation,/First-term English: 10 source headings vs 2 live rows/);
- assert.match(reconciliation,/First-term Basic Science: 9 source headings vs 2 live rows/);
- assert.match(reconciliation,/First-term CCA: 5 source headings vs 1 live row/);
+ assert.match(reconciliation,/\\*\\*First-term English:\\*\\* 10 source headings vs 2 live rows/);
+ assert.match(reconciliation,/\\*\\*First-term Basic Science:\\*\\* 9 source headings vs 2 live rows/);
+ assert.match(reconciliation,/\\*\\*First-term CCA:\\*\\* 5 source headings vs 1 live row/);
  assert.match(reconciliation,/Second-term Mathematics: five source headings are now extracted and match the five live rows/);
  assert.match(reconciliation,/Third-term PHE:/);
  assert.match(reconciliation,/Third-term Basic Science:/);
