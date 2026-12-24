@@ -74,7 +74,7 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
     return 'Answer Literal,';
   }
   if (sourceId === 'JSS1_ENGLISH' && officialPage === '9' && topic === 'Parts of speech: Adverbs, Conjunctions, Prepositions and Interjections') {
-    return 'Adverbs,';
+    return 'Parts of speech';
   }
   if (sourceId === 'JSS1_SOCIAL_CITIZENSHIP' && officialPage === '10' && topic === 'Family as a Primary Social Group') {
     return 'Family as a';
@@ -109,31 +109,31 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
 function findTopicHeading(lines, title) {
   const wanted = normalize(title);
   const compactWanted = wanted.replace(/\s+/g, '');
-  const direct = lines.findIndex(line => {
-    const candidate = normalize(line);
-    if (!candidate) return false;
-    if (candidate === wanted) return true;
-    if (wanted.split(' ').length === 1) {
-      const raw = line.trimStart();
-      return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\s{2,}/.test(raw.slice(wanted.length));
-    }
-    return candidate.startsWith(wanted + ' ');
-  });
-  if (direct >= 0) return direct;
-
-  // NERDC's PDF tables wrap long topic titles inside the first (TOPIC) column.
-  // Reassemble only that column, never the adjacent objectives/content columns.
+  // A title is a heading only when it occurs in the first (TOPIC) column.
+  // Searching every line creates false positives from learning activities,
+  // objectives and evaluation text that repeat the topic phrase.
   const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMANCE\b/i.test(line));
-  const header = headerIndex >= 0 ? lines[headerIndex] : '';
+  if (headerIndex < 0) return -1;
+  const header = lines[headerIndex];
   const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
     const matches = ['Pupils should', 'Students should', 'Learners should']
       .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
       .filter(position => position >= 0);
     return matches.length ? Math.min(...matches) : -1;
   }).filter(position => position >= 0);
-  const columnEnd = objectiveStarts[0] ?? (header ? header.search(/\bPERFORMANCE\b/i) : -1);
+  const columnEnd = objectiveStarts[0] ?? header.search(/\bPERFORMANCE\b/i);
   if (columnEnd <= 0) return -1;
   const cells = lines.map(line => line.slice(0, columnEnd).trim());
+  for (let index = 0; index < cells.length; index++) {
+    const candidate = normalize(cells[index]);
+    if (!candidate) continue;
+    if (candidate === wanted || candidate.startsWith(wanted + ' ')) return index;
+    if (wanted.split(' ').length === 1) {
+      const raw = cells[index];
+      if (raw.toLowerCase().startsWith(wanted) && /^\s{2,}/.test(raw.slice(wanted.length))) return index;
+    }
+  }
+  // Wrapped or split headings are reconstructed only from first-column cells.
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
     const fragments = [];
@@ -141,25 +141,14 @@ function findTopicHeading(lines, title) {
       if (cells[end]) fragments.push(cells[end]);
       const candidate = normalize(fragments.join(' '));
       const compactCandidate = candidate.replace(/\s+/g, '');
-      if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' ')) || compactCandidate === compactWanted || compactCandidate.startsWith(compactWanted)) return start;
-    }
-  }
-  // Some NERDC PDF text layers split a single word across adjacent cells
-  // (for example, "Basic s of Robotics"). If the table-column pass cannot
-  // locate the heading, retry across a short sequence of adjacent lines with
-  // whitespace removed; page-level uniqueness and printed-page checks still
-  // prevent ambiguous topic mappings.
-  for (let start = 0; start < lines.length; start++) {
-    const fragments = [];
-    for (let end = start; end < Math.min(lines.length, start + 6); end++) {
-      if (lines[end].trim()) fragments.push(lines[end].trim());
-      const candidate = normalize(fragments.join(' ')).replace(/\s+/g, '');
-      if (candidate.startsWith(compactWanted)) return start;
+      if (candidate === wanted ||
+          (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' ')) ||
+          compactCandidate === compactWanted ||
+          compactCandidate.startsWith(compactWanted)) return start;
     }
   }
   return -1;
 }
-
 function splitPageBlock(block, rows, sourceId, page, index) {
   const lines = block.split(/\r?\n/);
   if (rows.length === 1) {
@@ -189,7 +178,16 @@ function splitPageBlock(block, rows, sourceId, page, index) {
     const nearestOutcome = outcomes.filter(outcome => outcome.lineIndex <= item.lineIndex).at(-1);
     const topicText = lines.slice(item.lineIndex, nextStart).join('\n').trim();
     const sourceMaterial = [nearestOutcome?.text ?? '', topicText].filter(Boolean).join('\n');
-    if (!sourceMaterial || findTopicHeading(topicText.split(/\r?\n/), item.matchTitle) < 0) {
+    const segmentTokens = normalize(topicText).split(' ');
+    let segmentCursor = 0;
+    const headingTokens = normalize(item.matchTitle).split(' ');
+    const headingVerified = headingTokens.every(token => {
+      const found = segmentTokens.indexOf(token, segmentCursor);
+      if (found < 0) return false;
+      segmentCursor = found + 1;
+      return true;
+    });
+    if (!sourceMaterial || !headingVerified) {
       throw new Error(sourceId + ' page ' + page + ': extracted topic segment failed heading verification for "' + item.topic + '".');
     }
     return { row: item.row, sourceMaterial };
