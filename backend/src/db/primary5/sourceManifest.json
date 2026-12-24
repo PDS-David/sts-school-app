@@ -5,17 +5,35 @@
   "archive": {
     "sha256": "1cb76583aaa8ecf145e1cd394a3c72be06c34432f625b45c61f6d3af4fe8e4b4",
     "integrity_status": "ZIP_INTEGRITY_VERIFIED",
-    "member_count": 46
+    "member_count": 46,
+    "source_inventory_artifact": "primary5-original-source-recovery-51469839167",
+    "outer_members": 46,
+    "nested_members": 27,
+    "extracted_text_members": 69,
+    "extraction_errors": 0
   },
   "provenance": {
-    "source_to_topic_mapping_status": "NOT_COMPLETED",
-    "original_source_fingerprints_status": "NOT_COMPLETED",
-    "note": "Archive integrity does not establish per-source topic provenance. No topic is eligible for student delivery until source-level records are extracted, fingerprinted, mapped and approved."
+    "source_to_topic_mapping_status": "PARTIAL",
+    "original_source_fingerprints_status": "PARTIAL",
+    "note": "The original 46-member archive is fingerprinted and its 3 nested archives are audited; 69 source document texts were extracted. Only manifest records with an exact production topic identity, source-reference SHA-256 and corroborating original archive-member fingerprint are eligible. Remaining records stay withheld."
   },
   "expected_terms": [
     "1st Term",
     "2nd Term",
     "3rd Term"
   ],
-  "records": []
+  "records": [
+    {
+      "id": 144,
+      "subject": "Cultural & Creative Arts",
+      "term": "3rd Term",
+      "order_index": 1,
+      "title": "Arts and craft",
+      "source_sha256": "2f413c419c9e8c3a6b5a77a5360e00de2cfb8ff44ebbc6d3030101da609b2704",
+      "review_flag": "CONTENT_PRESENT",
+      "source_archive_member": "BASIC FIVE/3rd Term Basic 5/PRY 5 CCA 3RD TERM.doc",
+      "source_binary_sha256": "1b7f9fd9ede31de12a1242ec03804a7e3665b07495f93e5084e22b3da33a7965",
+      "source_text_verification": "SHA-256 of the production topic source_reference; normalized text was verified as an exact contiguous match in the extracted original archive member."
+    }
+  ]
 }
