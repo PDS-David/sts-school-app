@@ -1,0 +1,89 @@
+export type ExaminationClass = 'PRIMARY_6' | 'JSS3' | 'SS3';
+
+export interface SchoolJurisdiction {
+  schoolCode: string;
+  stateCode: string | null;
+  verificationStatus: 'PENDING' | 'VERIFIED' | 'REJECTED';
+}
+
+export interface ExaminationPathway {
+  pathwayId: string;
+  authorityId: string;
+  authorityType: 'NATIONAL_EXAMINATION_BOARD' | 'STATE_EXAMINATION_AUTHORITY';
+  stateCode: string | null;
+  examCode: string;
+  year: number;
+  targetClasses: ExaminationClass[];
+  applicabilityStatus: 'PROVISIONAL' | 'PENDING_JURISDICTION' | 'CONFIRMED' | 'NOT_APPLICABLE';
+  adoptionStatus: 'REQUIRED_BY_OWNER' | 'ADOPTED_BY_SCHOOL' | 'NOT_ADOPTED' | 'NOT_CONFIRMED';
+}
+
+export interface ExaminationSyllabusGate {
+  pathwayId: string;
+  authorityId: string;
+  stateCode: string | null;
+  year: number;
+  subjectId: string;
+  fingerprintStatus: 'NOT_VERIFIED' | 'VERIFIED';
+  verificationStatus: 'DISCOVERED' | 'RETRIEVED' | 'FINGERPRINT_VERIFIED' | 'TOPICS_EXTRACTED' | 'REVIEWED';
+  curriculumApprovalStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+  ownerReleaseStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+}
+
+export interface SchoolPathwayAdoption {
+  schoolCode: string;
+  pathwayId: string;
+  adoptionStatus: 'ADOPTED_BY_SCHOOL' | 'NOT_ADOPTED' | 'NOT_CONFIRMED';
+}
+
+export interface ResolveExaminationPathwaysInput {
+  schoolCode: string;
+  classCode: ExaminationClass;
+  year: number;
+  schoolJurisdictions: SchoolJurisdiction[];
+  pathways: ExaminationPathway[];
+  schoolAdoptions: SchoolPathwayAdoption[];
+  syllabusGates: ExaminationSyllabusGate[];
+}
+
+/**
+ * Returns only pathways whose jurisdiction belongs to the requesting school,
+ * which match its class/year and which have explicit school adoption plus
+ * verified, approved syllabus evidence. This is an eligibility resolver only:
+ * it never activates student delivery.
+ */
+export function resolveExaminationPathways(input: ResolveExaminationPathwaysInput): ExaminationPathway[] {
+  const schoolRows = input.schoolJurisdictions.filter(row => row.schoolCode === input.schoolCode);
+  if (schoolRows.length !== 1) return [];
+  const school = schoolRows[0];
+  const schoolState = school.verificationStatus === 'VERIFIED' ? school.stateCode : null;
+
+  return input.pathways.filter(pathway => {
+    if (pathway.year !== input.year || !pathway.targetClasses.includes(input.classCode)) return false;
+    if (pathway.applicabilityStatus !== 'CONFIRMED') return false;
+
+    if (pathway.authorityType === 'STATE_EXAMINATION_AUTHORITY') {
+      if (!schoolState || pathway.stateCode !== schoolState) return false;
+    } else if (pathway.stateCode !== null) {
+      return false;
+    }
+
+    const adoption = input.schoolAdoptions.find(row =>
+      row.schoolCode === input.schoolCode && row.pathwayId === pathway.pathwayId
+    );
+    if (adoption?.adoptionStatus !== 'ADOPTED_BY_SCHOOL' || pathway.adoptionStatus !== 'ADOPTED_BY_SCHOOL') return false;
+
+    const gates = input.syllabusGates.filter(gate =>
+      gate.pathwayId === pathway.pathwayId &&
+      gate.authorityId === pathway.authorityId &&
+      gate.stateCode === pathway.stateCode &&
+      gate.year === pathway.year
+    );
+    return gates.length > 0 && gates.every(gate =>
+      gate.fingerprintStatus === 'VERIFIED' &&
+      ['FINGERPRINT_VERIFIED', 'TOPICS_EXTRACTED', 'REVIEWED'].includes(gate.verificationStatus) &&
+      gate.curriculumApprovalStatus === 'APPROVED' &&
+      gate.ownerReleaseStatus === 'APPROVED'
+    );
+  });
+}
