@@ -40,7 +40,7 @@ function containsTopicTitle(block, topic) {
     const matches = ['Pupils should', 'Students should', 'Student should', 'Learners should']
       .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
       .filter(position => position >= 0);
-    const numberedObjective = /\\s+\\d+\\.\\s+\\S/.exec(line);
+    const numberedObjective = /\s+\d+\.\s+\S/.exec(line);
     if (numberedObjective) matches.push(numberedObjective.index);
     return matches.length ? Math.min(...matches) : -1;
   }).filter(position => position >= 0);
