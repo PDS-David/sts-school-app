@@ -32,21 +32,21 @@ function containsTopicTitle(block, topic) {
     }
     return candidate.startsWith(wanted + ' ');
   })) return true;
-  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMANCE\b/i.test(line));
+  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMAN(?:CE)?\b/i.test(line));
   const header = headerIndex >= 0 ? lines[headerIndex] : '';
   const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
-    const matches = ['Pupils should', 'Students should', 'Learners should']
+    const matches = ['Pupils should', 'Students should', 'Student should', 'Learners should']
       .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
       .filter(position => position >= 0);
     return matches.length ? Math.min(...matches) : -1;
   }).filter(position => position >= 0);
-  const columnEnd = objectiveStarts[0] ?? (header ? header.search(/\bPERFORMANCE\b/i) : -1);
+  const columnEnd = objectiveStarts[0] ?? (header ? (header.search(/\bPERFORMANCE\b/i) >= 0 ? header.search(/\bPERFORMANCE\b/i) : header.search(/\bPERFORMAN\b/i)) : -1);
   if (columnEnd <= 0) return false;
   const cells = lines.map(line => line.slice(0, columnEnd).trim());
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
     const fragments = [];
-    for (let end = start; end < Math.min(cells.length, start + 8); end++) {
+    for (let end = start; end < Math.min(cells.length, start + 12); end++) {
       if (cells[end]) fragments.push(cells[end]);
       const candidate = normalize(fragments.join(' '));
       if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '))) return true;
@@ -61,6 +61,45 @@ test('short and wrapped topic names match only their NERDC topic-column headings
   assert.equal(containsTopicTitle('Arts Education', 'Arts'), false);
   assert.equal(containsTopicTitle('Arts      Pupils should be able to state the meaning of Arts', 'Arts'), true);
   assert.equal(containsTopicTitle('TOPIC          PERFORMANCE\nScribbling and Pupils should be able\nDrawing        to: draw simple lines', 'Scribbling and Drawing'), true);
+  assert.equal(containsTopicTitle(['TOPIC         PERFORMAN        CONTENT', '              CE               KNOWLEDGE', 'Human           Students', 'Beings Share    should be able to:', 'in God’s        to:', 'Creative       1. explain', 'Activities          meaning'].join('\n'), 'Human Beings Share in God’s Creative Activities'), true);
+});
+
+test('JSS1 English interleaved page-6 heading is anchored to its distinctive first-column prefix', () => {
+  assert.equal(containsTopicTitle('Answer Literal, passages and', 'Answer Literal,'), true);
+});
+
+test('JSS1 English page-9 wrapped heading matches the fingerprinted official PDF topic column exactly', () => {
+  const officialPage = [
+    '   TOPIC      PERFORMANCE               CONTENT-',
+    '               OBJECTIVES          KNOWLEDGE AND',
+    '                                         SKILLS',
+    '                Students should      Knowledge',
+    'Parts of',
+    '                be able to:          1. Adverbs: Meaning,',
+    'speech:',
+    'Adverbs,        1. Explain the',
+    'Conjunctions,      meaning and',
+    'Prepositions       features of',
+    'and                Adverbs,',
+    'Interjections',
+  ].join('\\n');
+  assert.equal(
+    containsTopicTitle(officialPage, 'Parts of speech: Adverbs, Conjunctions, Prepositions and Interjections'),
+    true,
+  );
+});
+
+test('JSS1 Social and Citizenship Studies reconstructs the split heading before the singular Student should objective', () => {
+  const officialPage = [
+    '   TOPIC          PERFORMANCE                CONTENT -                    KEY                       LEARNING                  TEACHING AND              EVALUATION',
+    'Family as a    Student should be able     Knowledge                  Communication as        Students are guided to:      Relevant pictures   Students to:',
+    'Primary        to:                        1. Meaning of              students use correct    1. List different social     Charts              1. explain why the',
+    'Social Group   1. state the meaning           primary social         language structure          groups they belong       Posters                 family is considered',
+  ].join('\\n');
+  assert.equal(
+    containsTopicTitle(officialPage, 'Family as a Primary Social Group'),
+    true,
+  );
 });
 
 test('NERDC source material audit records all twelve source PDFs and 233 topic records', t => {
