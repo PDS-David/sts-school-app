@@ -8,9 +8,9 @@ import { createRequire } from 'node:module';
 import * as XLSX from 'xlsx';
 import { z } from 'zod';
 
-const require = createRequire(import.meta.url);
-const mammoth = require('mammoth');
-const mammothPackage = require('mammoth/package.json');
+const backendRequire = createRequire(new URL('../backend/package.json', import.meta.url));
+const mammoth = backendRequire('mammoth');
+const mammothPackage = backendRequire('mammoth/package.json');
 
 test('Mammoth resolves to a release containing the style-map parser security fix', () => {
   assert.equal(typeof mammoth.extractRawText, 'function');
