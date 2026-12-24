@@ -7,6 +7,7 @@ import {
   canonicalSubjectName,
   classifyExistingPackage,
   classifyExistingStagedTopics,
+  buildNerdcTopicActivationRows,
   normalizeCurriculumLabel,
   parseArgs,
   readDocuments,
@@ -159,24 +160,66 @@ test('staged topic rows must match every source record and preserve topic order'
   assert.equal(classifyExistingStagedTopics(document, [stagedTopic({ title: 'Different title' })]), 'topic_content_conflict');
 });
 
-test('the staging-only importer never creates, updates or deletes canonical legacy topic rows', () => {
+test('NERDC activation creates only source-linked NERDC rows and never overwrites or deletes legacy topics', () => {
   const source = readFileSync(new URL('../backend/src/db/importNerdcSourceMaterial.ts', import.meta.url), 'utf8');
   assert.match(source, /INSERT INTO nerdc_curriculum_packages/);
   assert.match(source, /INSERT INTO nerdc_curriculum_topics/);
-  assert.doesNotMatch(source, /INSERT INTO\\s+topics\\b/i);
+  assert.match(source, /INSERT INTO\\s+topics\\b/i);
+  assert.match(source, /curriculum_source, nerdc_package_id/i);
+  assert.match(source, /UPDATE nerdc_curriculum_topics SET topic_id/i);
+  assert.match(source, /UPDATE nerdc_curriculum_packages SET status='ACTIVE'/i);
   assert.doesNotMatch(source, /UPDATE\\s+topics\\b/i);
   assert.doesNotMatch(source, /DELETE FROM\\s+topics\\b/i);
-  assert.match(source, /activation is disabled in this staging-only increment/i);
+  assert.match(source, /termId: null/);
+  assert.match(source, /termLabel: null/);
 });
 
 
-test('package activation is rejected until a separate reviewed approval workflow exists', () => {
-  assert.throws(
-    () => parseArgs(['--apply', '--activate-package', 'P1_CCA']),
-    /activation is disabled in this staging-only increment/,
+test('explicit activation is limited to the three requested JSS1 packages and requires --apply', () => {
+  assert.deepEqual(
+    parseArgs(['--apply', '--activate-package', 'JSS1_CRS,JSS1_PHE,JSS1_SOCIAL_CITIZENSHIP']).activatePackages,
+    ['JSS1_CRS', 'JSS1_PHE', 'JSS1_SOCIAL_CITIZENSHIP'],
   );
+  assert.throws(() => parseArgs(['--activate-package', 'JSS1_CRS']), /requires explicit --apply/);
+  assert.throws(() => parseArgs(['--apply', '--activate-package', 'P1_CCA']), /Only the requested JSS1 packages/);
   assert.equal(parseArgs([]).apply, false, 'default remains read-only');
   assert.equal(parseArgs(['--apply']).apply, true, 'staging writes still require explicit --apply');
+});
+
+test('JSS1 NERDC activation preserves unallocated term status and carries full source provenance', () => {
+  const crsTopic = {
+    ...sourceTopic,
+    class: 'JSS1',
+    subject: 'CRS',
+    theme: 'God’s Call',
+    topic: 'Call to Repentance',
+    official_page: '13',
+    pdf_printed_page: '14',
+    pdf_page_index: 26,
+    pdf_learning_outcome: 'Recognise the importance of obedience in Christian life',
+    source_material: 'Learning Outcome: Recognise the importance of obedience in Christian life\\nCall to Repentance\\nPerformance objectives and learning activities.',
+  };
+  const crsDocument = {
+    ...document,
+    source_id: 'JSS1_CRS',
+    subject: 'CRS',
+    source_title: 'NEW REVISED BASIC EDUCATION CURRICULUM CHRISTIAN RELIGIOUS STUDIES JSS 1',
+    source_url: 'https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf',
+    binary_sha256: 'c'.repeat(64),
+    topic_count: 1,
+    topics: [crsTopic],
+  };
+  const [row] = buildNerdcTopicActivationRows(crsDocument as any, 42, 9);
+  assert.equal(row.schoolCode, 'secondary');
+  assert.equal(row.className, 'JSS 1');
+  assert.equal(row.subjectName, 'CRS');
+  assert.equal(row.subjectId, 9);
+  assert.equal(row.termId, null);
+  assert.equal(row.termLabel, null);
+  assert.equal(row.orderIndex, 1);
+  assert.match(row.sourceReference, /Official source URL: https:\\/\\/lmis\\.nerdcportals\\.com\\.ng/);
+  assert.match(row.sourceReference, new RegExp(crsDocument.binary_sha256));
+  assert.match(row.sourceReference, /Call to Repentance/);
 });
 
 
