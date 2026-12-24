@@ -173,10 +173,10 @@ export default function Ss1PackageLessonScreen({ route, navigation }: any) {
                   <TouchableOpacity
                     key={option.key}
                     onPress={() => {
-                      if (practiceResults === null) setSelectedAnswers(current => ({ ...current, [index]: option.key }));
+                      if (practiceResults === null && !practiceSubmitting) setSelectedAnswers(current => ({ ...current, [index]: option.key }));
                     }}
                     accessibilityRole="button"
-                    accessibilityState={{ selected: selectedAnswers[index] === option.key, disabled: practiceResults !== null }}
+                    accessibilityState={{ selected: selectedAnswers[index] === option.key, disabled: practiceResults !== null || practiceSubmitting }}
                   >
                     <Text style={[styles.option, selectedAnswers[index] === option.key ? styles.selectedOption : null]}>
                       {option.key}. {option.text}{selectedAnswers[index] === option.key ? '  (Selected)' : ''}
