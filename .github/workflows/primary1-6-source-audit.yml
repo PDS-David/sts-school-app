@@ -104,9 +104,13 @@ jobs:
           set -euo pipefail
           git -C "$GITHUB_WORKSPACE" fetch origin curriculum/nerdc-topic-source-material-20261130 --depth=1
           git -C "$GITHUB_WORKSPACE" checkout FETCH_HEAD -- docs/curriculum/nerdc-source-material
-          bundle_count="$(find "$GITHUB_WORKSPACE/docs/curriculum/nerdc-source-material" -maxdepth 1 -name '*.json' | wc -l)"
-          echo "Verified topic bundle JSON count: $bundle_count"
-          test "$bundle_count" -eq 13
+          bundle_dir="$GITHUB_WORKSPACE/docs/curriculum/nerdc-source-material"
+          required=(P1_CCA P4_CRS JSS1_PHE JSS1_CRS JSS1_ENGLISH JSS1_SOCIAL_CITIZENSHIP JSS2_NIGERIAN_HISTORY SS1_BIOLOGY JSS2_ENGLISH SS1_ENGLISH SS1_DIGITAL_TECHNOLOGIES SS2_VISUAL_ARTS)
+          for source_id in "${required[@]}"; do
+            test -s "$bundle_dir/$source_id.json"
+          done
+          test -s "$bundle_dir/NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json"
+          echo "Verified required source bundles: ${#required[@]} plus audit JSON"
       - name: Run Primary 1-6 source-resolution and inventory tests
         working-directory: backend
         run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts ../tests/secondary-nerdc-register.test.mts ../tests/nerdc-topic-source-material.test.mjs ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts
