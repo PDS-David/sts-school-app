@@ -273,10 +273,30 @@ for (const source of sources) {
     const tocPage = pageRows[0][index.official_page];
     const combinedMaterial = pageMaterial.page_text;
     const mapped = splitPageBlock(combinedMaterial, pageRows, source.id, tocPage, index);
+    const usable = mapped.filter(item => item.sourceMaterial.trim().length > 500);
+    for (const item of mapped.filter(item => item.sourceMaterial.trim().length <= 500)) {
+      const row = item.row;
+      const topic = row[index.topic];
+      const officialPage = row[index.official_page];
+      const printedPage = String(pageMaterial.printed_page ?? '').trim();
+      unresolvedTopics.push({
+        source_id: source.id,
+        topic,
+        official_page: officialPage,
+        match_title: sourceHeadingMatchFor(source.id, topic, officialPage),
+        reason: 'INSUFFICIENT_SOURCE_MATERIAL',
+        matching_pdf_page_count: 1,
+        exact_printed_page_match_count: printedPage === String(officialPage).trim() ? 1 : 0,
+        previous_printed_page_match_count: Number(printedPage) === Number(officialPage) - 1 ? 1 : 0,
+        next_printed_page_match_count: Number(printedPage) === Number(officialPage) + 1 ? 1 : 0,
+        source_material_character_count: item.sourceMaterial.trim().length,
+      });
+    }
+    if (usable.length === 0) continue;
     const blockIndices = pageMaterial.blocks.map(block => block.source_block_index);
     blockIndices.forEach(blockIndex => mappedBlockIndices.add(blockIndex));
     mappedPageIndices.add(pdfPageIndex);
-    for (const item of mapped) {
+    for (const item of usable) {
       const row = item.row;
       const topic = row[index.topic];
       const outcomeMatches = [...item.sourceMaterial.matchAll(/^\s*Learning\s+Outcomes?\s*:\s*([^\r\n]+)/gim)];
