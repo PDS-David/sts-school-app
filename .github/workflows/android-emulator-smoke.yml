@@ -2,10 +2,19 @@ name: Android emulator smoke test
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'mobile/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/android-emulator-smoke.yml'
+      - '.github/scripts/android-emulator-smoke.sh'
   push:
     branches:
       - master
       - qa/android-emulator-aosp-smoke-20261223
+      - qa/android-emulator-launch-verify-20261224
     paths:
       - 'mobile/**'
       - 'package.json'
