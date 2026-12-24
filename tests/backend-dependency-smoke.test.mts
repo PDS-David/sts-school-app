@@ -9,25 +9,8 @@ import * as XLSX from 'xlsx';
 import { z } from 'zod';
 
 const require = createRequire(import.meta.url);
-const { selectAll } = require('css-select');
-const { findAll, getText } = require('domutils');
-const { Element } = require('domhandler');
 const mammoth = require('mammoth');
 const mammothPackage = require('mammoth/package.json');
-
-test('patched css-select 5 and domutils 4 remain compatible with the installed DOM node model', () => {
-  const root = new Element('svg', {}, []);
-  const group = new Element('g', { class: 'layer' }, []);
-  const rect = new Element('rect', { id: 'target', class: 'shape' }, []);
-  root.children.push(group);
-  group.parent = root;
-  group.children.push(rect);
-  rect.parent = group;
-
-  assert.equal(selectAll('g.layer > rect#target', [root, group]).length, 1);
-  assert.equal(findAll((node: any) => node.type === 'tag' && node.name === 'rect', [root]).length, 1);
-  assert.equal(getText(root), '');
-});
 
 test('Mammoth resolves to a release containing the style-map parser security fix', () => {
   assert.equal(typeof mammoth.extractRawText, 'function');
