@@ -37,5 +37,9 @@
   "workspaces": [
     "backend",
     "mobile"
-  ]
+  ],
+  "overrides": {
+    "css-select": "5.2.2",
+    "domutils": "4.1.2"
+  }
 }
