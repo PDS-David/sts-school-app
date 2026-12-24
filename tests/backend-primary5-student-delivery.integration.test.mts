@@ -124,7 +124,7 @@ test('authenticated Primary 5 students receive only exact source-matched topics 
       const topic = byId.get(id);
       assert.ok(topic, 'withheld topic should remain visible as unavailable navigation metadata');
       assert.equal(topic.primary5_delivery?.status, 'withheld');
-      assert.equal(topic.source_reference, null);
+      assert.equal('source_reference' in topic, false);
       assert.equal(topic.summary, null);
     }
 
