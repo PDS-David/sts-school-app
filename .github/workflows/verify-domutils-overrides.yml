@@ -20,7 +20,7 @@ jobs:
           node-version: 22
       - name: Resolve exact overridden package tree
         run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --force
+          npm install --ignore-scripts --no-audit --no-fund
           npm ls css-select domutils --all
       - name: Commit regenerated lockfile
         run: |
