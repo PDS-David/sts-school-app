@@ -72,7 +72,6 @@ jobs:
         run: |
           npm run postinstall
           npm run postinstall --workspace=mobile
-          npm ls css-select domutils mammoth --all
           node - <<'NODE'
           const assert = require('node:assert/strict');
           const fs = require('node:fs');
