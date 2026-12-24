@@ -29,6 +29,11 @@ if (nestedArchives.length !== 3) {
   throw new Error('Expected three nested term archives; found ' + nestedArchives.length);
 }
 
+const outerDocumentFiles = Object.values(outer.files).filter(file =>
+  !file.dir && /\\.(doc|docx|docm)$/i.test(file.name));
+if (outerDocumentFiles.length !== 39) {
+  throw new Error('Expected 39 top-level document entries; found ' + outerDocumentFiles.length);
+}
 const tempDir = await mkdtemp(path.join(os.tmpdir(), 'primary1-source-'));
 const unique = new Map();
 const duplicates = [];
@@ -71,6 +76,21 @@ for (const nested of nestedArchives) {
 if (unique.size !== 30) {
   throw new Error('Expected 30 distinct nested document binaries; found ' + unique.size);
 }
+const outerDocumentMembers = [];
+const outerHashCounts = new Map();
+for (const file of outerDocumentFiles) {
+  const digest = sha256(await file.async('nodebuffer'));
+  if (!unique.has(digest)) {
+    throw new Error('Top-level document is not represented in the nested term archives: ' + file.name + ' (' + digest + ')');
+  }
+  outerDocumentMembers.push({ member: file.name, sha256: digest });
+  outerHashCounts.set(digest, (outerHashCounts.get(digest) || 0) + 1);
+}
+const outerUniqueDocumentCount = outerHashCounts.size;
+const outerDuplicateDocumentCount = [...outerHashCounts.values()].reduce((n, count) => n + count - 1, 0);
+if (outerUniqueDocumentCount !== 30 || outerDuplicateDocumentCount !== 9) {
+  throw new Error('Expected 30 unique outer document binaries and nine exact duplicate copies; found ' + outerUniqueDocumentCount + ' unique and ' + outerDuplicateDocumentCount + ' duplicates');
+}
 const documents = [...unique.values()];
 const report = {
   archive: BASE,
@@ -78,8 +98,12 @@ const report = {
   archive_bytes: archiveBytes.length,
   outer_entry_count: Object.values(outer.files).filter(file => !file.dir).length,
   nested_term_archive_count: nestedArchives.length,
+  outer_document_count: outerDocumentFiles.length,
+  outer_unique_document_count: outerUniqueDocumentCount,
+  outer_duplicate_document_count: outerDuplicateDocumentCount,
+  outer_document_members: outerDocumentMembers,
   unique_document_count: documents.length,
-  duplicate_document_count: duplicates.length,
+  nested_duplicate_document_count: duplicates.length,
   documents,
   duplicates,
 };
@@ -93,8 +117,11 @@ const summary = [
   '- Archive SHA-256: ' + archiveSha,
   '- Outer entries: ' + report.outer_entry_count,
   '- Nested term archives: ' + nestedArchives.length,
-  '- Unique document binaries: ' + documents.length,
-  '- Duplicate document binaries: ' + duplicates.length,
+  '- Top-level document entries: ' + outerDocumentFiles.length,
+  '- Unique top-level document binaries: ' + outerUniqueDocumentCount,
+  '- Exact duplicate top-level document copies: ' + outerDuplicateDocumentCount,
+  '- Unique nested document binaries: ' + documents.length,
+  '- Duplicate binaries inside nested archives: ' + duplicates.length,
   '- Total extracted text characters: ' + documents.reduce((n, doc) => n + doc.text_characters, 0),
   '',
   '| Term archive | Source document | Bytes | SHA-256 | Extracted characters |',
@@ -108,8 +135,11 @@ console.log(JSON.stringify({
   archive_sha256: archiveSha,
   outer_entry_count: report.outer_entry_count,
   nested_term_archive_count: nestedArchives.length,
+  outer_document_count: outerDocumentFiles.length,
+  outer_unique_document_count: outerUniqueDocumentCount,
+  outer_duplicate_document_count: outerDuplicateDocumentCount,
   unique_document_count: documents.length,
-  duplicate_document_count: duplicates.length,
+  nested_duplicate_document_count: duplicates.length,
   extracted_text_characters: documents.reduce((n, doc) => n + doc.text_characters, 0),
   output_dir: OUTPUT_DIR,
 }, null, 2));
