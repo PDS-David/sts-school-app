@@ -108,7 +108,7 @@ jobs:
                   records.append({'archive_member':name,'archive_depth':depth,'bytes':len(data),'sha256':digest,'extension':suffix,'extraction_status':status,'text_file':text_name,'text_characters':len(text)})
                   if suffix=='.zip' and depth<2:
                       with zipfile.ZipFile(io.BytesIO(data)) as child:
-                          walk_zip(child,'nested:'+name+'!/',depth+1)
+                          walk_zip(child,'nested/'+name+'__contents/',depth+1)
           with zipfile.ZipFile(archive) as z:
               walk_zip(z,'',0)
           with (root/'inventory.csv').open('w',newline='',encoding='utf-8') as f:
