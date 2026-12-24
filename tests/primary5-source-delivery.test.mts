@@ -164,10 +164,10 @@ test('Primary 5 identity normalization collapses spaces, tabs and line breaks wi
   const sourceHash = createHash('sha256').update(source, 'utf8').digest('hex');
   const result = resolvePrimary5SourceDeliveryAgainstRecords({
     ...primary5,
-    class_name: 'Primary\\t\\n5',
-    subject_name: 'Basic\\tScience',
-    term_label: '1st\\nTerm',
-    title: 'Living\\t\\nThings',
+    class_name: 'Primary\t\n5',
+    subject_name: 'Basic\tScience',
+    term_label: '1st\nTerm',
+    title: 'Living\t\nThings',
     source_reference: source,
   }, [{
     id: 5001, subject: 'Basic Science', term: '1st Term', order_index: 1,
