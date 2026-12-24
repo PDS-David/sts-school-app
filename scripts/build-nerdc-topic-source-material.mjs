@@ -74,10 +74,16 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
 function findTopicHeading(lines, title) {
   const wanted = normalize(title);
   const compactWanted = wanted.replace(/\s+/g, '');
+  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMAN(?:CE)?\b/i.test(line));
+  const header = headerIndex >= 0 ? lines[headerIndex] : '';
+
+  // A plain line may contain the heading followed by another column only
+  // when no TOPIC/PERFORMANCE table header is available to isolate columns.
   const direct = lines.findIndex(line => {
     const candidate = normalize(line);
     if (!candidate) return false;
     if (candidate === wanted) return true;
+    if (headerIndex >= 0) return false;
     if (wanted.split(' ').length === 1) {
       const raw = line.trimStart();
       return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\s{2,}/.test(raw.slice(wanted.length));
@@ -86,10 +92,9 @@ function findTopicHeading(lines, title) {
   });
   if (direct >= 0) return direct;
 
-  // NERDC's PDF tables wrap long topic titles inside the first (TOPIC) column.
-  // Reassemble only that column, never the adjacent objectives/content columns.
-  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMAN(?:CE)?\b/i.test(line));
-  const header = headerIndex >= 0 ? lines[headerIndex] : '';
+  // Reassemble only the TOPIC column. Exact equality and the continuation
+  // guard prevent a short heading such as "Registers" matching a longer
+  // heading whose next first-column fragment begins with "(...)".
   const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
     const matches = ['Pupils should', 'Students should', 'Student should', 'Learners should']
       .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
@@ -102,26 +107,24 @@ function findTopicHeading(lines, title) {
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
     const fragments = [];
-    // Long NERDC first-column headings can be interleaved with blank rows in the PDF text layer.
-    // Extend the reconstruction window while keeping exact normalized heading equality.
-    for (let end = start; end < Math.min(cells.length, start + 12); end++) {
+    for (let end = start; end < Math.min(cells.length, start + 16); end++) {
       if (cells[end]) fragments.push(cells[end]);
       const candidate = normalize(fragments.join(' '));
       const compactCandidate = candidate.replace(/\s+/g, '');
-      if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' ')) || compactCandidate === compactWanted || compactCandidate.startsWith(compactWanted)) return start;
+      const nextCell = cells.slice(end + 1, Math.min(cells.length, end + 5)).find(Boolean);
+      const continuesHeading = Boolean(nextCell && /^[([{]/.test(nextCell));
+      if (!continuesHeading && (candidate === wanted || compactCandidate === compactWanted)) return start;
     }
   }
-  // Some NERDC PDF text layers split a single word across adjacent cells
-  // (for example, "Basic s of Robotics"). If the table-column pass cannot
-  // locate the heading, retry across a short sequence of adjacent lines with
-  // whitespace removed; page-level uniqueness and printed-page checks still
-  // prevent ambiguous topic mappings.
+
+  // Fallback for text layers that split a word across adjacent lines. It is
+  // still exact after whitespace removal; prefix-only matches are rejected.
   for (let start = 0; start < lines.length; start++) {
     const fragments = [];
     for (let end = start; end < Math.min(lines.length, start + 6); end++) {
       if (lines[end].trim()) fragments.push(lines[end].trim());
       const candidate = normalize(fragments.join(' ')).replace(/\s+/g, '');
-      if (candidate.startsWith(compactWanted)) return start;
+      if (candidate === compactWanted) return start;
     }
   }
   return -1;
