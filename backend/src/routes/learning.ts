@@ -282,7 +282,7 @@ async function studentTopicSequenceLocked(user: AuthUser, topic: any, policy?: L
   ]);
   const passedIds = new Set(completionRows.filter((row: any) => row.passed === true).map((row: any) => Number(row.topic_id)));
   const redeemedTerms = new Set(pinRows.map((row: any) => String(row.term_label)));
-  const pinOk = !termPinEnforced(policy) || redeemedTerms.has(String(topic.term_label));
+  const pinOk = !termPinEnforced(policy) || topic.term_label == null || redeemedTerms.has(String(topic.term_label));
   return resolveSequenceGroup(group, passedIds, pinOk).get(Number(topic.id))?.locked ?? true;
 }
 
@@ -863,6 +863,16 @@ router.get('/subjects', requirePerm('topics.read'), requireRole('student'), asyn
       JOIN subjects sub ON sub.id=t.subject_id AND sub.school_code=t.school_code
      WHERE t.school_code=$1
        AND (t.class_name IS NULL OR t.class_name=$2)
+       AND NOT (
+         t.curriculum_source='LEGACY'
+         AND EXISTS (
+           SELECT 1 FROM nerdc_curriculum_packages active_package
+            WHERE active_package.school_code=t.school_code
+              AND active_package.class_name=t.class_name
+              AND active_package.subject_name=sub.name
+              AND active_package.status='ACTIVE'
+         )
+       )
   `, [student.school_code, student.class_name]);
   const visibleTopics = rawTopics
     .map((topic: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(topic))), user.role))))
@@ -901,7 +911,17 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
   let sql = `SELECT t.*, sub.name AS subject_name
              FROM topics t
              JOIN subjects sub ON sub.id=t.subject_id
-             WHERE t.school_code=$1`;
+             WHERE t.school_code=$1
+               AND NOT (
+                 t.curriculum_source='LEGACY'
+                 AND EXISTS (
+                   SELECT 1 FROM nerdc_curriculum_packages active_package
+                    WHERE active_package.school_code=t.school_code
+                      AND active_package.class_name=t.class_name
+                      AND active_package.subject_name=sub.name
+                      AND active_package.status='ACTIVE'
+                 )
+               )`;
   const params: unknown[] = [sc];
 
   if (user.role === 'teacher') {
@@ -991,7 +1011,7 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
       const seqById = new Map<number, { locked: boolean; sequence_position: number | null; is_sequence_first: boolean }>();
       if (curriculumSequenceEnforced(req.learningAccessPolicy)) {
         for (const group of groups.values()) {
-          const pinOk = !termPinEnforced(req.learningAccessPolicy) || redeemedTermLabels.has(group[0].term_label);
+          const pinOk = !termPinEnforced(req.learningAccessPolicy) || group[0].term_label == null || redeemedTermLabels.has(group[0].term_label);
           for (const [id, r] of resolveSequenceGroup(group, passedIds, pinOk)) {
             if (r.locked) lockedIds.add(id);
             seqById.set(id, r);
