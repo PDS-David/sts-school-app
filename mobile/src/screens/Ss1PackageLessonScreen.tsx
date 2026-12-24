@@ -203,6 +203,8 @@ const styles = StyleSheet.create({
   question: { borderTopWidth: 1, borderTopColor: Colors.border, paddingTop: Spacing.sm, marginTop: Spacing.sm },
   questionText: { color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '700', lineHeight: 21 },
   option: { color: Colors.text, fontSize: Fonts.sizes.sm, marginTop: 4, marginLeft: Spacing.sm },
+  selectedOption: { color: Colors.primary, fontWeight: '700', backgroundColor: Colors.primary + '10', borderRadius: Radius.sm, padding: Spacing.xs },
+  practiceScore: { color: Colors.primary, fontSize: Fonts.sizes.sm, fontWeight: '700', marginTop: Spacing.md },
   reveal: { color: Colors.primary, fontSize: Fonts.sizes.sm, fontWeight: '700', marginTop: Spacing.sm },
   answer: { backgroundColor: Colors.primary + '10', borderRadius: Radius.sm, padding: Spacing.sm, marginTop: Spacing.sm },
   answerText: { color: Colors.text, fontSize: Fonts.sizes.sm, fontWeight: '600', marginBottom: 4 },
