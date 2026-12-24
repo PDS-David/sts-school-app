@@ -62,6 +62,7 @@ jobs:
             [[ -s "$text_dir/$source_id.txt" ]] || { echo "Empty extracted text: $source_id" >&2; exit 1; }
             echo "Verified and extracted $source_id ($actual_bytes bytes, $actual_sha)"
           done < docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv
+          echo "NERDC_PDF_DIR=$pdf_dir" >> "$GITHUB_ENV"
           echo "NERDC_TEXT_DIR=$text_dir" >> "$GITHUB_ENV"
 
       - name: Build per-topic source material bundles
@@ -94,10 +95,27 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Upload source material audit and bundles
+      - name: Assemble complete fingerprinted source archive
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          release="$RUNNER_TEMP/nerdc-topic-source-material-release"
+          mkdir -p "$release/pdfs" "$release/extracted-text" "$release/topic-bundles"
+          cp "$NERDC_PDF_DIR"/*.pdf "$release/pdfs/"
+          cp "$NERDC_TEXT_DIR"/*.txt "$release/extracted-text/"
+          cp docs/curriculum/nerdc-source-material/*.json "$release/topic-bundles/"
+          cp docs/curriculum/nerdc-source-material/README.md "$release/README.md"
+          cp docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv "$release/"
+          (cd "$release" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          echo "Release files: $(find "$release" -type f | wc -l)"
+          echo "Release PDF count: $(find "$release/pdfs" -maxdepth 1 -name '*.pdf' | wc -l)"
+          echo "Release text count: $(find "$release/extracted-text" -maxdepth 1 -name '*.txt' | wc -l)"
+      - name: Upload source material, original PDFs and extracted text
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: nerdc-topic-source-material
-          path: docs/curriculum/nerdc-source-material/
+          name: nerdc-topic-source-material-complete
+          path: ${{ runner.temp }}/nerdc-topic-source-material-release/
           if-no-files-found: error
+          retention-days: 30
