@@ -343,7 +343,8 @@ export async function readDocuments(sourceDir: string): Promise<SourceDocument[]
       !Number.isInteger(topic.matching_pdf_page_count) ||
       topic.matching_pdf_page_count < 0 ||
       (topic.reason === 'INSUFFICIENT_SOURCE_MATERIAL' &&
-        (!Number.isInteger(topic.source_material_character_count) ||
+        (typeof topic.source_material_character_count !== 'number' ||
+         !Number.isInteger(topic.source_material_character_count) ||
          topic.source_material_character_count <= 0 ||
          topic.source_material_character_count > 500)) ||
       !Number.isInteger(topic.exact_printed_page_match_count) ||
