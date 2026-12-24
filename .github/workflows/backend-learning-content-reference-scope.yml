@@ -45,6 +45,8 @@ jobs:
       NODE_ENV: test
       TOPIC_ASSETS_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/sts_test
       TERM_PIN_ENFORCED: "false"
+      FREE_LAUNCH_MODE: "true"
+      CURRICULUM_SEQUENCE_ENFORCED: "false"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
