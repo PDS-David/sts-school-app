@@ -85,6 +85,8 @@ jobs:
           ./node_modules/.bin/tsc --noEmit -p mobile/tsconfig.json
       - name: Bootstrap disposable PostgreSQL assessment schema
         run: npm run db:bootstrap --workspace=backend
+      - name: Apply numbered migrations to the disposable schema
+        run: npm run db:migrate --workspace=backend
       - name: Verify migration 0037 package-practice progress schema
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
