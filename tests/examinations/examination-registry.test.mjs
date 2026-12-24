@@ -30,14 +30,15 @@ test('all six requested planning pathways exist without treating conditional exa
   }
 });
 
-test('state jurisdiction remains unresolved and no state is hard-coded as the universal BECE authority', () => {
-  const state = registry.jurisdictions.find(j => j.jurisdiction_id === 'NG-STATE-PENDING');
-  assert.equal(state.confirmation_status, 'PENDING_OWNER_CONFIRMATION');
+test('state pathways resolve from each school's independently registered jurisdiction', () => {
+  assert.deepEqual(registry.school_jurisdictions, []);
+  const state = registry.jurisdictions.find(j => j.jurisdiction_id === 'SCHOOL-REGISTERED-STATE');
+  assert.equal(state.confirmation_status, 'RESOLVED_FROM_SCHOOL_PROFILE');
   assert.equal(state.state_code, null);
   const statePaths = registry.examination_pathways.filter(p => ['STATE_BECE', 'STATE_COMMON_ENTRANCE'].includes(p.exam_code));
   assert.ok(statePaths.length >= 2);
   for (const p of statePaths) assert.equal(p.jurisdiction_id, 'NG-STATE-PENDING');
-  assert.equal(registry.authorities.find(a => a.authority_id === 'STATE_EXAM_AUTHORITY_PENDING').state_code, null);
+  assert.equal(registry.authorities.find(a => a.authority_id === 'STATE_AUTHORITY_RESOLVED_PER_SCHOOL').state_code, null);
 });
 
 test('all pathway authority and jurisdiction references resolve; no subject applicability is inferred', () => {
