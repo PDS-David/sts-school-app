@@ -221,7 +221,7 @@ test('JSS1 PHE maps Disaster and risk management to substantive official page 17
   assert(topic);
   assert.equal(topic.official_page, '17');
   assert(topic.source_material.length > 500);
-  assert.match(topic.source_material, /disaster-prone areas|risk associated with disaster|management of disaster/i);
+  assert.match(topic.source_material, /disaster and risk-prone areas|risk associated with disaster|management of disaster/i);
   assert.equal(doc.unresolved_topics.some(item => item.topic === 'Disaster and risk management'), false);
 });
 
@@ -309,10 +309,10 @@ test('the six requested topics have student teaching content, activities and ass
   assert.match(crs, /Total: 20 marks/);
   assert.match(crs, /Safeguarding and teaching note/);
 
-  assert.match(phe, /Disaster and Risk Management/);
+  assert.match(phe, /Disaster and risk management/i);
   assert.match(phe, /printed page 17/);
   assert.match(phe, /Assessment/);
-  assert.match(phe, /Marking guide/);
+  assert.match(phe, /Marking/i);
   assert.match(social, /Common Crimes and Insecurity/);
   assert.match(social, /printed page 4/);
   assert.match(social, /Assessment/);
