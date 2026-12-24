@@ -295,7 +295,7 @@ test('JSS1 package activation atomically links exact source blocks without assig
   assert.equal(insert.params[0], 'secondary');
   assert.equal(insert.params[2], 'JSS 1');
   assert.equal(insert.params[4], 'Call to Repentance');
-  assert.equal(insert.params[7], expectedSource);
+  assert.equal(insert.params[6], expectedSource);
   assert.equal(calls.some(call => /UPDATE\s+topics\b|DELETE FROM\s+topics\b/i.test(call.sql)), false);
 });
 
@@ -308,7 +308,7 @@ test('JSS1 subject catalogue migrations support CRS/IRS and Social and Citizensh
   assert.match(socialMigration, /'secondary', 'Social and Citizenship Studies'/);
   assert.match(crsMigration, /subject_name='CRS\/IRS'/);
   assert.match(crsMigration, /status='STAGED'/);
-  assert.match(crsMigration, /status='ACTIVE'/);
+  assert.doesNotMatch(crsMigration, /status='ACTIVE'/, 'migration must not rewrite an already-active package');
 });
 
 test('the staging importer loads every committed Primary 1-2, Primary 4 and JSS bundle', async () => {
