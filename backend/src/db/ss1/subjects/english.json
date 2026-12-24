@@ -23906,7 +23906,6 @@
       "title": "Reading comprehension: identifying a writer’s mood, tone and purpose",
       "class_name": "SS 1",
       "term": "1st Term",
-      "term_allocation_note": "NERDC September 2025 does not allocate this topic to a school term. The 1st Term value is a provisional application grouping only; schools must follow their approved timetable.",
       "subject": "English Language",
       "objectives": [
         "Differentiate between the writer’s mood, tone and purpose.",
@@ -39338,22 +39337,6 @@
           "explanation": "The missing Effective English page 205 questions are not reconstructed. The original parallel set revises all Week 11 strands through Practice 2 (building vocabulary and 100-word summary) and Practice 3 (smell-word distinctions and contextual synonyms), with complete answer keys and a 40-mark breakdown."
         }
       ]
-    },
-    {
-      "id": "NERDC-SS1-ENGLISH-P29-MOOD-TONE-PURPOSE",
-      "source_id": "NERDC-SS1-ENGLISH-2025",
-      "objective": "Differentiate between the writer’s mood, tone and purpose; recognise elements that signify them; explain their relationship; and identify contrasts during listening.",
-      "objective_locator": "NERDC SS1 English Language, September 2025, printed page 29.",
-      "status": "IMPLEMENTED_EQUIVALENT",
-      "lesson_ids": [
-        "SUP-SS1-ENGLISH-MOOD-TONE-PURPOSE-T1"
-      ],
-      "evidence": [
-        {
-          "locator": "SUP-SS1-ENGLISH-MOOD-TONE-PURPOSE-T1",
-          "explanation": "Original student lesson, worked passages and six-item keyed assessment cover all five stated performance objectives. The source does not allocate a school term; term grouping is explicitly provisional."
-        }
-      ]
     }
   ],
   "open_items": [
@@ -40154,6 +40137,16 @@
         "SUP-SS1-ENGLISH-PHONETICS-T1",
         "SUP-SS1-ENGLISH-PHONETICS-T3",
         "SUP-SS1-ENGLISH-STRESS-T3"
+      ],
+      "blocks_delivery": false
+    },
+    {
+      "id": "NERDC-SS1-ENGLISH-P29-TERM-ALLOCATION",
+      "kind": "OWNER_ACTION",
+      "detail": "The September 2025 NERDC SS1 English curriculum does not assign this topic to a school term. It is currently grouped under 1st Term in the app package as a provisional scheduling choice.",
+      "required_action": "Align this topic with the school's approved SS1 English timetable when that timetable is applied. The teaching content and assessment are implemented; this note records only the unprovided term allocation.",
+      "affected_ids": [
+        "SUP-SS1-ENGLISH-MOOD-TONE-PURPOSE-T1"
       ],
       "blocks_delivery": false
     }
