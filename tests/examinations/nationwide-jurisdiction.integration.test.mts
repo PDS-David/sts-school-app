@@ -117,14 +117,23 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
     );
     assert.equal((await call('PUT', '/school-jurisdiction', 'primary', { state_code: 'NG-LA' })).status, 400);
 
-    // Assignment to Primary tenant. It is pending until a separate verification.
+    // Assignment to Primary tenant. Missing evidence cannot be verified.
     let response = await call('PUT', '/school-jurisdiction', 'primary', {
-      school_code: 'primary', state_code: 'NG-LA', source_reference: 'school-registration-record:primary',
+      school_code: 'primary', state_code: 'NG-LA',
     });
     assert.equal(response.status, 200);
     let body = await response.json() as any;
     assert.equal(body.jurisdiction.verification_status, 'PENDING');
     assert.equal(body.jurisdiction.state_code, 'NG-LA');
+    assert.equal((await call('POST', '/school-jurisdiction/verify', 'primary', { school_code: 'primary' })).status, 409);
+
+    // A source locator can be recorded, then verified independently.
+    response = await call('PUT', '/school-jurisdiction', 'primary', {
+      school_code: 'primary', state_code: 'NG-LA', source_reference: 'school-registration-record:primary',
+    });
+    assert.equal(response.status, 200);
+    body = await response.json() as any;
+    assert.equal(body.jurisdiction.verification_status, 'PENDING');
 
     // Tenant boundary is enforced on assignment, verification and retrieval.
     assert.equal((await call('PUT', '/school-jurisdiction', 'primary', {
@@ -189,6 +198,7 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
     const actions = audit.rows.map((row: any) => ({ action: row.action, school: row.school_code }));
     assert.deepEqual(actions, [
       { action: 'submit_school_examination_jurisdiction', school: 'primary' },
+      { action: 'submit_school_examination_jurisdiction', school: 'primary' },
       { action: 'verify_school_examination_jurisdiction', school: 'primary' },
       { action: 'submit_school_examination_jurisdiction', school: 'secondary' },
       { action: 'verify_school_examination_jurisdiction', school: 'secondary' },
@@ -196,8 +206,8 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
     ]);
     assert.ok(audit.rows.every((row: any) => row.entity_id === row.school_code));
     assert.ok(audit.rows.every((row: any) => row.actor_id === actorId));
-    assert.deepEqual(audit.rows.map((row: any) => row.metadata.state_code), ['NG-LA', 'NG-LA', 'NG-OY', 'NG-OY', 'NG-AB']);
-    assert.deepEqual(audit.rows.map((row: any) => row.metadata.verification_status), ['PENDING', 'VERIFIED', 'PENDING', 'VERIFIED', 'PENDING']);
+    assert.deepEqual(audit.rows.map((row: any) => row.metadata.state_code), ['NG-LA', 'NG-LA', 'NG-LA', 'NG-OY', 'NG-OY', 'NG-AB']);
+    assert.deepEqual(audit.rows.map((row: any) => row.metadata.verification_status), ['PENDING', 'PENDING', 'VERIFIED', 'PENDING', 'VERIFIED', 'PENDING']);
 
     // Only the explicit test actor has created records; seeded schools still have
     // no invented state jurisdiction until a deliberate assignment is made.
