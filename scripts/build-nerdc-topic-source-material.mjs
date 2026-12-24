@@ -112,9 +112,12 @@ function findTopicHeading(lines, title) {
   // A title is a heading only when it occurs in the first (TOPIC) column.
   // Searching every line creates false positives from learning activities,
   // objectives and evaluation text that repeat the topic phrase.
-  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMANCE\b/i.test(line));
+  const headerIndex = lines.findIndex((line, index) =>
+    /\bTOPIC\b/i.test(line) &&
+    lines.slice(index, index + 3).some(candidate => /\bPERFORMANCE\b/i.test(candidate))
+  );
   if (headerIndex < 0) return -1;
-  const header = lines[headerIndex];
+  const header = lines.slice(headerIndex, headerIndex + 3).join(' ');
   const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
     const matches = ['Pupils should', 'Students should', 'Learners should']
       .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
