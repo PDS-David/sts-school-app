@@ -6,10 +6,15 @@ on:
     paths:
       - "backend/src/routes/learning.ts"
       - "backend/src/utils/primary4Delivery.ts"
+      - "backend/src/utils/primary5Delivery.ts"
       - "backend/src/db/primary4/**"
+      - "backend/src/db/primary5/**"
       - "tests/primary4/source-delivery.test.mts"
+      - "tests/primary5-source-delivery.test.mts"
       - "tests/backend-primary4-student-delivery.integration.test.mts"
+      - "tests/backend-primary5-student-delivery.integration.test.mts"
       - "tests/fixtures/primary4/**"
+      - "tests/fixtures/primary5/**"
       - "tests/backend-learning-content-reference-scope.integration.test.mts"
       - "tests/backend-ss23-student-delivery.integration.test.mts"
       - ".github/workflows/backend-learning-content-reference-scope.yml"
@@ -63,6 +68,10 @@ jobs:
         run: node --import tsx --test tests/backend-learning-content-reference-scope.integration.test.mts tests/backend-ss23-student-delivery.integration.test.mts
       - name: Verify Primary 4 source provenance and authenticated student delivery
         run: node --import tsx --test tests/primary4/source-delivery.test.mts tests/backend-primary4-student-delivery.integration.test.mts
+      - name: Verify Primary 5 source provenance and authenticated student delivery
+        run: |
+          npm run test:primary5 --prefix backend
+          node --import tsx --test tests/backend-primary5-student-delivery.integration.test.mts
       - name: Run topic asset delivery, school ownership and tamper regressions
         run: node --import tsx --test tests/topic-assets.db.test.mts
       - name: Run material URL and mobile download security regressions
