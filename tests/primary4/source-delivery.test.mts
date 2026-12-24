@@ -126,9 +126,9 @@ test('an exact Primary 4 original-source match remains hidden until owner releas
   assert.equal(safe.generated_assessment_id, null);
   assert.match(String(safe.description), /awaiting owner release approval/i);
 
-  const calls: string[] = [];
-  const query = async (sql: string) => {
-    calls.push(sql);
+  const calls: Array<{ sql: string; params?: unknown[] }> = [];
+  const query = async (sql: string, params?: unknown[]) => {
+    calls.push({ sql, params });
     if (sql.startsWith('SELECT content_fingerprint')) return { rows: [{ content_fingerprint: delivery.sourceHash }] };
     if (sql.includes('JOIN assessments a')) return { rows: [{ ...topic, content_fingerprint: delivery.sourceHash }] };
     return { rows: [{ retired: 1, closed_assessments: 1, updated_topics: 1 }] };
@@ -136,7 +136,12 @@ test('an exact Primary 4 original-source match remains hidden until owner releas
   const assessment = await primary4AssessmentDeliverable(query, 91);
   assert.equal(assessment.ok, false);
   assert.match(assessment.reason, /withdrawn/i);
-  assert.ok(calls.some(sql => sql.includes("UPDATE assessments a SET status='closed'")));
+  assert.ok(calls.some(call => call.sql.includes("UPDATE assessments a SET status='closed'")));
+  const retirement = calls.find(call => call.sql.includes('WITH target AS MATERIALIZED'));
+  assert.equal(retirement?.params?.[1], '__withheld__',
+    'a source-matched but unapproved topic must tombstone any existing generated assessment');
+  assert.equal(retirement?.params?.[3], true,
+    'pending owner release must clear cached lesson content');
 });
 
 test('source delivery does not match another class, school, subject, term, title, order or changed body', () => {
