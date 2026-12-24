@@ -16,6 +16,7 @@ const mappings = [
   { id: 80, fixture: 'computer-studies-care-computer-second-term.source.txt' },
   { id: 144, fixture: 'cca-arts-and-craft.source.txt' },
   { id: 170, fixture: 'social-studies-housing-third-term.source.txt' },
+  { id: 25, fixture: 'computer-studies-computer-system-first-term.source.txt' },
 ];
 
 const sha256 = (value: Uint8Array | string) =>
@@ -72,8 +73,19 @@ test('Primary 5 source candidates are checked against original archive fingerpri
     } else {
       assert.equal(record.source_text_match_verified, undefined,
         'unverified candidates must remain outside the runtime manifest');
-      assert.equal(exactExcerptMatch, false,
-        'a candidate that failed source matching must not be represented as a delivery record');
+      if (record.withheld_reason === 'TOPIC_TERM_BINDING_MISSING') {
+        assert.equal(exactExcerptMatch, true,
+          'a source-matched candidate with missing topic term identity remains withheld');
+        assert.equal(record.source_text_match_candidate, true);
+        assert.equal(record.term, '1st Term');
+        console.log('[PRIMARY5_SOURCE_CANDIDATE_WITHHELD]', JSON.stringify({
+          topic_id: mapping.id, withheld_reason: record.withheld_reason,
+          production_topic_term_id: null, archive_term: record.term,
+        }));
+      } else {
+        assert.equal(exactExcerptMatch, false,
+          'a candidate that failed source matching must not be represented as a delivery record');
+      }
     }
   }
   assert.deepEqual(verifiedIds, [68, 73, 80, 144, 170],
