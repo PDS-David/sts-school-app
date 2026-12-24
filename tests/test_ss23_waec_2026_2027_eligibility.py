@@ -43,7 +43,9 @@ class SS3WaecEligibilityTests(unittest.TestCase):
         for name in ["Agricultural Science", "Financial Accounting", "Food and Nutrition", "Literature", "Mathematics"]:
             item = self.subjects[name]
             self.assertEqual(item["waec_2026_2027_entry_status"], "ALIAS_MATCH_PENDING_CONFIRMATION")
-            self.assertIn("not confirmed", item["waec_2026_2027_mapping_note"].lower())
+            note = item["waec_2026_2027_mapping_note"].lower()
+            self.assertIn("do not treat as confirmed", note)
+            self.assertIn("owner/subject lead verifies equivalence", note)
 
     def test_unlisted_subjects_are_not_assumed_ineligible_for_other_boards(self):
         for name in ["Bookkeeping", "Civic Education", "Data Processing"]:
