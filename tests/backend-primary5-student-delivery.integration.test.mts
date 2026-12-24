@@ -89,17 +89,15 @@ test('authenticated Primary 5 students receive only exact source-matched topics 
       topicIds.push(mapping.id);
     }
 
-    // An unmapped source and a title-tampered record must both remain withheld.
+    // An unregistered topic remains withheld; a registered topic is also
+    // tested after its title is deliberately changed below.
     const unmappedId = 900001;
-    const mismatchId = 900002;
     await query(
       `INSERT INTO topics(id,school_code,subject_id,class_name,term_label,order_index,title,source_reference,summary)
-       VALUES($1,'primary',$2,'Primary 5','1st Term',99,'Unverified topic','unverified source bytes','stale generated summary'),
-             ($3,'primary',$2,'Primary 5','1st Term',100,'Tampered title',$4,'stale generated summary')`,
-      [unmappedId, subjectIds.get('Cultural & Creative Arts'), mismatchId,
-       await readFile(new URL('./fixtures/primary5/cca-arts-first-term.source.txt', import.meta.url), 'utf8')],
+       VALUES($1,'primary',$2,'Primary 5','1st Term',99,'Unverified topic','unverified source bytes','stale generated summary')`,
+      [unmappedId, subjectIds.get('Cultural & Creative Arts')],
     );
-    topicIds.push(unmappedId, mismatchId);
+    topicIds.push(unmappedId);
 
     const started = await startServer();
     server = started.server;
@@ -122,13 +120,23 @@ test('authenticated Primary 5 students receive only exact source-matched topics 
       assert.equal('source_file' in topic, false, 'internal source member path must not be returned to students');
     }
 
-    for (const id of [unmappedId, mismatchId]) {
+    for (const id of [unmappedId]) {
       const topic = byId.get(id);
       assert.ok(topic, 'withheld topic should remain visible as unavailable navigation metadata');
       assert.equal(topic.primary5_delivery?.status, 'withheld');
       assert.equal(topic.source_reference, null);
       assert.equal(topic.summary, null);
     }
+
+    await query("UPDATE topics SET title='Tampered title' WHERE id=$1", [mappings[0].id]);
+    const mismatchedResponse = await getTopics(student.token);
+    assert.equal(mismatchedResponse.status, 200);
+    const mismatchedPayload = await mismatchedResponse.json() as { topics: Array<Record<string, any>> };
+    const tampered = mismatchedPayload.topics.find(topic => Number(topic.id) === mappings[0].id);
+    assert.ok(tampered);
+    assert.equal(tampered.primary5_delivery?.status, 'withheld');
+    assert.equal(tampered.summary, null);
+    assert.equal(tampered.generated_assessment_id, null);
 
     const otherClassResponse = await getTopics(otherClassStudent.token);
     assert.equal(otherClassResponse.status, 200);
