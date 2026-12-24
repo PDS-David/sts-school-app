@@ -130,3 +130,18 @@ test('Primary 1 original archive extraction independently verifies all outer dup
  assert.equal(extraction.nested_duplicate_document_count,0);
  assert.ok(extraction.documents.every(x=>x.text && x.text.length>0));
 });
+
+
+test('corrected Primary 1 source counts are backed by extracted Mathematics and Basic Science documents',()=>{
+ const extraction=JSON.parse(fs.readFileSync(path.join(__dirname,'..','artifacts','primary1-source-extraction','primary1-source-extraction.json'),'utf8'));
+ const docs=new Map(extraction.documents.map(x=>[x.basename,x.text]));
+ const math=docs.get('PRY 1 MATHS 2ND TERM.doc');
+ for(const heading of ['Measurement of Capacity','Topic: Area','Topic: Three dimensional shapes','Topic: Two dimensional shapes','Topic: Data collection']) assert.ok(math.includes(heading),heading);
+ for(const name of ['PRY 1 BASIC SCI.doc','PRY 1 A BASIC SCI.doc']) assert.equal((docs.get(name).match(/TOPIC\\s*:/gi)||[]).length,4,name);
+ assert.match(docs.get('PRY 1 PHE 3RD TERM.doc'),/SUBJECT: Computer Studies/);
+ const inventory=csv(read('ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_INVENTORY.csv'));
+ const phe=inventory.find(x=>x.basename==='PRY 1 PHE 3RD TERM.doc');
+ const ict=inventory.find(x=>x.basename==='PRY 1 ICT  3rd term.doc');
+ assert.ok(phe && ict);
+ assert.notEqual(phe.sha256,ict.sha256,'PHE-labelled and ICT files are distinct binaries, not byte-identical duplicates');
+});
