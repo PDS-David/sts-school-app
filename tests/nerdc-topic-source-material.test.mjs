@@ -4,18 +4,18 @@ import { test } from 'node:test';
 
 const root = new URL('../docs/curriculum/nerdc-source-material/', import.meta.url);
 const expected = [
-  { id: 'P1_CCA', count: 16, cls: 'Primary 1', subject: 'Cultural & Creative Arts' },
-  { id: 'P4_CRS', count: 11, cls: 'Primary 4', subject: 'Christian Religious Studies' },
-  { id: 'JSS1_PHE', count: 18, cls: 'JSS1', subject: 'Physical & Health Education' },
-  { id: 'JSS1_CRS', count: 16, cls: 'JSS1', subject: 'CRS' },
-  { id: 'JSS1_ENGLISH', count: 17, cls: 'JSS1', subject: 'English Studies' },
-  { id: 'JSS1_SOCIAL_CITIZENSHIP', count: 29, cls: 'JSS1', subject: 'Social and Citizenship Studies' },
-  { id: 'JSS2_NIGERIAN_HISTORY', count: 7, cls: 'JSS2', subject: 'Nigerian History' },
-  { id: 'SS1_BIOLOGY', count: 20, cls: 'SS1', subject: 'Biology' },
-  { id: 'JSS2_ENGLISH', count: 20, cls: 'JSS2', subject: 'English Studies' },
-  { id: 'SS1_ENGLISH', count: 40, cls: 'SS1', subject: 'English Language' },
-  { id: 'SS1_DIGITAL_TECHNOLOGIES', count: 17, cls: 'SS1', subject: 'Digital Technologies' },
-  { id: 'SS2_VISUAL_ARTS', count: 22, cls: 'SS2', subject: 'Visual Arts' },
+  { id: 'P1_CCA', count: 16, cls: 'Primary 1', subject: 'Cultural & Creative Arts', sha256: '14401149d1dd2249f1e443d40d771be2bf99dd83ce7536163311cfc2cc0bbe3b' },
+  { id: 'P4_CRS', count: 11, cls: 'Primary 4', subject: 'Christian Religious Studies', sha256: 'e446b1a7c6adae310d520cc4696de4a060a4b9260391ed05e4c3771866e3f3bc' },
+  { id: 'JSS1_PHE', count: 18, cls: 'JSS1', subject: 'Physical & Health Education', sha256: 'ad9529230f2ddedb64c35accfdd3b00f5f9967626ff4f987360b23d4e8dfc18a' },
+  { id: 'JSS1_CRS', count: 16, cls: 'JSS1', subject: 'CRS', sha256: '6c465aa9d01935c6956ac897fd91066aa112a6e94b9e926e9c6a91b2995f2b' },
+  { id: 'JSS1_ENGLISH', count: 17, cls: 'JSS1', subject: 'English Studies', sha256: 'b7d866a706627d80429a88c0c35654a3138605d8b764d3d57e87f073085673b5' },
+  { id: 'JSS1_SOCIAL_CITIZENSHIP', count: 29, cls: 'JSS1', subject: 'Social and Citizenship Studies', sha256: 'f5ec1c33caf64ebc5cac6bd8cc1de00dff5414007dbc734f2127c490ef413aab' },
+  { id: 'JSS2_NIGERIAN_HISTORY', count: 7, cls: 'JSS2', subject: 'Nigerian History', sha256: 'c38882f938eb5bf2e9ffe31b0496f612270f72d5e3e5fa04b9c15b31ca16f048' },
+  { id: 'SS1_BIOLOGY', count: 20, cls: 'SS1', subject: 'Biology', sha256: '7ad0d6d5391e823d618d929267086845ba8bd2742678750a40daa887276a0dbe' },
+  { id: 'JSS2_ENGLISH', count: 20, cls: 'JSS2', subject: 'English Studies', sha256: '4f845ccc7fffe91185b14488bdb3c3763dd9cb978ed29d98a085a66732c00037' },
+  { id: 'SS1_ENGLISH', count: 40, cls: 'SS1', subject: 'English Language', sha256: '8aa3b6cbfbc53bb9953d0a5bcc86f736cae2b929280f89bfe40a96f7dd68d709' },
+  { id: 'SS1_DIGITAL_TECHNOLOGIES', count: 17, cls: 'SS1', subject: 'Digital Technologies', sha256: '9c7f58956e0f6e32c7b4bd073ea5e536765912538bee525bccaee74212852f36' },
+  { id: 'SS2_VISUAL_ARTS', count: 22, cls: 'SS2', subject: 'Visual Arts', sha256: 'd8ecad74842bde568f9906d262286de15abea3b1826f32763acae30bb16eda66' },
 ];
 const normalize = value => value.normalize('NFKC').toLowerCase()
   .replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
@@ -66,9 +66,9 @@ test('NERDC source material audit records all twelve source PDFs and 233 topic r
   assert.equal(audit.topic_count, 233);
   assert.equal(audit.extracted_block_count, audit.mapped_block_count + audit.unmapped_block_count);
   assert.equal(audit.extracted_block_count, 251);
-  assert.equal(audit.mapped_block_count, 250);
-  assert.equal(audit.continuation_block_count, 19);
-  assert.equal(audit.unmapped_block_count, 1);
+  assert.equal(audit.mapped_block_count, 251);
+  assert.equal(audit.continuation_block_count, 20);
+  assert.equal(audit.unmapped_block_count, 0);
   assert.equal(audit.mapped_block_count + audit.unmapped_block_count, audit.extracted_block_count);
   assert.equal(audit.sources.length, 12);
 });
@@ -84,6 +84,7 @@ for (const source of expected) {
     assert.equal(doc.class, source.cls);
     assert.equal(doc.subject, source.subject);
     assert.equal(doc.topic_count, source.count);
+    assert.equal(doc.binary_sha256, source.sha256, 'official PDF fingerprint changed for ' + source.id);
     assert.equal(doc.extracted_block_count, doc.mapped_block_count + doc.unmapped_block_count);
     assert.equal(doc.unmapped_blocks.length, doc.unmapped_block_count);
     assert.equal(new Set(doc.topics.flatMap(topic => topic.source_block_indices)).size, doc.mapped_block_count);
@@ -169,6 +170,7 @@ test('continuation pages are attached only by exact learning-outcome, focal-comp
     ['SS2_VISUAL_ARTS', 'Ancient Arts of Egypt, East and Southern Africa', '31'],
     ['SS2_VISUAL_ARTS', 'Digital Portfolio', '33'],
     ['SS2_VISUAL_ARTS', 'Entrepreneurship Art', '35'],
+    ['SS1_ENGLISH', 'Idiomatic Expressions', '22'],
   ];
   const cache = new Map();
   for (const [sourceId, topicTitle, page] of expectations) {
@@ -182,24 +184,35 @@ test('continuation pages are attached only by exact learning-outcome, focal-comp
     assert.ok(topic.source_material.includes('[CONTINUATION PAGE ' + page + ']'));
   }
   const audit = JSON.parse(readFileSync(new URL('NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json', root), 'utf8'));
-  assert.equal(audit.continuation_block_count, 19);
+  assert.equal(audit.continuation_block_count, 20);
   const ss1English = JSON.parse(readFileSync(new URL('SS1_ENGLISH.json', root), 'utf8'));
-  assert.equal(ss1English.unmapped_blocks.length, 1);
-  assert.equal(ss1English.unmapped_blocks[0].source_page, '21');
-  assert.equal(ss1English.unmapped_blocks[0].disposition, 'NO_EXACT_TOPIC_LEARNING_OUTCOME_AND_FOCAL_COMPETENCE_MATCH');
+  assert.equal(ss1English.unmapped_blocks.length, 0);
+  const idiomatic = ss1English.topics.find(topic => topic.topic === 'Idiomatic Expressions');
+  assert.equal(idiomatic?.pdf_printed_page, '21');
+  assert.deepEqual(idiomatic?.continuation_source_pages, ['22']);
+  assert.ok(idiomatic?.source_material.includes('[CONTINUATION PAGE 22]'));
 });
 
-test('the single genuine JSS2 English TOC/detail-heading discrepancy is explicitly preserved', t => {
+test('genuine TOC/detail-heading discrepancies are explicitly preserved without inventing matches', t => {
   const auditUrl = new URL('NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json', root);
   if (!existsSync(auditUrl)) return t.skip('source-material bundles are generated by the verified CI extraction job');
   const audit = JSON.parse(readFileSync(auditUrl, 'utf8'));
   if (!Array.isArray(audit.source_heading_discrepancies)) return t.skip('generated source bundle is stale and awaiting the latest verified extraction run');
-  assert.equal(audit.source_heading_discrepancies.length, 1);
-  assert.deepEqual(audit.source_heading_discrepancies[0], {
-    official_page: '18',
-    official_toc_title: 'Reading and Appreciation of short plays',
-    detailed_pdf_heading: 'Reading and Appreciating class-appropriate plays',
-    source_heading_match: 'Reading and',
-    disposition: 'PRESERVE_OFFICIAL_TOC_TITLE_AND_RECORD_DETAILED_PDF_HEADING',
-  });
+  assert.equal(audit.source_heading_discrepancies.length, 2);
+  assert.deepEqual(audit.source_heading_discrepancies, [
+    {
+      official_page: '18',
+      official_toc_title: 'Reading and Appreciation of short plays',
+      detailed_pdf_heading: 'Reading and Appreciating class-appropriate plays',
+      source_heading_match: 'Reading and',
+      disposition: 'PRESERVE_OFFICIAL_TOC_TITLE_AND_RECORD_DETAILED_PDF_HEADING',
+    },
+    {
+      official_page: '31',
+      official_toc_title: 'Comprehension: Cyber Security/Online Safety',
+      detailed_pdf_heading: 'Comprehensio n: Cyber Security/Online Safety',
+      source_heading_match: 'Security/Onlin',
+      disposition: 'PRESERVE_OFFICIAL_TOC_TITLE_AND_RECORD_DETAILED_PDF_HEADING',
+    },
+  ]);
 });
