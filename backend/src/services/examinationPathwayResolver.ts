@@ -64,9 +64,11 @@ export interface ResolveExaminationPathwaysInput {
  */
 export function resolveExaminationPathways(input: ResolveExaminationPathwaysInput): ExaminationPathway[] {
   const schoolRows = input.schoolJurisdictions.filter(row => row.schoolCode === input.schoolCode);
-  if (schoolRows.length !== 1) return [];
+  if (schoolRows.length > 1) return [];
+  // National pathways are independent of state registration. A missing or
+  // unresolved state record blocks only state-authority pathways.
   const school = schoolRows[0];
-  const schoolState = school.verificationStatus === 'VERIFIED' && NIGERIAN_STATE_CODES.includes(school.stateCode as typeof NIGERIAN_STATE_CODES[number]) ? school.stateCode : null;
+  const schoolState = school?.verificationStatus === 'VERIFIED' && NIGERIAN_STATE_CODES.includes(school.stateCode as typeof NIGERIAN_STATE_CODES[number]) ? school.stateCode : null;
 
   return input.pathways.filter(pathway => {
     if (pathway.year !== input.year || !pathway.targetClasses.includes(input.classCode)) return false;
