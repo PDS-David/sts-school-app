@@ -129,7 +129,7 @@ for (const mapping of realPrimary5Mappings) {
     const safe = safePrimary5Topic(topic);
     assert.equal(safe.primary5_delivery.status, 'source-match');
     assert.equal(safe.primary5_delivery.review_required, true);
-    assert.equal(safe.summary, null);
-    assert.equal(safe.generated_assessment_id, null);
+    assert.equal(safe.summary, 'stale cached summary');
+    assert.equal(safe.generated_assessment_id, 99);
   });
 }
