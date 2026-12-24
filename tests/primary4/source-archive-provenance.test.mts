@@ -119,7 +119,7 @@ test('Primary 4 exported topics are checked against fingerprinted original archi
     topic_count: report.length,
     unique_exact_member_match_count: matched.length,
     already_verified_count: alreadyVerified.length,
-    candidate_matches_requiring_manifest_review: matched.length - alreadyVerified.length,
+    candidate_matches_requiring_manifest_review: candidatesRequiringReview.length,
     report_path: output,
   }));
 });
