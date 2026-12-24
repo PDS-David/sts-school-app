@@ -106,11 +106,12 @@ function findTopicHeading(lines, title) {
   }).filter(position => position >= 0);
   const columnEnd = objectiveStarts.length ? Math.min(...objectiveStarts) : (header ? (header.search(/\bPERFORMANCE\b/i) >= 0 ? header.search(/\bPERFORMANCE\b/i) : header.search(/\bPERFORMAN\b/i)) : -1);
   if (columnEnd <= 0) return -1;
-  const cleanTopicCell = value => value
-    .replace(/\s+(?:able\s+to:|to:)\s*$/i, '')
-    .replace(/\s+\d+\.?\s*$/, '')
-    .replace(/\s+a$/i, '')
-    .trim();
+  const cleanTopicCell = value => {
+    let cleaned = value.replace(/\s+(?:able\s+to:|to:)\s*$/i, '').trim();
+    if (!/\d$/.test(wanted)) cleaned = cleaned.replace(/\s+\d+\.?\s*$/, '');
+    if (!/\ba$/.test(wanted)) cleaned = cleaned.replace(/\s+a$/i, '');
+    return cleaned.trim();
+  };
   const cells = lines.map(line => cleanTopicCell(line.slice(0, columnEnd)));
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
