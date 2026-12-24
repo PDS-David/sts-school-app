@@ -1,6 +1,6 @@
 {
   "schema": "ss3-syllabus-source-manifest-v1",
-  "generated_on": "2026-11-30",
+  "generated_on": "2026-12-24",
   "excluded_sources": "Third-party syllabus mirrors and past-question sites (for example syllabus.ng, myschoolgist, schoolregistry.ng, Scribd, Telegram channels) were seen in search results and deliberately not used as sources.",
   "sources": [
     {
@@ -172,6 +172,23 @@
       "topics_extracted": false,
       "topics_reviewed_and_approved": false,
       "notes": "URL taken from docs/ONLINE_QUESTION_BANK_INGESTION.md. This session returned only third-party mirrors for JAMB syllabuses, which are excluded. No official JAMB syllabus was retrieved."
+    },
+    {
+      "source_id": "EXAM-WAEC-ENTRY-REGS-2026-2027",
+      "publisher": "WAEC Nigeria",
+      "title": "WASSCE 2026–2027 entry regulations and eligible subject list",
+      "url": "https://waecnigeria.org/node/102",
+      "kind": "OFFICIAL_WEB_PAGE",
+      "discovered": true,
+      "retrieval_status": "OPENED",
+      "retrieved_on": "2026-12-24",
+      "sha256": null,
+      "fingerprint_status": "NOT_VERIFIED",
+      "fingerprint_blocker": "HTML eligibility page, not a syllabus file; no syllabus binary fingerprint can be derived from this page.",
+      "reuse_terms": "NOT_VERIFIED",
+      "topics_extracted": false,
+      "topics_reviewed_and_approved": false,
+      "notes": "Eligibility evidence only. For 2026 and 2027, English Language and General Mathematics are the only currently available core subjects; candidates choose six or seven additional subjects from the published list. Citizenship and Heritage Studies and Digital Technologies are not examinable until 2028. This page is not an examination syllabus and does not authorize student delivery."
     }
   ]
 }

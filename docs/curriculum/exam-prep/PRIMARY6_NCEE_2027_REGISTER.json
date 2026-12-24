@@ -1,0 +1,53 @@
+{
+  "schema": "primary6-ncee-2027-register-v1",
+  "class_name": "Primary 6",
+  "delivery_mode": "EXAM_PREPARATION_ONLY",
+  "exam_board": "National Examinations Council (NECO)",
+  "examination": "2027 National Common Entrance Examination (NCEE) into JSS 1 of Federal Unity Colleges",
+  "applicability_status": "OFFICIAL_EXAM_EXISTS; SCHOOL/CANDIDATE_TARGET_NOT_OWNER_CONFIRMED",
+  "eligibility_source_id": "NECO-NCEE-2027-GUIDELINES",
+  "candidate_eligibility": "Final-year primary pupils who meet NECO's stated minimum-age condition for the 2027 examination; verify candidate-specific eligibility with the school/guardian.",
+  "examination_structure": [
+    {
+      "paper": "Paper I",
+      "part": "A",
+      "areas": [
+        "Mathematics",
+        "Basic Science and Technology"
+      ]
+    },
+    {
+      "paper": "Paper I",
+      "part": "B",
+      "areas": [
+        "English Studies",
+        "National Values Education"
+      ]
+    },
+    {
+      "paper": "Paper II",
+      "part": "A",
+      "areas": [
+        "Quantitative Aptitude",
+        "Vocational Aptitude"
+      ]
+    },
+    {
+      "paper": "Paper II",
+      "part": "B",
+      "areas": [
+        "Verbal Aptitude"
+      ]
+    }
+  ],
+  "official_syllabus_status": "NOT_RETRIEVED",
+  "official_syllabus_sources": [],
+  "approved_preparation_subjects": [],
+  "exam_style_practice_status": "NOT_VERIFIED",
+  "student_delivery_enabled": false,
+  "notes": [
+    "The official registration guideline and timetable establish examination eligibility and structure only; they are not topic-level syllabuses.",
+    "NCEE is specifically for admission into Federal Unity Colleges. Do not assume every Primary 6 pupil is registered for this examination.",
+    "No ordinary-instruction delivery is authorized by this register."
+  ]
+}

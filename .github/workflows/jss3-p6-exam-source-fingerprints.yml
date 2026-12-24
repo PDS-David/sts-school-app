@@ -1,0 +1,67 @@
+name: JSS3 and Primary 6 official exam source fingerprints
+
+on:
+  pull_request:
+    paths:
+      - 'docs/curriculum/exam-prep/**'
+      - 'tests/exam-prep-primary6-jss3-register.test.mts'
+      - '.github/workflows/jss3-p6-exam-source-fingerprints.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-official-exam-sources:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install backend test dependencies
+        run: npm install --prefix backend
+      - name: Validate fail-closed exam registers
+        working-directory: backend
+        run: node --import tsx --test ../tests/exam-prep-primary6-jss3-register.test.mts
+      - name: Download and fingerprint official exam documents
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/exam-source-fingerprints"
+          mkdir -p "$out"
+          while IFS='|' read -r source_id url filename; do
+            curl --fail --location --retry 3 --retry-delay 2 --max-time 90 "$url" -o "$out/$filename"
+            test "$(head -c 4 "$out/$filename")" = "%PDF"
+            bytes="$(stat -c '%s' "$out/$filename")"
+            sha="$(sha256sum "$out/$filename" | awk '{print $1}')"
+            printf '%s|%s|%s|%s\n' "$source_id" "$filename" "$bytes" "$sha" | tee -a "$out/FINGERPRINTS.txt"
+          done <<'SOURCES'
+          NECO-NCEE-2027-GUIDELINES|https://neco.gov.ng/2027%20NCEE%20REGISTRATION%20GUIDELINES.pdf|NECO_2027_NCEE_REGISTRATION_GUIDELINES.pdf
+          NECO-NCEE-2027-TIMETABLE|https://neco.gov.ng/2027%20NCEE%20TIMETABLE.pdf|NECO_2027_NCEE_TIMETABLE.pdf
+          LAGOS-BECE-2026-GUIDELINES|https://examsboard.lagosstate.gov.ng/Bece.pdf|LAGOS_STATE_BECE_2026_GUIDELINES.pdf
+          SOURCES
+          sha256sum "$out"/*.pdf > "$out/SHA256SUMS"
+          python - "$out" <<'PY'
+          import hashlib, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          manifest = json.loads(pathlib.Path("docs/curriculum/exam-prep/EXAM_ELIGIBILITY_SOURCE_MANIFEST.json").read_text())
+          for source in manifest["sources"]:
+              path = root / source["local_file"]
+              data = path.read_bytes()
+              actual = hashlib.sha256(data).hexdigest()
+              if len(data) != source["bytes"] or actual != source["sha256"]:
+                  raise SystemExit("Fingerprint mismatch for " + source["source_id"] + ": " + str(len(data)) + " bytes, " + actual)
+              if not data.startswith(b"%PDF"):
+                  raise SystemExit("Not a PDF: " + source["source_id"])
+              print("Verified " + source["source_id"] + " " + str(len(data)) + " " + actual)
+          PY
+          echo "Verified official PDF count: $(find "$out" -maxdepth 1 -name '*.pdf' | wc -l)"
+      - name: Upload official exam eligibility evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jss3-p6-official-exam-source-fingerprints
+          path: ${{ runner.temp }}/exam-source-fingerprints/
+          if-no-files-found: error
+          retention-days: 30
