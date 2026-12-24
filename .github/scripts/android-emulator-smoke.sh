@@ -2,8 +2,58 @@
 set -euo pipefail
 
 mkdir -p artifacts
-package_name="ng.edu.sowtheseed.school"
-main_activity="$package_name/.MainActivity"
+# Derive the installed package from the generated native Gradle project and
+# resolve the launcher component from the generated manifest. This prevents a
+# stale Expo app.json value or guessed activity from producing a false pass.
+gradle_file="mobile/android/app/build.gradle"
+manifest_file="mobile/android/app/src/main/AndroidManifest.xml"
+if [ ! -s "$gradle_file" ] || [ ! -s "$manifest_file" ]; then
+  echo "Generated Android Gradle file or manifest is missing."
+  exit 1
+fi
+package_name="$(python3 - "$gradle_file" <<'PY'
+import re, sys
+text = open(sys.argv[1], encoding="utf-8").read()
+match = re.search(r'(?m)^\\s*applicationId\\s*(?:=\\s*)?["\\']([^"\\']+)["\\']', text)
+if not match:
+    raise SystemExit("Could not resolve applicationId from generated app/build.gradle")
+print(match.group(1))
+PY
+)"
+main_activity="$(python3 - "$manifest_file" "$package_name" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+manifest, package = sys.argv[1:]
+root = ET.parse(manifest).getroot()
+android = "{http://schemas.android.com/apk/res/android}"
+for tag in ("activity", "activity-alias"):
+    for node in root.findall(f".//{tag}"):
+        is_launcher = False
+        for intent in node.findall("intent-filter"):
+            actions = {x.attrib.get(android + "name") for x in intent.findall("action")}
+            categories = {x.attrib.get(android + "name") for x in intent.findall("category")}
+            if "android.intent.action.MAIN" in actions and "android.intent.category.LAUNCHER" in categories:
+                is_launcher = True
+                break
+        if is_launcher:
+            name = node.attrib.get(android + "name") or node.attrib.get(android + "targetActivity")
+            if not name:
+                raise SystemExit("Launcher activity has no android:name")
+            if name.startswith("."):
+                name = package + name
+            elif "." not in name:
+                name = package + "." + name
+            print(package + "/" + name)
+            raise SystemExit(0)
+raise SystemExit("No MAIN/LAUNCHER activity found in generated AndroidManifest.xml")
+PY
+)"
+if [ -z "$package_name" ] || [ -z "$main_activity" ]; then
+  echo "Could not resolve Android package and launcher activity from generated native files."
+  exit 1
+fi
+echo "Resolved Android package: $package_name"
+echo "Resolved launcher activity: $main_activity"
 logcat_pid=""
 
 stop_live_logcat() {
