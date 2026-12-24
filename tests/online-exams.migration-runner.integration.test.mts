@@ -74,7 +74,7 @@ test('PostgreSQL 18 migrations and JSS1 source-package activation preserve legac
       SELECT 'secondary',id,'JSS 1','Legacy sentinel: '||name,'must remain unchanged','LEGACY'
         FROM subjects
        WHERE school_code='secondary'
-         AND name IN ('CRS/IRS','Physical & Health Education','Social and Citizenship Studies')
+         AND name IN ('CRS/IRS','Physical & Health Education','Social and Citizenship Studies','English Language')
     `);
     const activationOutput=execFileSync(process.execPath,[
       '--import','tsx','src/db/importNerdcSourceMaterial.ts',
@@ -119,7 +119,7 @@ test('PostgreSQL 18 migrations and JSS1 source-package activation preserve legac
       SELECT title,description,curriculum_source,order_index FROM topics
        WHERE title LIKE 'Legacy sentinel:%' ORDER BY title
     `);
-    assert.equal(legacySentinels.length,3,'activation does not delete legacy topic rows');
+    assert.equal(legacySentinels.length,4,'activation does not delete legacy topic rows');
     assert.ok(legacySentinels.every((row:any)=>row.description==='must remain unchanged'&&row.curriculum_source==='LEGACY'&&row.order_index===null),
       'activation does not overwrite legacy topic content');
     const {rows:studentProjection}=await verifier.query(`
@@ -140,9 +140,10 @@ test('PostgreSQL 18 migrations and JSS1 source-package activation preserve legac
     `);
     assert.deepEqual(studentProjection,[
       {name:'CRS/IRS',topic_count:16},
+      {name:'English Language',topic_count:1},
       {name:'Physical & Health Education',topic_count:18},
       {name:'Social and Citizenship Studies',topic_count:29},
-    ],'student topic projection exposes the active NERDC topics and suppresses superseded legacy rows');
+    ],'student topic projection exposes active NERDC topics, suppresses only their legacy rows, and preserves unrelated subjects');
     const {rows:jurisdictionTable}=await verifier.query("SELECT to_regclass('public.school_state_jurisdictions') AS table_name");
     assert.ok(jurisdictionTable[0].table_name,'0036 school jurisdiction table exists after full migration sequence');
     const {rows:objects}=await verifier.query(`
