@@ -11,6 +11,7 @@ const candidates = JSON.parse(await readFile(resolve(repoRoot, 'backend/src/db/p
 const mappings = [
   { id: 1, fixture: 'cca-arts-first-term.source.txt' },
   { id: 34, fixture: 'mathematics-reading-numbers-first-term.source.txt' },
+  { id: 25, fixture: 'computer-studies-computer-system-first-term.source.txt' },
   { id: 68, fixture: 'basic-science-domestic-animals-second-term.source.txt' },
   { id: 73, fixture: 'cca-modelling-second-term.source.txt' },
   { id: 80, fixture: 'computer-studies-care-computer-second-term.source.txt' },
@@ -88,6 +89,6 @@ test('Primary 5 source candidates are checked against original archive fingerpri
       }
     }
   }
-  assert.deepEqual(verifiedIds, [68, 73, 80, 144, 170],
+  assert.deepEqual(verifiedIds, [25, 68, 73, 80, 144, 170],
     'only source candidates proven against their fingerprinted original archive members may be enabled');
 });
