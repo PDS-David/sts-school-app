@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import test from 'node:test';
 
-const repoRoot = process.cwd();
+const repoRoot = resolve(process.cwd(), '..');
 const manifest = JSON.parse(await readFile(resolve(repoRoot, 'backend/src/db/primary4/sourceManifest.json'), 'utf8'));
 const exported = JSON.parse(await readFile(resolve(repoRoot, 'tests/fixtures/primary4/topic-source-export.json'), 'utf8'));
 
