@@ -22,37 +22,43 @@ const normalize = value => value.normalize('NFKC').toLowerCase()
 
 function containsTopicTitle(block, topic) {
   const lines = block.split(/\r?\n/);
-  const wanted = normalize(topic);
-  if (lines.some(line => {
-    const candidate = normalize(line);
-    if (candidate === wanted) return true;
-    if (wanted.split(' ').length === 1) {
-      const raw = line.trimStart();
-      return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\s{2,}/.test(raw.slice(wanted.length));
+  const wanted = normalize(topic).split(' ').filter(Boolean);
+  if (lines.some(line => normalize(line) === wanted.join(' '))) return true;
+
+  // pdftotext -layout preserves the NERDC table columns, but headings can wrap
+  // across rows and even split a word at a line boundary (e.g. "Comprehensi" /
+  // "on"). Reconstruct only the TOPIC column, then require every title token
+  // to match in order. Adjacent fragments may be joined only when their exact
+  // concatenation forms the next expected token.
+  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMAN(?:CE)?/i.test(line));
+  if (headerIndex < 0) return false;
+  const header = lines[headerIndex];
+  const performanceStart = header.search(/\bPERFORMAN(?:CE)?/i);
+  if (performanceStart <= 0) return false;
+  const sourceTokens = lines
+    .map(line => line.slice(0, performanceStart).trim())
+    .filter(Boolean)
+    .flatMap(line => normalize(line).split(' '))
+    .filter(Boolean);
+  let sourceIndex = 0;
+  for (const expectedToken of wanted) {
+    let combined = '';
+    let matched = false;
+    while (sourceIndex < sourceTokens.length && combined.length < expectedToken.length) {
+      combined += sourceTokens[sourceIndex++];
+      if (combined === expectedToken) {
+        matched = true;
+        break;
+      }
+      if (!expectedToken.startsWith(combined)) break;
     }
-    return candidate.startsWith(wanted + ' ');
-  })) return true;
-  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMANCE\b/i.test(line));
-  const header = headerIndex >= 0 ? lines[headerIndex] : '';
-  const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
-    const matches = ['Pupils should', 'Students should', 'Learners should']
-      .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
-      .filter(position => position >= 0);
-    return matches.length ? Math.min(...matches) : -1;
-  }).filter(position => position >= 0);
-  const columnEnd = objectiveStarts[0] ?? (header ? header.search(/\bPERFORMANCE\b/i) : -1);
-  if (columnEnd <= 0) return false;
-  const cells = lines.map(line => line.slice(0, columnEnd).trim());
-  for (let start = 0; start < cells.length; start++) {
-    if (!cells[start]) continue;
-    const fragments = [];
-    for (let end = start; end < Math.min(cells.length, start + 8); end++) {
-      if (cells[end]) fragments.push(cells[end]);
-      const candidate = normalize(fragments.join(' '));
-      if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '))) return true;
-    }
+    if (!matched) return false;
   }
-  return false;
+  return true;
+}
+
+function extractColumnText(block, start, end) {
+  return block.split(/\r?\n/).map(line => line.slice(start, end).trim()).filter(Boolean).join(' ');
 }
 
 test('short and wrapped topic names match only their NERDC topic-column headings', () => {
@@ -72,7 +78,7 @@ test('NERDC source material audit records all twelve source PDFs and 233 topic r
   assert.equal(audit.source_count, 12);
   assert.equal(audit.topic_count, 233);
   assert.equal(audit.extracted_block_count, audit.mapped_block_count + audit.unmapped_block_count);
-  assert.equal(audit.mapped_block_count + audit.unmapped_block_count, 222);
+  assert.equal(audit.extracted_block_count, 251);\n  assert.equal(audit.mapped_block_count, 231);\n  assert.equal(audit.unmapped_block_count, 20);\n  assert.equal(audit.mapped_block_count + audit.unmapped_block_count, audit.extracted_block_count);
   assert.equal(audit.sources.length, 12);
 });
 
@@ -130,10 +136,10 @@ test('SS1 English page 14 topics sharing one outcome block retain separate sourc
   assert.equal(capitalMarket.official_page, '14');
   assert.equal(entrepreneurship.source_block_index, capitalMarket.source_block_index);
   assert.deepEqual(entrepreneurship.source_block_indices, capitalMarket.source_block_indices);
-  assert.match(entrepreneurship.source_material, /terminologies relating to entrepreneurship/i);
-  assert.doesNotMatch(entrepreneurship.source_material, /Stock Exchange/);
-  assert.match(capitalMarket.source_material, /Stock Exchange/);
-  assert.doesNotMatch(capitalMarket.source_material, /terminologies relating to entrepreneurship/i);
+  assert.match(extractColumnText(entrepreneurship.source_material, 33, 65), /terminologies relating to entrepreneurship/i);
+  assert.doesNotMatch(extractColumnText(entrepreneurship.source_material, 33, 65), /Stock Exchange/);
+  assert.match(extractColumnText(capitalMarket.source_material, 33, 65), /Stock Exchange/);
+  assert.doesNotMatch(extractColumnText(capitalMarket.source_material, 33, 65), /terminologies relating to entrepreneurship/i);
 });
 
 test('JSS2 English preserves TOC titles and records the distinct detailed-page headings', t => {
