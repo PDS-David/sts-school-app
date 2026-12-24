@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -46,6 +46,17 @@ async function startServer(): Promise<{ server: Server; baseUrl: string }> {
 
 test('authenticated Primary 4 route delivers only the individually source-verified topic', async () => {
   await query("INSERT INTO schools(code,name) VALUES('primary','Primary') ON CONFLICT(code) DO NOTHING");
+  const rateLimitTable = await query("SELECT to_regclass('public.rate_limit_counters') AS name");
+  if (!rateLimitTable.rows[0]?.name) {
+    await query(`CREATE TABLE public.rate_limit_counters(
+      namespace TEXT NOT NULL,
+      key_hash TEXT NOT NULL,
+      total_hits INTEGER NOT NULL,
+      reset_at TIMESTAMPTZ NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      PRIMARY KEY(namespace,key_hash)
+    )`);
+  }
   const student = await createStudent('primary4', 'Primary 4');
   const otherClassStudent = await createStudent('other-class', 'Primary 5');
   const subjectIds: number[] = [];
@@ -71,6 +82,14 @@ test('authenticated Primary 4 route delivers only the individually source-verifi
              (300,'primary',$3,'Primary 4','1st Term',1,'THE LAND AND THE SOIL','unverified exported source','PRY 4 IST TERM AGRIC.docx','stale summary')`,
       [basicScience[0].id, verifiedSource, agriculture[0].id],
     );
+    const pendingAssetBytes = Buffer.from('primary4 owner approval pending asset');
+    const pendingAssetHash = createHash('sha256').update(pendingAssetBytes).digest('hex');
+    const { rows: pendingAssets } = await query(
+      `INSERT INTO topic_assets(topic_id,asset_key,kind,mime,sha256,caption,sort_order,displayed,bytes)
+       VALUES(337,'p4-owner-pending-test-asset','image','image/png',$1,'Pending approval asset',1,TRUE,$2) RETURNING id`,
+      [pendingAssetHash, pendingAssetBytes],
+    );
+    const pendingAssetId = Number(pendingAssets[0].id);
 
     const started = await startServer();
     server = started.server;
@@ -84,9 +103,41 @@ test('authenticated Primary 4 route delivers only the individually source-verifi
     const verified = payload.topics.find(topic => Number(topic.id) === 337);
     assert.ok(verified, 'the authenticated Primary 4 student should receive the verified topic');
     assert.equal(verified.primary4_delivery?.status, 'source-export-match');
-    assert.equal(verified.primary4_delivery?.source_review_required, false);
+    assert.equal(verified.primary4_delivery?.source_review_required, true,
+      'an exact source match does not grant owner release approval');
     assert.equal(verified.primary4_delivery?.source_review_flag, 'CONTENT_PRESENT');
+    assert.equal(verified.summary, null, 'cached lesson summary remains hidden pending owner release');
+    assert.equal(verified.generated_assessment_id, null, 'cached assessment reference remains hidden pending owner release');
+    assert.match(String(verified.description), /awaiting owner release approval/i);
     assert.equal('source_reference' in verified, false, 'raw teacher source text is not exposed in the student projection');
+
+    const pendingLesson = await fetch(started.baseUrl + '/topics/337/lesson', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + student.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    assert.equal(pendingLesson.status, 403);
+    const pendingLessonBody = await pendingLesson.json() as { code?: string };
+    assert.equal(pendingLessonBody.code, 'PRIMARY4_OWNER_RELEASE_REQUIRED');
+
+    const pendingProgress = await fetch(started.baseUrl + '/topics/337/progress', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + student.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    assert.equal(pendingProgress.status, 403);
+    const pendingProgressBody = await pendingProgress.json() as { code?: string };
+    assert.equal(pendingProgressBody.code, 'PRIMARY4_OWNER_RELEASE_REQUIRED');
+
+    const pendingAssets = await fetch(started.baseUrl + '/topics/337/assets', {
+      headers: { Authorization: 'Bearer ' + student.token },
+    });
+    assert.equal(pendingAssets.status, 200);
+    assert.deepEqual((await pendingAssets.json() as { assets: unknown[] }).assets, []);
+    const pendingAssetBytes = await fetch(started.baseUrl + '/assets/' + pendingAssetId, {
+      headers: { Authorization: 'Bearer ' + student.token },
+    });
+    assert.equal(pendingAssetBytes.status, 404);
 
     const withheld = payload.topics.find(topic => Number(topic.id) === 300);
     assert.ok(withheld, 'unverified topics may remain as navigation metadata');
