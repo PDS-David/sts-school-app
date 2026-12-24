@@ -14,6 +14,7 @@ after(async () => { await pool.end(); });
 const mappings = [
   { id: 1, subject: 'Cultural & Creative Arts', term: '1st Term', order: 1, title: 'TOPIC: ARTS', fixture: 'cca-arts-first-term.source.txt', verified: false },
   { id: 34, subject: 'Mathematics', term: '1st Term', order: 1, title: 'Reading and Writing numbers up to One million in words And figures', fixture: 'mathematics-reading-numbers-first-term.source.txt', verified: false },
+  { id: 25, subject: 'Computer Studies', term: '1st Term', order: 1, title: 'THE COMPUTER SYSTEM', fixture: 'computer-studies-computer-system-first-term.source.txt', verified: true },
   { id: 68, subject: 'Basic Science', term: '2nd Term', order: 1, title: 'DOMESTIC ANIMALS', fixture: 'basic-science-domestic-animals-second-term.source.txt', verified: true },
   { id: 73, subject: 'Cultural & Creative Arts', term: '2nd Term', order: 1, title: 'Modelling', fixture: 'cca-modelling-second-term.source.txt', verified: true },
   { id: 80, subject: 'Computer Studies', term: '2nd Term', order: 1, title: 'Care of the computer', fixture: 'computer-studies-care-computer-second-term.source.txt', verified: true },
