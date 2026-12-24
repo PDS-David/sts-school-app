@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const { createRequire } = require('node:module');
 const path = require('node:path');
 
 const repoRoot = path.resolve(__dirname, '..');
@@ -44,7 +45,9 @@ function addDomhandlerIsTagExport(file, required) {
   fs.writeFileSync(file, `${source.trimEnd()}\n\n${marker}\n`);
 }
 
-const entry = resolvePackageEntry('domutils');
+const cssSelectEntry = resolvePackageEntry('css-select');
+const cssSelectRequire = createRequire(cssSelectEntry);
+const entry = cssSelectRequire.resolve('domutils');
 const { directory, metadata } = findPackageRoot(entry, 'domutils');
 if (metadata.version !== '4.1.2') {
   throw new Error(`Expected domutils@4.1.2 for the reviewed css-select adapter bridge; found ${metadata.version}`);
@@ -52,7 +55,8 @@ if (metadata.version !== '4.1.2') {
 
 // Verify the exact domhandler dependency used by domutils before restoring the
 // adapter export required by css-select@5.2.2.
-const domhandlerEntry = require.resolve('domhandler', { paths: [directory] });
+const domutilsRequire = createRequire(entry);
+const domhandlerEntry = domutilsRequire.resolve('domhandler');
 if (!fs.existsSync(domhandlerEntry)) {
   throw new Error('domutils@4.1.2 domhandler dependency entry is missing');
 }
