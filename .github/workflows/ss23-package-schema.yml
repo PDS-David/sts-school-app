@@ -32,5 +32,5 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Type-check backend
         run: ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
-      - name: Validate SS2 and SS3 package contracts
-        run: node --import tsx --test backend/src/db/ss23/subjectPackageSchema.test.ts
+      - name: Validate SS2 and SS3 package contracts and student delivery gates
+        run: node --import tsx --test backend/src/db/ss23/subjectPackageSchema.test.ts backend/src/db/ss23/studentDelivery.test.ts
