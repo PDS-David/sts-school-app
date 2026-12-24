@@ -3,9 +3,19 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-function packageVersion(entry) {
-  const packageJson = path.resolve(path.dirname(entry), '..', 'package.json');
-  return JSON.parse(fs.readFileSync(packageJson, 'utf8')).version;
+function packageVersion(entry, expectedName) {
+  let directory = path.dirname(entry);
+  while (true) {
+    const packageJson = path.join(directory, 'package.json');
+    if (fs.existsSync(packageJson)) {
+      const metadata = JSON.parse(fs.readFileSync(packageJson, 'utf8'));
+      if (metadata.name === expectedName) return metadata.version;
+    }
+    const parent = path.dirname(directory);
+    if (parent === directory) break;
+    directory = parent;
+  }
+  throw new Error(`Unable to locate package metadata for ${expectedName}`);
 }
 
 function replaceOnce(source, before, after, label) {
@@ -64,8 +74,8 @@ function patchAdapter(file, mode) {
 
 const cssSelectEntry = require.resolve('css-select');
 const domutilsEntry = require.resolve('domutils');
-const cssSelectVersion = packageVersion(cssSelectEntry);
-const domutilsVersion = packageVersion(domutilsEntry);
+const cssSelectVersion = packageVersion(cssSelectEntry, 'css-select');
+const domutilsVersion = packageVersion(domutilsEntry, 'domutils');
 if (cssSelectVersion !== '5.2.2' || domutilsVersion !== '4.1.2') {
   throw new Error(`Unexpected DOM parser versions: css-select@${cssSelectVersion}, domutils@${domutilsVersion}`);
 }
