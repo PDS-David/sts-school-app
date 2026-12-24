@@ -99,7 +99,7 @@ function findTopicHeading(lines, title) {
     const phraseMatches = ['Pupils should', 'Students should', 'Student should', 'Learners should']
       .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
       .filter(position => position >= 0);
-    const numberedObjective = /\\s+\\d+\\.\\s+\\S/.exec(line);
+    const numberedObjective = /\s+\d+\.\s+\S/.exec(line);
     if (numberedObjective) phraseMatches.push(numberedObjective.index);
     return phraseMatches.length ? Math.min(...phraseMatches) : -1;
   }).filter(position => position >= 0);
