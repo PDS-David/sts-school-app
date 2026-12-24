@@ -203,6 +203,8 @@ test('JSS1 NERDC activation preserves unallocated term status and carries full s
   const crsDocument = {
     ...document,
     source_id: 'JSS1_CRS',
+    class: 'JSS1',
+    edition: 'September 2025',
     subject: 'CRS',
     source_title: 'NEW REVISED BASIC EDUCATION CURRICULUM CHRISTIAN RELIGIOUS STUDIES JSS 1',
     source_url: 'https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf',
@@ -240,6 +242,8 @@ test('JSS1 package activation atomically links exact source blocks without assig
   const crsDocument = {
     ...document,
     source_id: 'JSS1_CRS',
+    class: 'JSS1',
+    edition: 'September 2025',
     subject: 'CRS',
     source_title: 'NEW REVISED BASIC EDUCATION CURRICULUM CHRISTIAN RELIGIOUS STUDIES JSS 1',
     source_url: 'https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf',
