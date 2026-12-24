@@ -32,10 +32,15 @@
     "test": "npm run test:static && npm run test:ss1",
     "test:ss1:yoruba": "node --import tsx --test tests/ss1/yoruba.package.test.mts",
     "test:ss1:chemistry": "node --import tsx --test tests/ss1/chemistry.package.test.mts",
-    "test:backend:export-excel": "node --import tsx --test tests/backend-admin-export-excel.integration.test.mts"
+    "test:backend:export-excel": "node --import tsx --test tests/backend-admin-export-excel.integration.test.mts",
+    "postinstall": "node scripts/patch-css-select-domutils-adapter.cjs"
   },
   "workspaces": [
     "backend",
     "mobile"
-  ]
+  ],
+  "overrides": {
+    "css-select": "5.2.2",
+    "domutils": "4.1.2"
+  }
 }
