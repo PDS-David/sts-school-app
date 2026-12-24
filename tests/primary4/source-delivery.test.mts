@@ -65,12 +65,13 @@ test('topic 337 is individually fingerprinted against its original Basic Science
   assert.equal((safe as any).primary4_delivery.status, 'source-export-match');
 });
 
-test('unverified original archive provenance blocks exported Primary 4 text from student AI grounding', () => {
-  const record = manifest.records.find((item: any) => item.id === 300) as any;
+test('unverified original archive provenance blocks exported Primary 4 text from student AI grounding', async () => {
+  const record = manifest.records.find((item: any) => item.id === 208) as any;
+  const source = await readFile(new URL('../fixtures/primary4/topic-208-source-reference.txt', import.meta.url), 'utf8');
   const topic = {
     id: record.id, school_code: 'primary', class_name: 'Primary 4',
     subject_name: record.subject, term_label: record.term, order_index: record.order_index,
-    title: record.title, source_reference: outline, summary: 'stale summary', generated_assessment_id: 17,
+    title: record.title, source_reference: source, summary: 'stale summary', generated_assessment_id: 17,
   };
   const result = resolvePrimary4SourceDelivery(topic);
   assert.equal(result?.kind, 'withheld');
