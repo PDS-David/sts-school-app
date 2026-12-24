@@ -13,7 +13,7 @@ export interface ExaminationPathway {
   stateCode: string | null;
   examCode: string;
   year: number;
-  targetClasses: ExaminationClass[];
+  targetClasses: readonly ExaminationClass[];
   applicabilityStatus: 'PROVISIONAL' | 'PENDING_JURISDICTION' | 'CONFIRMED' | 'NOT_APPLICABLE';
   adoptionStatus: 'REQUIRED_BY_OWNER' | 'ADOPTED_BY_SCHOOL' | 'NOT_ADOPTED' | 'NOT_CONFIRMED';
 }
