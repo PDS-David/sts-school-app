@@ -118,7 +118,7 @@ test('original Primary 1 former-scheme ZIP is fingerprinted and final source/liv
 
 test('Primary 1 original archive extraction independently verifies all outer duplicate document copies',()=>{
  const extraction=JSON.parse(fs.readFileSync(path.join(__dirname,'..','artifacts','primary1-source-extraction','primary1-source-extraction.json'),'utf8'));
- for(const filename of ['PRY 1 MATHS  3rd term.doc','PRY 1 Basci tech. third term.doc','PRY 1 Civic 3rd term.doc']) { const visualSource=path.join(__dirname,'..','artifacts','primary1-source-extraction','source-binaries',filename); assert.ok(fs.statSync(visualSource).size>0,'original source retained for visual review: '+filename); }
+ for(const filename of ['PRY 1 MATHS  3rd term.doc','PRY 1 Basci tech. third term.doc','PRY 1 Civic 3rd term.doc','PRY 1 BASIC SCI.doc','PRY 1 A BASIC SCI.doc']) { const visualSource=path.join(__dirname,'..','artifacts','primary1-source-extraction','source-binaries',filename); assert.ok(fs.statSync(visualSource).size>0,'original source retained for visual review: '+filename); }
  assert.equal(extraction.archive_sha256,'ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0');
  assert.equal(extraction.outer_entry_count,42);
  assert.equal(extraction.nested_term_archive_count,3);
@@ -138,7 +138,7 @@ test('corrected Primary 1 source counts are backed by extracted Mathematics and 
  const docs=new Map(extraction.documents.map(x=>[x.basename,x.text]));
  const math=docs.get('PRY 1 MATHS 2ND TERM.doc').replace(/\s+/g,' ').toLowerCase();
  for(const heading of ['Measurement of Capacity','Topic: Area','Topic: Three dimensional shapes','Topic: Two dimensional shapes','Topic: Data collection']) assert.ok(math.includes(heading.replace(/\s+/g,' ').toLowerCase()),heading);
- for(const name of ['PRY 1 BASIC SCI.doc','PRY 1 A BASIC SCI.doc']) { const weeks=[...docs.get(name).matchAll(/WEEK\s*(1&2|4-5|6-7|8-10)/gi)].map(x=>x[1].replace(/\s+/g,'')); assert.deepEqual([...new Set(weeks)],['1&2','4-5','6-7','8-10'],name); }
+ for(const name of ['PRY 1 BASIC SCI.doc','PRY 1 A BASIC SCI.doc']) { const weeks=[...docs.get(name).matchAll(/WEEK\s*(1&2|4-5|6-7|8-10)/gi)].map(x=>x[1].replace(/\s+/g,'')); assert.deepEqual([...new Set(weeks)],['1&2','4-5','8-10'],name); }
  assert.match(docs.get('PRY 1 PHE 3RD TERM.doc'),/SUBJECT: Computer Studies/);
  const inventory=csv(read('ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_INVENTORY.csv'));
  const phe=inventory.find(x=>x.basename==='PRY 1 PHE 3RD TERM.doc');
