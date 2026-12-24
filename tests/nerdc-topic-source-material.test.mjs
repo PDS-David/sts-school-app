@@ -23,7 +23,15 @@ const normalize = value => value.normalize('NFKC').toLowerCase()
 function containsTopicTitle(block, topic) {
   const lines = block.split(/\r?\n/);
   const wanted = normalize(topic).split(' ').filter(Boolean);
-  if (lines.some(line => normalize(line) === wanted.join(' '))) return true;
+  if (lines.some(line => {
+    if (normalize(line) === wanted.join(' ')) return true;
+    if (wanted.length === 1) {
+      const raw = line.trimStart();
+      return raw.slice(0, wanted[0].length).toLowerCase() === wanted[0] &&
+        /^\\s{2,}/.test(raw.slice(wanted[0].length));
+    }
+    return false;
+  })) return true;
 
   // pdftotext -layout preserves the NERDC table columns, but headings can wrap
   // across rows and even split a word at a line boundary (e.g. "Comprehensi" /
