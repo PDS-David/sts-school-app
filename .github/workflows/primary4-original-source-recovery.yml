@@ -1,0 +1,100 @@
+name: Primary 4 original source recovery
+
+on:
+  push:
+    branches:
+      - curriculum/primary4-provenance-gate-20261224
+    paths:
+      - '.github/workflows/primary4-original-source-recovery.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recover-primary4-original-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out provenance-gate branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Recover pinned original archive parts from source branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin work/primary4-primary5-curriculum-gap-closure-20261222
+          mkdir -p "$RUNNER_TEMP/primary4-recovery"
+          git show origin/work/primary4-primary5-curriculum-gap-closure-20261222:docs/curriculum/source-archives/primary/BASIC_FOUR-20260507T065839Z-3-001.zip.part000 > "$RUNNER_TEMP/primary4-recovery/part000"
+          git show origin/work/primary4-primary5-curriculum-gap-closure-20261222:docs/curriculum/source-archives/primary/BASIC_FOUR-20260507T065839Z-3-001.zip.part001 > "$RUNNER_TEMP/primary4-recovery/part001"
+          test "$(git hash-object "$RUNNER_TEMP/primary4-recovery/part000")" = "d31d58bf61cff579e4a87205be7ae5408eba8a97"
+          test "$(git hash-object "$RUNNER_TEMP/primary4-recovery/part001")" = "550a1b2e55ce8b1d43d45d6a17a7329d0c4295d4"
+          cat "$RUNNER_TEMP/primary4-recovery/part000" "$RUNNER_TEMP/primary4-recovery/part001" > "$RUNNER_TEMP/primary4-recovery/BASIC_FOUR.zip"
+          actual="$(sha256sum "$RUNNER_TEMP/primary4-recovery/BASIC_FOUR.zip" | awk '{print $1}')"
+          expected="69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5"
+          [[ "$actual" == "$expected" ]] || { echo "Primary 4 archive SHA-256 mismatch: $actual" >&2; exit 1; }
+          unzip -t "$RUNNER_TEMP/primary4-recovery/BASIC_FOUR.zip"
+          echo "Verified Primary 4 original archive SHA-256: $actual"
+      - name: Extract recursive original-source inventory and fingerprints
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y antiword
+          python - <<'PY'
+          import csv, hashlib, io, json, os, pathlib, subprocess, zipfile, xml.etree.ElementTree as ET
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'primary4-recovery'
+          out=root/'inventory'; out.mkdir(exist_ok=True)
+          records=[]
+          def walk(zf,prefix,depth):
+              bad=zf.testzip()
+              if bad: raise SystemExit('Corrupt ZIP member '+prefix+bad)
+              for info in zf.infolist():
+                  if info.is_dir(): continue
+                  data=zf.read(info); name=prefix+info.filename
+                  digest=hashlib.sha256(data).hexdigest()
+                  suffix=pathlib.PurePosixPath(info.filename).suffix.lower()
+                  status='UNSUPPORTED_BINARY'; text=''
+                  if suffix=='.docx':
+                      try:
+                          with zipfile.ZipFile(io.BytesIO(data)) as doc:
+                              xml=ET.fromstring(doc.read('word/document.xml'))
+                          ns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+                          text='\\n'.join(''.join(t.text or '' for t in p.findall('.//w:t',ns)).strip() for p in xml.findall('.//w:p',ns))
+                          status='EXTRACTED_DOCX'
+                      except Exception as exc: status='EXTRACTION_ERROR: '+str(exc)[:180]
+                  elif suffix=='.doc':
+                      target=root/('doc-'+hashlib.sha256(name.encode()).hexdigest()+'.doc')
+                      target.write_bytes(data)
+                      try:
+                          text=subprocess.run(['antiword',str(target)],capture_output=True,text=True,check=True).stdout
+                          status='EXTRACTED_DOC'
+                      except Exception as exc: status='EXTRACTION_ERROR: '+str(exc)[:180]
+                  elif suffix=='.zip' and depth<2:
+                      status='NESTED_ARCHIVE_AUDITED'
+                  text_name=''
+                  if text:
+                      text_name=hashlib.sha256(name.encode()).hexdigest()[:16]+'.txt'
+                      (out/text_name).write_text(text,encoding='utf-8')
+                  records.append({'member':name,'depth':depth,'bytes':len(data),'sha256':digest,'extension':suffix,'status':status,'text_file':text_name,'text_characters':len(text)})
+                  if suffix=='.zip' and depth<2:
+                      walk(zipfile.ZipFile(io.BytesIO(data)), 'nested/'+name+'__contents/', depth+1)
+          with zipfile.ZipFile(root/'BASIC_FOUR.zip') as z: walk(z,'',0)
+          (out/'inventory.json').write_text(json.dumps({'archive_sha256':'69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5','outer_member_count':44,'recursive_member_count':len(records),'records':records},indent=2))
+          with (out/'inventory.csv').open('w',newline='') as f:
+              w=csv.DictWriter(f,fieldnames=list(records[0]));w.writeheader();w.writerows(records)
+          errors=[r for r in records if r['status'].startswith('EXTRACTION_ERROR')]
+          print('Recursive members:',len(records))
+          print('Extracted text documents:',sum(r['status'].startswith('EXTRACTED_') for r in records))
+          print('Extraction errors:',len(errors))
+          for e in errors: print('EXTRACTION_ERROR',e['member'],e['sha256'],e['status'])
+          if errors: raise SystemExit('Primary 4 source extraction has unresolved errors')
+          PY
+      - name: Upload Primary 4 original-source evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: primary4-original-source-recovery-${ github.run_id }
+          path: ${ runner.temp }/primary4-recovery/
+          if-no-files-found: error
+          retention-days: 30
