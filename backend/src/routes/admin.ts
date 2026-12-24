@@ -1832,8 +1832,11 @@ router.post('/users/:id/restore-registration', async (req, res) => {
 // State registration is stored per school. Submission is pending by default;
 // only a global administrator can verify it. No state is inferred from address.
 router.get('/school-jurisdiction', requireGlobalAdmin, async (req, res) => {
-  const schoolCode = typeof req.query.school_code === 'string' ? req.query.school_code.trim() : '';
-  if (!schoolCode) return res.status(400).json({ error: 'school_code is required.' });
+  const requestedSchool = typeof req.query.school_code === 'string' ? req.query.school_code.trim() : undefined;
+  const scope = resolveAdminSchoolScope(req.user!, requestedSchool);
+  if (!scope.ok) return res.status(scope.status).json({ error: scope.error });
+  if (!req.user?.school_code || !scope.schoolCode) return res.status(400).json({ error: 'Select a school before accessing jurisdiction records.' });
+  const schoolCode = scope.schoolCode;
   try {
     const { rows } = await query(
       `SELECT s.code AS school_code, s.name AS school_name, j.country_code, j.state_code,
@@ -1854,13 +1857,18 @@ router.get('/school-jurisdiction', requireGlobalAdmin, async (req, res) => {
 
 router.put('/school-jurisdiction', requireGlobalAdmin, async (req, res) => {
   const body = req.body ?? {};
-  const schoolCode = typeof body.school_code === 'string' ? body.school_code.trim() : '';
+  const requestedSchool = typeof body.school_code === 'string' ? body.school_code.trim() : undefined;
+  const scope = resolveAdminSchoolScope(req.user!, requestedSchool);
+  if (!scope.ok) return res.status(scope.status).json({ error: scope.error });
+  if (!req.user?.school_code || !scope.schoolCode) return res.status(400).json({ error: 'Select a school before managing jurisdiction records.' });
+  const schoolCode = scope.schoolCode;
   const stateCode = typeof body.state_code === 'string' ? body.state_code.trim().toUpperCase() : '';
   const sourceReference = typeof body.source_reference === 'string' ? body.source_reference.trim() : '';
-  if (!schoolCode || !/^NG-[A-Z]{2}$/.test(stateCode) ||
+  const supportedStates = new Set(["NG-AB","NG-AD","NG-AK","NG-AN","NG-BA","NG-BY","NG-BE","NG-BO","NG-CR","NG-DE","NG-EB","NG-ED","NG-EK","NG-EN","NG-FC","NG-GO","NG-IM","NG-JI","NG-KD","NG-KN","NG-KT","NG-KE","NG-KO","NG-KW","NG-LA","NG-NA","NG-NI","NG-OG","NG-ON","NG-OS","NG-OY","NG-PL","NG-RI","NG-SO","NG-TA","NG-YO","NG-ZA"]);
+  if (!requestedSchool || !supportedStates.has(stateCode) ||
       Object.keys(body).some(key => !['school_code', 'state_code', 'source_reference'].includes(key)) ||
       sourceReference.length > 1000) {
-    return res.status(400).json({ error: 'Provide school_code, a Nigerian state_code (NG-XX), and an optional source_reference.' });
+    return res.status(400).json({ error: 'Provide the selected school_code, a supported Nigerian state_code, and an optional source_reference.' });
   }
   try {
     const result = await withTransaction(async client => {
@@ -1893,9 +1901,13 @@ router.put('/school-jurisdiction', requireGlobalAdmin, async (req, res) => {
 
 router.post('/school-jurisdiction/verify', requireGlobalAdmin, async (req, res) => {
   const body = req.body ?? {};
-  const schoolCode = typeof body.school_code === 'string' ? body.school_code.trim() : '';
-  if (!schoolCode || Object.keys(body).some(key => key !== 'school_code')) {
-    return res.status(400).json({ error: 'Provide only school_code.' });
+  const requestedSchool = typeof body.school_code === 'string' ? body.school_code.trim() : undefined;
+  const scope = resolveAdminSchoolScope(req.user!, requestedSchool);
+  if (!scope.ok) return res.status(scope.status).json({ error: scope.error });
+  if (!req.user?.school_code || !scope.schoolCode) return res.status(400).json({ error: 'Select a school before verifying jurisdiction records.' });
+  const schoolCode = scope.schoolCode;
+  if (!requestedSchool || Object.keys(body).some(key => key !== 'school_code')) {
+    return res.status(400).json({ error: 'Provide only the selected school_code.' });
   }
   try {
     const result = await withTransaction(async client => {
