@@ -170,6 +170,7 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
         res.end(JSON.stringify({ text: providerPayload }));
       });
     });
+    providerServer.listen(0, '127.0.0.1');
     const providerPort = await listen(providerServer);
     process.env.AI_AGENT_SERVICE_URL = 'http://127.0.0.1:' + providerPort;
     process.env.AI_AGENT_SERVICE_KEY = 'deterministic-ss1-test-adapter';
