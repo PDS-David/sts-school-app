@@ -45,9 +45,9 @@ function containsTopicTitle(block, topic) {
   const columnEnd = objectiveStarts.length ? Math.min(...objectiveStarts) : (header ? (header.search(/\bPERFORMANCE\b/i) >= 0 ? header.search(/\bPERFORMANCE\b/i) : header.search(/\bPERFORMAN\b/i)) : -1);
   if (columnEnd <= 0) return false;
   const cleanTopicCell = value => value
-    .replace(/\\s+(?:able\\s+to:|to:)\\s*$/i, '')
-    .replace(/\\s+\\d+\\.?\\s*$/, '')
-    .replace(/\\s+a$/i, '')
+    .replace(/\s+(?:able\s+to:|to:)\s*$/i, '')
+    .replace(/\s+\d+\.?\s*$/, '')
+    .replace(/\s+a$/i, '')
     .trim();
   const cells = lines.map(line => cleanTopicCell(line.slice(0, columnEnd)));
   const compactWanted = wanted.replace(/\s+/g, '');
@@ -272,7 +272,7 @@ test('the six outstanding JSS1 and SS1 topics have exact official source-page ma
     assert(topic.source_material.length > 500, `${expectedTopic.title}: source material must be substantive`);
     assert(topic.source_block_indices.length > 0, `${expectedTopic.title}: source block provenance is required`);
     assert(topic.pdf_learning_outcome.length > 0, `${expectedTopic.title}: official learning outcome is required`);
-    assert.match(topic.source_material, /Learning\\s+Outcomes?/i);
+    assert.match(topic.source_material, /Learning\s+Outcomes?/i);
   }
 });
 
