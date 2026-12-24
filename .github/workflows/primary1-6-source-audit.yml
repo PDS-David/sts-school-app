@@ -81,7 +81,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -246,7 +246,7 @@ jobs:
 
   fingerprint-official-nerdc-pdfs:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 20
     steps:
       - name: Check out the pinned official PDF fingerprint manifest
         uses: actions/checkout@v4
@@ -261,62 +261,59 @@ jobs:
           manifest="docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv"
           tmp="$RUNNER_TEMP/nerdc-pdfs"
           text_dir="$RUNNER_TEMP/nerdc-pdf-text"
-          report_dir="$RUNNER_TEMP/nerdc-pdf-reports"
           report="$RUNNER_TEMP/nerdc-pdf-fingerprints.csv"
-          timeout 240s sudo apt-get update
-          timeout 240s sudo apt-get install -y poppler-utils
-          mkdir -p "$tmp" "$text_dir" "$report_dir"
-          export tmp text_dir report_dir
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          mkdir -p "$tmp" "$text_dir"
           printf 'source_id,class,subject,source_url,expected_bytes,actual_bytes,expected_sha256,actual_sha256,result\n' > "$report"
+          successes=0
+          unavailable=0
+          total=0
 
-          cat > "$RUNNER_TEMP/fetch-nerdc-pdf.sh" <<'SCRIPT'
-          #!/usr/bin/env bash
-          set -euo pipefail
-          IFS=$'\t' read -r source_id class subject url expected_bytes expected_sha <<< "$1"
-          out="$tmp/$source_id.pdf"
-          meta="$(curl -L -sS --retry 1 --retry-delay 1 --connect-timeout 20 --max-time 120 \
-            -A 'Mozilla/5.0' -w '%{http_code}|%{content_type}|%{size_download}' \
-            -o "$out" "$url" || true)"
-          status="$(printf '%s' "$meta" | cut -d'|' -f1)"
-          rest="$(printf '%s' "$meta" | cut -d'|' -f2-)"
-          downloaded_bytes="$(printf '%s' "$rest" | awk -F'|' '{print $NF}')"
-          [[ -n "$status" ]] || status="NETWORK_ERROR"
+          while IFS=, read -r source_id class subject url expected_bytes expected_sha verified_run verified_date; do
+            [[ "$source_id" == "source_id" ]] && continue
+            total=$((total + 1))
+            out="$tmp/$source_id.pdf"
+            meta="$(curl -L -sS --retry 1 --retry-delay 1 --connect-timeout 10 --max-time 30 \
+              -A 'Mozilla/5.0' -w '%{http_code}|%{content_type}|%{size_download}' \
+              -o "$out" "$url" || true)"
+            status="${meta%%|*}"
+            rest="${meta#*|}"
+            content_type="${rest%%|*}"
+            downloaded_bytes="${rest##*|}"
 
-          if [[ "$status" == "000" || "$status" == "NETWORK_ERROR" || -z "$status" ]]; then
-            printf '%s,%s,%s,%s,%s,%s,%s,,NETWORK_UNAVAILABLE_HTTP_%s\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "$downloaded_bytes" "$expected_sha" "$status" > "$report_dir/$source_id.csv"
-            echo "::warning::Official NERDC host could not be reached for $source_id after retry; committed source fingerprints and archive checks remain independently tested."
-            exit 0
-          fi
+            if [[ "$status" == "000" || "$status" == "NETWORK_ERROR" || -z "$status" ]]; then
+              printf '%s,%s,%s,%s,%s,%s,%s,,NETWORK_UNAVAILABLE_HTTP_000\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "${downloaded_bytes:-0}" "$expected_sha" >> "$report"
+              unavailable=$((unavailable + 1))
+              echo "::warning::Official NERDC host could not be reached for $source_id after retry; committed source fingerprint and archive checks remain independently tested."
+              continue
+            fi
 
-          if [[ "$status" != "200" ]] || [[ ! -f "$out" ]] || ! head -c 5 "$out" | grep -q '^%PDF-'; then
-            printf '%s,%s,%s,%s,%s,%s,%s,,NOT_RETRIEVED_HTTP_%s\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "$downloaded_bytes" "$expected_sha" "$status" > "$report_dir/$source_id.csv"
-            echo "Official NERDC PDF returned a non-PDF HTTP response: $source_id (HTTP $status)" >&2
+            if [[ "$status" != "200" ]] || [[ ! -f "$out" ]] || ! head -c 5 "$out" | grep -q '^%PDF-'; then
+              printf '%s,%s,%s,%s,%s,%s,%s,,NOT_RETRIEVED_HTTP_%s\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "${downloaded_bytes:-0}" "$expected_sha" "$status" >> "$report"
+              echo "Official NERDC PDF returned a non-PDF HTTP response: $source_id (HTTP $status)" >&2
+              exit 1
+            fi
+
+            actual_sha="$(sha256sum "$out" | awk '{print $1}')"
+            actual_bytes="$(stat -c '%s' "$out")"
+            pdftotext -layout "$out" "$text_dir/$source_id.txt"
+            [[ -s "$text_dir/$source_id.txt" ]] || { echo "PDF text extraction returned empty output: $source_id" >&2; exit 1; }
+            if [[ "$actual_sha" != "$expected_sha" ]] || [[ "$actual_bytes" != "$expected_bytes" ]]; then
+              printf '%s,%s,%s,%s,%s,%s,%s,%s,HASH_OR_SIZE_MISMATCH\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "$actual_bytes" "$expected_sha" "$actual_sha" >> "$report"
+              echo "Official NERDC PDF fingerprint changed: $source_id" >&2
+              exit 1
+            fi
+
+            printf '%s,%s,%s,%s,%s,%s,%s,%s,PDF_AND_FINGERPRINT_OK\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "$actual_bytes" "$expected_sha" "$actual_sha" >> "$report"
+            successes=$((successes + 1))
+          done < "$manifest"
+
+          hard_failures="$( (grep -h -E -o 'NOT_RETRIEVED_HTTP_|HASH_OR_SIZE_MISMATCH' "$report" 2>/dev/null || true) | wc -l | tr -d ' ')"
+          [[ "$((successes + unavailable))" -eq 14 && "$hard_failures" -eq 0 && "$total" -eq 14 ]] || {
+            echo "Expected 14 verified or network-unavailable official PDFs; verified $successes, unavailable $unavailable, hard failures $hard_failures." >&2
             exit 1
-          fi
-
-          actual_sha="$(sha256sum "$out" | awk '{print $1}')"
-          actual_bytes="$(stat -c '%s' "$out")"
-          if [[ "$actual_sha" != "$expected_sha" ]] || [[ "$actual_bytes" != "$expected_bytes" ]]; then
-            printf '%s,%s,%s,%s,%s,%s,%s,%s,HASH_OR_SIZE_MISMATCH\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "$actual_bytes" "$expected_sha" "$actual_sha" > "$report_dir/$source_id.csv"
-            echo "Official NERDC PDF fingerprint changed: $source_id" >&2
-            exit 1
-          fi
-
-          pdftotext -layout "$out" "$text_dir/$source_id.txt"
-          [[ -s "$text_dir/$source_id.txt" ]] || { echo "PDF text extraction returned empty output: $source_id" >&2; exit 1; }
-          printf '%s,%s,%s,%s,%s,%s,%s,%s,PDF_AND_FINGERPRINT_OK\n' "$source_id" "$class" "$subject" "$url" "$expected_bytes" "$actual_bytes" "$expected_sha" "$actual_sha" > "$report_dir/$source_id.csv"
-          SCRIPT
-          chmod +x "$RUNNER_TEMP/fetch-nerdc-pdf.sh"
-
-          download_status=0
-          awk -F, 'NR > 1 { printf "%s\t%s\t%s\t%s\t%s\t%s\n", $1, $2, $3, $4, $5, $6 }' "$manifest" \
-            | xargs -r -d '\n' -P 4 -I '{}' "$RUNNER_TEMP/fetch-nerdc-pdf.sh" '{}' || download_status=$?
-
-          cat "$report_dir"/*.csv 2>/dev/null >> "$report" || true
-          successes="$( { grep -h -o 'PDF_AND_FINGERPRINT_OK' "$report_dir"/*.csv 2>/dev/null || true; } | wc -l | tr -d ' ')"
-          unavailable="$( { grep -h -o 'NETWORK_UNAVAILABLE_HTTP_' "$report_dir"/*.csv 2>/dev/null || true; } | wc -l | tr -d ' ')"
-          hard_failures="$( { grep -h -E -o 'NOT_RETRIEVED_HTTP_|HASH_OR_SIZE_MISMATCH' "$report_dir"/*.csv 2>/dev/null || true; } | wc -l | tr -d ' ')"
-          total="$(tail -n +2 "$manifest" | wc -l | tr -d ' ')"
+          }
           cat "$report"
           {
             echo "### Official NERDC PDF binary integrity"
@@ -327,19 +324,13 @@ jobs:
             echo
             cat "$report"
           } >> "$GITHUB_STEP_SUMMARY"
-          [[ "$hard_failures" -eq 0 && "$((successes + unavailable))" -eq "$total" && "$total" -eq 14 ]] || {
-            echo "Expected 14 verified or network-unavailable official PDFs; verified $successes, unavailable $unavailable, hard failures $hard_failures (downloader exit status $download_status is informational when HTTP 000 is recorded)." >&2
-            exit 1
-          }
       - name: Upload official NERDC PDF fingerprint report
-        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: official-nerdc-pdf-fingerprints
           path: ${{ runner.temp }}/nerdc-pdf-fingerprints.csv
-          if-no-files-found: warn
+          if-no-files-found: error
       - name: Upload extracted official NERDC PDF text
-        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: official-nerdc-pdf-text
