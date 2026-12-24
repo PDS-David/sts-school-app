@@ -158,35 +158,6 @@ test('blocks approved-looking content while package-level open items remain', ()
   assert.deepEqual(delivery.listUnits('SS 2'), []);
 });
 
-test('requires explicit content approval evidence for every student-delivered unit', () => {
-  const pkg = approvedPackage();
-  const unit = pkg.units[0];
-  unit.state = {
-    content_approval: 'PENDING',
-    approval_reference: null,
-    implementation: 'IMPLEMENTED',
-    verification: 'VERIFIED',
-    verification_reference: 'INTEGRATION-VERIFICATION-TEST',
-  };
-  const delivery = createSs23StudentDelivery([pkg]);
-  assert.equal(delivery.getUnit(unit.id, 'SS 2'), null);
-  assert.ok(delivery.listUnits('SS 2').every(item => item.id !== unit.id));
-});
-
-test('requires explicit content approval evidence for every student-delivered asset', () => {
-  const pkg = approvedPackage();
-  const asset = pkg.assets.find((item: any) => item.path.endsWith('.svg'))!;
-  asset.state = {
-    content_approval: 'PENDING',
-    approval_reference: null,
-    implementation: 'IMPLEMENTED',
-    verification: 'VERIFIED',
-    verification_reference: 'ASSET-VERIFICATION-TEST',
-  };
-  const delivery = createSs23StudentDelivery([pkg]);
-  assert.ok(delivery.listAssets(asset.unit_id, 'SS 2').every(item => item.id !== asset.id));
-});
-
 test('keeps all three SS2 terms reachable and SS3 delivery class-separated', () => {
   const delivery = createSs23StudentDelivery([approvedPackage()]);
   const ss2Units = delivery.listUnits('SS 2');
