@@ -65,17 +65,14 @@ The activation command reads and verifies only those three source bundles, stage
 
 NERDC does not allocate these JSS1 topics to school terms. The activation path deliberately stores `term_id=NULL` and `term_label=NULL`; it does not invent a term. Existing term-PIN policy is preserved: an unallocated topic is not exempted from the school's term-PIN gate. Topic order follows the verified NERDC source order.
 
-Run from the `backend` directory after the migrations have been applied and the database connection points to the intended STS environment:
+Run from the repository root after the migrations have been applied and the database connection points to the intended STS environment:
 
 ```bash
-npm run db:nerdc-source-material -- --apply --activate-package JSS1_CRS,JSS1_PHE,JSS1_SOCIAL_CITIZENSHIP
+cd backend
+CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN npm run db:nerdc-source-material -- --apply --activate-package JSS1_CRS,JSS1_PHE,JSS1_SOCIAL_CITIZENSHIP
 ```
 
-For production, the existing explicit environment confirmation remains required:
-
-```bash
-CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN
-```
+The environment confirmation is an execution safeguard for a production database write, not a curriculum-content approval gate. The importer remains read-only unless `--apply` is supplied.
 
 The command stages only the three requested JSS1 bundles when activation IDs are supplied; it does not stage the other 27 accepted bundles. The generic importer does not activate SS1 English. SS1 English remains on its separate SS1 subject-package delivery path, where the mood/tone/purpose supplement is included and authenticated student-delivery tests cover it. Its first-term package grouping is explicitly provisional because the NERDC source does not specify a term.
 
