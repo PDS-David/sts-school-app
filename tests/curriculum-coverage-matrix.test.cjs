@@ -71,6 +71,8 @@ test('12-class curriculum coverage matrix accounts for every class and subject r
   };
 
   assert.equal(rows.length, 222);
+  assert.ok(Object.hasOwn(rows[0], 'choice_group'));
+  assert.ok(Object.hasOwn(rows[0], 'choice_option'));
   assert.deepEqual(
     Object.fromEntries(
       Object.entries(expectedCounts).map(([className, expected]) => [
