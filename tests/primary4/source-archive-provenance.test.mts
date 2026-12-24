@@ -11,7 +11,7 @@ const exported = JSON.parse(await readFile(resolve(repoRoot, 'tests/fixtures/pri
 const sha256 = (value: Uint8Array | string) =>
   createHash('sha256').update(value).digest('hex');
 const normalize = (value: string) =>
-  value.normalize('NFKC')
+  value.replace(/\\n/g, '\n').normalize('NFKC')
     .replace(/[\u2022\u25AA\u25E6\u25CF\u25A0\u25C6\u00B7]/g, ' ')
     .replace(/\s+/g, ' ').trim().toLocaleLowerCase('en');
 
