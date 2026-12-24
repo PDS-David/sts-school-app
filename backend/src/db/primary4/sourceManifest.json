@@ -50,7 +50,19 @@
       "source_sha256": "b2b89a9791ab716f82d932149be7ebffdbc1b5440e4a9720e7630c246b8826b7",
       "source_chars": 2795,
       "source_words": 460,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4 IST TERM AGRIC.docx",
+        "archive_member_sha256": "843a04136b70713c8eaa4e9ea7e33badf20cc8cf9290227614af91f20a1ad8ea",
+        "extracted_text_path": "inventory/560f27ed47fbd8d6.txt",
+        "extracted_text_sha256": "782e96f6c675ed40e4c663b35164c4e375f9674041b0d8118a354fef440d8417",
+        "source_reference_sha256": "b2b89a9791ab716f82d932149be7ebffdbc1b5440e4a9720e7630c246b8826b7",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "tests/fixtures/primary4/topic-300-original-document-excerpt.txt",
+        "matched": true
+      }
     },
     {
       "id": 301,
@@ -83,7 +95,19 @@
       "source_sha256": "c0707755854edfb5387151467560bd2232d768fbf3c592a03ea435857135fd5b",
       "source_chars": 4037,
       "source_words": 667,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4 IST TERM AGRIC.docx",
+        "archive_member_sha256": "843a04136b70713c8eaa4e9ea7e33badf20cc8cf9290227614af91f20a1ad8ea",
+        "extracted_text_path": "inventory/560f27ed47fbd8d6.txt",
+        "extracted_text_sha256": "782e96f6c675ed40e4c663b35164c4e375f9674041b0d8118a354fef440d8417",
+        "source_reference_sha256": "c0707755854edfb5387151467560bd2232d768fbf3c592a03ea435857135fd5b",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "tests/fixtures/primary4/topic-303-original-document-excerpt.txt",
+        "matched": true
+      }
     },
     {
       "id": 304,
@@ -127,7 +151,19 @@
       "source_sha256": "fe535ae0c44c0a05523b4004d44edd4f4f1dc8156aa2c811c6ff159309ed4080",
       "source_chars": 2035,
       "source_words": 300,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4 IST TERM AGRIC.docx",
+        "archive_member_sha256": "843a04136b70713c8eaa4e9ea7e33badf20cc8cf9290227614af91f20a1ad8ea",
+        "extracted_text_path": "inventory/560f27ed47fbd8d6.txt",
+        "extracted_text_sha256": "782e96f6c675ed40e4c663b35164c4e375f9674041b0d8118a354fef440d8417",
+        "source_reference_sha256": "fe535ae0c44c0a05523b4004d44edd4f4f1dc8156aa2c811c6ff159309ed4080",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "tests/fixtures/primary4/topic-307-original-document-excerpt.txt",
+        "matched": true
+      }
     },
     {
       "id": 332,
@@ -391,7 +427,19 @@
       "source_sha256": "526f2e5e1d59fcc7de1c4d4be35c4ee816cd7d1daa7319eee72cbe6711a058aa",
       "source_chars": 9096,
       "source_words": 1303,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/1st termBasicscience4.docx",
+        "archive_member_sha256": "1d90f08b49197bdcb85f103916f8c0f21eaae81c184604760237b96426774503",
+        "extracted_text_path": "inventory/452f18d204ea3488.txt",
+        "extracted_text_sha256": "fc7d87733255056916150e497017876f29ad3d3f3eaad4dcbd25d83bf3f14e46",
+        "source_reference_sha256": "526f2e5e1d59fcc7de1c4d4be35c4ee816cd7d1daa7319eee72cbe6711a058aa",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "tests/fixtures/primary4/topic-220-original-document-excerpt.txt",
+        "matched": true
+      }
     },
     {
       "id": 221,
@@ -402,7 +450,19 @@
       "source_sha256": "7b667b5bd9399b2daeee956f3090220d83112bd01912201b27d0618632f58fbe",
       "source_chars": 3158,
       "source_words": 455,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/1st termBasicscience4.docx",
+        "archive_member_sha256": "1d90f08b49197bdcb85f103916f8c0f21eaae81c184604760237b96426774503",
+        "extracted_text_path": "inventory/452f18d204ea3488.txt",
+        "extracted_text_sha256": "fc7d87733255056916150e497017876f29ad3d3f3eaad4dcbd25d83bf3f14e46",
+        "source_reference_sha256": "7b667b5bd9399b2daeee956f3090220d83112bd01912201b27d0618632f58fbe",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "tests/fixtures/primary4/topic-221-original-document-excerpt.txt",
+        "matched": true
+      }
     },
     {
       "id": 222,
@@ -1987,7 +2047,19 @@
       "source_sha256": "656ff5a28b52ba2066ba4c0cf0f35aa8eefe1c5681412a486eebdfbaf85aa56e",
       "source_chars": 652,
       "source_words": 107,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4 Maths Ist term.docx",
+        "archive_member_sha256": "7f542fd6b9b3429e3fe0842c7fbdfea4e808ee27e2611884a969d01f32b0e8c5",
+        "extracted_text_path": "inventory/cd0a789eae9dfa02.txt",
+        "extracted_text_sha256": "51ffd1622485315e120a7093587e07fbb0d99daa7247a8fa9a7f0238e35fab82",
+        "source_reference_sha256": "656ff5a28b52ba2066ba4c0cf0f35aa8eefe1c5681412a486eebdfbaf85aa56e",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "tests/fixtures/primary4/topic-308-original-document-excerpt.txt",
+        "matched": true
+      }
     },
     {
       "id": 309,
@@ -1998,7 +2070,19 @@
       "source_sha256": "c00d8771234e062dea2ee66dc6cc23de0abdc98786a32a5cf429dbf61d5aef0b",
       "source_chars": 1253,
       "source_words": 225,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4 Maths Ist term.docx",
+        "archive_member_sha256": "7f542fd6b9b3429e3fe0842c7fbdfea4e808ee27e2611884a969d01f32b0e8c5",
+        "extracted_text_path": "inventory/cd0a789eae9dfa02.txt",
+        "extracted_text_sha256": "51ffd1622485315e120a7093587e07fbb0d99daa7247a8fa9a7f0238e35fab82",
+        "source_reference_sha256": "c00d8771234e062dea2ee66dc6cc23de0abdc98786a32a5cf429dbf61d5aef0b",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "tests/fixtures/primary4/topic-309-original-document-excerpt.txt",
+        "matched": true
+      }
     },
     {
       "id": 310,
@@ -2009,7 +2093,19 @@
       "source_sha256": "cbc13ff48282692be4e9c136da043649419f838a1e838f54d20acb412563bd00",
       "source_chars": 916,
       "source_words": 138,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4 Maths Ist term.docx",
+        "archive_member_sha256": "7f542fd6b9b3429e3fe0842c7fbdfea4e808ee27e2611884a969d01f32b0e8c5",
+        "extracted_text_path": "inventory/cd0a789eae9dfa02.txt",
+        "extracted_text_sha256": "51ffd1622485315e120a7093587e07fbb0d99daa7247a8fa9a7f0238e35fab82",
+        "source_reference_sha256": "cbc13ff48282692be4e9c136da043649419f838a1e838f54d20acb412563bd00",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "tests/fixtures/primary4/topic-310-original-document-excerpt.txt",
+        "matched": true
+      }
     },
     {
       "id": 311,
@@ -2020,7 +2116,19 @@
       "source_sha256": "1127d2dfec388a024a67af0588cda11d5d7efc9d05835fbf33aafb29c41a04c0",
       "source_chars": 839,
       "source_words": 141,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4 Maths Ist term.docx",
+        "archive_member_sha256": "7f542fd6b9b3429e3fe0842c7fbdfea4e808ee27e2611884a969d01f32b0e8c5",
+        "extracted_text_path": "inventory/cd0a789eae9dfa02.txt",
+        "extracted_text_sha256": "51ffd1622485315e120a7093587e07fbb0d99daa7247a8fa9a7f0238e35fab82",
+        "source_reference_sha256": "1127d2dfec388a024a67af0588cda11d5d7efc9d05835fbf33aafb29c41a04c0",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "tests/fixtures/primary4/topic-311-original-document-excerpt.txt",
+        "matched": true
+      }
     },
     {
       "id": 312,
@@ -2042,7 +2150,19 @@
       "source_sha256": "b35ae75487710573a4931dbf255f82694901013ab6451fe8660ef4703ff4123c",
       "source_chars": 684,
       "source_words": 92,
-      "review_flag": "SHORT_SOURCE_REVIEW"
+      "review_flag": "SHORT_SOURCE_REVIEW",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4 Maths Ist term.docx",
+        "archive_member_sha256": "7f542fd6b9b3429e3fe0842c7fbdfea4e808ee27e2611884a969d01f32b0e8c5",
+        "extracted_text_path": "inventory/cd0a789eae9dfa02.txt",
+        "extracted_text_sha256": "51ffd1622485315e120a7093587e07fbb0d99daa7247a8fa9a7f0238e35fab82",
+        "source_reference_sha256": "b35ae75487710573a4931dbf255f82694901013ab6451fe8660ef4703ff4123c",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "tests/fixtures/primary4/topic-313-original-document-excerpt.txt",
+        "matched": true
+      }
     },
     {
       "id": 314,
