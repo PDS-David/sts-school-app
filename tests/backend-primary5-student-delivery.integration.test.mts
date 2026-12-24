@@ -12,13 +12,13 @@ import { signAccess } from '../backend/src/utils/jwt.js';
 after(async () => { await pool.end(); });
 
 const mappings = [
-  { id: 1, subject: 'Cultural & Creative Arts', term: '1st Term', order: 1, title: 'TOPIC: ARTS', fixture: 'cca-arts-first-term.source.txt' },
-  { id: 34, subject: 'Mathematics', term: '1st Term', order: 1, title: 'Reading and Writing numbers up to One million in words And figures', fixture: 'mathematics-reading-numbers-first-term.source.txt' },
-  { id: 68, subject: 'Basic Science', term: '2nd Term', order: 1, title: 'DOMESTIC ANIMALS', fixture: 'basic-science-domestic-animals-second-term.source.txt' },
-  { id: 73, subject: 'Cultural & Creative Arts', term: '2nd Term', order: 1, title: 'Modelling', fixture: 'cca-modelling-second-term.source.txt' },
-  { id: 80, subject: 'Computer Studies', term: '2nd Term', order: 1, title: 'Care of the computer', fixture: 'computer-studies-care-computer-second-term.source.txt' },
-  { id: 144, subject: 'Cultural & Creative Arts', term: '3rd Term', order: 1, title: 'Arts and craft', fixture: 'cca-arts-and-craft.source.txt' },
-  { id: 170, subject: 'Social Studies', term: '3rd Term', order: 1, title: 'HOUSING', fixture: 'social-studies-housing-third-term.source.txt' },
+  { id: 1, subject: 'Cultural & Creative Arts', term: '1st Term', order: 1, title: 'TOPIC: ARTS', fixture: 'cca-arts-first-term.source.txt', verified: false },
+  { id: 34, subject: 'Mathematics', term: '1st Term', order: 1, title: 'Reading and Writing numbers up to One million in words And figures', fixture: 'mathematics-reading-numbers-first-term.source.txt', verified: false },
+  { id: 68, subject: 'Basic Science', term: '2nd Term', order: 1, title: 'DOMESTIC ANIMALS', fixture: 'basic-science-domestic-animals-second-term.source.txt', verified: true },
+  { id: 73, subject: 'Cultural & Creative Arts', term: '2nd Term', order: 1, title: 'Modelling', fixture: 'cca-modelling-second-term.source.txt', verified: true },
+  { id: 80, subject: 'Computer Studies', term: '2nd Term', order: 1, title: 'Care of the computer', fixture: 'computer-studies-care-computer-second-term.source.txt', verified: true },
+  { id: 144, subject: 'Cultural & Creative Arts', term: '3rd Term', order: 1, title: 'Arts and craft', fixture: 'cca-arts-and-craft.source.txt', verified: true },
+  { id: 170, subject: 'Social Studies', term: '3rd Term', order: 1, title: 'HOUSING', fixture: 'social-studies-housing-third-term.source.txt', verified: true },
 ] as const;
 
 async function createStudent(label: string, className: string) {
@@ -112,10 +112,15 @@ test('authenticated Primary 5 students receive only exact source-matched topics 
 
     for (const mapping of mappings) {
       const topic = byId.get(mapping.id);
-      assert.ok(topic, 'authenticated student did not receive mapped topic ' + mapping.id);
-      assert.equal(topic.primary5_delivery?.status, 'source-match', mapping.title);
-      assert.equal(topic.primary5_delivery?.review_required, true, 'CONTENT_PRESENT must not be promoted to owner approval');
-      assert.equal(topic.primary5_delivery?.review_flag, 'CONTENT_PRESENT');
+      assert.ok(topic, 'authenticated student did not receive mapped or withheld topic ' + mapping.id);
+      assert.equal(topic.primary5_delivery?.status, mapping.verified ? 'source-match' : 'withheld', mapping.title);
+      if (mapping.verified) {
+        assert.equal(topic.primary5_delivery?.review_required, true, 'CONTENT_PRESENT must not be promoted to owner approval');
+        assert.equal(topic.primary5_delivery?.review_flag, 'CONTENT_PRESENT');
+      } else {
+        assert.equal(topic.summary, null, 'unverified archive source must not expose stale generated content');
+        assert.equal(topic.generated_assessment_id, null);
+      }
       assert.equal('source_reference' in topic, false, 'raw teacher source text must not be returned to students');
       assert.equal('source_file' in topic, false, 'internal source member path must not be returned to students');
     }
@@ -128,11 +133,13 @@ test('authenticated Primary 5 students receive only exact source-matched topics 
       assert.equal(topic.summary, null);
     }
 
-    await query("UPDATE topics SET title='Tampered title' WHERE id=$1", [mappings[0].id]);
+    const verifiedMapping = mappings.find(mapping => mapping.verified);
+    assert.ok(verifiedMapping);
+    await query("UPDATE topics SET title='Tampered title' WHERE id=$1", [verifiedMapping.id]);
     const mismatchedResponse = await getTopics(student.token);
     assert.equal(mismatchedResponse.status, 200);
     const mismatchedPayload = await mismatchedResponse.json() as { topics: Array<Record<string, any>> };
-    const tampered = mismatchedPayload.topics.find(topic => Number(topic.id) === mappings[0].id);
+    const tampered = mismatchedPayload.topics.find(topic => Number(topic.id) === verifiedMapping.id);
     assert.ok(tampered);
     assert.equal(tampered.primary5_delivery?.status, 'withheld');
     assert.equal(tampered.summary, null);
