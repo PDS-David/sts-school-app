@@ -1881,7 +1881,7 @@ router.put('/school-jurisdiction', requireGlobalAdmin, async (req, res) => {
          ON CONFLICT (school_code) DO UPDATE
            SET state_code=EXCLUDED.state_code, verification_status='PENDING',
                source_reference=EXCLUDED.source_reference, verified_by=NULL, verified_at=NULL, updated_at=now()
-         RETURNING school_code, country_code, state_code, verification_status, source_reference, verified_at`,
+         RETURNING school_code, country_code, state_code, verification_status, source_reference, verified_by, verified_at`,
         [schoolCode, stateCode, sourceReference],
       );
       await auditInTransaction(
