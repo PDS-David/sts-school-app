@@ -19,7 +19,7 @@ const expectedVersions=readdirSync(new URL('../backend/migrations/',import.meta.
   .filter((version):version is string=>Boolean(version))
   .sort();
 
-test('production migration runner applies the complete PostgreSQL 18 sequence through all current migrations', {
+test('PostgreSQL 18 migrations and JSS1 source-package activation preserve legacy topics', {
   skip:!connectionString?'TEST_DATABASE_URL is not configured (disposable PostgreSQL database required).':false,
 },async()=>{
   const admin=new Client({connectionString});
