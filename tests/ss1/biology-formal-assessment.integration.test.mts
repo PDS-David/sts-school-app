@@ -24,6 +24,9 @@ if (!approvedLesson) throw new Error('The exact approved SS1 Biology package les
 
 after(async () => { await pool.end(); });
 
+const fetchWithTimeout = (url: string, init?: RequestInit) =>
+  fetch(url, { ...init, signal: AbortSignal.timeout(15_000) });
+
 async function listen(server: Server): Promise<number> {
   await new Promise<void>((resolve, reject) => {
     server.once('listening', resolve);
@@ -106,7 +109,7 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
     const apiPort = await listen(apiServer);
     const baseUrl = 'http://127.0.0.1:' + apiPort + '/learning';
 
-    const mcqResponse = await fetch(baseUrl + '/questions', {
+    const mcqResponse = await fetchWithTimeout(baseUrl + '/questions', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + admin.token, 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -119,7 +122,7 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
     assert.equal(mcqResponse.status, 201);
     mcqId = Number(((await mcqResponse.json()) as { question: { id: number } }).question.id);
 
-    const essayResponse = await fetch(baseUrl + '/questions', {
+    const essayResponse = await fetchWithTimeout(baseUrl + '/questions', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + admin.token, 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -130,7 +133,7 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
     assert.equal(essayResponse.status, 201);
     essayId = Number(((await essayResponse.json()) as { question: { id: number } }).question.id);
 
-    const createAssessment = await fetch(baseUrl + '/assessments', {
+    const createAssessment = await fetchWithTimeout(baseUrl + '/assessments', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + admin.token, 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -145,7 +148,7 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
     assert.equal(Number(assessment.total_marks), 6);
     assert.equal(assessment.status, 'draft');
 
-    const publish = await fetch(baseUrl + '/assessments/' + assessmentId + '/status', {
+    const publish = await fetchWithTimeout(baseUrl + '/assessments/' + assessmentId + '/status', {
       method: 'PUT',
       headers: { Authorization: 'Bearer ' + admin.token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ status: 'open' }),
@@ -178,7 +181,7 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
       originalLog(...args);
     };
 
-    const studentQuestions = await fetch(baseUrl + '/assessments/' + assessmentId + '/questions', {
+    const studentQuestions = await fetchWithTimeout(baseUrl + '/assessments/' + assessmentId + '/questions', {
       headers: { Authorization: 'Bearer ' + student.token },
     });
     assert.equal(studentQuestions.status, 200);
@@ -187,12 +190,12 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
     assert.equal(studentQuestionPayload.questions.some(question => 'correct_keys' in question), false,
       'correct answer keys must never be sent to students');
 
-    const unauthorizedQuestions = await fetch(baseUrl + '/assessments/' + assessmentId + '/questions', {
+    const unauthorizedQuestions = await fetchWithTimeout(baseUrl + '/assessments/' + assessmentId + '/questions', {
       headers: { Authorization: 'Bearer ' + otherClassStudent.token },
     });
     assert.equal(unauthorizedQuestions.status, 404, 'a student in another class must not access SS1 assessment content');
 
-    const submit = await fetch(baseUrl + '/assessments/' + assessmentId + '/submit', {
+    const submit = await fetchWithTimeout(baseUrl + '/assessments/' + assessmentId + '/submit', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + student.token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ answers: {
@@ -207,14 +210,14 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
     assert.equal(Number(submitted.submission.total_score), 4);
     assert.equal(submitted.submission.fully_graded, false, 'AI essay marks remain provisional until admin review');
 
-    const duplicateSubmit = await fetch(baseUrl + '/assessments/' + assessmentId + '/submit', {
+    const duplicateSubmit = await fetchWithTimeout(baseUrl + '/assessments/' + assessmentId + '/submit', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + student.token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ answers: { [mcqId]: 'A', [essayId]: 'repeat' } }),
     });
     assert.equal(duplicateSubmit.status, 409, 'a duplicate submission must preserve the original result');
 
-    const studentPendingAnswers = await fetch(baseUrl + '/submissions/' + submissionId + '/answers', {
+    const studentPendingAnswers = await fetchWithTimeout(baseUrl + '/submissions/' + submissionId + '/answers', {
       headers: { Authorization: 'Bearer ' + student.token },
     });
     assert.equal(studentPendingAnswers.status, 200);
@@ -225,12 +228,12 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
     assert.equal(pendingEssay.awarded_points, null);
     assert.equal(pendingEssay.ai_feedback, null, 'students must not see provisional AI marks or feedback before review');
 
-    const crossStudentAnswers = await fetch(baseUrl + '/submissions/' + submissionId + '/answers', {
+    const crossStudentAnswers = await fetchWithTimeout(baseUrl + '/submissions/' + submissionId + '/answers', {
       headers: { Authorization: 'Bearer ' + secondStudent.token },
     });
     assert.equal(crossStudentAnswers.status, 403, 'a student cannot retrieve another student’s assessment result');
 
-    const adminAnswersResponse = await fetch(baseUrl + '/submissions/' + submissionId + '/answers', {
+    const adminAnswersResponse = await fetchWithTimeout(baseUrl + '/submissions/' + submissionId + '/answers', {
       headers: { Authorization: 'Bearer ' + admin.token },
     });
     assert.equal(adminAnswersResponse.status, 200);
@@ -253,14 +256,14 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
     }));
 
     const essayAnswerId = Number(aiEssay.id);
-    const review = await fetch(baseUrl + '/submissions/' + submissionId + '/answers/' + essayAnswerId + '/review', {
+    const review = await fetchWithTimeout(baseUrl + '/submissions/' + submissionId + '/answers/' + essayAnswerId + '/review', {
       method: 'PUT',
       headers: { Authorization: 'Bearer ' + admin.token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ awarded_points: 3 }),
     });
     assert.equal(review.status, 200);
 
-    const finalStudentAnswers = await fetch(baseUrl + '/submissions/' + submissionId + '/answers', {
+    const finalStudentAnswers = await fetchWithTimeout(baseUrl + '/submissions/' + submissionId + '/answers', {
       headers: { Authorization: 'Bearer ' + student.token },
     });
     assert.equal(finalStudentAnswers.status, 200);
@@ -269,9 +272,9 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
     assert.ok(finalEssay);
     assert.equal(finalEssay.grading_status, 'teacher_reviewed');
     assert.equal(Number(finalEssay.awarded_points), 3);
-    assert.match(finalEssay.ai_feedback, /cell membrane controls movement/i);
+    assert.match(finalEssay.ai_feedback, /saprotroph digests dead material externally/i);
 
-    const studentAssessmentList = await fetch(baseUrl + '/assessments', {
+    const studentAssessmentList = await fetchWithTimeout(baseUrl + '/assessments', {
       headers: { Authorization: 'Bearer ' + student.token },
     });
     assert.equal(studentAssessmentList.status, 200);
@@ -281,7 +284,7 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
     assert.equal(listed.already_submitted, true);
     assert.equal(Number(listed.my_score), 4);
 
-    const adminResults = await fetch(baseUrl + '/assessments/' + assessmentId + '/results', {
+    const adminResults = await fetchWithTimeout(baseUrl + '/assessments/' + assessmentId + '/results', {
       headers: { Authorization: 'Bearer ' + admin.token },
     });
     assert.equal(adminResults.status, 200);
@@ -299,7 +302,7 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
     assert.equal(progress.rows[0].passed, true);
     assert.equal(Number(progress.rows[0].score_percent), 66.67);
 
-    const studentTopics = await fetch(baseUrl + '/topics?class_name=SS1', {
+    const studentTopics = await fetchWithTimeout(baseUrl + '/topics?class_name=SS1', {
       headers: { Authorization: 'Bearer ' + student.token },
     });
     assert.equal(studentTopics.status, 200);
@@ -308,7 +311,7 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
     assert.ok(completedTopic);
     assert.equal(completedTopic.completed, true);
 
-    const secondStudentTopics = await fetch(baseUrl + '/topics?class_name=SS1', {
+    const secondStudentTopics = await fetchWithTimeout(baseUrl + '/topics?class_name=SS1', {
       headers: { Authorization: 'Bearer ' + secondStudent.token },
     });
     assert.equal(secondStudentTopics.status, 200);
@@ -317,7 +320,7 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
     assert.ok(otherProgress);
     assert.equal(otherProgress.completed, false, 'one student’s progress must not appear in another student’s topic list');
 
-    const studentResultsDenied = await fetch(baseUrl + '/assessments/' + assessmentId + '/results', {
+    const studentResultsDenied = await fetchWithTimeout(baseUrl + '/assessments/' + assessmentId + '/results', {
       headers: { Authorization: 'Bearer ' + student.token },
     });
     assert.equal(studentResultsDenied.status, 403, 'students cannot access the class-wide results endpoint');
