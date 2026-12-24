@@ -5,6 +5,7 @@ import { Card, SectionHeader, Btn } from '../components/UI';
 import { getSecureItem } from '../api/secureTokenStorage';
 import { LessonImage } from './TopicDetailScreen';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
+import { markCurriculumPractice } from '../utils/curriculumPractice';
 
 export default function Ss1PackageLessonScreen({ route, navigation }: any) {
   const { lesson } = route.params as { lesson: any };
@@ -18,6 +19,7 @@ export default function Ss1PackageLessonScreen({ route, navigation }: any) {
   const [completed, setCompleted] = useState(!!lesson.completed);
   const [completing, setCompleting] = useState(false);
   const [progressError, setProgressError] = useState<string | null>(null);
+  const practiceResults = generatedLesson ? markCurriculumPractice(generatedLesson.practice_questions, selectedAnswers) : [];
   useEffect(() => {
     let active = true;
     getSecureItem('access_token').then(value => { if (active) setToken(value); }).catch(() => {});
@@ -142,10 +144,10 @@ export default function Ss1PackageLessonScreen({ route, navigation }: any) {
                 {practiceMarked ? (
                   <View style={styles.answer}>
                     <Text style={styles.answerText}>
-                      {question.correct_keys.includes(selectedAnswers[index]) ? 'Correct.' : 'Not quite.'}
-                      {' '}Correct answer: {question.correct_keys.join(', ')}
+                      {practiceResults[index]?.isCorrect ? 'Correct.' : 'Not quite.'}
+                      {' '}Correct answer: {practiceResults[index]?.correctKeys.join(', ')}
                     </Text>
-                    <Text style={styles.answerText}>{question.explanation}</Text>
+                    <Text style={styles.answerText}>{practiceResults[index]?.explanation}</Text>
                   </View>
                 ) : null}
               </View>
@@ -158,7 +160,7 @@ export default function Ss1PackageLessonScreen({ route, navigation }: any) {
             />
             {practiceMarked ? (
               <Text style={styles.practiceScore}>
-                Score: {generatedLesson.practice_questions.filter((question: any, index: number) => question.correct_keys.includes(selectedAnswers[index])).length}
+                Score: {practiceResults.filter(result => result.isCorrect).length}
                 {' / '}{generatedLesson.practice_questions.length}
               </Text>
             ) : (
