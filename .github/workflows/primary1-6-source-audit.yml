@@ -107,6 +107,17 @@ jobs:
       - name: Verify committed source bundle fingerprints and provenance
         run: |
           node --test tests/nerdc-topic-source-material.test.mjs
+      - name: Rebuild Primary 2 owner-uploaded source bundles from committed page-preserving text
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/p2-source-bundles"
+          node scripts/build-nerdc-topic-source-material.mjs \
+            --text-dir docs/curriculum/nerdc-source-material/source-text \
+            --output-dir "$out" \
+            --only P2_CCA,P2_SOCIAL_CITIZENSHIP
+          diff -u docs/curriculum/nerdc-source-material/P2_CCA.json "$out/P2_CCA.json"
+          diff -u docs/curriculum/nerdc-source-material/P2_SOCIAL_CITIZENSHIP.json "$out/P2_SOCIAL_CITIZENSHIP.json"
       - name: Run Primary 1-6 source-resolution and inventory tests
         working-directory: backend
         run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts ../tests/secondary-nerdc-register.test.mts ../tests/nerdc-topic-source-material.test.mjs ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts
