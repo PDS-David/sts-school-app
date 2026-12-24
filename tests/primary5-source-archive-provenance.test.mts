@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const manifest = JSON.parse(await readFile(resolve(repoRoot, 'backend/src/db/primary5/sourceManifest.json'), 'utf8'));
+const mappings = [
+  { id: 1, fixture: 'cca-arts-first-term.source.txt' },
+  { id: 34, fixture: 'mathematics-reading-numbers-first-term.source.txt' },
+  { id: 68, fixture: 'basic-science-domestic-animals-second-term.source.txt' },
+  { id: 73, fixture: 'cca-modelling-second-term.source.txt' },
+  { id: 80, fixture: 'computer-studies-care-computer-second-term.source.txt' },
+  { id: 144, fixture: 'cca-arts-and-craft.source.txt' },
+  { id: 170, fixture: 'social-studies-housing-third-term.source.txt' },
+];
+
+const sha256 = (value: Uint8Array | string) =>
+  createHash('sha256').update(value).digest('hex');
+const normalize = (value: string) =>
+  value.replace(/\\n/g, '\n').normalize('NFKC').replace(/\s+/g, ' ').trim().toLocaleLowerCase('en');
+
+test('seven Primary 5 topic source texts are exact normalized excerpts of fingerprinted original archive members', async () => {
+  const recoveryDir = process.env.PRIMARY5_RECOVERY_DIR;
+  assert.ok(recoveryDir, 'workflow must supply the downloaded original archive recovery artifact');
+  const inventory = JSON.parse(await readFile(resolve(recoveryDir, 'inventory.json'), 'utf8'));
+  assert.equal(inventory.archive_sha256, manifest.archive.sha256);
+  assert.equal(inventory.outer_member_count, 46);
+  assert.equal(inventory.audited_member_count, 73);
+
+  assert.equal(mappings.length, 7);
+  for (const mapping of mappings) {
+    const record = manifest.records.find((item: any) => item.id === mapping.id);
+    assert.ok(record, 'missing Primary 5 manifest record ' + mapping.id);
+    assert.equal(record.review_flag, 'CONTENT_PRESENT', 'source verification must not auto-approve owner release');
+    assert.equal(record.source_text_match_method, 'NORMALIZED_CONTIGUOUS_SUBSTRING');
+    assert.equal(record.source_text_match_verified, true);
+
+    const member = inventory.records.find((item: any) =>
+      item.archive_member === record.source_archive_member && item.sha256 === record.source_binary_sha256);
+    assert.ok(member, 'original archive member fingerprint not found for topic ' + mapping.id);
+    assert.equal(member.extraction_status, 'EXTRACTED_DOC');
+    assert.equal(member.text_file, record.source_extracted_text_file.split('/').at(-1));
+
+    const extractedPath = resolve(recoveryDir, record.source_extracted_text_file);
+    const extractedBytes = await readFile(extractedPath);
+    assert.equal(sha256(extractedBytes), record.source_extracted_text_sha256,
+      'extracted source text fingerprint changed for topic ' + mapping.id);
+    const sourceReference = await readFile(resolve(repoRoot, 'tests/fixtures/primary5/' + mapping.fixture), 'utf8');
+    assert.equal(sha256(sourceReference), record.source_sha256,
+      'production source_reference fixture fingerprint changed for topic ' + mapping.id);
+    assert.ok(normalize(extractedBytes.toString('utf8')).includes(normalize(sourceReference)),
+      'topic source_reference is not a normalized contiguous excerpt of its original archive member: ' + mapping.id);
+  }
+});
