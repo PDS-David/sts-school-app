@@ -11,6 +11,7 @@ on:
       - "tests/backend-primary4-student-delivery.integration.test.mts"
       - "tests/fixtures/primary4/**"
       - "tests/backend-learning-content-reference-scope.integration.test.mts"
+      - "tests/backend-student-learning-12-class.db.test.mts"
       - "tests/backend-ss23-student-delivery.integration.test.mts"
       - ".github/workflows/backend-learning-content-reference-scope.yml"
 
@@ -59,8 +60,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Bootstrap disposable PostgreSQL schema
         run: npm run db:bootstrap --workspace=backend
-      - name: Run learning content and SS23 student-delivery HTTP regressions
-        run: node --import tsx --test tests/backend-learning-content-reference-scope.integration.test.mts tests/backend-ss23-student-delivery.integration.test.mts
+      - name: Run learning content, SS23 and 12-class student journey HTTP regressions
+        run: node --import tsx --test tests/backend-learning-content-reference-scope.integration.test.mts tests/backend-ss23-student-delivery.integration.test.mts tests/backend-student-learning-12-class.db.test.mts
       - name: Verify Primary 4 source provenance and authenticated student delivery
         run: node --import tsx --test tests/primary4/source-delivery.test.mts tests/backend-primary4-student-delivery.integration.test.mts
       - name: Run topic asset delivery, school ownership and tamper regressions
