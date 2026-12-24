@@ -2,7 +2,7 @@ name: Backend learning content reference scope
 
 on:
   pull_request:
-    branches: [master]
+    branches: [master, integration/curriculum-release-20261224]
     paths:
       - "backend/src/routes/learning.ts"
       - "backend/src/utils/primary4Delivery.ts"
@@ -13,6 +13,10 @@ on:
       - "tests/backend-learning-content-reference-scope.integration.test.mts"
       - "tests/backend-student-learning-12-class.db.test.mts"
       - "tests/backend-ss23-student-delivery.integration.test.mts"
+      - "docs/curriculum/primary1-completion/**"
+      - "docs/curriculum/nerdc-source-material/P1_*.json"
+      - "tests/primary1-curriculum-inventory.test.cjs"
+      - "tests/primary1-former-scheme-archive.test.cjs"
       - ".github/workflows/backend-learning-content-reference-scope.yml"
 
 permissions:
@@ -60,6 +64,10 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Bootstrap disposable PostgreSQL schema
         run: npm run db:bootstrap --workspace=backend
+      - name: Reassemble and extract Primary 1 original archive for source evidence tests
+        run: node scripts/audit-primary1-source-archive.mjs
+      - name: Verify Primary 1 NERDC inventory and former-scheme archive reconciliation
+        run: node --test tests/primary1-curriculum-inventory.test.cjs tests/primary1-former-scheme-archive.test.cjs
       - name: Run learning content, SS23 and 12-class student journey HTTP regressions
         run: node --import tsx --test --test-concurrency=1 tests/backend-learning-content-reference-scope.integration.test.mts tests/backend-ss23-student-delivery.integration.test.mts tests/backend-student-learning-12-class.db.test.mts
       - name: Verify Primary 4 source provenance and authenticated student delivery

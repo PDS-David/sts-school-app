@@ -1,0 +1,44 @@
+name: Primary 1 curriculum inventory
+on:
+  pull_request:
+    paths:
+      - 'docs/curriculum/primary1-completion/**'
+      - 'docs/curriculum/nerdc-source-material/P1_*.json'
+      - 'tests/primary1-curriculum-inventory.test.cjs'
+      - 'scripts/audit-primary1-source-archive.mjs'
+      - 'docs/curriculum/source-archives/primary/BASIC_ONE-20260507T065845Z-3-001.zip.part000'
+      - 'docs/curriculum/source-archives/primary/BASIC_ONE-20260507T065845Z-3-001.zip.part001'
+      - 'tests/primary1-former-scheme-archive.test.cjs'
+      - '.github/workflows/primary1-curriculum-inventory.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'docs/curriculum/primary1-completion/**'
+      - 'docs/curriculum/nerdc-source-material/P1_*.json'
+      - 'tests/primary1-curriculum-inventory.test.cjs'
+      - 'tests/primary1-former-scheme-archive.test.cjs'
+      - 'scripts/audit-primary1-source-archive.mjs'
+      - 'docs/curriculum/source-archives/primary/BASIC_ONE-20260507T065845Z-3-001.zip.part000'
+      - 'docs/curriculum/source-archives/primary/BASIC_ONE-20260507T065845Z-3-001.zip.part001'
+      - '.github/workflows/primary1-curriculum-inventory.yml'
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked workspace dependencies
+        run: npm ci --ignore-scripts
+      - name: Reassemble and verify original Primary 1 archive; extract all nested source documents
+        run: node scripts/audit-primary1-source-archive.mjs
+      - name: Validate Primary 1 curriculum inventory
+        run: node --test tests/primary1-curriculum-inventory.test.cjs tests/primary1-former-scheme-archive.test.cjs
+      - name: Upload complete Primary 1 source extraction for reconciliation
+        uses: actions/upload-artifact@v4
+        with:
+          name: primary1-source-extraction
+          path: artifacts/primary1-source-extraction/
+          if-no-files-found: error
