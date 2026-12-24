@@ -29,6 +29,20 @@ test('learning subject API scopes active student, school and class before projec
   assert.match(route, /class_name=\$2 OR class_name IS NULL/);
 });
 
+test('active NERDC JSS1 packages replace legacy topic rows in the student subject and topic lists without inventing term allocation', async () => {
+  const route = await readFile(new URL('../backend/src/routes/learning.ts', import.meta.url), 'utf8');
+  const subjectHandler = route.slice(route.indexOf("router.get('/subjects'"), route.indexOf("router.get('/topics'"));
+  const topicHandler = route.slice(route.indexOf("router.get('/topics'"), route.indexOf("router.post('/topics/:id/lesson'"));
+  assert.match(subjectHandler, /t\.curriculum_source='LEGACY'/);
+  assert.match(subjectHandler, /FROM nerdc_curriculum_packages active_package/);
+  assert.match(subjectHandler, /active_package\.status='ACTIVE'/);
+  assert.match(topicHandler, /t\.curriculum_source='LEGACY'/);
+  assert.match(topicHandler, /FROM nerdc_curriculum_packages active_package/);
+  assert.match(topicHandler, /active_package\.status='ACTIVE'/);
+  assert.match(route, /topic\.term_label == null/);
+  assert.match(route, /group\[0\]\.term_label == null/);
+});
+
 test('adaptive practice consumes validated cached lessons and never raw imported source_reference', async () => {
   const route = await readFile(new URL('../backend/src/routes/classPractice.ts', import.meta.url), 'utf8');
   const context = await readFile(new URL('../backend/src/services/studentPracticeContext.ts', import.meta.url), 'utf8');
