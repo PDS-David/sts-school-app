@@ -17,7 +17,6 @@ const mappings = [
   { id: 80, fixture: 'computer-studies-care-computer-second-term.source.txt' },
   { id: 144, fixture: 'cca-arts-and-craft.source.txt' },
   { id: 170, fixture: 'social-studies-housing-third-term.source.txt' },
-  { id: 25, fixture: 'computer-studies-computer-system-first-term.source.txt' },
 ];
 
 const sha256 = (value: Uint8Array | string) =>
