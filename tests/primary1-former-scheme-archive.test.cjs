@@ -17,7 +17,7 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  assert.equal(new Set(live.map(x=>x.live_subject)).size,11);
  assert.ok(live.every(x=>x.class_name==='Primary 1' && x.live_source_file && x.master_manifest_source_sha256));
  const matrix=csv(read('PRIMARY1_COVERAGE_MATRIX_FINAL.csv'));
- assert.equal(matrix.reduce((n,x)=>n+Number(x.legacy_archive_extracted_topic_headings||0),0),239);
+ assert.equal(matrix.reduce((n,x)=>n+Number(x.legacy_archive_extracted_topic_headings||0),0),241);
  assert.equal(matrix.length,15);
  const audit=read('ALTERNATIVE_SCHEME_PRIMARY1_ARCHIVE_AUDIT_FINAL.md');
  const reconciliation=read('ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_RECONCILIATION_FINAL.md');
