@@ -131,7 +131,7 @@ test('an exact Primary 4 original-source match remains hidden until owner releas
   const assessment = await primary4AssessmentDeliverable(query, 91);
   assert.equal(assessment.ok, false);
   assert.match(assessment.reason, /withdrawn/i);
-  assert.ok(calls.some(sql => sql.includes('UPDATE assessments a SET status=\\'closed\\'')));
+  assert.ok(calls.some(sql => sql.includes("UPDATE assessments a SET status='closed'")));
 });
 
 test('source delivery does not match another class, school, subject, term, title, order or changed body', () => {
