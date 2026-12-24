@@ -6,7 +6,7 @@
     "basis": "User-supplied read-only database export primary4-topics-export.json",
     "source_documents_included": false,
     "original_archive_independently_rehashed": false,
-    "note": "The original archive container was independently recovered, its split parts were verified, the reconstructed archive SHA-256 was confirmed, and recursive document extraction completed with zero errors (run 51471309708). This verifies the container and its member bytes, but does NOT yet map individual exported topic source_reference values to the original Word documents. Keep original_archive_independently_rehashed=false until each topic's source text is tied to its exact original member and verified. Student delivery remains withheld.",
+    "note": "Original archive container fingerprint is verified. Topic 337 (Basic Science, 2nd Term, order 1, Composition of soil) is additionally tied to its exact original archive member: binary SHA-256 16bd62...; extracted text SHA-256 ac0ab9...; the complete exported source_reference SHA-256 d55d6e... is a normalized contiguous substring of the extracted original document. Other exported topics remain withheld until individually matched. Global original_archive_independently_rehashed remains false; per-topic proof is accepted only when all fields are present and the exact normalized substring test passes.",
     "original_archive_recovered": true,
     "original_archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
     "archive_recovery_run_id": 51471309708,
@@ -18,8 +18,9 @@
       "extracted_text_documents": 69,
       "extraction_errors": 0
     },
-    "source_to_topic_mapping_status": "NOT_COMPLETED",
-    "archive_container_fingerprint_verified": true
+    "source_to_topic_mapping_status": "PARTIAL",
+    "archive_container_fingerprint_verified": true,
+    "verified_topic_mapping_count": 1
   },
   "expected_subjects": [
     "Agricultural Science",
@@ -423,7 +424,19 @@
       "source_sha256": "d55d6eacc550ae54ad51956b5304fd7c6f6841b33cb96b17853915f6327ac44f",
       "source_chars": 2247,
       "source_words": 382,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx",
+        "archive_member_sha256": "16bd62fbe283e7ebed6b78efbd471208ab656ccc3b23302a2047a12000b25a37",
+        "extracted_text_path": "inventory/352441270629b4bb.txt",
+        "extracted_text_sha256": "ac0ab91f1c57e07965f132f29adcffba0df9007ce9a2e8651986119b398fc13b",
+        "source_reference_sha256": "d55d6eacc550ae54ad51956b5304fd7c6f6841b33cb96b17853915f6327ac44f",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "tests/fixtures/primary4/topic-337-original-document-excerpt.txt",
+        "matched": true
+      }
     },
     {
       "id": 338,
