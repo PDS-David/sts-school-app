@@ -50,19 +50,43 @@ test('production migration runner applies the complete PostgreSQL 18 sequence th
     assert.match(incrementalOutput,/Applied 0019 0019_pin_auth_sessions\.sql/);
     assert.match(incrementalOutput,/Applied 0020 0020_pin_gate_only_for_admin_issued_credentials\.sql/);
     assert.match(incrementalOutput,/Applied 0036 0036_school_state_jurisdictions\.sql/);
+    assert.match(incrementalOutput,/Applied 0037 0037_student_curriculum_practice_progress\.sql/);
 
     verifier=new Client({connectionString:target.toString()});
     await verifier.connect();
     const {rows}=await verifier.query('SELECT version,name FROM public.schema_migrations ORDER BY version');
-    assert.ok(expectedVersions.length>=36&&expectedVersions[0]==='0001'&&expectedVersions.at(-1)==='0036','the numbered sequence now includes migration 0036');
+    assert.ok(expectedVersions.length>=37&&expectedVersions[0]==='0001'&&expectedVersions.at(-1)==='0037','the numbered sequence now includes migration 0037');
     assert.deepEqual(rows.map((row:any)=>row.version),expectedVersions);
     assert.equal(rows.find((row:any)=>row.version==='0013')?.name,'0013_ai_class_practice.sql');
     assert.equal(rows.find((row:any)=>row.version==='0014')?.name,'0014_formal_online_examinations.sql');
     assert.equal(rows.find((row:any)=>row.version==='0019')?.name,'0019_pin_auth_sessions.sql');
     assert.equal(rows.find((row:any)=>row.version==='0020')?.name,'0020_pin_gate_only_for_admin_issued_credentials.sql');
     assert.equal(rows.find((row:any)=>row.version==='0036')?.name,'0036_school_state_jurisdictions.sql');
+    assert.equal(rows.find((row:any)=>row.version==='0037')?.name,'0037_student_curriculum_practice_progress.sql');
     const {rows:jurisdictionTable}=await verifier.query("SELECT to_regclass('public.school_state_jurisdictions') AS table_name");
     assert.ok(jurisdictionTable[0].table_name,'0036 school jurisdiction table exists after full migration sequence');
+    const {rows:packagePracticeColumns}=await verifier.query(`
+      SELECT column_name, data_type, is_nullable
+        FROM information_schema.columns
+       WHERE table_schema='public' AND table_name='student_curriculum_lesson_progress'
+         AND column_name IN ('completed_at','practice_attempts','weak_areas')
+       ORDER BY column_name
+    `);
+    assert.deepEqual(packagePracticeColumns,[
+      {column_name:'completed_at',data_type:'timestamp with time zone',is_nullable:'YES'},
+      {column_name:'practice_attempts',data_type:'jsonb',is_nullable:'NO'},
+      {column_name:'weak_areas',data_type:'jsonb',is_nullable:'NO'},
+    ],'0037 supports practice-only progress without marking lessons complete');
+    const {rows:packagePracticeConstraints}=await verifier.query(`
+      SELECT conname FROM pg_constraint
+       WHERE conrelid='public.student_curriculum_lesson_progress'::regclass
+         AND conname IN ('student_curriculum_practice_attempts_array','student_curriculum_weak_areas_array')
+       ORDER BY conname
+    `);
+    assert.deepEqual(packagePracticeConstraints.map((row:any)=>row.conname),[
+      'student_curriculum_practice_attempts_array',
+      'student_curriculum_weak_areas_array',
+    ]);
     const {rows:objects}=await verifier.query(`
       SELECT to_regclass('public.class_practice_sets') AS practice,
              to_regclass('public.online_exams') AS exams,

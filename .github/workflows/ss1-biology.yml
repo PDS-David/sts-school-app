@@ -1,4 +1,6 @@
 name: SS1 Biology verification
+# Package practice answer keys stay server-side until the authenticated learner submits responses.
+# Practice submissions are bound to the current package lesson context and rate-limited.
 on:
   push:
     branches: [master]
@@ -9,12 +11,18 @@ on:
       - 'backend/src/db/ss1/compiler.ts'
       - 'backend/src/db/ss1/validateSubjectPackages.ts'
       - 'tests/ss1/biology.package.test.mts'
+      - 'tests/ss1/biology-formal-assessment.integration.test.mts'
+      - 'backend/src/routes/learning.ts'
+      - 'tests/ss1/biology.authenticated-journey.postgres.integration.test.mts'
+      - 'mobile/src/screens/Ss1PackageLessonScreen.tsx'
+      - 'backend/migrations/0037_student_curriculum_practice_progress.sql'
+      - 'backend/src/utils/ai.ts'
       - 'docs/ss1/IMPLEMENTATION_20261026/SOURCE_ASSIGNMENTS.csv'
       - '.github/workflows/ss1-biology.yml'
       - 'package.json'
       - 'package-lock.json'
   pull_request:
-    branches: [master]
+    branches: [master, integration/curriculum-release-20261224]
     paths:
       - 'backend/src/db/ss1/subjects/biology.json'
       - 'backend/src/db/ss1/assets/biology/**'
@@ -22,6 +30,12 @@ on:
       - 'backend/src/db/ss1/compiler.ts'
       - 'backend/src/db/ss1/validateSubjectPackages.ts'
       - 'tests/ss1/biology.package.test.mts'
+      - 'tests/ss1/biology-formal-assessment.integration.test.mts'
+      - 'backend/src/routes/learning.ts'
+      - 'backend/migrations/0037_student_curriculum_practice_progress.sql'
+      - 'mobile/src/screens/Ss1PackageLessonScreen.tsx'
+      - 'tests/ss1/biology.authenticated-journey.postgres.integration.test.mts'
+      - 'backend/src/utils/ai.ts'
       - '.github/workflows/ss1-biology.yml'
       - 'package.json'
       - 'package-lock.json'
@@ -36,7 +50,27 @@ jobs:
   verify:
     name: Biology package and delivery integrity
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ss1_biology_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ss1_biology_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/ss1_biology_test
+      NODE_ENV: test
+      FREE_LAUNCH_MODE: "true"
+      TERM_PIN_ENFORCED: "false"
+      CURRICULUM_SEQUENCE_ENFORCED: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,8 +83,52 @@ jobs:
         run: |
           ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
           ./node_modules/.bin/tsc --noEmit -p mobile/tsconfig.json
+      - name: Bootstrap disposable PostgreSQL assessment schema
+        run: npm run db:bootstrap --workspace=backend
+      - name: Apply numbered migrations to the disposable schema
+        run: npm run db:migrate --workspace=backend
+      - name: Verify migration 0037 package-practice progress schema
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $migration_check$
+          BEGIN
+            IF NOT EXISTS (
+              SELECT 1 FROM information_schema.columns
+              WHERE table_schema='public'
+                AND table_name='student_curriculum_lesson_progress'
+                AND column_name='practice_attempts'
+                AND data_type='jsonb'
+            ) THEN
+              RAISE EXCEPTION 'Migration 0037 practice_attempts JSONB column is missing';
+            END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM information_schema.columns
+              WHERE table_schema='public'
+                AND table_name='student_curriculum_lesson_progress'
+                AND column_name='weak_areas'
+                AND data_type='jsonb'
+            ) THEN
+              RAISE EXCEPTION 'Migration 0037 weak_areas JSONB column is missing';
+            END IF;
+            IF (
+              SELECT is_nullable FROM information_schema.columns
+              WHERE table_schema='public'
+                AND table_name='student_curriculum_lesson_progress'
+                AND column_name='completed_at'
+            ) <> 'YES' THEN
+              RAISE EXCEPTION 'Practice-only progress rows must not be forced to complete lessons';
+            END IF;
+          END
+          $migration_check$;
+          SQL
       - name: Biology package tests
         run: node --import tsx --test tests/ss1/biology.package.test.mts
+      - name: Apply shared rate-limit schema to disposable test database
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/migrations/0003_rate_limit_counters.sql
+      - name: Formal assessment creation, grading, result retrieval and authorization isolation
+        run: node --import tsx --test tests/ss1/biology-formal-assessment.integration.test.mts
+      - name: Authenticated Biology lesson generation, server marking, weak areas and progress isolation
+        run: node --import tsx --test tests/ss1/biology.authenticated-journey.postgres.integration.test.mts
       - name: Biology-only package validator
         run: node --import tsx backend/src/db/ss1/validateSubjectPackages.ts biology
       - name: Report student-release gates

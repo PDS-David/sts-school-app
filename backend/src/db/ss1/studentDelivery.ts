@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPackages } from './loader.js';
 import type { SubjectPackage } from './subjectPackageSchema.js';
+import { hasExactOwnerApproval } from './ownerApproval.js';
 
 export type StudentSs1Lesson = SubjectPackage['lessons'][number] & {
   subject_slug: string;
@@ -17,12 +18,18 @@ const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(moduleDir, '../../../..');
 const normalize = (value: unknown) => String(value ?? '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('en');
 
+export function isClassroomVerificationPending(lesson: SubjectPackage['lessons'][number]): boolean {
+  return lesson.state.verification === 'DEFERRED';
+}
+
 function isStudentDeliverable(lesson: SubjectPackage['lessons'][number]): boolean {
   const state = lesson.state;
   const verificationHasEvidence = state.verification === 'VERIFIED'
     ? Boolean(state.verification_reference?.trim())
     : state.verification === 'DEFERRED' && state.verification_reference === null;
-  return state.implementation === 'IMPLEMENTED' &&
+  return state.content_approval === 'APPROVED' &&
+    Boolean(state.approval_reference?.trim()) &&
+    state.implementation === 'IMPLEMENTED' &&
     verificationHasEvidence &&
     lesson.provenance.length > 0 &&
     lesson.provenance.every(source => source.reuse_status === 'PERMITTED');
@@ -30,21 +37,28 @@ function isStudentDeliverable(lesson: SubjectPackage['lessons'][number]): boolea
 
 /**
  * Deliver only lessons from packages explicitly marked IMPLEMENTED with no
- * delivery-blocking open items. A lesson whose classroom verification is
- * DEFERRED remains visibly flagged; it is never represented as verified.
+ * delivery-blocking open items. Every delivered lesson needs an explicit
+ * owner content decision (APPROVED plus a non-empty approval reference).
+ * Biology additionally requires its exact approved package snapshot. A lesson
+ * whose classroom verification is DEFERRED remains visibly flagged; it is never
+ * represented as verified.
  */
 export function listStudentSs1Lessons(subjectName?: string): StudentSs1Lesson[] {
   const expectedSubject = subjectName ? normalize(subjectName) : null;
   return packages.flatMap(subjectPackage => {
     if (subjectPackage.package_status !== 'IMPLEMENTED' ||
         subjectPackage.open_items.some(item => item.blocks_delivery)) return [];
+    if (subjectPackage.subject_slug === 'biology') {
+      const packageFile = path.join(moduleDir, 'subjects', 'biology.json');
+      if (!hasExactOwnerApproval(packageFile, 'SS 1', 'Biology', repositoryRoot)) return [];
+    }
     if (expectedSubject && normalize(subjectPackage.canonical_subject) !== expectedSubject) return [];
     return subjectPackage.lessons.filter(isStudentDeliverable).map(lesson => ({
       ...lesson,
       subject_slug: subjectPackage.subject_slug,
       canonical_subject: subjectPackage.canonical_subject,
       package_status: subjectPackage.package_status,
-      classroom_verification_pending: lesson.state.verification === 'DEFERRED',
+      classroom_verification_pending: isClassroomVerificationPending(lesson),
     }));
   });
 }
