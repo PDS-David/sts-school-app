@@ -102,9 +102,11 @@ jobs:
       - name: Load committed output from the verified 12-source extraction branch
         run: |
           set -euo pipefail
-          git fetch origin curriculum/nerdc-topic-source-material-20261130 --depth=1
-          git checkout FETCH_HEAD -- docs/curriculum/nerdc-source-material
-          test "$(find docs/curriculum/nerdc-source-material -maxdepth 1 -name '*.json' | wc -l)" -eq 13
+          git -C "$GITHUB_WORKSPACE" fetch origin curriculum/nerdc-topic-source-material-20261130 --depth=1
+          git -C "$GITHUB_WORKSPACE" checkout FETCH_HEAD -- docs/curriculum/nerdc-source-material
+          bundle_count="$(find "$GITHUB_WORKSPACE/docs/curriculum/nerdc-source-material" -maxdepth 1 -name '*.json' | wc -l)"
+          echo "Verified topic bundle JSON count: $bundle_count"
+          test "$bundle_count" -eq 13
       - name: Run Primary 1-6 source-resolution and inventory tests
         working-directory: backend
         run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts ../tests/secondary-nerdc-register.test.mts ../tests/nerdc-topic-source-material.test.mjs ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts
