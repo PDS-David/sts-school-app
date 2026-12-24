@@ -197,8 +197,15 @@ for (const source of expected) {
     assert.equal(doc.unmapped_blocks.length, doc.unmapped_block_count);
     assert.equal(new Set(doc.topics.flatMap(topic => topic.source_block_indices)).size, doc.mapped_block_count);
     assert.match(doc.binary_sha256, /^[a-f0-9]{64}$/);
-    assert.equal(doc.binary_sha256, fingerprintBySource.get(source.id)?.sha256, `${source.id}: bundle must retain the fingerprint-manifest SHA-256`);
-    assert.match(doc.source_url, /^https:\/\/lmis\.nerdcportals\.com\.ng\//);
+    if (fingerprintBySource.has(source.id)) {
+      assert.equal(doc.binary_sha256, fingerprintBySource.get(source.id).sha256, `${source.id}: bundle must retain the fingerprint-manifest SHA-256`);
+      assert.match(doc.source_url, /^https:\/\/lmis\.nerdcportals\.com\.ng\//);
+    } else {
+      assert.equal(doc.binary_sha256, source.sha256, `${source.id}: owner-upload fingerprint must match the audited original PDF`);
+      assert.equal(doc.binary_bytes, source.bytes);
+      assert.equal(doc.source_file, source.file);
+      assert.match(doc.source_url, /^OWNER_UPLOADED_2026-12-24/);
+    }
     assert.equal(doc.topics.length, doc.mapped_topic_count);
     for (const topic of doc.topics) {
       assert(topic.topic.length > 0);
