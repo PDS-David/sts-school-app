@@ -65,13 +65,22 @@ test('Primary 4 exported topics are checked against fingerprinted original archi
     );
     const existing = record.source_provenance?.matched === true;
     if (existing) {
-      const acceptedMember = uniqueMatches.find((item: any) =>
+      const acceptedMember = inventory.records.find((item: any) =>
         item.member === record.source_provenance.archive_member &&
         item.sha256 === record.source_provenance.archive_member_sha256
       );
       assert.ok(acceptedMember, 'existing Primary 4 verified topic must retain its exact original member identity: ' + row.id);
+      const acceptedText = extracted.get(acceptedMember.text_file);
+      assert.ok(acceptedText, 'accepted original member must have extracted text: ' + row.id);
       assert.equal(record.source_provenance.extracted_text_sha256,
         extractedHashes.get(acceptedMember.text_file));
+      const excerpt = await readFile(resolve(repoRoot, record.source_provenance.match_fixture), 'utf8');
+      assert.equal(sha256(sourceReference), record.source_provenance.source_reference_sha256);
+      assert.ok(normalize(sourceReference).includes(normalize(excerpt)) ||
+        normalize(excerpt).includes(normalize(sourceReference)),
+        'approved source-reference fixture must correspond to the exported production source text');
+      assert.ok(normalize(acceptedText).includes(normalize(excerpt)),
+        'accepted original archive member must contain the verified source excerpt');
     }
     report.push({
       id: row.id, subject: row.subject, term: row.term_label, order_index: row.order_index,
