@@ -7,10 +7,18 @@
  *   node --import tsx scripts/ss1/build_agricultural_science_asset_plan.mts --staged-root <private-stage> --out-dir <private-output>
  */
 import { existsSync, lstatSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
-import mammoth from 'mammoth';
-// @ts-ignore — word-extractor ships no TypeScript declarations
-import WordExtractor from 'word-extractor';
+
+// These parsers are backend dependencies. Resolve them from the backend
+// workspace rather than assuming npm hoists them into the repository root.
+const backendRequire = createRequire(new URL('../../backend/package.json', import.meta.url));
+const mammoth = backendRequire('mammoth') as {
+  extractRawText(input: { path: string }): Promise<{ value: string }>;
+};
+const WordExtractor = backendRequire('word-extractor') as new () => {
+  extract(file: string): Promise<{ getBody(): string }>;
+};
 import packageData from '../../backend/src/db/ss1/subjects/agricultural-science.json' with { type: 'json' };
 import { packageSchema } from '../../backend/src/db/ss1/subjectPackageSchema.ts';
 import { buildFromFiles } from '../../backend/src/db/ss1/loader.ts';
