@@ -56,6 +56,8 @@ jobs:
         run: npm run db:bootstrap --workspace=backend
       - name: Test Primary 5 source delivery gate and backend build
         run: npm run test:primary5 --prefix backend
+      - name: Apply shared rate-limit schema to the disposable test database
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/migrations/0003_rate_limit_counters.sql
       - name: Verify authenticated Primary 5 topic delivery and class isolation
         run: node --import tsx --test tests/backend-primary5-student-delivery.integration.test.mts
       - name: Download fingerprinted Primary 5 original archive recovery
