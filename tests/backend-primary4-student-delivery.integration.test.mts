@@ -120,6 +120,13 @@ test('authenticated Primary 4 route delivers only the individually source-verifi
     const pendingLessonBody = await pendingLesson.json() as { code?: string };
     assert.equal(pendingLessonBody.code, 'PRIMARY4_OWNER_RELEASE_REQUIRED');
 
+    const pendingLegacyComplete = await fetch(started.baseUrl + '/topics/337/complete', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + student.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    assert.equal(pendingLegacyComplete.status, 403);
+
     const pendingProgress = await fetch(started.baseUrl + '/topics/337/progress', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + student.token, 'Content-Type': 'application/json' },
