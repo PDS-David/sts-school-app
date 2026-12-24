@@ -79,6 +79,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -97,6 +98,17 @@ jobs:
           node-version: 22
       - name: Install backend dependencies
         run: npm install --prefix backend
+      - name: Download latest verified 12-source NERDC extraction artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/nerdc-source-material"
+          gh run download 51484015555 --repo PDS-David/sts-school-app --name nerdc-topic-source-material-complete --dir "$RUNNER_TEMP/nerdc-source-material"
+          test "$(find "$RUNNER_TEMP/nerdc-source-material/pdfs" -maxdepth 1 -name '*.pdf' | wc -l)" -eq 12
+          test "$(find "$RUNNER_TEMP/nerdc-source-material/topic-bundles" -maxdepth 1 -name '*.json' | wc -l)" -eq 13
+          mkdir -p docs/curriculum/nerdc-source-material
+          cp "$RUNNER_TEMP/nerdc-source-material/topic-bundles/"*.json docs/curriculum/nerdc-source-material/
       - name: Run Primary 1-6 source-resolution and inventory tests
         working-directory: backend
         run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts ../tests/secondary-nerdc-register.test.mts ../tests/nerdc-topic-source-material.test.mjs ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts
