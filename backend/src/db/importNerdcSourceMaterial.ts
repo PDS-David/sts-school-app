@@ -76,6 +76,19 @@ type SourceDocument = {
   source_url: string;
   binary_sha256: string;
   topic_count: number;
+  mapped_topic_count?: number;
+  unresolved_topic_count?: number;
+  unresolved_topics?: Array<{
+    source_id: string;
+    topic: string;
+    official_page: string;
+    match_title: string;
+    reason: 'NO_EXACT_TOPIC_HEADING_MATCH' | 'AMBIGUOUS_TOPIC_HEADING_MATCH';
+    matching_pdf_page_count: number;
+    exact_printed_page_match_count: number;
+    previous_printed_page_match_count: number;
+    next_printed_page_match_count: number;
+  }>;
   topics: SourceTopic[];
 };
 
@@ -246,7 +259,8 @@ export function classifyExistingPackage(
   schoolCode: string,
   className: string,
   subjectName: string,
-): 'ready_to_stage' | 'already_staged' | 'already_active' | 'source_version_conflict' {
+): 'ready_to_stage' | 'already_staged' | 'already_active' | 'source_version_conflict' | 'source_mapping_unresolved' {
+  if ((document.unresolved_topic_count ?? document.unresolved_topics?.length ?? 0) > 0) return 'source_mapping_unresolved';
   if (!existing) return 'ready_to_stage';
   if (
     existing.school_code !== schoolCode ||
@@ -314,8 +328,19 @@ export async function readDocuments(sourceDir: string): Promise<SourceDocument[]
         (sourceId === 'P4_MATHEMATICS' && doc.source_url === 'OWNER_UPLOADED_2026-12-22 (original portal file number not stated)')) ||
       doc.binary_sha256 !== EXPECTED_SOURCE_SHA256[sourceId] ||
       !Array.isArray(doc.topics) ||
-      doc.topic_count !== doc.topics.length
+      (doc.mapped_topic_count ?? doc.topics.length) !== doc.topics.length ||
+      (doc.unresolved_topic_count ?? doc.unresolved_topics?.length ?? 0) !== (doc.unresolved_topics?.length ?? 0) ||
+      doc.topic_count !== doc.topics.length + (doc.unresolved_topics?.length ?? 0)
     ) throw new Error('Source bundle identity/provenance validation failed: ' + sourceId);
+    if ((doc.unresolved_topics ?? []).some(topic =>
+      topic.source_id !== sourceId ||
+      !topic.topic?.trim() ||
+      !topic.official_page?.trim() ||
+      !topic.match_title?.trim() ||
+      !['NO_EXACT_TOPIC_HEADING_MATCH', 'AMBIGUOUS_TOPIC_HEADING_MATCH'].includes(topic.reason) ||
+      !Number.isInteger(topic.matching_pdf_page_count) ||
+      topic.matching_pdf_page_count < 0
+    )) throw new Error('Unresolved topic audit validation failed: ' + sourceId);
     if (doc.topics.some(topic =>
       topic.class !== doc.class ||
       topic.subject !== doc.subject ||
