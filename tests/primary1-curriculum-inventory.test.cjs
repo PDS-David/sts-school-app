@@ -118,8 +118,7 @@ test('original Primary 1 former-scheme ZIP is fingerprinted and final source/liv
 
 test('Primary 1 original archive extraction independently verifies all outer duplicate document copies',()=>{
  const extraction=JSON.parse(fs.readFileSync(path.join(__dirname,'..','artifacts','primary1-source-extraction','primary1-source-extraction.json'),'utf8'));
- const visualSource=path.join(__dirname,'..','artifacts','primary1-source-extraction','source-binaries','PRY 1 MATHS  3rd term.doc');
- assert.ok(fs.statSync(visualSource).size>0,'original third-term Mathematics Word file is retained for visual source review');
+ for(const filename of ['PRY 1 MATHS  3rd term.doc','PRY 1 Basci tech. third term.doc','PRY 1 Civic 3rd term.doc']) { const visualSource=path.join(__dirname,'..','artifacts','primary1-source-extraction','source-binaries',filename); assert.ok(fs.statSync(visualSource).size>0,'original source retained for visual review: '+filename); }
  assert.equal(extraction.archive_sha256,'ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0');
  assert.equal(extraction.outer_entry_count,42);
  assert.equal(extraction.nested_term_archive_count,3);

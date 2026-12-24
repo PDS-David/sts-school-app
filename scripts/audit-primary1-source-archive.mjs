@@ -43,7 +43,7 @@ for (const nested of nestedArchives) {
     if (file.dir || !/\.(doc|docx|docm)$/i.test(file.name)) continue;
     const bytes = await file.async('nodebuffer');
     const digest = sha256(bytes);
-    if (/pry 1 maths\s+3rd term\.doc$/i.test(file.name)) visualReviewBinaries.push({ basename: path.basename(file.name), bytes });
+    if (/(?:pry 1 maths\s+3rd term|pry 1 basci tech\. third term|pry 1 civic 3rd term)\.doc$/i.test(file.name)) visualReviewBinaries.push({ basename: path.basename(file.name), bytes });
     const termArchive = path.basename(nested.name);
     if (unique.has(digest)) {
       duplicates.push({ sha256: digest, first: unique.get(digest).member, duplicate: file.name, archive: termArchive });
