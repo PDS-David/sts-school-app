@@ -47,6 +47,22 @@ test('the new SS1 English mood, tone and purpose lesson is available through aut
   assert.equal('state' in delivered, false);
 });
 
+test('SS1 English idioms and noun-phrase lessons are individually deliverable to students', () => {
+  for (const id of ['SUP-SS1-ENGLISH-IDIOMS-T1', 'SUP-SS1-ENGLISH-NOUN-PHRASE-FUNCTIONS-T1']) {
+    const lesson = getStudentSs1Lesson(id);
+    assert(lesson, id);
+    assert.equal(lesson.subject_slug, 'english');
+    assert.equal(lesson.class_name, 'SS 1');
+    assert.equal(lesson.term, '1st Term');
+    assert.equal(isStudentDeliverableSs1Lesson(lesson), true);
+    assert.equal(lesson.state.implementation, 'IMPLEMENTED');
+    const delivered = safeStudentSs1Lesson(lesson);
+    assert.equal(delivered.id, id);
+    assert.equal('practice' in delivered, false, 'teacher answer keys stay out of student payloads');
+    assert.equal('state' in delivered, false);
+  }
+});
+
 test('SS1 student delivery filters by canonical subject name', () => {
   const all = listStudentSs1Lessons();
   assert.ok(all.some(lesson => lesson.classroom_verification_pending), 'deferred classroom verification must be surfaced rather than silently relabelled');
