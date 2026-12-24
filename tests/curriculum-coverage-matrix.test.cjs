@@ -88,7 +88,7 @@ test('12-class curriculum coverage matrix accounts for every class and subject r
 
 test('coverage rows have unique class/subject identities and explicit blocker/release states', () => {
   const rows = parseCsv(fs.readFileSync(matrixPath, 'utf8'));
-  const identities = rows.map(row => `${row.class}|${row.subject}`);
+  const identities = rows.map(row => `${row.class}|${row.subject}|${row.choice_option || ''}`);
 
   assert.equal(new Set(identities).size, rows.length, 'duplicate class/subject rows must be reviewed, not silently collapsed');
   for (const row of rows) {
@@ -97,6 +97,18 @@ test('coverage rows have unique class/subject identities and explicit blocker/re
     assert.ok(row.practice_assessment, `${row.class} / ${row.subject}: practice/assessment status is required`);
     assert.ok(row.student_delivery, `${row.class} / ${row.subject}: student-delivery state is required`);
     assert.ok(row.blocking_reason, `${row.class} / ${row.subject}: exact blocker or completion note is required`);
+  }
+});
+
+test('Primary Nigerian-language choice options remain separate subject rows', () => {
+  const rows = parseCsv(fs.readFileSync(matrixPath, 'utf8'));
+  for (const className of ['Primary 1', 'Primary 2', 'Primary 3', 'Primary 4', 'Primary 5', 'Primary 6']) {
+    const choices = rows.filter(row =>
+      row.class === className && row.subject === 'Nigerian Languages (One Nigerian Language)',
+    );
+    assert.ok(choices.length > 1, `${className}: source-defined language options must remain separate`);
+    assert.ok(choices.every(row => row.choice_group && row.choice_option), `${className}: every language option needs its choice metadata`);
+    assert.equal(new Set(choices.map(row => row.choice_option)).size, choices.length);
   }
 });
 
