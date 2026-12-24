@@ -283,8 +283,8 @@ async function markPackageLessonCompleted(
 ): Promise<string | null> {
   await query(
     `INSERT INTO student_curriculum_lesson_progress
-       (student_id, lesson_key, class_name, subject_name, term_label, lesson_title)
-     VALUES ($1,$2,$3,$4,$5,$6)
+       (student_id, lesson_key, class_name, subject_name, term_label, lesson_title, completed_at)
+     VALUES ($1,$2,$3,$4,$5,$6,now())
      ON CONFLICT (student_id, lesson_key) DO UPDATE
        SET completed_at=COALESCE(student_curriculum_lesson_progress.completed_at, now())`,
     [studentId, lessonKey, className, subject, term, title],
