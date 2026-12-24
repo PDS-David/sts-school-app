@@ -32,8 +32,10 @@ export interface ExaminationSyllabusGate {
   stateCode: string | null;
   year: number;
   subjectId: string;
+  sourceKind: 'OFFICIAL_SYLLABUS' | 'OFFICIAL_BOARD_DOCUMENT' | 'OWNER_SUPPLIED_OFFICIAL_COPY';
   fingerprintStatus: 'NOT_VERIFIED' | 'VERIFIED';
   verificationStatus: 'DISCOVERED' | 'RETRIEVED' | 'FINGERPRINT_VERIFIED' | 'TOPICS_EXTRACTED' | 'REVIEWED';
+  packageApprovalStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
   curriculumApprovalStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
   ownerReleaseStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
 }
@@ -95,7 +97,9 @@ export function resolveExaminationPathways(input: ResolveExaminationPathwaysInpu
       gate.year === pathway.year
     );
     return gates.length > 0 && gates.every(gate =>
+      ['OFFICIAL_SYLLABUS', 'OFFICIAL_BOARD_DOCUMENT', 'OWNER_SUPPLIED_OFFICIAL_COPY'].includes(gate.sourceKind) &&
       gate.fingerprintStatus === 'VERIFIED' &&
+      gate.packageApprovalStatus === 'APPROVED' &&
       ['FINGERPRINT_VERIFIED', 'TOPICS_EXTRACTED', 'REVIEWED'].includes(gate.verificationStatus) &&
       gate.curriculumApprovalStatus === 'APPROVED' &&
       gate.ownerReleaseStatus === 'APPROVED'
