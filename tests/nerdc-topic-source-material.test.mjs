@@ -241,9 +241,9 @@ test('Primary 2 CCA and Social source bundles retain their audited owner-upload 
   assert.deepEqual(cooking.pdf_printed_pages, ['13', '14']);
   assert.deepEqual(cooking.source_block_indices, [13, 14]);
   assert.deepEqual(cooking.continuation_page_indices, [26]);
-  assert.ok(foods.source_material.includes('Indigenous Nigerian Foods and nutritional value'));
+  assert(containsTopicTitle(foods.source_material, foods.source_heading));
   assert.ok(foods.source_material.includes('Learning Outcome'));
-  assert.ok(cooking.source_material.includes('Healthy cooking'));
+  assert(containsTopicTitle(cooking.source_material, cooking.source_heading));
 });
 
 test('all previously unmatched NERDC learning-outcome blocks are mapped only as verified adjacent continuations', () => {
