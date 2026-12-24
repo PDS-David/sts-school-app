@@ -27,7 +27,9 @@ function isStudentDeliverable(lesson: SubjectPackage['lessons'][number]): boolea
   const verificationHasEvidence = state.verification === 'VERIFIED'
     ? Boolean(state.verification_reference?.trim())
     : state.verification === 'DEFERRED' && state.verification_reference === null;
-  return state.implementation === 'IMPLEMENTED' &&
+  return state.content_approval === 'APPROVED' &&
+    Boolean(state.approval_reference?.trim()) &&
+    state.implementation === 'IMPLEMENTED' &&
     verificationHasEvidence &&
     lesson.provenance.length > 0 &&
     lesson.provenance.every(source => source.reuse_status === 'PERMITTED');
@@ -35,16 +37,21 @@ function isStudentDeliverable(lesson: SubjectPackage['lessons'][number]): boolea
 
 /**
  * Deliver only lessons from packages explicitly marked IMPLEMENTED with no
- * delivery-blocking open items. A lesson whose classroom verification is
- * DEFERRED remains visibly flagged; it is never represented as verified.
+ * delivery-blocking open items. Every delivered lesson needs an explicit
+ * owner content decision (APPROVED plus a non-empty approval reference).
+ * Biology additionally requires its exact approved package snapshot. A lesson
+ * whose classroom verification is DEFERRED remains visibly flagged; it is never
+ * represented as verified.
  */
 export function listStudentSs1Lessons(subjectName?: string): StudentSs1Lesson[] {
   const expectedSubject = subjectName ? normalize(subjectName) : null;
   return packages.flatMap(subjectPackage => {
     if (subjectPackage.package_status !== 'IMPLEMENTED' ||
         subjectPackage.open_items.some(item => item.blocks_delivery)) return [];
-    const packageFile = path.join(moduleDir, 'subjects', `${subjectPackage.subject_slug}.json`);
-    if (!hasExactOwnerApproval(packageFile, 'SS 1', subjectPackage.canonical_subject, repositoryRoot)) return [];
+    if (subjectPackage.subject_slug === 'biology') {
+      const packageFile = path.join(moduleDir, 'subjects', 'biology.json');
+      if (!hasExactOwnerApproval(packageFile, 'SS 1', 'Biology', repositoryRoot)) return [];
+    }
     if (expectedSubject && normalize(subjectPackage.canonical_subject) !== expectedSubject) return [];
     return subjectPackage.lessons.filter(isStudentDeliverable).map(lesson => ({
       ...lesson,
