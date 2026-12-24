@@ -344,6 +344,9 @@ test('the staging importer loads every committed Primary 1-2, Primary 4 and JSS 
   ]);
   assert.equal(documents.length, 30);
   assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 442);
+  const targetedJss1 = await readDocuments(sourceDir, ['JSS1_CRS', 'JSS1_PHE', 'JSS1_SOCIAL_CITIZENSHIP']);
+  assert.deepEqual(targetedJss1.map(item => item.source_id), ['JSS1_PHE', 'JSS1_CRS', 'JSS1_SOCIAL_CITIZENSHIP']);
+  await assert.rejects(readDocuments(sourceDir, ['SS1_ENGLISH']), /not in the committed source allowlist/);
   const jss1Crs = documents.find(item => item.source_id === 'JSS1_CRS');
   assert.equal(jss1Crs?.topic_count, 16);
   assert.equal(jss1Crs?.topics.find(topic => topic.topic === 'Call to Repentance')?.official_page, '13');
