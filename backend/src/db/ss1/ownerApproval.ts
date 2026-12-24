@@ -24,11 +24,11 @@ export interface OwnerApprovalPackageIdentity {
 }
 
 const normalize = (value: unknown) =>
-  String(value ?? '').replace(/\\s+/g, ' ').trim().toLocaleLowerCase('en');
+  String(value ?? '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('en');
 
 export function gitBlobSha1(bytes: Buffer): string {
   return createHash('sha1')
-    .update(Buffer.from(`blob ${bytes.length}\\0`))
+    .update(Buffer.from(`blob ${bytes.length}\0`))
     .update(bytes)
     .digest('hex');
 }
