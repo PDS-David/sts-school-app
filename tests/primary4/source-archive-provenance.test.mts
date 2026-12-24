@@ -102,15 +102,17 @@ test('Primary 4 exported topics are checked against fingerprinted original archi
 
   const matched = report.filter(item => Number(item.exact_member_match_count) === 1);
   const alreadyVerified = report.filter(item => item.existing_verified === true);
-  assert.equal(alreadyVerified.length, 1, 'only the currently approved topic-337 source mapping is pre-verified');
-  assert.equal(alreadyVerified[0].id, 337);
+  const candidatesRequiringReview = matched.filter(item => item.existing_verified !== true);
+  assert.deepEqual(alreadyVerified.map(item => item.id).sort((a,b) => Number(a)-Number(b)),
+    [220,221,300,303,307,308,309,310,311,313,337],
+    'all individually fingerprinted exact source mappings must remain bound to their exact archive member');
   const output = resolve(process.env.RUNNER_TEMP ?? '/tmp', 'primary4-source-match-report.json');
   await writeFile(output, JSON.stringify({
     archive_sha256: inventory.archive_sha256,
     topic_count: report.length,
     unique_exact_member_match_count: matched.length,
     already_verified_count: alreadyVerified.length,
-    candidate_matches_requiring_manifest_review: matched.length - alreadyVerified.length,
+    candidate_matches_requiring_manifest_review: candidatesRequiringReview.length,
     rows: report,
   }, null, 2) + '\\n');
   console.log('[PRIMARY4_SOURCE_MATCH_AUDIT]', JSON.stringify({
