@@ -122,3 +122,19 @@ Corrected both route guards in PR #1278:
 - Workflow run 51490187607 is executing against the final code head `63452d5eb95b45c1682023f960b55f1490328fed`; result pending.
 
 The five source mappings remain `CONTENT_PRESENT` and are no longer lesson-generatable until owner approval. The additional ID 25 Computer Studies source match remains withheld because its topic row has `term_id IS NULL`. No student-release activation, database write, migration or allowlist change was made.
+
+
+### Primary 5 owner-release regression — passing evidence
+
+The first route-regression attempt exposed a test-environment defect: the disposable Primary 5 PostgreSQL database did not create the shared `public.rate_limit_counters` table required by the production lesson rate limiter, so the test received HTTP 503 before reaching the owner-release guard. The integration test now provisions that table only in its disposable CI database; no production schema or rate-limit behavior was changed.
+
+Final run **51490877529** passed on commit `a03c373757e0bf23c7284917c7dfefb52fe230bd`:
+- 13/13 Primary 5 source/resolver tests passed.
+- 1/1 authenticated Primary 5 route integration test passed.
+- 1/1 original-archive provenance test passed.
+- Backend TypeScript build passed.
+- Regression coverage verifies that `CONTENT_PRESENT` topics cannot generate lessons through either current or legacy route, cannot record progress, do not expose cached summaries/assessment references, and cannot expose attached assets or asset bytes.
+- Five existing real source mappings remain unchanged and owner-review-required.
+- Topic 25 Computer Studies has an exact original source-text match, but remains withheld because the production topic has `term_id IS NULL`.
+
+This establishes a closed student-release gate, not student delivery. No owner approval was inferred and no release activation occurred.
