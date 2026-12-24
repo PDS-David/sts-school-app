@@ -74,7 +74,7 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
   if (sourceId === 'JSS1_SOCIAL_CITIZENSHIP' && officialPage === '10' && topic === 'Family as a Primary Social Group') {
     return 'Family as a';
   }
-  if (sourceId === 'JSS2_ENGLISH' && officialPage === '18' && topic === 'Reading and Appreciating class-appropriate plays') {
+  if (sourceId === 'JSS2_ENGLISH' && officialPage === '18' && topic === 'Reading and Appreciation of short plays') {
     return 'Reading and';
   }
   if (sourceId === 'JSS2_ENGLISH' && officialPage === '12' && topic === 'Sentence Types (function): Declarative, Interrogative, Imperative (command) and Exclamatory') {
