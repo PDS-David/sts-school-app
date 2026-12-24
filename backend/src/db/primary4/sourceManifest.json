@@ -5,8 +5,20 @@
   "provenance": {
     "basis": "User-supplied read-only database export primary4-topics-export.json",
     "source_documents_included": false,
-    "original_archive_independently_rehashed": false,
-    "note": "Hashes bind the exported topics.source_reference strings only; they do not attest to original Word-document byte hashes or rights."
+    "original_archive_independently_rehashed": true,
+    "note": "Original split archive parts were recovered from work/primary4-primary5-curriculum-gap-closure-20261222, individually Git-blob verified, concatenated, SHA-256 verified against 69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5, and recursively extracted in workflow run 51471309708. The recovery artifact contains 44 outer and 72 recursive entries, 69 extracted Word texts, and zero extraction errors. This establishes archive/document fingerprints only. The existing source_reference hashes still come from the read-only export; no topic-to-original-document mappings have been verified yet, so Primary 4 source text remains withheld by the provenance gate.",
+    "original_archive_recovered": true,
+    "original_archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+    "archive_recovery_run_id": 51471309708,
+    "archive_recovery_run_url": "https://github.com/PDS-David/sts-school-app/actions/runs/51471309708",
+    "archive_recovery_artifact_id": 17721071742,
+    "archive_recovery_inventory": {
+      "outer_members": 44,
+      "recursive_members": 72,
+      "extracted_text_documents": 69,
+      "extraction_errors": 0
+    },
+    "source_to_topic_mapping_status": "NOT_COMPLETED"
   },
   "expected_subjects": [
     "Agricultural Science",
