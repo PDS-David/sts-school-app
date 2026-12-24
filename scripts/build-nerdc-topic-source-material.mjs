@@ -8,7 +8,7 @@ const value = (name, fallback) => {
 };
 const textDir = value('--text-dir', '');
 const outputDir = value('--output-dir', 'docs/curriculum/nerdc-source-material');
-if (!textDir) throw new Error('Usage: node scripts/build-nerdc-topic-source-material.mjs --text-dir <directory> [--output-dir <directory>]');
+if (!textDir) throw new Error('Usage: node scripts/build-nerdc-topic-source-material.mjs --text-dir <directory> [--output-dir <directory>] [--only <source_id,...>]');
 
 function parseCsv(source) {
   const rows = [];
@@ -52,6 +52,7 @@ function sourceHeadingFor(sourceId, topic, officialPage) {
   // into a separate cell fragment on printed page 16; preserve the TOC title
   // while matching that exact source-layout extraction.
   if (sourceId === 'P4_BDL' && officialPage === '17' && topic === 'Programming a Game environment') return 'Programmin g a Game environment';
+  if (sourceId === 'P2_SOCIAL_CITIZENSHIP' && officialPage === '9' && topic === 'Cultural Awareness') return 'Cultural Awareness (traditional practices)';
   if (sourceId === 'JSS2_ENGLISH' && officialPage === '18') return 'Reading and Appreciating class-appropriate plays';
   if (sourceId === 'JSS2_ENGLISH' && officialPage === '19') return 'Skit-making';
   if (sourceId === 'SS1_ENGLISH' && officialPage === '31' && topic === 'Comprehension: Cyber Security/Online Safety') return 'Comprehensio n: Cyber Security/Online Safety';
@@ -201,7 +202,10 @@ function extractPdfPages(source) {
 
 const sources = [
   { id: 'P1_CCA', csv: 'docs/curriculum/primary1-6/NERDC_PRIMARY1_CCA_TOC.csv', count: 16 },
+  { id: 'P2_CCA', csv: 'docs/curriculum/primary1-6/NERDC_PRIMARY2_CCA_TOC.csv', count: 18 },
+  { id: 'P2_SOCIAL_CITIZENSHIP', csv: 'docs/curriculum/primary1-6/NERDC_PRIMARY2_SOCIAL_AND_CITIZENSHIP_STUDIES_TOC.csv', count: 22 },
   { id: 'P4_CRS', csv: 'docs/curriculum/primary1-6/NERDC_PRIMARY4_CRS_TOPICS_OUTCOMES.csv', count: 11 },
+  { id: 'P4_BDL', csv: 'docs/curriculum/primary1-6/NERDC_PRIMARY4_BASIC_DIGITAL_LITERACY_TOC.csv', count: 23 },
   { id: 'JSS1_PHE', csv: 'docs/curriculum/secondary/jss1/NERDC_JSS1_PHE_TOC.csv', count: 18 },
   { id: 'JSS1_CRS', csv: 'docs/curriculum/secondary/jss1/NERDC_JSS1_CRS_TOC.csv', count: 16 },
   { id: 'JSS1_ENGLISH', csv: 'docs/curriculum/secondary/jss1/NERDC_JSS1_ENGLISH_STUDIES_TOC.csv', count: 17 },
@@ -214,9 +218,13 @@ const sources = [
   { id: 'SS2_VISUAL_ARTS', csv: 'docs/curriculum/secondary/ss2/NERDC_SS2_VISUAL_ARTS_TOC.csv', count: 22 },
 ];
 
+const onlySources = value('--only', '').split(',').map(item => item.trim()).filter(Boolean);
+const selectedSources = onlySources.length ? sources.filter(source => onlySources.includes(source.id)) : sources;
+if (onlySources.length !== selectedSources.length) throw new Error('Unknown --only source id: ' + onlySources.filter(id => !selectedSources.some(source => source.id === id)).join(', '));
+
 mkdirSync(outputDir, { recursive: true });
 const audit = [];
-for (const source of sources) {
+for (const source of selectedSources) {
   const rows = parseCsv(readFileSync(source.csv, 'utf8'));
   const [header, ...data] = rows;
   const index = Object.fromEntries(header.map((name, position) => [name, position]));
@@ -289,14 +297,73 @@ for (const source of sources) {
     pageGroups.set(key, group);
   }
 
+  // Some NERDC topic entries continue onto the immediately following PDF page.
+  // A continuation is attached only when the preceding page has exactly one
+  // mapped topic and one Learning Outcome block, the next page has exactly one
+  // block with the same outcome, no TOC topic heading, and is physically
+  // adjacent. Ambiguous pages remain unmapped for explicit review.
+  const continuationPages = new Map();
+  const sortedPdfPages = [...pdfPages].sort((left, right) => left.pdf_page_index - right.pdf_page_index);
+  let lastMappedGroup = null;
+  let lastMappedPageIndex = null;
+  let lastMappedOutcome = null;
+  const learningOutcomeFrom = material => {
+    const matches = [...String(material).matchAll(/^\s*Learning\s+Outcomes?\s*:\s*([^\r\n]+)/gim)];
+    return matches.length === 1 ? matches[0][1].trim() : null;
+  };
+  const normalizeOutcome = value => String(value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  for (const page of sortedPdfPages) {
+    const assignments = pageGroups.get(page.pdf_page_index);
+    if (assignments) {
+      if (assignments.length === 1 && page.blocks.length === 1) {
+        lastMappedGroup = assignments;
+        lastMappedPageIndex = page.pdf_page_index;
+        lastMappedOutcome = learningOutcomeFrom(page.blocks[0].source_material);
+      } else {
+        lastMappedGroup = null;
+        lastMappedPageIndex = null;
+        lastMappedOutcome = null;
+      }
+      continue;
+    }
+    const nextOutcome = page.blocks.length === 1
+      ? learningOutcomeFrom(page.blocks[0].source_material)
+      : null;
+    const hasKnownTopicHeading = data.some(row =>
+      findTopicHeading(
+        page.page_text.split(/\r?\n/),
+        sourceHeadingMatchFor(source.id, row[index.topic], row[index.official_page]),
+      ) >= 0
+    );
+    if (
+      lastMappedGroup &&
+      page.pdf_page_index === lastMappedPageIndex + 1 &&
+      page.blocks.length === 1 &&
+      !hasKnownTopicHeading &&
+      nextOutcome &&
+      normalizeOutcome(nextOutcome) === normalizeOutcome(lastMappedOutcome)
+    ) {
+      const rootPageIndex = lastMappedGroup[0].pageMaterial.pdf_page_index;
+      const continuations = continuationPages.get(rootPageIndex) ?? [];
+      continuations.push(page);
+      continuationPages.set(rootPageIndex, continuations);
+      lastMappedPageIndex = page.pdf_page_index;
+      continue;
+    }
+    lastMappedGroup = null;
+    lastMappedPageIndex = null;
+    lastMappedOutcome = null;
+  }
+
   const topics = [];
   const mappedBlockIndices = new Set();
   const mappedPageIndices = new Set();
   for (const [pdfPageIndex, assignments] of pageGroups) {
     const pageMaterial = assignments[0].pageMaterial;
+    const continuations = continuationPages.get(pdfPageIndex) ?? [];
     const pageRows = assignments.map(assignment => assignment.row);
     const tocPage = pageRows[0][index.official_page];
-    const combinedMaterial = pageMaterial.page_text;
+    const combinedMaterial = [pageMaterial.page_text, ...continuations.map(page => page.blocks.map(block => block.source_material).join('\n\n'))].join('\n\n');
     const mapped = splitPageBlock(combinedMaterial, pageRows, source.id, tocPage, index);
     const usable = mapped.filter(item => item.sourceMaterial.trim().length > 500);
     for (const item of mapped.filter(item => item.sourceMaterial.trim().length <= 500)) {
@@ -318,9 +385,13 @@ for (const source of sources) {
       });
     }
     if (usable.length === 0) continue;
-    const blockIndices = pageMaterial.blocks.map(block => block.source_block_index);
+    const blockIndices = [
+      ...pageMaterial.blocks,
+      ...continuations.flatMap(page => page.blocks),
+    ].map(block => block.source_block_index);
     blockIndices.forEach(blockIndex => mappedBlockIndices.add(blockIndex));
     mappedPageIndices.add(pdfPageIndex);
+    continuations.forEach(page => mappedPageIndices.add(page.pdf_page_index));
     for (const item of usable) {
       const row = item.row;
       const topic = row[index.topic];
@@ -337,6 +408,9 @@ for (const source of sources) {
         pdf_printed_page: pageMaterial.printed_page,
         pdf_page_offset: Number(pageMaterial.printed_page) - Number(row[index.official_page]),
         pdf_page_index: pageMaterial.pdf_page_index,
+        pdf_page_indices: [pdfPageIndex, ...continuations.map(page => page.pdf_page_index)],
+        pdf_printed_pages: [pageMaterial.printed_page, ...continuations.map(page => page.printed_page)],
+        continuation_page_indices: continuations.map(page => page.pdf_page_index),
         registered_learning_outcome: row[index.learning_outcome] ?? '',
         pdf_learning_outcome: pdfOutcome,
         source_material: item.sourceMaterial,
@@ -357,6 +431,12 @@ for (const source of sources) {
   const mappedBlockCount = mappedBlockIndices.size;
 
   const metadata = data[0];
+  const baseExtractionMethod = metadata[index.extraction_method] ||
+    'pdftotext -layout; each mapped TOC topic is assigned only by an exact topic-column heading and unique printed-page match; unresolved topics are recorded separately and never assigned to a page without an exact match; all Learning Outcome blocks on mapped pages are retained';
+  const hasContinuationPages = [...continuationPages.values()].some(pages => pages.length > 0);
+  const extractionMethod = hasContinuationPages && !/continuation page/i.test(baseExtractionMethod)
+    ? baseExtractionMethod + '; adjacent continuation pages are appended only when the page is physically adjacent, has one Learning Outcome block matching the preceding mapped topic, contains no new TOC topic heading, and follows a single-topic page'
+    : baseExtractionMethod;
   const document = {
     schema_version: 'nerdc-topic-source-material-v1',
     source_id: source.id,
@@ -366,7 +446,10 @@ for (const source of sources) {
     edition: metadata[index.edition],
     source_url: metadata[index.source_url],
     binary_sha256: metadata[index.binary_sha256],
-    extraction_method: 'pdftotext -layout; each mapped TOC topic is assigned only by an exact topic-column heading and unique printed-page match; unresolved topics are recorded separately and never assigned to a page without an exact match; all Learning Outcome blocks on mapped pages are retained',
+    ...(metadata[index.binary_bytes] ? { binary_bytes: Number(metadata[index.binary_bytes]) } : {}),
+    ...(metadata[index.source_file] ? { source_file: metadata[index.source_file] } : {}),
+    ...(metadata[index.term_allocation] ? { term_allocation: metadata[index.term_allocation] } : {}),
+    extraction_method: extractionMethod,
     topic_count: data.length,
     mapped_topic_count: topics.length,
     unresolved_topic_count: unresolvedTopics.length,
@@ -380,7 +463,7 @@ for (const source of sources) {
   };
   const outputPath = path.join(outputDir, `${source.id}.json`);
   writeFileSync(outputPath, JSON.stringify(document, null, 2) + '\n');
-  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: data.length, mapped_topic_count: topics.length, unresolved_topic_count: unresolvedTopics.length, unresolved_topics: unresolvedTopics, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: path.posix.join('docs/curriculum/nerdc-source-material', `${source.id}.json`) });
+  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: data.length, mapped_topic_count: topics.length, unresolved_topic_count: unresolvedTopics.length, unresolved_topics: unresolvedTopics, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, ...(document.binary_bytes ? { binary_bytes: document.binary_bytes } : {}), ...(document.source_file ? { source_file: document.source_file } : {}), output: path.posix.join('docs/curriculum/nerdc-source-material', `${source.id}.json`) });
 }
 
 writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JSON.stringify({

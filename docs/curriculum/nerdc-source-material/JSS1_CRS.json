@@ -7,15 +7,15 @@
   "edition": "September 2025",
   "source_url": "https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf",
   "binary_sha256": "6c465aa9d01935c6956ac897fd91066aa112a6e94b9e926e9e6c3a91b2995f2b",
-  "extraction_method": "pdftotext -layout; each mapped TOC topic is assigned only by an exact topic-column heading and unique printed-page match; unresolved topics are recorded separately and never assigned to a page without an exact match; all Learning Outcome blocks on mapped pages are retained",
+  "extraction_method": "pdftotext -layout; each mapped TOC topic is assigned only by an exact topic-column heading and unique printed-page match; unresolved topics are recorded separately and never assigned to a page without an exact match; all Learning Outcome blocks on mapped pages are retained; adjacent continuation pages are appended only when the page is physically adjacent, has one Learning Outcome block matching the preceding mapped topic, contains no new TOC topic heading, and follows a single-topic page",
   "topic_count": 16,
   "mapped_topic_count": 16,
   "unresolved_topic_count": 0,
   "unresolved_topics": [],
-  "mapped_page_count": 16,
+  "mapped_page_count": 17,
   "extracted_block_count": 17,
-  "mapped_block_count": 16,
-  "unmapped_block_count": 1,
+  "mapped_block_count": 17,
+  "unmapped_block_count": 0,
   "topics": [
     {
       "class": "JSS1",
@@ -33,7 +33,14 @@
       "source_block_index": 1,
       "source_block_indices": [
         1
-      ]
+      ],
+      "pdf_page_indices": [
+        13
+      ],
+      "pdf_printed_pages": [
+        "1"
+      ],
+      "continuation_page_indices": []
     },
     {
       "class": "JSS1",
@@ -51,7 +58,14 @@
       "source_block_index": 2,
       "source_block_indices": [
         2
-      ]
+      ],
+      "pdf_page_indices": [
+        14
+      ],
+      "pdf_printed_pages": [
+        "2"
+      ],
+      "continuation_page_indices": []
     },
     {
       "class": "JSS1",
@@ -69,7 +83,14 @@
       "source_block_index": 3,
       "source_block_indices": [
         3
-      ]
+      ],
+      "pdf_page_indices": [
+        15
+      ],
+      "pdf_printed_pages": [
+        "3"
+      ],
+      "continuation_page_indices": []
     },
     {
       "class": "JSS1",
@@ -87,7 +108,14 @@
       "source_block_index": 4,
       "source_block_indices": [
         4
-      ]
+      ],
+      "pdf_page_indices": [
+        16
+      ],
+      "pdf_printed_pages": [
+        "4"
+      ],
+      "continuation_page_indices": []
     },
     {
       "class": "JSS1",
@@ -105,7 +133,14 @@
       "source_block_index": 5,
       "source_block_indices": [
         5
-      ]
+      ],
+      "pdf_page_indices": [
+        17
+      ],
+      "pdf_printed_pages": [
+        "5"
+      ],
+      "continuation_page_indices": []
     },
     {
       "class": "JSS1",
@@ -123,7 +158,14 @@
       "source_block_index": 6,
       "source_block_indices": [
         6
-      ]
+      ],
+      "pdf_page_indices": [
+        18
+      ],
+      "pdf_printed_pages": [
+        "6"
+      ],
+      "continuation_page_indices": []
     },
     {
       "class": "JSS1",
@@ -141,7 +183,14 @@
       "source_block_index": 7,
       "source_block_indices": [
         7
-      ]
+      ],
+      "pdf_page_indices": [
+        19
+      ],
+      "pdf_printed_pages": [
+        "7"
+      ],
+      "continuation_page_indices": []
     },
     {
       "class": "JSS1",
@@ -159,7 +208,14 @@
       "source_block_index": 8,
       "source_block_indices": [
         8
-      ]
+      ],
+      "pdf_page_indices": [
+        20
+      ],
+      "pdf_printed_pages": [
+        "8"
+      ],
+      "continuation_page_indices": []
     },
     {
       "class": "JSS1",
@@ -177,7 +233,14 @@
       "source_block_index": 9,
       "source_block_indices": [
         9
-      ]
+      ],
+      "pdf_page_indices": [
+        21
+      ],
+      "pdf_printed_pages": [
+        "9"
+      ],
+      "continuation_page_indices": []
     },
     {
       "class": "JSS1",
@@ -191,10 +254,22 @@
       "pdf_page_index": 22,
       "registered_learning_outcome": "Recognise the importance of obedience in Christian life",
       "pdf_learning_outcome": "Recognise the importance of obedience in Christian life",
-      "source_material": "CHRISTIAN RELIGIOUS STUDIES JSS 1\n\nTheme: God’s Call                                                                                                                          JSS 1\nLearning outcome: Recognise the importance of obedience in Christian life\nFocal competence: Living a life of obedience and surrender to God’s will\n TOPIC      PERFORMANCE              CONTENT –                    KEY                     LEARNING               TEACHING AND     EVALUATION\n            OBJECTIVES               KNOWLEDGE AND                COMPETENCIES            ACTIVITIES             LEARNING         GUIDE\n                                     SKILLS                       AND VALUES                                     RESOURCES\nCall to     Students should be       Knowledge                    Collaboration as      Students are guided      · Holy Bible     Students to:\nObedience   able to:                1. Meaning and types of       students assumes      to:                      · Video clips   1. give the\n            1. explain the              obedience, Jonah 1:1- shared responsibility    1. Read the Bible         · Charts            meaning of\n                meaning of              3; 2:1-9; 3:1-3; 3:10. for collaborative            passages and                             obedience;\n                obedience;          2. Blessing from obeying      work, and value the       use charts to                        2. discuss the story\n            2. narrate the story        God’s call, Gen. 12:1-    individual                participate in                           of the call of\n                of the call of          9.                        contributions made        class discussion                         Abraham;\n                Abraham;            3. Abraham demonstrates       by each team              on the meaning                       3. discuss the\n            3. state the                obedience to God:         member when               and types of                             blessings that\n                blessings that           · The birth of Isaac,    discussing in groups      obedience.                               followed\n                followed                    Gen. 21:1-8           the blessing of      2. Read the Bible                             Abraham for\n                Abraham’s                · The sacrifice of       obeying God’s call.       passages and, in                         obeying God’s\n                obedience to                Isaac, Gen. 22:1 -                              groups, discuss                          call.\n                God’s call.                 19.                   Faithfulness as           the blessing of\n                                                                  students discuss the      obeying God’s\n                                                                  blessing of obeying       call.\n                                                                  God’s call.          3. Watch video\n                                                                                            clips on the birth\n                                                                  Patience as students      and sacrifice of\n                                                                  Abraham’s                 Isaac and\n                                                                  demonstration of          discuss in\n                                                                  obedience to God.         groups\n                                                                                            Abraham’s\n                                                                                            demonstration\n                                                                                            of obedience to\n                                                                                            God.\n\n\n\n                                                                           10",
+      "source_material": "CHRISTIAN RELIGIOUS STUDIES JSS 1\n\nTheme: God’s Call                                                                                                                          JSS 1\nLearning outcome: Recognise the importance of obedience in Christian life\nFocal competence: Living a life of obedience and surrender to God’s will\n TOPIC      PERFORMANCE              CONTENT –                    KEY                     LEARNING               TEACHING AND     EVALUATION\n            OBJECTIVES               KNOWLEDGE AND                COMPETENCIES            ACTIVITIES             LEARNING         GUIDE\n                                     SKILLS                       AND VALUES                                     RESOURCES\nCall to     Students should be       Knowledge                    Collaboration as      Students are guided      · Holy Bible     Students to:\nObedience   able to:                1. Meaning and types of       students assumes      to:                      · Video clips   1. give the\n            1. explain the              obedience, Jonah 1:1- shared responsibility    1. Read the Bible         · Charts            meaning of\n                meaning of              3; 2:1-9; 3:1-3; 3:10. for collaborative            passages and                             obedience;\n                obedience;          2. Blessing from obeying      work, and value the       use charts to                        2. discuss the story\n            2. narrate the story        God’s call, Gen. 12:1-    individual                participate in                           of the call of\n                of the call of          9.                        contributions made        class discussion                         Abraham;\n                Abraham;            3. Abraham demonstrates       by each team              on the meaning                       3. discuss the\n            3. state the                obedience to God:         member when               and types of                             blessings that\n                blessings that           · The birth of Isaac,    discussing in groups      obedience.                               followed\n                followed                    Gen. 21:1-8           the blessing of      2. Read the Bible                             Abraham for\n                Abraham’s                · The sacrifice of       obeying God’s call.       passages and, in                         obeying God’s\n                obedience to                Isaac, Gen. 22:1 -                              groups, discuss                          call.\n                God’s call.                 19.                   Faithfulness as           the blessing of\n                                                                  students discuss the      obeying God’s\n                                                                  blessing of obeying       call.\n                                                                  God’s call.          3. Watch video\n                                                                                            clips on the birth\n                                                                  Patience as students      and sacrifice of\n                                                                  Abraham’s                 Isaac and\n                                                                  demonstration of          discuss in\n                                                                  obedience to God.         groups\n                                                                                            Abraham’s\n                                                                                            demonstration\n                                                                                            of obedience to\n                                                                                            God.\n\n\n\n                                                                           10\n\nLearning outcome: Recognise the importance of obedience in Christian life\nFocal competence: Living a life of obedience and surrender to God’s will\n TOPIC      PERFORMANCE              CONTENT –                    KEY                     LEARNING               TEACHING AND     EVALUATION\n            OBJECTIVES               KNOWLEDGE AND                COMPETENCIES            ACTIVITIES             LEARNING         GUIDE\n                                     SKILLS                       AND VALUES                                     RESOURCES\nCall to     Students should be       Knowledge                    Collaboration as      Students are guided      · Holy Bible     Students to:\nObedience   able to:                1. Meaning and types of       students assumes      to:                      · Video clips   1. give the\n            1. explain the              obedience, Jonah 1:1- shared responsibility    1. Read the Bible         · Charts            meaning of\n                meaning of              3; 2:1-9; 3:1-3; 3:10. for collaborative            passages and                             obedience;\n                obedience;          2. Blessing from obeying      work, and value the       use charts to                        2. discuss the story\n            2. narrate the story        God’s call, Gen. 12:1-    individual                participate in                           of the call of\n                of the call of          9.                        contributions made        class discussion                         Abraham;\n                Abraham;            3. Abraham demonstrates       by each team              on the meaning                       3. discuss the\n            3. state the                obedience to God:         member when               and types of                             blessings that\n                blessings that           · The birth of Isaac,    discussing in groups      obedience.                               followed\n                followed                    Gen. 21:1-8           the blessing of      2. Read the Bible                             Abraham for\n                Abraham’s                · The sacrifice of       obeying God’s call.       passages and, in                         obeying God’s\n                obedience to                Isaac, Gen. 22:1 -                              groups, discuss                          call.\n                God’s call.                 19.                   Faithfulness as           the blessing of\n                                                                  students discuss the      obeying God’s\n                                                                  blessing of obeying       call.\n                                                                  God’s call.          3. Watch video\n                                                                                            clips on the birth\n                                                                  Patience as students      and sacrifice of\n                                                                  Abraham’s                 Isaac and\n                                                                  demonstration of          discuss in\n                                                                  obedience to God.         groups\n                                                                                            Abraham’s\n                                                                                            demonstration\n                                                                                            of obedience to\n                                                                                            God.\n\n\n\n                                                                           11",
       "source_block_index": 10,
       "source_block_indices": [
-        10
+        10,
+        11
+      ],
+      "pdf_page_indices": [
+        22,
+        23
+      ],
+      "pdf_printed_pages": [
+        "10",
+        "11"
+      ],
+      "continuation_page_indices": [
+        23
       ]
     },
     {
@@ -213,7 +288,14 @@
       "source_block_index": 12,
       "source_block_indices": [
         12
-      ]
+      ],
+      "pdf_page_indices": [
+        24
+      ],
+      "pdf_printed_pages": [
+        "12"
+      ],
+      "continuation_page_indices": []
     },
     {
       "class": "JSS1",
@@ -231,7 +313,14 @@
       "source_block_index": 13,
       "source_block_indices": [
         13
-      ]
+      ],
+      "pdf_page_indices": [
+        25
+      ],
+      "pdf_printed_pages": [
+        "13"
+      ],
+      "continuation_page_indices": []
     },
     {
       "class": "JSS1",
@@ -249,7 +338,14 @@
       "source_block_index": 14,
       "source_block_indices": [
         14
-      ]
+      ],
+      "pdf_page_indices": [
+        26
+      ],
+      "pdf_printed_pages": [
+        "14"
+      ],
+      "continuation_page_indices": []
     },
     {
       "class": "JSS1",
@@ -267,7 +363,14 @@
       "source_block_index": 15,
       "source_block_indices": [
         15
-      ]
+      ],
+      "pdf_page_indices": [
+        27
+      ],
+      "pdf_printed_pages": [
+        "15"
+      ],
+      "continuation_page_indices": []
     },
     {
       "class": "JSS1",
@@ -285,7 +388,14 @@
       "source_block_index": 16,
       "source_block_indices": [
         16
-      ]
+      ],
+      "pdf_page_indices": [
+        28
+      ],
+      "pdf_printed_pages": [
+        "16"
+      ],
+      "continuation_page_indices": []
     },
     {
       "class": "JSS1",
@@ -303,14 +413,15 @@
       "source_block_index": 17,
       "source_block_indices": [
         17
-      ]
+      ],
+      "pdf_page_indices": [
+        29
+      ],
+      "pdf_printed_pages": [
+        "17"
+      ],
+      "continuation_page_indices": []
     }
   ],
-  "unmapped_blocks": [
-    {
-      "source_page": "11",
-      "source_block_index": 11,
-      "source_material": "Learning outcome: Recognise the importance of obedience in Christian life\nFocal competence: Living a life of obedience and surrender to God’s will\n TOPIC      PERFORMANCE              CONTENT –                    KEY                     LEARNING               TEACHING AND     EVALUATION\n            OBJECTIVES               KNOWLEDGE AND                COMPETENCIES            ACTIVITIES             LEARNING         GUIDE\n                                     SKILLS                       AND VALUES                                     RESOURCES\nCall to     Students should be       Knowledge                    Collaboration as      Students are guided      · Holy Bible     Students to:\nObedience   able to:                1. Meaning and types of       students assumes      to:                      · Video clips   1. give the\n            1. explain the              obedience, Jonah 1:1- shared responsibility    1. Read the Bible         · Charts            meaning of\n                meaning of              3; 2:1-9; 3:1-3; 3:10. for collaborative            passages and                             obedience;\n                obedience;          2. Blessing from obeying      work, and value the       use charts to                        2. discuss the story\n            2. narrate the story        God’s call, Gen. 12:1-    individual                participate in                           of the call of\n                of the call of          9.                        contributions made        class discussion                         Abraham;\n                Abraham;            3. Abraham demonstrates       by each team              on the meaning                       3. discuss the\n            3. state the                obedience to God:         member when               and types of                             blessings that\n                blessings that           · The birth of Isaac,    discussing in groups      obedience.                               followed\n                followed                    Gen. 21:1-8           the blessing of      2. Read the Bible                             Abraham for\n                Abraham’s                · The sacrifice of       obeying God’s call.       passages and, in                         obeying God’s\n                obedience to                Isaac, Gen. 22:1 -                              groups, discuss                          call.\n                God’s call.                 19.                   Faithfulness as           the blessing of\n                                                                  students discuss the      obeying God’s\n                                                                  blessing of obeying       call.\n                                                                  God’s call.          3. Watch video\n                                                                                            clips on the birth\n                                                                  Patience as students      and sacrifice of\n                                                                  Abraham’s                 Isaac and\n                                                                  demonstration of          discuss in\n                                                                  obedience to God.         groups\n                                                                                            Abraham’s\n                                                                                            demonstration\n                                                                                            of obedience to\n                                                                                            God.\n\n\n\n                                                                           11"
-    }
-  ]
+  "unmapped_blocks": []
 }

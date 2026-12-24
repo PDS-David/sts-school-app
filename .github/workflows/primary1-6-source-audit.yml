@@ -107,6 +107,17 @@ jobs:
       - name: Verify committed source bundle fingerprints and provenance
         run: |
           node --test tests/nerdc-topic-source-material.test.mjs
+      - name: Rebuild Primary 2 owner-uploaded source bundles from committed page-preserving text
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/p2-source-bundles"
+          node scripts/build-nerdc-topic-source-material.mjs \
+            --text-dir docs/curriculum/nerdc-source-material/source-text \
+            --output-dir "$out" \
+            --only P2_CCA,P2_SOCIAL_CITIZENSHIP
+          diff -u docs/curriculum/nerdc-source-material/P2_CCA.json "$out/P2_CCA.json"
+          diff -u docs/curriculum/nerdc-source-material/P2_SOCIAL_CITIZENSHIP.json "$out/P2_SOCIAL_CITIZENSHIP.json"
       - name: Run Primary 1-6 source-resolution and inventory tests
         working-directory: backend
         run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts ../tests/secondary-nerdc-register.test.mts ../tests/nerdc-topic-source-material.test.mjs ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts
@@ -336,3 +347,48 @@ jobs:
           name: official-nerdc-pdf-text
           path: ${{ runner.temp }}/nerdc-pdf-text/
           if-no-files-found: warn
+
+  generate-p4-bdl-source-bundle:
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'add/p2-cca-social-source-material-20261224' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: fingerprint-official-nerdc-pdfs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Check out the curriculum PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download official NERDC page-preserving text
+        uses: actions/download-artifact@v4
+        with:
+          name: official-nerdc-pdf-text
+          path: ${{ runner.temp }}/nerdc-pdf-text
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate Primary 4 Basic Digital Literacy source bundle
+        run: |
+          set -euo pipefail
+          test -s "${{ runner.temp }}/nerdc-pdf-text/P4_BDL.txt"
+          node scripts/build-nerdc-topic-source-material.mjs \
+            --text-dir "${{ runner.temp }}/nerdc-pdf-text" \
+            --output-dir "${{ runner.temp }}/p4-bdl-source" \
+            --only P4_BDL
+          cp "${{ runner.temp }}/p4-bdl-source/P4_BDL.json" docs/curriculum/nerdc-source-material/P4_BDL.json
+      - name: Commit generated source bundle to this PR branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/curriculum/nerdc-source-material/P4_BDL.json
+          if git diff --cached --quiet; then
+            echo "P4_BDL source bundle is already current."
+            exit 0
+          fi
+          git commit -m "curriculum: add Primary 4 Basic Digital Literacy source bundle"
+          git push origin "HEAD:${{ github.event.pull_request.head.ref }}"

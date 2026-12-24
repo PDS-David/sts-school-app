@@ -1,0 +1,593 @@
+{
+  "schema_version": "nerdc-topic-source-material-v1",
+  "source_id": "P4_BDL",
+  "class": "Primary 4",
+  "subject": "Basic Digital Literacy",
+  "source_title": "New Revised Basic Education Curriculum - Basic Digital Literacy for Primary 4",
+  "edition": "September 2025",
+  "source_url": "https://lmis.nerdcportals.com.ng/pry_4/necurrdc/14.pdf",
+  "binary_sha256": "beb64ca447ee992ad20cdbc052536e0201372d38346814543d1d9fd58558f82d",
+  "binary_bytes": 3520514,
+  "source_file": "pry_4/necurrdc/14.pdf",
+  "term_allocation": "NOT_SPECIFIED",
+  "extraction_method": "Official NERDC September 2025 PDF text extracted with pdftotext -layout; binary byte count and SHA-256 independently verified against the official fingerprint manifest; each TOC topic mapped to its source-page Learning Outcome and performance objectives; term allocation is NOT_SPECIFIED in the source.",
+  "topic_count": 23,
+  "mapped_topic_count": 22,
+  "unresolved_topic_count": 1,
+  "unresolved_topics": [
+    {
+      "source_id": "P4_BDL",
+      "topic": "Online Safety",
+      "official_page": "11",
+      "match_title": "Online Safety",
+      "reason": "NO_EXACT_TOPIC_HEADING_MATCH",
+      "matching_pdf_page_count": 0,
+      "exact_printed_page_match_count": 0,
+      "previous_printed_page_match_count": 0,
+      "next_printed_page_match_count": 0
+    }
+  ],
+  "mapped_page_count": 22,
+  "extracted_block_count": 23,
+  "mapped_block_count": 22,
+  "unmapped_block_count": 1,
+  "topics": [
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Basics of Computing",
+      "topic": "Digital devices",
+      "source_heading": "Digital devices",
+      "official_page": "1",
+      "pdf_printed_page": "1",
+      "pdf_page_offset": 0,
+      "pdf_page_index": 14,
+      "pdf_page_indices": [
+        14
+      ],
+      "pdf_printed_pages": [
+        "1"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Properly handle digital devices",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\n\nTheme: Basics of Computing                                                                                                            Primary 4\nLearning outcome: Properly handle digital devices\nFocal competence: Identifying digital devices and their uses\nTOPIC    PERFORMANC CONTENT-KNOWLEDGE                        KEY COMPETENCIES AND                LEARNING              TEACHING AND     EVALUATION\n         E OBJECTIVES AND SKILLS                             VALUE                               ACTIVITIES            LEARNING         GUIDE\n                                                                                                                       RESOURCE\nDigital   Pupils should be   Knowledge:                          ICT and digital                 Pupils are guided\nDevices   able to:           1. Meaning of digital device        competencies as pupils          to:\n          1. explain the     2. Common digital devices:          enhance their learning          1. Discuss in\n              meaning of        · Personal Computers             through the use of                 groups the\n              digital             (Desktop/Laptops)              information and                    meaning of\n              devices;          · Mobile phones                  communication technology           digital devices.\n          2. identify           · Smart Watches                  tools while watching short      2. Use digital\n              digital         3. Uses of Digital Devices         videos on the uses of digital      devices to play\n              devices;          · Playing games                  devices.                           games and\n          3. list uses of       · typing of text                 Creativity and innovation          watch\n              digital           · Watching educational           as pupils use imagination          educational\n              devices.            films.                         beyond the provided                films.\n                                · Storing information            knowledge to creatively draw    3. Watch short\n                                · Make Phone calls               and colour a mobile phone.         video on the\n                                · Check basic health vitals                                         uses of digital\n                                  etc.                                                              devices.\n                             Skill:                                                              4. In groups, draw\n                             Identification of digital devices                                      and colour a\n                                                                                                    mobile device.\n\n\n\n\n                                                                                 1",
+      "source_block_index": 1,
+      "source_block_indices": [
+        1
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Basics of Computing",
+      "topic": "History of digital devices",
+      "source_heading": "History of digital devices",
+      "official_page": "2",
+      "pdf_printed_page": "2",
+      "pdf_page_offset": 0,
+      "pdf_page_index": 15,
+      "pdf_page_indices": [
+        15
+      ],
+      "pdf_printed_pages": [
+        "2"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Recognise the evolution of digital devices.",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\n\nTheme: Basics of computing                                                                                                        Primary 4\nLearning outcome: Recognise the evolution of digital devices.\nFocal Competence: Appreciating the historical development of digital devices.\nTOPIC           PERFORMANCE          CONTENT –                  KEY COMPETENCIES           LEARNING                 TEACHING AND         EVALUATION GUIDE\n                OBJECTIVES           KNOWLEDGE AND              AND VALUES                 ACTIVITIES               LEARNING\n                                     SKILLS                                                                         RESOURCES\nHistory of      Pupils should be     Knowledge                  ICT and Digital            Pupils are guided to:    ● Charts             Pupils to:\ndigital devices able to:             Historical development     Competencies as           1. Participate in class   ● video clips on     1. discuss the historical\n                1. explain the       of digital devices:        pupils use video clips to    discussion while          the historical       development of\n                    historical       ● early digital devices    enhance learning of the      watching video clips      development of       digital devices;\n                    development of       (abacus, first         historical development       on the historical         digital devices   2. classify digital\n                    digital devices;     electronic             of digital devices.          development of         ● Charts/pictures       devices according to\n                2. categorise            computer);             Collaboration as pupils      digital devices.                               historical\n                                                                                                                    ● Computers\n                    digital devices  ● personal computers       assumes shared\n                                                                                          2. Work in groups to                              development.\n                                         (early personal        responsibility for\n                    according to                                                             use charts in\n                                                                collaborative work and\n                    their historical     computers,                                          categorising digital\n                                                                value the contributions\n                    development.         operating systems);                                 devices in order of\n                                                                made by each group\n                                     ● mobile devices (first    member while                 their historical\n                                         mobile phones,         categorising digital         development.\n                                         tablets and wearable devices according to the\n                                         e.g. Smart watches). historical development.\n\n\n\n\n                                                                               2",
+      "source_block_index": 2,
+      "source_block_indices": [
+        2
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Basics of Computing",
+      "topic": "Parts of digital devices",
+      "source_heading": "Parts of digital devices",
+      "official_page": "3",
+      "pdf_printed_page": "3",
+      "pdf_page_offset": 0,
+      "pdf_page_index": 16,
+      "pdf_page_indices": [
+        16
+      ],
+      "pdf_printed_pages": [
+        "3"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Recognise the evolution of digital devices.",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\n\nTheme: Basics of computing                                                                                                   Primary 4\nLearning outcome: Recognise the evolution of digital devices.\nFocal Competence: Appreciating the historical development of digital devices.\nTOPIC                PERFORMANCE          CONTENT-                 KEY               LEARNING                TEACHING AND        EVALUATION GUIDE\n                     OBJECTIVES           KNOWLEDGE AND            COMPETENCIES ACTIVITIES                   LEARNING\n                                          SKILLS                   AND VALUES                                RESOURCES\nParts of digital     Pupils should be     Knowledge                ICT and digital    Pupils are guided      · Charts            Pupils to:\ndevices              able to:             Function of the parts of Competencies       to:                    · Posters           1. describe parts of\n                     1. describe the      digital devices:         as pupils use     1. Watch short          · Flash cards          digital devices;\n                         functions of          · Monitor/Screen    information and      videos on the:       · Computer          2. identify basic digital\n                         the basic             · Keyboard/keypad communication         · function of         · Mobile devices       device parts on a\n                         parts of a            · Mouse/track pad technologies tools       basic parts of a   · videos on the        computer and a\n                         computer;             · Microphone        to enhance their       computer;            function of          mobile device.\n                     2. describe the           · Speakers          learning on the     · function of           basic parts of\n                         functions of          · Camera etc.       function of basic      basic parts of       digital devices\n                         the basic                                 parts of digital       mobile digital\n                         parts of a                                devices.               devices.\n                         mobile digital                                              2. Use charts or\n                         device.                                                         flash cards to\n                                                                                         identify\n                                                                                         functions of\n                                                                                         the basic parts\n                                                                                         of a computer\n                                                                                         and mobile\n                                                                                         digital devices.\n\n\n\n\n                                                                                3",
+      "source_block_index": 3,
+      "source_block_indices": [
+        3
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Basics of Computing",
+      "topic": "Peripheral devices",
+      "source_heading": "Peripheral devices",
+      "official_page": "4",
+      "pdf_printed_page": "4",
+      "pdf_page_offset": 0,
+      "pdf_page_index": 17,
+      "pdf_page_indices": [
+        17
+      ],
+      "pdf_printed_pages": [
+        "4"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Carryout enhanced operations on Graphic User Interface (GUI) of digital devices safely",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\n\nTheme: Basics of computing                                                                                                      Primary 4\nLearning outcome: Carryout enhanced operations on Graphic User Interface (GUI) of digital devices safely\nFocal Competence: Using digital devices and its peripherals.\nTOPIC             PERFORMANCE             CONTENT –          KEY                  LEARNING                 TEACHING AND   EVALUATION GUIDE\n                  OBJECTIVES              KNOWLEDGE          COMPETENCIES         ACTIVITIES               LEARNING\n                                          AND SKILLS         AND VALUES                                    RESOURCES\nPeripheral        Pupils should be able   Knowledge          ICT and Digital      Pupils are guided        ● Computers    Pupils to:\ndevices           to:                     1. Meaning of      Competencies as      to:                      ● Printer      1. identify peripheral\n                   1. explain the            Peripheral      pupils demonstrate   1. Identify and          ● Scanner         devices;\n                      meaning of             devices.        understanding and       describe various      ● Projector    2. explain the functions of\n                      peripheral          2. Types of        effective use of        peripheral                              peripheral devices;\n                      devices:               Peripheral      peripheral devices.     devices.                             3. set up and use\n                   2. describe the           devices:                             2. Discuss in groups                       peripheral devices.\n                      functions of            · Input                                the functions of\n                      peripheral devices.         devices                            peripheral\n                   3. use peripheral          · Output                               devices.\n                      devices effectively         devices                         3. Connect and use\n                                              · Storage                              peripheral\n                                                  devices                            devices to carry\n                                          3. Functions\n                                                                                     out given tasks.\n                                             peripheral\n                                             devices.\n                                          Skill\n                                          Setting up and\n                                          using peripheral\n                                          devices\n\n\n\n\n                                                                            4",
+      "source_block_index": 4,
+      "source_block_indices": [
+        4
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Basics of Computing",
+      "topic": "Input Devices",
+      "source_heading": "Input Devices",
+      "official_page": "5",
+      "pdf_printed_page": "5",
+      "pdf_page_offset": 0,
+      "pdf_page_index": 18,
+      "pdf_page_indices": [
+        18
+      ],
+      "pdf_printed_pages": [
+        "5"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Carryout basic operations on digital devices. using Graphic User Interface (GUI)",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\n\nTheme: Basics of computing                                                                                                            Primary 4\nLearning outcome: Carryout basic operations on digital devices. using Graphic User Interface (GUI)\nFocal Competence: Using keyboard and mouse to perform basic input operations.\nTOPIC              PERFORMANCE       CONTENT – KNOWLEDGE                 KEY                   LEARNING                  TEACHING        EVALUATION\n                   OBJECTIVES        AND SKILLS                          COMPETENCIES          ACTIVITIES                AND             GUIDE\n                                                                         AND VALUES                                      LEARNING\n                                                                                                                         RESOURCES\nInput Devices      Pupils should be      Knowledge                        ICT and Digital      Pupils are guided to:      ● Digital      Pupils to:\n                   able to:               1. Meaning of keyboard.         Competencies as      1. Participate in class       devices     1. discuss the\n                    1. explain the        2. Classification of keyboard   pupils effectively      discussion on the       ● Keyboards       meaning of\n                       meaning of            keys:                        use the keyboard        meaning of the                            keyboard;\n                       keyboard;              ● alphanumeric keys         and mouse to            keyboard and           ●   Mavis       2. state the\n                    2. identify the           ● punctuation keys          perform input           mouse .                    Beacon         meaning of\n                       classification         ● symbol keys               operations.          2. Watch video clips                         mouse;\n                       keys of on                                         Information\n                                              ● navigation keys                                   on keyboard\n                       keyboard;                                          Literacy as pupils                                             3. use the\n                                              ● modifier keys                                     classification,\n                    3. carryout                                           use information on                                                keyboard to\n                       operations             ● function keys             hotkeys accurately      standard mouse\n                                              ● special keys                                      buttons and                               type letters and\n                       using keyboard.                                    and creatively to                                                 numbers and\n                    4. describe           3. Operation of the keyboard    perform basic           participate in class\n                                             keys.                                                                                          symbols, text\n                       mouse;                                             input operations.       discussion.\n                                                                                                                                            punctuation and\n                                                                                               3. Individually use\n                   5. identify the        4. Meaning of mouse.                                                                              navigation, use\n                                                                                                  typing tutor (mavis\n                      standard mouse      5. Standard mouse buttons:                                                                        modifier,\n                                                                                                  beacon) to\n                      buttons;                 ● left button (primary                                                                       function and\n                                                                                                  perform keyboard\n                                                   button)                                                                                  special keys;\n                                                                                                  operations.\n                   6. use the mouse            ● right button\n                      to perform                                                                                                         4. use mouse to\n                                                   (secondary button)                          4. Individually\n                      basic operations                                                                                                      perform basic\n                                          6. Operations of the mouse                              perform basic\n                                         Skill                                                                                              operations.\n                                                                                                  operations by\n                                          1. Using keyboard to perform                            using mouse to\n                                             basic operations.                                    open a folder.\n                                          2. sing a mouse for input\n                                             operation.\n\n                                                                            5",
+      "source_block_index": 5,
+      "source_block_indices": [
+        5
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Basics of Computing",
+      "topic": "Output Devices",
+      "source_heading": "Output Devices",
+      "official_page": "6",
+      "pdf_printed_page": "6",
+      "pdf_page_offset": 0,
+      "pdf_page_index": 19,
+      "pdf_page_indices": [
+        19
+      ],
+      "pdf_printed_pages": [
+        "6"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Carryout output operations on digital devices using Graphic User Interface (GUI)",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\n\nTheme: Basic of comput ing                                                                                                             Primary 4\nLearning outcome: Carryout output operations on digital devices using Graphic User Interface (GUI)\nFocal Competence: Using output devices to c arry out basic operation s on Digital Devices\nTOPIC               PERFORMANCE           CONTENT –                 KEY                     LEARNING               TEACHING AND        EVALUATION GUIDE\n                    OBJECTIVES            KNOWLEDGE AND             COMPETENCIES            ACTIVITIES             LEARNING\n                                          SKILLS                    AND VALUES                                     RESOURCES\nOutput Devices      Pupils should be      Knowledge                 ICT and Digital         Pupils are guided      ● Digital devices   Pupils to:\n                    able to:              1. Meaning of output Competencies as              to:                    ● Monitor            1. discuss the meaning of\n                   1. explain the            device .               pupils  effectively     1. Participate in      ● Printer               output devices ;\n                        meaning of        2. Examples of            utilize output             class discussion    ● Speakers           2. use monitor, printer ,\n                        output devices ;     output devices :       devices   to process       on the meaning      ● Plotter               speaker, projector to\n                   2. identify                ● Monitor             data  in  digital          of output           ● Projector             perform some tasks.\n                        example s of          ● Printer             devices.                   devices .           ● Video clips\n                        output devices ;                            Information             2. Watch video clips\n                                              ● Speakers                                                           ● camera\n                   3. use output                                    Literacy as pupils\n                                              ● Plotter                                        on output\n                        devices to carry                            use information on\n                                              ● Projector                                      devices and their\n                        out some                                    printer and speaker\n                        operations .      3. Uses of output         accurately and             uses.\n                                             devices .              creatively to           3. Individually use\n                                          Skill                     perform basic              printer to print\n                                          Using output devices.     output operations.         out document.\n\n\n\n\n                                                                                 6",
+      "source_block_index": 6,
+      "source_block_indices": [
+        6
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Basics Computer Operation",
+      "topic": "Interface Customisation",
+      "source_heading": "Interface Customisation",
+      "official_page": "7",
+      "pdf_printed_page": "7",
+      "pdf_page_offset": 0,
+      "pdf_page_index": 20,
+      "pdf_page_indices": [
+        20
+      ],
+      "pdf_printed_pages": [
+        "7"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Carryout basic operations on Graphic User Interface (GUI) of digital devices.",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\n\nTheme: Basics Computer Operation                                                                                                           Primary 4\nLearning outcome: Carryout basic operations on Graphic User Interface (GUI) of digital devices.\nFocal Competence: Customising GUI of digital devices.\nTOPIC          PERFORMANCE           CONTENT –                  KEY                         LEARNING                 TEACHING AND            EVALUATION\n               OBJECTIVES            KNOWLEDGE AND              COMPETENCIES                ACTIVITIES               LEARNING                GUIDE\n                                     SKILLS                     AND VALUES                                           RESOURCES\nInterface      Pupils should be able Knowledge                  ICT and Digital             Pupils are guided to:    ● Digital devices       Pupils to:\nCustomisation  to:                    1. Meaning of interface   Competencies as             1. Participate in class    (computers, tablets, 1. discuss the\n               1. explain the            customisation.         pupils locate and              discussion on the       smartphones, smart       meaning of\n                   meaning of         2. Examples of interface retrieve information            meaning of interface    watches).                interface\n                   interface             customisation:         via the internet while         customisation.                                   customisation;\n                   customisation;         ● changing themes     searching for examples 2. Search the internet                                2. change the\n               2. list the examples       ● changing            of digital devices.            and discuss in groups                            theme and or\n                   of interface             wallpapers                                         examples of interface                            wallpaper of a\n                   customisation;     3. Procedure for                                         customisation.                                   mobile phone.\n               3. change the             interface                                          3. Follow the interface\n                   themes and            customisation:                                        customisation\n                   wallpaper of a         ● open settings;                                     procedures to change\n                   digital device.        ● select display;                                    the theme and\n                                          ● select                                             wallpaper of a mobile\n                                            theme/wallpaper;                                   phone.\n                                          ● select from pre-\n                                            installed themes\n                                            or download from\n                                            store;\n                                          ● tap \"Apply\".\n                                     Skill\n                                     Changing the themes\n                                     and wallpapers on a\n                                     mobile phone.\n\n\n\n\n                                                                              7",
+      "source_block_index": 7,
+      "source_block_indices": [
+        7
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Basics Computer Operation",
+      "topic": "File Management",
+      "source_heading": "File Management",
+      "official_page": "8",
+      "pdf_printed_page": "8",
+      "pdf_page_offset": 0,
+      "pdf_page_index": 21,
+      "pdf_page_indices": [
+        21
+      ],
+      "pdf_printed_pages": [
+        "8"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Create, save and copy data from various storage media.",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\n\nTheme: Basic computer operations                                                                                                                    Primary 4\nLearning outcome: Create, save and copy data from various storage media.\nFocal Competence: Performing filing and folder operations.\nTOPIC           PERFORMANCE            CONTENT – KNOWLEDGE AND                 KEY                   LEARNING                     TEACHING AND       EVALUATION\n                OBJECTIVES             SKILLS                                  COMPETENCIES          ACTIVITIES                   LEARNING           GUIDE\n                                                                               AND VALUES                                         RESOURCES\nFile             Pupils should be able     Knowledge                           Collaboration as      Pupils are guided to:        ● Computers,       Pupils to:\nManagement       to:                       1.  Meaning of file and folder.     pupils incorporate    1. Discuss in groups            tablets, or     1. discuss the\n                 1. explain the            2.  Types of files:                 group input and            the meaning and            smartphones        meaning of file\n                    meaning of file and      ● text                            feedback into              types of file and                             and folder;\n                                                                                                                                  ● Flash drives\n                    folder;                  ● audio                           discussion on the          folders.                ● External hard    2. identify the\n                                             ● video                           meaning of types of\n                 2. list types of files;                                                             2. Work in groups to            drives             categories of\n                                           3. Basic file and folder            files and folders.\n                 3. list categories of         operations:                                                search the internet     ● Memory cards        storage\n                    storage device.                                            ICT and Digital\n                                             ● create                                                     for the categories of   ● Internet            devices;\n                                                                               Competencies as\n                 4. perform basic file       ● save                                                       storage devices.        ● USB drives       3. create, copy,\n                                                                               pupils use digital\n                    and folder               ● copy                                                  3. Individually create,      ● SD cards            paste, move,\n                                                                               technologies to\n                    operations.              ● paste                                                      copy, paste, move,      ● Internet            rename and\n                                                                               search the internet\n                                             ● move                                                       rename and delete                             delete files and\n                                                                               for the categories\n                                             ● rename\n                                                                               of storage devices.        files.                                        folders\n                                             ● delete\n                                           4. Procedure for storing\n                                                                                                     4. Store information on                            effectively;\n                                                 information:                                             hard disk, USB drive                       4. store\n                                             ● open application                                           and SD card                                   information on\n                                             ● create file                                                following the                                 hard disk, USB\n                                             ● click save                                                 procedure                                     drive and SD\n                                             ● choose a save location\n                                             ● name file                                                  individually.                                 card.\n                                             ● choose file format\n                                             · click save\n                                           5. Categories of storage devices:\n                                             ● internal storage (hard disk)\n                                             ● external storage (USB drives\n                                                 and SD cards)\n                                           Skills\n                                           1.Creating, moving, copying\n                                            and renaming files and folders\n                                           2.Storing information on hard\n                                           disk, USB drive and SD card..\n                                                                                  8",
+      "source_block_index": 8,
+      "source_block_indices": [
+        8
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Basics Computer Operation",
+      "topic": "Digital Content Creation",
+      "source_heading": "Digital Content Creation",
+      "official_page": "10",
+      "pdf_printed_page": "9",
+      "pdf_page_offset": -1,
+      "pdf_page_index": 22,
+      "pdf_page_indices": [
+        22
+      ],
+      "pdf_printed_pages": [
+        "9"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Create and edit information in different formats using relevant tools and techniques.",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\n\nTheme: Basic computer operations                                                                                                   Primary 4\nLearning outcome: Create and edit information in different formats using relevant tools and techniques.\nFocal Competence: Creating and editing digital content using MS Office applications\nTOPIC          PERFORMANCE         CONTENT –              KEY                      LEARNING                    TEACHING AND         EVALUATION\n               OBJECTIVES          KNOWLEDGE              COMPETENCIES             ACTIVITIES                  LEARNING             GUIDE\n                                   AND SKILLS             AND VALUES                                           RESOURCES\nDigital        Pupils should be    Knowledge              ICT and Digital          Pupils are guided to:         ● Computers        Pupils to:\nContent        able to:            Simple Digital         Competencies as          1. Work in groups to          ● Tablets          1. create a simple\nCreation       1. create and edit  content creation       pupils locate, extract,       create and edit text     ● Smartphones         digital\n                  MS Word.         tools:                 and interpret                 using MS Word.           ● Internet            document using\n               2. create and edit     ● MS word           information              2. Create simple                Access              MS-Word;\n                  MS PowerPoint.      ● MS PowerPoint effectively and                   presentation using       ● PowerPoint       2. create a simple\n               3. create and edit     ● MS-Excel          practice text creation        MS PowerPoint.             Presentations       document using\n                  MS Excel.        Skill                  and editing using MS     3. Participate in group       ● Projectors          Ms-PowerPoint.\n                                   Creating and           Word in the class             work to create and         And Manuals.     3. create and edit\n                                   editing digital        Information                   edit a spreadsheet                             a spread sheet\n                                   content using MS       Literacy as pupils            using MS-Excel.                                using Ms-Excel.\n                                   Word, MS               Use information\n                                   PowerPoint and MS      accurately and\n                                   Excel                  creatively participate\n                                                          on a discussion in\n                                                          classroom on the\n                                                          meaning of digital\n                                                          content creation.\n\n\n\n\n                                                                           9",
+      "source_block_index": 9,
+      "source_block_indices": [
+        9
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Online Safety",
+      "topic": "Safe Internet Use",
+      "source_heading": "Safe Internet Use",
+      "official_page": "12",
+      "pdf_printed_page": "11",
+      "pdf_page_offset": -1,
+      "pdf_page_index": 24,
+      "pdf_page_indices": [
+        24
+      ],
+      "pdf_printed_pages": [
+        "11"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Demonstrate safe online behaviour",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\n\nTheme: Online Safety                                                                                                                               Primary 4\nLearning outcome: Demonstrate safe online behaviour\nFocal Competence: Using internet safely\nTOPIC       PERFORMANCE           CONTENT – KNOWLEDGE              KEY COMPETENCIES          LEARNING ACTIVITIES            TEACHING AND         EVALUATION\n            OBJECTIVES            AND SKILLS                       AND VALUES                                               LEARNING             GUIDE\n                                                                                                                            RESOURCES\nSafe       Pupils should be able   Knowledge                       Creativity as pupils      Pupils are guided to:          ● A computer         Pupils to:\nInternet   to:                     1. Identification of:           generate original ideas                                    system\n                                                                                             1. Create information                               1. identify three\nUse                                     ● Safe internet sites,     and apply then in                                          connected to the\n            1. identify safe                                                                    cards listing the safe                              safe Internet\n                                        ● examples of              creating information                                       Internet.\n               internet sites;                                                                  and unsafe Internet                                 sites;\n                                             upsetting content     cards on safe and                                        ● Video clips.\n            2. state examples                                                                   sites based on safety                            2. state four\n                                             (e.g. hate speech,    unsafe Internet sites                                    ● Projector.\n               of upsetting                                                                     tips and discuss how to                             examples of\n                                             frightening           Research and                                             ● Audio visual\n               contents on the                                                                  identify unsafe sites.                              upsetting\n                                             images/videos, fake   problem solving as                                         aids.\n               internet;                                                                     2. Watch short videos on                               contents on the\n                                             news, etc.).          pupils explain what                                      ● Pictures.\n            3. report upsetting                                                                 examples of upsetting                               internet;\n                                   2. Responding to upsetting      constitutes upsetting                                    ● Flash cards.\n               contents to their                                                                contents on the                                  3. state three ways\n                                       content.                    contents based on                                        ● Posters.\n               teachers or                                                                      internet;                                           to display good\n                                   3. Netiquette (good online      information gathered\n               parents;                                                                      3. Roleplay reporting of                               manners while\n                                       manners):                   from the videos, they\n            4. display good                                                                     likely upsetting contents                           online.\n                                       ● respect others' privacy   watched on upsetting\n               manners while                                                                    that could be                                    4. display good\n                                          and yours                contents.\n               online.                                                                          encountered online to                               manners always\n                                       ● cool off before\n                                                                                                parents or teachers.                                while online.\n                                          responding to\n                                                                                             4. Play an appropriate\n                                          messages in anger\n                                                                                                gate on good online\n                                       ● promote healthy\n                                                                                                manners e.g. select\n                                          discussions\n                                                                                                and read aloud game.\n                                       ● respect others as\n                                          equals, etc.\n                                   Skills\n                                     1. Identifying safe and\n                                        unsafe websites.\n                                     2. Applying netiquette.\n\n\n\n\n                                                                               11",
+      "source_block_index": 11,
+      "source_block_indices": [
+        11
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Online Safety",
+      "topic": "Phishing",
+      "source_heading": "Phishing",
+      "official_page": "13",
+      "pdf_printed_page": "12",
+      "pdf_page_offset": -1,
+      "pdf_page_index": 25,
+      "pdf_page_indices": [
+        25
+      ],
+      "pdf_printed_pages": [
+        "12"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Demonstrate safe online behaviour",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\n\nTheme: Online Safety                                                                                                                     Primary 4\nLearning outcome: Demonstrate safe online behaviour\nFocal Competence: Detecting and guiding against phishing while online.\nTOPIC          PERFORMANCE             CONTENT –           KEY                      LEARNING                     TEACHING AND           EVALUATION\n               OBJECTIVES              KNOWLEDGE           COMPETENCIES             ACTIVITIES                   LEARNING               GUIDE\n                                       AND SKILLS          AND VALUES                                            RESOURCES\nPhishing       Pupils should be able   Knowledge           Information              Pupils are guided to:        ● A computer           Pupils to:\n               to:                     1. Phishing.        Literacy as pupils       1. Search the internet         system               1. explain the\n                1. define phishing.        ● definition    use information              for information on         connected to the        meaning of\n                2. state types of          ● types         obtained from online         the meaning of             Internet.               phishing.\n                   phishing.           2. Detection        on the meaning of            phishing.                ● Video clips.         2. list three types of\n                3. explain ways of        ● strange        phishing accurately.     2. Participates in group     ● Projector.              phishing.\n                   detecting phishing.      attachments    ICT and Digital              activity to list types   ● Audio visual aids.   3. explain how\n                4. apply counter          ● link to        Competencies as              of phishing.             ● Pictures.               phishing can be\n                   measures for             unrecognised   pupils learning is       3. Watch short videos                                  detected\n                   phishing.                sites          enhanced while using         on ways of detecting                            4. explain why it is\n                                          ● poor spelling  technological tools to       phishing and how to                                important to\n                                            grammar etc.   watch videos on ways         guard against it.                                  guide oneself\n                                       3. Counter-         of detecting phishing                                                           against phishing.\n                                          measures for     and how to guard\n                                          phishing.        against it.\n                                       Skills\n                                       1. Detecting\n                                          phishing.\n                                       2. Guarding\n                                          against\n                                          phishing.\n\n\n\n\n                                                                         12",
+      "source_block_index": 12,
+      "source_block_indices": [
+        12
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Online Safety",
+      "topic": "Cyberbullying",
+      "source_heading": "Cyberbullying",
+      "official_page": "14",
+      "pdf_printed_page": "13",
+      "pdf_page_offset": -1,
+      "pdf_page_index": 26,
+      "pdf_page_indices": [
+        26
+      ],
+      "pdf_printed_pages": [
+        "13"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Demonstrate safe online behaviour",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\n\nTheme: Online Safety                                                                                                                     Primary 4\nLearning outcome: Demonstrate safe online behaviour\nFocal Competence: Identifying cyberbullying and protect oneself against it.\nTOPIC          PERFORMANCE           CONTENT –                   KEY COMPETENCIES          LEARNING                     TEACHING AND     EVALUATION\n               OBJECTIVES            KNOWLEDGE AND               AND VALUES                ACTIVITIES                   LEARNING         GUIDE\n                                     SKILLS                                                                             RESOURCES\nCyberbullying  Pupils should be      Knowledge                   Critical thinking as      Pupils are guided to:        ● Video clips.   Pupils to:\n               able to:             1. Meaning of                pupils make appropriate                                ● Audio visual\n                                                                                           1. Brainstorm on the                           1. State the\n                                        cyberbullying.           decisions based on the                                    aids.\n                1. define                                                                     meaning of                                     meaning of\n                                    2. Forms of                  evidence gathered and                                  ● Projector.\n                   cyberbullying.                                                             cyberbullying.                                 cyberbullying.\n                                        cyberbullying:           relevant learning.                                     ● Pictures.\n                2. state forms of                                                          2. Show short clips on                         2. state three\n                                       ● exclusion,                                                                     ● Flash cards.\n                   cyberbullying.                                                             forms of                                       forms of\n                                       ● harassment,                                                                    ● Posters.\n                3. identify ways of                                                           cyberbullying and                              cyberbullying.\n                                       ● outing,\n                   dealing with                                                               asks pupils to list the                     3. explain ways of\n                                       ● cyber-stalking,\n                   cyberbullying.                                                             forms of                                       dealing with\n                                       ● impersonation, etc.\n                                                                                              cyberbullying they                             cyberbullying.\n                                    3. Ways of dealing with\n                                                                                              observed in the\n                                        cyberbullying:\n                                                                                              video.\n                                       ● resist the urge to\n                                                                                           3. Search the internet\n                                          respond directly,\n                                                                                              for ways of dealing\n                                       ● block bullies and\n                                                                                              with cyberbullying.\n                                          report them to\n                                                                                           4. Display posters on\n                                          service providers,\n                                                                                              ways of dealing with\n                                       ● report to your\n                                                                                              cyberbullying on the\n                                          parents or teacher\n                                                                                              class walls for pupils\n                                          etc.\n                                                                                              to see often and\n                                     Skills\n                                                                                              master them.\n                                     Dealing with cyberbullying\n\n\n\n\n                                                                             13",
+      "source_block_index": 13,
+      "source_block_indices": [
+        13
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Online Safety",
+      "topic": "Inclusivity in digital content creation",
+      "source_heading": "Inclusivity in digital content creation",
+      "official_page": "15",
+      "pdf_printed_page": "14",
+      "pdf_page_offset": -1,
+      "pdf_page_index": 27,
+      "pdf_page_indices": [
+        27
+      ],
+      "pdf_printed_pages": [
+        "14"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Create and edit information in different formats using relevant tools and techniques.",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\n\nTheme: Online Safety                                                                                                                      Primary 4\nLearning outcome: Create and edit information in different formats using relevant tools and techniques.\nFocal Competence: Creating inclusive digital content\nTOPIC       PERFORMANCE            CONTENT –                  KEY COMPETENCIES             LEARNING                 TEACHING AND        EVALUATION\n            OBJECTIVES             KNOWLEDGE AND              AND VALUES                   ACTIVITIES               LEARNING            GUIDE\n                                   SKILLS                                                                           RESOURCES\nInclusivity Pupils are guided      Knowledge                  ICT and Digital              Pupils are guided to:    ● Computers,        pupils to:\nin digital  to:                    1. Meaning of inclusivity  Competencies as pupils       1. Discuss in groups       tablets, mobile   1. explain inclusivity\ncontent     1. explain the            in digital content      learning is enhanced             the meaning of         devices              in digital content\ncreation        meaning of            creation.               while watching video on          inclusivity in       ● Charts/posters       creation;\n                inclusivity in     2. Examples of inclusivity examples of inclusivity in       digital content      ● Video clips       2. explain the\n                digital content       in digital content      digital content creation.        creation.                                   examples of\n                creation;             creation (disabilities  Collaboration as pupils      2. Watch short                                  inclusive\n            2. list examples of       and gender)             are open and responsive          videos on the                               consideration in\n                inclusivity in     3. Importance of creating to new and diverse                examples of                                 digital content\n                digital content       inclusive digital       perspectives while               inclusive digital                           creation;\n                creation;             content.                discussing the meaning of        content.                                 3. explain why\n            3. discuss the        4. Inclusive features in    inclusivity in digital       3. Create an                                    inclusivity is\n                importance of         digital devices:        content creation.                infographic on                              important in\n                creating               ● accessibility check  Respect as pupils                the importance of                           digital content\n                inclusive digital      ● alt text             demonstrate    respect   for     creating inclusive                          creation;\n                content;               ● text-to-speech       all individuals when             digital content.                         4. use basic inclusive\n            4. use basic               ● speech-to-text       creating  inclusive  digital 4.  Use basic                                   features to check\n                inclusive              ● transcription        content.                         inclusive features                          for inclusivity in\n                features in                                                                    to check for                                digital content.\n                                       ● magnifier\n                digital devices.                                                               inclusivity in\n                                   Skills\n                                                                                               digital content.\n                                   1. Applying inclusion in\n                                       digital content\n                                       creation.\n                                   2. Checking for\n                                       inclusivity in digital\n                                       content.\n\n\n\n                                                                              14",
+      "source_block_index": 14,
+      "source_block_indices": [
+        14
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Basic Computer Programming",
+      "topic": "Basics of programming",
+      "source_heading": "Basics of programming",
+      "official_page": "16",
+      "pdf_printed_page": "15",
+      "pdf_page_offset": -1,
+      "pdf_page_index": 28,
+      "pdf_page_indices": [
+        28
+      ],
+      "pdf_printed_pages": [
+        "15"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Use child-friendly programming tools to create a game environment",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\n\nTheme: Basic Computer Programming                                                                                      Primary 4\nLearning outcome: Use child-friendly programming tools to create a game environment\nFocal competence: Demonstrating foundational knowledge of programming\nTopic        Topic               Content-Knowledge and          Key Competences        Learning               Teaching And     Evaluation Guide\n             Performance         Skills                         and Value              Activities             Learning\n             Objectives                                                                                       Resource\nBasics of    Pupils should be    Knowledge                      ICT/Digital            Pupils are guided       · Digital       Pupils to:\nprogramming able to:               1. Meaning of                Competences as         to:                       Device            1. state the\n              1. explain the          Programming.              pupils access and       1. Discuss in            (mobile                uses of\n                 meaning of        2. Uses of programming:      retrieve information       groups the            phone).                programmin\n                 programming;         · problem solving         via the internet by        meaning of          · Internet               g;\n              2. mention the          · creating games          searching basic            programming.          connection.       2. explain the\n                 uses of              · creating websites       programming tools.      2. Participate in                               importance\n                 programming;         · creating applications,  Creativity as pupils       class discussion                             of\n              3. list                   etc.                    use imagination            on the uses of                               programmin\n                 programming       3. Programming tools:        beyond the provided        programming.                                 g tools;\n                 tools;                  · ScratchJr            knowledge to            3. Search the                              3. identify a\n              4. explain the             · Pictoblox            formulate a problem        internet in                                  problem\n                 step for                · Scratch              and create a set of        groups to                                    and create\n                 programming;            · Blockly              instruction to solve       identify                                     a set of\n              5. create a basic          · Kodu                 the problem.               programming                                  instruction\n                 program using      4. Steps for programming: Collaboration as             tools.                                       to solve it.\n                 visual                  · program definition pupils are open and       4. Search the\n                 programming             · program design       responsive to new          internet for\n                 language.               · coding               ideas while                basic\n                                         · debugging            brainstorming on           programming\n                                         · testing              possible problems          tools.\n                                      5. Creating basic         and instructions to\n                                          program               solve such problems.\n                                 Skill\n                                 Creating basic program\n                                                                       15",
+      "source_block_index": 15,
+      "source_block_indices": [
+        15
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Basic Computer Programming",
+      "topic": "Programming a Game environment",
+      "source_heading": "Programmin g a Game environment",
+      "official_page": "17",
+      "pdf_printed_page": "16",
+      "pdf_page_offset": -1,
+      "pdf_page_index": 29,
+      "pdf_page_indices": [
+        29
+      ],
+      "pdf_printed_pages": [
+        "16"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Use child-friendly programming tools to create a game environment",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\nTheme: Basic Computer Programming                                                                                           Primary 4\nLearning outcome: Use child-friendly programming tools to create a game environment\nFocal competence: Programming through game environment creation.\nTopic        Topic              Content-Knowledge and Skills          Key              Learning Activities        Teaching And       Evaluation Guide\n             Performance                                              Competence                                  Learning\n             Objectives                                               s and Value                                 Resource\nProgrammin Pupils should be     Knowledge                             Creativity       Pupils are guided to:         · Chart         Pupils to:\ng a Game     able to:            1. Meaning of games.                 and              1. discuss in group the       · Posters           1. state why a\nenvironment   1. explain the     2. Common mobile games:              Innovation          meaning of games;          · Digital                game\n                 meaning of      3. Combat                            as pupils use    2. identify the                   Device               environmen\n                 games;          4. Temple run                        their               importance of a                (mobile              t is\n              2. list common     5. Fruit ninja, etc.                 imagination to      game environment;              phone)               important\n                 mobile          6. game environment                  create a chart   3. search the internet            with                 in games;\n                 games;          7. Background                        of gaming           for information on             installed       2. create a\n              3. describe a      8. Sprite (characters)               environment.        common mobile                  mobile               game\n                 game            9. Scratch Programming interface                         games;                         games                environmen\n                 environment;         (features and functions)                         4. in groups to create            and                  t using\n              4. explain the     10. Stage Area                                           and paint a chart of           scratch              scratch\n                 features of     11. Backdrop Area                                        a game                         software             programmi\n                 the scratch     12. Sprite Area                                          environment.                                        ng\n                 programming     13. Tabs Area                                         5. identify the features                               interface\n                 interface;      14. Blocks Pallette Area                                 and functions of the\n              5. create a        15. Scripts Area                                         scratch\n                 game            16. Steps to create a game                               programming\n                 environment          environment using scratch                           interface\n                 using scratch.     17. Create and name a new                          6. recreate the chart of\n                                         project                                          the game\n                                    18. Create and color a new                            environment using\n                                         image using paint option                         the scratch\n                                    19. Save the sprite.                                  programming\n                                Skill                                                     interface\n                                Using scratch software to create a\n                                game environment\n\n\n                                                                          16",
+      "source_block_index": 16,
+      "source_block_indices": [
+        16
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Basic Computer Programming",
+      "topic": "Coding with Scratch",
+      "source_heading": "Coding with Scratch",
+      "official_page": "18",
+      "pdf_printed_page": "17",
+      "pdf_page_offset": -1,
+      "pdf_page_index": 30,
+      "pdf_page_indices": [
+        30
+      ],
+      "pdf_printed_pages": [
+        "17"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Recognise the evolution of digital devices.",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\nTheme: Basics of computing                                                                                                    Primary 4\nLearning outcome: Recognise the evolution of digital devices.\nFocal Competence: Appreciating the historical development of digital devices.\nTOPIC                PERFORMANCE          CONTENT-                    KEY                    LEARNING          TEACHING AND         EVALUATION GUIDE\n                     OBJECTIVES           KNOWLEDGE AND               COMPETENCIES           ACTIVITIES        LEARNING\n                                          SKILLS                      AND VALUES                               RESOURCES\nCoding with      Students should be           Knowledge          Collaboration as          Pupils are           ● Computer          Pupils to :\nScratch          able to:                                        pupils are open and       guided to :\n                                              1. Stepwise                                                       ● Tablet            1.    describe\n                                                                 responsive to new and\n                 1. explain the                   Thinking                                 1. discuss in                              stepwise thinking;\n                                                                 diverse perspectives                           ● Internet access\n                     meaning of step                                                          group the\n                                              2. Algorithm       while having group                                                 2.     describe\n                     wise thinking                                                            importance of     ● Scratch\n                                                                 discussion on the                                                    algorithm;\n                     concept;                 3. Visual                                       stepwise            software\n                                                                 importance of stepwise\n                                                  Programmi                                   thinking.                             3.     explain the\n                                                                 thinking.                                      ● Whiteboard and\n                 2. explain the                   ng interface Critical thinking as                                                   functions of\n                     meaning of                                                            2. explore the         marker\n                                                  commands       pupils synthesise and                                                Sprite,State and\n                                                                                              user interface\n                     algorithm;                   in Scratch : make connections                                 ● Child safe          Block Palette in\n                                                                                              of Scratch.\n                                                  Sprite,        between information                              browsers:           Scratch;\n                 3. discuss stepwise\n                                                  Stage,         obtained and              3. search the          kiddle,KidSearc\n                     thinking in relation                                                                                           4.     create a simple\n                                                  Block          commands while               Internet            h, DuckDuckGo\n                     to algorithm;                                                                                                    program with a ball\n                                                  Palette        exploring Scratch user       (using child        etc\n                                                                                                                                      that can move in a\n                 4. state the functions                          interface.                   friendly\n                                              4. Character       ICT and Digital                                                      straight line from\n                     of Sprite,Stage                                                          browser) for\n                                                  Communica Competencies as                                                           one point to\n                                                                                              Information\n                     and Block Palette            tion                                                                                another.\n                                                                 pupils access                on how to\n                     in Scratch;\n                                                                 information efficiently      create simple\n                 5. create a simple                              and effectively in a         animation\n                                              Skills             responsible manner           using Scratch.\n                     program using\n                     Scratch.                 Using blocks to while searching the          4. animate their\n                                              create a           Internet for\n                                                                 information on how to        names.\n                                              program\n                                                                 create simple\n                                                                 animation using\n                                                                 Scratch.\n\n                                                                            17",
+      "source_block_index": 17,
+      "source_block_indices": [
+        17
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Basic Computer Programming",
+      "topic": "Sketch with Block Coding (Using Scratch)",
+      "source_heading": "Sketch with Block Coding (Using Scratch)",
+      "official_page": "19",
+      "pdf_printed_page": "18",
+      "pdf_page_offset": -1,
+      "pdf_page_index": 31,
+      "pdf_page_indices": [
+        31
+      ],
+      "pdf_printed_pages": [
+        "18"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Use visual programming language to create digital content",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\nTheme: Basic Computer Programming                                                                                   Primary 4\n Learning Outcome: Use visual programming language to create digital content\nFocal Competency: Sketching objects using visual programming language.\nTOPIC               PERFORMANCE        CONTENT-               KEY                    LEARNING          TEACHING AND EVALUATION GUIDE\n                    OBJECTIVES         KNOWLEDGE AND          COMPETENCIES           ACTIVITIES        LEARNING\n                                       SKILLS                 AND VALUES                               RESOURCES\nSketch with Block   pupils should        Knowledge            Critical thinking    Pupils are guided   ● Computer         Pupils to:\nCoding (Using       be able to :                              as pupils            to:\n                                         Functions of Pen                                              ● Tablet          1. state the meaning of\nScratch)                                                      synthesises and\n                     1. explain the      Extension Blocks .                        1. Discuss in                            Pen blocks\n                                                              make connections                         ● Internet\n                        meaning of                                                   the group the\n                                         Skill                between                                    access          2. list the functions of\n                        Pen blocks                                                meaning of Pen\n                                         Sketching with a     information and                                               Pen Blocks;\n                                                                                     blocks            ● Scratch\n                     2. identify the     visual               arguments while\n                                                              exploring Pen                              software        3. use Pen Blocks to\n                        functions of     programming                               2.      Explore\n                                                              Commands in the                                               Rectangle and a zig-\n                        Pen Blocks;      language                                 the functions of     ● Whiteboard\n                                                              Pens Extension                                                zag pattern.\n                                         (Scratch)                                   all the             and marker\n                     3. use Pen                               Blocks.                commands on\n                        Extension\n                                                              Creativity and         Pen Blocks\n                        Blocks to\n                                                              Innovation as\n                        create 2D                                                  3.      Creating\n                                                              pupils respond\n                        images.                                                      basic shapes\n                                                              creatively to the\n                                                                                     and patterns\n                                                              task of creating\n                                                              basic shape and\n                                                              pattern in\n                                                              Scratch.\n                                                              Values\n                                                              Respect as\n                                                              pupils\n                                                              demonstrate\n                                                              group members\n                                                              mutual respect to\n\n                                                                      18",
+      "source_block_index": 18,
+      "source_block_indices": [
+        18
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Basic Computer Programming",
+      "topic": "Sequence in programming",
+      "source_heading": "Sequence in programming",
+      "official_page": "20",
+      "pdf_printed_page": "19",
+      "pdf_page_offset": -1,
+      "pdf_page_index": 32,
+      "pdf_page_indices": [
+        32
+      ],
+      "pdf_printed_pages": [
+        "19"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Use child-friendly programming tools to create a game environment",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\n\nTheme: Basic Computer Programming                                                                                               Primary 4\nLearning outcome: Use child-friendly programming tools to create a game environment\nFocal competence: Using sequence in programming.\nTopic         Topic              Content-Knowledge           Key Competences         Learning Activities     Teaching And         Evaluation Guide\n              Performance        and Skills                  and Value                                       Learning\n              Objectives                                                                                     Resource\nSequence in   Pupils should be   Knowledge                   Critical thinking as    Pupils are guided to:      · Charts          Pupils to:\nprogramming   able to:           1. Meaning of sequence. pupils are made to              1. Discuss in          · Posters             1. explain\n               1. describe the 2. Importance of              think reflectively,              groups the        · Digital                  why\n                  meaning of        sequence in              broadly and logically            meaning of            Device                 sequence is\n                  sequence;         programming.             about challenges                 sequence.             (mobile                important\n               2. explain the    3. Procedure for using      encountered while           2. Discuss the             phone)                 in\n                  importance        scratch to create        trying to find the best          importance            installed              programmi\n                  of sequence;      sprites in game          way to exit the                  of sequence           scratch                ng.\n               3. create a          environment:             classroom in case of             in                    software          2. state the\n                  sprite using       · create a new          an emergency.                    programming                                  sequence\n                  the steps in            project            Research and                3. demonstrate                                    of creating\n                  sequence.          · select the paint      Problem Solving as               the                                          a sprite\n                                          option             pupils are resourceful           importance                                   using\n                                     · draw a sprite         in finding solution and          of sequence                                  scratch.\n                                          using the brush    selecting best                   by\n                                          and shape tool     approach to exit the             rearranging\n                                     · color the sprite      classroom.                       the steps\n                                          with the fill tool Collaboration as                 required to\n                                     · save the sprite       pupils are open and              create a\n                                 Skill                       responsive to new                sprite.\n                                       1. Applying           ideas while                 4. In groups\n                                           sequence in       brainstorming on the             create a\n                                           programming.      best approach to exit            sprite using\n                                       2. Creating a         the classroom in case            the proper\n                                           sprite in a       of an emergency.                 sequence.\n                                           game\n                                           environment\n                                                                          19",
+      "source_block_index": 19,
+      "source_block_indices": [
+        19
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Robotics and Artificial Intelligence",
+      "topic": "Basics of Robotics",
+      "source_heading": "Basics of Robotics",
+      "official_page": "21",
+      "pdf_printed_page": "20",
+      "pdf_page_offset": -1,
+      "pdf_page_index": 33,
+      "pdf_page_indices": [
+        33
+      ],
+      "pdf_printed_pages": [
+        "20"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Solve a basic task using child-friendly programming tools: creating games",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\nTheme:    Robotics and Artificial Intelligence                                                                                     Primary 4\nLearning outcomes: Solve a basic task using child-friendly programming tools: creating games\nFocal competence: Identifying robots and their benefits\nTopic         Topic                   Content-            Key Competences and Learning Activities               Teaching And      Evaluation Guide\n              Performance             Knowledge and       Value                                                 Learning\n              Objectives              Skills                                                                    Resource\nBasics of     Pupils should be        Knowledge           ICT/Digital                Pupils are guided to:         · Charts       Pupils to:\nRobotics      able to:                1. Meaning of       Competences as pupils’         1. discuss in group       · Posters          1. explain the\n              1. explain the              robotics        access and retrieve                 the meaning of       · Videos                difference\n                  meaning of          2. Types of robots  information via the                 robotics;            · Internet              between\n                  robotics;           · Industrial        internet while navigating      2. watch short                enabled             audio,\n              2. list basic types · Service               the search engines for              video on the             Digital             image and\n                  of robots;          · Toy               information on uses of              different types          Device              videos with\n              3. Explain the          3. Features of a    audio, image and video.             of robots                (mobile             examples;\n                  basic features          robot:( meaning Collaboration as pupils        3. search the                 phone)         2. state the\n                  of robots;              and function)   are open and responsive             internet for             with                uses of\n              4. Explain              · Sensor            to new ideas while                  information on           scratch             audio,\n                  benefits of         · Actuators         brainstorming  on the               the basic                software            image and\n                  robots.             4. Benefits of      meaning of robotics.                features of a                                video;\n                                          robots                                              robot;                                  3. explain the\n                                      · Efficiency                                       4.   watch short                                  importance\n                                      · Safety                                                video                                        of audio,\n                                      · Recreation                                            demonstrating                                image and\n                                      Skill                                                   the benefits of                              video.\n                                     Identifying a robot                                      robots.\n                                     based on their\n                                     features.\n\n\n\n\n                                                                          20",
+      "source_block_index": 20,
+      "source_block_indices": [
+        20
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Robotics and Artificial Intelligence",
+      "topic": "Robotics",
+      "source_heading": "Robotics",
+      "official_page": "22",
+      "pdf_printed_page": "21",
+      "pdf_page_offset": -1,
+      "pdf_page_index": 34,
+      "pdf_page_indices": [
+        34
+      ],
+      "pdf_printed_pages": [
+        "21"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Use visual programming language to create digital content.",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\nTheme: Robotics and Artificial Intelligence                                                                                  Primary 4\nLearning outcome: Use visual programming language to create digital content.\nFocal competency: Sketching objects using visual programming language.\nTOPIC              PERFORMANCE             CONTENT-                KEY                    LEARNING           TEACHING AND        EVALUATION GUIDE\n                   OBJECTIVES              KNOWLEDGE AND           COMPETENCIES           ACTIVITIES         LEARNING\n                                           SKILLS                  AND VALUES                                RESOURCES\nRobotics              pupils should be     Knowledge              ICT and Digital Pupils are guided          ●   Computer        Pupils to :\n                      able to:             1. Robots and their    Competencies       to:\n                                                                                                             ●   Tablet          1. uses of robots;\n                                              uses                as pupils assess 1. search the\n                       1.   explain the                                                Internet for the\n                                                                  and retrieve                               ●   Internet        2. state the functions\n                            of uses        2. Digital electronics\n                                                                  information via      uses of robots.           access             of each of the\n                            robots;            accessories:\n                                                                  the internet while 2. carry out the                               following electronic\n                                              ● Bread board                                                  ●   Pictoblox\n                       2.   Physically                            searching for        following projects:                          accessories:\n                                              ● Resistor          uses  of robots.                               software\n                            identify          ● Jumper wire                            ● building a\n                                                                                                                                     · Breadboard,\n                            digital                                                         Traffic Light    ●   Whiteboard\n                                           3. Components of                                 system                                   · Resistor and\n                            electronic                                                                           and marker\n                                               Robots:                                                                               · Jumper wire;\n                            accessories                           Creativity and       ● creating\n                            in a robot;                           innovation as             Beating                              3. List the components\n                                              ● Microcontrollers\n                                                                  pupils use                Heart                                   of a robot;\n                       3.   identify basic\n                                                                  imagination               Animation\n                            electronic        ● Light Emitting                                                                   4. create a program to\n                                                                  beyond                    with LED\n                            components                                                                                              move a robot car\n                                                  Diode (LED)     knowledge                 display\n                            in a robot;                                                                                             in different\n                                                                  provided to carry     ● Controlling\n                                              ● LED display       out the class                                                     directions.\n                       4.   state the                                                         Sprite\n                            functions of      ● Tactile switch    projects.                  with\n                            basic                                                            Switches\n                            components 4. Autonomous\n                            in a robot;        Robot                                 3.      create a\n                       5.   program                                                    program     to\n                                           Skill\n                            autonomous Programming an                                  move a Robot\n                            robot.                                                     car\n                                           autonomous robot car\n                                                                          21",
+      "source_block_index": 21,
+      "source_block_indices": [
+        21
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Robotics and Artificial Intelligence",
+      "topic": "Game Development with Pictoblox",
+      "source_heading": "Game Development with Pictoblox",
+      "official_page": "23",
+      "pdf_printed_page": "22",
+      "pdf_page_offset": -1,
+      "pdf_page_index": 35,
+      "pdf_page_indices": [
+        35
+      ],
+      "pdf_printed_pages": [
+        "22"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Use visual programming language to create digital content.",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\nTheme: Robotics and Artificial Intelligence                                                                         Primary 4\nLearning outcome: Use visual programming language to create digital content.\nFocal competency: Sketching objects using visual programming language.\nTOPIC               PERFORMANCE           CONTENT-           KEY                    LEARNING        TEACHING AND        EVALUATION GUIDE\n                    OBJECTIVES            KNOWLEDGE          COMPETENCIES           ACTIVITIES      LEARNING\n                                          AND SKILLS         AND VALUES                             RESOURCES\nGame Development      pupils should      Knowledge:         Critical thinking     Pupils are        ●   Computer          pupils to:\nwith Pictoblox        be able to:                           as pupils             guided to:\n                                          1. What is        synthesise and                          ●   Tablet            1. discuss game\n                       1. explain game       Game           make connections     1. explore the                              development;\n                                                                                                    ●   Internet\n                          development        Development    between                 user\n                                                                                                        access            2. state the\n                          ;                  ?              information and         interface of\n                                                                                                                             functions of\n                                                            arguments while         PictoBlox.      ●   Pictoblox\n                       2. identify the    2. PictoBlox as   exploring\n                                                                                                                             functions of\n                                                                                                        software\n                          functions of       Game           PictoBlox user                                                   programming\n                          programming        Development    interface.                              ●   Whiteboard           user interface\n                                                                                  2. search in\n                          user               Software       ICT and digital                             and marker           commands in\n                                                                                     the Internet\n                          interface                         Competencies                                                     PictoBlox;\n                                          3. Variables in                            for\n                          commands in                       as students use\n                                             Games                                   information                          3. create fruit\n                          PictoBlox;                        information and\n                                                                                     on how to                               catching games.\n                                         Skill:             communication\n                       3. create a                          technologies to\n                                                                                     create a\n                          game with      Creating a game    enhance learning         simple game\n                          variables.     with variables     while searching          using\n                                                            the Internet for         Pictoblox.\n                                                                                  3. create a\n                                                            information on\n                                                                                     game in\n                                                            how to create a\n                                                                                     groups.\n                                                            simple game\n                                                            using Pictoblox.    or\n                                                            Creativity and      create Fruit\n                                                            innovation as       Game and Fruit\n                                                            pupils respond      Catching Game as\n                                                            creatively to the   described in\n                                                                     22",
+      "source_block_index": 22,
+      "source_block_indices": [
+        22
+      ]
+    },
+    {
+      "class": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "theme": "Robotics and Artificial Intelligence",
+      "topic": "Artificial Intelligence (AI)",
+      "source_heading": "Artificial Intelligence (AI)",
+      "official_page": "24",
+      "pdf_printed_page": "23",
+      "pdf_page_offset": -1,
+      "pdf_page_index": 36,
+      "pdf_page_indices": [
+        36
+      ],
+      "pdf_printed_pages": [
+        "23"
+      ],
+      "continuation_page_indices": [],
+      "registered_learning_outcome": "",
+      "pdf_learning_outcome": "Use visual programming language to create digital content.",
+      "source_material": "BASIC DIGITAL LITERACY CURRICULUM PRIMARY 4\nTheme: Robotics and Artificial Intelligence                                                                                                    Primary 4\nLearning outcome: Use visual programming language to create digital content.\nFocal competency: Sketching objects using visual programming language.\nTOPIC                       PERFORMANCE                 CONTENT-            KEY                            LEARNING             TEACHING AND       EVALUATION GUIDE\n                            OBJECTIVES                  KNOWLEDGE           COMPETENCIES                   ACTIVITIES           LEARNING\n                                                        AND SKILLS          AND VALUES                                          RESOURCES\nArtificial               pupils should be            Knowledge             Collaboration as          Pupils are guided           ● Computer        Pupils to:\nIntelligence (AI)        able to:                                          pupils are open and       to:\n                                                     1. Meaning of                                                               ● Tablet          1. explain why AI is\n                                                                           responsive to new\n                          1. Explain the                AI                                           1. Discuss in group the:                         important to man\n                                                                           and diverse                                           ● Internet\n                             meaning of\n                                                     2. Applications       perspectives while          · meaning of AI.            access          2. discuss the\n                             artificial\n                                                        and                discussing the              · the applications                             advantages of AI;\n                             intelligence                                                                                        ● Pictoblox\n                                                        Advantages         applications and               and advantages of\n                                                                           advantages of AI;                                       software        3. state the areas of\n                          2. explain the                of AI                                             AI.\n                                                                                                                                                      applications of AI;\n                             advantages of                                                          2. use the Internet to       ● Whiteboar\n                                                     3. Face               Information\n                             AI;                                                                       search for                  d and           4. describe detection\n                                                        Detection          literacy as pupils\n                                                                                                       information how face        marker             technique in AI;\n                          3. explain Face               Technique          access information\n                                                                                                       detection works\n                             detection as               in AI (How         efficiently, effectively                                                5.create a program that\n                             example of                 Face               and responsibly while 3. create programs as                               can display “Hello”\n                                                                  I)                                   described in Activity\n                             application of             Detection          searching the Internet                                                    when a human face\n                                                                                                       1\n                                                                           for information on            Guide 17,18,24 and\n                             AI;                        works in A                                                                                     is detected.\n                                                                           how face detection          25\n                          4. create a                Skill                 works.                   Activity Guide 24 -\n                             program with\n                                                     Using Face            Creativity and            Face Expression\n                             face detection\n                                                     detection in a        innovation as pupils      Detector\n                             functionality.\n                                                     program               use imagination           Activity Guide 25 -\n                                                                           beyond knowledge          Face Filter\n                                                                           provided to create the\n                                                                           programs referred to      Activity Guide 17 –\n                                                                           in Learning Activities.   Face Filter\n\n  1\n      The activity guides are provided as additional support to the teachers and learners.\n\n                                                                                             23",
+      "source_block_index": 23,
+      "source_block_indices": [
+        23
+      ]
+    }
+  ],
+  "unmapped_blocks": [
+    {
+      "source_page": "10",
+      "source_block_index": 10,
+      "source_material": "Learning outcome: Carryout output operations on digital devices using Graphic User Interface (GUI)\nFocal Competence: Creating strong passwords on digital devices.\nTOPIC              PERFORMANCE          CONTENT –              KEY                   LEARNING                TEACHING AND            EVALUATION\n                   OBJECTIVES           KNOWLEDGE AND COMPETENCIES                   ACTIVITIES              LEARNING                GUIDE\n                                        SKILLS                 AND VALUES                                    RESOURCES\nSafety and         Pupils should be     Knowledge              Critical Thinking     Pupils are guided       ● Digital devices       Pupils to:\nprotection.        able to:             1. Meaning of          as pupils think       to:                     ● Pictures/charts       1. state 3\n                   1. explain the          passwording in      reflectively and      1. Participate in                                   characteristics\n                      meaning of           digital devices.    logically while          whole class                                      of a strong\n                      passwording       2. Types of            creating strong          discussion on the                                password;\n                      digital devices;     password:           password a digital       meaning and                                  2. create a strong\n                   2. identify types of   · weak               device.                  types of                                         password.\n                      password;           ·   strong           Creativity and           password.\n                   3. create a strong   3. Characteristics of Innovation             2. Brainstorm on\n                      password in a         a strong           as pupils use            the\n                      digital device.       password:          imagination              characteristics of\n                                          · should include     beyond knowledge         passwords.\n                                              alphanumeric\n                                                               to create strong      3. Generate\n                                              text\n                                                               password.                passwords and\n                                          · should contain\n                                              special                                   identify strong\n                                              characters                                and weak ones.\n                                          · should have                              4. Create strong\n                                              minimum of 8                              passwords.\n                                              characters\n                                          · should contain\n                                              a combination\n                                              of upper and\n                                              lowercases\n                                        Skill\n                                        Creating strong\n                                        password.\n\n\n                                                                           10"
+    }
+  ]
+}

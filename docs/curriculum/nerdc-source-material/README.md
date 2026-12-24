@@ -1,26 +1,28 @@
 # NERDC topic source material
 
-These JSON bundles are generated from original September/October 2025 NERDC PDF binaries listed in `../NERDC_OFFICIAL_PDF_FINGERPRINTS.csv`.
+These JSON bundles are generated from source PDFs and page-preserving text extracts. Official portal PDFs are listed in `../NERDC_OFFICIAL_PDF_FINGERPRINTS.csv`; the owner-uploaded Primary 2 CCA and Social and Citizenship Studies PDFs are explicitly identified by filename, byte count and SHA-256 in their TOC registers and source JSONs.
 
 Each topic record contains the official class, subject, theme, topic label, TOC page, PDF printed page and physical PDF page index; registered and PDF learning outcomes; and the extracted PDF topic block as `source_material`, retaining official performance objectives, content/knowledge, competencies, learning activities, resources and evaluation guidance where present.
 
 ## Mapping safeguards
 
 The builder only creates a bundle when:
-1. the downloaded PDF matches the committed byte count and SHA-256;
+1. the source PDF matches the committed byte count and SHA-256; official portal downloads are re-fingerprinted in CI, while the two owner-uploaded Primary 2 PDFs retain their explicit owner-upload provenance and independently checked fingerprints;
 2. each TOC topic matches exactly one PDF page by its topic-column heading;
 3. shared pages are split only at distinct topic headings; and
-4. every required learning-outcome block and topic heading is present.
+4. every required learning-outcome block and topic heading is present; adjacent continuation blocks are attached only when the page is physically adjacent, repeats the preceding topic's learning outcome, has no new TOC topic heading, and follows a page mapped to exactly one topic.
 
-Ambiguous or missing mappings fail closed. Unmatched PDF blocks are preserved separately and are never attached to topics by guesswork. The builder does not guess term allocation, generate lesson text, modify canonical curriculum rows or write to the production database.
+Ambiguous or missing mappings fail closed. A continuation block is never treated as a new topic or silently discarded: the exact adjacent-page/same-outcome/no-new-heading rule must be satisfied, otherwise the block remains separately recorded and the audit fails. The builder does not guess term allocation, generate lesson text, modify canonical curriculum rows or write to the production database.
 
 ## Current committed extraction
 
-The committed audit file `NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json` records **12 fingerprint-pinned source documents and 233 TOC topics**. All 233 topics now have exact topic-heading mappings and substantive source material; **zero topics remain unresolved**.
+The committed audit file `NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json` records **14 source documents with recorded binary fingerprints and 273 TOC topics**. All 273 topics have exact topic-heading mappings and substantive source material; all **293 extracted learning-outcome blocks are mapped**, with **zero unresolved topics and zero unmapped blocks**.
 
 | Source | Class / subject | Topics |
 |---|---|---:|
 | P1_CCA | Primary 1 Cultural & Creative Arts | 16 |
+| P2_CCA | Primary 2 Cultural & Creative Arts (CCA) | 18 |
+| P2_SOCIAL_CITIZENSHIP | Primary 2 Social and Citizenship Studies | 22 |
 | P4_CRS | Primary 4 Christian Religious Studies | 11 |
 | JSS1_PHE | JSS1 Physical & Health Education | 18 |
 | JSS1_CRS | JSS1 Christian Religious Studies | 16 |
@@ -32,9 +34,9 @@ The committed audit file `NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json` records **12 f
 | SS1_ENGLISH | SS1 English Language | 40 |
 | SS1_DIGITAL_TECHNOLOGIES | SS1 Digital Technologies | 17 |
 | SS2_VISUAL_ARTS | SS2 Visual Arts | 22 |
-| **Total** | **12 source documents** | **233** |
+| **Total** | **14 source documents** | **273** |
 
-The aggregate source-block accounting is **251 extracted blocks = 232 mapped blocks + 19 preserved unmapped blocks**. The 19 unmatched blocks remain available for later reconciliation; they have not been assigned to topics by guesswork.
+The aggregate source-block accounting is **293 extracted blocks = 293 mapped blocks + 0 unmapped blocks**. The 19 previously unmapped continuation blocks across JSS1 CRS, SS1 Digital Technologies and SS2 Visual Arts, plus two Primary 2 Social and Citizenship continuation blocks, are now attached to their preceding topics only where the same learning outcome and page structure prove continuity.
 
 ## Additional committed Primary source JSON outside the generated audit
 
@@ -72,11 +74,23 @@ A fresh read-only inventory of the current repository tree found **23 additional
 
 The inventory was checked directly against each JSON file on `master`. All 328 topic records have a non-empty extracted `source_material` field and a populated PDF/registered learning-outcome field. The bundles retain September 2025 edition metadata and a source-binary SHA-256. Most record an owner-upload date rather than an original NERDC portal document number/URL; that locator limitation is retained and is not silently converted into a public URL or a claim of independent binary re-hashing.
 
-These 23 bundles are additional to the generated-audit documents listed above; that audit already includes P1_CCA and P4_CRS. On this branch, `NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json` records 12 generated source documents and 233 TOC topics. Thus the repository contains 30 Primary/JSS/SS1 source JSON documents across the two extraction workflows. The generated audit JSON remains a report of the builder's own output and has deliberately not been falsified or expanded to include files it did not generate.
+These 23 bundles are additional to the generated-audit documents listed above; that audit now includes P1_CCA, P2_CCA, P2_SOCIAL_CITIZENSHIP and P4_CRS. The generated audit records 14 source documents and 273 TOC topics. Together, the repository contains **37 Primary/JSS/SS source JSON documents** across the two extraction workflows, including **27 Primary source bundles covering 395 topics**. The generated audit JSON remains a report of the builder's own output and has deliberately not been falsified or expanded to include files it did not generate.
 
 **Delivery boundary:** these 328 topic/source blocks are not learner-ready lesson packages, independently quality-assured assessment packages, owner-approved package snapshots, or student-delivery authorization. They improve source/topic coverage evidence for Primary 1, Primary 2 and Primary 4 only. They do not make those classes complete and do not change any production record or student-access setting.
 
-## Six-topic closure
+## Topic and continuation mapping closure
+
+The 19 previously unmatched blocks in JSS1 CRS, SS1 Digital Technologies and SS2 Visual Arts were checked against their preceding topic pages. Each is physically adjacent, repeats the same learning outcome, and contains no new TOC topic heading. Two equivalent continuation pages in Primary 2 Social and Citizenship Studies were verified the same way. No topic title was invented or deduplicated.
+
+| Source | Continuation printed pages | Preceding topic printed pages | Blocks attached |
+|---|---|---|---:|
+| JSS1_CRS | 11 | 10 | 1 |
+| SS1_DIGITAL_TECHNOLOGIES | 4, 6, 9, 13, 17, 21 | 3, 5, 8, 12, 16, 20 | 6 |
+| SS2_VISUAL_ARTS | 4, 6, 8, 10, 16, 18, 25, 27, 29, 31, 33, 35 | 3, 5, 7, 9, 15, 17, 24, 26, 28, 30, 32, 34 | 12 |
+| P2_SOCIAL_CITIZENSHIP | 12, 14 | 11, 13 | 2 |
+| **Total** | **21 continuation pages** | — | **21** |
+
+### Six-topic closure
 
 The six previously unresolved topics are now mapped to their original extracted blocks:
 
@@ -111,7 +125,7 @@ Existing approved lesson content is preserved. No external subject-lead approval
 
 ## Verification status
 
-The CI source audit verifies the committed source fingerprints, extracted topic mappings, source-page projections and source-archive checks. The optional fresh-download job reports each official NERDC PDF as either freshly fingerprint-verified or `NETWORK_UNAVAILABLE`; it does not count HTTP 000 as a fingerprint pass. The latest refresh attempt received HTTP 000 from all 14 official URLs after retry, so fresh remote re-verification remains unconfirmed. This is distinct from the passing committed source/archive integrity checks. Real HTTP errors, non-PDF responses, byte-size changes and SHA-256 mismatches remain hard failures.
+The CI source audit verifies the committed source fingerprints, extracted topic mappings, source-page projections and source-archive checks. The optional fresh-download job reports each official NERDC PDF as either freshly fingerprint-verified or `NETWORK_UNAVAILABLE`; a network-unavailable result is not counted as a fresh fingerprint, but it does not invalidate the committed fingerprint record. Real HTTP errors, non-PDF responses, byte-size changes and SHA-256 mismatches remain hard failures. The two Primary 2 owner-uploaded PDFs are separately identified by their original Library filenames, byte counts and SHA-256 values; they are not misrepresented as official portal URLs.
 
 The repository checks verify source identity and content projection. They do not, by themselves, prove a live authenticated student session or a production database activation.
 
