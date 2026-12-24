@@ -119,6 +119,30 @@ test('a new fingerprinted package is ready to stage', () => {
   assert.equal(classifyExistingPackage(null, document, 'secondary', 'JSS 1', 'English Studies'), 'ready_to_stage');
 });
 
+test('a package with any unresolved topic mapping is blocked from staging', () => {
+  const unresolvedDocument = {
+    ...document,
+    topic_count: 2,
+    mapped_topic_count: 1,
+    unresolved_topic_count: 1,
+    unresolved_topics: [{
+      source_id: 'JSS1_ENGLISH',
+      topic: 'Unresolved topic',
+      official_page: '2',
+      match_title: 'Unresolved topic',
+      reason: 'NO_EXACT_TOPIC_HEADING_MATCH',
+      matching_pdf_page_count: 0,
+      exact_printed_page_match_count: 0,
+      previous_printed_page_match_count: 0,
+      next_printed_page_match_count: 0,
+    }],
+  };
+  assert.equal(
+    classifyExistingPackage(null, unresolvedDocument, 'secondary', 'JSS 1', 'English Studies'),
+    'source_mapping_unresolved',
+  );
+});
+
 test('an identical staged package is idempotent; an active package is recognized', () => {
   assert.equal(classifyExistingPackage(packageRow(), document, 'secondary', 'JSS 1', 'English Studies'), 'already_staged');
   assert.equal(classifyExistingPackage(packageRow({ status: 'ACTIVE' }), document, 'secondary', 'JSS 1', 'English Studies'), 'already_active');
