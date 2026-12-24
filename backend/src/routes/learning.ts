@@ -1378,8 +1378,21 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   if (curriculumSequenceEnforced(req.learningAccessPolicy) && topic.order_index != null) {
     // Same resolver as GET /topics (Task 05) so the list and this direct guard cannot disagree.
     const { rows: siblingRows } = await query(
-      `SELECT id, order_index, (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank FROM topics t
-       WHERE school_code=$4 AND subject_id=$1 AND class_name=$2 AND term_label IS NOT DISTINCT FROM $3 AND order_index IS NOT NULL`,
+      `SELECT t.id, t.order_index, (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank
+         FROM topics t
+         JOIN subjects sub ON sub.id=t.subject_id
+        WHERE t.school_code=$4 AND t.subject_id=$1 AND t.class_name=$2
+          AND t.term_label IS NOT DISTINCT FROM $3 AND t.order_index IS NOT NULL
+          AND NOT (
+            t.curriculum_source='LEGACY'
+            AND EXISTS (
+              SELECT 1 FROM nerdc_curriculum_packages active_package
+               WHERE active_package.school_code=t.school_code
+                 AND active_package.class_name=t.class_name
+                 AND active_package.subject_name=sub.name
+                 AND active_package.status='ACTIVE'
+            )
+          )`,
       [topic.subject_id, topic.class_name, topic.term_label, topic.school_code],
     );
     const { rows: passRows } = await query(
@@ -1722,8 +1735,21 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
   if (curriculumSequenceEnforced(req.learningAccessPolicy) && topic.order_index != null) {
     // Same resolver as GET /topics (Task 05) so the list and this direct guard cannot disagree.
     const { rows: siblingRows } = await query(
-      `SELECT id, order_index, (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank FROM topics t
-       WHERE school_code=$4 AND subject_id=$1 AND class_name=$2 AND term_label IS NOT DISTINCT FROM $3 AND order_index IS NOT NULL`,
+      `SELECT t.id, t.order_index, (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank
+         FROM topics t
+         JOIN subjects sub ON sub.id=t.subject_id
+        WHERE t.school_code=$4 AND t.subject_id=$1 AND t.class_name=$2
+          AND t.term_label IS NOT DISTINCT FROM $3 AND t.order_index IS NOT NULL
+          AND NOT (
+            t.curriculum_source='LEGACY'
+            AND EXISTS (
+              SELECT 1 FROM nerdc_curriculum_packages active_package
+               WHERE active_package.school_code=t.school_code
+                 AND active_package.class_name=t.class_name
+                 AND active_package.subject_name=sub.name
+                 AND active_package.status='ACTIVE'
+            )
+          )`,
       [topic.subject_id, topic.class_name, topic.term_label, topic.school_code],
     );
     const { rows: passRows } = await query(
