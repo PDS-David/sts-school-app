@@ -15,9 +15,7 @@
 
 The committed Primary 1–6 source hash register contains **39 Primary 1 source-file entries** across the older scheme, and the read-only live source crosswalk maps **220 live Primary 1 topic rows** into 11 legacy subject labels. The class/term/source-file crosswalk and hashes are preserved in the existing repository evidence. The 39 source-file entries are copied to `ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_INVENTORY.csv`; live term/subject counts are in `ALTERNATIVE_SCHEME_PRIMARY1_COVERAGE.csv`.
 
-**Original former-scheme archive now verified:** `BASIC ONE-20260507T065845Z-3-001.zip`, SHA-256 `ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0`. It contains 42 entries: 39 top-level document entries and three nested term ZIPs. The nested ZIPs contain 30 distinct document binaries; the top-level files are the same 30 binaries plus nine exact duplicate copies. Text extraction found 232 readable former-scheme topic/lesson headings (79 first term, 75 second term and 78 third term). The original archive audit and term-by-term source/live reconciliation are documented in `ALTERNATIVE_SCHEME_PRIMARY1_ARCHIVE_AUDIT.md` and `ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_RECONCILIATION.md`.
-
-The 220 live records are not proof that all source topics are represented. First-term English (10 source headings vs 2 live rows), Basic Science (10 vs 2) and CCA (6 vs 1) have substantial gaps in the existing crosswalk. Additional source quality issues include an unreadable second-term Mathematics document, an unreadable third-term Basic Science document, and a third-term file labelled PHE that is actually a byte-identical Computer Studies file. These are explicitly excluded from unsupported inference.
+**Archive limitation:** the supplied Library ZIPs available in this session were `nerdc-topic-source-material-complete.zip` (contains the P1 CCA PDF/bundle but no Primary 1 former-scheme archive) and `files (6).zip` (contains Primary 4 Hausa/Igbo/Yoruba PDFs). The former-scheme Primary 1 archive itself was not available to independently re-extract here. Therefore the 39 source-file entries and 220 live topic records are reported from committed repository manifests/crosswalk, not as a fresh ZIP extraction. Do not claim a new binary audit of that missing archive.
 
 ## Source provenance and limitations
 
@@ -35,5 +33,5 @@ The current learning architecture uses the existing `/learning` routes and a fil
 - `NERDC_PRIMARY1_SOURCE_INVENTORY.csv`: 13 source bundles, requirement/choice metadata, hashes and source locators.
 - `PRIMARY1_COVERAGE_MATRIX.csv`: NERDC subject categories compared with legacy production labels and counts.
 - `ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_INVENTORY.csv`: 39 legacy source-file hash-register entries (not re-extracted from the absent archive).
-- `ALTERNATIVE_SCHEME_PRIMARY1_COVERAGE.csv`: legacy live topic counts by subject and term.\n- `ALTERNATIVE_SCHEME_PRIMARY1_ARCHIVE_AUDIT.md`: exact uploaded archive fingerprint, duplicate audit, source-heading totals and source quality issues.\n- `ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_RECONCILIATION.md`: source-versus-live term coverage and unresolved topic differences.
+- `ALTERNATIVE_SCHEME_PRIMARY1_COVERAGE.csv`: legacy live topic counts by subject and term.
 - `PRIMARY1_EXCLUSIONS.md`: exclusions and non-inference rules.

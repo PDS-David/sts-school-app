@@ -15,8 +15,8 @@ The archive contains 11 distinct subject identities: Agricultural Science, Basic
 
 ## Source topic-heading extraction
 
-Extractable source lesson/topic headings total **230** across the three terms:
-- First term: 77 headings across nine subjects.
+Extractable source lesson/topic headings total **232** across the three terms:
+- First term: 79 headings across nine subjects.
 - Second term: 75 headings across eight readable subject files; the Mathematics file is not text-readable.
 - Third term: 78 headings across ten readable subject files; the Basic Science file `A BASIC SCI.doc` is not text-readable, and the file labelled PHE is actually a byte-identical copy of the ICT/Computer Studies file.
 
@@ -28,8 +28,8 @@ The existing source crosswalk contains **220 live topic rows**. It is a live-rec
 
 Material discrepancies requiring resolution:
 1. **First-term English:** 10 source headings versus two live rows. Eight source headings are not represented in the crosswalk.
-2. **First-term Basic Science:** 9 source headings versus two live rows. Eight source headings are not represented in the crosswalk.
-3. **First-term CCA:** five source headings versus one live row. Five source headings are not represented in the crosswalk.
+2. **First-term Basic Science:** 10 source headings versus two live rows. Eight source headings are not represented in the crosswalk.
+3. **First-term CCA:** six source headings versus one live row. Five source headings are not represented in the crosswalk.
 4. **Third-term Civic Education:** 10 source headings versus eight live rows. The source includes `Democratic Rights`; the live crosswalk does not. The source's `Ruling parties in Nigeria` is represented under the different live title `Define Ruling parties`, which needs source-aware review rather than automatic equivalence.
 5. **Third-term Basic Technology:** six source topic/subtopic headings versus seven live rows. The source headings and live labels differ; review before any additions or deletion.
 6. **Third-term Mathematics:** six readable source headings versus seven live rows. `Telling the Time to the Hour` appears in live records but is not stated in the supplied readable source file. The source's weeks 3–4 section has no readable topic title.

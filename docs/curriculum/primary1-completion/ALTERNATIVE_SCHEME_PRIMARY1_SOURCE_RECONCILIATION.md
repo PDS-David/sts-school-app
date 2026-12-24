@@ -3,17 +3,17 @@
 | Subject | Term 1 source | Term 1 live | Term 2 source | Term 2 live | Term 3 source | Term 3 live | Notes |
 |---|---:|---:|---:|---:|---:|---:|---|
 | Agricultural Science | 0 | 0 | 0 | 0 | 8 | 8 | Exact source/live count |
-| Basic Science | 9 | 2 | 10 | 10 | 4 | 8 | Third-term `A BASIC SCI.doc` unreadable; four live rows point to it |
+| Basic Science | 10 | 2 | 10 | 10 | 4 | 8 | Third-term `A BASIC SCI.doc` unreadable; four live rows point to it |
 | Basic Technology | 10 | 10 | 10 | 10 | 6 | 7 | Third-term source/live titles differ; review |
 | Civic Education | 9 | 9 | 0 | 0 | 10 | 8 | Third-term `Democratic Rights` absent from live crosswalk |
 | Computer Studies | 10 | 10 | 10 | 10 | 8 | 8 | ICT file identity normalized for comparison |
-| Cultural & Creative Arts | 5 | 1 | 10 | 10 | 10 | 10 | Five first-term source headings absent from live crosswalk |
+| Cultural & Creative Arts | 6 | 1 | 10 | 10 | 10 | 10 | Five first-term source headings absent from live crosswalk |
 | English Language | 10 | 2 | 11 | 11 | 10 | 10 | Eight first-term source headings absent from live crosswalk |
 | Home Economics | 0 | 0 | 10 | 10 | 10 | 10 | Exact heading counts; term files have similar lesson sequence |
 | Mathematics | 7 | 7 | 0* | 5 | 6 | 7 | Second-term source file unreadable; third-term live `Telling the Time to the Hour` not in readable source |
 | Physical & Health Education | 8 | 8 | 4 | 4 | 0** | 0 | Third-term file labelled PHE is byte-identical Computer Studies content |
 | Social Studies | 9 | 9 | 10 | 10 | 6 | 6 | Source/live counts align |
-| **Total** | **77** | **58** | **75*** | **80** | **78** | **82** | Source totals exclude unreadable/mislabelled files |
+| **Total** | **79** | **58** | **75*** | **80** | **78** | **82** | Source totals exclude unreadable/mislabelled files |
 
 `0*` means no source headings could be extracted from the second-term Mathematics file; it does not mean the original scheme had no Mathematics topics. Five live topics exist but cannot be validated from the uploaded document.
 
