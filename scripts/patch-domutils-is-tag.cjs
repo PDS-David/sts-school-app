@@ -45,7 +45,17 @@ function addDomhandlerIsTagExport(file, required) {
   fs.writeFileSync(file, `${source.trimEnd()}\n\n${marker}\n`);
 }
 
-const cssSelectEntry = resolvePackageEntry('css-select');
+let reactNativeSvgEntry;
+try {
+  reactNativeSvgEntry = resolvePackageEntry('react-native-svg');
+} catch {
+  // Backend-only workspace installs intentionally omit mobile dependencies.
+  // The mobile postinstall hook and full root install apply the actual patch.
+  process.stdout.write('Skipping domutils adapter patch: mobile workspace is not installed in this install context.\\n');
+  process.exit(0);
+}
+const reactNativeSvgRequire = createRequire(reactNativeSvgEntry);
+const cssSelectEntry = reactNativeSvgRequire.resolve('css-select');
 const cssSelectRequire = createRequire(cssSelectEntry);
 const entry = cssSelectRequire.resolve('domutils');
 const { directory, metadata } = findPackageRoot(entry, 'domutils');
