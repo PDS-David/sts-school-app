@@ -4,10 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import JSZip from 'jszip';
-import mammoth from 'mammoth';
-
-const require = createRequire(new URL('../backend/package.json', import.meta.url));
-const WordExtractor = require('word-extractor');
+const requireBackend = createRequire(new URL('../backend/package.json', import.meta.url));
+const mammoth = requireBackend('mammoth');
+const WordExtractor = requireBackend('word-extractor');
 const ARCHIVE_DIR = 'docs/curriculum/source-archives/primary';
 const BASE = 'BASIC_ONE-20260507T065845Z-3-001.zip';
 const EXPECTED_SHA256 = 'ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0';

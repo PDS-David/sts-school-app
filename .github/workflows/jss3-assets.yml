@@ -75,6 +75,8 @@ jobs:
           node-version: '24.19.0'
           cache: npm
       - run: npm ci --ignore-scripts
+      - name: Apply audited domutils compatibility patch
+        run: node scripts/patch-domutils-is-tag.cjs
       - name: Python visual and baseline tools
         run: python3 -m pip install -r scripts/jss3/acceptance-requirements.txt
       - name: Decode all Technical Drawing source and supplemental images
