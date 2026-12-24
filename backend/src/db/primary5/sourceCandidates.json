@@ -27,6 +27,22 @@
       "source_binary_sha256": "42e2039e42fc0b927c241c373c560d64362fd2b1311c2710da7a52628e561ac7",
       "source_extracted_text_file": "extracted_text/9054e41e9de8dfef.txt",
       "source_extracted_text_sha256": "26fdae276755e9cf7949a5664e4a74811b1af2969acc9dfae5008fbf54aed5e1"
+    },
+    {
+      "id": 25,
+      "subject": "Computer Studies",
+      "term": "1st Term",
+      "order_index": 1,
+      "title": "THE COMPUTER SYSTEM",
+      "source_sha256": "3cf77fcf12fbac65e4ef950fdcbe19d9fe46ba7e452545ac208cef8888181c3e",
+      "review_flag": "CONTENT_PRESENT",
+      "source_archive_member": "BASIC FIVE/1st Term Basic 5/PRY 5 IST TERM ICT.doc",
+      "source_binary_sha256": "ec7ae513ef963e462b4ec61cd248bac8d1c49b29d8fe49e3fccbfca9b09fe0af",
+      "source_extracted_text_file": "extracted_text/34ee17f743041281.txt",
+      "source_extracted_text_sha256": "a5cf65a5c7dcb1dcfbcc9e3f825c6df5e2e458b163809c3196949aa138db9fb0",
+      "source_text_match_candidate": true,
+      "withheld_reason": "TOPIC_TERM_BINDING_MISSING",
+      "note": "The original archive member is explicitly first-term ICT and the production source_reference is an exact normalized contiguous excerpt. The production topic row has term_id NULL, so the exact term binding is not represented in the topic identity. Keep outside runtime manifest until an authorized topic-term reconciliation establishes the binding."
     }
   ]
 }
