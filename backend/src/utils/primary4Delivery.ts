@@ -3,7 +3,7 @@ import manifestData from '../db/primary4/sourceManifest.json' with { type: 'json
 import { getPrimary4SupplementRecords } from '../db/primary4/primary4Supplements.js';
 import archiveCorrectionData from '../db/primary4/researched/archiveLessonCorrections.json' with { type: 'json' };
 
-type ReviewFlag = 'HIGH_SHORT_SOURCE' | 'SHORT_SOURCE_REVIEW' | 'CONTENT_PRESENT' | 'RESEARCHED_VERIFIED';
+type ReviewFlag = 'HIGH_SHORT_SOURCE' | 'SHORT_SOURCE_REVIEW' | 'CONTENT_PRESENT' | 'RESEARCHED_VERIFIED' | 'APPROVED_VERIFIED';
 type ManifestRecord = {
   id: number;
   subject: string;
@@ -245,7 +245,7 @@ export function resolvePrimary4SourceDelivery(topic: Primary4Topic): Primary4Sou
       topicId: topicId!,
       text: source,
       sourceHash,
-      reviewRequired: original.review_flag !== 'CONTENT_PRESENT',
+      reviewRequired: original.review_flag !== 'APPROVED_VERIFIED',
       reviewFlag: original.review_flag,
     };
   }
@@ -293,13 +293,28 @@ export function safePrimary4Topic<T extends Primary4Topic>(topic: T): T {
       primary4_delivery: { status: 'withheld', source: delivery.source, hide_from_student: delivery.hideFromStudent === true },
     } as T;
   }
+  if (delivery.reviewRequired) {
+    return {
+      ...topic,
+      source_reference: null,
+      summary: null,
+      generated_assessment_id: null,
+      description: 'This Primary 4 lesson is awaiting owner release approval.',
+      primary4_delivery: {
+        status: delivery.source === 'primary4-export' ? 'source-export-match' : delivery.source === 'archive-correction' ? 'archive-correction-match' : 'researched-package-match',
+        source: delivery.source,
+        source_review_required: true,
+        source_review_flag: delivery.reviewFlag,
+      },
+    } as T;
+  }
   return {
     ...topic,
     ...(delivery.source === 'archive-correction' ? { title: delivery.displayTitle ?? topic.title, source_reference: delivery.text, summary: null, generated_assessment_id: null } : {}),
     primary4_delivery: {
       status: delivery.source === 'primary4-export' ? 'source-export-match' : delivery.source === 'archive-correction' ? 'archive-correction-match' : 'researched-package-match',
       source: delivery.source,
-      source_review_required: delivery.reviewRequired,
+      source_review_required: false,
       source_review_flag: delivery.reviewFlag,
     },
   } as T;
@@ -319,7 +334,7 @@ export async function retireStalePrimary4Cache(
 ) {
   const fingerprint = delivery.kind === 'matched' ? delivery.sourceHash : '__withheld__';
   const tombstone = `${PRIMARY4_WITHDRAWN_ASSESSMENT_PREFIX}${String(delivery.topicId ?? topicId)}`;
-  const clearSummary = delivery.kind === 'withheld' || delivery.source === 'archive-correction';
+  const clearSummary = delivery.kind === 'withheld' || delivery.source === 'archive-correction' || (delivery.kind === 'matched' && delivery.reviewRequired);
   const { rows } = await query(
     `WITH target AS MATERIALIZED (
        SELECT t.id, t.generated_assessment_id
@@ -378,7 +393,7 @@ export async function primary4AssessmentDeliverable(query: Primary4Query, assess
     const delivery = resolvePrimary4SourceDelivery(topic);
     if (!delivery) continue;
     const current = delivery.kind === 'matched' ? delivery.sourceHash : '__withheld__';
-    if (delivery.kind === 'withheld' || (delivery.source !== 'primary4-export' && topic.content_fingerprint !== current)) {
+    if (delivery.kind === 'withheld' || (delivery.kind === 'matched' && delivery.reviewRequired) || (delivery.source !== 'primary4-export' && topic.content_fingerprint !== current)) {
       await retireStalePrimary4Cache(query, topic.id, delivery);
       return { ok: false as const, reason: 'This Primary 4 assessment has been withdrawn because its lesson source changed or is awaiting approval.' };
     }
@@ -410,7 +425,7 @@ export async function primary4WithdrawnAssessmentIds(
     const delivery = resolvePrimary4SourceDelivery(topic);
     if (!delivery) continue;
     const current = delivery.kind === 'matched' ? delivery.sourceHash : '__withheld__';
-    if (delivery.kind === 'withheld' || (delivery.source !== 'primary4-export' && topic.content_fingerprint !== current)) {
+    if (delivery.kind === 'withheld' || (delivery.kind === 'matched' && delivery.reviewRequired) || (delivery.source !== 'primary4-export' && topic.content_fingerprint !== current)) {
       await retireStalePrimary4Cache(query, topic.id, delivery);
       withdrawn.add(topic.generated_assessment_id);
     }
