@@ -44,7 +44,14 @@ function containsTopicTitle(block, topic) {
   }).filter(position => position >= 0);
   const columnEnd = objectiveStarts[0] ?? (header ? (header.search(/\bPERFORMANCE\b/i) >= 0 ? header.search(/\bPERFORMANCE\b/i) : header.search(/\bPERFORMAN\b/i)) : -1);
   if (columnEnd <= 0) return false;
-  const cells = lines.map(line => line.slice(0, columnEnd).trim());
+  const cells = lines.map(line => {
+    const cell = line.slice(0, columnEnd).trim();
+    const objectiveNumber = /\\s+\\d+\\.\\s+\\S/.exec(line);
+    if (objectiveNumber && objectiveNumber.index >= columnEnd - 4 && objectiveNumber.index <= columnEnd + 2) {
+      return line.slice(0, objectiveNumber.index).trim();
+    }
+    return cell;
+  });
   const compactWanted = wanted.replace(/\s+/g, '');
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
@@ -68,6 +75,17 @@ test('short and wrapped topic names match only their NERDC topic-column headings
   assert.equal(containsTopicTitle('Arts      Pupils should be able to state the meaning of Arts', 'Arts'), true);
   assert.equal(containsTopicTitle('TOPIC          PERFORMANCE\nScribbling and Pupils should be able\nDrawing        to: draw simple lines', 'Scribbling and Drawing'), true);
   assert.equal(containsTopicTitle(['TOPIC         PERFORMAN        CONTENT', '              CE               KNOWLEDGE', 'Human           Students', 'Beings Share    should be able to:', 'in God’s        to:', 'Creative       1. explain', 'Activities          meaning'].join('\n'), 'Human Beings Share in God’s Creative Activities'), true);
+});
+
+test('JSS1 PHE disaster heading excludes the adjacent numbered performance objective', () => {
+  const officialPage = [
+    '   TOPIC         PERFORMANCE             CONTENT - KNOWLEDGE AND SKILLS',
+    'Disaster and Students should be       Knowledge',
+    'risk         able to:',
+    'management 1. explain the meaning of disaster and risk management;',
+    '             2. identify types of disaster;',
+  ].join('\n');
+  assert.equal(containsTopicTitle(officialPage, 'Disaster and risk management'), true);
 });
 
 test('SS1 English long Registers heading is reconstructed exactly without matching its shorter prefix', () => {
