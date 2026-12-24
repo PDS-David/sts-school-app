@@ -97,7 +97,7 @@ test('approved subject nomenclature is used without rewriting the PDF source tit
   assert.equal(canonicalSubjectName('P2_ISLAMIC_STUDIES', 'Islamic Studies (IRK)'), 'Islamic Studies');
   assert.equal(canonicalSubjectName('P1_ARABIC', 'Arabic Language (Optional)'), 'Arabic Language');
   assert.equal(canonicalSubjectName('P4_ENGLISH', 'English Studies'), 'English Studies');
-  assert.equal(canonicalSubjectName('JSS1_CRS', 'CRS'), 'CRS');
+  assert.equal(canonicalSubjectName('JSS1_CRS', 'CRS'), 'CRS/IRS');
   assert.equal(canonicalSubjectName('JSS1_ENGLISH', 'English Studies'), 'English Studies');
 });
 
@@ -213,7 +213,7 @@ test('JSS1 NERDC activation preserves unallocated term status and carries full s
   const [row] = buildNerdcTopicActivationRows(crsDocument as any, 42, 9);
   assert.equal(row.schoolCode, 'secondary');
   assert.equal(row.className, 'JSS 1');
-  assert.equal(row.subjectName, 'CRS');
+  assert.equal(row.subjectName, 'CRS/IRS');
   assert.equal(row.subjectId, 9);
   assert.equal(row.termId, null);
   assert.equal(row.termLabel, null);
@@ -253,7 +253,7 @@ test('JSS1 package activation atomically links exact source blocks without assig
     query: async (sql: string, params: unknown[] = []) => {
       calls.push({ sql, params });
       if (sql.includes('WHERE source_id=$1 AND source_sha256=$2')) return { rows: [{
-        id: 42, school_code: 'secondary', class_name: 'JSS 1', subject_name: 'CRS',
+        id: 42, school_code: 'secondary', class_name: 'JSS 1', subject_name: 'CRS/IRS',
         source_id: 'JSS1_CRS', source_title: crsDocument.source_title, edition: 'September 2025',
         source_url: crsDocument.source_url, source_sha256: crsDocument.binary_sha256,
         topic_count: 1, status: 'STAGED',
