@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0.0",
+  "planning_year": { "year": 2027, "status": "PROVISIONAL" },
+  "authorities": [
+    {
+      "authority_id": "NECO",
+      "name": "National Examinations Council",
+      "authority_type": "NATIONAL_EXAMINATION_BOARD",
+      "country_code": "NG",
+      "state_code": null,
+      "official_domains": ["neco.gov.ng"]
+    },
+    {
+      "authority_id": "WAEC_NG",
+      "name": "West African Examinations Council — Nigeria",
+      "authority_type": "NATIONAL_EXAMINATION_BOARD",
+      "country_code": "NG",
+      "state_code": null,
+      "official_domains": ["waecnigeria.org", "waeconline.org.ng"]
+    },
+    {
+      "authority_id": "STATE_EXAM_AUTHORITY_PENDING",
+      "name": "State examination authority — jurisdiction to be confirmed",
+      "authority_type": "STATE_EXAMINATION_AUTHORITY",
+      "country_code": "NG",
+      "state_code": null,
+      "official_domains": []
+    }
+  ],
+  "jurisdictions": [
+    {
+      "jurisdiction_id": "NG-STATE-PENDING",
+      "country_code": "NG",
+      "state_code": null,
+      "state_name": null,
+      "confirmation_status": "PENDING_OWNER_CONFIRMATION"
+    },
+    {
+      "jurisdiction_id": "NG-NATIONAL",
+      "country_code": "NG",
+      "state_code": null,
+      "state_name": null,
+      "confirmation_status": "NOT_APPLICABLE"
+    }
+  ],
+  "examination_pathways": [
+    {
+      "pathway_id": "2027-PRIMARY6-NECO-NCEE",
+      "authority_id": "NECO",
+      "jurisdiction_id": "NG-NATIONAL",
+      "exam_code": "NECO_NCEE",
+      "exam_name": "NECO National Common Entrance Examination",
+      "year": 2027,
+      "target_classes": ["PRIMARY_6"],
+      "adoption_status": "NOT_CONFIRMED",
+      "applicability_status": "PROVISIONAL",
+      "subject_ids": [],
+      "notes": "Provisional planning pathway; subject list and applicability require official 2027 syllabus evidence and owner confirmation."
+    },
+    {
+      "pathway_id": "2027-PRIMARY6-STATE-COMMON-ENTRANCE",
+      "authority_id": "STATE_EXAM_AUTHORITY_PENDING",
+      "jurisdiction_id": "NG-STATE-PENDING",
+      "exam_code": "STATE_COMMON_ENTRANCE",
+      "exam_name": "Applicable State Common Entrance",
+      "year": 2027,
+      "target_classes": ["PRIMARY_6"],
+      "adoption_status": "NOT_CONFIRMED",
+      "applicability_status": "PENDING_JURISDICTION",
+      "subject_ids": [],
+      "notes": "State authority and jurisdiction must be confirmed by owner; no state is assumed."
+    },
+    {
+      "pathway_id": "2027-JSS3-STATE-BECE",
+      "authority_id": "STATE_EXAM_AUTHORITY_PENDING",
+      "jurisdiction_id": "NG-STATE-PENDING",
+      "exam_code": "STATE_BECE",
+      "exam_name": "Applicable State Basic Education Certificate Examination",
+      "year": 2027,
+      "target_classes": ["JSS3"],
+      "adoption_status": "NOT_CONFIRMED",
+      "applicability_status": "PENDING_JURISDICTION",
+      "subject_ids": [],
+      "notes": "State authority, syllabus and jurisdiction require owner confirmation."
+    },
+    {
+      "pathway_id": "2027-JSS3-NECO-BECE",
+      "authority_id": "NECO",
+      "jurisdiction_id": "NG-NATIONAL",
+      "exam_code": "NECO_BECE",
+      "exam_name": "NECO Basic Education Certificate Examination",
+      "year": 2027,
+      "target_classes": ["JSS3"],
+      "adoption_status": "NOT_CONFIRMED",
+      "applicability_status": "PROVISIONAL",
+      "subject_ids": [],
+      "notes": "Only where adopted by the school; owner confirmation required."
+    },
+    {
+      "pathway_id": "2027-SS3-WAEC-WASSCE",
+      "authority_id": "WAEC_NG",
+      "jurisdiction_id": "NG-NATIONAL",
+      "exam_code": "WAEC_WASSCE",
+      "exam_name": "WAEC West African Senior School Certificate Examination",
+      "year": 2027,
+      "target_classes": ["SS3"],
+      "adoption_status": "NOT_CONFIRMED",
+      "applicability_status": "PROVISIONAL",
+      "subject_ids": [],
+      "notes": "Provisional planning pathway; official 2027 syllabus versions and school subject adoption require verification."
+    },
+    {
+      "pathway_id": "2027-SS3-NECO-SSCE",
+      "authority_id": "NECO",
+      "jurisdiction_id": "NG-NATIONAL",
+      "exam_code": "NECO_SSCE",
+      "exam_name": "NECO Senior School Certificate Examination",
+      "year": 2027,
+      "target_classes": ["SS3"],
+      "adoption_status": "NOT_CONFIRMED",
+      "applicability_status": "PROVISIONAL",
+      "subject_ids": [],
+      "notes": "Only where adopted by the school; official 2027 syllabus versions and subject adoption require verification."
+    }
+  ],
+  "syllabus_versions": []
+}
