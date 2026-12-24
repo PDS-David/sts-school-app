@@ -8,7 +8,8 @@ import { Colors, Spacing, Fonts, Radius } from '../theme';
 
 export default function Ss1PackageLessonScreen({ route, navigation }: any) {
   const { lesson } = route.params as { lesson: any };
-  const [revealed, setRevealed] = useState<Record<number, boolean>>({});
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, string>>({});
+  const [practiceMarked, setPracticeMarked] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [assetAttempt, setAssetAttempt] = useState(0);
   const [generatedLesson, setGeneratedLesson] = useState<any | null>(null);
@@ -30,7 +31,8 @@ export default function Ss1PackageLessonScreen({ route, navigation }: any) {
       const { data } = await api.post(`/learning/ss1/lessons/${encodeURIComponent(lesson.id)}/generate`, undefined, { timeout: 90_000, _skipOfflineQueue: true } as any);
       if (!data?.ok || !data.lesson) throw new Error(data?.error ?? 'The AI lesson could not be generated.');
       setGeneratedLesson(data.lesson);
-      setRevealed({});
+      setSelectedAnswers({});
+      setPracticeMarked(false);
     } catch (error: any) {
       setGenerationError(error?.response?.data?.error ?? error?.message ?? 'The AI lesson could not be generated. Check your connection and retry.');
     } finally {
@@ -118,19 +120,52 @@ export default function Ss1PackageLessonScreen({ route, navigation }: any) {
           <Text key={index} style={styles.objective}>{index + 1}. {objective}</Text>
         ))}
         <Text style={styles.heading}>AI-generated practice questions</Text>
-        {generatedLesson ? generatedLesson.practice_questions.map((question: any, index: number) => (
-          <View key={index} style={styles.question}>
-            <Text style={styles.questionText}>{index + 1}. {question.stem}</Text>
-            {question.options.map((option: any) => <Text key={option.key} style={styles.option}>{option.key}. {option.text}</Text>)}
-            <TouchableOpacity onPress={() => setRevealed(current => ({ ...current, [index]: !current[index] }))} accessibilityRole="button">
-              <Text style={styles.reveal}>{revealed[index] ? 'Hide answer and explanation' : 'Reveal answer and explanation'}</Text>
-            </TouchableOpacity>
-            {revealed[index] && <View style={styles.answer}>
-              <Text style={styles.answerText}>Correct answer: {question.correct_keys.join(', ')}</Text>
-              <Text style={styles.answerText}>{question.explanation}</Text>
-            </View>}
-          </View>
-        )) : <Text style={styles.note}>Practice questions will appear with the generated lesson.</Text>}
+        {generatedLesson ? (
+          <>
+            {generatedLesson.practice_questions.map((question: any, index: number) => (
+              <View key={index} style={styles.question}>
+                <Text style={styles.questionText}>{index + 1}. {question.stem}</Text>
+                {question.options.map((option: any) => (
+                  <TouchableOpacity
+                    key={option.key}
+                    onPress={() => {
+                      if (!practiceMarked) setSelectedAnswers(current => ({ ...current, [index]: option.key }));
+                    }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: selectedAnswers[index] === option.key, disabled: practiceMarked }}
+                  >
+                    <Text style={[styles.option, selectedAnswers[index] === option.key ? styles.selectedOption : null]}>
+                      {option.key}. {option.text}{selectedAnswers[index] === option.key ? '  (Selected)' : ''}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+                {practiceMarked ? (
+                  <View style={styles.answer}>
+                    <Text style={styles.answerText}>
+                      {question.correct_keys.includes(selectedAnswers[index]) ? 'Correct.' : 'Not quite.'}
+                      {' '}Correct answer: {question.correct_keys.join(', ')}
+                    </Text>
+                    <Text style={styles.answerText}>{question.explanation}</Text>
+                  </View>
+                ) : null}
+              </View>
+            ))}
+            <Btn
+              label={practiceMarked ? 'Practice marked' : 'Mark practice answers'}
+              onPress={() => setPracticeMarked(true)}
+              disabled={practiceMarked || Object.keys(selectedAnswers).length !== generatedLesson.practice_questions.length}
+              variant={practiceMarked ? 'outline' : 'primary'}
+            />
+            {practiceMarked ? (
+              <Text style={styles.practiceScore}>
+                Score: {generatedLesson.practice_questions.filter((question: any, index: number) => question.correct_keys.includes(selectedAnswers[index])).length}
+                {' / '}{generatedLesson.practice_questions.length}
+              </Text>
+            ) : (
+              <Text style={styles.note}>Choose one answer for every question, then mark your practice to see your score and explanations.</Text>
+            )}
+          </>
+        ) : <Text style={styles.note}>Practice questions will appear with the generated lesson.</Text>}
         {generatedLesson ? (
           <View style={{ marginTop: Spacing.md }}>
             <Btn
