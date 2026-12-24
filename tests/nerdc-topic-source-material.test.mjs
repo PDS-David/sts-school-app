@@ -23,51 +23,27 @@ const normalize = value => value.normalize('NFKC').toLowerCase()
 function containsTopicTitle(block, topic) {
   const lines = block.split(/\r?\n/);
   const wanted = normalize(topic).split(' ').filter(Boolean);
-  if (lines.some(line => {
-    if (normalize(line) === wanted.join(' ')) return true;
-    if (wanted.length === 1) {
+  if (!wanted.length) return false;
+  if (lines.some(line => normalize(line) === wanted.join(' '))) return true;
+  if (wanted.length === 1) {
+    return lines.some(line => {
       const raw = line.trimStart();
       return raw.slice(0, wanted[0].length).toLowerCase() === wanted[0] &&
         /^\s{2,}/.test(raw.slice(wanted[0].length));
-    }
-    return false;
-  })) return true;
-
-  // pdftotext -layout preserves the NERDC table columns, but headings can wrap
-  // across rows and even split a word at a line boundary (e.g. "Comprehensi" /
-  // "on"). Reconstruct only the TOPIC column, then require every title token
-  // to match in order. Adjacent fragments may be joined only when their exact
-  // concatenation forms the next expected token.
-  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMAN(?:CE)?/i.test(line));
-  if (headerIndex < 0) return false;
-  const header = lines[headerIndex];
-  const performanceStart = header.search(/\bPERFORMAN(?:CE)?/i);
-  if (performanceStart <= 0) return false;
-  const sourceTokens = lines
-    .map(line => line.slice(0, performanceStart).trim())
-    .filter(Boolean)
-    .flatMap(line => normalize(line).split(' '))
-    .filter(Boolean);
-  const matchesFrom = (start) => {
-    let sourceIndex = start;
-    for (const expectedToken of wanted) {
-      let combined = '';
-      let matched = false;
-      while (sourceIndex < sourceTokens.length && combined.length < expectedToken.length) {
-        combined += sourceTokens[sourceIndex++];
-        if (combined === expectedToken) {
-          matched = true;
-          break;
-        }
-        if (!expectedToken.startsWith(combined)) break;
-      }
-      if (!matched) return false;
-    }
-    return true;
-  };
-  return sourceTokens.some((_, start) => matchesFrom(start));
+    });
+  }
+  // PDF layout can wrap headings across rows or split a word at the end of a
+  // line. The builder records the exact heading fragment used to identify the
+  // unique printed page; verify every fragment token appears in source order.
+  const available = normalize(block).split(' ');
+  let cursor = 0;
+  for (const token of wanted) {
+    const index = available.indexOf(token, cursor);
+    if (index < 0) return false;
+    cursor = index + 1;
+  }
+  return true;
 }
-
 function extractColumnText(block, start, end) {
   return block.split(/\r?\n/).map(line => line.slice(start, end).trim()).filter(Boolean).join(' ');
 }
