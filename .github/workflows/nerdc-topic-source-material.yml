@@ -85,7 +85,17 @@ jobs:
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
 
+      - name: Upload generated source material for diagnostic review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nerdc-topic-source-material-diagnostic-${{ github.run_id }}
+          path: docs/curriculum/nerdc-source-material/
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Upload source material audit and bundles
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: nerdc-topic-source-material
