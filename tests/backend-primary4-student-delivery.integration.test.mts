@@ -44,7 +44,7 @@ async function startServer(): Promise<{ server: Server; baseUrl: string }> {
   return { server, baseUrl: 'http://127.0.0.1:' + port + '/learning' };
 }
 
-test('authenticated Primary 4 route delivers only the individually source-verified topic', async () => {
+test('authenticated Primary 4 route withholds exact source matches until owner release approval', async () => {
   await query("INSERT INTO schools(code,name) VALUES('primary','Primary') ON CONFLICT(code) DO NOTHING");
   const rateLimitTable = await query("SELECT to_regclass('public.rate_limit_counters') AS name");
   if (!rateLimitTable.rows[0]?.name) {
