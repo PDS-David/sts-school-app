@@ -89,7 +89,10 @@ test('NERDC source material audit records all twelve source PDFs and 233 topic r
   assert.equal(audit.source_count, 12);
   assert.equal(audit.topic_count, 233);
   assert.equal(audit.extracted_block_count, audit.mapped_block_count + audit.unmapped_block_count);
-  assert.equal(audit.extracted_block_count, 251);\n  assert.equal(audit.mapped_block_count, 231);\n  assert.equal(audit.unmapped_block_count, 20);\n  assert.equal(audit.mapped_block_count + audit.unmapped_block_count, audit.extracted_block_count);
+  assert.equal(audit.extracted_block_count, 251);
+  assert.equal(audit.mapped_block_count, 231);
+  assert.equal(audit.unmapped_block_count, 20);
+  assert.equal(audit.mapped_block_count + audit.unmapped_block_count, audit.extracted_block_count);
   assert.equal(audit.sources.length, 12);
 });
 
