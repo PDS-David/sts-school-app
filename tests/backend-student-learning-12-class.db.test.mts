@@ -187,11 +187,13 @@ test('authenticated student subject and topic journey is class-isolated across a
     const origin = started.baseUrl.slice(0, -'/learning'.length);
     const get = (path: string, token: string) => fetch(`${started.baseUrl}${path}`, {
       headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(30_000),
     });
     const post = (path: string, token: string) => fetch(`${started.baseUrl}${path}`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({}),
+      signal: AbortSignal.timeout(30_000),
     });
 
     for (const student of students) {
@@ -269,6 +271,7 @@ test('authenticated student subject and topic journey is class-isolated across a
             subject_name: student.subjectName,
             topic_title: `Journey topic ${student.className}`,
           }),
+          signal: AbortSignal.timeout(30_000),
         });
         assert.equal(practiceResponse.status, 201, `${student.className}: adaptive practice set generation`);
         const practicePayload = await practiceResponse.json() as {
@@ -284,6 +287,7 @@ test('authenticated student subject and topic journey is class-isolated across a
           body: JSON.stringify({
             answers: practicePayload.questions.map(question => ({ question_id: question.id, answer: 'A' })),
           }),
+          signal: AbortSignal.timeout(30_000),
         });
         assert.equal(submitResponse.status, 200, `${student.className}: practice answers are marked`);
         const result = await submitResponse.json() as {
@@ -300,6 +304,7 @@ test('authenticated student subject and topic journey is class-isolated across a
 
         const practiceProgress = await fetch(`${origin}/class-practice/progress`, {
           headers: { Authorization: `Bearer ${student.token}` },
+          signal: AbortSignal.timeout(30_000),
         });
         assert.equal(practiceProgress.status, 200);
         const progressPayload = await practiceProgress.json() as {
