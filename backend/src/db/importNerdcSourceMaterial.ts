@@ -83,7 +83,8 @@ type SourceDocument = {
     topic: string;
     official_page: string;
     match_title: string;
-    reason: 'NO_EXACT_TOPIC_HEADING_MATCH' | 'AMBIGUOUS_TOPIC_HEADING_MATCH';
+    reason: 'NO_EXACT_TOPIC_HEADING_MATCH' | 'AMBIGUOUS_TOPIC_HEADING_MATCH' | 'INSUFFICIENT_SOURCE_MATERIAL';
+    source_material_character_count?: number;
     matching_pdf_page_count: number;
     exact_printed_page_match_count: number;
     previous_printed_page_match_count: number;
@@ -338,9 +339,13 @@ export async function readDocuments(sourceDir: string): Promise<SourceDocument[]
       !topic.topic?.trim() ||
       !topic.official_page?.trim() ||
       !topic.match_title?.trim() ||
-      !['NO_EXACT_TOPIC_HEADING_MATCH', 'AMBIGUOUS_TOPIC_HEADING_MATCH'].includes(topic.reason) ||
+      !['NO_EXACT_TOPIC_HEADING_MATCH', 'AMBIGUOUS_TOPIC_HEADING_MATCH', 'INSUFFICIENT_SOURCE_MATERIAL'].includes(topic.reason) ||
       !Number.isInteger(topic.matching_pdf_page_count) ||
       topic.matching_pdf_page_count < 0 ||
+      (topic.reason === 'INSUFFICIENT_SOURCE_MATERIAL' &&
+        (!Number.isInteger(topic.source_material_character_count) ||
+         topic.source_material_character_count <= 0 ||
+         topic.source_material_character_count > 500)) ||
       !Number.isInteger(topic.exact_printed_page_match_count) ||
       topic.exact_printed_page_match_count < 0 ||
       !Number.isInteger(topic.previous_printed_page_match_count) ||
