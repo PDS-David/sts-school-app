@@ -9,6 +9,9 @@ on:
       - 'backend/src/db/ss1/compiler.ts'
       - 'backend/src/db/ss1/validateSubjectPackages.ts'
       - 'tests/ss1/biology.package.test.mts'
+      - 'tests/ss1/biology-formal-assessment.integration.test.mts'
+      - 'backend/src/routes/learning.ts'
+      - 'backend/src/utils/ai.ts'
       - 'docs/ss1/IMPLEMENTATION_20261026/SOURCE_ASSIGNMENTS.csv'
       - '.github/workflows/ss1-biology.yml'
       - 'package.json'
@@ -36,7 +39,27 @@ jobs:
   verify:
     name: Biology package and delivery integrity
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ss1_biology_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ss1_biology_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/ss1_biology_test
+      NODE_ENV: test
+      FREE_LAUNCH_MODE: "true"
+      TERM_PIN_ENFORCED: "false"
+      CURRICULUM_SEQUENCE_ENFORCED: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,8 +72,12 @@ jobs:
         run: |
           ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
           ./node_modules/.bin/tsc --noEmit -p mobile/tsconfig.json
+      - name: Bootstrap disposable PostgreSQL assessment schema
+        run: npm run db:bootstrap --workspace=backend
       - name: Biology package tests
         run: node --import tsx --test tests/ss1/biology.package.test.mts
+      - name: Formal assessment creation, grading, result retrieval and authorization isolation
+        run: node --import tsx --test tests/ss1/biology-formal-assessment.integration.test.mts
       - name: Biology-only package validator
         run: node --import tsx backend/src/db/ss1/validateSubjectPackages.ts biology
       - name: Report student-release gates
