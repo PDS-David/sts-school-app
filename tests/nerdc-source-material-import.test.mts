@@ -8,6 +8,7 @@ import {
   classifyExistingPackage,
   classifyExistingStagedTopics,
   buildNerdcTopicActivationRows,
+  activateStagedPackage,
   normalizeCurriculumLabel,
   parseArgs,
   readDocuments,
@@ -222,6 +223,77 @@ test('JSS1 NERDC activation preserves unallocated term status and carries full s
   assert.match(row.sourceReference, /Call to Repentance/);
 });
 
+
+test('JSS1 package activation atomically links exact source blocks without assigning a school term', async () => {
+  const crsTopic = {
+    ...sourceTopic,
+    class: 'JSS1',
+    subject: 'CRS',
+    theme: 'God’s Call',
+    topic: 'Call to Repentance',
+    official_page: '13',
+    pdf_printed_page: '14',
+    pdf_page_index: 26,
+    pdf_learning_outcome: 'Recognise the importance of obedience in Christian life',
+    source_material: 'Learning Outcome: Recognise the importance of obedience in Christian life\\nCall to Repentance\\nPerformance objectives and learning activities.',
+  };
+  const crsDocument = {
+    ...document,
+    source_id: 'JSS1_CRS',
+    subject: 'CRS',
+    source_title: 'NEW REVISED BASIC EDUCATION CURRICULUM CHRISTIAN RELIGIOUS STUDIES JSS 1',
+    source_url: 'https://lmis.nerdcportals.com.ng/jss_1/necurrdc/7.pdf',
+    binary_sha256: 'c'.repeat(64),
+    topic_count: 1,
+    topics: [crsTopic],
+  };
+  const expectedSource = sourceMaterialFor(crsDocument as any, crsTopic as any);
+  const calls: Array<{ sql: string; params: unknown[] }> = [];
+  const client = {
+    query: async (sql: string, params: unknown[] = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('WHERE source_id=$1 AND source_sha256=$2')) return { rows: [{
+        id: 42, school_code: 'secondary', class_name: 'JSS 1', subject_name: 'CRS',
+        source_id: 'JSS1_CRS', source_title: crsDocument.source_title, edition: 'September 2025',
+        source_url: crsDocument.source_url, source_sha256: crsDocument.binary_sha256,
+        topic_count: 1, status: 'STAGED',
+      }] };
+      if (sql.includes('SELECT id FROM subjects')) return { rows: [{ id: 9 }] };
+      if (sql.includes('pg_advisory_xact_lock')) return { rows: [] };
+      if (sql.includes("status='ACTIVE' AND id<>$4")) return { rows: [] };
+      if (sql.includes('FROM nerdc_curriculum_topics WHERE package_id=$1')) return { rows: [{
+        id: 77, topic_index: 1, title: crsTopic.topic, theme: crsTopic.theme,
+        official_page: crsTopic.official_page, pdf_printed_page: crsTopic.pdf_printed_page,
+        pdf_page_index: crsTopic.pdf_page_index, learning_outcome: crsTopic.pdf_learning_outcome,
+        registered_learning_outcome: crsTopic.registered_learning_outcome, source_material: expectedSource,
+        topic_id: null,
+      }] };
+      if (sql.includes('FROM topics') && sql.includes('nerdc_package_id=$1')) return { rows: [] };
+      if (sql.includes('INSERT INTO topics')) return { rows: [{ id: 501 }] };
+      if (sql.includes('UPDATE nerdc_curriculum_topics SET topic_id')) return { rows: [{ id: 77 }] };
+      if (sql.includes("UPDATE nerdc_curriculum_packages SET status='ACTIVE'")) return { rows: [{ id: 42 }] };
+      throw new Error('Unexpected activation SQL: ' + sql);
+    },
+  };
+  const result = await activateStagedPackage(client, crsDocument as any);
+  assert.deepEqual(result, {
+    source_id: 'JSS1_CRS',
+    package_id: 42,
+    status: 'ACTIVE',
+    linked_topic_count: 1,
+    term_allocation: 'UNSPECIFIED — term_id and term_label remain NULL',
+  });
+  const insert = calls.find(call => call.sql.includes('INSERT INTO topics'));
+  assert(insert);
+  assert.match(insert.sql, /term_id, term_label, order_index/);
+  assert.match(insert.sql, /NULL,NULL/);
+  assert.match(insert.sql, /curriculum_source, nerdc_package_id/);
+  assert.equal(insert.params[0], 'secondary');
+  assert.equal(insert.params[2], 'JSS 1');
+  assert.equal(insert.params[4], 'Call to Repentance');
+  assert.equal(insert.params[7], expectedSource);
+  assert.equal(calls.some(call => /UPDATE\\s+topics\\b|DELETE FROM\\s+topics\\b/i.test(call.sql)), false);
+});
 
 test('the staging importer loads every committed Primary 1-2, Primary 4 and JSS bundle', async () => {
   const sourceDir = fileURLToPath(new URL('../docs/curriculum/nerdc-source-material/', import.meta.url));
