@@ -139,7 +139,7 @@ test('corrected Primary 1 source counts are backed by extracted Mathematics and 
  const docs=new Map(extraction.documents.map(x=>[x.basename,x.text]));
  const math=docs.get('PRY 1 MATHS 2ND TERM.doc').replace(/\s+/g,' ').toLowerCase();
  for(const heading of ['Measurement of Capacity','Topic: Area','Topic: Three dimensional shapes','Topic: Two dimensional shapes','Topic: Data collection']) assert.ok(math.includes(heading.replace(/\s+/g,' ').toLowerCase()),heading);
- for(const name of ['PRY 1 BASIC SCI.doc','PRY 1 A BASIC SCI.doc']) assert.equal((docs.get(name).match(/TOPIC\s*:/gi)||[]).length,4,name);
+ for(const name of ['PRY 1 BASIC SCI.doc','PRY 1 A BASIC SCI.doc']) { const weeks=[...docs.get(name).matchAll(/WEEK\s*(1&2|4-5|6&7|8-10)/gi)].map(x=>x[1].replace(/\s+/g,'')); assert.deepEqual([...new Set(weeks)],['1&2','4-5','6&7','8-10'],name); }
  assert.match(docs.get('PRY 1 PHE 3RD TERM.doc'),/SUBJECT: Computer Studies/);
  const inventory=csv(read('ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_INVENTORY.csv'));
  const phe=inventory.find(x=>x.basename==='PRY 1 PHE 3RD TERM.doc');
