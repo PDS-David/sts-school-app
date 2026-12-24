@@ -83,6 +83,9 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
   if (sourceId === 'SS1_ENGLISH' && officialPage === '13' && topic === 'Registers (Houses and homes, Family Relations, Medicine, Banking, Law)') {
     return 'Registers';
   }
+  if (sourceId === 'SS1_ENGLISH' && officialPage === '29' && topic === 'Comprehension: Reading to Identify the writer’s mood, tone and purpose and the relationship between purpose and tone') {
+    return 'Reading to Identify';
+  }
   return sourceHeadingFor(sourceId, topic, officialPage);
 }
 
