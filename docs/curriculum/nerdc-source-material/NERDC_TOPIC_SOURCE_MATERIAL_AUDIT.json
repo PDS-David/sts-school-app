@@ -1,14 +1,47 @@
 {
   "schema_version": "nerdc-topic-source-material-audit-v1",
-  "generated_at": "2026-11-30T04:58:40.126Z",
-  "source_count": 7,
-  "topic_count": 118,
+  "generated_at": "2026-12-24T01:34:43.115Z",
+  "source_count": 12,
+  "topic_count": 233,
+  "extracted_block_count": 251,
+  "mapped_block_count": 251,
+  "continuation_block_count": 19,
+  "unmapped_block_count": 0,
+  "source_heading_discrepancies": [
+    {
+      "official_page": "18",
+      "official_toc_title": "Reading and Appreciation of short plays",
+      "detailed_pdf_heading": "Reading and Appreciating class-appropriate plays",
+      "source_heading_match": "Reading and",
+      "disposition": "PRESERVE_OFFICIAL_TOC_TITLE_AND_RECORD_DETAILED_PDF_HEADING"
+    },
+    {
+      "official_page": "28",
+      "official_toc_title": "Noun Phrase",
+      "detailed_pdf_heading": "Nouns Phrase",
+      "source_heading_match": "Nouns Phrase",
+      "disposition": "PRESERVE_OFFICIAL_TOC_TITLE_AND_RECORD_DETAILED_PDF_HEADING"
+    },
+    {
+      "official_page": "31",
+      "official_toc_title": "Comprehension: Cyber Security/Online Safety",
+      "detailed_pdf_heading": "Comprehensio n: Cyber Security/Online Safety",
+      "source_heading_match": "Security/Onlin",
+      "disposition": "PRESERVE_OFFICIAL_TOC_TITLE_AND_RECORD_DETAILED_PDF_HEADING"
+    }
+  ],
   "sources": [
     {
       "source_id": "P1_CCA",
       "class": "Primary 1",
       "subject": "Cultural & Creative Arts",
       "topic_count": 16,
+      "mapped_page_count": 16,
+      "extracted_block_count": 16,
+      "mapped_block_count": 16,
+      "continuation_block_count": 0,
+      "unmapped_block_count": 0,
+      "source_heading_discrepancies": [],
       "binary_sha256": "14401149d1dd2249f1e443d40d771be2bf99dd83ce7536163311cfc2cc0bbe3b",
       "output": "docs/curriculum/nerdc-source-material/P1_CCA.json"
     },
@@ -17,6 +50,12 @@
       "class": "Primary 4",
       "subject": "Christian Religious Studies",
       "topic_count": 11,
+      "mapped_page_count": 11,
+      "extracted_block_count": 11,
+      "mapped_block_count": 11,
+      "continuation_block_count": 0,
+      "unmapped_block_count": 0,
+      "source_heading_discrepancies": [],
       "binary_sha256": "e446b1a7c6adae310d520cc4696de4a060a4b9260391ed05e4c3771866e3f3bc",
       "output": "docs/curriculum/nerdc-source-material/P4_CRS.json"
     },
@@ -25,14 +64,40 @@
       "class": "JSS1",
       "subject": "Physical & Health Education",
       "topic_count": 18,
+      "mapped_page_count": 18,
+      "extracted_block_count": 18,
+      "mapped_block_count": 18,
+      "continuation_block_count": 0,
+      "unmapped_block_count": 0,
+      "source_heading_discrepancies": [],
       "binary_sha256": "ad9529230f2ddedb64c35accfdd3b00f5f9967626ff4f987360b23d4e8dfc18a",
       "output": "docs/curriculum/nerdc-source-material/JSS1_PHE.json"
+    },
+    {
+      "source_id": "JSS1_CRS",
+      "class": "JSS1",
+      "subject": "CRS",
+      "topic_count": 16,
+      "mapped_page_count": 17,
+      "extracted_block_count": 17,
+      "mapped_block_count": 17,
+      "continuation_block_count": 1,
+      "unmapped_block_count": 0,
+      "source_heading_discrepancies": [],
+      "binary_sha256": "6c465aa9d01935c6956ac897fd91066aa112a6e94b9e926e9e6c3a91b2995f2b",
+      "output": "docs/curriculum/nerdc-source-material/JSS1_CRS.json"
     },
     {
       "source_id": "JSS1_ENGLISH",
       "class": "JSS1",
       "subject": "English Studies",
       "topic_count": 17,
+      "mapped_page_count": 17,
+      "extracted_block_count": 17,
+      "mapped_block_count": 17,
+      "continuation_block_count": 0,
+      "unmapped_block_count": 0,
+      "source_heading_discrepancies": [],
       "binary_sha256": "b7d866a706627d80429a88c0c35654a3138605d8b764d3d57e87f073085673b5",
       "output": "docs/curriculum/nerdc-source-material/JSS1_ENGLISH.json"
     },
@@ -41,6 +106,12 @@
       "class": "JSS1",
       "subject": "Social and Citizenship Studies",
       "topic_count": 29,
+      "mapped_page_count": 29,
+      "extracted_block_count": 29,
+      "mapped_block_count": 29,
+      "continuation_block_count": 0,
+      "unmapped_block_count": 0,
+      "source_heading_discrepancies": [],
       "binary_sha256": "f5ec1c33caf64ebc5cac6bd8cc1de00dff5414007dbc734f2127c490ef413aab",
       "output": "docs/curriculum/nerdc-source-material/JSS1_SOCIAL_CITIZENSHIP.json"
     },
@@ -49,6 +120,12 @@
       "class": "JSS2",
       "subject": "Nigerian History",
       "topic_count": 7,
+      "mapped_page_count": 7,
+      "extracted_block_count": 7,
+      "mapped_block_count": 7,
+      "continuation_block_count": 0,
+      "unmapped_block_count": 0,
+      "source_heading_discrepancies": [],
       "binary_sha256": "c38882f938eb5bf2e9ffe31b0496f612270f72d5e3e5fa04b9c15b31ca16f048",
       "output": "docs/curriculum/nerdc-source-material/JSS2_NIGERIAN_HISTORY.json"
     },
@@ -57,8 +134,93 @@
       "class": "SS1",
       "subject": "Biology",
       "topic_count": 20,
+      "mapped_page_count": 20,
+      "extracted_block_count": 20,
+      "mapped_block_count": 20,
+      "continuation_block_count": 0,
+      "unmapped_block_count": 0,
+      "source_heading_discrepancies": [],
       "binary_sha256": "7ad0d6d5391e823d618d929267086845ba8bd2742678750a40daa887276a0dbe",
       "output": "docs/curriculum/nerdc-source-material/SS1_BIOLOGY.json"
+    },
+    {
+      "source_id": "JSS2_ENGLISH",
+      "class": "JSS2",
+      "subject": "English Studies",
+      "topic_count": 20,
+      "mapped_page_count": 20,
+      "extracted_block_count": 20,
+      "mapped_block_count": 20,
+      "continuation_block_count": 0,
+      "unmapped_block_count": 0,
+      "source_heading_discrepancies": [
+        {
+          "official_page": "18",
+          "official_toc_title": "Reading and Appreciation of short plays",
+          "detailed_pdf_heading": "Reading and Appreciating class-appropriate plays",
+          "source_heading_match": "Reading and",
+          "disposition": "PRESERVE_OFFICIAL_TOC_TITLE_AND_RECORD_DETAILED_PDF_HEADING"
+        }
+      ],
+      "binary_sha256": "4f845ccc7fffe91185b14488bdb3c3763dd9cb978ed29d98a085a66732c00037",
+      "output": "docs/curriculum/nerdc-source-material/JSS2_ENGLISH.json"
+    },
+    {
+      "source_id": "SS1_ENGLISH",
+      "class": "SS1",
+      "subject": "English Language",
+      "topic_count": 40,
+      "mapped_page_count": 39,
+      "extracted_block_count": 39,
+      "mapped_block_count": 39,
+      "continuation_block_count": 0,
+      "unmapped_block_count": 0,
+      "source_heading_discrepancies": [
+        {
+          "official_page": "28",
+          "official_toc_title": "Noun Phrase",
+          "detailed_pdf_heading": "Nouns Phrase",
+          "source_heading_match": "Nouns Phrase",
+          "disposition": "PRESERVE_OFFICIAL_TOC_TITLE_AND_RECORD_DETAILED_PDF_HEADING"
+        },
+        {
+          "official_page": "31",
+          "official_toc_title": "Comprehension: Cyber Security/Online Safety",
+          "detailed_pdf_heading": "Comprehensio n: Cyber Security/Online Safety",
+          "source_heading_match": "Security/Onlin",
+          "disposition": "PRESERVE_OFFICIAL_TOC_TITLE_AND_RECORD_DETAILED_PDF_HEADING"
+        }
+      ],
+      "binary_sha256": "8aa3b6cbfbc53bb9953d0a5bcc86f736cae2b929280f89bfe40a96f7dd68d709",
+      "output": "docs/curriculum/nerdc-source-material/SS1_ENGLISH.json"
+    },
+    {
+      "source_id": "SS1_DIGITAL_TECHNOLOGIES",
+      "class": "SS1",
+      "subject": "Digital Technologies",
+      "topic_count": 17,
+      "mapped_page_count": 23,
+      "extracted_block_count": 23,
+      "mapped_block_count": 23,
+      "continuation_block_count": 6,
+      "unmapped_block_count": 0,
+      "source_heading_discrepancies": [],
+      "binary_sha256": "9c7f58956e0f6e32c7b4bd073ea5e536765912538bee525bccaee74212852f36",
+      "output": "docs/curriculum/nerdc-source-material/SS1_DIGITAL_TECHNOLOGIES.json"
+    },
+    {
+      "source_id": "SS2_VISUAL_ARTS",
+      "class": "SS2",
+      "subject": "Visual Arts",
+      "topic_count": 22,
+      "mapped_page_count": 34,
+      "extracted_block_count": 34,
+      "mapped_block_count": 34,
+      "continuation_block_count": 12,
+      "unmapped_block_count": 0,
+      "source_heading_discrepancies": [],
+      "binary_sha256": "d8ecad74842bde568f9906d262286de15abea3b1826f32763acae30bb16eda66",
+      "output": "docs/curriculum/nerdc-source-material/SS2_VISUAL_ARTS.json"
     }
   ]
 }
