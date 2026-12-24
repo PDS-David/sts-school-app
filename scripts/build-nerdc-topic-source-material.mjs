@@ -71,6 +71,9 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
   if (sourceId === 'JSS1_ENGLISH' && officialPage === '9' && topic === 'Parts of speech: Adverbs, Conjunctions, Prepositions and Interjections') {
     return 'Adverbs,';
   }
+  if (sourceId === 'JSS1_SOCIAL_CITIZENSHIP' && officialPage === '10' && topic === 'Family as a Primary Social Group') {
+    return 'Family as a';
+  }
   return sourceHeadingFor(sourceId, topic, officialPage);
 }
 
