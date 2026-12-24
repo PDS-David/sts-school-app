@@ -1,0 +1,32 @@
+{
+  "schema_version": "primary5-source-candidates-v1",
+  "note": "These fingerprinted original-source candidates did not pass exact normalized source-reference matching and are deliberately excluded from the runtime sourceManifest records.",
+  "records": [
+    {
+      "id": 1,
+      "subject": "Cultural & Creative Arts",
+      "term": "1st Term",
+      "order_index": 1,
+      "title": "TOPIC: ARTS",
+      "source_sha256": "32c056cd4322ed1b6cc0951606b07636af682558b9db1fa59a92817c719820f0",
+      "review_flag": "CONTENT_PRESENT",
+      "source_archive_member": "BASIC FIVE/1st Term Basic 5/PRY 5 CCA  Ist term.doc",
+      "source_binary_sha256": "fedf689cee5997b8b09aa7b2ae94ffc5d52528663f9c41400a31b11c610c4fbb",
+      "source_extracted_text_file": "extracted_text/e2828255f74d4800.txt",
+      "source_extracted_text_sha256": "6d8fc4064d9527fae71a7813ffd90acec4790b6efa629a1a8940facbb2d2d0b8"
+    },
+    {
+      "id": 34,
+      "subject": "Mathematics",
+      "term": "1st Term",
+      "order_index": 1,
+      "title": "Reading and Writing numbers up to One million in words And figures",
+      "source_sha256": "103da4ff12bcce4e227811da981e3583439f231d377a36df9f833baf30a8e2f5",
+      "review_flag": "CONTENT_PRESENT",
+      "source_archive_member": "BASIC FIVE/1st Term Basic 5/PRY 5 Maths Ist term.docx",
+      "source_binary_sha256": "42e2039e42fc0b927c241c373c560d64362fd2b1311c2710da7a52628e561ac7",
+      "source_extracted_text_file": "extracted_text/9054e41e9de8dfef.txt",
+      "source_extracted_text_sha256": "26fdae276755e9cf7949a5664e4a74811b1af2969acc9dfae5008fbf54aed5e1"
+    }
+  ]
+}
