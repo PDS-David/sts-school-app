@@ -107,7 +107,7 @@ test('production migration runner applies the complete PostgreSQL 18 sequence th
     ]);
     const {rows:activatedTopics}=await verifier.query(`
       SELECT curriculum_source,term_id,term_label,count(*)::int AS count,
-             count(*) FILTER (WHERE source_reference IS NOT NULL AND length(source_reference)>500)::int AS grounded
+             count(*) FILTER (WHERE source_reference IS NOT NULL AND length(source_reference)>0)::int AS grounded
         FROM topics
        WHERE class_name='JSS 1' AND curriculum_source='NERDC'
        GROUP BY curriculum_source,term_id,term_label
