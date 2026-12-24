@@ -88,10 +88,10 @@ test('PostgreSQL 18 migrations and JSS1 source-package activation preserve legac
     const activation=JSON.parse(activationOutput);
     assert.equal(activation.mode,'STAGE_AND_ACTIVATE_JSS1_PACKAGES');
     assert.deepEqual(
-      activation.result.activated.map((item:any)=>({source_id:item.source_id,status:item.status,linked_topic_count:item.linked_topic_count})),
+      activation.result.activated.map((item:any)=>({source_id:item.source_id,status:item.status,linked_topic_count:item.linked_topic_count})).sort((a:any,b:any)=>a.source_id.localeCompare(b.source_id)),
       [
-        {source_id:'JSS1_PHE',status:'ACTIVE',linked_topic_count:18},
         {source_id:'JSS1_CRS',status:'ACTIVE',linked_topic_count:16},
+        {source_id:'JSS1_PHE',status:'ACTIVE',linked_topic_count:18},
         {source_id:'JSS1_SOCIAL_CITIZENSHIP',status:'ACTIVE',linked_topic_count:29},
       ],
     );
