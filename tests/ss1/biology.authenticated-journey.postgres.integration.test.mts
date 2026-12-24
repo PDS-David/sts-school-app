@@ -57,7 +57,7 @@ test('approved SS1 Biology authenticated student journey: access, generation, pr
       await client.query('CREATE TABLE classes(id INTEGER PRIMARY KEY,school_code TEXT,name TEXT)');
       await client.query('CREATE TABLE teacher_class_subjects(user_id UUID,class_id INTEGER,subject_id INTEGER)');
       await client.query('CREATE TABLE auth_sessions(id UUID PRIMARY KEY,user_id UUID NOT NULL,revoked_at TIMESTAMPTZ,expires_at TIMESTAMPTZ)');
-      await client.query('CREATE TABLE student_curriculum_lesson_progress(student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,lesson_key TEXT NOT NULL,class_name TEXT NOT NULL,subject_name TEXT NOT NULL,term_label TEXT NOT NULL,lesson_title TEXT NOT NULL,completed_at TIMESTAMPTZ NULL,practice_attempts JSONB NOT NULL DEFAULT '[]'::jsonb,weak_areas JSONB NOT NULL DEFAULT '[]'::jsonb,PRIMARY KEY(student_id,lesson_key))');
+      await client.query(`CREATE TABLE student_curriculum_lesson_progress(student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,lesson_key TEXT NOT NULL,class_name TEXT NOT NULL,subject_name TEXT NOT NULL,term_label TEXT NOT NULL,lesson_title TEXT NOT NULL,completed_at TIMESTAMPTZ NULL,practice_attempts JSONB NOT NULL DEFAULT '[]'::jsonb,weak_areas JSONB NOT NULL DEFAULT '[]'::jsonb,PRIMARY KEY(student_id,lesson_key))`);
       await client.query('CREATE TABLE curriculum_generated_lessons(cache_key TEXT PRIMARY KEY,topic_id INTEGER,class_name TEXT NOT NULL,subject_name TEXT NOT NULL,term_label TEXT NOT NULL,topic_title TEXT NOT NULL,context_sha256 TEXT NOT NULL,lesson_json JSONB NOT NULL,generator_version TEXT NOT NULL,generated_at TIMESTAMPTZ NOT NULL,updated_at TIMESTAMPTZ NOT NULL)');
 
       const studentA=randomUUID(),studentB=randomUUID(),studentC=randomUUID();
