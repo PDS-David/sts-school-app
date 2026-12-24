@@ -436,7 +436,7 @@ router.post('/ss1/lessons/:lessonId/generate', curriculumLessonLimiter, requireP
   }
 });
 
-router.post('/ss1/lessons/:lessonId/practice', requireRole('student'), requirePerm('topics.read'), async (req, res) => {
+router.post('/ss1/lessons/:lessonId/practice', curriculumLessonLimiter, requireRole('student'), requirePerm('topics.read'), async (req, res) => {
   const studentId = await ss1StudentId(req.user!);
   if (!studentId) return res.status(404).json({ error: 'Lesson not found' });
   const lesson = getStudentSs1Lesson(req.params.lessonId);
