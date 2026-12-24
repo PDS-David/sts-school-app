@@ -62,7 +62,7 @@ test('topic 337 is individually fingerprinted against its original Basic Science
   }
   const safe = safePrimary4Topic(topic);
   assert.equal(safe.source_reference, source);
-  assert.equal((safe as any).primary4_delivery.status, 'source-match');
+  assert.equal((safe as any).primary4_delivery.status, 'source-export-match');
 });
 
 test('unverified original archive provenance blocks exported Primary 4 text from student AI grounding', () => {
