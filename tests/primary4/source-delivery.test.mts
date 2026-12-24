@@ -101,6 +101,39 @@ test('Basic Science short-source flags remain withheld or use an approved verifi
   }
 });
 
+test('an exact Primary 4 original-source match remains hidden until owner release approval', async () => {
+  const record = manifest.records.find((item: any) => item.id === 337) as any;
+  assert.ok(record);
+  const source = await readFile(new URL('../fixtures/primary4/topic-337-source-reference.txt', import.meta.url), 'utf8');
+  const topic = {
+    id: record.id, school_code: 'primary', class_name: 'Primary 4',
+    subject_name: record.subject, term_label: record.term, order_index: record.order_index,
+    title: record.title, source_reference: source, summary: 'stale lesson', generated_assessment_id: 91,
+  };
+  const delivery = resolvePrimary4SourceDelivery(topic);
+  assert.equal(delivery?.kind, 'matched');
+  if (!delivery || delivery.kind !== 'matched') return;
+  assert.equal(delivery.reviewRequired, true);
+  assert.equal(delivery.reviewFlag, 'CONTENT_PRESENT');
+  const safe = safePrimary4Topic(topic);
+  assert.equal(safe.source_reference, null);
+  assert.equal(safe.summary, null);
+  assert.equal(safe.generated_assessment_id, null);
+  assert.match(String(safe.description), /awaiting owner release approval/i);
+
+  const calls: string[] = [];
+  const query = async (sql: string) => {
+    calls.push(sql);
+    if (sql.startsWith('SELECT content_fingerprint')) return { rows: [{ content_fingerprint: delivery.sourceHash }] };
+    if (sql.includes('JOIN assessments a')) return { rows: [{ ...topic, content_fingerprint: delivery.sourceHash }] };
+    return { rows: [{ retired: 1, closed_assessments: 1, updated_topics: 1 }] };
+  };
+  const assessment = await primary4AssessmentDeliverable(query, 91);
+  assert.equal(assessment.ok, false);
+  assert.match(assessment.reason, /withdrawn/i);
+  assert.ok(calls.some(sql => sql.includes('UPDATE assessments a SET status=\\'closed\\'')));
+});
+
 test('source delivery does not match another class, school, subject, term, title, order or changed body', () => {
   assert.equal(resolvePrimary4SourceDelivery({ ...baseTopic, class_name: 'Primary 5' }), null);
   assert.equal(resolvePrimary4SourceDelivery({ ...baseTopic, school_code: 'secondary' }), null);
