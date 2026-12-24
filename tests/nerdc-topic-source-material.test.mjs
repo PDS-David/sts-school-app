@@ -259,12 +259,12 @@ test('JSS2 English preserves TOC titles and records the distinct detailed-page h
 
 test('the six outstanding JSS1 and SS1 topics have exact official source-page mappings', t => {
   const expectedTopics = [
-    { source: 'JSS1_CRS', cls: 'JSS1', subject: 'CRS', title: 'Call to Repentance', page: '13' },
-    { source: 'JSS1_PHE', cls: 'JSS1', subject: 'Physical & Health Education', title: 'Disaster and risk management', page: '17' },
-    { source: 'JSS1_SOCIAL_CITIZENSHIP', cls: 'JSS1', subject: 'Social and Citizenship Studies', title: 'Common Crimes and Insecurity', page: '4' },
-    { source: 'SS1_ENGLISH', cls: 'SS1', subject: 'English Language', title: 'Idiomatic Expressions', page: '22' },
-    { source: 'SS1_ENGLISH', cls: 'SS1', subject: 'English Language', title: 'Noun Phrase', page: '28' },
-    { source: 'SS1_ENGLISH', cls: 'SS1', subject: 'English Language', title: 'Comprehension: Reading to Identify the writer’s mood, tone and purpose and the relationship between purpose and tone', page: '29' },
+    { source: 'JSS1_CRS', cls: 'JSS1', subject: 'CRS', title: 'Call to Repentance', page: '13', printed: '14', pdfIndex: 26, offset: 1, block: 14 },
+    { source: 'JSS1_PHE', cls: 'JSS1', subject: 'Physical & Health Education', title: 'Disaster and risk management', page: '17', printed: '18', pdfIndex: 30, offset: 1, block: 17 },
+    { source: 'JSS1_SOCIAL_CITIZENSHIP', cls: 'JSS1', subject: 'Social and Citizenship Studies', title: 'Common Crimes and Insecurity', page: '4', printed: '4', pdfIndex: 18, offset: 0, block: 4 },
+    { source: 'SS1_ENGLISH', cls: 'SS1', subject: 'English Language', title: 'Idiomatic Expressions', page: '22', printed: '21', pdfIndex: 35, offset: -1, block: 21 },
+    { source: 'SS1_ENGLISH', cls: 'SS1', subject: 'English Language', title: 'Noun Phrase', page: '28', printed: '27', pdfIndex: 41, offset: -1, block: 27, heading: 'Nouns Phrase' },
+    { source: 'SS1_ENGLISH', cls: 'SS1', subject: 'English Language', title: 'Comprehension: Reading to Identify the writer’s mood, tone and purpose and the relationship between purpose and tone', page: '29', printed: '28', pdfIndex: 42, offset: -1, block: 28 },
   ];
   const sourceDocs = new Map();
   for (const expectedTopic of expectedTopics) {
@@ -278,6 +278,11 @@ test('the six outstanding JSS1 and SS1 topics have exact official source-page ma
     assert.equal(topic.class, expectedTopic.cls);
     assert.equal(topic.subject, expectedTopic.subject);
     assert.equal(String(topic.official_page), expectedTopic.page);
+    assert.equal(String(topic.pdf_printed_page), expectedTopic.printed);
+    assert.equal(topic.pdf_page_index, expectedTopic.pdfIndex);
+    assert.equal(topic.pdf_page_offset, expectedTopic.offset);
+    assert.deepEqual(topic.source_block_indices, [expectedTopic.block]);
+    if (expectedTopic.heading) assert.equal(topic.source_heading, expectedTopic.heading);
     assert(topic.source_material.length > 500, `${expectedTopic.title}: source material must be substantive`);
     assert(topic.source_block_indices.length > 0, `${expectedTopic.title}: source block provenance is required`);
     assert(topic.pdf_learning_outcome.length > 0, `${expectedTopic.title}: official learning outcome is required`);
