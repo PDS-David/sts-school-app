@@ -1,0 +1,88 @@
+name: Verify patched DOM parser dependency chain
+on:
+  push:
+    branches:
+      - security/domutils-4.1.2-css-select-adapter-20261224
+    paths:
+      - package.json
+      - mobile/package.json
+      - backend/package.json
+      - scripts/patch-domutils-is-tag.cjs
+      - tests/css-select-domutils-compat.test.cjs
+      - tests/backend-dependency-smoke.test.mts
+      - .github/workflows/verify-domutils-compat.yml
+permissions:
+  contents: write
+jobs:
+  resolve-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Resolve lockfile and run reviewed postinstall patch
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm update css-select domutils --save=false --ignore-scripts --no-audit --no-fund
+          npm run postinstall
+          npm run postinstall --workspace=mobile
+      - name: Verify exact dependency versions
+        run: |
+          node - <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+          const entries = Object.entries(lock.packages);
+          const versions = (name) => entries.filter(([path]) => path === `node_modules/${name}` || path.endsWith(`/node_modules/${name}`)).map(([, item]) => item.version);
+          assert.ok(versions('css-select').includes('5.2.2'), 'css-select@5.2.2 must be installed');
+          assert.ok(versions('domutils').includes('4.1.2'), 'domutils@4.1.2 must be installed');
+          assert.ok(versions('mammoth').includes('1.13.1'), 'mammoth@1.13.1 must be installed');
+          assert.ok(versions('domutils').every((version) => version === '4.1.2'), `Unexpected vulnerable domutils version: ${versions('domutils').join(', ')}`);
+          NODE
+      - name: Verify CJS and ESM DOM adapter compatibility
+        run: node --test tests/css-select-domutils-compat.test.cjs
+      - name: Verify backend dependency APIs
+        run: node --import tsx --test tests/backend-dependency-smoke.test.mts
+      - name: Enforce the existing dependency security policy
+        run: |
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json" || audit_status=$?
+          node - "$RUNNER_TEMP/npm-audit.json" <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+          const totals = report.metadata?.vulnerabilities ?? {};
+          const approvedHigh = new Map([
+            ['@expo/cli', new Set(['56.1.27'])],
+            ['expo', new Set(['56.0.24'])],
+            ['image-size', new Set(['1.2.1'])],
+            ['zod', new Set(['3.25.76'])],
+          ]);
+          const unexpected = [];
+          for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+            if (item.severity !== 'high' && item.severity !== 'critical') continue;
+            const installed = (item.nodes ?? []).map((p) => lock.packages?.[p]?.version ?? 'unknown');
+            const approved = item.severity === 'high' && approvedHigh.has(name)
+              && installed.length > 0 && installed.every((v) => approvedHigh.get(name).has(v));
+            console.log(`${item.severity.toUpperCase()} ${name}: ${installed.join(', ')}${approved ? ' [reviewed Expo SDK 56 exception]' : ''}`);
+            if (!approved) unexpected.push(name);
+          }
+          if ((totals.critical ?? 0) > 0 || unexpected.length > 0) {
+            console.error('Unapproved critical/high dependency advisories remain:', unexpected);
+            process.exit(1);
+          }
+          NODE
+      - name: Commit regenerated workspace lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfile already current."
+          else
+            git commit -m "chore(deps): lock patched DOM parser and Mammoth versions"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi

@@ -4,8 +4,19 @@ import express from 'express';
 import multer from 'multer';
 import nodemailer from 'nodemailer';
 import test from 'node:test';
+import { createRequire } from 'node:module';
 import * as XLSX from 'xlsx';
 import { z } from 'zod';
+
+const backendRequire = createRequire(new URL('../backend/package.json', import.meta.url));
+const mammoth = backendRequire('mammoth');
+const mammothPackage = backendRequire('mammoth/package.json');
+
+test('Mammoth resolves to a release containing the style-map parser security fix', () => {
+  assert.equal(typeof mammoth.extractRawText, 'function');
+  const [major, minor, patch] = mammothPackage.version.split('.').map(Number);
+  assert.ok(major > 1 || (major === 1 && (minor > 12 || (minor === 12 && patch >= 3))));
+});
 
 test('Multer 2 accepts a bounded multipart upload in memory storage', async () => {
   const app = express();

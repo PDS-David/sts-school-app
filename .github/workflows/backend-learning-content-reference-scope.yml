@@ -2,7 +2,7 @@ name: Backend learning content reference scope
 
 on:
   pull_request:
-    branches: [master]
+    branches: [master, integration/curriculum-release-20261224]
     paths:
       - "backend/src/routes/learning.ts"
       - "backend/src/utils/primary4Delivery.ts"
@@ -11,7 +11,18 @@ on:
       - "tests/backend-primary4-student-delivery.integration.test.mts"
       - "tests/fixtures/primary4/**"
       - "tests/backend-learning-content-reference-scope.integration.test.mts"
+      - "tests/backend-student-learning-12-class.db.test.mts"
       - "tests/backend-ss23-student-delivery.integration.test.mts"
+      - "backend/package.json"
+      - "package.json"
+      - "package-lock.json"
+      - "tests/css-select-domutils-compat.test.cjs"
+      - "tests/backend-dependency-smoke.test.mts"
+      - "scripts/patch-domutils-is-tag.cjs"
+      - "docs/curriculum/primary1-completion/**"
+      - "docs/curriculum/nerdc-source-material/P1_*.json"
+      - "tests/primary1-curriculum-inventory.test.cjs"
+      - "tests/primary1-former-scheme-archive.test.cjs"
       - ".github/workflows/backend-learning-content-reference-scope.yml"
 
 permissions:
@@ -57,10 +68,61 @@ jobs:
           cache: npm
       - name: Install locked workspace dependencies
         run: npm ci --ignore-scripts
+      - name: Apply reviewed DOM patch scripts and verify exact dependency versions
+        run: |
+          npm run postinstall
+          npm run postinstall --workspace=mobile
+          node - <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+          const entries = Object.entries(lock.packages);
+          const versions = (name) => entries.filter(([path]) => path === `node_modules/${name}` || path.endsWith(`/node_modules/${name}`)).map(([, item]) => item.version);
+          assert.ok(versions('css-select').includes('5.2.2'), 'css-select@5.2.2 must be installed');
+          assert.ok(versions('domutils').includes('4.1.2'), 'domutils@4.1.2 must be installed');
+          assert.ok(versions('mammoth').includes('1.13.1'), 'mammoth@1.13.1 must be installed');
+          assert.ok(versions('domutils').every((version) => version === '4.1.2'), `Unexpected vulnerable domutils version: ${versions('domutils').join(', ')}`);
+          NODE
+      - name: Verify CJS and ESM DOM adapter compatibility
+        run: node --test tests/css-select-domutils-compat.test.cjs
+      - name: Verify backend dependency APIs
+        run: node --import tsx --test tests/backend-dependency-smoke.test.mts
+      - name: Enforce existing dependency security policy
+        run: |
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json" || audit_status=$?
+          node - "$RUNNER_TEMP/npm-audit.json" <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+          const totals = report.metadata?.vulnerabilities ?? {};
+          const approvedHigh = new Map([
+            ['@expo/cli', new Set(['56.1.27'])],
+            ['expo', new Set(['56.0.24'])],
+            ['image-size', new Set(['1.2.1'])],
+            ['zod', new Set(['3.25.76'])],
+          ]);
+          const unexpected = [];
+          for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+            if (item.severity !== 'high' && item.severity !== 'critical') continue;
+            const installed = (item.nodes ?? []).map((p) => lock.packages?.[p]?.version ?? 'unknown');
+            const approved = item.severity === 'high' && approvedHigh.has(name)
+              && installed.length > 0 && installed.every((v) => approvedHigh.get(name).has(v));
+            console.log(`${item.severity.toUpperCase()} ${name}: ${installed.join(', ')}${approved ? ' [reviewed Expo SDK 56 exception]' : ''}`);
+            if (!approved) unexpected.push(name);
+          }
+          if ((totals.critical ?? 0) > 0 || unexpected.length > 0) {
+            console.error('Unapproved critical/high dependency advisories remain:', unexpected);
+            process.exit(1);
+          }
+          NODE
       - name: Bootstrap disposable PostgreSQL schema
         run: npm run db:bootstrap --workspace=backend
-      - name: Run learning content and SS23 student-delivery HTTP regressions
-        run: node --import tsx --test tests/backend-learning-content-reference-scope.integration.test.mts tests/backend-ss23-student-delivery.integration.test.mts
+      - name: Reassemble and extract Primary 1 original archive for source evidence tests
+        run: node scripts/audit-primary1-source-archive.mjs
+      - name: Verify Primary 1 NERDC inventory and former-scheme archive reconciliation
+        run: node --test tests/primary1-curriculum-inventory.test.cjs tests/primary1-former-scheme-archive.test.cjs
+      - name: Run learning content, SS23 and 12-class student journey HTTP regressions
+        run: node --import tsx --test --test-concurrency=1 tests/backend-learning-content-reference-scope.integration.test.mts tests/backend-ss23-student-delivery.integration.test.mts tests/backend-student-learning-12-class.db.test.mts
       - name: Verify Primary 4 source provenance and authenticated student delivery
         run: node --import tsx --test tests/primary4/source-delivery.test.mts tests/backend-primary4-student-delivery.integration.test.mts
       - name: Run topic asset delivery, school ownership and tamper regressions
