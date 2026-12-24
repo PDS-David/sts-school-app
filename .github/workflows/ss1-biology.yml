@@ -79,6 +79,8 @@ jobs:
         run: npm run db:bootstrap --workspace=backend
       - name: Biology package tests
         run: node --import tsx --test tests/ss1/biology.package.test.mts
+      - name: Apply shared rate-limit schema to disposable test database
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/migrations/0003_rate_limit_counters.sql
       - name: Formal assessment creation, grading, result retrieval and authorization isolation
         run: node --import tsx --test tests/ss1/biology-formal-assessment.integration.test.mts
       - name: Biology-only package validator
