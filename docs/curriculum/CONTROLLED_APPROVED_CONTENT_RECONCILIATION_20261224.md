@@ -2,7 +2,8 @@
 
 **Snapshot date:** 24 December 2026  
 **Repository:** `PDS-David/sts-school-app`  
-**Master baseline:** `e06a0af784e615f1b3b1253c8c0a15e04fb3936f`  
+**Initial master baseline:** `e06a0af784e615f1b3b1253c8c0a15e04fb3936f`  
+**Master at report PR creation:** `c3a6f20591f664a4b171257a6cbc94c5c152ecc4` (includes PR #1294's 12-class subject/topic/progress isolation matrix)  
 **Production database:** Render `sts-school-db-2` (read-only snapshot)  
 **Purpose:** reconcile the already-published curriculum with repository implementation evidence, then define the remaining secondary delivery work. This report does not change curriculum rows, approval states, production data, migrations or deployment.
 
@@ -59,7 +60,7 @@ This is a clear live-delivery gap, not an owner-approval finding. The class and 
 
 ## 2. Comparison with current master
 
-The current master baseline is `e06a0af784e615f1b3b1253c8c0a15e04fb3936f`. It contains a substantial incoming curriculum/source pipeline, but incoming source material and package files are not the same as published production topic rows or an authenticated student journey.
+The initial comparison baseline was `e06a0af784e615f1b3b1253c8c0a15e04fb3936f`. Before this report PR was opened, PR #1294 merged as `c3a6f20591f664a4b171257a6cbc94c5c152ecc4`, adding a PostgreSQL-backed authenticated subject/topic/progress isolation matrix for all 12 class names. This adds useful route/access regression coverage, but does not prove class-specific lesson generation, practice/marking, explanations or complete secondary curriculum availability. The resulting current master contains a substantial incoming curriculum/source pipeline, but incoming source material and package files are not the same as published production topic rows or an authenticated student journey.
 
 ### Primary 1–6
 
@@ -88,14 +89,14 @@ The current master baseline is `e06a0af784e615f1b3b1253c8c0a15e04fb3936f`. It co
 
 ## 3. Concurrent agent work — collision controls
 
-At the time of this snapshot, the following relevant PRs were open:
+At the time of this snapshot, the following relevant PRs were open (PR #1294 subsequently merged):
 
 | PR | Scope | Collision / handling |
 |---|---|---|
 | #1285 | SS1 Biology authenticated journey | Touches learning routes, backend package manifest, SS1 delivery, migration and tests. Do not edit overlapping paths while active. |
 | #1286 | JSS1/JSS2 source heading and extraction audit, plus shared importer/source bundles | Broad source and importer changes; also touches `learning.ts`. Do not duplicate source corrections or edit overlapping files. |
 | #1289 | Primary 5 source-gated delivery | Touches `learning.ts`, backend package manifest, learning-content workflow and Primary 5 delivery code. Preserve its exact-source approach; no bulk import. |
-| #1294 | Authenticated student journey matrix for all 12 classes | Touches the shared learning-content workflow and adds an isolated database test. Coordinate workflow changes; its stated scope does not establish lesson-generation/practice completeness for every class. |
+| #1294 | Authenticated student journey matrix for all 12 classes | Merged to master as `c3a6f20591f664a4b171257a6cbc94c5c152ecc4`; exact-head checks passed. It verifies authenticated subject/topic discovery and progress isolation, not complete lesson-generation/practice journeys for every class. |
 
 This reconciliation was conducted read-only against production and master. The report is placed on its own documentation-only branch so it does not change or rebase any active agent branch.
 
@@ -121,6 +122,6 @@ This reconciliation was conducted read-only against production and master. The r
 - A clear list of held, unmatched and ambiguous source records; no guessing or silent dropping.
 - No production write, migration or deployment until a separate explicit authorization and a reviewed, reversible release plan.
 
-## 6. Snapshot limitations
+### Exact-head CI status observed during reconciliation\n\n- PR #1294: checks passed on its head and it was merged to master as noted above.\n- PR #1289: its Primary 5 source-delivery, archive-provenance and build checks passed; its backend production dependency-security check failed.\n- PR #1285: its authenticated Biology journey and most functional checks passed; its backend production dependency-security check failed.\n- PR #1286: its latest check set was still running and already had multiple failed jobs (including integrity, source-audit and several package/database regression jobs). Do not treat it as validated or integrate it until the failures are diagnosed and the exact head is green.\n\nThese statuses are snapshots, not substitutes for refreshing checks immediately before any merge.\n\n## 6. Snapshot limitations
 
 This is a point-in-time reconciliation, not a claim that all secondary source packages or all 12 class journeys are complete. GitHub PRs and CI can change after this snapshot. Production counts are exact for the read-only queries described above; source-register counts are repository evidence and must not be conflated with live database counts. The production deployment was not changed or triggered.
