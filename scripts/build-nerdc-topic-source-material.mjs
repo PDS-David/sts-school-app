@@ -102,7 +102,9 @@ function findTopicHeading(lines, title) {
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
     const fragments = [];
-    for (let end = start; end < Math.min(cells.length, start + 8); end++) {
+    // Long NERDC first-column headings can be interleaved with blank rows in the PDF text layer.
+    // Extend the reconstruction window while keeping exact normalized heading equality.
+    for (let end = start; end < Math.min(cells.length, start + 12); end++) {
       if (cells[end]) fragments.push(cells[end]);
       const candidate = normalize(fragments.join(' '));
       const compactCandidate = candidate.replace(/\s+/g, '');
