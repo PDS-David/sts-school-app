@@ -136,15 +136,15 @@ test('authenticated Primary 4 route withholds exact source matches until owner r
     const pendingProgressBody = await pendingProgress.json() as { code?: string };
     assert.equal(pendingProgressBody.code, 'PRIMARY4_OWNER_RELEASE_REQUIRED');
 
-    const pendingAssets = await fetch(started.baseUrl + '/topics/337/assets', {
+    const pendingAssetsResponse = await fetch(started.baseUrl + '/topics/337/assets', {
       headers: { Authorization: 'Bearer ' + student.token },
     });
-    assert.equal(pendingAssets.status, 200);
-    assert.deepEqual((await pendingAssets.json() as { assets: unknown[] }).assets, []);
-    const pendingAssetBytes = await fetch(started.baseUrl + '/assets/' + pendingAssetId, {
+    assert.equal(pendingAssetsResponse.status, 200);
+    assert.deepEqual((await pendingAssetsResponse.json() as { assets: unknown[] }).assets, []);
+    const pendingAssetBytesResponse = await fetch(started.baseUrl + '/assets/' + pendingAssetId, {
       headers: { Authorization: 'Bearer ' + student.token },
     });
-    assert.equal(pendingAssetBytes.status, 404);
+    assert.equal(pendingAssetBytesResponse.status, 404);
 
     const withheld = payload.topics.find(topic => Number(topic.id) === 300);
     assert.ok(withheld, 'unverified topics may remain as navigation metadata');
