@@ -5,12 +5,16 @@ import { Card, SectionHeader, Btn } from '../components/UI';
 import { getSecureItem } from '../api/secureTokenStorage';
 import { LessonImage } from './TopicDetailScreen';
 import { Colors, Spacing, Fonts, Radius } from '../theme';
-import { markCurriculumPractice } from '../utils/curriculumPractice';
 
 export default function Ss1PackageLessonScreen({ route, navigation }: any) {
   const { lesson } = route.params as { lesson: any };
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, string>>({});
-  const [practiceMarked, setPracticeMarked] = useState(false);
+  const [practiceResults, setPracticeResults] = useState<any[] | null>(null);
+  const [practiceScore, setPracticeScore] = useState<{ score: number; total: number; percentage: number } | null>(null);
+  const [practiceSubmitting, setPracticeSubmitting] = useState(false);
+  const [practiceError, setPracticeError] = useState<string | null>(null);
+  const [weakAreas, setWeakAreas] = useState<any[]>([]);
+  const [practiceHistory, setPracticeHistory] = useState<any[]>([]);
   const [token, setToken] = useState<string | null>(null);
   const [assetAttempt, setAssetAttempt] = useState(0);
   const [generatedLesson, setGeneratedLesson] = useState<any | null>(null);
@@ -19,7 +23,6 @@ export default function Ss1PackageLessonScreen({ route, navigation }: any) {
   const [completed, setCompleted] = useState(!!lesson.completed);
   const [completing, setCompleting] = useState(false);
   const [progressError, setProgressError] = useState<string | null>(null);
-  const practiceResults = generatedLesson ? markCurriculumPractice(generatedLesson.practice_questions, selectedAnswers) : [];
   useEffect(() => {
     let active = true;
     getSecureItem('access_token').then(value => { if (active) setToken(value); }).catch(() => {});
@@ -34,13 +37,52 @@ export default function Ss1PackageLessonScreen({ route, navigation }: any) {
       if (!data?.ok || !data.lesson) throw new Error(data?.error ?? 'The AI lesson could not be generated.');
       setGeneratedLesson(data.lesson);
       setSelectedAnswers({});
-      setPracticeMarked(false);
+      setPracticeResults(null);
+      setPracticeScore(null);
+      setPracticeError(null);
+      try {
+        const progress = await api.get(`/learning/ss1/lessons/${encodeURIComponent(lesson.id)}`);
+        setPracticeHistory(progress.data?.lesson?.practice_attempts ?? []);
+        setWeakAreas(progress.data?.lesson?.weak_areas ?? []);
+      } catch {
+        setPracticeHistory([]);
+        setWeakAreas([]);
+      }
     } catch (error: any) {
       setGenerationError(error?.response?.data?.error ?? error?.message ?? 'The AI lesson could not be generated. Check your connection and retry.');
     } finally {
       setGenerating(false);
     }
   };
+  const submitPractice = async () => {
+    if (!generatedLesson || practiceSubmitting || practiceResults !== null) return;
+    setPracticeSubmitting(true);
+    setPracticeError(null);
+    try {
+      const { data } = await api.post(
+        `/learning/ss1/lessons/${encodeURIComponent(lesson.id)}/practice`,
+        { answers: selectedAnswers },
+        { _skipOfflineQueue: true } as any,
+      );
+      if (!data?.submitted || !Array.isArray(data.results)) {
+        throw new Error(data?.error ?? 'Practice could not be marked.');
+      }
+      setPracticeResults(data.results);
+      setPracticeScore({ score: data.score, total: data.total, percentage: data.percentage });
+      setWeakAreas(data.weak_areas ?? []);
+      setPracticeHistory(current => [...current, {
+        attempted_at: data.attempted_at,
+        score: data.score,
+        total: data.total,
+        percentage: data.percentage,
+      }]);
+    } catch (error: any) {
+      setPracticeError(error?.response?.data?.error ?? error?.message ?? 'Could not submit practice. Reconnect and try again.');
+    } finally {
+      setPracticeSubmitting(false);
+    }
+  };
+
   const markComplete = async () => {
     if (!generatedLesson || completed || completing) return;
     setCompleting(true);
@@ -131,21 +173,21 @@ export default function Ss1PackageLessonScreen({ route, navigation }: any) {
                   <TouchableOpacity
                     key={option.key}
                     onPress={() => {
-                      if (!practiceMarked) setSelectedAnswers(current => ({ ...current, [index]: option.key }));
+                      if (practiceResults === null) setSelectedAnswers(current => ({ ...current, [index]: option.key }));
                     }}
                     accessibilityRole="button"
-                    accessibilityState={{ selected: selectedAnswers[index] === option.key, disabled: practiceMarked }}
+                    accessibilityState={{ selected: selectedAnswers[index] === option.key, disabled: practiceResults !== null }}
                   >
                     <Text style={[styles.option, selectedAnswers[index] === option.key ? styles.selectedOption : null]}>
                       {option.key}. {option.text}{selectedAnswers[index] === option.key ? '  (Selected)' : ''}
                     </Text>
                   </TouchableOpacity>
                 ))}
-                {practiceMarked ? (
+                {practiceResults !== null ? (
                   <View style={styles.answer}>
                     <Text style={styles.answerText}>
-                      {practiceResults[index]?.isCorrect ? 'Correct.' : 'Not quite.'}
-                      {' '}Correct answer: {practiceResults[index]?.correctKeys.join(', ')}
+                      {practiceResults[index]?.is_correct ? 'Correct.' : 'Not quite.'}
+                      {' '}Correct answer: {practiceResults[index]?.correct_keys.join(', ')}
                     </Text>
                     <Text style={styles.answerText}>{practiceResults[index]?.explanation}</Text>
                   </View>
@@ -153,21 +195,37 @@ export default function Ss1PackageLessonScreen({ route, navigation }: any) {
               </View>
             ))}
             <Btn
-              label={practiceMarked ? 'Practice marked' : 'Mark practice answers'}
-              onPress={() => setPracticeMarked(true)}
-              disabled={practiceMarked || Object.keys(selectedAnswers).length !== generatedLesson.practice_questions.length}
-              variant={practiceMarked ? 'outline' : 'primary'}
+              label={practiceResults !== null ? 'Practice marked' : 'Submit practice for marking'}
+              onPress={submitPractice}
+              loading={practiceSubmitting}
+              disabled={practiceResults !== null || practiceSubmitting || Object.keys(selectedAnswers).length !== generatedLesson.practice_questions.length}
+              variant={practiceResults !== null ? 'outline' : 'primary'}
             />
-            {practiceMarked ? (
-              <Text style={styles.practiceScore}>
-                Score: {practiceResults.filter(result => result.isCorrect).length}
-                {' / '}{generatedLesson.practice_questions.length}
-              </Text>
+            {practiceResults !== null && practiceScore ? (
+              <>
+                <Text style={styles.practiceScore}>
+                  Score: {practiceScore.score} / {practiceScore.total} ({practiceScore.percentage}%)
+                </Text>
+                {weakAreas.length > 0 ? (
+                  <View style={styles.answer}>
+                    <Text style={styles.answerText}>Areas to review</Text>
+                    {weakAreas.map((area: any, index: number) => (
+                      <Text key={index} style={styles.note}>{area.topic}</Text>
+                    ))}
+                  </View>
+                ) : (
+                  <Text style={styles.note}>Excellent work. No weak areas were identified in this attempt.</Text>
+                )}
+              </>
             ) : (
               <Text style={styles.note}>Choose one answer for every question, then mark your practice to see your score and explanations.</Text>
             )}
           </>
         ) : <Text style={styles.note}>Practice questions will appear with the generated lesson.</Text>}
+        {practiceError ? <Text style={styles.generationError}>{practiceError}</Text> : null}
+        {practiceHistory.length > 0 ? (
+          <Text style={styles.note}>Saved practice attempts: {practiceHistory.length}. Your latest weak areas are retrieved with this lesson.</Text>
+        ) : null}
         {generatedLesson ? (
           <View style={{ marginTop: Spacing.md }}>
             <Btn
