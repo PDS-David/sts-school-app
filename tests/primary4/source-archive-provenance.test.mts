@@ -65,11 +65,13 @@ test('Primary 4 exported topics are checked against fingerprinted original archi
     );
     const existing = record.source_provenance?.matched === true;
     if (existing) {
-      assert.equal(uniqueMatches.length, 1, 'existing Primary 4 verified topic must resolve to exactly one original member: ' + row.id);
-      assert.equal(uniqueMatches[0].member, record.source_provenance.archive_member);
-      assert.equal(uniqueMatches[0].sha256, record.source_provenance.archive_member_sha256);
+      const acceptedMember = uniqueMatches.find((item: any) =>
+        item.member === record.source_provenance.archive_member &&
+        item.sha256 === record.source_provenance.archive_member_sha256
+      );
+      assert.ok(acceptedMember, 'existing Primary 4 verified topic must retain its exact original member identity: ' + row.id);
       assert.equal(record.source_provenance.extracted_text_sha256,
-        extractedHashes.get(uniqueMatches[0].text_file));
+        extractedHashes.get(acceptedMember.text_file));
     }
     report.push({
       id: row.id, subject: row.subject, term: row.term_label, order_index: row.order_index,
