@@ -1,0 +1,22 @@
+name: Primary 1 final archive reconciliation
+on:
+  pull_request:
+    paths:
+      - 'docs/curriculum/primary1-completion/**'
+      - 'tests/primary1-former-scheme-archive.test.cjs'
+      - '.github/workflows/primary1-former-scheme-archive.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'docs/curriculum/primary1-completion/**'
+      - 'tests/primary1-former-scheme-archive.test.cjs'
+      - '.github/workflows/primary1-former-scheme-archive.yml'
+jobs:
+  archive-reconciliation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/primary1-former-scheme-archive.test.cjs
