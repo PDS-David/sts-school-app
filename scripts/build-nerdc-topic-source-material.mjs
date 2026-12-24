@@ -119,7 +119,7 @@ function findTopicHeading(lines, title) {
   if (headerIndex < 0) return -1;
   const header = lines.slice(headerIndex, headerIndex + 3).join(' ');
   const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
-    const matches = ['Pupils should', 'Students should', 'Learners should']
+    const matches = ['Pupils', 'Students', 'Learners']
       .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
       .filter(position => position >= 0);
     return matches.length ? Math.min(...matches) : -1;
