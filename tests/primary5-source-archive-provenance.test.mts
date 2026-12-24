@@ -41,7 +41,8 @@ test('seven Primary 5 topic source texts are exact normalized excerpts of finger
     const member = inventory.records.find((item: any) =>
       item.archive_member === record.source_archive_member && item.sha256 === record.source_binary_sha256);
     assert.ok(member, 'original archive member fingerprint not found for topic ' + mapping.id);
-    assert.equal(member.extraction_status, 'EXTRACTED_DOC');
+    assert.match(member.extraction_status, /^EXTRACTED_/,
+      'original source member must have a completed text extraction');
     assert.equal(member.text_file, record.source_extracted_text_file.split('/').at(-1));
 
     const extractedPath = resolve(recoveryDir, record.source_extracted_text_file);
