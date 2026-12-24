@@ -20,7 +20,11 @@ const mappings = [
 const sha256 = (value: Uint8Array | string) =>
   createHash('sha256').update(value).digest('hex');
 const normalize = (value: string) =>
-  value.replace(/\\n/g, '\n').normalize('NFKC').replace(/\s+/g, ' ').trim().toLocaleLowerCase('en');
+  value.replace(/\\n/g, '\n').normalize('NFKC')
+    // Word extraction may emit list glyphs absent from the importer text projection.
+    // Remove only formatting bullets; preserve every lexical token and punctuation.
+    .replace(/[\\u2022\\u25AA\\u25E6\\u25CF\\u25A0\\u25C6\\u00B7]/g, ' ')
+    .replace(/\s+/g, ' ').trim().toLocaleLowerCase('en');
 
 test('seven Primary 5 topic source texts are exact normalized excerpts of fingerprinted original archive members', async () => {
   const recoveryDir = process.env.PRIMARY5_RECOVERY_DIR;
