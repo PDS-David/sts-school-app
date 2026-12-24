@@ -1,0 +1,101 @@
+name: Primary 5 original source recovery
+
+on:
+  push:
+    branches:
+      - curriculum/primary5-runtime-delivery-20261224
+    paths:
+      - '.github/workflows/primary5-source-recovery.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recover-primary5-original-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out implementation branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Recover pinned original archive from master
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin master
+          git show origin/master:docs/curriculum/source-archives/primary/BASIC_FIVE-20260506T172525Z-3-001.zip > "$RUNNER_TEMP/primary5-original.zip"
+          actual="$(sha256sum "$RUNNER_TEMP/primary5-original.zip" | awk '{print $1}')"
+          expected="1cb76583aaa8ecf145e1cd394a3c72be06c34432f625b45c61f6d3af4fe8e4b4"
+          [[ "$actual" == "$expected" ]] || { echo "Primary 5 archive SHA-256 mismatch: $actual" >&2; exit 1; }
+          echo "Verified Primary 5 archive SHA-256: $actual"
+      - name: Extract original members and create text inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils antiword
+          python -m pip install --quiet --disable-pip-version-check pypdf
+          python - <<'PY'
+          import csv, hashlib, json, os, pathlib, subprocess, zipfile, xml.etree.ElementTree as ET
+          archive=pathlib.Path(os.environ['RUNNER_TEMP'])/'primary5-original.zip'
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'primary5-recovery'
+          extracted=root/'original_members'
+          texts=root/'extracted_text'
+          extracted.mkdir(parents=True,exist_ok=True); texts.mkdir(parents=True,exist_ok=True)
+          records=[]
+          with zipfile.ZipFile(archive) as z:
+              bad=z.testzip()
+              if bad: raise SystemExit('ZIP integrity failure: '+bad)
+              members=[m for m in z.infolist() if not m.is_dir()]
+              for member in members:
+                  name=member.filename
+                  target=extracted/name
+                  target.parent.mkdir(parents=True,exist_ok=True)
+                  data=z.read(member)
+                  target.write_bytes(data)
+                  digest=hashlib.sha256(data).hexdigest()
+                  suffix=target.suffix.lower()
+                  status='UNSUPPORTED_BINARY'
+                  text=''
+                  try:
+                      if suffix=='.docx':
+                          with zipfile.ZipFile(target) as doc:
+                              xml=ET.fromstring(doc.read('word/document.xml'))
+                          ns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+                          paras=[]
+                          for p in xml.findall('.//w:p',ns):
+                              value=''.join((t.text or '') for t in p.findall('.//w:t',ns)).strip()
+                              if value: paras.append(value)
+                          text='\\n'.join(paras); status='EXTRACTED_DOCX'
+                      elif suffix=='.pdf':
+                          result=subprocess.run(['pdftotext','-layout',str(target),'-'],capture_output=True,text=True,check=True)
+                          text=result.stdout; status='EXTRACTED_PDF'
+                      elif suffix=='.doc':
+                          result=subprocess.run(['antiword',str(target)],capture_output=True,text=True,check=True)
+                          text=result.stdout; status='EXTRACTED_DOC'
+                      elif suffix in ('.txt','.csv','.md'):
+                          text=data.decode('utf-8',errors='replace'); status='EXTRACTED_TEXT'
+                  except Exception as exc:
+                      status='EXTRACTION_ERROR: '+str(exc)[:240]
+                  if text:
+                      safe_name=hashlib.sha256(name.encode()).hexdigest()[:16]+'.txt'
+                      (texts/safe_name).write_text(text,encoding='utf-8')
+                  else: safe_name=''
+                  records.append({'archive_member':name,'bytes':len(data),'sha256':digest,'extension':suffix,'extraction_status':status,'text_file':safe_name,'text_characters':len(text)})
+          with (root/'inventory.csv').open('w',newline='',encoding='utf-8') as f:
+              writer=csv.DictWriter(f,fieldnames=list(records[0].keys())); writer.writeheader(); writer.writerows(records)
+          (root/'inventory.json').write_text(json.dumps({'archive_sha256':'1cb76583aaa8ecf145e1cd394a3c72be06c34432f625b45c61f6d3af4fe8e4b4','member_count':len(records),'records':records},indent=2),encoding='utf-8')
+          print('Verified archive members:',len(records))
+          print('Extracted text members:',sum(r['extraction_status'].startswith('EXTRACTED_') for r in records))
+          print('Extraction errors:',sum(r['extraction_status'].startswith('EXTRACTION_ERROR') for r in records))
+          if not records: raise SystemExit('Archive contains no files')
+          PY
+      - name: Upload original-source recovery evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: primary5-original-source-recovery-${{ github.run_id }}
+          path: ${{ runner.temp }}/primary5-recovery/
+          if-no-files-found: error
+          retention-days: 30
