@@ -64,6 +64,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Bootstrap disposable PostgreSQL schema
         run: npm run db:bootstrap --workspace=backend
+      - name: Reassemble and extract Primary 1 original archive for source evidence tests
+        run: node scripts/audit-primary1-source-archive.mjs
       - name: Verify Primary 1 NERDC inventory and former-scheme archive reconciliation
         run: node --test tests/primary1-curriculum-inventory.test.cjs tests/primary1-former-scheme-archive.test.cjs
       - name: Run learning content, SS23 and 12-class student journey HTTP regressions
