@@ -40,21 +40,24 @@ function containsTopicTitle(block, topic) {
     .filter(Boolean)
     .flatMap(line => normalize(line).split(' '))
     .filter(Boolean);
-  let sourceIndex = 0;
-  for (const expectedToken of wanted) {
-    let combined = '';
-    let matched = false;
-    while (sourceIndex < sourceTokens.length && combined.length < expectedToken.length) {
-      combined += sourceTokens[sourceIndex++];
-      if (combined === expectedToken) {
-        matched = true;
-        break;
+  const matchesFrom = (start) => {
+    let sourceIndex = start;
+    for (const expectedToken of wanted) {
+      let combined = '';
+      let matched = false;
+      while (sourceIndex < sourceTokens.length && combined.length < expectedToken.length) {
+        combined += sourceTokens[sourceIndex++];
+        if (combined === expectedToken) {
+          matched = true;
+          break;
+        }
+        if (!expectedToken.startsWith(combined)) break;
       }
-      if (!expectedToken.startsWith(combined)) break;
+      if (!matched) return false;
     }
-    if (!matched) return false;
-  }
-  return true;
+    return true;
+  };
+  return sourceTokens.some((_, start) => matchesFrom(start));
 }
 
 function extractColumnText(block, start, end) {
