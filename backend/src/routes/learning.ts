@@ -303,8 +303,9 @@ async function studentTopicSequenceLocked(user: AuthUser, topic: any, policy?: L
   ]);
   const passedIds = new Set(completionRows.filter((row: any) => row.passed === true).map((row: any) => Number(row.topic_id)));
   const redeemedTerms = new Set(pinRows.map((row: any) => String(row.term_label)));
-  const currentTermLabel = await currentSchoolTermLabel(topic.school_code);
-  const pinOk = termPinAllowsTopic(topic.term_label, redeemedTerms, termPinEnforced(policy), currentTermLabel);
+  const pinEnforced = termPinEnforced(policy);
+  const currentTermLabel = pinEnforced ? await currentSchoolTermLabel(topic.school_code) : null;
+  const pinOk = termPinAllowsTopic(topic.term_label, redeemedTerms, pinEnforced, currentTermLabel);
   return resolveSequenceGroup(group, passedIds, pinOk).get(Number(topic.id))?.locked ?? true;
 }
 
@@ -1026,7 +1027,8 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
         [studentId],
       );
       const redeemedTermLabels = new Set(pinRows.map((r: any) => r.term_label));
-      const currentTermLabel = await currentSchoolTermLabel(req.user!.school_code);
+      const pinEnforced = termPinEnforced(req.learningAccessPolicy);
+      const currentTermLabel = pinEnforced ? await currentSchoolTermLabel(req.user!.school_code) : null;
 
       // Group only the ordered (order_index NOT NULL) topics, per
       // (subject_id, class_name, term_label), sorted by order_index — this
@@ -1044,7 +1046,7 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
       const seqById = new Map<number, { locked: boolean; sequence_position: number | null; is_sequence_first: boolean }>();
       if (curriculumSequenceEnforced(req.learningAccessPolicy)) {
         for (const group of groups.values()) {
-          const pinOk = termPinAllowsTopic(group[0].term_label, redeemedTermLabels, termPinEnforced(req.learningAccessPolicy), currentTermLabel);
+          const pinOk = termPinAllowsTopic(group[0].term_label, redeemedTermLabels, pinEnforced, currentTermLabel);
           for (const [id, r] of resolveSequenceGroup(group, passedIds, pinOk)) {
             if (r.locked) lockedIds.add(id);
             seqById.set(id, r);
@@ -1415,8 +1417,9 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
       [student.id],
     );
     const redeemedTerms = new Set(pinRows.map((row: any) => String(row.term_label)));
-    const currentTermLabel = await currentSchoolTermLabel(student.school_code);
-    const pinOk = termPinAllowsTopic(topic.term_label, redeemedTerms, termPinEnforced(req.learningAccessPolicy), currentTermLabel);
+    const pinEnforced = termPinEnforced(req.learningAccessPolicy);
+    const currentTermLabel = pinEnforced ? await currentSchoolTermLabel(student.school_code) : null;
+    const pinOk = termPinAllowsTopic(topic.term_label, redeemedTerms, pinEnforced, currentTermLabel);
     const verdict = resolveSequenceGroup(siblingRows, new Set(passRows.map((r: any) => r.topic_id)), pinOk).get(topic.id);
     if (verdict?.locked) {
       return res.status(403).json({ error: verdict.is_sequence_first
