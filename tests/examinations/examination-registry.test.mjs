@@ -30,7 +30,7 @@ test('all six requested planning pathways exist without treating conditional exa
   }
 });
 
-test('state pathways resolve from each school's independently registered jurisdiction', () => {
+test("state pathways resolve from each school's independently registered jurisdiction", () => {
   assert.deepEqual(registry.school_jurisdictions, []);
   const state = registry.jurisdictions.find(j => j.jurisdiction_id === 'SCHOOL-REGISTERED-STATE');
   assert.equal(state.confirmation_status, 'RESOLVED_FROM_SCHOOL_PROFILE');
