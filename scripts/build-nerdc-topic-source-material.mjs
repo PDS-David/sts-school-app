@@ -105,7 +105,7 @@ function findTopicHeading(lines, title) {
   if (columnEnd <= 0) return -1;
   const cells = lines.map(line => {
     const cell = line.slice(0, columnEnd).trim();
-    const objectiveNumber = /\\s+\\d+\\.\\s+\\S/.exec(line);
+    const objectiveNumber = /\s+\d+\.\s+\S/.exec(line);
     if (objectiveNumber && objectiveNumber.index >= columnEnd - 4 && objectiveNumber.index <= columnEnd + 2) {
       return line.slice(0, objectiveNumber.index).trim();
     }
