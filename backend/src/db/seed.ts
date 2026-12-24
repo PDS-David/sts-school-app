@@ -40,6 +40,7 @@ const SECONDARY_SUBJECTS = [
   'Further Mathematics',
   'Geography',
   'Government',
+  'Social and Citizenship Studies',
   'History',
   'Literature-in-English',
   'Mathematics',
