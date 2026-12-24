@@ -85,3 +85,23 @@ test('a jurisdiction change invalidates old state eligibility until the new stat
   const withNewAdoption = resolveExaminationPathways({ schoolCode: 'SCHOOL-LA', classCode: 'JSS3', year: 2027, authorities, schoolJurisdictions: changed, pathways, schoolAdoptions: [...schoolAdoptions, { schoolCode: 'SCHOOL-LA', pathwayId: '2027-OY-BECE', adoptionStatus: 'ADOPTED_BY_SCHOOL' }], syllabusGates });
   assert.deepEqual(withNewAdoption.map(p => p.pathwayId), ['2027-OY-BECE']);
 });
+
+test('national examination pathways resolve without any state-jurisdiction record', () => {
+  const nationalOnly = resolveExaminationPathways({
+    schoolCode: 'SCHOOL-NO-STATE', classCode: 'JSS3', year: 2027, authorities,
+    schoolJurisdictions: [], pathways, schoolAdoptions: [
+      { schoolCode: 'SCHOOL-NO-STATE', pathwayId: '2027-NECO-BECE', adoptionStatus: 'ADOPTED_BY_SCHOOL' },
+    ], syllabusGates,
+  });
+  assert.deepEqual(nationalOnly.map(p => p.pathwayId), ['2027-NECO-BECE']);
+});
+
+test('a missing jurisdiction blocks state pathways but does not block adopted national pathways', () => {
+  const result = resolveExaminationPathways({
+    schoolCode: 'SCHOOL-LA', classCode: 'JSS3', year: 2027, authorities,
+    schoolJurisdictions: [], pathways,
+    schoolAdoptions: [{ schoolCode: 'SCHOOL-LA', pathwayId: '2027-NECO-BECE', adoptionStatus: 'ADOPTED_BY_SCHOOL' }],
+    syllabusGates,
+  });
+  assert.deepEqual(result.map(p => p.pathwayId), ['2027-NECO-BECE']);
+});
