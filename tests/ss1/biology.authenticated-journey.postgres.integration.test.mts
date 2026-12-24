@@ -57,7 +57,7 @@ test('approved SS1 Biology authenticated student journey: access, generation, pr
       await client.query('CREATE TABLE classes(id INTEGER PRIMARY KEY,school_code TEXT,name TEXT)');
       await client.query('CREATE TABLE teacher_class_subjects(user_id UUID,class_id INTEGER,subject_id INTEGER)');
       await client.query('CREATE TABLE auth_sessions(id UUID PRIMARY KEY,user_id UUID NOT NULL,revoked_at TIMESTAMPTZ,expires_at TIMESTAMPTZ)');
-      await client.query('CREATE TABLE student_curriculum_lesson_progress(student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,lesson_key TEXT NOT NULL,class_name TEXT NOT NULL,subject_name TEXT NOT NULL,term_label TEXT NOT NULL,lesson_title TEXT NOT NULL,completed_at TIMESTAMPTZ NOT NULL DEFAULT now(),PRIMARY KEY(student_id,lesson_key))');
+      await client.query('CREATE TABLE student_curriculum_lesson_progress(student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,lesson_key TEXT NOT NULL,class_name TEXT NOT NULL,subject_name TEXT NOT NULL,term_label TEXT NOT NULL,lesson_title TEXT NOT NULL,completed_at TIMESTAMPTZ NULL,practice_attempts JSONB NOT NULL DEFAULT '[]'::jsonb,weak_areas JSONB NOT NULL DEFAULT '[]'::jsonb,PRIMARY KEY(student_id,lesson_key))');
       await client.query('CREATE TABLE curriculum_generated_lessons(cache_key TEXT PRIMARY KEY,topic_id INTEGER,class_name TEXT NOT NULL,subject_name TEXT NOT NULL,term_label TEXT NOT NULL,topic_title TEXT NOT NULL,context_sha256 TEXT NOT NULL,lesson_json JSONB NOT NULL,generator_version TEXT NOT NULL,generated_at TIMESTAMPTZ NOT NULL,updated_at TIMESTAMPTZ NOT NULL)');
 
       const studentA=randomUUID(),studentB=randomUUID(),studentC=randomUUID();
@@ -93,12 +93,11 @@ test('approved SS1 Biology authenticated student journey: access, generation, pr
       process.env.AI_AGENT_SERVICE_URL='http://127.0.0.1:'+providerServer.address().port;
 
       const express=require('express');
-      const [{default:learningRouter},{signAccess},{pool:databasePool},{listStudentSs1Lessons},{markCurriculumPractice}]=await Promise.all([
+      const [{default:learningRouter},{signAccess},{pool:databasePool},{listStudentSs1Lessons}]=await Promise.all([
         import('../../backend/src/routes/learning.ts'),
         import('../../backend/src/utils/jwt.ts'),
         import('../../backend/src/db/pool.ts'),
         import('../../backend/src/db/ss1/studentDelivery.ts'),
-        import('../../mobile/src/utils/curriculumPractice.ts'),
       ]);
       pool=databasePool;
 
@@ -155,18 +154,34 @@ test('approved SS1 Biology authenticated student journey: access, generation, pr
       assert.equal(generated.data.cached,false);
       assert.equal(generated.data.lesson.practice_questions.length,5);
       assert.ok(generated.data.lesson.sections.length>=2);
-      assert.ok(generated.data.lesson.practice_questions.every((question:any)=>question.explanation.length>=8));
+      assert.ok(generated.data.lesson.practice_questions.every((question:any)=>
+        question.correct_keys === undefined && question.explanation === undefined
+      ),'answer keys and explanations are not exposed before server marking');
       assert.equal(providerRequests.length,1);
       assert.equal(providerRequests[0].task,'curriculum-lesson');
-      assert.match(providerRequests[0].prompt,/Class: SS 1[\s\S]*Subject: Biology/);
+      assert.match(providerRequests[0].prompt,/Class: SS 1[\\s\\S]*Subject: Biology/);
       assert.equal(usageEvents.some(event=>event.provider==='shared-agent-service' && event.feature==='curriculum-lesson'),true);
 
-      const questions=generated.data.lesson.practice_questions;
-      const selected=Object.fromEntries(questions.map((question:any,index:number)=>[index,index===0?question.correct_keys[0]:question.options.find((option:any)=>!question.correct_keys.includes(option.key)).key]));
-      const marked=markCurriculumPractice(questions,selected);
-      assert.equal(marked.length,5);
-      assert.equal(marked.filter((result:any)=>result.isCorrect).length,1);
-      assert.ok(marked.every((result:any)=>result.explanation.length>=8));
+      const questions=generatedLessonFixture.practice_questions;
+      const selected=Object.fromEntries(questions.map((question:any,index:number)=>[
+        index,
+        index===0 ? question.correct_keys[0] : question.options.find((option:any)=>!question.correct_keys.includes(option.key)).key,
+      ]));
+      const marked=await request('/learning/ss1/lessons/'+encodeURIComponent(packageLesson.id)+'/practice','POST',tokens.a,{answers:selected});
+      assert.equal(marked.status,200);
+      assert.equal(marked.data.submitted,true);
+      assert.equal(marked.data.score,1);
+      assert.equal(marked.data.total,5);
+      assert.equal(marked.data.percentage,20);
+      assert.equal(marked.data.results.length,5);
+      assert.ok(marked.data.results.every((result:any)=>result.explanation.length>=8));
+      assert.equal(marked.data.weak_areas.length,4);
+      const afterPractice=await request('/learning/ss1/lessons/'+encodeURIComponent(packageLesson.id));
+      assert.equal(afterPractice.status,200);
+      assert.equal(afterPractice.data.lesson.completed,false,'practice does not falsely mark the lesson complete');
+      assert.equal(afterPractice.data.lesson.practice_attempts.length,1);
+      assert.equal(afterPractice.data.lesson.practice_attempts[0].score,1);
+      assert.equal(afterPractice.data.lesson.weak_areas.length,4);
 
       const saved=await request('/learning/ss1/lessons/'+encodeURIComponent(packageLesson.id)+'/progress','POST');
       assert.equal(saved.status,200);
@@ -174,10 +189,14 @@ test('approved SS1 Biology authenticated student journey: access, generation, pr
       const retrieved=await request('/learning/ss1/lessons/'+encodeURIComponent(packageLesson.id));
       assert.equal(retrieved.status,200);
       assert.equal(retrieved.data.lesson.completed,true,'the first student progress is persisted and retrieved');
+      assert.equal(retrieved.data.lesson.practice_attempts.length,1,'server-marked practice history is retrieved with progress');
+      assert.equal(retrieved.data.lesson.weak_areas.length,4,'weak-area analysis is persisted and retrieved');
 
       const otherLearner=await request('/learning/ss1/lessons/'+encodeURIComponent(packageLesson.id),'GET',tokens.b);
       assert.equal(otherLearner.status,200,'a second rostered SS1 learner may read the same approved curriculum');
       assert.equal(otherLearner.data.lesson.completed,false,'the second learner cannot retrieve the first learner progress');
+      assert.equal(otherLearner.data.lesson.practice_attempts.length,0,'practice attempts are isolated by student');
+      assert.equal(otherLearner.data.lesson.weak_areas.length,0,'weak areas are isolated by student');
       const otherList=await request('/learning/ss1/lessons?subject_name=Biology','GET',tokens.b);
       assert.equal(otherList.status,200);
       assert.equal(otherList.data.lessons.find((item:any)=>item.id===packageLesson.id).completed,false);
@@ -188,6 +207,8 @@ test('approved SS1 Biology authenticated student journey: access, generation, pr
       assert.equal(unauthorizedDetail.status,404,'a JSS3 learner cannot retrieve an SS1 Biology lesson');
       const unauthorizedGenerate=await request('/learning/ss1/lessons/'+encodeURIComponent(packageLesson.id)+'/generate','POST',tokens.c);
       assert.equal(unauthorizedGenerate.status,404,'a JSS3 learner cannot generate an SS1 Biology lesson');
+      const unauthorizedPractice=await request('/learning/ss1/lessons/'+encodeURIComponent(packageLesson.id)+'/practice','POST',tokens.c,{answers:selected});
+      assert.equal(unauthorizedPractice.status,404,'a JSS3 learner cannot submit practice for an SS1 Biology lesson');
       const unauthorizedProgress=await request('/learning/ss1/lessons/'+encodeURIComponent(packageLesson.id)+'/progress','POST',tokens.c);
       assert.equal(unauthorizedProgress.status,404,'a JSS3 learner cannot mark an SS1 Biology lesson complete');
 
@@ -201,8 +222,8 @@ test('approved SS1 Biology authenticated student journey: access, generation, pr
         authenticated_roster_access:'PASS',topic_access:'PASS',lesson_generation:'PASS',
         provider:'shared-agent-service (local deterministic integration-test adapter)',
         provider_requests:providerRequests.length,practice_questions:questions.length,
-        practice_marking:'PASS (1/5 deliberately selected correct in marking fixture)',
-        explanations:'PASS',progress_persistence:'PASS',progress_retrieval:'PASS',
+        practice_marking:'PASS (server-side marking; 1/5 deliberately selected correct in marking fixture)',
+        explanations:'PASS (released only after server marking)',practice_history:'PASS',weak_area_persistence:'PASS',progress_persistence:'PASS',progress_retrieval:'PASS',
         cross_student_progress_isolation:'PASS',unauthorized_class_content:'PASS',
       }));
     }finally{
