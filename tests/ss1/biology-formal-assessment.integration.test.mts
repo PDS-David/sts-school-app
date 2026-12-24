@@ -89,9 +89,18 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
 
   try {
     const { rows: subjects } = await query(
-      'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
+      `WITH inserted AS (
+         INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3)
+         ON CONFLICT (school_code,name) DO NOTHING
+         RETURNING id
+       )
+       SELECT id FROM inserted
+       UNION ALL
+       SELECT id FROM subjects WHERE school_code=$1 AND name=$2
+       LIMIT 1`,
       ['secondary', 'Biology', 'SS1-BIO-' + randomUUID().slice(0, 8)],
     );
+    assert.ok(subjects[0]?.id, 'Biology subject must exist after bootstrap or fixture insertion');
     subjectId = Number(subjects[0].id);
 
     const { rows: topics } = await query(
