@@ -17,7 +17,7 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  assert.equal(new Set(live.map(x=>x.live_subject)).size,11);
  assert.ok(live.every(x=>x.class_name==='Primary 1' && x.live_source_file && x.master_manifest_source_sha256));
  const matrix=csv(read('PRIMARY1_COVERAGE_MATRIX_FINAL.csv'));
- assert.equal(matrix.reduce((n,x)=>n+Number(x.legacy_archive_extracted_topic_headings||0),0),241);
+ assert.equal(matrix.reduce((n,x)=>n+Number(x.legacy_archive_extracted_topic_headings||0),0),242);
  assert.equal(matrix.length,15);
  const audit=read('ALTERNATIVE_SCHEME_PRIMARY1_ARCHIVE_AUDIT_FINAL.md');
  const reconciliation=read('ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_RECONCILIATION_FINAL.md');
@@ -25,12 +25,12 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  assert.match(audit,/ZIP entries: 42/);assert.match(audit,/30 distinct Word document binaries/);
  assert.match(audit,/exact duplicate copies: 9/);
  assert.ok(reconciliation.includes("**77** | **58** | **80** | **80**"));
- assert.ok(reconciliation.includes("**84** | **82**"));
+ assert.ok(reconciliation.includes("**85** | **82**"));
  assert.ok(reconciliation.includes("**First-term English:** 10 source headings vs 2 live rows"));
  assert.ok(reconciliation.includes("**First-term Basic Science:** 9 source headings vs 2 live rows"));
  assert.ok(reconciliation.includes("**First-term CCA:** 5 source headings vs 1 live row"));
  assert.ok(reconciliation.includes("**Second-term Mathematics:** five source headings are extracted and match the five live rows"));
  assert.match(reconciliation,/Third-term PHE:/);
- assert.ok(reconciliation.includes('Both **Democratic Rights** and **Civic Rights** are absent from the live register'));
+ assert.ok(reconciliation.includes('Week Two\'s **Democratic Rights** block is absent, and Week Three\'s **Civic Rights** lesson content is not represented as a separate live occurrence'));
  assert.match(reconciliation,/Third-term Basic Science:/);
 });

@@ -99,7 +99,7 @@ test('Primary 1 student topic discovery and AI lesson/practice paths retain clas
 
 test('original Primary 1 former-scheme ZIP is fingerprinted and final source/live discrepancies are explicit',()=>{
  const matrix=csv(read('PRIMARY1_COVERAGE_MATRIX_FINAL.csv'));
- assert.equal(matrix.reduce((n,x)=>n+Number(x.legacy_archive_extracted_topic_headings||0),0),241);
+ assert.equal(matrix.reduce((n,x)=>n+Number(x.legacy_archive_extracted_topic_headings||0),0),242);
  const audit=read('ALTERNATIVE_SCHEME_PRIMARY1_ARCHIVE_AUDIT_FINAL.md');
  const reconciliation=read('ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_RECONCILIATION_FINAL.md');
  assert.match(audit,/ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0/);
@@ -107,7 +107,7 @@ test('original Primary 1 former-scheme ZIP is fingerprinted and final source/liv
  assert.match(audit,/30 distinct Word document binaries/);
  assert.match(audit,/exact duplicate copies: 9/);
  assert.ok(reconciliation.includes("**77** | **58** | **80** | **80**"));
- assert.ok(reconciliation.includes("**84** | **82**"));
+ assert.ok(reconciliation.includes("**85** | **82**"));
  assert.ok(reconciliation.includes("**First-term English:** 10 source headings vs 2 live rows"));
  assert.ok(reconciliation.includes("**First-term Basic Science:** 9 source headings vs 2 live rows"));
  assert.ok(reconciliation.includes("**First-term CCA:** 5 source headings vs 1 live row"));
