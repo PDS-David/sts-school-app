@@ -60,6 +60,7 @@ async function startServer(): Promise<{ server: Server; baseUrl: string }> {
 
 test('authenticated Primary 5 students receive only exact source-matched topics across subjects and terms', async () => {
   const suffix = randomUUID();
+  await query("INSERT INTO schools(code,name) VALUES('primary','Primary') ON CONFLICT(code) DO NOTHING");
   const student = await createStudent('p5', 'Primary 5');
   const otherClassStudent = await createStudent('other-class', 'Primary 4');
   const subjectIds = new Map<string, number>();
@@ -68,7 +69,6 @@ test('authenticated Primary 5 students receive only exact source-matched topics 
   const subjectRows: number[] = [];
 
   try {
-    await query("INSERT INTO schools(code,name) VALUES('primary','Primary') ON CONFLICT(code) DO NOTHING");
     for (const subject of [...new Set(mappings.map(item => item.subject))]) {
       const { rows } = await query(
         'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
