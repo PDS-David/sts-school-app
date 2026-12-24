@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { resolveExaminationPathways } from '../../backend/src/services/examinationPathwayResolver.ts';
+
+const schoolJurisdictions = [
+  { schoolCode: 'SCHOOL-LA', stateCode: 'NG-LA', verificationStatus: 'VERIFIED' as const },
+  { schoolCode: 'SCHOOL-OY', stateCode: 'NG-OY', verificationStatus: 'VERIFIED' as const },
+];
+const pathways = [
+  { pathwayId: '2027-LA-BECE', authorityId: 'LA-EXAMS', authorityType: 'STATE_EXAMINATION_AUTHORITY' as const, stateCode: 'NG-LA', examCode: 'STATE_BECE', year: 2027, targetClasses: ['JSS3'] as const, applicabilityStatus: 'CONFIRMED' as const, adoptionStatus: 'ADOPTED_BY_SCHOOL' as const },
+  { pathwayId: '2027-OY-BECE', authorityId: 'OY-EXAMS', authorityType: 'STATE_EXAMINATION_AUTHORITY' as const, stateCode: 'NG-OY', examCode: 'STATE_BECE', year: 2027, targetClasses: ['JSS3'] as const, applicabilityStatus: 'CONFIRMED' as const, adoptionStatus: 'ADOPTED_BY_SCHOOL' as const },
+  { pathwayId: '2027-NECO-BECE', authorityId: 'NECO', authorityType: 'NATIONAL_EXAMINATION_BOARD' as const, stateCode: null, examCode: 'NECO_BECE', year: 2027, targetClasses: ['JSS3'] as const, applicabilityStatus: 'CONFIRMED' as const, adoptionStatus: 'ADOPTED_BY_SCHOOL' as const },
+];
+const schoolAdoptions = [
+  { schoolCode: 'SCHOOL-LA', pathwayId: '2027-LA-BECE', adoptionStatus: 'ADOPTED_BY_SCHOOL' as const },
+  { schoolCode: 'SCHOOL-OY', pathwayId: '2027-OY-BECE', adoptionStatus: 'ADOPTED_BY_SCHOOL' as const },
+];
+const syllabusGates = pathways.map(pathway => ({
+  pathwayId: pathway.pathwayId,
+  authorityId: pathway.authorityId,
+  stateCode: pathway.stateCode,
+  year: pathway.year,
+  subjectId: 'MATHEMATICS',
+  fingerprintStatus: 'VERIFIED' as const,
+  verificationStatus: 'REVIEWED' as const,
+  curriculumApprovalStatus: 'APPROVED' as const,
+  ownerReleaseStatus: 'APPROVED' as const,
+}));
+
+test('two schools in different states resolve only their own state BECE pathway', () => {
+  const la = resolveExaminationPathways({ schoolCode: 'SCHOOL-LA', classCode: 'JSS3', year: 2027, schoolJurisdictions, pathways, schoolAdoptions, syllabusGates });
+  const oy = resolveExaminationPathways({ schoolCode: 'SCHOOL-OY', classCode: 'JSS3', year: 2027, schoolJurisdictions, pathways, schoolAdoptions, syllabusGates });
+  assert.deepEqual(la.map(p => p.pathwayId), ['2027-LA-BECE']);
+  assert.deepEqual(oy.map(p => p.pathwayId), ['2027-OY-BECE']);
+  assert.ok(!la.some(p => p.stateCode === 'NG-OY'));
+  assert.ok(!oy.some(p => p.stateCode === 'NG-LA'));
+});
+
+test('national pathways remain separate and require explicit adoption by that school', () => {
+  const result = resolveExaminationPathways({ schoolCode: 'SCHOOL-LA', classCode: 'JSS3', year: 2027, schoolJurisdictions, pathways, schoolAdoptions: [...schoolAdoptions, { schoolCode: 'SCHOOL-LA', pathwayId: '2027-NECO-BECE', adoptionStatus: 'ADOPTED_BY_SCHOOL' }], syllabusGates });
+  assert.deepEqual(result.map(p => p.pathwayId).sort(), ['2027-LA-BECE', '2027-NECO-BECE']);
+  const withoutAdoption = resolveExaminationPathways({ schoolCode: 'SCHOOL-OY', classCode: 'JSS3', year: 2027, schoolJurisdictions, pathways, schoolAdoptions, syllabusGates });
+  assert.ok(!withoutAdoption.some(p => p.pathwayId === '2027-NECO-BECE'));
+});
+
+test('unknown or unverified school jurisdiction cannot resolve a state pathway', () => {
+  const unresolved = [{ schoolCode: 'SCHOOL-LA', stateCode: null, verificationStatus: 'PENDING' as const }];
+  const result = resolveExaminationPathways({ schoolCode: 'SCHOOL-LA', classCode: 'JSS3', year: 2027, schoolJurisdictions: unresolved, pathways, schoolAdoptions, syllabusGates });
+  assert.deepEqual(result, []);
+});
+
+test('class, year, and approval gates prevent ineligible pathway assignment', () => {
+  const wrongClass = resolveExaminationPathways({ schoolCode: 'SCHOOL-LA', classCode: 'SS3', year: 2027, schoolJurisdictions, pathways, schoolAdoptions, syllabusGates });
+  const wrongYear = resolveExaminationPathways({ schoolCode: 'SCHOOL-LA', classCode: 'JSS3', year: 2028, schoolJurisdictions, pathways, schoolAdoptions, syllabusGates });
+  const blockedGates = syllabusGates.map(g => g.pathwayId === '2027-LA-BECE' ? { ...g, ownerReleaseStatus: 'PENDING' as const } : g);
+  const blocked = resolveExaminationPathways({ schoolCode: 'SCHOOL-LA', classCode: 'JSS3', year: 2027, schoolJurisdictions, pathways, schoolAdoptions, syllabusGates: blockedGates });
+  assert.deepEqual(wrongClass, []);
+  assert.deepEqual(wrongYear, []);
+  assert.deepEqual(blocked, []);
+});
