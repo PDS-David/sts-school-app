@@ -127,6 +127,7 @@ test('real Primary 5 candidates without exact original archive matches remain wi
 });
 
 const realPrimary5Mappings = [
+  { id: 25, subject: 'Computer Studies', term: '1st Term', order_index: 1, title: 'THE COMPUTER SYSTEM', source_sha256: '3cf77fcf12fbac65e4ef950fdcbe19d9fe46ba7e452545ac208cef8888181c3e', fixture: 'computer-studies-computer-system-first-term.source.txt' },
   { id: 68, subject: 'Basic Science', term: '2nd Term', order_index: 1, title: 'DOMESTIC ANIMALS', source_sha256: '9ff068035c61403fea9a05d967143da2318fd4549b04e4f15ab83356607859e7', fixture: 'basic-science-domestic-animals-second-term.source.txt' },
   { id: 73, subject: 'Cultural & Creative Arts', term: '2nd Term', order_index: 1, title: 'Modelling', source_sha256: '06af3c29fd8ac25f11908d819cad44e45c58298728aa15ddf65a3884bddea6a1', fixture: 'cca-modelling-second-term.source.txt' },
   { id: 80, subject: 'Computer Studies', term: '2nd Term', order_index: 1, title: 'Care of the computer', source_sha256: '9df8c375ee78d96103a6b714b135d963e74b3bb1293bb2831d53eb5d1b45884d', fixture: 'computer-studies-care-computer-second-term.source.txt' },
@@ -156,3 +157,36 @@ for (const mapping of realPrimary5Mappings) {
     assert.equal(safe.generated_assessment_id, 99);
   });
 }
+
+
+test('Primary 5 identity normalization collapses spaces, tabs and line breaks without weakening exact matching', () => {
+  const source = 'Verified source bytes for Primary 5 Basic Science.';
+  const sourceHash = createHash('sha256').update(source, 'utf8').digest('hex');
+  const result = resolvePrimary5SourceDeliveryAgainstRecords({
+    ...primary5,
+    class_name: 'Primary\\t\\n5',
+    subject_name: 'Basic\\tScience',
+    term_label: '1st\\nTerm',
+    title: 'Living\\t\\nThings',
+    source_reference: source,
+  }, [{
+    id: 5001, subject: 'Basic Science', term: '1st Term', order_index: 1,
+    title: 'Living Things', source_sha256: sourceHash, review_flag: 'CONTENT_PRESENT',
+  }]);
+  assert.equal(result?.kind, 'matched');
+});
+
+test('Primary 5 rows missing either required school or class identity fail closed', () => {
+  const missingClass = safePrimary5Topic({ ...primary5, class_name: undefined });
+  assert.equal(missingClass.primary5_delivery.status, 'withheld');
+  assert.equal(missingClass.summary, null);
+  const missingSchool = safePrimary5Topic({ ...primary5, school_code: undefined });
+  assert.equal(missingSchool.primary5_delivery.status, 'withheld');
+  assert.equal(missingSchool.summary, null);
+});
+
+test('explicitly non-Primary-5 classes remain outside the Primary 5 delivery gate', () => {
+  const topic = { ...primary5, class_name: 'Primary 4' };
+  assert.equal(resolvePrimary5SourceDelivery(topic), null);
+  assert.equal(safePrimary5Topic(topic).summary, 'stale generated lesson');
+});
