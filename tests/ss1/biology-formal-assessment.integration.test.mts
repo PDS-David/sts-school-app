@@ -95,7 +95,7 @@ test('SS1 Biology formal assessment is created from the exact approved package, 
       `INSERT INTO topics(school_code,subject_id,class_name,term_label,order_index,title,source_reference,summary)
        VALUES('secondary',$1,'SS1',$2,1,$3,$4,$5)
        RETURNING id`,
-      ['1st Term', approvedLesson.title, approvedLesson.body, approvedLesson.objectives.join(' ')],
+      [subjectId, '1st Term', approvedLesson.title, approvedLesson.body, approvedLesson.objectives.join(' ')],
     );
     topicId = Number(topics[0].id);
 
