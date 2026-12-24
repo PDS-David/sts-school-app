@@ -11,6 +11,9 @@ on:
       - 'tests/ss1/biology.package.test.mts'
       - 'tests/ss1/biology-formal-assessment.integration.test.mts'
       - 'backend/src/routes/learning.ts'
+      - 'tests/ss1/biology.authenticated-journey.postgres.integration.test.mts'
+      - 'mobile/src/screens/Ss1PackageLessonScreen.tsx'
+      - 'backend/migrations/0037_student_curriculum_practice_progress.sql'
       - 'backend/src/utils/ai.ts'
       - 'docs/ss1/IMPLEMENTATION_20261026/SOURCE_ASSIGNMENTS.csv'
       - '.github/workflows/ss1-biology.yml'
@@ -83,6 +86,8 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/migrations/0003_rate_limit_counters.sql
       - name: Formal assessment creation, grading, result retrieval and authorization isolation
         run: node --import tsx --test tests/ss1/biology-formal-assessment.integration.test.mts
+      - name: Authenticated Biology lesson generation, server marking, weak areas and progress isolation
+        run: node --import tsx --test tests/ss1/biology.authenticated-journey.postgres.integration.test.mts
       - name: Biology-only package validator
         run: node --import tsx backend/src/db/ss1/validateSubjectPackages.ts biology
       - name: Report student-release gates
