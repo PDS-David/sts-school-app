@@ -9,12 +9,15 @@ on:
       - "backend/src/db/primary5/**"
       - "tests/primary5-source-delivery.test.mts"
       - "tests/backend-primary5-student-delivery.integration.test.mts"
+      - "tests/primary5-source-archive-provenance.test.mts"
+      - "tests/fixtures/primary5/**"
       - "tests/backend-learning-content-reference-scope.integration.test.mts"
       - "tests/backend-ss23-student-delivery.integration.test.mts"
       - ".github/workflows/backend-learning-content-reference-scope.yml"
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -62,6 +65,15 @@ jobs:
         run: node --import tsx --test tests/backend-learning-content-reference-scope.integration.test.mts tests/backend-ss23-student-delivery.integration.test.mts
       - name: Verify Primary 5 real-source resolver and authenticated student delivery
         run: node --import tsx --test tests/primary5-source-delivery.test.mts tests/backend-primary5-student-delivery.integration.test.mts
+      - name: Download fingerprinted Primary 5 original archive recovery
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download 51469839167 --repo PDS-David/sts-school-app --name primary5-original-source-recovery-51469839167 --dir "$RUNNER_TEMP/primary5-recovery"
+          unzip -q "$RUNNER_TEMP/primary5-recovery/primary5-original-source-recovery-51469839167.zip" -d "$RUNNER_TEMP/primary5-original"
+          echo "PRIMARY5_RECOVERY_DIR=$RUNNER_TEMP/primary5-original" >> "$GITHUB_ENV"
+      - name: Verify real topic text against original archive fingerprints
+        run: node --import tsx --test tests/primary5-source-archive-provenance.test.mts
       - name: Run topic asset delivery, school ownership and tamper regressions
         run: node --import tsx --test tests/topic-assets.db.test.mts
       - name: Run material URL and mobile download security regressions
