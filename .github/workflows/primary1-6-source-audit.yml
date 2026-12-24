@@ -4,6 +4,7 @@ name: Primary 1-6 Source Audit Tests
 # Tracks all grade/subject slots in the Primary 1-6 source-status register.
 # Verifies reconstructed Primary and stored JSS/SS1 source ZIPs against original SHA-256.
 # Also tests the revised JSS1 NERDC source-topic register.
+# Records all exact-heading failures explicitly; unresolved topics remain unavailable to importer staging.
 
 on:
   push:
