@@ -425,6 +425,12 @@ for (const source of sources) {
   const mappedBlockCount = mappedBlockIndices.size;
 
   const metadata = data[0];
+  const baseExtractionMethod = metadata[index.extraction_method] ||
+    'pdftotext -layout; each mapped TOC topic is assigned only by an exact topic-column heading and unique printed-page match; unresolved topics are recorded separately and never assigned to a page without an exact match; all Learning Outcome blocks on mapped pages are retained';
+  const hasContinuationPages = [...continuationPages.values()].some(pages => pages.length > 0);
+  const extractionMethod = hasContinuationPages && !/continuation page/i.test(baseExtractionMethod)
+    ? baseExtractionMethod + '; adjacent continuation pages are appended only when the page is physically adjacent, has one Learning Outcome block matching the preceding mapped topic, contains no new TOC topic heading, and follows a single-topic page'
+    : baseExtractionMethod;
   const document = {
     schema_version: 'nerdc-topic-source-material-v1',
     source_id: source.id,
@@ -434,10 +440,10 @@ for (const source of sources) {
     edition: metadata[index.edition],
     source_url: metadata[index.source_url],
     binary_sha256: metadata[index.binary_sha256],
-    binary_bytes: metadata[index.binary_bytes] ? Number(metadata[index.binary_bytes]) : null,
-    source_file: metadata[index.source_file] ?? null,
-    term_allocation: metadata[index.term_allocation] ?? 'NOT_SPECIFIED',
-    extraction_method: 'Page-preserving PDF text-layer extraction; each TOC topic is assigned only by an exact topic-column heading and unique printed-page match. An immediately adjacent continuation page is appended only when it has one Learning Outcome block matching the preceding mapped topic, contains no new TOC topic heading, and follows a single-topic page. Unresolved or ambiguous blocks remain separately recorded; term allocation is never inferred.',
+    ...(metadata[index.binary_bytes] ? { binary_bytes: Number(metadata[index.binary_bytes]) } : {}),
+    ...(metadata[index.source_file] ? { source_file: metadata[index.source_file] } : {}),
+    ...(metadata[index.term_allocation] ? { term_allocation: metadata[index.term_allocation] } : {}),
+    extraction_method: extractionMethod,
     topic_count: data.length,
     mapped_topic_count: topics.length,
     unresolved_topic_count: unresolvedTopics.length,
@@ -451,7 +457,7 @@ for (const source of sources) {
   };
   const outputPath = path.join(outputDir, `${source.id}.json`);
   writeFileSync(outputPath, JSON.stringify(document, null, 2) + '\n');
-  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: data.length, mapped_topic_count: topics.length, unresolved_topic_count: unresolvedTopics.length, unresolved_topics: unresolvedTopics, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, binary_bytes: document.binary_bytes, source_file: document.source_file, output: path.posix.join('docs/curriculum/nerdc-source-material', `${source.id}.json`) });
+  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: data.length, mapped_topic_count: topics.length, unresolved_topic_count: unresolvedTopics.length, unresolved_topics: unresolvedTopics, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, ...(document.binary_bytes ? { binary_bytes: document.binary_bytes } : {}), ...(document.source_file ? { source_file: document.source_file } : {}), output: path.posix.join('docs/curriculum/nerdc-source-material', `${source.id}.json`) });
 }
 
 writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JSON.stringify({
