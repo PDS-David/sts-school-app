@@ -8,7 +8,7 @@ const value = (name, fallback) => {
 };
 const textDir = value('--text-dir', '');
 const outputDir = value('--output-dir', 'docs/curriculum/nerdc-source-material');
-if (!textDir) throw new Error('Usage: node scripts/build-nerdc-topic-source-material.mjs --text-dir <directory> [--output-dir <directory>]');
+if (!textDir) throw new Error('Usage: node scripts/build-nerdc-topic-source-material.mjs --text-dir <directory> [--output-dir <directory>] [--only <source_id,...>]');
 
 function parseCsv(source) {
   const rows = [];
@@ -216,9 +216,13 @@ const sources = [
   { id: 'SS2_VISUAL_ARTS', csv: 'docs/curriculum/secondary/ss2/NERDC_SS2_VISUAL_ARTS_TOC.csv', count: 22 },
 ];
 
+const onlySources = value('--only', '').split(',').map(item => item.trim()).filter(Boolean);
+const selectedSources = onlySources.length ? sources.filter(source => onlySources.includes(source.id)) : sources;
+if (onlySources.length !== selectedSources.length) throw new Error('Unknown --only source id: ' + onlySources.filter(id => !selectedSources.some(source => source.id === id)).join(', '));
+
 mkdirSync(outputDir, { recursive: true });
 const audit = [];
-for (const source of sources) {
+for (const source of selectedSources) {
   const rows = parseCsv(readFileSync(source.csv, 'utf8'));
   const [header, ...data] = rows;
   const index = Object.fromEntries(header.map((name, position) => [name, position]));
