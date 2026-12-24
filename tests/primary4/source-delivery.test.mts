@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import manifest from '../../backend/src/db/primary4/sourceManifest.json' with { type: 'json' };
 import archiveCorrections from '../../backend/src/db/primary4/researched/archiveLessonCorrections.json' with { type: 'json' };
 import { resolvePrimary4SourceDelivery, safePrimary4Topic, primary4WithdrawnAssessmentIds, primary4AssessmentDeliverable, retireStalePrimary4Cache } from '../../backend/src/utils/primary4Delivery.ts';
@@ -29,6 +31,38 @@ test('approved archive correction takes precedence over the superseded Primary 4
     assert.match(result.text, /Content approval: APPROVED/);
     assert.match(result.text, /Assessment rebuild: VERIFIED/);
   }
+});
+
+test('topic 337 is individually fingerprinted against its original Basic Science archive member', async () => {
+  const record = manifest.records.find((item: any) => item.id === 337) as any;
+  assert.ok(record?.source_provenance);
+  const source = await readFile(new URL('../fixtures/primary4/topic-337-source-reference.txt', import.meta.url), 'utf8');
+  const excerpt = await readFile(new URL('../fixtures/primary4/topic-337-original-document-excerpt.txt', import.meta.url), 'utf8');
+  const hash = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex');
+  const normalizeSource = (value: string) => value.normalize('NFKC').replace(/\\s+/g, ' ').trim().toLocaleLowerCase('en');
+  assert.equal(hash(source), record.source_sha256);
+  assert.equal(hash(source), record.source_provenance.source_reference_sha256);
+  assert.equal(normalizeSource(excerpt).includes(normalizeSource(source)), true,
+    'the complete exported topic source must be present in the extracted original document excerpt');
+  assert.equal(record.source_provenance.archive_sha256, manifest.provenance.original_archive_sha256);
+  assert.equal(record.source_provenance.archive_member_sha256, '16bd62fbe283e7ebed6b78efbd471208ab656ccc3b23302a2047a12000b25a37');
+  assert.equal(record.source_provenance.extracted_text_sha256, 'ac0ab91f1c57e07965f132f29adcffba0df9007ce9a2e8651986119b398fc13b');
+  const topic = {
+    id: record.id, school_code: 'primary', class_name: 'Primary 4',
+    subject_name: record.subject, term_label: record.term, order_index: record.order_index,
+    title: record.title, source_reference: source, source_file: 'PRY 4 Basic Science 2nd term 2.docx',
+    summary: 'old summary', generated_assessment_id: 77,
+  };
+  const result = resolvePrimary4SourceDelivery(topic);
+  assert.equal(result?.kind, 'matched');
+  if (result?.kind === 'matched') {
+    assert.equal(result.source, 'primary4-export');
+    assert.equal(result.sourceHash, record.source_sha256);
+    assert.equal(result.reviewRequired, false);
+  }
+  const safe = safePrimary4Topic(topic);
+  assert.equal(safe.source_reference, source);
+  assert.equal((safe as any).primary4_delivery.status, 'source-match');
 });
 
 test('unverified original archive provenance blocks exported Primary 4 text from student AI grounding', () => {
