@@ -109,3 +109,16 @@ A read-only query against the existing production topic inventory identified Pri
 The original archive member is in the 1st Term ICT directory and the source-reference excerpt matches the extracted source text after the existing normalization rules. I added the exact source excerpt as a candidate fixture and recorded the candidate in `sourceCandidates.json` on PR #1278. It is **not** in the runtime manifest: the production topic row has no term binding, so the required subject/term/order/title identity is not fully established. It remains withheld as `TOPIC_TERM_BINDING_MISSING`; no database update or migration was made.
 
 This is a source-provenance candidate, not a sixth enabled mapping and not an owner approval. The updated provenance workflow is run 51489786469 on commit `2e4e17add155aa66a7a53fc8fb01242b95f833bf`; it passed 13/13 resolver/provenance tests, 1/1 authenticated topic-route integration test, 1/1 original-archive provenance test and backend build. The new candidate produced `exact_normalized_excerpt_match: true` but remained withheld because `term_id` is NULL. No additional runtime mapping was enabled.
+
+
+### Primary 5 release-boundary regression found and corrected
+
+A reproducible code-path defect was identified after inspecting both the current `POST /topics/:id/lesson` route and its legacy `POST /topics/:id/complete` compatibility route. Both rejected unverified mappings but did not reject a source-matched mapping whose review flag was `CONTENT_PRESENT` and `reviewRequired: true`. That could permit lesson generation before owner release approval.
+
+Corrected both route guards in PR #1278:
+- Commit `ebbdbf3a9a01c911c1b9c0a27053e0b2b6f0ff98`.
+- Both routes now return HTTP 403 with `PRIMARY5_OWNER_RELEASE_REQUIRED` for matched-but-unapproved records as well as unverified records.
+- Added route-level regression coverage for both endpoints in commit `63452d5eb95b45c1682023f960b55f1490328fed`.
+- Workflow run 51490187607 is executing against the final code head `63452d5eb95b45c1682023f960b55f1490328fed`; result pending.
+
+The five source mappings remain `CONTENT_PRESENT` and are no longer lesson-generatable until owner approval. The additional ID 25 Computer Studies source match remains withheld because its topic row has `term_id IS NULL`. No student-release activation, database write, migration or allowlist change was made.
