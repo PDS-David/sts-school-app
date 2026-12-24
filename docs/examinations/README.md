@@ -14,7 +14,7 @@ This is a nationwide planning registry, not a curriculum approval or student-rel
 - Each syllabus version binds one authority, jurisdiction, pathway, year, subject and version label to exact source evidence and a SHA-256 fingerprint.
 - A syllabus source is not verified merely because a URL or search result exists. A verified fingerprint requires the actual official source bytes.
 - Curriculum approval, owner release approval and student activation are independent gates. Source verification cannot imply any of them.
-- A pathway is not eligible until its official syllabus is fingerprint-verified, its applicability is confirmed, the school has adopted it, curriculum approval is recorded and owner release is approved.
+- A pathway is not eligible until an official syllabus source is verified and fingerprinted, the syllabus package is approved, applicability is confirmed, the school has adopted it, curriculum approval is recorded and owner release is approved. Student activation remains a separate owner-controlled step.
 - Eligibility resolution does not activate student delivery.
 
 ## Provisional 2027 planning pathways
