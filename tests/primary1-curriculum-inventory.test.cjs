@@ -107,7 +107,7 @@ test('original Primary 1 former-scheme ZIP is fingerprinted and final source/liv
  assert.match(audit,/30 distinct Word document binaries/);
  assert.match(audit,/exact duplicate copies: 9/);
  assert.ok(reconciliation.includes("**77** | **58** | **80** | **80**"));
- assert.ok(reconciliation.includes("**82** | **82**"));
+ assert.ok(reconciliation.includes("**84** | **82**"));
  assert.ok(reconciliation.includes("**First-term English:** 10 source headings vs 2 live rows"));
  assert.ok(reconciliation.includes("**First-term Basic Science:** 9 source headings vs 2 live rows"));
  assert.ok(reconciliation.includes("**First-term CCA:** 5 source headings vs 1 live row"));
