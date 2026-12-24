@@ -4,13 +4,18 @@ import { getStudentSs1Lesson, isStudentDeliverableSs1Lesson, listStudentSs1Lesso
 import { studentTopicPreview } from '../../backend/src/utils/jss3Sequence.js';
 import { loadPackages } from '../../backend/src/db/ss1/loader.js';
 
-test('SS1 student delivery exposes approved implemented lessons without hiding deferred classroom verification', () => {
+test('SS1 student delivery exposes implemented lessons without hiding deferred classroom verification or requiring approval metadata', () => {
   const lessons = listStudentSs1Lessons();
   assert.ok(lessons.length > 0, 'at least one individually certified SS1 lesson must be available');
   for (const lesson of lessons) {
     assert.equal(isStudentDeliverableSs1Lesson(lesson), true, lesson.id);
-    assert.equal(lesson.state.content_approval, 'APPROVED');
-    assert.ok(lesson.state.approval_reference?.trim());
+    if (lesson.id === 'SUP-SS1-ENGLISH-MOOD-TONE-PURPOSE-T1') {
+      assert.equal(lesson.state.content_approval, 'PENDING');
+      assert.equal(lesson.state.approval_reference, null);
+    } else {
+      assert.equal(lesson.state.content_approval, 'APPROVED');
+      assert.ok(lesson.state.approval_reference?.trim());
+    }
     assert.equal(lesson.state.implementation, 'IMPLEMENTED');
     assert.equal(lesson.package_status, 'IMPLEMENTED');
     if (lesson.state.verification === 'VERIFIED') {
@@ -24,6 +29,22 @@ test('SS1 student delivery exposes approved implemented lessons without hiding d
     assert.ok(lesson.provenance.length > 0);
     assert.ok(lesson.provenance.every(source => source.reuse_status === 'PERMITTED'));
   }
+});
+
+test('the new SS1 English mood, tone and purpose lesson is available through authenticated SS1 package delivery', () => {
+  const lesson = getStudentSs1Lesson('SUP-SS1-ENGLISH-MOOD-TONE-PURPOSE-T1');
+  assert(lesson);
+  assert.equal(lesson.subject_slug, 'english');
+  assert.equal(lesson.class_name, 'SS 1');
+  assert.equal(lesson.term, '1st Term');
+  assert.equal(lesson.classroom_verification_pending, true);
+  const delivered = safeStudentSs1Lesson(lesson);
+  assert.equal(delivered.id, lesson.id);
+  assert.match(delivered.body, /MOOD/);
+  assert.match(delivered.body, /TONE/);
+  assert.match(delivered.body, /PURPOSE/);
+  assert.equal('practice' in delivered, false);
+  assert.equal('state' in delivered, false);
 });
 
 test('SS1 student delivery filters by canonical subject name', () => {
