@@ -98,7 +98,7 @@ function findTopicHeading(lines, title) {
   const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
     const matches = ['Pupils should', 'Students should', 'Student should', 'Learners should']
       .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
-      .filter(position => position >= 0);
+      .filter(position => position > 0);
     return matches.length ? Math.min(...matches) : -1;
   }).filter(position => position >= 0);
   const columnEnd = objectiveStarts.length ? Math.min(...objectiveStarts) : (header ? (header.search(/\bPERFORMANCE\b/i) >= 0 ? header.search(/\bPERFORMANCE\b/i) : header.search(/\bPERFORMAN\b/i)) : -1);
@@ -235,10 +235,26 @@ for (const source of sources) {
     const nextPrintedPageMatches = matchingPages.filter(pdfPage =>
       Number(pdfPage.printed_page) === Number(tocPage) + 1
     );
-    const selectedPages = printedPageMatches.length === 1 ? printedPageMatches
-      : previousPrintedPageMatches.length === 1 ? previousPrintedPageMatches
-      : nextPrintedPageMatches.length === 1 ? nextPrintedPageMatches
-      : matchingPages;
+    // Prefer a detailed teaching page over a TOC/overview page that repeats
+    // the title but contains no substantive Learning Outcome material.
+    const substantivePages = matchingPages.filter(pdfPage =>
+      pdfPage.page_text.length > 500 &&
+      pdfPage.blocks.some(block => block.source_material.trim().length > 500)
+    );
+    const candidatePages = substantivePages.length ? substantivePages : matchingPages;
+    const substantiveExact = candidatePages.filter(pdfPage =>
+      String(pdfPage.printed_page ?? '').trim() === String(tocPage).trim()
+    );
+    const substantivePrevious = candidatePages.filter(pdfPage =>
+      Number(pdfPage.printed_page) === Number(tocPage) - 1
+    );
+    const substantiveNext = candidatePages.filter(pdfPage =>
+      Number(pdfPage.printed_page) === Number(tocPage) + 1
+    );
+    const selectedPages = substantiveExact.length === 1 ? substantiveExact
+      : substantivePrevious.length === 1 ? substantivePrevious
+      : substantiveNext.length === 1 ? substantiveNext
+      : candidatePages;
     if (selectedPages.length !== 1) {
       unresolvedTopics.push({
         source_id: source.id,
@@ -246,10 +262,10 @@ for (const source of sources) {
         official_page: tocPage,
         match_title: matchTitle,
         reason: matchingPages.length === 0 ? 'NO_EXACT_TOPIC_HEADING_MATCH' : 'AMBIGUOUS_TOPIC_HEADING_MATCH',
-        matching_pdf_page_count: matchingPages.length,
-        exact_printed_page_match_count: printedPageMatches.length,
-        previous_printed_page_match_count: previousPrintedPageMatches.length,
-        next_printed_page_match_count: nextPrintedPageMatches.length,
+        matching_pdf_page_count: candidatePages.length,
+        exact_printed_page_match_count: substantiveExact.length,
+        previous_printed_page_match_count: substantivePrevious.length,
+        next_printed_page_match_count: substantiveNext.length,
       });
       continue;
     }
