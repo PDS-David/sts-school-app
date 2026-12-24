@@ -61,7 +61,10 @@
       "source_archive_member": "BASIC FIVE/2nd Term Basic 5/BASIC SCIENCE E NOTE (2ND TERM).docx",
       "source_binary_sha256": "a106617892047a9c78d0a38ae6d900ac52c7f2db77f543eba2e3e76617dbce61",
       "source_extracted_text_file": "extracted_text/585da7a625a56d4e.txt",
-      "source_extracted_text_sha256": "60b430aa76ff5b7045a941f38f95312df5cc665ef13a8fb21a830387cf7710ac"
+      "source_extracted_text_sha256": "60b430aa76ff5b7045a941f38f95312df5cc665ef13a8fb21a830387cf7710ac",
+      "source_text_match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+      "source_text_match_verified": true,
+      "source_text_verification": "The production source_reference is SHA-256 fingerprinted and was confirmed as a normalized contiguous substring of the extracted text from this fingerprinted original archive member in the source-provenance CI test. This proves source identity only; it does not grant owner release approval."
     },
     {
       "id": 73,
@@ -74,7 +77,10 @@
       "source_archive_member": "BASIC FIVE/2nd Term Basic 5/CCA PRIMARY 5 SECOND TERM.docx",
       "source_binary_sha256": "59e5e35085dc6bb70785d20a06ca64661c50684096cb81c02df0998978099b52",
       "source_extracted_text_file": "extracted_text/2911bf91b3c9950d.txt",
-      "source_extracted_text_sha256": "001d895659b7194f3cb132d7918796ccd3fb1d09c5a31e507eb46f82df12d07b"
+      "source_extracted_text_sha256": "001d895659b7194f3cb132d7918796ccd3fb1d09c5a31e507eb46f82df12d07b",
+      "source_text_match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+      "source_text_match_verified": true,
+      "source_text_verification": "The production source_reference is SHA-256 fingerprinted and was confirmed as a normalized contiguous substring of the extracted text from this fingerprinted original archive member in the source-provenance CI test. This proves source identity only; it does not grant owner release approval."
     },
     {
       "id": 80,
@@ -87,7 +93,10 @@
       "source_archive_member": "BASIC FIVE/2nd Term Basic 5/COMPUTER PRI 5 second term.docx",
       "source_binary_sha256": "4242d660b2b678ef9ffcef4134f2ae917c06ddb13b5681fdb3d7b31970dce9f4",
       "source_extracted_text_file": "extracted_text/954fa24fde23fe4b.txt",
-      "source_extracted_text_sha256": "20fe7ddfe71e178976c0c5d363ff36b96f689e9632937e9e792d543b718e6740"
+      "source_extracted_text_sha256": "20fe7ddfe71e178976c0c5d363ff36b96f689e9632937e9e792d543b718e6740",
+      "source_text_match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+      "source_text_match_verified": true,
+      "source_text_verification": "The production source_reference is SHA-256 fingerprinted and was confirmed as a normalized contiguous substring of the extracted text from this fingerprinted original archive member in the source-provenance CI test. This proves source identity only; it does not grant owner release approval."
     },
     {
       "id": 144,
@@ -99,7 +108,7 @@
       "review_flag": "CONTENT_PRESENT",
       "source_archive_member": "BASIC FIVE/3rd Term Basic 5/PRY 5 CCA 3RD TERM.doc",
       "source_binary_sha256": "1b7f9fd9ede31de12a1242ec03804a7e3665b07495f93e5084e22b3da33a7965",
-      "source_text_verification": "The exact production source_reference fixture is SHA-256 fingerprinted and must match as a normalized contiguous substring of the extracted text from this fingerprinted original archive member in the source-provenance CI test.",
+      "source_text_verification": "The production source_reference is SHA-256 fingerprinted and was confirmed as a normalized contiguous substring of the extracted text from this fingerprinted original archive member in the source-provenance CI test. This proves source identity only; it does not grant owner release approval.",
       "source_extracted_text_file": "extracted_text/d50d6017d4df0eb0.txt",
       "source_extracted_text_sha256": "ffab0072f194389f08eaa2797bc7415b3ac6f3f1759b3c97fc587f5f550b73d7",
       "source_text_match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
@@ -116,7 +125,10 @@
       "source_archive_member": "BASIC FIVE/3rd Term Basic 5/PRY 5 SOS 3RD TERM.docx",
       "source_binary_sha256": "96a900f81d823dd3a4669b03062841c1e477b68ba4a651c263372cd446c104bf",
       "source_extracted_text_file": "extracted_text/d8a51f9965f5d53f.txt",
-      "source_extracted_text_sha256": "1117ae6bd3a06440efb8685a8a4d18dbfc909acb516947328d82579926d34e35"
+      "source_extracted_text_sha256": "1117ae6bd3a06440efb8685a8a4d18dbfc909acb516947328d82579926d34e35",
+      "source_text_match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+      "source_text_match_verified": true,
+      "source_text_verification": "The production source_reference is SHA-256 fingerprinted and was confirmed as a normalized contiguous substring of the extracted text from this fingerprinted original archive member in the source-provenance CI test. This proves source identity only; it does not grant owner release approval."
     }
   ]
 }
