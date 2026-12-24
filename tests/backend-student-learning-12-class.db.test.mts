@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import type { AddressInfo } from 'node:net';
 import { createServer, type Server } from 'node:http';
 import express from 'express';
@@ -57,6 +58,21 @@ test('authenticated student subject and topic journey is class-isolated across a
   let practiceGenerationCalls = 0;
 
   try {
+    // The clean CI bootstrap intentionally creates the baseline schema only.
+    // Install the additive student-learning tables this integration journey exercises.
+    const requiredTestMigrations = [
+      { relation: 'public.rate_limit_counters', file: '../backend/migrations/0003_rate_limit_counters.sql' },
+      { relation: 'public.curriculum_generated_lessons', file: '../backend/migrations/0007_curriculum_generated_lessons.sql' },
+      { relation: 'public.class_practice_sets', file: '../backend/migrations/0013_ai_class_practice.sql' },
+    ];
+    for (const migration of requiredTestMigrations) {
+      const { rows } = await query('SELECT to_regclass($1) AS existing', [migration.relation]);
+      if (!rows[0]?.existing) {
+        const sql = await readFile(new URL(migration.file, import.meta.url), 'utf8');
+        await query(sql);
+      }
+    }
+
     const subjectsBySchool = new Map<string, number>();
     for (const school of ['primary', 'secondary'] as const) {
       const { rows } = await query(
