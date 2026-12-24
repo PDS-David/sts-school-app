@@ -155,8 +155,14 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   }
 
   const requestedSchool = req.header('x-school-code')?.trim() || null;
-  if (dbUser.role === 'admin' && dbUser.can_manage_all_schools === true && requestedSchool && !['primary', 'secondary'].includes(requestedSchool)) {
-    return res.status(400).json({ error: 'Invalid selected school. Choose Primary or Secondary.' });
+  if (dbUser.role === 'admin' && dbUser.can_manage_all_schools === true && requestedSchool) {
+    const { rows: selectedSchools } = await query(
+      'SELECT code FROM public.schools WHERE code=$1 LIMIT 1',
+      [requestedSchool],
+    );
+    if (!selectedSchools[0]) {
+      return res.status(400).json({ error: 'Invalid selected school.' });
+    }
   }
   req.user = hydrateAuthUser(user, {
     username: dbUser.username,
