@@ -110,6 +110,9 @@ The current SS2/SS3 source registry contains 100 archive members: 61 for SS2 and
 
 PRs #1285 and #1286 both edit `backend/src/routes/learning.ts` and both introduce a migration numbered `0037`; they must be integrated with unique migration numbering and both feature sets preserved. PR #1287 also overlaps dependency manifests/lockfiles. The agent-owned branches are not overwritten or destructively rebased by this inventory work.
 
+
+**Review authority:** the school owner is the curriculum content reviewer. Do not introduce a separate external subject-lead approval gate. The implementation team must complete source fidelity, factual, pedagogical, assessment, safeguarding and student-access verification; the owner then makes the package decision for the exact version.
+
 ## Completion rule
 
 A class/subject is complete only when all of the following are evidenced for the exact package version:
