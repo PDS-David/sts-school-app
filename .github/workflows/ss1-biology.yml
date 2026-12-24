@@ -22,7 +22,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
   pull_request:
-    branches: [master]
+    branches: [master, integration/curriculum-release-20261224]
     paths:
       - 'backend/src/db/ss1/subjects/biology.json'
       - 'backend/src/db/ss1/assets/biology/**'
