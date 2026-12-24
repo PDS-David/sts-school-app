@@ -33,12 +33,12 @@ test('secondary seed catalogue contains the canonical 27 distinct subjects', () 
     'Further Mathematics',
     'Geography',
     'Government',
+    'Social and Citizenship Studies',
     'History',
     'Literature-in-English',
     'Mathematics',
     'Physical & Health Education',
     'Physics',
-    'Social and Citizenship Studies',
     'Technical Drawing',
     'Yoruba',
   ]);
