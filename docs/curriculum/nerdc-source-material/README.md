@@ -36,18 +36,45 @@ The committed audit file `NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json` records **12 f
 
 The aggregate source-block accounting is **251 extracted blocks = 232 mapped blocks + 19 preserved unmapped blocks**. The 19 unmatched blocks remain available for later reconciliation; they have not been assigned to topics by guesswork.
 
-## Additional Primary source bundles in this directory
+## Additional committed Primary source JSON outside the generated audit
 
-The directory also contains **25 separate owner-uploaded Primary source JSON bundles** maintained through the Primary 1–6 source inventory rather than the 12-document generated audit above:
+A fresh read-only inventory of the current repository tree found **23 additional Primary source JSON bundles** that are already committed but are not included in the seven-document generated audit above. These bundles must not be described as missing or as unextracted merely because they were produced by the separate owner-upload extraction workflow rather than by `build-nerdc-topic-source-material.mjs`.
 
-| Class | Committed source JSON bundles | Topic records |
-|---|---:|---:|
-| Primary 1 | 13 | 178 |
-| Primary 2 | 9 | 125 |
-| Primary 4 | 3 | 52 |
-| **Total** | **25** | **355** |
+| Class | Source bundle | Topics |
+|---|---|---:|
+| Primary 1 | P1_ARABIC | 5 |
+| Primary 1 | P1_BASIC_SCIENCE | 11 |
+| Primary 1 | P1_CRS | 11 |
+| Primary 1 | P1_ENGLISH | 24 |
+| Primary 1 | P1_HAUSA | 23 |
+| Primary 1 | P1_IGBO | 14 |
+| Primary 1 | P1_ISLAMIC_STUDIES | 6 |
+| Primary 1 | P1_MATHEMATICS | 19 |
+| Primary 1 | P1_NIGERIAN_HISTORY | 6 |
+| Primary 1 | P1_PHYSICAL_HEALTH_EDUCATION | 9 |
+| Primary 1 | P1_SOCIAL_CITIZENSHIP_STUDIES | 17 |
+| Primary 1 | P1_YORUBA | 17 |
+| **Primary 1 subtotal** | **12 bundles** | **162** |
+| Primary 2 | P2_BASIC_SCIENCE | 12 |
+| Primary 2 | P2_CRS | 18 |
+| Primary 2 | P2_ENGLISH | 16 |
+| Primary 2 | P2_HAUSA | 20 |
+| Primary 2 | P2_ISLAMIC_STUDIES | 7 |
+| Primary 2 | P2_MATHEMATICS | 15 |
+| Primary 2 | P2_NIGERIAN_HISTORY | 6 |
+| Primary 2 | P2_PHE | 13 |
+| Primary 2 | P2_YORUBA | 18 |
+| **Primary 2 subtotal** | **9 bundles** | **125** |
+| Primary 4 | P4_ENGLISH | 19 |
+| Primary 4 | P4_MATHEMATICS | 22 |
+| **Primary 4 subtotal** | **2 bundles** | **41** |
+| **Total additional** | **23 bundles** | **328** |
 
-These Primary bundles are not included in the 12-source / 233-topic audit totals above. The Primary 2 source register records 11 of 13 subject rows as topic-and-outcome verified; two owner-uploaded PDFs (Cultural & Creative Arts and Social and Citizenship Studies) still lack committed JSON source bundles. Primary 3, Primary 5 and Primary 6 source extraction remains incomplete. Primary 4 Basic Digital Literacy remains a separate 23-topic source-mapping blocker described below. None of these source or topic counts, by themselves, establishes a complete lesson, assessment or student-delivery package.
+The inventory was checked directly against each JSON file on `master`. All 328 topic records have a non-empty extracted `source_material` field and a populated PDF/registered learning-outcome field. The bundles retain September 2025 edition metadata and a source-binary SHA-256. Most record an owner-upload date rather than an original NERDC portal document number/URL; that locator limitation is retained and is not silently converted into a public URL or a claim of independent binary re-hashing.
+
+These 23 bundles are additional to the generated-audit documents listed above; that audit already includes P1_CCA and P4_CRS. On this branch, `NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json` records 12 generated source documents and 233 TOC topics. Thus the repository contains 30 Primary/JSS/SS1 source JSON documents across the two extraction workflows. The generated audit JSON remains a report of the builder's own output and has deliberately not been falsified or expanded to include files it did not generate.
+
+**Delivery boundary:** these 328 topic/source blocks are not learner-ready lesson packages, independently quality-assured assessment packages, owner-approved package snapshots, or student-delivery authorization. They improve source/topic coverage evidence for Primary 1, Primary 2 and Primary 4 only. They do not make those classes complete and do not change any production record or student-access setting.
 
 ## Six-topic closure
 
@@ -101,4 +128,4 @@ JSS1 CRS, PHE and Social/Citizenship lesson assets are retained for owner review
 
 The September 2025 JSS1 Mathematics source has a separate 24-topic extraction at `docs/curriculum/jss1-jss2-revised/extraction/JSS1_MATHEMATICS_SOURCE_MATERIAL.json`. It preserves the official PDF fingerprint, physical PDF pages, printed-page numbering note, learning outcomes, performance objectives, content/skills, competencies, activities, resources and evaluation guides.
 
-This extraction is deliberately kept outside this directory because it was produced by the JSS1/JSS2 page-table extraction workflow, not by the generated bundle builder described above. It is recorded in `JSS1_JSS2_SUBJECT_REGISTER.csv` as `TOPIC_SOURCE_EXTRACTED`; all three term rows remain blocked because NERDC does not allocate these topics to school terms. It is not part of the seven generated documents or the generic staging-importer allowlist. Topic approval, legacy reconciliation, lesson/assessment review and student-route verification remain outstanding.
+This extraction is deliberately kept outside this directory because it was produced by the JSS1/JSS2 page-table extraction workflow, not by the generated bundle builder described above. It is recorded in `JSS1_JSS2_SUBJECT_REGISTER.csv` as `TOPIC_SOURCE_EXTRACTED`; all three term rows remain blocked because NERDC does not allocate these topics to school terms. It is not part of the 12 generated source documents or the generic staging-importer allowlist. Topic approval, legacy reconciliation, lesson/assessment review and student-route verification remain outstanding.
