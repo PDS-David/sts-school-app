@@ -94,6 +94,9 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
   if (sourceId === 'SS1_ENGLISH' && officialPage === '33' && topic === 'Digital Communication (communication on the social media )') {
     return 'Digital Communicatio';
   }
+  if (sourceId === 'SS1_ENGLISH' && officialPage === '31' && topic === 'Comprehension: Cyber Security/Online Safety') {
+    return 'Cyber Security/Online Safety';
+  }
   if (sourceId === 'SS1_DIGITAL_TECHNOLOGIES' && officialPage === '15' && topic === 'Basic Statistical Measures and Their Graphical Representations') {
     return 'Basic Statistical Measures';
   }
@@ -376,6 +379,15 @@ for (const source of sources) {
     });
   const extractedBlockCount = allBlocks.length;
   const mappedBlockCount = mappedBlockIndices.size;
+  const headingDiscrepancies = topics
+    .filter(topic => normalize(topic.topic) !== normalize(topic.source_heading))
+    .map(topic => ({
+      official_page: topic.official_page,
+      official_toc_title: topic.topic,
+      detailed_pdf_heading: topic.source_heading,
+      source_heading_match: topic.source_heading_match,
+      disposition: 'PRESERVE_OFFICIAL_TOC_TITLE_AND_RECORD_DETAILED_PDF_HEADING',
+    }));
 
   const metadata = data[0];
   const document = {
@@ -394,12 +406,13 @@ for (const source of sources) {
     mapped_block_count: mappedBlockCount,
     continuation_block_count: continuationBlockCount,
     unmapped_block_count: unmappedBlocks.length,
+    source_heading_discrepancies: headingDiscrepancies,
     topics,
     unmapped_blocks: unmappedBlocks,
   };
   const outputPath = path.join(outputDir, `${source.id}.json`);
   writeFileSync(outputPath, JSON.stringify(document, null, 2) + '\n');
-  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: topics.length, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, continuation_block_count: continuationBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: outputPath });
+  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: topics.length, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, continuation_block_count: continuationBlockCount, unmapped_block_count: unmappedBlocks.length, source_heading_discrepancies: headingDiscrepancies, binary_sha256: document.binary_sha256, output: outputPath });
 }
 
 writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JSON.stringify({
@@ -411,6 +424,7 @@ writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JS
   mapped_block_count: audit.reduce((sum, source) => sum + source.mapped_block_count, 0),
   continuation_block_count: audit.reduce((sum, source) => sum + source.continuation_block_count, 0),
   unmapped_block_count: audit.reduce((sum, source) => sum + source.unmapped_block_count, 0),
+  source_heading_discrepancies: audit.flatMap(source => source.source_heading_discrepancies),
   sources: audit,
 }, null, 2) + '\n');
 console.log(`Generated ${audit.length} source-material files for ${audit.reduce((sum, source) => sum + source.topic_count, 0)} topics.`);
