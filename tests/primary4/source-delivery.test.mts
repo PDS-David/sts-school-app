@@ -33,7 +33,7 @@ test('approved archive correction takes precedence over the superseded Primary 4
   }
 });
 
-test('topic 337 is individually fingerprinted against its original Basic Science archive member', async () => {
+test('topic 337 has exact source provenance but remains gated on owner release approval', async () => {
   const record = manifest.records.find((item: any) => item.id === 337) as any;
   assert.ok(record?.source_provenance);
   const source = await readFile(new URL('../fixtures/primary4/topic-337-source-reference.txt', import.meta.url), 'utf8');
@@ -58,11 +58,16 @@ test('topic 337 is individually fingerprinted against its original Basic Science
   if (result?.kind === 'matched') {
     assert.equal(result.source, 'primary4-export');
     assert.equal(result.sourceHash, record.source_sha256);
-    assert.equal(result.reviewRequired, false);
+    assert.equal(result.reviewRequired, true);
+    assert.equal(result.reviewFlag, 'CONTENT_PRESENT');
   }
   const safe = safePrimary4Topic(topic);
-  assert.equal(safe.source_reference, source);
+  assert.equal(safe.source_reference, null);
+  assert.equal(safe.summary, null);
+  assert.equal(safe.generated_assessment_id, null);
+  assert.match(String(safe.description), /awaiting owner release approval/i);
   assert.equal((safe as any).primary4_delivery.status, 'source-export-match');
+  assert.equal((safe as any).primary4_delivery.source_review_required, true);
 });
 
 test('unverified original archive provenance blocks exported Primary 4 text from student AI grounding', async () => {
