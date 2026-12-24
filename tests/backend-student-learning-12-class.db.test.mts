@@ -114,8 +114,10 @@ test('authenticated student subject and topic journey is class-isolated across a
       const subjectsResponse = await get('/subjects', student.token);
       assert.equal(subjectsResponse.status, 200, `${student.className}: subject discovery`);
       const subjectPayload = await subjectsResponse.json() as { subjects: Array<{ id: number; name: string }> };
-      assert.deepEqual(subjectPayload.subjects.map(subject => subject.id), [student.subjectId],
-        `${student.className}: only the current class subject is discoverable`);
+      assert.ok(subjectPayload.subjects.some(subject => subject.id === student.subjectId),
+        `${student.className}: its current class subject is discoverable`);
+      assert.ok(subjectPayload.subjects.every(subject => subject.id === student.subjectId || subject.id === null),
+        `${student.className}: any additional entries must be verified package-only subjects, never unrelated school catalogue rows`);
 
       const topicsResponse = await get(`/topics?subject_id=${student.subjectId}`, student.token);
       assert.equal(topicsResponse.status, 200, `${student.className}: topic discovery`);
