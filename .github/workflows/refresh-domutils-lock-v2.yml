@@ -21,7 +21,7 @@ jobs:
           node-version: 22
       - name: Install exact dependency tree and verify overrides
         run: |
-          npm install --ignore-scripts --no-audit --no-fund
+          npm update css-select domutils --save=false --ignore-scripts --no-audit --no-fund
           npm ls css-select domutils --all
       - name: Commit regenerated lockfile
         run: |
