@@ -304,6 +304,9 @@ test('authenticated student subject and topic journey is class-isolated across a
       }
     }
 
+    assert.equal(lessonGenerationCalls, 11, 'all non-withheld classes receive a generated lesson');
+    assert.equal(practiceGenerationCalls, 11, 'all non-withheld classes receive AI-generated adaptive practice');
+
     for (const [index, student] of students.entries()) {
       const foreign = students[(index + 1) % students.length];
       const foreignProgress = await post(`/topics/${foreign.topicId}/progress`, student.token);
