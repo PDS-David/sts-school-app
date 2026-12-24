@@ -212,6 +212,8 @@ for (const source of expected) {
       assert(topic.source_heading.length > 0);
       assert(topic.source_block_indices.length > 0);
       assert.equal(topic.source_block_index, topic.source_block_indices[0]);
+      assert.equal(topic.pdf_page_indices.length, topic.pdf_printed_pages.length);
+      assert.equal(topic.pdf_page_indices.length, 1 + topic.continuation_page_indices.length);
       assert(topic.pdf_learning_outcome.length > 0);
       assert(topic.source_material.length > 500);
       assert(containsTopicTitle(topic.source_material, topic.source_heading));
@@ -221,6 +223,43 @@ for (const source of expected) {
   });
 }
 
+test('Primary 2 CCA and Social source bundles retain their audited owner-upload fingerprints and page coverage', t => {
+  const cca = JSON.parse(readFileSync(new URL('P2_CCA.json', root), 'utf8'));
+  const social = JSON.parse(readFileSync(new URL('P2_SOCIAL_CITIZENSHIP.json', root), 'utf8'));
+  assert.equal(cca.topic_count, 18);
+  assert.equal(cca.mapped_page_count, 18);
+  assert.equal(cca.term_allocation, 'NOT_SPECIFIED');
+  assert.equal(social.topic_count, 22);
+  assert.equal(social.extracted_block_count, 24);
+  assert.equal(social.mapped_block_count, 24);
+  assert.equal(social.unmapped_block_count, 0);
+  const foods = social.topics.find(topic => topic.topic === 'Indigenous Nigerian Foods and nutritional value');
+  const cooking = social.topics.find(topic => topic.topic === 'Healthy cooking');
+  assert.deepEqual(foods.pdf_printed_pages, ['11', '12']);
+  assert.deepEqual(foods.source_block_indices, [11, 12]);
+  assert.deepEqual(foods.continuation_page_indices, [24]);
+  assert.deepEqual(cooking.pdf_printed_pages, ['13', '14']);
+  assert.deepEqual(cooking.source_block_indices, [13, 14]);
+  assert.deepEqual(cooking.continuation_page_indices, [26]);
+  assert.ok(foods.source_material.includes('Indigenous Nigerian Foods and nutritional value'));
+  assert.ok(foods.source_material.includes('Learning Outcome'));
+  assert.ok(cooking.source_material.includes('Healthy cooking'));
+});
+
+test('all previously unmatched NERDC learning-outcome blocks are mapped only as verified adjacent continuations', () => {
+  const expectations = [
+    { id: 'JSS1_CRS', count: 1 },
+    { id: 'SS1_DIGITAL_TECHNOLOGIES', count: 6 },
+    { id: 'SS2_VISUAL_ARTS', count: 12 },
+    { id: 'P2_SOCIAL_CITIZENSHIP', count: 2 },
+  ];
+  for (const expectedSource of expectations) {
+    const doc = JSON.parse(readFileSync(new URL(expectedSource.id + '.json', root), 'utf8'));
+    assert.equal(doc.unmapped_block_count, 0);
+    assert.equal(doc.unmapped_blocks.length, 0);
+    assert.equal(doc.topics.filter(topic => topic.continuation_page_indices.length > 0).length, expectedSource.count);
+  }
+});
 test('JSS1 PHE preserves TOC page numbers separately from printed PDF pages', t => {
   const sourceUrl = new URL('JSS1_PHE.json', root);
   assert(existsSync(sourceUrl), 'JSS1 PHE source bundle must be committed');
