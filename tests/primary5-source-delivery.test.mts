@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolvePrimary5SourceDelivery, resolvePrimary5SourceDeliveryAgainstRecords, safePrimary5Topic } from '../backend/src/utils/primary5Delivery.ts';
@@ -78,3 +79,23 @@ test('Primary 5 rejects a topic whose title or subject identity differs from the
 });
 
 // Positive-match fixtures exercise the manifest contract without promoting unverified archive topics.
+
+test('real Primary 5 CCA archive topic is fingerprint-matched and delivered with review gate retained', async () => {
+  const source = await readFile(new URL('./fixtures/primary5/cca-arts-and-craft.source.txt', import.meta.url), 'utf8');
+  const sourceHash = createHash('sha256').update(source, 'utf8').digest('hex');
+  assert.equal(sourceHash, '2f413c419c9e8c3a6b5a77a5360e00de2cfb8ff44ebbc6d3030101da609b2704');
+  const topic = {
+    id: 144, school_code: 'primary', class_name: 'Primary 5',
+    subject_name: 'Cultural & Creative Arts', term_label: '3rd Term',
+    order_index: 1, title: 'Arts and craft', source_reference: source,
+    summary: null, generated_assessment_id: null,
+  };
+  const result = resolvePrimary5SourceDelivery(topic);
+  assert.deepEqual(result, {
+    kind: 'matched', topicId: 144, sourceHash,
+    reviewRequired: true, reviewFlag: 'CONTENT_PRESENT',
+  });
+  const safe = safePrimary5Topic(topic);
+  assert.equal(safe.primary5_delivery.status, 'source-match');
+  assert.equal(safe.primary5_delivery.review_required, true);
+});
