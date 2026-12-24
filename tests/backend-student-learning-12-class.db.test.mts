@@ -226,10 +226,17 @@ test('authenticated student subject and topic journey is class-isolated across a
 
       const lessonResponse = await post(`/topics/${student.topicId}/lesson`, student.token);
       if (student.className === 'Primary 4') {
-        assert.equal(lessonResponse.status, 403,
-          'Primary 4 lesson delivery remains blocked until source mapping and owner release approval');
-        const blockedLesson = await lessonResponse.json() as { code?: string };
-        assert.equal(blockedLesson.code, 'PRIMARY4_OWNER_RELEASE_REQUIRED');
+        assert.equal(lessonResponse.status, 200,
+          'Primary 4 returns a safe withheld notice rather than generating from an unverified source');
+        const blockedLesson = await lessonResponse.json() as {
+          delivery_correction?: { status?: string };
+          practice_questions?: unknown[];
+          lesson?: unknown;
+        };
+        assert.equal(blockedLesson.delivery_correction?.status, 'withheld');
+        assert.deepEqual(blockedLesson.practice_questions, []);
+        assert.equal(blockedLesson.lesson, undefined,
+          'Primary 4 must not receive an AI lesson generated from the unverified test source');
         const blockedProgress = await post(`/topics/${student.topicId}/progress`, student.token);
         assert.equal(blockedProgress.status, 403,
           'Primary 4 progress remains blocked until source mapping and owner release approval');
