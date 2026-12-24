@@ -1,4 +1,5 @@
 name: SS1 Biology verification
+# Package practice answer keys stay server-side until the authenticated learner submits responses.
 on:
   push:
     branches: [master]
