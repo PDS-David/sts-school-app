@@ -148,6 +148,7 @@ test('approved SS1 Biology authenticated student journey: access, generation, pr
       assert.ok(detail.data.lesson.body.length>0);
       assert.ok(detail.data.lesson.objectives.length>0);
 
+      // Answer keys stay server-side; the student receives only stems/options until submission.
       const generated=await request('/learning/ss1/lessons/'+encodeURIComponent(packageLesson.id)+'/generate','POST');
       assert.equal(generated.status,200);
       assert.equal(generated.data.ok,true);
