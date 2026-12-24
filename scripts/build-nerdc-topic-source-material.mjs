@@ -95,27 +95,13 @@ function findTopicHeading(lines, title) {
   // Reassemble only the TOPIC column. Exact equality and the continuation
   // guard prevent a short heading such as "Registers" matching a longer
   // heading whose next first-column fragment begins with "(...)".
-  const headerColumnEnd = header
-    ? (header.search(/\bPERFORMANCE\b/i) >= 0
-      ? header.search(/\bPERFORMANCE\b/i)
-      : header.search(/\bPERFORMAN\b/i))
-    : -1;
-  const objectivePhrases = ['Pupils should', 'Students should', 'Student should', 'Learners should'];
-  const phraseLineOffset = lines.slice(headerIndex + 1).findIndex(line =>
-    objectivePhrases.some(phrase => line.toLowerCase().includes(phrase.toLowerCase()))
-  );
-  const phraseLine = phraseLineOffset >= 0 ? lines[headerIndex + 1 + phraseLineOffset] : '';
-  const phraseStarts = objectivePhrases
-    .map(phrase => phraseLine.toLowerCase().indexOf(phrase.toLowerCase()))
-    .filter(position => position > 0);
-  const nearbyNumberedStarts = phraseLineOffset >= 0
-    ? lines.slice(headerIndex + 1 + phraseLineOffset, headerIndex + 1 + phraseLineOffset + 4)
-      .map(line => /\s+\d+\.\s+\S/.exec(line)?.index ?? -1)
-      .filter(position => position > 0)
-    : [];
-  const columnCandidates = [headerColumnEnd, ...phraseStarts, ...nearbyNumberedStarts]
-    .filter(position => position > 0);
-  const columnEnd = columnCandidates.length ? Math.min(...columnCandidates) : -1;
+  const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
+    const matches = ['Pupils should', 'Students should', 'Student should', 'Learners should']
+      .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
+      .filter(position => position >= 0);
+    return matches.length ? Math.min(...matches) : -1;
+  }).filter(position => position >= 0);
+  const columnEnd = objectiveStarts.length ? Math.min(...objectiveStarts) : (header ? (header.search(/\bPERFORMANCE\b/i) >= 0 ? header.search(/\bPERFORMANCE\b/i) : header.search(/\bPERFORMAN\b/i)) : -1);
   if (columnEnd <= 0) return -1;
   const cells = lines.map(line => line.slice(0, columnEnd).trim());
   for (let start = 0; start < cells.length; start++) {
@@ -131,10 +117,8 @@ function findTopicHeading(lines, title) {
     }
   }
 
-  // Only non-tabular pages may use a whole-line fallback. In a table, that
-  // fallback could combine words from the topic and content columns.
-  if (headerIndex >= 0) return -1;
-  // Fallback for non-tabular text layers that split a word across adjacent lines.
+  // Fallback for text layers that split a word across adjacent lines. It is
+  // still exact after whitespace removal; prefix-only matches are rejected.
   for (let start = 0; start < lines.length; start++) {
     const fragments = [];
     for (let end = start; end < Math.min(lines.length, start + 6); end++) {
