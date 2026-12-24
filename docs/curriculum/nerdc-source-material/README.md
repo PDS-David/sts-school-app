@@ -55,28 +55,19 @@ The staging importer now includes JSS1 CRS alongside the existing Primary/JSS so
 
 ## Staging and student visibility
 
-The generic NERDC importer remains read-only by default. The explicit JSS1 activation path is now implemented for the three requested subjects only:
+The generic NERDC importer is read-only by default. `--apply` stages verified source bundles, but staging alone does not make topics visible to students. Whole-package activation is deliberately disabled until an exact owner-approved release record covers the complete source package version and every topic in it.
 
-- JSS1 CRS (canonical app subject: `CRS/IRS`)
-- JSS1 Physical & Health Education
-- JSS1 Social and Citizenship Studies
+At this checkpoint, **no complete JSS1 source bundle has package-level owner approval**:
 
-The activation command reads and verifies only those three source bundles, stages them, creates source-linked NERDC topic rows, links each staged topic to its canonical topic row, and marks only those three packages `ACTIVE`. It does not update or delete legacy topic rows. Once a package is active, the student subject/topic queries use its NERDC topics instead of legacy topic rows for that class and subject. Activation is serialized by a transaction-scoped class/subject lock and refuses to replace a different active package.
+- JSS1 CRS contains 16 source topics. The owner-approved “Call to Repentance” lesson is an exact single-lesson decision; it does not approve the full CRS source bundle.
+- JSS1 Physical & Health Education contains 18 source topics and has no complete package approval.
+- JSS1 Social and Citizenship Studies contains 29 source topics and has no complete package approval.
 
-NERDC does not allocate these JSS1 topics to school terms. The activation path deliberately stores `term_id=NULL` and `term_label=NULL`; it does not invent a term. When term-PIN enforcement is enabled, a term-unassigned topic requires the student to have redeemed the PIN for the school's currently selected term; topics with an explicit term still require that matching PIN. Topic order follows the verified NERDC source order. The sequence gate continues to require passing the preceding topic when that policy is enabled.
+Accordingly, `--activate-package` rejects all three JSS1 source IDs. The guard is enforced both by argument parsing and inside the activation function, so direct function calls cannot bypass it. No database staging, activation or deployment is authorized by this documentation. A source bundle can be reviewed and staged in a controlled environment, but it remains unavailable to students until the owner approves the exact complete package version.
 
-Run from the repository root after the migrations have been applied and the database connection points to the intended STS environment:
+The SS1 English mood/tone/purpose supplement is implemented in the source package but its `content_approval` remains `PENDING` with no owner approval reference. The authenticated SS1 student-delivery adapter withholds it. The 152 separately approved English lessons remain available under their existing approvals. The NERDC source does not allocate a school term; the supplement's legacy first-term grouping remains provisional and is not a substitute for an owner term decision.
 
-```bash
-cd backend
-CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN npm run db:nerdc-source-material -- --apply --activate-package JSS1_CRS,JSS1_PHE,JSS1_SOCIAL_CITIZENSHIP
-```
-
-The environment confirmation is an execution safeguard for any database write, not a curriculum-content approval gate. The importer remains read-only unless `--apply` is supplied.
-
-The command stages only the three requested JSS1 bundles when activation IDs are supplied; it does not stage the other 27 accepted bundles. The generic importer does not activate SS1 English. SS1 English remains on its separate SS1 subject-package delivery path, where the mood/tone/purpose supplement is included and authenticated student-delivery tests cover it. Its first-term package grouping is explicitly provisional because the NERDC source does not specify a term.
-
-The JSS1 CRS authored lesson supplement is included as a targeted teacher/student resource with four objectives, Bible-account coverage, activities and a 20-mark assessment. The generic active topic route uses the official source reference to generate the learner's topic lesson and assessment. The PHE and Social and Citizenship Studies topic resources already exist in their student-package folders and are covered by content-presence tests.
+Existing approved lesson content is preserved. No external subject-lead approval gate is introduced; the school owner is the content reviewer.
 
 ## Verification status
 
