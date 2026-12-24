@@ -26,7 +26,9 @@ const syllabusGates = pathways.map(pathway => ({
   stateCode: pathway.stateCode,
   year: pathway.year,
   subjectId: 'MATHEMATICS',
+  sourceKind: 'OFFICIAL_SYLLABUS' as const,
   fingerprintStatus: 'VERIFIED' as const,
+  packageApprovalStatus: 'APPROVED' as const,
   verificationStatus: 'REVIEWED' as const,
   curriculumApprovalStatus: 'APPROVED' as const,
   ownerReleaseStatus: 'APPROVED' as const,
@@ -114,4 +116,13 @@ test('missing school jurisdiction fails closed for state-authority pathways', ()
     syllabusGates,
   });
   assert.deepEqual(result, []);
+});
+
+test('official source fingerprint and package approval are mandatory before pathway eligibility', () => {
+  const pendingPackage = syllabusGates.map(g => g.pathwayId === '2027-LA-BECE' ? { ...g, packageApprovalStatus: 'PENDING' as const } : g);
+  const packageBlocked = resolveExaminationPathways({ schoolCode: 'SCHOOL-LA', classCode: 'JSS3', year: 2027, authorities, schoolJurisdictions, pathways, schoolAdoptions, syllabusGates: pendingPackage });
+  assert.deepEqual(packageBlocked, []);
+  const nonOfficial = syllabusGates.map(g => g.pathwayId === '2027-LA-BECE' ? { ...g, sourceKind: 'OWNER_SUPPLIED_OFFICIAL_COPY' as const, fingerprintStatus: 'NOT_VERIFIED' as const } : g);
+  const sourceBlocked = resolveExaminationPathways({ schoolCode: 'SCHOOL-LA', classCode: 'JSS3', year: 2027, authorities, schoolJurisdictions, pathways, schoolAdoptions, syllabusGates: nonOfficial });
+  assert.deepEqual(sourceBlocked, []);
 });
