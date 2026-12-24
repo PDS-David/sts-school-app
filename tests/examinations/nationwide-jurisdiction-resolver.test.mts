@@ -105,3 +105,13 @@ test('a missing jurisdiction blocks state pathways but does not block adopted na
   });
   assert.deepEqual(result.map(p => p.pathwayId), ['2027-NECO-BECE']);
 });
+
+test('missing school jurisdiction fails closed for state-authority pathways', () => {
+  const result = resolveExaminationPathways({
+    schoolCode: 'SCHOOL-NO-STATE', classCode: 'JSS3', year: 2027, authorities,
+    schoolJurisdictions: [], pathways: [pathways[0]],
+    schoolAdoptions: [{ schoolCode: 'SCHOOL-NO-STATE', pathwayId: '2027-LA-BECE', adoptionStatus: 'ADOPTED_BY_SCHOOL' }],
+    syllabusGates,
+  });
+  assert.deepEqual(result, []);
+});
