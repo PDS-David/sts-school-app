@@ -592,7 +592,7 @@ async function main() {
       process.env.CONFIRM_NERDC_SOURCE_IMPORT !== 'I_HAVE_REVIEWED_THE_DRY_RUN') {
     throw new Error('Production staging/activation blocked. Set CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN after checking the read-only dry-run report.');
   }
-  const documents = await readDocuments(sourceDir);
+  const documents = await readDocuments(sourceDir, activatePackages.length ? activatePackages : undefined);
   const output = apply
     ? await withTransaction(async (client: any) => {
         const staged = await stageDocuments(client, documents, true);
