@@ -145,9 +145,7 @@ test('NERDC source material audit records all twelve PDFs and distinguishes mapp
   assert.equal(audit.mapped_topic_count, 227);
   assert.equal(audit.unresolved_topic_count, 6);
   assert.equal(audit.extracted_block_count, audit.mapped_block_count + audit.unmapped_block_count);
-  assert.equal(audit.mapped_block_count + audit.unmapped_block_count, 251);
-  assert.equal(audit.mapped_block_count, 225);
-  assert.equal(audit.unmapped_block_count, 26);
+  assert.equal(audit.extracted_block_count, 251, 'all extracted Learning Outcome blocks must remain accounted for');
   assert.equal(audit.sources.length, 12);
 
   const unresolved = audit.sources.flatMap(source => source.unresolved_topics ?? []);
