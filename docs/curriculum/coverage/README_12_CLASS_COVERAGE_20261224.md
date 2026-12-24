@@ -47,6 +47,7 @@ The connected production PostgreSQL inventory was queried read-only on 2026-12-2
 - **JSS1–JSS3 and SS1–SS3:** zero live topic rows in the inspected `topics` table.
 - **NERDC package tables:** zero production package records and zero topic-to-package links at the time of the query.
 - The production schema ledger contains 35 applied migrations. The NERDC package tables exist, but they contain no packages; no schema migration or import was applied for this inventory.
+- `tests/production-live-topic-snapshot.test.cjs` validates the 63-row CSV, six Primary class groupings, 1,408-row total and source-field counts without connecting to or modifying production.
 
 No database writes, migrations, imports, package activation or deployment were performed.
 
