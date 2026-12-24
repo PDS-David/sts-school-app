@@ -17,7 +17,7 @@ type Primary5Topic = {
 };
 const manifest = manifestData as { records: Primary5ManifestRecord[] };
 const records = new Map(manifest.records.map(record => [record.id, record]));
-const normalize = (value: unknown) => String(value ?? '').replace(/\\s+/g, ' ').trim().toLocaleLowerCase('en');
+const normalize = (value: unknown) => String(value ?? '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('en');
 const sha256 = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex');
 
 export type Primary5SourceDelivery =
@@ -31,10 +31,17 @@ export function resolvePrimary5SourceDeliveryAgainstRecords(
   topic: Primary5Topic,
   sourceRecords: Primary5ManifestRecord[],
 ): Primary5SourceDelivery | null {
-  if (topic.school_code !== 'primary' || normalize(topic.class_name) !== 'primary 5') return null;
+  const className = normalize(topic.class_name);
+  const isPrimarySchool = topic.school_code === 'primary';
+  const identifiesPrimary5 = className === 'primary 5';
+  // Explicitly different classes are outside this gate. If either field identifies
+  // Primary 5, however, a missing or contradictory tenant/class identity fails closed.
+  if (!isPrimarySchool && !identifiesPrimary5) return null;
+  if (className && className !== 'primary 5') return null;
   const id = Number(topic.id);
   const topicId = Number.isSafeInteger(id) && id > 0 ? id : null;
   const withheld = (reason: string): Primary5SourceDelivery => ({ kind: 'withheld', topicId, reason });
+  if (!isPrimarySchool || !identifiesPrimary5) return withheld('Primary 5 topic is missing its required school or class identity');
   if (topicId === null) return withheld('Primary 5 topic has no stable database identity');
   const record = new Map(sourceRecords.map(item => [item.id, item])).get(topicId);
   if (!record) return withheld('Primary 5 source-to-topic mapping has not been verified');
