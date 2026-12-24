@@ -4,7 +4,7 @@ on:
     branches:
       - curriculum/p2-source-bundle-extraction-20261224
     paths:
-      - docs/curriculum/nerdc-source-material/.staging/*.json.gz
+      - docs/curriculum/nerdc-source-material/.staging/*.json.gz.b64
 permissions:
   contents: write
 jobs:
@@ -20,15 +20,16 @@ jobs:
       - name: Decode and validate source JSON bundles
         run: |
           python - <<'PY'
-          import gzip, json
+          import base64, gzip, json
           from pathlib import Path
           staging = Path('docs/curriculum/nerdc-source-material/.staging')
-          files = sorted(staging.glob('*.json.gz'))
+          files = sorted(staging.glob('*.json.gz.b64'))
           if len(files) != 2:
               raise SystemExit(f'Expected exactly two compressed bundles, found {len(files)}')
           for source in files:
-              target = source.parent.parent / source.name.removesuffix('.gz')
-              payload = gzip.decompress(source.read_bytes())
+              target = source.parent.parent / source.name.removesuffix('.gz.b64')
+              compressed = base64.b64decode(source.read_bytes(), validate=True)
+              payload = gzip.decompress(compressed)
               bundle = json.loads(payload)
               if bundle.get('source_id') not in {'P2_CCA', 'P2_SOCIAL_CITIZENSHIP_STUDIES'}:
                   raise SystemExit(f'Unexpected source id in {source.name}')
