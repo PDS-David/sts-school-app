@@ -91,7 +91,7 @@ test('authenticated Primary 4 route delivers only the individually source-verifi
     const withheld = payload.topics.find(topic => Number(topic.id) === 300);
     assert.ok(withheld, 'unverified topics may remain as navigation metadata');
     assert.equal(withheld.primary4_delivery?.status, 'withheld');
-    assert.equal(withheld.source_reference, null);
+    assert.equal('source_reference' in withheld, false);
     assert.equal(withheld.summary, null);
     assert.equal(withheld.generated_assessment_id, null);
 
