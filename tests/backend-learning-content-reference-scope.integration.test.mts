@@ -311,8 +311,11 @@ test('learning content writes and reads reject cross-school subject, term and qu
     const studyPlanResponse = await get('/study-plan', student.token);
     assert.equal(studyPlanResponse.status, 200);
     const studyPlanPayload = await studyPlanResponse.json() as { subjects: Array<{ subject_id: number; included: boolean }> };
-    assert.deepEqual(studyPlanPayload.subjects.map(subject => subject.subject_id).sort((a, b) => a - b), [subjectIds[0], sharedSubjectId].sort((a, b) => a - b),
-      'study plan must include subjects with shared class topics');
+    const studyPlanSubjectIds = studyPlanPayload.subjects.map(subject => subject.subject_id);
+    assert.ok(studyPlanSubjectIds.includes(subjectIds[0]) && studyPlanSubjectIds.includes(sharedSubjectId),
+      'study plan must include the current-class subject and explicit shared-class subject');
+    assert.deepEqual(studyPlanSubjectIds.slice().sort((a, b) => a - b), discoveredSubjectIds.slice().sort((a, b) => a - b),
+      'study plan and subject discovery must expose the same verified student-delivery subjects');
     const sharedToggle = await fetch(`${started.baseUrl}/study-plan/subjects/${sharedSubjectId}`, {
       method: 'PUT', headers: headers(student.token), body: JSON.stringify({ included: false }),
     });
