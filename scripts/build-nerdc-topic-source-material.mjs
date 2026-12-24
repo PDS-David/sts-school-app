@@ -33,6 +33,11 @@ function parseCsv(source) {
 const normalize = value => value.normalize('NFKC').toLowerCase()
   .replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
 
+function sourceLabel(block, labelPattern) {
+  const match = block.match(new RegExp('^\\s*' + labelPattern + '\\s*:\\s*([^\\r\\n]+)', 'im'));
+  return match?.[1]?.trim() ?? '';
+}
+
 function containsTopicTitle(block, topic) {
   const ignored = new Set(['a', 'an', 'and', 'are', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'with']);
   const wanted = normalize(topic).split(' ').filter(word => !ignored.has(word));
@@ -307,14 +312,62 @@ for (const source of sources) {
     }
   }
 
-  const unmappedBlocks = pdfPages
-    .filter(page => !mappedPageIndices.has(page.pdf_page_index))
-    .flatMap(page => page.blocks.map(block => ({
-      source_page: page.printed_page,
-      source_block_index: block.source_block_index,
-      source_material: block.source_material,
-    })));
-  const extractedBlockCount = pdfPages.reduce((sum, page) => sum + page.blocks.length, 0);
+  // Continuation pages often repeat the same learning outcome and focal
+  // competence but omit the topic heading. Attach one only when that exact
+  // pair identifies a single prior topic on the immediately preceding
+  // printed page. Ambiguous or unregistered blocks remain explicitly unmapped.
+  let continuationBlockCount = 0;
+  for (const page of pdfPages) {
+    for (const block of page.blocks) {
+      if (mappedBlockIndices.has(block.source_block_index)) continue;
+      const learningOutcome = sourceLabel(block.source_material, 'Learning\\s+Outcomes?');
+      const focalCompetence = sourceLabel(block.source_material, 'Focal\\s+Competenc(?:e|y)');
+      const matchingTopics = topics.filter(topic =>
+        learningOutcome && focalCompetence &&
+        normalize(sourceLabel(topic.source_material, 'Learning\\s+Outcomes?')) === normalize(learningOutcome) &&
+        normalize(sourceLabel(topic.source_material, 'Focal\\s+Competenc(?:e|y)')) === normalize(focalCompetence)
+      );
+      const adjacentTopics = matchingTopics.filter(topic =>
+        Number(page.printed_page) === Number(topic.pdf_printed_page) + 1
+      );
+      if (adjacentTopics.length === 1) {
+        const topic = adjacentTopics[0];
+        topic.source_material += '\\n\\n[CONTINUATION PAGE ' + page.printed_page + ']\\n\\n' + block.source_material;
+        topic.source_block_indices = [...new Set([...(topic.source_block_indices ?? []), block.source_block_index])];
+        topic.continuation_source_pages = [...new Set([...(topic.continuation_source_pages ?? []), page.printed_page])];
+        mappedBlockIndices.add(block.source_block_index);
+        mappedPageIndices.add(page.pdf_page_index);
+        continuationBlockCount += 1;
+      }
+    }
+  }
+
+  const allBlocks = pdfPages.flatMap(page => page.blocks.map(block => ({
+    source_page: page.printed_page,
+    pdf_page_index: page.pdf_page_index,
+    source_block_index: block.source_block_index,
+    source_material: block.source_material,
+  })));
+  const unmappedBlocks = allBlocks
+    .filter(block => !mappedBlockIndices.has(block.source_block_index))
+    .map(block => {
+      const learningOutcome = sourceLabel(block.source_material, 'Learning\\s+Outcomes?');
+      const focalCompetence = sourceLabel(block.source_material, 'Focal\\s+Competenc(?:e|y)');
+      const matchingTopics = topics.filter(topic =>
+        learningOutcome && focalCompetence &&
+        normalize(sourceLabel(topic.source_material, 'Learning\\s+Outcomes?')) === normalize(learningOutcome) &&
+        normalize(sourceLabel(topic.source_material, 'Focal\\s+Competenc(?:e|y)')) === normalize(focalCompetence)
+      );
+      return {
+        ...block,
+        disposition: matchingTopics.length
+          ? 'AMBIGUOUS_CONTINUATION_TOPIC_OR_PAGE'
+          : learningOutcome && focalCompetence
+            ? 'NO_EXACT_TOPIC_LEARNING_OUTCOME_AND_FOCAL_COMPETENCE_MATCH'
+            : 'MISSING_LEARNING_OUTCOME_OR_FOCAL_COMPETENCE',
+      };
+    });
+  const extractedBlockCount = allBlocks.length;
   const mappedBlockCount = mappedBlockIndices.size;
 
   const metadata = data[0];
@@ -327,18 +380,19 @@ for (const source of sources) {
     edition: metadata[index.edition],
     source_url: metadata[index.source_url],
     binary_sha256: metadata[index.binary_sha256],
-    extraction_method: 'pdftotext -layout; each TOC topic is mapped to exactly one PDF page by its topic-column heading; all Learning Outcome blocks on that page are retained; shared pages are split at distinct headings; unmatched pages are preserved separately',
+    extraction_method: 'pdftotext -layout; TOC topics are mapped by exact topic-column heading; shared pages are split at distinct headings; continuation blocks are appended only when Learning Outcome and Focal Competence exactly match a topic on the immediately preceding printed page; unmatched blocks remain separately reported',
     topic_count: topics.length,
     mapped_page_count: mappedPageIndices.size,
     extracted_block_count: extractedBlockCount,
     mapped_block_count: mappedBlockCount,
+    continuation_block_count: continuationBlockCount,
     unmapped_block_count: unmappedBlocks.length,
     topics,
     unmapped_blocks: unmappedBlocks,
   };
   const outputPath = path.join(outputDir, `${source.id}.json`);
   writeFileSync(outputPath, JSON.stringify(document, null, 2) + '\n');
-  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: topics.length, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: outputPath });
+  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: topics.length, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, continuation_block_count: continuationBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: outputPath });
 }
 
 writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JSON.stringify({
@@ -348,6 +402,7 @@ writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JS
   topic_count: audit.reduce((sum, source) => sum + source.topic_count, 0),
   extracted_block_count: audit.reduce((sum, source) => sum + source.extracted_block_count, 0),
   mapped_block_count: audit.reduce((sum, source) => sum + source.mapped_block_count, 0),
+  continuation_block_count: audit.reduce((sum, source) => sum + source.continuation_block_count, 0),
   unmapped_block_count: audit.reduce((sum, source) => sum + source.unmapped_block_count, 0),
   sources: audit,
 }, null, 2) + '\n');
