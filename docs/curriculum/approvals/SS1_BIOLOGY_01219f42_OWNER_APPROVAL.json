@@ -20,5 +20,28 @@
     "recorded_at": "2026-12-24",
     "verification": "Package commit and blob independently matched against the repository snapshot; approval is recorded in a separate sidecar and does not modify the approved package."
   },
-  "operational_delivery_status": "NOT_YET_DEMONSTRATED"
+  "operational_delivery_status": "AUTHENTICATED_TEST_JOURNEY_PASSED_WITH_DETERMINISTIC_SHARED_AGENT_TEST_ADAPTER",
+  "delivery_evidence": {
+    "workflow_run_id": 51469174864,
+    "workflow_url": "https://github.com/PDS-David/sts-school-app/actions/runs/51469174864",
+    "tested_commit": "2b1911cf8caf2a3dbe19204a595cb610f32084c0",
+    "test_file": "tests/ss1/biology.authenticated-journey.postgres.integration.test.mts",
+    "test_summary": "3 passed, 0 failed, 0 skipped; backend build passed.",
+    "provider_served": "shared-agent-service (local deterministic integration-test adapter)",
+    "provider_requests": 1,
+    "demonstrated": [
+      "authenticated SS1 student roster authorization",
+      "approved Biology lesson/topic access",
+      "AI lesson route generation and lesson cache persistence",
+      "five practice questions with deterministic answer marking and explanations",
+      "progress write and retrieval for the same learner",
+      "second SS1 learner cannot see the first learner's progress",
+      "JSS3 learner is denied SS1 Biology detail, generation and progress endpoints"
+    ],
+    "limits": [
+      "The provider was a local deterministic shared-agent-service test adapter, not a live Gemini call.",
+      "Production credentials, deployed provider routing and production database were not exercised.",
+      "The approval remains limited to the exact package commit/blob and does not apply to the October 2025 NERDC package."
+    ]
+  }
 }
