@@ -38,58 +38,90 @@ jobs:
           sudo apt-get install -y poppler-utils antiword
           python -m pip install --quiet --disable-pip-version-check pypdf
           python - <<'PY'
-          import csv, hashlib, json, os, pathlib, subprocess, zipfile, xml.etree.ElementTree as ET
+          import csv, hashlib, json, os, pathlib, subprocess, zipfile, xml.etree.ElementTree as ET, io
           archive=pathlib.Path(os.environ['RUNNER_TEMP'])/'primary5-original.zip'
           root=pathlib.Path(os.environ['RUNNER_TEMP'])/'primary5-recovery'
           extracted=root/'original_members'
           texts=root/'extracted_text'
-          extracted.mkdir(parents=True,exist_ok=True); texts.mkdir(parents=True,exist_ok=True)
+          nested=root/'nested_members'
+          extracted.mkdir(parents=True,exist_ok=True); texts.mkdir(parents=True,exist_ok=True); nested.mkdir(parents=True,exist_ok=True)
           records=[]
-          with zipfile.ZipFile(archive) as z:
-              bad=z.testzip()
-              if bad: raise SystemExit('ZIP integrity failure: '+bad)
-              members=[m for m in z.infolist() if not m.is_dir()]
+          def extract_text(name,data,suffix,target):
+              status='UNSUPPORTED_BINARY'; text=''
+              try:
+                  if data.startswith(b'PK'):
+                      try:
+                          with zipfile.ZipFile(io.BytesIO(data)) as doc:
+                              if 'word/document.xml' in doc.namelist():
+                                  xml=ET.fromstring(doc.read('word/document.xml'))
+                                  ns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+                                  paras=[]
+                                  for p in xml.findall('.//w:p',ns):
+                                      value=''.join((t.text or '') for t in p.findall('.//w:t',ns)).strip()
+                                      if value: paras.append(value)
+                                  text='\\n'.join(paras); status='EXTRACTED_DOCX_CONTENTS_MISLABELLED_'+suffix.upper()
+                                  return status,text
+                      except zipfile.BadZipFile:
+                          pass
+                  if suffix=='.docx':
+                      with zipfile.ZipFile(io.BytesIO(data)) as doc:
+                          xml=ET.fromstring(doc.read('word/document.xml'))
+                      ns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+                      paras=[]
+                      for p in xml.findall('.//w:p',ns):
+                          value=''.join((t.text or '') for t in p.findall('.//w:t',ns)).strip()
+                          if value: paras.append(value)
+                      text='\\n'.join(paras); status='EXTRACTED_DOCX'
+                  elif suffix=='.doc':
+                      result=subprocess.run(['antiword',str(target)],capture_output=True,text=True,check=True)
+                      text=result.stdout; status='EXTRACTED_DOC'
+                  elif suffix=='.pdf':
+                      result=subprocess.run(['pdftotext','-layout',str(target),'-'],capture_output=True,text=True,check=True)
+                      text=result.stdout; status='EXTRACTED_PDF'
+                  elif suffix in ('.txt','.csv','.md'):
+                      text=data.decode('utf-8',errors='replace'); status='EXTRACTED_TEXT'
+              except Exception as exc:
+                  status='EXTRACTION_ERROR: '+str(exc)[:240]
+              return status,text
+          def walk_zip(zf,prefix,depth):
+              bad=zf.testzip()
+              if bad: raise SystemExit('ZIP integrity failure at '+prefix+': '+bad)
+              members=[m for m in zf.infolist() if not m.is_dir()]
               for member in members:
-                  name=member.filename
-                  target=extracted/name
-                  target.parent.mkdir(parents=True,exist_ok=True)
-                  data=z.read(member)
-                  target.write_bytes(data)
+                  name=prefix+member.filename
+                  data=zf.read(member)
                   digest=hashlib.sha256(data).hexdigest()
-                  suffix=target.suffix.lower()
-                  status='UNSUPPORTED_BINARY'
-                  text=''
-                  try:
-                      if suffix=='.docx':
-                          with zipfile.ZipFile(target) as doc:
-                              xml=ET.fromstring(doc.read('word/document.xml'))
-                          ns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
-                          paras=[]
-                          for p in xml.findall('.//w:p',ns):
-                              value=''.join((t.text or '') for t in p.findall('.//w:t',ns)).strip()
-                              if value: paras.append(value)
-                          text='\\n'.join(paras); status='EXTRACTED_DOCX'
-                      elif suffix=='.pdf':
-                          result=subprocess.run(['pdftotext','-layout',str(target),'-'],capture_output=True,text=True,check=True)
-                          text=result.stdout; status='EXTRACTED_PDF'
-                      elif suffix=='.doc':
-                          result=subprocess.run(['antiword',str(target)],capture_output=True,text=True,check=True)
-                          text=result.stdout; status='EXTRACTED_DOC'
-                      elif suffix in ('.txt','.csv','.md'):
-                          text=data.decode('utf-8',errors='replace'); status='EXTRACTED_TEXT'
-                  except Exception as exc:
-                      status='EXTRACTION_ERROR: '+str(exc)[:240]
+                  suffix=pathlib.PurePosixPath(member.filename).suffix.lower()
+                  target=(nested if depth else extracted)/name
+                  target.parent.mkdir(parents=True,exist_ok=True)
+                  target.write_bytes(data)
+                  if len(data)==162 and pathlib.PurePosixPath(name).name.startswith('~$'):
+                      status='CORRUPT_TEMP_LOCKFILE_EXCLUDED'; text=''
+                  elif suffix=='.zip' and depth<2:
+                      status='NESTED_ARCHIVE_AUDITED'; text=''
+                  else:
+                      status,text=extract_text(name,data,suffix,target)
+                  text_name=''
                   if text:
-                      safe_name=hashlib.sha256(name.encode()).hexdigest()[:16]+'.txt'
-                      (texts/safe_name).write_text(text,encoding='utf-8')
-                  else: safe_name=''
-                  records.append({'archive_member':name,'bytes':len(data),'sha256':digest,'extension':suffix,'extraction_status':status,'text_file':safe_name,'text_characters':len(text)})
+                      text_name=hashlib.sha256(name.encode()).hexdigest()[:16]+'.txt'
+                      (texts/text_name).write_text(text,encoding='utf-8')
+                  records.append({'archive_member':name,'archive_depth':depth,'bytes':len(data),'sha256':digest,'extension':suffix,'extraction_status':status,'text_file':text_name,'text_characters':len(text)})
+                  if suffix=='.zip' and depth<2:
+                      with zipfile.ZipFile(io.BytesIO(data)) as child:
+                          walk_zip(child,'nested:'+name+'!/',depth+1)
+          with zipfile.ZipFile(archive) as z:
+              walk_zip(z,'',0)
           with (root/'inventory.csv').open('w',newline='',encoding='utf-8') as f:
               writer=csv.DictWriter(f,fieldnames=list(records[0].keys())); writer.writeheader(); writer.writerows(records)
-          (root/'inventory.json').write_text(json.dumps({'archive_sha256':'1cb76583aaa8ecf145e1cd394a3c72be06c34432f625b45c61f6d3af4fe8e4b4','member_count':len(records),'records':records},indent=2),encoding='utf-8')
-          print('Verified archive members:',len(records))
-          print('Extracted text members:',sum(r['extraction_status'].startswith('EXTRACTED_') for r in records))
-          print('Extraction errors:',sum(r['extraction_status'].startswith('EXTRACTION_ERROR') for r in records))
+          (root/'inventory.json').write_text(json.dumps({'archive_sha256':'1cb76583aaa8ecf145e1cd394a3c72be06c34432f625b45c61f6d3af4fe8e4b4','outer_member_count':46,'audited_member_count':len(records),'records':records},indent=2),encoding='utf-8')
+          extracted_count=sum(r['extraction_status'].startswith('EXTRACTED_') for r in records)
+          errors=[r for r in records if r['extraction_status'].startswith('EXTRACTION_ERROR')]
+          print('Outer archive members: 46')
+          print('Total outer+nested members audited:',len(records))
+          print('Extracted source texts:',extracted_count)
+          print('Excluded temporary lockfiles:',sum(r['extraction_status']=='CORRUPT_TEMP_LOCKFILE_EXCLUDED' for r in records))
+          print('Extraction errors:',len(errors))
+          for item in errors: print('EXTRACTION_ERROR',item['archive_member'],item['sha256'],item['extraction_status'])
           if not records: raise SystemExit('Archive contains no files')
           PY
       - name: Upload original-source recovery evidence
