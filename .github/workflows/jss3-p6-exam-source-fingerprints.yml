@@ -19,8 +19,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install backend test dependencies
+        run: npm install --prefix backend
       - name: Validate fail-closed exam registers
-        run: node --import tsx --test tests/exam-prep-primary6-jss3-register.test.mts
+        working-directory: backend
+        run: node --import tsx --test ../tests/exam-prep-primary6-jss3-register.test.mts
       - name: Download and fingerprint official exam documents
         shell: bash
         run: |
