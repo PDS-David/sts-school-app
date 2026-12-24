@@ -59,8 +59,17 @@ function sourceHeadingFor(sourceId, topic, officialPage) {
 }
 
 function sourceHeadingMatchFor(sourceId, topic, officialPage) {
+  // JSS1 English page 6's PDF text layer interleaves the first-column topic across
+  // multiple table rows. Match its distinctive first-column prefix, then retain
+  // the existing exact printed-page and page-uniqueness checks.
+  if (sourceId === 'JSS1_ENGLISH' && officialPage === '6' && topic === 'Reading Passages to Answer Literal, Inferential and Critical Questions') {
+    return 'Answer Literal,';
+  }
   if (sourceId === 'SS1_ENGLISH' && officialPage === '14' && topic === 'Register: Entrepreneurship') {
     return 'Register: Entrepreneurs hip';
+  }
+  if (sourceId === 'SS1_ENGLISH' && officialPage === '28' && topic === 'Noun Phrase') {
+    return 'Nouns Phrase';
   }
   return sourceHeadingFor(sourceId, topic, officialPage);
 }
@@ -68,9 +77,15 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
 function findTopicHeading(lines, title) {
   const wanted = normalize(title);
   const compactWanted = wanted.replace(/\s+/g, '');
+  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMAN(?:CE)?\b/i.test(line));
+  const header = headerIndex >= 0 ? lines[headerIndex] : '';
+
+  // A plain line may contain the heading followed by another column only
+  // when no TOPIC/PERFORMANCE table header is available to isolate columns.
   const direct = lines.findIndex(line => {
     const candidate = normalize(line);
     if (!candidate) return false;
+    if (headerIndex >= 0) return false;
     if (candidate === wanted) return true;
     if (wanted.split(' ').length === 1) {
       const raw = line.trimStart();
@@ -80,40 +95,45 @@ function findTopicHeading(lines, title) {
   });
   if (direct >= 0) return direct;
 
-  // NERDC's PDF tables wrap long topic titles inside the first (TOPIC) column.
-  // Reassemble only that column, never the adjacent objectives/content columns.
-  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMANCE\b/i.test(line));
-  const header = headerIndex >= 0 ? lines[headerIndex] : '';
+  // Reassemble only the TOPIC column. Exact equality and the continuation
+  // guard prevent a short heading such as "Registers" matching a longer
+  // heading whose next first-column fragment begins with "(...)".
   const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
-    const matches = ['Pupils should', 'Students should', 'Learners should']
+    const matches = ['Pupils should', 'Students should', 'Student should', 'Learners should']
       .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
-      .filter(position => position >= 0);
+      .filter(position => position > 0);
     return matches.length ? Math.min(...matches) : -1;
   }).filter(position => position >= 0);
-  const columnEnd = objectiveStarts[0] ?? (header ? header.search(/\bPERFORMANCE\b/i) : -1);
+  const columnEnd = objectiveStarts.length ? Math.min(...objectiveStarts) : (header ? (header.search(/\bPERFORMANCE\b/i) >= 0 ? header.search(/\bPERFORMANCE\b/i) : header.search(/\bPERFORMAN\b/i)) : -1);
   if (columnEnd <= 0) return -1;
-  const cells = lines.map(line => line.slice(0, columnEnd).trim());
+  const cleanTopicCell = value => {
+    let cleaned = value.replace(/\s+(?:able\s+to:|to:)\s*$/i, '').trim();
+    if (!/\d$/.test(wanted)) cleaned = cleaned.replace(/\s+\d+\.?\s*$/, '');
+    if (!wanted.includes(' a ')) cleaned = cleaned.replace(/\s+a$/i, '');
+    return cleaned.trim();
+  };
+  const cells = lines.map(line => cleanTopicCell(line.slice(0, columnEnd)));
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
     const fragments = [];
-    for (let end = start; end < Math.min(cells.length, start + 8); end++) {
+    for (let end = start; end < Math.min(cells.length, start + 32); end++) {
       if (cells[end]) fragments.push(cells[end]);
       const candidate = normalize(fragments.join(' '));
       const compactCandidate = candidate.replace(/\s+/g, '');
-      if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' ')) || compactCandidate === compactWanted || compactCandidate.startsWith(compactWanted)) return start;
+      const nextCell = cells.slice(end + 1, Math.min(cells.length, end + 5)).find(Boolean);
+      const continuesHeading = Boolean(nextCell && /^[([{]/.test(nextCell));
+      if (!continuesHeading && (candidate === wanted || compactCandidate === compactWanted)) return start;
     }
   }
-  // Some NERDC PDF text layers split a single word across adjacent cells
-  // (for example, "Basic s of Robotics"). If the table-column pass cannot
-  // locate the heading, retry across a short sequence of adjacent lines with
-  // whitespace removed; page-level uniqueness and printed-page checks still
-  // prevent ambiguous topic mappings.
+
+  // Fallback for text layers that split a word across adjacent lines. It is
+  // still exact after whitespace removal; prefix-only matches are rejected.
   for (let start = 0; start < lines.length; start++) {
     const fragments = [];
     for (let end = start; end < Math.min(lines.length, start + 6); end++) {
       if (lines[end].trim()) fragments.push(lines[end].trim());
       const candidate = normalize(fragments.join(' ')).replace(/\s+/g, '');
-      if (candidate.startsWith(compactWanted)) return start;
+      if (candidate === compactWanted) return start;
     }
   }
   return -1;
@@ -203,7 +223,9 @@ for (const source of sources) {
   if (data.length !== source.count) throw new Error(`${source.id}: CSV has ${data.length} topics; expected ${source.count}`);
   const pdfText = readFileSync(path.join(textDir, `${source.id}.txt`), 'utf8');
   const pdfPages = extractPdfPages(pdfText);
-  const pageAssignments = data.map(row => {
+  const unresolvedTopics = [];
+  const pageAssignments = [];
+  for (const row of data) {
     const topic = row[index.topic];
     const tocPage = row[index.official_page];
     const matchTitle = sourceHeadingMatchFor(source.id, topic, tocPage);
@@ -222,18 +244,42 @@ for (const source of sources) {
     const nextPrintedPageMatches = matchingPages.filter(pdfPage =>
       Number(pdfPage.printed_page) === Number(tocPage) + 1
     );
-    const selectedPages = printedPageMatches.length === 1 ? printedPageMatches
-      : previousPrintedPageMatches.length === 1 ? previousPrintedPageMatches
-      : nextPrintedPageMatches.length === 1 ? nextPrintedPageMatches
-      : matchingPages;
+    // Prefer a detailed teaching page over a TOC/overview page that repeats
+    // the title but contains no substantive Learning Outcome material.
+    const substantivePages = matchingPages.filter(pdfPage =>
+      pdfPage.page_text.length > 500 &&
+      pdfPage.blocks.some(block => block.source_material.trim().length > 500)
+    );
+    const candidatePages = substantivePages.length ? substantivePages : matchingPages;
+    const substantiveExact = candidatePages.filter(pdfPage =>
+      String(pdfPage.printed_page ?? '').trim() === String(tocPage).trim()
+    );
+    const substantivePrevious = candidatePages.filter(pdfPage =>
+      Number(pdfPage.printed_page) === Number(tocPage) - 1
+    );
+    const substantiveNext = candidatePages.filter(pdfPage =>
+      Number(pdfPage.printed_page) === Number(tocPage) + 1
+    );
+    const selectedPages = substantiveExact.length === 1 ? substantiveExact
+      : substantivePrevious.length === 1 ? substantivePrevious
+      : substantiveNext.length === 1 ? substantiveNext
+      : candidatePages;
     if (selectedPages.length !== 1) {
-      throw new Error(source.id + ': topic "' + topic + '" on TOC page ' + tocPage +
-        ' matched ' + matchingPages.length + ' PDF pages by exact topic-column heading; printed-page matches: ' +
-        printedPageMatches.length + ' exact, ' + previousPrintedPageMatches.length + ' one page earlier, ' +
-        nextPrintedPageMatches.length + ' one page later. Refusing ambiguous or missing mapping.');
+      unresolvedTopics.push({
+        source_id: source.id,
+        topic,
+        official_page: tocPage,
+        match_title: matchTitle,
+        reason: matchingPages.length === 0 ? 'NO_EXACT_TOPIC_HEADING_MATCH' : 'AMBIGUOUS_TOPIC_HEADING_MATCH',
+        matching_pdf_page_count: candidatePages.length,
+        exact_printed_page_match_count: substantiveExact.length,
+        previous_printed_page_match_count: substantivePrevious.length,
+        next_printed_page_match_count: substantiveNext.length,
+      });
+      continue;
     }
-    return { row, pageMaterial: selectedPages[0], matchTitle };
-  });
+    pageAssignments.push({ row, pageMaterial: selectedPages[0], matchTitle });
+  }
 
   const pageGroups = new Map();
   for (const assignment of pageAssignments) {
@@ -252,10 +298,30 @@ for (const source of sources) {
     const tocPage = pageRows[0][index.official_page];
     const combinedMaterial = pageMaterial.page_text;
     const mapped = splitPageBlock(combinedMaterial, pageRows, source.id, tocPage, index);
+    const usable = mapped.filter(item => item.sourceMaterial.trim().length > 500);
+    for (const item of mapped.filter(item => item.sourceMaterial.trim().length <= 500)) {
+      const row = item.row;
+      const topic = row[index.topic];
+      const officialPage = row[index.official_page];
+      const printedPage = String(pageMaterial.printed_page ?? '').trim();
+      unresolvedTopics.push({
+        source_id: source.id,
+        topic,
+        official_page: officialPage,
+        match_title: sourceHeadingMatchFor(source.id, topic, officialPage),
+        reason: 'INSUFFICIENT_SOURCE_MATERIAL',
+        matching_pdf_page_count: 1,
+        exact_printed_page_match_count: printedPage === String(officialPage).trim() ? 1 : 0,
+        previous_printed_page_match_count: Number(printedPage) === Number(officialPage) - 1 ? 1 : 0,
+        next_printed_page_match_count: Number(printedPage) === Number(officialPage) + 1 ? 1 : 0,
+        source_material_character_count: item.sourceMaterial.trim().length,
+      });
+    }
+    if (usable.length === 0) continue;
     const blockIndices = pageMaterial.blocks.map(block => block.source_block_index);
     blockIndices.forEach(blockIndex => mappedBlockIndices.add(blockIndex));
     mappedPageIndices.add(pdfPageIndex);
-    for (const item of mapped) {
+    for (const item of usable) {
       const row = item.row;
       const topic = row[index.topic];
       const outcomeMatches = [...item.sourceMaterial.matchAll(/^\s*Learning\s+Outcomes?\s*:\s*([^\r\n]+)/gim)];
@@ -300,8 +366,11 @@ for (const source of sources) {
     edition: metadata[index.edition],
     source_url: metadata[index.source_url],
     binary_sha256: metadata[index.binary_sha256],
-    extraction_method: 'pdftotext -layout; each TOC topic is mapped to exactly one PDF page by its topic-column heading; all Learning Outcome blocks on that page are retained; shared pages are split at distinct headings; unmatched pages are preserved separately',
-    topic_count: topics.length,
+    extraction_method: 'pdftotext -layout; each mapped TOC topic is assigned only by an exact topic-column heading and unique printed-page match; unresolved topics are recorded separately and never assigned to a page without an exact match; all Learning Outcome blocks on mapped pages are retained',
+    topic_count: data.length,
+    mapped_topic_count: topics.length,
+    unresolved_topic_count: unresolvedTopics.length,
+    unresolved_topics: unresolvedTopics,
     mapped_page_count: mappedPageIndices.size,
     extracted_block_count: extractedBlockCount,
     mapped_block_count: mappedBlockCount,
@@ -311,7 +380,7 @@ for (const source of sources) {
   };
   const outputPath = path.join(outputDir, `${source.id}.json`);
   writeFileSync(outputPath, JSON.stringify(document, null, 2) + '\n');
-  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: topics.length, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: outputPath });
+  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: data.length, mapped_topic_count: topics.length, unresolved_topic_count: unresolvedTopics.length, unresolved_topics: unresolvedTopics, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: path.posix.join('docs/curriculum/nerdc-source-material', `${source.id}.json`) });
 }
 
 writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JSON.stringify({
@@ -319,9 +388,11 @@ writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JS
   generated_at: new Date().toISOString(),
   source_count: audit.length,
   topic_count: audit.reduce((sum, source) => sum + source.topic_count, 0),
+  mapped_topic_count: audit.reduce((sum, source) => sum + source.mapped_topic_count, 0),
+  unresolved_topic_count: audit.reduce((sum, source) => sum + source.unresolved_topic_count, 0),
   extracted_block_count: audit.reduce((sum, source) => sum + source.extracted_block_count, 0),
   mapped_block_count: audit.reduce((sum, source) => sum + source.mapped_block_count, 0),
   unmapped_block_count: audit.reduce((sum, source) => sum + source.unmapped_block_count, 0),
   sources: audit,
 }, null, 2) + '\n');
-console.log(`Generated ${audit.length} source-material files for ${audit.reduce((sum, source) => sum + source.topic_count, 0)} topics.`);
+console.log(`Generated ${audit.length} source-material files for ${audit.reduce((sum, source) => sum + source.topic_count, 0)} topic records: ${audit.reduce((sum, source) => sum + source.mapped_topic_count, 0)} mapped and ${audit.reduce((sum, source) => sum + source.unresolved_topic_count, 0)} unresolved.`);

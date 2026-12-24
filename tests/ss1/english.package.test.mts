@@ -47,6 +47,24 @@ test('Authored lessons have exact UTF-8 body hashes, unique identities and compl
   }
 });
 
+test('NERDC SS1 English mood, tone and purpose supplement covers all five outcomes with original passages and keyed practice', () => {
+  const p = packageSchema.parse(raw);
+  const lesson = p.lessons.find(item => item.id === 'SUP-SS1-ENGLISH-MOOD-TONE-PURPOSE-T1');
+  assert(lesson);
+  assert.equal(lesson.objectives.length, 5);
+  assert.match(lesson.body, /MOOD/);
+  assert.match(lesson.body, /TONE/);
+  assert.match(lesson.body, /PURPOSE/);
+  assert.match(lesson.body, /WORKED ORIGINAL PASSAGE/);
+  assert.match(lesson.body, /COMPARE WITH A DIFFERENT TONE/);
+  assert.match(lesson.body, /ORAL READING/);
+  assert.equal(lesson.practice.length, 6);
+  assert(lesson.practice.some(question => /Oral activity/i.test(question.question)));
+  assert(lesson.provenance.some(source => source.url === 'https://lmis.nerdcportals.com.ng/sss_1/necurrdc/1.pdf' && /printed page 29/i.test(source.locator)));
+  assert.equal(lesson.state.content_approval, 'PENDING');
+  assert.equal(lesson.state.implementation, 'IMPLEMENTED');
+});
+
 test('All 24 correction records preserve exact source/body identity and bind a same-term replacement', () => {
   // This checks binding identity only; inactive correction scope and owner approval remain separate.
   const p = packageSchema.parse(raw);
@@ -75,7 +93,7 @@ test('All 24 correction records preserve exact source/body identity and bind a s
   }
 });
 
-test('All 152 English lessons carry the repository owner attestation; verification remains separate and deferred', () => {
+test('The 152 previously approved English lessons retain their owner attestation; the new NERDC supplement remains separately identified', () => {
   const p = packageSchema.parse(raw);
   const approvalRegister = readFileSync(
     new URL('../../docs/ss1/work/microtasks/english/OWNER_APPROVAL_20261111.md', import.meta.url),
@@ -84,9 +102,17 @@ test('All 152 English lessons carry the repository owner attestation; verificati
   const approved = p.lessons.filter(lesson => lesson.state.content_approval === 'APPROVED');
   const pending = p.lessons.filter(lesson => lesson.state.content_approval === 'PENDING');
   assert.equal(p.package_status, 'IMPLEMENTED');
-  assert.equal(p.lessons.length, 152);
+  assert.equal(p.lessons.length, 153);
   assert.equal(approved.length, 152);
-  assert.equal(pending.length, 0);
+  assert.equal(pending.length, 1);
+  const newSupplement = p.lessons.find(lesson => lesson.id === 'SUP-SS1-ENGLISH-MOOD-TONE-PURPOSE-T1');
+  assert(newSupplement);
+  assert.equal(newSupplement.state.content_approval, 'PENDING');
+  assert.equal(newSupplement.state.approval_reference, null);
+  assert.equal(newSupplement.state.implementation, 'IMPLEMENTED');
+  assert.equal(newSupplement.state.verification, 'DEFERRED');
+  assert.equal(newSupplement.term, '1st Term');
+  assert.equal(p.open_items.some(item => item.id === 'NERDC-SS1-ENGLISH-P29-TERM-ALLOCATION'), true);
   assert.equal(p.open_items.some(item => item.id === 'ENGLISH-CONTENT-APPROVAL'), false);
   assert.equal(p.open_items.some(item => item.blocks_delivery), false);
   for (const lesson of approved) {

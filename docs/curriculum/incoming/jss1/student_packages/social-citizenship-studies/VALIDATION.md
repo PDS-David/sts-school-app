@@ -45,9 +45,10 @@ The lesson register maps all 29 NERDC topics across four source themes:
 ## 4. Release limitations
 
 - The source bundle gives topic order but does not allocate topics to terms or weeks. School timetable alignment remains unassigned.
-- Subject-lead review and a formal mapping decision between revised Social and Citizenship Studies and any legacy Social Studies/Civic Education subjects remain required before student delivery.
+- The revised subject is represented as its own canonical secondary subject; it is not silently merged into legacy Social Studies or Civic Education.
+- No school term/week is inferred from NERDC. The topic is delivered as term-unassigned content and remains subject to the app's existing student PIN and sequence controls.
 - Sensitive disclosures must be handled through school safeguarding procedures and official referral pathways.
-- No database write, production import, deployment or student-facing release has occurred.
+- Student-facing database activation and deployment are tracked separately from this content validation.
 
 ## 5. Teacher verification sources
 

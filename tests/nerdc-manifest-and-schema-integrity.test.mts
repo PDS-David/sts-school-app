@@ -122,7 +122,24 @@ test('committed audit and bundles agree with each other and with the pinned PDF 
   let topics = 0;
   for (const file of bundleFiles) {
     const doc = JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
-    assert.equal(doc.topic_count, doc.topics.length, doc.source_id + ': topic_count differs from topics[]');
+    const unresolvedTopics = Array.isArray(doc.unresolved_topics) ? doc.unresolved_topics : [];
+    assert.equal(doc.mapped_topic_count, doc.topics.length, doc.source_id + ': mapped_topic_count differs from topics[]');
+    assert.equal(doc.unresolved_topic_count, unresolvedTopics.length, doc.source_id + ': unresolved_topic_count differs from unresolved_topics[]');
+    assert.equal(doc.topic_count, doc.topics.length + unresolvedTopics.length, doc.source_id + ': topic_count differs from mapped plus unresolved topic records');
+    for (const unresolved of unresolvedTopics) {
+      assert.equal(unresolved.source_id, doc.source_id, doc.source_id + ': unresolved topic source identity mismatch');
+      assert.ok(unresolved.topic && unresolved.official_page, doc.source_id + ': unresolved topic must retain its official TOC identity');
+      assert.ok(
+        ['NO_EXACT_TOPIC_HEADING_MATCH', 'AMBIGUOUS_TOPIC_HEADING_MATCH', 'INSUFFICIENT_SOURCE_MATERIAL'].includes(unresolved.reason),
+        doc.source_id + ': unresolved topic must retain a recognized source audit reason',
+      );
+      if (unresolved.reason === 'INSUFFICIENT_SOURCE_MATERIAL') {
+        assert.ok(unresolved.source_material_character_count > 0 && unresolved.source_material_character_count <= 500);
+        assert.equal(unresolved.matching_pdf_page_count, 1);
+      } else {
+        assert.equal(unresolved.matching_pdf_page_count, 0, doc.source_id + ': no exact heading match must not be assigned to an unverified page');
+      }
+    }
     const entry = audit.sources.find((s: { source_id: string }) => s.source_id === doc.source_id);
     assert.ok(entry, doc.source_id + ': missing from audit');
     assert.equal(entry.topic_count, doc.topic_count, doc.source_id + ': audit topic_count differs from bundle');

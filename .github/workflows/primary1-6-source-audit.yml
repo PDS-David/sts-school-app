@@ -4,6 +4,8 @@ name: Primary 1-6 Source Audit Tests
 # Tracks all grade/subject slots in the Primary 1-6 source-status register.
 # Verifies reconstructed Primary and stored JSS/SS1 source ZIPs against original SHA-256.
 # Also tests the revised JSS1 NERDC source-topic register.
+# Records all exact-heading failures explicitly; unresolved topics remain unavailable to importer staging.
+# Topic-column boundaries use the header and the first numbered objective rows, never whole-table text.
 
 on:
   push:
@@ -60,6 +62,7 @@ on:
       - 'tests/secondary-nerdc-register.test.mts'
       - 'docs/curriculum/nerdc-source-material/**'
       - 'docs/curriculum/jss1-jss2-revised/**'
+      - 'scripts/build-nerdc-topic-source-material.mjs'
       - 'tests/nerdc-topic-source-material.test.mjs'
       - 'tests/nerdc-source-material-import.test.mts'
       - 'tests/nerdc-manifest-and-schema-integrity.test.mts'
@@ -86,22 +89,37 @@ concurrency:
 
 jobs:
   verify-primary1-6-source-audit:
+    # Run repository-side extraction/inventory tests even when the external NERDC host is unavailable.
+    # The independent fingerprint job remains visible and must still pass for fresh-download verification.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install backend dependencies
         run: npm install --prefix backend
+      - name: Verify committed source bundle fingerprints and provenance
+        run: |
+          node --test tests/nerdc-topic-source-material.test.mjs
       - name: Run Primary 1-6 source-resolution and inventory tests
         working-directory: backend
         run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts ../tests/secondary-nerdc-register.test.mts ../tests/nerdc-topic-source-material.test.mjs ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts
       - name: Build backend
         run: npm run build --prefix backend
+      - name: Upload committed source bundles and aggregate audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nerdc-committed-topic-source-bundles
+          path: docs/curriculum/nerdc-source-material/
+          if-no-files-found: error
+          retention-days: 30
 
   verify-primary-source-archives:
     runs-on: ubuntu-latest

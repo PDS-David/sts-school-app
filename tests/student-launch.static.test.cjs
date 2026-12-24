@@ -16,8 +16,8 @@ test('PIN and sequence enforcement use the persisted policy while preserving fre
   const policy = read('backend/src/utils/learningAccessPolicy.ts');
   assert.match(learning, /policy\?\.termPinEnforced/);
   assert.match(learning, /policy\?\.curriculumSequenceEnforced/);
-  assert.match(learning, /!termPinEnforced\(req\.learningAccessPolicy\) \|\| redeemedTermLabels\.has/);
-  assert.match(learning, /!termPinEnforced\(req\.learningAccessPolicy\) \|\| !!pinRows\[0\]/);
+  assert.match(learning, /termPinAllowsTopic\(group\[0\]\.term_label, redeemedTermLabels, pinEnforced, currentTermLabel/);
+  assert.match(learning, /termPinAllowsTopic\(topic\.term_label, redeemedTerms, pinEnforced, currentTermLabel/);
   assert.match(policy, /stored\?\.free_launch_mode \?\? true/);
   assert.match(policy, /termPinEnforced: !freeLaunchMode && requestedTermPin/);
   assert.match(policy, /curriculumSequenceEnforced: !freeLaunchMode && requestedSequence/);

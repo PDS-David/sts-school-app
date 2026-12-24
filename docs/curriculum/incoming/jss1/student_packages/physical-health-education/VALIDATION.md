@@ -47,8 +47,9 @@ The objective register maps each source topic to a lesson covering its stated le
 
 - The NERDC source gives topic order but no school term/week allocation. No timetable sequence is inferred.
 - Practical skills require teacher review, suitable facilities and equipment. Where a school lacks safe facilities, the skill must be taught through an approved demonstration or safe alternative rather than an unsafe practical.
-- Subject-lead review, school timetable approval and a formal mapping decision between revised PHE and any legacy PHE subject remain required before student delivery.
-- No database write, production import, deployment or student-facing release has occurred.
+- No school term/week is inferred from NERDC. The topic is delivered as term-unassigned content and remains subject to the app's existing student PIN and sequence controls.
+- Practical skills require teacher supervision, suitable facilities and equipment. Where facilities are unavailable, use a safe demonstration or alternative; this is a classroom safety requirement, not a curriculum activation approval gate.
+- The student-facing database activation and deployment are tracked separately from this content validation.
 
 ## 5. Teacher verification references
 

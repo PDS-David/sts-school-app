@@ -27,6 +27,7 @@ import { resolveEnglishDelivery, safeEnglishTopic, safeEnglishSupplementTopic, r
 import { listStudentSs1Lessons, getStudentSs1Lesson, listStudentSs1Assets, readStudentSs1Asset, studentSs1LessonPreview, safeStudentSs1Lesson } from '../db/ss1/studentDelivery.js';
 import { listStudentSs23Units, listStudentSs23Subjects, getStudentSs23Unit, listStudentSs23Assets, readStudentSs23Asset, studentSs23UnitPreview, safeStudentSs23Unit, type Ss23ClassName } from '../db/ss23/studentDelivery.js';
 import { resolvePrimary4SourceDelivery, safePrimary4Topic, primary4WithdrawnAssessmentIds, primary4AssessmentDeliverable, retireStalePrimary4Cache } from '../utils/primary4Delivery.js';
+import { termPinAllowsTopic } from '../utils/termPinAccess.js';
 
 // Term PINs remain available, but enforcement starts only when explicitly enabled.
 // Read per request (value is constant in a running server) so tests can exercise PIN on and off in one process.
@@ -35,6 +36,15 @@ const termPinEnforced = (policy?: LearningAccessPolicyState) =>
   policy?.termPinEnforced ?? (!freeLaunchMode() && process.env.TERM_PIN_ENFORCED === 'true');
 const curriculumSequenceEnforced = (policy?: LearningAccessPolicyState) =>
   policy?.curriculumSequenceEnforced ?? (!freeLaunchMode() && process.env.CURRICULUM_SEQUENCE_ENFORCED === 'true');
+
+async function currentSchoolTermLabel(schoolCode: string | null | undefined): Promise<string | null> {
+  if (!schoolCode) return null;
+  const { rows } = await query(
+    'SELECT name FROM terms WHERE school_code=$1 AND is_current=true ORDER BY academic_year DESC, id DESC LIMIT 1',
+    [schoolCode],
+  );
+  return rows[0]?.name ?? null;
+}
 
 /** Strip teacher-only practice answers, marking guidance and source metadata before AI lesson grounding. */
 function curriculumTeachingSource(value: unknown): string | null {
@@ -269,10 +279,21 @@ async function studentTopicSequenceLocked(user: AuthUser, topic: any, policy?: L
   if (!studentId) return true;
   const { rows: group } = await query(
     `SELECT t.id, t.order_index, (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank
-       FROM topics t
-      WHERE t.school_code=$1 AND t.subject_id=$2 AND t.class_name IS NOT DISTINCT FROM $3
-        AND t.term_label IS NOT DISTINCT FROM $4 AND t.order_index IS NOT NULL
-      ORDER BY COALESCE((to_jsonb(t)->>'sequence_rank')::numeric, t.order_index) NULLS LAST, t.order_index NULLS LAST, t.created_at DESC`,
+        FROM topics t
+        JOIN subjects sub ON sub.id=t.subject_id
+       WHERE t.school_code=$1 AND t.subject_id=$2 AND t.class_name IS NOT DISTINCT FROM $3
+         AND t.term_label IS NOT DISTINCT FROM $4 AND t.order_index IS NOT NULL
+         AND NOT (
+           t.curriculum_source='LEGACY'
+           AND EXISTS (
+             SELECT 1 FROM nerdc_curriculum_packages active_package
+              WHERE active_package.school_code=t.school_code
+                AND active_package.class_name=t.class_name
+                AND active_package.subject_name=sub.name
+                AND active_package.status='ACTIVE'
+           )
+         )
+       ORDER BY COALESCE((to_jsonb(t)->>'sequence_rank')::numeric, t.order_index) NULLS LAST, t.order_index NULLS LAST, t.created_at DESC`,
     [topic.school_code, topic.subject_id, topic.class_name, topic.term_label],
   );
   const ids = group.map((row: any) => row.id);
@@ -282,7 +303,9 @@ async function studentTopicSequenceLocked(user: AuthUser, topic: any, policy?: L
   ]);
   const passedIds = new Set(completionRows.filter((row: any) => row.passed === true).map((row: any) => Number(row.topic_id)));
   const redeemedTerms = new Set(pinRows.map((row: any) => String(row.term_label)));
-  const pinOk = !termPinEnforced(policy) || redeemedTerms.has(String(topic.term_label));
+  const pinEnforced = termPinEnforced(policy);
+  const currentTermLabel = pinEnforced ? await currentSchoolTermLabel(topic.school_code) : null;
+  const pinOk = termPinAllowsTopic(topic.term_label, redeemedTerms, pinEnforced, currentTermLabel);
   return resolveSequenceGroup(group, passedIds, pinOk).get(Number(topic.id))?.locked ?? true;
 }
 
@@ -290,10 +313,20 @@ async function studentAssessmentTopicLocked(user: AuthUser, assessmentId: string
   if (user.role !== 'student') return false;
   const { rows: linkedTopics } = await query(
     `SELECT t.id, t.school_code, t.subject_id, t.class_name, t.term_label, t.order_index,
-            (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank
-       FROM topics t WHERE t.generated_assessment_id=$1`,
+             (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank,
+             (t.curriculum_source='LEGACY' AND EXISTS (
+               SELECT 1 FROM subjects sub
+               JOIN nerdc_curriculum_packages active_package
+                 ON active_package.school_code=t.school_code
+                AND active_package.class_name=t.class_name
+                AND active_package.subject_name=sub.name
+                AND active_package.status='ACTIVE'
+              WHERE sub.id=t.subject_id
+             )) AS superseded_by_active_package
+        FROM topics t WHERE t.generated_assessment_id=$1`,
     [assessmentId],
   );
+  if (linkedTopics.some((topic: any) => topic.superseded_by_active_package === true)) return true;
   for (const topic of linkedTopics) {
     if (await studentTopicSequenceLocked(user, topic, policy)) return true;
   }
@@ -863,6 +896,16 @@ router.get('/subjects', requirePerm('topics.read'), requireRole('student'), asyn
       JOIN subjects sub ON sub.id=t.subject_id AND sub.school_code=t.school_code
      WHERE t.school_code=$1
        AND (t.class_name IS NULL OR t.class_name=$2)
+       AND NOT (
+         t.curriculum_source='LEGACY'
+         AND EXISTS (
+           SELECT 1 FROM nerdc_curriculum_packages active_package
+            WHERE active_package.school_code=t.school_code
+              AND active_package.class_name=t.class_name
+              AND active_package.subject_name=sub.name
+              AND active_package.status='ACTIVE'
+         )
+       )
   `, [student.school_code, student.class_name]);
   const visibleTopics = rawTopics
     .map((topic: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(topic))), user.role))))
@@ -901,7 +944,17 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
   let sql = `SELECT t.*, sub.name AS subject_name
              FROM topics t
              JOIN subjects sub ON sub.id=t.subject_id
-             WHERE t.school_code=$1`;
+             WHERE t.school_code=$1
+               AND NOT (
+                 t.curriculum_source='LEGACY'
+                 AND EXISTS (
+                   SELECT 1 FROM nerdc_curriculum_packages active_package
+                    WHERE active_package.school_code=t.school_code
+                      AND active_package.class_name=t.class_name
+                      AND active_package.subject_name=sub.name
+                      AND active_package.status='ACTIVE'
+                 )
+               )`;
   const params: unknown[] = [sc];
 
   if (user.role === 'teacher') {
@@ -974,6 +1027,8 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
         [studentId],
       );
       const redeemedTermLabels = new Set(pinRows.map((r: any) => r.term_label));
+      const pinEnforced = termPinEnforced(req.learningAccessPolicy);
+      const currentTermLabel = pinEnforced ? await currentSchoolTermLabel(req.user!.school_code) : null;
 
       // Group only the ordered (order_index NOT NULL) topics, per
       // (subject_id, class_name, term_label), sorted by order_index — this
@@ -991,7 +1046,7 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
       const seqById = new Map<number, { locked: boolean; sequence_position: number | null; is_sequence_first: boolean }>();
       if (curriculumSequenceEnforced(req.learningAccessPolicy)) {
         for (const group of groups.values()) {
-          const pinOk = !termPinEnforced(req.learningAccessPolicy) || redeemedTermLabels.has(group[0].term_label);
+          const pinOk = termPinAllowsTopic(group[0].term_label, redeemedTermLabels, pinEnforced, currentTermLabel);
           for (const [id, r] of resolveSequenceGroup(group, passedIds, pinOk)) {
             if (r.locked) lockedIds.add(id);
             seqById.set(id, r);
@@ -1312,7 +1367,17 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
   const student = identity.student;
 
-  const { rows: tRows } = await query(`SELECT t.*, sub.name AS subject_name, COALESCE(to_jsonb(t)->>'term_label', term.name) AS curriculum_term_label, term.academic_year AS curriculum_academic_year, to_jsonb(t)->'learning_objectives' AS curriculum_learning_objectives FROM topics t LEFT JOIN subjects sub ON sub.id=t.subject_id LEFT JOIN terms term ON term.id=t.term_id AND term.school_code=t.school_code WHERE t.id=$1`, [req.params.id]);
+  const { rows: tRows } = await query(`SELECT t.*, sub.name AS subject_name, COALESCE(to_jsonb(t)->>'term_label', term.name) AS curriculum_term_label, term.academic_year AS curriculum_academic_year, to_jsonb(t)->'learning_objectives' AS curriculum_learning_objectives FROM topics t LEFT JOIN subjects sub ON sub.id=t.subject_id LEFT JOIN terms term ON term.id=t.term_id AND term.school_code=t.school_code WHERE t.id=$1
+     AND NOT (
+       t.curriculum_source='LEGACY'
+       AND EXISTS (
+         SELECT 1 FROM nerdc_curriculum_packages active_package
+          WHERE active_package.school_code=t.school_code
+            AND active_package.class_name=t.class_name
+            AND active_package.subject_name=sub.name
+            AND active_package.status='ACTIVE'
+       )
+     )`, [req.params.id]);
   const topic = tRows[0];
   if (!topic) return res.status(404).json({ error: 'Topic not found' });
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
@@ -1326,8 +1391,21 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   if (curriculumSequenceEnforced(req.learningAccessPolicy) && topic.order_index != null) {
     // Same resolver as GET /topics (Task 05) so the list and this direct guard cannot disagree.
     const { rows: siblingRows } = await query(
-      `SELECT id, order_index, (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank FROM topics t
-       WHERE school_code=$4 AND subject_id=$1 AND class_name=$2 AND term_label=$3 AND order_index IS NOT NULL`,
+      `SELECT t.id, t.order_index, (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank
+         FROM topics t
+         JOIN subjects sub ON sub.id=t.subject_id
+        WHERE t.school_code=$4 AND t.subject_id=$1 AND t.class_name=$2
+          AND t.term_label IS NOT DISTINCT FROM $3 AND t.order_index IS NOT NULL
+          AND NOT (
+            t.curriculum_source='LEGACY'
+            AND EXISTS (
+              SELECT 1 FROM nerdc_curriculum_packages active_package
+               WHERE active_package.school_code=t.school_code
+                 AND active_package.class_name=t.class_name
+                 AND active_package.subject_name=sub.name
+                 AND active_package.status='ACTIVE'
+            )
+          )`,
       [topic.subject_id, topic.class_name, topic.term_label, topic.school_code],
     );
     const { rows: passRows } = await query(
@@ -1335,10 +1413,13 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
       [student.id, siblingRows.map((r: any) => r.id)],
     );
     const { rows: pinRows } = await query(
-      'SELECT 1 FROM term_access_pins WHERE student_id=$1 AND term_label=$2 AND redeemed_at IS NOT NULL',
-      [student.id, topic.term_label],
+      'SELECT term_label FROM term_access_pins WHERE student_id=$1 AND redeemed_at IS NOT NULL',
+      [student.id],
     );
-    const pinOk = !termPinEnforced(req.learningAccessPolicy) || !!pinRows[0];
+    const redeemedTerms = new Set(pinRows.map((row: any) => String(row.term_label)));
+    const pinEnforced = termPinEnforced(req.learningAccessPolicy);
+    const currentTermLabel = pinEnforced ? await currentSchoolTermLabel(student.school_code) : null;
+    const pinOk = termPinAllowsTopic(topic.term_label, redeemedTerms, pinEnforced, currentTermLabel);
     const verdict = resolveSequenceGroup(siblingRows, new Set(passRows.map((r: any) => r.topic_id)), pinOk).get(topic.id);
     if (verdict?.locked) {
       return res.status(403).json({ error: verdict.is_sequence_first
@@ -1645,7 +1726,17 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
   if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
   const student = identity.student;
 
-  const { rows: tRows } = await query(`SELECT t.*, sub.name AS subject_name, COALESCE(to_jsonb(t)->>'term_label', term.name) AS curriculum_term_label, term.academic_year AS curriculum_academic_year, to_jsonb(t)->'learning_objectives' AS curriculum_learning_objectives FROM topics t LEFT JOIN subjects sub ON sub.id=t.subject_id LEFT JOIN terms term ON term.id=t.term_id AND term.school_code=t.school_code WHERE t.id=$1`, [req.params.id]);
+  const { rows: tRows } = await query(`SELECT t.*, sub.name AS subject_name, COALESCE(to_jsonb(t)->>'term_label', term.name) AS curriculum_term_label, term.academic_year AS curriculum_academic_year, to_jsonb(t)->'learning_objectives' AS curriculum_learning_objectives FROM topics t LEFT JOIN subjects sub ON sub.id=t.subject_id LEFT JOIN terms term ON term.id=t.term_id AND term.school_code=t.school_code WHERE t.id=$1
+     AND NOT (
+       t.curriculum_source='LEGACY'
+       AND EXISTS (
+         SELECT 1 FROM nerdc_curriculum_packages active_package
+          WHERE active_package.school_code=t.school_code
+            AND active_package.class_name=t.class_name
+            AND active_package.subject_name=sub.name
+            AND active_package.status='ACTIVE'
+       )
+     )`, [req.params.id]);
   const topic = tRows[0];
   if (!topic) return res.status(404).json({ error: 'Topic not found' });
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
@@ -1659,8 +1750,21 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
   if (curriculumSequenceEnforced(req.learningAccessPolicy) && topic.order_index != null) {
     // Same resolver as GET /topics (Task 05) so the list and this direct guard cannot disagree.
     const { rows: siblingRows } = await query(
-      `SELECT id, order_index, (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank FROM topics t
-       WHERE school_code=$4 AND subject_id=$1 AND class_name=$2 AND term_label=$3 AND order_index IS NOT NULL`,
+      `SELECT t.id, t.order_index, (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank
+         FROM topics t
+         JOIN subjects sub ON sub.id=t.subject_id
+        WHERE t.school_code=$4 AND t.subject_id=$1 AND t.class_name=$2
+          AND t.term_label IS NOT DISTINCT FROM $3 AND t.order_index IS NOT NULL
+          AND NOT (
+            t.curriculum_source='LEGACY'
+            AND EXISTS (
+              SELECT 1 FROM nerdc_curriculum_packages active_package
+               WHERE active_package.school_code=t.school_code
+                 AND active_package.class_name=t.class_name
+                 AND active_package.subject_name=sub.name
+                 AND active_package.status='ACTIVE'
+            )
+          )`,
       [topic.subject_id, topic.class_name, topic.term_label, topic.school_code],
     );
     const { rows: passRows } = await query(
@@ -1668,10 +1772,13 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
       [student.id, siblingRows.map((r: any) => r.id)],
     );
     const { rows: pinRows } = await query(
-      'SELECT 1 FROM term_access_pins WHERE student_id=$1 AND term_label=$2 AND redeemed_at IS NOT NULL',
-      [student.id, topic.term_label],
+      'SELECT term_label FROM term_access_pins WHERE student_id=$1 AND redeemed_at IS NOT NULL',
+      [student.id],
     );
-    const pinOk = !termPinEnforced(req.learningAccessPolicy) || !!pinRows[0];
+    const redeemedTerms = new Set(pinRows.map((row: any) => String(row.term_label)));
+    const pinEnforced = termPinEnforced(req.learningAccessPolicy);
+    const currentTermLabel = pinEnforced ? await currentSchoolTermLabel(student.school_code) : null;
+    const pinOk = termPinAllowsTopic(topic.term_label, redeemedTerms, pinEnforced, currentTermLabel);
     const verdict = resolveSequenceGroup(siblingRows, new Set(passRows.map((r: any) => r.topic_id)), pinOk).get(topic.id);
     if (verdict?.locked) {
       return res.status(403).json({ error: verdict.is_sequence_first

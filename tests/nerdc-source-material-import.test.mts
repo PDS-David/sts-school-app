@@ -7,6 +7,8 @@ import {
   canonicalSubjectName,
   classifyExistingPackage,
   classifyExistingStagedTopics,
+  buildNerdcTopicActivationRows,
+  activateStagedPackage,
   normalizeCurriculumLabel,
   parseArgs,
   readDocuments,
@@ -95,7 +97,7 @@ test('approved subject nomenclature is used without rewriting the PDF source tit
   assert.equal(canonicalSubjectName('P2_ISLAMIC_STUDIES', 'Islamic Studies (IRK)'), 'Islamic Studies');
   assert.equal(canonicalSubjectName('P1_ARABIC', 'Arabic Language (Optional)'), 'Arabic Language');
   assert.equal(canonicalSubjectName('P4_ENGLISH', 'English Studies'), 'English Studies');
-  assert.equal(canonicalSubjectName('JSS1_CRS', 'CRS'), 'CRS');
+  assert.equal(canonicalSubjectName('JSS1_CRS', 'CRS'), 'CRS/IRS');
   assert.equal(canonicalSubjectName('JSS1_ENGLISH', 'English Studies'), 'English Studies');
 });
 
@@ -119,6 +121,30 @@ test('a new fingerprinted package is ready to stage', () => {
   assert.equal(classifyExistingPackage(null, document, 'secondary', 'JSS 1', 'English Studies'), 'ready_to_stage');
 });
 
+test('a package with any unresolved topic mapping is blocked from staging', () => {
+  const unresolvedDocument = {
+    ...document,
+    topic_count: 2,
+    mapped_topic_count: 1,
+    unresolved_topic_count: 1,
+    unresolved_topics: [{
+      source_id: 'JSS1_ENGLISH',
+      topic: 'Unresolved topic',
+      official_page: '2',
+      match_title: 'Unresolved topic',
+      reason: 'NO_EXACT_TOPIC_HEADING_MATCH',
+      matching_pdf_page_count: 0,
+      exact_printed_page_match_count: 0,
+      previous_printed_page_match_count: 0,
+      next_printed_page_match_count: 0,
+    }],
+  };
+  assert.equal(
+    classifyExistingPackage(null, unresolvedDocument, 'secondary', 'JSS 1', 'English Studies'),
+    'source_mapping_unresolved',
+  );
+});
+
 test('an identical staged package is idempotent; an active package is recognized', () => {
   assert.equal(classifyExistingPackage(packageRow(), document, 'secondary', 'JSS 1', 'English Studies'), 'already_staged');
   assert.equal(classifyExistingPackage(packageRow({ status: 'ACTIVE' }), document, 'secondary', 'JSS 1', 'English Studies'), 'already_active');
@@ -135,26 +161,60 @@ test('staged topic rows must match every source record and preserve topic order'
   assert.equal(classifyExistingStagedTopics(document, [stagedTopic({ title: 'Different title' })]), 'topic_content_conflict');
 });
 
-test('the staging-only importer never creates, updates or deletes canonical legacy topic rows', () => {
+test('NERDC activation creates only source-linked NERDC rows and never overwrites or deletes legacy topics', () => {
   const source = readFileSync(new URL('../backend/src/db/importNerdcSourceMaterial.ts', import.meta.url), 'utf8');
   assert.match(source, /INSERT INTO nerdc_curriculum_packages/);
   assert.match(source, /INSERT INTO nerdc_curriculum_topics/);
-  assert.doesNotMatch(source, /INSERT INTO\\s+topics\\b/i);
-  assert.doesNotMatch(source, /UPDATE\\s+topics\\b/i);
-  assert.doesNotMatch(source, /DELETE FROM\\s+topics\\b/i);
-  assert.match(source, /activation is disabled in this staging-only increment/i);
+  assert.match(source, /INSERT INTO\s+topics\b/i);
+  assert.match(source, /curriculum_source, nerdc_package_id/i);
+  assert.match(source, /UPDATE nerdc_curriculum_topics SET topic_id/i);
+  assert.match(source, /UPDATE nerdc_curriculum_packages SET status='ACTIVE'/i);
+  assert.doesNotMatch(source, /UPDATE\s+topics\b/i);
+  assert.doesNotMatch(source, /DELETE FROM\s+topics\b/i);
+  assert.match(source, /termId: null/);
+  assert.match(source, /termLabel: null/);
 });
 
 
-test('package activation is rejected until a separate reviewed approval workflow exists', () => {
-  assert.throws(
-    () => parseArgs(['--apply', '--activate-package', 'P1_CCA']),
-    /activation is disabled in this staging-only increment/,
-  );
+test('no JSS1 source package is activatable without exact package-level owner approval', () => {
+  for (const sourceId of ['JSS1_CRS', 'JSS1_PHE', 'JSS1_SOCIAL_CITIZENSHIP']) {
+    assert.throws(
+      () => parseArgs(['--apply', '--activate-package', sourceId]),
+      /No exact owner-approved package release exists/,
+      sourceId,
+    );
+  }
   assert.equal(parseArgs([]).apply, false, 'default remains read-only');
   assert.equal(parseArgs(['--apply']).apply, true, 'staging writes still require explicit --apply');
 });
 
+test('direct source-package activation cannot bypass the owner-approval gate', async () => {
+  const calls: Array<{ sql: string; params: unknown[] }> = [];
+  const client = {
+    query: async (sql: string, params: unknown[] = []) => {
+      calls.push({ sql, params });
+      return { rows: [] };
+    },
+  };
+  const crsDocument = { ...document, source_id: 'JSS1_CRS' };
+  await assert.rejects(
+    () => activateStagedPackage(client, crsDocument as any),
+    /No exact owner-approved package release exists/,
+  );
+  assert.equal(calls.length, 0, 'activation must fail before any database query');
+});
+
+test('JSS1 subject catalogue migrations support CRS/IRS and Social and Citizenship Studies activation', () => {
+  const seed = readFileSync(new URL('../backend/src/db/seed.ts', import.meta.url), 'utf8');
+  const socialMigration = readFileSync(new URL('../backend/migrations/0037_seed_jss1_social_and_citizenship_studies.sql', import.meta.url), 'utf8');
+  const crsMigration = readFileSync(new URL('../backend/migrations/0038_canonicalize_staged_jss1_crs_package_subject.sql', import.meta.url), 'utf8');
+  assert.match(seed, /'Social and Citizenship Studies'/);
+  assert.match(socialMigration, /INSERT INTO subjects \(school_code, name\)/);
+  assert.match(socialMigration, /'secondary', 'Social and Citizenship Studies'/);
+  assert.match(crsMigration, /subject_name='CRS\/IRS'/);
+  assert.match(crsMigration, /status='STAGED'/);
+  assert.doesNotMatch(crsMigration, /status='ACTIVE'/, 'migration must not rewrite an already-active package');
+});
 
 test('the staging importer loads every committed Primary 1-2, Primary 4 and JSS bundle', async () => {
   const sourceDir = fileURLToPath(new URL('../docs/curriculum/nerdc-source-material/', import.meta.url));
@@ -186,12 +246,19 @@ test('the staging importer loads every committed Primary 1-2, Primary 4 and JSS 
     'P4_ENGLISH',
     'P4_MATHEMATICS',
     'JSS1_PHE',
+    'JSS1_CRS',
     'JSS1_ENGLISH',
     'JSS1_SOCIAL_CITIZENSHIP',
     'JSS2_NIGERIAN_HISTORY'
   ]);
-  assert.equal(documents.length, 29);
-  assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 426);
+  assert.equal(documents.length, 30);
+  assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 442);
+  const targetedJss1 = await readDocuments(sourceDir, ['JSS1_CRS', 'JSS1_PHE', 'JSS1_SOCIAL_CITIZENSHIP']);
+  assert.deepEqual(targetedJss1.map(item => item.source_id), ['JSS1_PHE', 'JSS1_CRS', 'JSS1_SOCIAL_CITIZENSHIP']);
+  await assert.rejects(readDocuments(sourceDir, ['SS1_ENGLISH']), /not in the committed source allowlist/);
+  const jss1Crs = documents.find(item => item.source_id === 'JSS1_CRS');
+  assert.equal(jss1Crs?.topic_count, 16);
+  assert.equal(jss1Crs?.topics.find(topic => topic.topic === 'Call to Repentance')?.official_page, '13');
   const p4English = documents.find(item => item.source_id === 'P4_ENGLISH');
   assert.equal(p4English?.topic_count, 19);
   assert.equal(p4English?.topics[0].topic, 'Simple Conversations/dialogues using appropriate modal auxiliaries');

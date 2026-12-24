@@ -4,13 +4,13 @@ import { getStudentSs1Lesson, isStudentDeliverableSs1Lesson, listStudentSs1Lesso
 import { studentTopicPreview } from '../../backend/src/utils/jss3Sequence.js';
 import { loadPackages } from '../../backend/src/db/ss1/loader.js';
 
-test('SS1 student delivery exposes approved implemented lessons without hiding deferred classroom verification', () => {
+test('SS1 student delivery exposes only owner-approved implemented lessons and preserves deferred verification labels', () => {
   const lessons = listStudentSs1Lessons();
   assert.ok(lessons.length > 0, 'at least one individually certified SS1 lesson must be available');
   for (const lesson of lessons) {
     assert.equal(isStudentDeliverableSs1Lesson(lesson), true, lesson.id);
-    assert.equal(lesson.state.content_approval, 'APPROVED');
-    assert.ok(lesson.state.approval_reference?.trim());
+    assert.equal(lesson.state.content_approval, 'APPROVED', lesson.id);
+    assert.ok(lesson.state.approval_reference?.trim(), lesson.id);
     assert.equal(lesson.state.implementation, 'IMPLEMENTED');
     assert.equal(lesson.package_status, 'IMPLEMENTED');
     if (lesson.state.verification === 'VERIFIED') {
@@ -23,6 +23,33 @@ test('SS1 student delivery exposes approved implemented lessons without hiding d
     }
     assert.ok(lesson.provenance.length > 0);
     assert.ok(lesson.provenance.every(source => source.reuse_status === 'PERMITTED'));
+  }
+});
+
+test('the SS1 English mood, tone and purpose supplement is withheld until exact owner approval', () => {
+  const english = loadPackages().find(item => item.subject_slug === 'english');
+  assert.ok(english);
+  const lesson = english.lessons.find(item => item.id === 'SUP-SS1-ENGLISH-MOOD-TONE-PURPOSE-T1');
+  assert.ok(lesson);
+  assert.equal(lesson.state.content_approval, 'PENDING');
+  assert.equal(lesson.state.approval_reference, null);
+  assert.equal(isStudentDeliverableSs1Lesson(lesson), false);
+  assert.equal(getStudentSs1Lesson(lesson.id), null);
+});
+
+test('SS1 English idioms and noun-phrase lessons are individually deliverable to students', () => {
+  for (const id of ['SUP-SS1-ENGLISH-IDIOMS-T1', 'SUP-SS1-ENGLISH-NOUN-PHRASE-FUNCTIONS-T1']) {
+    const lesson = getStudentSs1Lesson(id);
+    assert(lesson, id);
+    assert.equal(lesson.subject_slug, 'english');
+    assert.equal(lesson.class_name, 'SS 1');
+    assert.equal(lesson.term, '1st Term');
+    assert.equal(isStudentDeliverableSs1Lesson(lesson), true);
+    assert.equal(lesson.state.implementation, 'IMPLEMENTED');
+    const delivered = safeStudentSs1Lesson(lesson);
+    assert.equal(delivered.id, id);
+    assert.equal('practice' in delivered, false, 'teacher answer keys stay out of student payloads');
+    assert.equal('state' in delivered, false);
   }
 });
 
@@ -136,13 +163,17 @@ test('unapproved Technical Drawing figures are hidden from student asset lists a
 });
 
 
-test('SS1 lesson delivery is independent of teacher approval metadata', () => {
+test('SS1 lesson delivery requires an explicit owner content approval and reference', () => {
   const lesson = listStudentSs1Lessons()[0];
-  assert.ok(lesson, 'an implemented lesson fixture must exist');
+  assert.ok(lesson, 'an owner-approved lesson fixture must exist');
   const candidate = structuredClone(lesson);
   candidate.state.content_approval = 'PENDING';
   candidate.state.approval_reference = null;
-  assert.equal(isStudentDeliverableSs1Lesson(candidate), true, 'implemented lessons must not be gated by approval metadata');
+  assert.equal(isStudentDeliverableSs1Lesson(candidate), false);
+  candidate.state.content_approval = 'APPROVED';
+  assert.equal(isStudentDeliverableSs1Lesson(candidate), false, 'approval reference is mandatory');
+  candidate.state.approval_reference = 'owner-review:exact-package-version';
+  assert.equal(isStudentDeliverableSs1Lesson(candidate), true);
 });
 
 test('unlocked SS1 student lessons omit teacher answers and internal package state', () => {

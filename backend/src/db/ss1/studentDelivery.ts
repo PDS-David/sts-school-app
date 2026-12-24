@@ -22,16 +22,19 @@ function isStudentDeliverable(lesson: SubjectPackage['lessons'][number]): boolea
   const verificationHasEvidence = state.verification === 'VERIFIED'
     ? Boolean(state.verification_reference?.trim())
     : state.verification === 'DEFERRED' && state.verification_reference === null;
-  return state.implementation === 'IMPLEMENTED' &&
+  return state.content_approval === 'APPROVED' &&
+    Boolean(state.approval_reference?.trim()) &&
+    state.implementation === 'IMPLEMENTED' &&
     verificationHasEvidence &&
     lesson.provenance.length > 0 &&
     lesson.provenance.every(source => source.reuse_status === 'PERMITTED');
 }
 
 /**
- * Deliver only lessons from packages explicitly marked IMPLEMENTED with no
- * delivery-blocking open items. A lesson whose classroom verification is
- * DEFERRED remains visibly flagged; it is never represented as verified.
+ * Deliver only implemented lessons with an explicit owner content decision
+ * (APPROVED plus a non-empty approval reference), permitted provenance and no
+ * package-level delivery blocker. DEFERRED classroom verification remains
+ * visibly flagged; it is never represented as verified.
  */
 export function listStudentSs1Lessons(subjectName?: string): StudentSs1Lesson[] {
   const expectedSubject = subjectName ? normalize(subjectName) : null;

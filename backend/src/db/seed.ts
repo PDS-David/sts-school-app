@@ -16,8 +16,8 @@ const PRIMARY_SUBJECTS = [
   'Cultural & Creative Arts', 'Computer Studies', 'Home Economics',
 ];
 
-// Canonical secondary catalogue: the 16 established seed subjects plus
-// the eight additional subjects identified by the SS1 source-package audit.
+// Canonical secondary catalogue: established SS1 subjects plus JSS1/SS1 subjects
+// identified by the curriculum source audits.
 // Keep audit aliases ("English", "Literature") mapped to the canonical names
 // "English Language" and "Literature-in-English"; do not seed duplicate rows.
 const SECONDARY_SUBJECTS = [
@@ -40,6 +40,7 @@ const SECONDARY_SUBJECTS = [
   'Further Mathematics',
   'Geography',
   'Government',
+  'Social and Citizenship Studies',
   'History',
   'Literature-in-English',
   'Mathematics',
