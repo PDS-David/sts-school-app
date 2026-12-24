@@ -138,3 +138,53 @@ Final run **51490877529** passed on commit `a03c373757e0bf23c7284917c7dfefb52fe2
 - Topic 25 Computer Studies has an exact original source-text match, but remains withheld because the production topic has `term_id IS NULL`.
 
 This establishes a closed student-release gate, not student delivery. No owner approval was inferred and no release activation occurred.
+
+
+## Latest execution evidence — 24 December 2026, 02:35 UTC
+
+### Primary 4: duplicate-content aliases distinguished from genuine ambiguity
+
+A reproducible archive-report issue was found in the Primary 4 source recovery audit. The old matcher counted duplicate archive paths as separate matches even when the original binary SHA-256 and extracted-text SHA-256 were identical. The provenance test now groups matches by content hash, retains every matching archive path as an alias, verifies all aliases are in the exact term directory, and refuses to choose one path arbitrarily.
+
+Run **51491247015**, commit `7655c2d3d06a8cabdda99da5216dad46a0dbe592`, passed the Primary 4 validation and generated artifact ID **17729521749**. Results across 248 exported topics:
+- 11 existing topic mappings remain individually verified.
+- 142 additional rows have one exact source-content identity after duplicate aliases are collapsed; all aliases share both binary and extracted-text SHA-256 and belong to the exact topic term. These are source-match candidates for manifest review, not yet added as runtime mappings.
+- 49 rows still match multiple distinct source binaries and remain ambiguous.
+- 26 have no exact archive text match.
+- 20 have source references too short for automated matching.
+
+The source manifest's stale `verified_topic_mapping_count` was corrected from 1 to 11. It now records the 142 alias candidates and 49 distinct-content ambiguities separately. Commit `39be01bf49cd24d473384791838b265488d4fffe`. The 142 are not counted as verified runtime mappings until their alias lists and provenance are added to the manifest and the resolver/test suite accepts them.
+
+### Primary 4: owner-release boundary corrected
+
+A separate reproducible release-gate defect was found: exact original-source provenance with review flag `CONTENT_PRESENT` was treated as not requiring review, so the source match could expose cached content or proceed to lesson generation without an explicit owner release decision.
+
+The Primary 4 resolver and student routes are being corrected so that only an explicit `APPROVED_VERIFIED` record can pass the release gate. Current `CONTENT_PRESENT` rows remain source-matched but owner-review-required. The changes cover:
+- Topic projection: cached summary and generated assessment references hidden while approval is pending.
+- Current lesson generation and legacy completion route: HTTP 403 until owner release.
+- Progress writes: denied until owner release.
+- Topic asset metadata and byte routes: hidden until owner release.
+- Formal assessment retrieval/withdrawal checks: assessments linked to review-required topics are not deliverable.
+- Archive correction packages already carrying their own explicit content, pedagogical and assessment approvals remain on their existing separate path.
+
+PR #1276 current head: `0421a23def76787521430a0c047aa87663f51758`. The full Primary 4 validation run **51492237467** is queued; do not count this gate correction as passed until that run completes.
+
+### Primary 5: release gate corrected and tested
+
+PR #1278 head: `a03c373757e0bf23c7284917c7dfefb52fe230bd`. Run **51490877529** passed:
+- 13/13 resolver/source tests.
+- 1/1 authenticated topic-route integration test.
+- 1/1 original archive provenance test.
+- Backend TypeScript build.
+
+The tests prove that `CONTENT_PRESENT` does not grant release: cached summary/assessment references are hidden; lesson generation, legacy completion and progress writes are denied; attached asset metadata and bytes are not exposed. The five exact mappings remain review-required. Topic 25 Computer Studies has an exact source excerpt match but remains withheld because the production topic's `term_id` is NULL. No sixth runtime mapping or owner approval was added.
+
+### Delivery status remains deliberately conservative
+
+- The 12-source NERDC extraction and 16 assertions remain accepted and unchanged.
+- SS1 Biology's exact approved snapshot and deterministic formative/formal integration evidence remain accepted; live AI provider execution remains unverified.
+- P4 and P5 now have explicit owner-release checks at their student-content boundaries. Their source mappings do not imply approval or student release.
+- P1–P3 and JSS1–JSS3 still lack complete authenticated lesson/practice/formal-assessment journeys; class-resolution or topic-list tests are not counted as such.
+- JSS2's 372-row read-only reconciliation remains accepted; no import.
+- P6/JSS3/SS3 remain exam-preparation-only with no topic-level syllabus approval yet.
+- No merge, production import, migration, deployment or student-release activation occurred.
