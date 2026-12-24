@@ -1,18 +1,16 @@
 # Correction: Primary 1 former-scheme archive heading totals
 
-This file supersedes the preliminary 232-heading total in the earlier archive audit.
+The final complete extraction supersedes both the preliminary 232-heading total and the intermediate 230-heading correction.
 
-A second pass removed repeated document-layout headings from first-term Basic Science and first-term CCA:
-- First-term Basic Science: 9 source lesson headings, not 10. The duplicated `Types of soil` heading is a repeated text block for the same week.
-- First-term CCA: 5 source lesson headings, not 6. The repeated `Types of Craft` heading is a duplicated text block for the same week.
+The workflow reassembles the original ZIP, verifies its SHA-256, checks all 42 entries, verifies 39 top-level Word documents against 30 distinct nested document binaries, and confirms nine exact duplicate copies. All 30 distinct nested documents now yield extracted text.
 
-The corrected extractable source-heading total is **230**:
+The corrected source-heading total is **239**:
 - First term: **77**
-- Second term: **75**
-- Third term: **78**
+- Second term: **80**
+- Third term: **82**
 
-The 220 live topic rows remain a separate measure. This correction does not make the unresolved unreadable files readable, validate unsupported second-term Mathematics records, or convert the mislabelled third-term PHE/Computer Studies duplicate into PHE evidence.
+The final count removes repeated document-layout blocks within first-term Basic Science and CCA. It includes five second-term Mathematics headings and four headings from each of the two distinct third-term Basic Science documents. The PHE-labelled third-term file contains Computer Studies material and is excluded as PHE evidence.
 
-Corrected subject totals: Agricultural Science 8; Basic Science 23; Basic Technology 26; Civic Education 19; Computer Studies 28; Cultural & Creative Arts 25; English Language 31; Home Economics 20; Mathematics 13 readable; Physical & Health Education 12; Social Studies 25.
+Corrected subject totals: Agricultural Science 8; Basic Science 27; Basic Technology 26; Civic Education 19; Computer Studies 28; Cultural & Creative Arts 25; English Language 31; Home Economics 20; Mathematics 18; Physical & Health Education 12; Social Studies 25.
 
-No production records or approvals were changed.
+The 220 live topic rows remain a separate measure. Remaining source/live mismatches are documented in `ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_RECONCILIATION_FINAL.md`. No production records or approvals were changed.
