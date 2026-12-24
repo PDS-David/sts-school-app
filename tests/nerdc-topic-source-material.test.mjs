@@ -5,6 +5,8 @@ import { test } from 'node:test';
 const root = new URL('../docs/curriculum/nerdc-source-material/', import.meta.url);
 const expected = [
   { id: 'P1_CCA', count: 16, cls: 'Primary 1', subject: 'Cultural & Creative Arts' },
+  { id: 'P2_CCA', count: 18, cls: 'Primary 2', subject: 'Cultural & Creative Arts (CCA)', bytes: 1282937, sha256: '4482028ef5b886f7229d05204fc9228c0bc46f001bd03772f6b11784daa1fed7', file: 'NERDC CCA P2 curriculum.pdf' },
+  { id: 'P2_SOCIAL_CITIZENSHIP', count: 22, cls: 'Primary 2', subject: 'Social and Citizenship Studies', bytes: 674526, sha256: '3c262baecd0fc25b66b2a6f88c65a004f2826aecbbc60b1101c34dc45b5a12c9', file: 'NERDC Social And Citizenship P2 curriculum.pdf' }
   { id: 'P4_CRS', count: 11, cls: 'Primary 4', subject: 'Christian Religious Studies' },
   { id: 'JSS1_PHE', count: 18, cls: 'JSS1', subject: 'Physical & Health Education' },
   { id: 'JSS1_CRS', count: 16, cls: 'JSS1', subject: 'CRS' },
@@ -146,20 +148,22 @@ test('JSS1 Social and Citizenship Studies reconstructs the split heading before 
   );
 });
 
-test('NERDC source material audit records all twelve PDFs and distinguishes mapped from unresolved topics', t => {
+test('NERDC source material audit records all fourteen source PDFs and maps every topic and learning-outcome block', t => {
   const auditUrl = new URL('NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json', root);
   assert(existsSync(auditUrl), 'aggregate source audit must be committed');
   const audit = JSON.parse(readFileSync(auditUrl, 'utf8'));
   assert.equal(audit.source_count, expected.length);
   assert.equal(audit.topic_count, expected.reduce((sum, source) => sum + source.count, 0));
   assert.equal(audit.schema_version, 'nerdc-topic-source-material-audit-v1');
-  assert.equal(audit.source_count, 12);
-  assert.equal(audit.topic_count, 233);
-  assert.equal(audit.mapped_topic_count, 233, 'all 233 TOC topics must map to exact source material');
-  assert.equal(audit.unresolved_topic_count, 0, 'no topic may remain unresolved after the six-topic closure');
+  assert.equal(audit.source_count, 14);
+  assert.equal(audit.topic_count, 273);
+  assert.equal(audit.mapped_topic_count, 273, 'all 273 TOC topics must map to exact source material');
+  assert.equal(audit.unresolved_topic_count, 0, 'no topic may remain unresolved');
   assert.equal(audit.extracted_block_count, audit.mapped_block_count + audit.unmapped_block_count);
-  assert.equal(audit.extracted_block_count, 251, 'all extracted Learning Outcome blocks must remain accounted for');
-  assert.equal(audit.sources.length, 12);
+  assert.equal(audit.extracted_block_count, 293, 'all extracted Learning Outcome blocks must remain accounted for');
+  assert.equal(audit.mapped_block_count, 293, 'every extracted Learning Outcome block must be mapped to a topic');
+  assert.equal(audit.unmapped_block_count, 0, 'no extracted block may remain unmapped');
+  assert.equal(audit.sources.length, 14);
   for (const source of audit.sources) {
     assert.equal(
       source.output,
