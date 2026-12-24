@@ -59,6 +59,12 @@ function sourceHeadingFor(sourceId, topic, officialPage) {
 }
 
 function sourceHeadingMatchFor(sourceId, topic, officialPage) {
+  // JSS1 English page 6's PDF text layer interleaves the first-column topic across
+  // multiple table rows. Match its distinctive first-column prefix, then retain
+  // the existing exact printed-page and page-uniqueness checks.
+  if (sourceId === 'JSS1_ENGLISH' && officialPage === '6' && topic === 'Reading Passages to Answer Literal, Inferential and Critical Questions') {
+    return 'Answer Literal,';
+  }
   if (sourceId === 'SS1_ENGLISH' && officialPage === '14' && topic === 'Register: Entrepreneurship') {
     return 'Register: Entrepreneurs hip';
   }
@@ -82,21 +88,23 @@ function findTopicHeading(lines, title) {
 
   // NERDC's PDF tables wrap long topic titles inside the first (TOPIC) column.
   // Reassemble only that column, never the adjacent objectives/content columns.
-  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMANCE\b/i.test(line));
+  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMAN(?:CE)?\b/i.test(line));
   const header = headerIndex >= 0 ? lines[headerIndex] : '';
   const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
-    const matches = ['Pupils should', 'Students should', 'Learners should']
+    const matches = ['Pupils should', 'Students should', 'Student should', 'Learners should']
       .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
       .filter(position => position >= 0);
     return matches.length ? Math.min(...matches) : -1;
   }).filter(position => position >= 0);
-  const columnEnd = objectiveStarts[0] ?? (header ? header.search(/\bPERFORMANCE\b/i) : -1);
+  const columnEnd = objectiveStarts[0] ?? (header ? (header.search(/\bPERFORMANCE\b/i) >= 0 ? header.search(/\bPERFORMANCE\b/i) : header.search(/\bPERFORMAN\b/i)) : -1);
   if (columnEnd <= 0) return -1;
   const cells = lines.map(line => line.slice(0, columnEnd).trim());
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
     const fragments = [];
-    for (let end = start; end < Math.min(cells.length, start + 8); end++) {
+    // Long NERDC first-column headings can be interleaved with blank rows in the PDF text layer.
+    // Extend the reconstruction window while keeping exact normalized heading equality.
+    for (let end = start; end < Math.min(cells.length, start + 12); end++) {
       if (cells[end]) fragments.push(cells[end]);
       const candidate = normalize(fragments.join(' '));
       const compactCandidate = candidate.replace(/\s+/g, '');
