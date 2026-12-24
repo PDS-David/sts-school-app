@@ -28,7 +28,7 @@ function containsTopicTitle(block, topic) {
     if (wanted.length === 1) {
       const raw = line.trimStart();
       return raw.slice(0, wanted[0].length).toLowerCase() === wanted[0] &&
-        /^\\s{2,}/.test(raw.slice(wanted[0].length));
+        /^\s{2,}/.test(raw.slice(wanted[0].length));
     }
     return false;
   })) return true;
