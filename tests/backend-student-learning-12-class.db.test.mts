@@ -141,8 +141,8 @@ test('authenticated student subject and topic journey is class-isolated across a
           } else if (payload.task === 'generate-questions') {
             practiceGenerationCalls += 1;
             const prompt = String(payload.prompt ?? '');
-            const conceptsMatch = prompt.match(/Allowed concept labels \(use exact labels\):\\s*(\\[[\\s\\S]*?\\])\\s*Weak concepts from this student's previous practice:/);
-            const targetsMatch = prompt.match(/Per-concept adaptive targets:\\s*(\\[[\\s\\S]*?\\])\\s*Class:/);
+            const conceptsMatch = prompt.match(/Allowed concept labels \(use exact labels\):\s*(\[[\s\S]*?\])\s*Weak concepts from this student's previous practice:/);
+            const targetsMatch = prompt.match(/Per-concept adaptive targets:\s*(\[[\s\S]*?\])\s*Class:/);
             if (!conceptsMatch || !targetsMatch) throw new Error('Practice prompt omitted its verified concepts or adaptive targets.');
             const concepts = JSON.parse(conceptsMatch[1]) as string[];
             const targets = JSON.parse(targetsMatch[1]) as Array<{ concept: string; difficulty: string; focus: boolean }>;
@@ -184,7 +184,7 @@ test('authenticated student subject and topic journey is class-isolated across a
 
     const started = await startServer();
     server = started.server;
-    const origin = started.baseUrl.replace(/\\/learning$/, '');
+    const origin = started.baseUrl.slice(0, -'/learning'.length);
     const get = (path: string, token: string) => fetch(`${started.baseUrl}${path}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
