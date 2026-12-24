@@ -20,3 +20,14 @@ The patch script is idempotent and is invoked from both root-workspace and mobil
 Do not merge until the regenerated lockfile resolves exactly css-select 5.2.2, domutils 4.1.2 and Mammoth 1.13.1; CJS/ESM adapter and nested/wide DOM regression tests pass; backend dependency smoke tests pass; and the normal high-severity dependency security audit, backend/mobile typechecks, mobile bundle export and full CI pass.
 
 No production migrations, deployment or curriculum activation is included.
+
+
+## CI verification checkpoint
+
+The isolated workspace dependency workflow has successfully regenerated `package-lock.json` and verified the resolved tree:
+
+- `css-select@5.2.2`
+- `domutils@4.1.2`
+- `mammoth@1.13.1`
+
+All four CJS/ESM and nested/wide DOM adapter regression tests passed. All five backend dependency smoke tests passed. The normal npm audit policy reported no unapproved critical/high findings; remaining high entries are the already reviewed, exact-version Expo SDK 56 exceptions recorded above. The full repository CI must still pass on the final PR head before merge.
