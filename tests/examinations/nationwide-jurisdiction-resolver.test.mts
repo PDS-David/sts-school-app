@@ -71,3 +71,17 @@ test('authority selection is explicit and the authority record must match the pa
   const blocked = resolveExaminationPathways({ schoolCode: 'SCHOOL-OY', classCode: 'JSS3', authorityId: 'OY-EXAMS', year: 2027, authorities: mismatchedAuthorities, schoolJurisdictions, pathways, schoolAdoptions, syllabusGates });
   assert.deepEqual(blocked, []);
 });
+
+test('unsupported state jurisdiction codes fail closed', () => {
+  const unsupported = [{ schoolCode: 'SCHOOL-LA', stateCode: 'NG-ZZ', verificationStatus: 'VERIFIED' as const }];
+  const result = resolveExaminationPathways({ schoolCode: 'SCHOOL-LA', classCode: 'JSS3', year: 2027, authorities, schoolJurisdictions: unsupported, pathways, schoolAdoptions, syllabusGates });
+  assert.deepEqual(result, []);
+});
+
+test('a jurisdiction change invalidates old state eligibility until the new state is adopted', () => {
+  const changed = [{ schoolCode: 'SCHOOL-LA', stateCode: 'NG-OY', verificationStatus: 'VERIFIED' as const }];
+  const withoutNewAdoption = resolveExaminationPathways({ schoolCode: 'SCHOOL-LA', classCode: 'JSS3', year: 2027, authorities, schoolJurisdictions: changed, pathways, schoolAdoptions, syllabusGates });
+  assert.deepEqual(withoutNewAdoption, []);
+  const withNewAdoption = resolveExaminationPathways({ schoolCode: 'SCHOOL-LA', classCode: 'JSS3', year: 2027, authorities, schoolJurisdictions: changed, pathways, schoolAdoptions: [...schoolAdoptions, { schoolCode: 'SCHOOL-LA', pathwayId: '2027-OY-BECE', adoptionStatus: 'ADOPTED_BY_SCHOOL' }], syllabusGates });
+  assert.deepEqual(withNewAdoption.map(p => p.pathwayId), ['2027-OY-BECE']);
+});
