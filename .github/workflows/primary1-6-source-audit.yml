@@ -89,7 +89,8 @@ concurrency:
 
 jobs:
   verify-primary1-6-source-audit:
-    needs: fingerprint-official-nerdc-pdfs
+    # Run repository-side extraction/inventory tests even when the external NERDC host is unavailable.
+    # The independent fingerprint job remains visible and must still pass for fresh-download verification.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -103,47 +104,20 @@ jobs:
           node-version: 22
       - name: Install backend dependencies
         run: npm install --prefix backend
-      - name: Download verified official NERDC PDF text
-        uses: actions/download-artifact@v4
-        with:
-          name: official-nerdc-pdf-text
-          path: ${{ runner.temp }}/nerdc-pdf-text
-      - name: Generate all 12 verified source bundles and aggregate audit
-        id: generate-source-bundles
-        shell: bash
+      - name: Verify committed source bundle fingerprints and provenance
         run: |
-          set -euo pipefail
-          out="${{ runner.temp }}/nerdc-source-material"
-          rm -rf "$out"
-          node scripts/build-nerdc-topic-source-material.mjs --text-dir "${{ runner.temp }}/nerdc-pdf-text" --output-dir "$out"
-          test -f "$out/NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json"
-          mkdir -p docs/curriculum/nerdc-source-material
-          cp -a "$out/." docs/curriculum/nerdc-source-material/
-          echo "complete=true" >> "$GITHUB_OUTPUT"
+          node --test tests/nerdc-topic-source-material.test.mjs
       - name: Run Primary 1-6 source-resolution and inventory tests
         working-directory: backend
         run: node --import tsx --test ../tests/primary-subject-resolutions.test.mts ../tests/primary1-6-source-inventory.test.mts ../tests/primary1-6-nerdc-register.test.mts ../tests/jss1-source-resolution-regressions.test.mts ../tests/secondary-nerdc-register.test.mts ../tests/nerdc-topic-source-material.test.mjs ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts
       - name: Build backend
         run: npm run build --prefix backend
-      - name: Commit fingerprinted source bundles to the PR branch
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.generate-source-bundles.outputs.complete == 'true'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/curriculum/nerdc-source-material/
-          if git diff --cached --quiet; then
-            echo "Verified source bundles are already current."
-          else
-            git commit -m "docs(curriculum): sync fingerprinted NERDC topic source bundles"
-            git push origin "HEAD:${{ github.head_ref }}"
-          fi
-      - name: Upload regenerated verified source bundles and aggregate audit
-        if: always() && steps.generate-source-bundles.outputs.complete == 'true'
+      - name: Upload committed source bundles and aggregate audit
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nerdc-verified-topic-source-bundles
-          path: ${{ runner.temp }}/nerdc-source-material/
+          name: nerdc-committed-topic-source-bundles
+          path: docs/curriculum/nerdc-source-material/
           if-no-files-found: error
           retention-days: 30
 
