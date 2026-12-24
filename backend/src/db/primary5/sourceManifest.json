@@ -15,7 +15,8 @@
   "provenance": {
     "source_to_topic_mapping_status": "PARTIAL",
     "original_source_fingerprints_status": "PARTIAL",
-    "note": "The original 46-member archive is fingerprinted and its 3 nested archives are audited; 69 source document texts were extracted. Only manifest records with an exact production topic identity, source-reference SHA-256 and corroborating original archive-member fingerprint are eligible. Remaining records stay withheld."
+    "note": "The original 46-member archive is fingerprinted and its 3 nested archives are audited; 69 source document texts were extracted. Seven topic mappings now have exact production topic identities, independently queried source_reference SHA-256 values, and corroborating original archive-member fingerprints. Every mapping retains CONTENT_PRESENT and requires separate owner approval. Remaining records stay withheld.",
+    "verified_mapping_count": 7
   },
   "expected_terms": [
     "1st Term",
@@ -23,6 +24,66 @@
     "3rd Term"
   ],
   "records": [
+    {
+      "id": 1,
+      "subject": "Cultural & Creative Arts",
+      "term": "1st Term",
+      "order_index": 1,
+      "title": "TOPIC: ARTS",
+      "source_sha256": "32c056cd4322ed1b6cc0951606b07636af682558b9db1fa59a92817c719820f0",
+      "review_flag": "CONTENT_PRESENT",
+      "source_archive_member": "BASIC FIVE/1st Term Basic 5/PRY 5 CCA Ist term.doc",
+      "source_binary_sha256": "fedf689cee5997b8b09aa7b2ae94ffc5d52528663f9c41400a31b11c610c4fbb",
+      "source_text_verification": "Production topic source_reference SHA-256 independently queried and fixture preserved byte-for-byte; title, term and source content corroborated against the extracted original archive member."
+    },
+    {
+      "id": 34,
+      "subject": "Mathematics",
+      "term": "1st Term",
+      "order_index": 1,
+      "title": "Reading and Writing numbers up to One million in words And figures",
+      "source_sha256": "103da4ff12bcce4e227811da981e3583439f231d377a36df9f833baf30a8e2f5",
+      "review_flag": "CONTENT_PRESENT",
+      "source_archive_member": "BASIC FIVE/1st Term Basic 5/PRY 5 Maths Ist term.docx",
+      "source_binary_sha256": "42e2039e42fc0b927c241c373c560d64362fd2b1311c2710da7a52628e561ac7",
+      "source_text_verification": "Production topic source_reference SHA-256 independently queried and fixture preserved byte-for-byte; title, term and source content corroborated against the extracted original archive member."
+    },
+    {
+      "id": 68,
+      "subject": "Basic Science",
+      "term": "2nd Term",
+      "order_index": 1,
+      "title": "DOMESTIC ANIMALS",
+      "source_sha256": "9ff068035c61403fea9a05d967143da2318fd4549b04e4f15ab83356607859e7",
+      "review_flag": "CONTENT_PRESENT",
+      "source_archive_member": "BASIC FIVE/2nd Term Basic 5/BASIC SCIENCE E NOTE (2ND TERM).docx",
+      "source_binary_sha256": "a106617892047a9c78d0a38ae6d900ac52c7f2db77f543eba2e3e76617dbce61",
+      "source_text_verification": "Production topic source_reference SHA-256 independently queried and fixture preserved byte-for-byte; title, term and source content corroborated against the extracted original archive member."
+    },
+    {
+      "id": 73,
+      "subject": "Cultural & Creative Arts",
+      "term": "2nd Term",
+      "order_index": 1,
+      "title": "Modelling",
+      "source_sha256": "06af3c29fd8ac25f11908d819cad44e45c58298728aa15ddf65a3884bddea6a1",
+      "review_flag": "CONTENT_PRESENT",
+      "source_archive_member": "BASIC FIVE/2nd Term Basic 5/CCA PRIMARY 5 SECOND TERM.docx",
+      "source_binary_sha256": "59e5e35085dc6bb70785d20a06ca64661c50684096cb81c02df0998978099b52",
+      "source_text_verification": "Production topic source_reference SHA-256 independently queried and fixture preserved byte-for-byte; title, term and source content corroborated against the extracted original archive member."
+    },
+    {
+      "id": 80,
+      "subject": "Computer Studies",
+      "term": "2nd Term",
+      "order_index": 1,
+      "title": "Care of the computer",
+      "source_sha256": "9df8c375ee78d96103a6b714b135d963e74b3bb1293bb2831d53eb5d1b45884d",
+      "review_flag": "CONTENT_PRESENT",
+      "source_archive_member": "BASIC FIVE/2nd Term Basic 5/COMPUTER PRI 5 second term.docx",
+      "source_binary_sha256": "4242d660b2b678ef9ffcef4134f2ae917c06ddb13b5681fdb3d7b31970dce9f4",
+      "source_text_verification": "Production topic source_reference SHA-256 independently queried and fixture preserved byte-for-byte; title, term and source content corroborated against the extracted original archive member."
+    },
     {
       "id": 144,
       "subject": "Cultural & Creative Arts",
@@ -34,6 +95,18 @@
       "source_archive_member": "BASIC FIVE/3rd Term Basic 5/PRY 5 CCA 3RD TERM.doc",
       "source_binary_sha256": "1b7f9fd9ede31de12a1242ec03804a7e3665b07495f93e5084e22b3da33a7965",
       "source_text_verification": "SHA-256 of the production topic source_reference; normalized text was verified as an exact contiguous match in the extracted original archive member."
+    },
+    {
+      "id": 170,
+      "subject": "Social Studies",
+      "term": "3rd Term",
+      "order_index": 1,
+      "title": "HOUSING",
+      "source_sha256": "57f0a95b95e2b1e25b3dd1464b8e461bca796db571e4805b75e2d18ea001312c",
+      "review_flag": "CONTENT_PRESENT",
+      "source_archive_member": "BASIC FIVE/3rd Term Basic 5/PRY 5 SOS 3RD TERM.docx",
+      "source_binary_sha256": "96a900f81d823dd3a4669b03062841c1e477b68ba4a651c263372cd446c104bf",
+      "source_text_verification": "Production topic source_reference SHA-256 independently queried and fixture preserved byte-for-byte; title, term and source content corroborated against the extracted original archive member."
     }
   ]
 }
