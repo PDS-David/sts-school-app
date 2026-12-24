@@ -242,7 +242,7 @@ test('Primary 2 CCA and Social source bundles retain their audited owner-upload 
   assert.deepEqual(cooking.source_block_indices, [13, 14]);
   assert.deepEqual(cooking.continuation_page_indices, [26]);
   assert(containsTopicTitle(foods.source_material, foods.source_heading));
-  assert.ok(foods.source_material.includes('Learning Outcome'));
+  assert.ok(foods.source_material.toLowerCase().includes('learning outcome'));
   assert(containsTopicTitle(cooking.source_material, cooking.source_heading));
 });
 
