@@ -6,7 +6,7 @@ const root = new URL('../docs/curriculum/nerdc-source-material/', import.meta.ur
 const expected = [
   { id: 'P1_CCA', count: 16, cls: 'Primary 1', subject: 'Cultural & Creative Arts' },
   { id: 'P2_CCA', count: 18, cls: 'Primary 2', subject: 'Cultural & Creative Arts (CCA)', bytes: 1282937, sha256: '4482028ef5b886f7229d05204fc9228c0bc46f001bd03772f6b11784daa1fed7', file: 'NERDC CCA P2 curriculum.pdf' },
-  { id: 'P2_SOCIAL_CITIZENSHIP', count: 22, cls: 'Primary 2', subject: 'Social and Citizenship Studies', bytes: 674526, sha256: '3c262baecd0fc25b66b2a6f88c65a004f2826aecbbc60b1101c34dc45b5a12c9', file: 'NERDC Social And Citizenship P2 curriculum.pdf' }
+  { id: 'P2_SOCIAL_CITIZENSHIP', count: 22, cls: 'Primary 2', subject: 'Social and Citizenship Studies', bytes: 674526, sha256: '3c262baecd0fc25b66b2a6f88c65a004f2826aecbbc60b1101c34dc45b5a12c9', file: 'NERDC Social And Citizenship P2 curriculum.pdf' },
   { id: 'P4_CRS', count: 11, cls: 'Primary 4', subject: 'Christian Religious Studies' },
   { id: 'JSS1_PHE', count: 18, cls: 'JSS1', subject: 'Physical & Health Education' },
   { id: 'JSS1_CRS', count: 16, cls: 'JSS1', subject: 'CRS' },
