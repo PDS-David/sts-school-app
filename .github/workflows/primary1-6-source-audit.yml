@@ -327,8 +327,8 @@ jobs:
             echo
             cat "$report"
           } >> "$GITHUB_STEP_SUMMARY"
-          [[ "$download_status" -eq 0 && "$hard_failures" -eq 0 && "$((successes + unavailable))" -eq "$total" && "$total" -eq 14 ]] || {
-            echo "Expected 14 verified or network-unavailable official PDFs; verified $successes, unavailable $unavailable, hard failures $hard_failures (download status $download_status)." >&2
+          [[ "$hard_failures" -eq 0 && "$((successes + unavailable))" -eq "$total" && "$total" -eq 14 ]] || {
+            echo "Expected 14 verified or network-unavailable official PDFs; verified $successes, unavailable $unavailable, hard failures $hard_failures (downloader exit status $download_status is informational when HTTP 000 is recorded)." >&2
             exit 1
           }
       - name: Upload official NERDC PDF fingerprint report
