@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -72,6 +73,15 @@ jobs:
         run: |
           npm run test:primary5 --prefix backend
           node --import tsx --test tests/backend-primary5-student-delivery.integration.test.mts
+      - name: Download fingerprinted Primary 5 original archive recovery
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download 51469839167 --repo PDS-David/sts-school-app --name primary5-original-source-recovery-51469839167 --dir "$RUNNER_TEMP/primary5-original"
+          test -s "$RUNNER_TEMP/primary5-original/inventory.json"
+          echo "PRIMARY5_RECOVERY_DIR=$RUNNER_TEMP/primary5-original" >> "$GITHUB_ENV"
+      - name: Verify real topic text against original archive fingerprints
+        run: node --import tsx --test tests/primary5-source-archive-provenance.test.mts
       - name: Run topic asset delivery, school ownership and tamper regressions
         run: node --import tsx --test tests/topic-assets.db.test.mts
       - name: Run material URL and mobile download security regressions
