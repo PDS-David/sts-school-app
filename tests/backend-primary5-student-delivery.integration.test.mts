@@ -61,6 +61,17 @@ async function startServer(): Promise<{ server: Server; baseUrl: string }> {
 test('authenticated Primary 5 students receive only exact source-matched topics across subjects and terms', async () => {
   const suffix = randomUUID();
   await query("INSERT INTO schools(code,name) VALUES('primary','Primary') ON CONFLICT(code) DO NOTHING");
+  const rateLimitTable = await query("SELECT to_regclass('public.rate_limit_counters') AS name");
+  if (!rateLimitTable.rows[0]?.name) {
+    await query(`CREATE TABLE public.rate_limit_counters(
+      namespace TEXT NOT NULL,
+      key_hash TEXT NOT NULL,
+      total_hits INTEGER NOT NULL,
+      reset_at TIMESTAMPTZ NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      PRIMARY KEY(namespace,key_hash)
+    )`);
+  }
   const student = await createStudent('p5', 'Primary 5');
   const otherClassStudent = await createStudent('other-class', 'Primary 4');
   const subjectIds = new Map<string, number>();
