@@ -4,107 +4,406 @@
   "title": "STS Examination Registry",
   "description": "Multi-authority, multi-jurisdiction examination and syllabus registry. A registry record is evidence, not an approval or student-release grant.",
   "type": "object",
-  "required": ["schema_version", "planning_year", "authorities", "jurisdictions", "examination_pathways", "syllabus_versions"],
+  "required": [
+    "schema_version",
+    "planning_year",
+    "authorities",
+    "jurisdictions",
+    "examination_pathways",
+    "syllabus_versions",
+    "school_jurisdictions"
+  ],
   "properties": {
-    "schema_version": { "const": "1.0.0" },
+    "schema_version": {
+      "const": "1.0.0"
+    },
     "planning_year": {
       "type": "object",
-      "required": ["year", "status"],
+      "required": [
+        "year",
+        "status"
+      ],
       "properties": {
-        "year": { "type": "integer", "minimum": 2000 },
-        "status": { "enum": ["PROVISIONAL", "OWNER_CONFIRMED"] }
+        "year": {
+          "type": "integer",
+          "minimum": 2000
+        },
+        "status": {
+          "enum": [
+            "PROVISIONAL",
+            "OWNER_CONFIRMED"
+          ]
+        }
       },
       "additionalProperties": false
     },
     "authorities": {
       "type": "array",
-      "items": { "$ref": "#/$defs/authority" }
+      "items": {
+        "$ref": "#/$defs/authority"
+      }
     },
     "jurisdictions": {
       "type": "array",
-      "items": { "$ref": "#/$defs/jurisdiction" }
+      "items": {
+        "$ref": "#/$defs/jurisdiction"
+      }
     },
     "examination_pathways": {
       "type": "array",
-      "items": { "$ref": "#/$defs/pathway" }
+      "items": {
+        "$ref": "#/$defs/pathway"
+      }
     },
     "syllabus_versions": {
       "type": "array",
-      "items": { "$ref": "#/$defs/syllabusVersion" }
+      "items": {
+        "$ref": "#/$defs/syllabusVersion"
+      }
+    },
+    "school_jurisdictions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/schoolJurisdiction"
+      }
     }
   },
   "$defs": {
     "authority": {
       "type": "object",
-      "required": ["authority_id", "name", "authority_type", "country_code"],
+      "required": [
+        "authority_id",
+        "name",
+        "authority_type",
+        "country_code"
+      ],
       "properties": {
-        "authority_id": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9._-]+$" },
-        "name": { "type": "string", "minLength": 1 },
-        "authority_type": { "enum": ["NATIONAL_EXAMINATION_BOARD", "STATE_EXAMINATION_AUTHORITY", "OTHER"] },
-        "country_code": { "const": "NG" },
-        "state_code": { "type": ["string", "null"] },
-        "official_domains": { "type": "array", "items": { "type": "string", "format": "hostname" }, "uniqueItems": true }
+        "authority_id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9._-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority_type": {
+          "enum": [
+            "NATIONAL_EXAMINATION_BOARD",
+            "STATE_EXAMINATION_AUTHORITY",
+            "OTHER"
+          ]
+        },
+        "country_code": {
+          "const": "NG"
+        },
+        "state_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "official_domains": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "hostname"
+          },
+          "uniqueItems": true
+        }
       },
       "additionalProperties": false
     },
     "jurisdiction": {
       "type": "object",
-      "required": ["jurisdiction_id", "country_code", "state_code", "confirmation_status"],
+      "required": [
+        "jurisdiction_id",
+        "country_code",
+        "state_code",
+        "confirmation_status"
+      ],
       "properties": {
-        "jurisdiction_id": { "type": "string", "minLength": 1 },
-        "country_code": { "const": "NG" },
-        "state_code": { "type": ["string", "null"] },
-        "state_name": { "type": ["string", "null"] },
-        "confirmation_status": { "enum": ["PENDING_OWNER_CONFIRMATION", "OWNER_CONFIRMED", "NOT_APPLICABLE"] }
+        "jurisdiction_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "country_code": {
+          "const": "NG"
+        },
+        "state_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confirmation_status": {
+          "enum": [
+            "PENDING_OWNER_CONFIRMATION",
+            "OWNER_CONFIRMED",
+            "NOT_APPLICABLE",
+            "RESOLVED_FROM_SCHOOL_PROFILE"
+          ]
+        }
       },
       "additionalProperties": false
     },
     "pathway": {
       "type": "object",
-      "required": ["pathway_id", "authority_id", "jurisdiction_id", "exam_code", "exam_name", "year", "target_classes", "applicability_status"],
+      "required": [
+        "pathway_id",
+        "authority_id",
+        "jurisdiction_id",
+        "exam_code",
+        "exam_name",
+        "year",
+        "target_classes",
+        "applicability_status"
+      ],
       "properties": {
-        "pathway_id": { "type": "string", "minLength": 1 },
-        "authority_id": { "type": "string", "minLength": 1 },
-        "jurisdiction_id": { "type": "string", "minLength": 1 },
-        "exam_code": { "enum": ["NECO_NCEE", "STATE_COMMON_ENTRANCE", "STATE_BECE", "NECO_BECE", "WAEC_WASSCE", "NECO_SSCE", "OTHER"] },
-        "exam_name": { "type": "string", "minLength": 1 },
-        "year": { "type": "integer", "minimum": 2000 },
-        "target_classes": { "type": "array", "minItems": 1, "items": { "enum": ["PRIMARY_6", "JSS3", "SS3"] }, "uniqueItems": true },
-        "adoption_status": { "enum": ["REQUIRED_BY_OWNER", "ADOPTED_BY_SCHOOL", "NOT_ADOPTED", "NOT_CONFIRMED"] },
-        "applicability_status": { "enum": ["PROVISIONAL", "PENDING_JURISDICTION", "CONFIRMED", "NOT_APPLICABLE"] },
-        "subject_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
-        "notes": { "type": "string" }
+        "pathway_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "jurisdiction_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exam_code": {
+          "enum": [
+            "NECO_NCEE",
+            "STATE_COMMON_ENTRANCE",
+            "STATE_BECE",
+            "NECO_BECE",
+            "WAEC_WASSCE",
+            "NECO_SSCE",
+            "OTHER"
+          ]
+        },
+        "exam_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 2000
+        },
+        "target_classes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "PRIMARY_6",
+              "JSS3",
+              "SS3"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "adoption_status": {
+          "enum": [
+            "REQUIRED_BY_OWNER",
+            "ADOPTED_BY_SCHOOL",
+            "NOT_ADOPTED",
+            "NOT_CONFIRMED"
+          ]
+        },
+        "applicability_status": {
+          "enum": [
+            "PROVISIONAL",
+            "PENDING_JURISDICTION",
+            "CONFIRMED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "subject_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "notes": {
+          "type": "string"
+        }
       },
       "additionalProperties": false
     },
     "syllabusVersion": {
       "type": "object",
-      "required": ["syllabus_version_id", "authority_id", "jurisdiction_id", "pathway_id", "year", "subject_id", "version_label", "source_evidence", "verification_status", "curriculum_approval_status", "owner_release_status"],
+      "required": [
+        "syllabus_version_id",
+        "authority_id",
+        "jurisdiction_id",
+        "pathway_id",
+        "year",
+        "subject_id",
+        "version_label",
+        "source_evidence",
+        "verification_status",
+        "curriculum_approval_status",
+        "owner_release_status"
+      ],
       "properties": {
-        "syllabus_version_id": { "type": "string", "minLength": 1 },
-        "authority_id": { "type": "string", "minLength": 1 },
-        "jurisdiction_id": { "type": "string", "minLength": 1 },
-        "pathway_id": { "type": "string", "minLength": 1 },
-        "year": { "type": "integer", "minimum": 2000 },
-        "subject_id": { "type": "string", "minLength": 1 },
-        "version_label": { "type": "string", "minLength": 1 },
-        "effective_from": { "type": ["string", "null"], "format": "date" },
-        "effective_to": { "type": ["string", "null"], "format": "date" },
+        "syllabus_version_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "jurisdiction_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pathway_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 2000
+        },
+        "subject_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effective_from": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "effective_to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
         "source_evidence": {
           "type": "object",
-          "required": ["source_url", "source_kind", "sha256", "fingerprint_status"],
+          "required": [
+            "source_url",
+            "source_kind",
+            "sha256",
+            "fingerprint_status"
+          ],
           "properties": {
-            "source_url": { "type": "string", "format": "uri" },
-            "source_kind": { "enum": ["OFFICIAL_SYLLABUS", "OFFICIAL_BOARD_DOCUMENT", "OWNER_SUPPLIED_OFFICIAL_COPY"] },
-            "sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
-            "fingerprint_status": { "enum": ["NOT_VERIFIED", "VERIFIED"] }
+            "source_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "source_kind": {
+              "enum": [
+                "OFFICIAL_SYLLABUS",
+                "OFFICIAL_BOARD_DOCUMENT",
+                "OWNER_SUPPLIED_OFFICIAL_COPY"
+              ]
+            },
+            "sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "fingerprint_status": {
+              "enum": [
+                "NOT_VERIFIED",
+                "VERIFIED"
+              ]
+            }
           },
           "additionalProperties": false
         },
-        "verification_status": { "enum": ["DISCOVERED", "RETRIEVED", "FINGERPRINT_VERIFIED", "TOPICS_EXTRACTED", "REVIEWED"] },
-        "curriculum_approval_status": { "enum": ["PENDING", "APPROVED", "REJECTED"] },
-        "owner_release_status": { "enum": ["PENDING", "APPROVED", "REJECTED"] },
-        "student_release_status": { "enum": ["BLOCKED", "ELIGIBLE_PENDING_ACTIVATION", "ACTIVE"] }
+        "verification_status": {
+          "enum": [
+            "DISCOVERED",
+            "RETRIEVED",
+            "FINGERPRINT_VERIFIED",
+            "TOPICS_EXTRACTED",
+            "REVIEWED"
+          ]
+        },
+        "curriculum_approval_status": {
+          "enum": [
+            "PENDING",
+            "APPROVED",
+            "REJECTED"
+          ]
+        },
+        "owner_release_status": {
+          "enum": [
+            "PENDING",
+            "APPROVED",
+            "REJECTED"
+          ]
+        },
+        "student_release_status": {
+          "enum": [
+            "BLOCKED",
+            "ELIGIBLE_PENDING_ACTIVATION",
+            "ACTIVE"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "schoolJurisdiction": {
+      "type": "object",
+      "required": [
+        "school_code",
+        "country_code",
+        "state_code",
+        "verification_status"
+      ],
+      "properties": {
+        "school_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "country_code": {
+          "const": "NG"
+        },
+        "state_code": {
+          "type": "string",
+          "pattern": "^NG-[A-Z]{2}$"
+        },
+        "verification_status": {
+          "enum": [
+            "PENDING",
+            "VERIFIED",
+            "REJECTED"
+          ]
+        },
+        "source_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verified_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
       },
       "additionalProperties": false
     }
