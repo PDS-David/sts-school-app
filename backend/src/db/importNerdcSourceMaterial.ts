@@ -1,17 +1,13 @@
 /**
- * Stage verified NERDC curriculum packages without touching legacy topics.
+ * Import fingerprinted NERDC topic sources.
  *
- * Read-only staging plan:
- *   npm run db:nerdc-source-material --workspace backend
- *
- * Stage the packages after reviewing the plan:
- *   CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN npm run db:nerdc-source-material --workspace backend -- --apply
- *
- * This increment is staging-only. Package activation is deliberately not
- * implemented here: it requires a separate reviewed approval workflow that
- * validates curriculum review, lesson routes, terms and student-delivery
- * acceptance. Existing topics.source_reference and legacy topic rows remain
- * untouched by this tool.
+ * Default mode is read-only. --apply stages verified packages. The explicit
+ * --activate-package option is limited to the three requested JSS1 packages;
+ * activation inserts source-linked NERDC topic rows, links their staged rows,
+ * and marks only those packages ACTIVE. It never updates or deletes legacy
+ * topic rows. Because NERDC does not allocate these topics to school terms,
+ * activation leaves term_id and term_label NULL and preserves existing
+ * term-PIN policy.
  */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
