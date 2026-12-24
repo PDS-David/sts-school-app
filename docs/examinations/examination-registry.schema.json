@@ -250,7 +250,8 @@
         "source_evidence",
         "verification_status",
         "curriculum_approval_status",
-        "owner_release_status"
+        "owner_release_status",
+        "package_approval_status"
       ],
       "properties": {
         "syllabus_version_id": {
@@ -359,6 +360,13 @@
             "BLOCKED",
             "ELIGIBLE_PENDING_ACTIVATION",
             "ACTIVE"
+          ]
+        },
+        "package_approval_status": {
+          "enum": [
+            "PENDING",
+            "APPROVED",
+            "REJECTED"
           ]
         }
       },
