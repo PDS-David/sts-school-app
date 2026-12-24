@@ -145,9 +145,12 @@ if ! launch_output=$(timeout 180s adb shell am start -W -n "$main_activity" 2>&1
   exit 1
 fi
 printf '%s\n' "$launch_output"
-if ! printf '%s\n' "$launch_output" | grep -q 'Status: ok'; then
-  echo "ActivityManager did not report a successful activity launch."
+if printf '%s\n' "$launch_output" | grep -Eqi '(^|[[:space:]])Error:|Exception|Unable to resolve'; then
+  echo "ActivityManager reported an explicit launch error."
   exit 1
+fi
+if ! printf '%s\n' "$launch_output" | grep -q 'Status: ok'; then
+  echo "::warning::ActivityManager omitted the optional 'Status: ok' line; the subsequent resumed-activity, process-liveness and app-ANR checks will determine launch success."
 fi
 
 echo "Waiting up to 6 minutes for MainActivity to become the resumed foreground activity..."
