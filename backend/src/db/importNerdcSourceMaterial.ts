@@ -590,9 +590,8 @@ export async function activateStagedPackage(client: any, document: SourceDocumen
 
 async function main() {
   const { apply, sourceDir, activatePackages } = parseArgs(process.argv.slice(2));
-  if (apply && process.env.NODE_ENV === 'production' &&
-      process.env.CONFIRM_NERDC_SOURCE_IMPORT !== 'I_HAVE_REVIEWED_THE_DRY_RUN') {
-    throw new Error('Production staging/activation blocked. Set CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN after checking the read-only dry-run report.');
+  if (apply && process.env.CONFIRM_NERDC_SOURCE_IMPORT !== 'I_HAVE_REVIEWED_THE_DRY_RUN') {
+    throw new Error('Staging/activation blocked. Set CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN after checking the read-only dry-run report.');
   }
   const documents = await readDocuments(sourceDir, activatePackages.length ? activatePackages : undefined);
   const output = apply
