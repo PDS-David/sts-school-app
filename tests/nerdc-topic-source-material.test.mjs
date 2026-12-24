@@ -26,8 +26,8 @@ function containsTopicTitle(block, topic) {
   const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMAN(?:CE)?\b/i.test(line));
   if (lines.some(line => {
     const candidate = normalize(line);
-    if (headerIndex >= 0) return false;
     if (candidate === wanted) return true;
+    if (headerIndex >= 0) return false;
     if (wanted.split(' ').length === 1) {
       const raw = line.trimStart();
       return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\s{2,}/.test(raw.slice(wanted.length));
@@ -36,27 +36,13 @@ function containsTopicTitle(block, topic) {
   })) return true;
 
   const header = headerIndex >= 0 ? lines[headerIndex] : '';
-  const headerColumnEnd = header
-    ? (header.search(/\bPERFORMANCE\b/i) >= 0
-      ? header.search(/\bPERFORMANCE\b/i)
-      : header.search(/\bPERFORMAN\b/i))
-    : -1;
-  const objectivePhrases = ['Pupils should', 'Students should', 'Student should', 'Learners should'];
-  const phraseLineOffset = lines.slice(headerIndex + 1).findIndex(line =>
-    objectivePhrases.some(phrase => line.toLowerCase().includes(phrase.toLowerCase()))
-  );
-  const phraseLine = phraseLineOffset >= 0 ? lines[headerIndex + 1 + phraseLineOffset] : '';
-  const phraseStarts = objectivePhrases
-    .map(phrase => phraseLine.toLowerCase().indexOf(phrase.toLowerCase()))
-    .filter(position => position > 0);
-  const nearbyNumberedStarts = phraseLineOffset >= 0
-    ? lines.slice(headerIndex + 1 + phraseLineOffset, headerIndex + 1 + phraseLineOffset + 4)
-      .map(line => /\s+\d+\.\s+\S/.exec(line)?.index ?? -1)
-      .filter(position => position > 0)
-    : [];
-  const columnCandidates = [headerColumnEnd, ...phraseStarts, ...nearbyNumberedStarts]
-    .filter(position => position > 0);
-  const columnEnd = columnCandidates.length ? Math.min(...columnCandidates) : -1;
+  const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
+    const matches = ['Pupils should', 'Students should', 'Student should', 'Learners should']
+      .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
+      .filter(position => position >= 0);
+    return matches.length ? Math.min(...matches) : -1;
+  }).filter(position => position >= 0);
+  const columnEnd = objectiveStarts.length ? Math.min(...objectiveStarts) : (header ? (header.search(/\bPERFORMANCE\b/i) >= 0 ? header.search(/\bPERFORMANCE\b/i) : header.search(/\bPERFORMAN\b/i)) : -1);
   if (columnEnd <= 0) return false;
   const cells = lines.map(line => line.slice(0, columnEnd).trim());
   const compactWanted = wanted.replace(/\s+/g, '');
