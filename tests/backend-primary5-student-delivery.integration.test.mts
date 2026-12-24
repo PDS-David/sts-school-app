@@ -135,6 +135,25 @@ test('authenticated Primary 5 students receive only exact source-matched topics 
 
     const verifiedMapping = mappings.find(mapping => mapping.verified);
     assert.ok(verifiedMapping);
+
+    // CONTENT_PRESENT proves source identity only. It must not open lesson generation
+    // through either the current route or the legacy compatibility route.
+    const pendingLesson = await fetch(started.baseUrl + '/topics/' + verifiedMapping.id + '/lesson', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + student.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    assert.equal(pendingLesson.status, 403);
+    const pendingLessonBody = await pendingLesson.json() as { code?: string };
+    assert.equal(pendingLessonBody.code, 'PRIMARY5_OWNER_RELEASE_REQUIRED');
+
+    const pendingLegacyComplete = await fetch(started.baseUrl + '/topics/' + verifiedMapping.id + '/complete', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + student.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    assert.equal(pendingLegacyComplete.status, 403);
+
     await query("UPDATE topics SET title='Tampered title' WHERE id=$1", [verifiedMapping.id]);
     const mismatchedResponse = await getTopics(student.token);
     assert.equal(mismatchedResponse.status, 200);
