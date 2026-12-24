@@ -52,6 +52,7 @@ function sourceHeadingFor(sourceId, topic, officialPage) {
   // into a separate cell fragment on printed page 16; preserve the TOC title
   // while matching that exact source-layout extraction.
   if (sourceId === 'P4_BDL' && officialPage === '17' && topic === 'Programming a Game environment') return 'Programmin g a Game environment';
+  if (sourceId === 'P2_SOCIAL_CITIZENSHIP' && officialPage === '9' && topic === 'Cultural Awareness') return 'Cultural Awareness (traditional practices)';
   if (sourceId === 'JSS2_ENGLISH' && officialPage === '18') return 'Reading and Appreciating class-appropriate plays';
   if (sourceId === 'JSS2_ENGLISH' && officialPage === '19') return 'Skit-making';
   if (sourceId === 'SS1_ENGLISH' && officialPage === '31' && topic === 'Comprehension: Cyber Security/Online Safety') return 'Comprehensio n: Cyber Security/Online Safety';
