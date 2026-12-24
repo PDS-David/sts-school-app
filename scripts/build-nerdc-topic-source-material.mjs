@@ -241,6 +241,7 @@ for (const source of sources) {
       : matchingPages;
     if (selectedPages.length !== 1) {
       unresolvedTopics.push({
+        source_id: source.id,
         topic,
         official_page: tocPage,
         match_title: matchTitle,
