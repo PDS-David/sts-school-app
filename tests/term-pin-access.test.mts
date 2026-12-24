@@ -9,9 +9,11 @@ test('term-specific topics still require their matching redeemed PIN', () => {
 });
 
 test('term-unassigned NERDC topics require a valid redeemed term PIN when enforcement is enabled', () => {
-  assert.equal(termPinAllowsTopic(null, new Set(), true), false);
-  assert.equal(termPinAllowsTopic(undefined, new Set(['2nd Term']), true), true);
-  assert.equal(termPinAllowsTopic('', new Set(['3rd Term']), true), true);
+  assert.equal(termPinAllowsTopic(null, new Set(), true, '2nd Term'), false);
+  assert.equal(termPinAllowsTopic(null, new Set(['2nd Term']), true, '2nd Term'), true);
+  assert.equal(termPinAllowsTopic(undefined, new Set(['1st Term']), true, '2nd Term'), false);
+  assert.equal(termPinAllowsTopic('', new Set(['3rd Term']), true, '3rd Term'), true);
+  assert.equal(termPinAllowsTopic(null, new Set(['1st Term']), true, null), false);
 });
 
 test('free-launch mode retains the existing non-PIN access behaviour', () => {
