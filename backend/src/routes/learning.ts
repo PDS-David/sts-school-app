@@ -27,6 +27,7 @@ import { resolveEnglishDelivery, safeEnglishTopic, safeEnglishSupplementTopic, r
 import { listStudentSs1Lessons, getStudentSs1Lesson, listStudentSs1Assets, readStudentSs1Asset, studentSs1LessonPreview, safeStudentSs1Lesson } from '../db/ss1/studentDelivery.js';
 import { listStudentSs23Units, listStudentSs23Subjects, getStudentSs23Unit, listStudentSs23Assets, readStudentSs23Asset, studentSs23UnitPreview, safeStudentSs23Unit, type Ss23ClassName } from '../db/ss23/studentDelivery.js';
 import { resolvePrimary4SourceDelivery, safePrimary4Topic, primary4WithdrawnAssessmentIds, primary4AssessmentDeliverable, retireStalePrimary4Cache } from '../utils/primary4Delivery.js';
+import { termPinAllowsTopic } from '../utils/termPinAccess.js';
 
 // Term PINs remain available, but enforcement starts only when explicitly enabled.
 // Read per request (value is constant in a running server) so tests can exercise PIN on and off in one process.
@@ -282,7 +283,7 @@ async function studentTopicSequenceLocked(user: AuthUser, topic: any, policy?: L
   ]);
   const passedIds = new Set(completionRows.filter((row: any) => row.passed === true).map((row: any) => Number(row.topic_id)));
   const redeemedTerms = new Set(pinRows.map((row: any) => String(row.term_label)));
-  const pinOk = !termPinEnforced(policy) || redeemedTerms.has(String(topic.term_label));
+  const pinOk = termPinAllowsTopic(topic.term_label, redeemedTerms, termPinEnforced(policy));
   return resolveSequenceGroup(group, passedIds, pinOk).get(Number(topic.id))?.locked ?? true;
 }
 
@@ -1011,7 +1012,7 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
       const seqById = new Map<number, { locked: boolean; sequence_position: number | null; is_sequence_first: boolean }>();
       if (curriculumSequenceEnforced(req.learningAccessPolicy)) {
         for (const group of groups.values()) {
-          const pinOk = !termPinEnforced(req.learningAccessPolicy) || redeemedTermLabels.has(group[0].term_label);
+          const pinOk = termPinAllowsTopic(group[0].term_label, redeemedTermLabels, termPinEnforced(req.learningAccessPolicy));
           for (const [id, r] of resolveSequenceGroup(group, passedIds, pinOk)) {
             if (r.locked) lockedIds.add(id);
             seqById.set(id, r);
@@ -1355,10 +1356,11 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
       [student.id, siblingRows.map((r: any) => r.id)],
     );
     const { rows: pinRows } = await query(
-      'SELECT 1 FROM term_access_pins WHERE student_id=$1 AND term_label=$2 AND redeemed_at IS NOT NULL',
-      [student.id, topic.term_label],
+      'SELECT term_label FROM term_access_pins WHERE student_id=$1 AND redeemed_at IS NOT NULL',
+      [student.id],
     );
-    const pinOk = !termPinEnforced(req.learningAccessPolicy) || !!pinRows[0];
+    const redeemedTerms = new Set(pinRows.map((row: any) => String(row.term_label)));
+    const pinOk = termPinAllowsTopic(topic.term_label, redeemedTerms, termPinEnforced(req.learningAccessPolicy));
     const verdict = resolveSequenceGroup(siblingRows, new Set(passRows.map((r: any) => r.topic_id)), pinOk).get(topic.id);
     if (verdict?.locked) {
       return res.status(403).json({ error: verdict.is_sequence_first
@@ -1688,10 +1690,11 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
       [student.id, siblingRows.map((r: any) => r.id)],
     );
     const { rows: pinRows } = await query(
-      'SELECT 1 FROM term_access_pins WHERE student_id=$1 AND term_label=$2 AND redeemed_at IS NOT NULL',
-      [student.id, topic.term_label],
+      'SELECT term_label FROM term_access_pins WHERE student_id=$1 AND redeemed_at IS NOT NULL',
+      [student.id],
     );
-    const pinOk = !termPinEnforced(req.learningAccessPolicy) || !!pinRows[0];
+    const redeemedTerms = new Set(pinRows.map((row: any) => String(row.term_label)));
+    const pinOk = termPinAllowsTopic(topic.term_label, redeemedTerms, termPinEnforced(req.learningAccessPolicy));
     const verdict = resolveSequenceGroup(siblingRows, new Set(passRows.map((r: any) => r.topic_id)), pinOk).get(topic.id);
     if (verdict?.locked) {
       return res.status(403).json({ error: verdict.is_sequence_first
