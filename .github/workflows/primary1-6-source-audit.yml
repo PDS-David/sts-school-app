@@ -122,7 +122,7 @@ jobs:
       - name: Build backend
         run: npm run build --prefix backend
       - name: Upload regenerated verified source bundles and aggregate audit
-        if: steps.generate-source-bundles.outputs.complete == 'true'
+        if: always() && steps.generate-source-bundles.outputs.complete == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: nerdc-verified-topic-source-bundles
