@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
@@ -8,6 +9,18 @@ import test, { after } from 'node:test';
 import { pool, query } from '../../backend/src/db/pool.js';
 import learningRouter from '../../backend/src/routes/learning.js';
 import { signAccess } from '../../backend/src/utils/jwt.js';
+
+const APPROVED_BIOLOGY_PACKAGE_COMMIT = '01219f42d126f0f0c3bfcedca4189746d568f7df';
+const APPROVED_BIOLOGY_PACKAGE_BLOB = '7595aee193c4bf1d38aa276a854821cff90ea8e3';
+const biologyPackageBytes = readFileSync(new URL('../../backend/src/db/ss1/subjects/biology.json', import.meta.url));
+const biologyPackage = JSON.parse(biologyPackageBytes.toString('utf8'));
+const actualBiologyPackageBlob = createHash('sha1')
+  .update(Buffer.concat([Buffer.from('blob ' + biologyPackageBytes.length + '\0'), biologyPackageBytes]))
+  .digest('hex');
+const approvedLesson = biologyPackage.lessons.find((lesson: { id: string }) =>
+  lesson.id === 'SUP-SS1-BIOLOGY-T1-W08-MODE-OF-NUTRITION'
+);
+if (!approvedLesson) throw new Error('The exact approved SS1 Biology package lesson is missing.');
 
 after(async () => { await pool.end(); });
 
@@ -46,7 +59,10 @@ async function createUser(label: string, role: 'admin' | 'student', className: s
   };
 }
 
-test('SS1 Biology formal assessment is created, submitted, server-graded, reviewed and isolated', async () => {
+test('SS1 Biology formal assessment is created from the exact approved package, submitted, server-graded, reviewed and isolated', async () => {
+  assert.equal(APPROVED_BIOLOGY_PACKAGE_COMMIT, '01219f42d126f0f0c3bfcedca4189746d568f7df');
+  assert.equal(actualBiologyPackageBlob, APPROVED_BIOLOGY_PACKAGE_BLOB,
+    'formal assessment test must use the exact owner-approved Biology package blob');
   await query("INSERT INTO schools(code,name) VALUES('secondary','Secondary') ON CONFLICT(code) DO NOTHING");
   const admin = await createUser('admin', 'admin', null);
   const student = await createUser('student', 'student', 'SS1');
@@ -77,9 +93,9 @@ test('SS1 Biology formal assessment is created, submitted, server-graded, review
 
     const { rows: topics } = await query(
       `INSERT INTO topics(school_code,subject_id,class_name,term_label,order_index,title,source_reference,summary)
-       VALUES('secondary',$1,'SS1','1st Term',1,'Cell structure','Approved SS1 Biology package test topic','stale summary')
+       VALUES('secondary',$1,'SS1',$2,1,$3,$4,$5)
        RETURNING id`,
-      [subjectId],
+      ['1st Term', approvedLesson.title, approvedLesson.body, approvedLesson.objectives.join(' ')],
     );
     topicId = Number(topics[0].id);
 
@@ -95,8 +111,8 @@ test('SS1 Biology formal assessment is created, submitted, server-graded, review
       headers: { Authorization: 'Bearer ' + admin.token, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         school_code: 'secondary', subject_id: subjectId, class_name: 'SS1',
-        type: 'mcq', stem: 'Which cell structure controls what enters and leaves the cell?',
-        options: [{ key: 'A', text: 'Cell membrane' }, { key: 'B', text: 'Cell wall' }],
+        type: 'mcq', stem: 'Which mode of nutrition obtains nutrients from dead or decaying organic material?',
+        options: [{ key: 'A', text: 'Saprotrophic nutrition' }, { key: 'B', text: 'Parasitic nutrition' }],
         correct_keys: ['A'], marks: 1,
       }),
     });
@@ -108,7 +124,7 @@ test('SS1 Biology formal assessment is created, submitted, server-graded, review
       headers: { Authorization: 'Bearer ' + admin.token, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         school_code: 'secondary', subject_id: subjectId, class_name: 'SS1',
-        type: 'essay', stem: 'Explain one function of the cell membrane.', marks: 5,
+        type: 'essay', stem: 'Explain how a saprotroph obtains nutrients from dead organic material.', marks: 5,
       }),
     });
     assert.equal(essayResponse.status, 201);
@@ -119,7 +135,7 @@ test('SS1 Biology formal assessment is created, submitted, server-graded, review
       headers: { Authorization: 'Bearer ' + admin.token, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         school_code: 'secondary', subject_id: subjectId, class_name: 'SS1',
-        title: 'SS1 Biology — Cell Structure Formal Assessment',
+        title: 'SS1 Biology — Modes of Nutrition Formal Assessment',
         question_ids: [{ id: mcqId, points: 1 }, { id: essayId, points: 5 }],
       }),
     });
@@ -140,7 +156,7 @@ test('SS1 Biology formal assessment is created, submitted, server-graded, review
 
     const providerPayload = JSON.stringify({
       points: 3,
-      feedback: 'You correctly explained that the membrane controls movement of substances into and out of the cell.',
+      feedback: 'You correctly explained that a saprotroph digests dead material externally and absorbs soluble nutrients.',
     });
     providerServer = createServer((req, res) => {
       let body = '';
@@ -181,7 +197,7 @@ test('SS1 Biology formal assessment is created, submitted, server-graded, review
       headers: { Authorization: 'Bearer ' + student.token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ answers: {
         [mcqId]: 'A',
-        [essayId]: 'The cell membrane controls what enters and leaves the cell.',
+        [essayId]: 'A saprotroph releases digestive enzymes onto dead organic material, digests it externally and absorbs soluble products.',
       } }),
     });
     assert.equal(submit.status, 200);
@@ -223,7 +239,7 @@ test('SS1 Biology formal assessment is created, submitted, server-graded, review
     assert.ok(aiEssay);
     assert.equal(aiEssay.grading_status, 'ai_graded');
     assert.equal(Number(aiEssay.ai_suggested_points), 3);
-    assert.match(aiEssay.ai_feedback, /cell membrane controls movement/i);
+    assert.match(aiEssay.ai_feedback, /saprotroph digests dead material externally/i);
 
     assert.equal(providerRequests.length, 1, 'one essay-mark request must reach the configured provider adapter');
     assert.equal(providerRequests[0].task, 'essay-mark');
