@@ -15,7 +15,7 @@ This is a current-master inventory, not a completion declaration. It separates:
 5. practice/assessment evidence; and
 6. actual student-delivery/release authority.
 
-A topic count, importer row count, package JSON, `IMPLEMENTED` status, passing static test, or source fingerprint does not by itself establish a complete approved student package. The matrix preserves legacy records separately from revised NERDC sources. It does not merge similarly named subjects or silently deduplicate repeated topic titles.
+A topic count, importer row count, package JSON, `IMPLEMENTED` status, passing static test, or source fingerprint does not by itself establish a complete approved student package. The Primary Nigerian Languages rows retain each source-defined `choice_option` (Hausa, Igbo, Yoruba) as a separate choice; they are not duplicate subjects to collapse. The matrix preserves legacy records separately from revised NERDC sources. It does not merge similarly named subjects or silently deduplicate repeated topic titles.
 
 ## Subject counts in the matrix
 
