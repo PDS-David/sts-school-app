@@ -56,3 +56,65 @@ A class is not complete merely because an archive or PDF is present, a source fi
 10. authorization regression for class, subject and school boundaries.
 
 Primary 6, JSS3 and SS3 additionally require verified examination syllabus, school-specific applicability and owner-approved examination pathway before any mock or examination-preparation route is activated.
+
+
+## 24 December 2026 appraisal reconciliation
+
+**Evidence baseline:** master at `01697201323c4d5f9a97f59f6e4cb6e2b0be4672`. This addendum supersedes earlier PR-status snapshots above where explicitly stated. It does not approve curriculum content or student release.
+
+### Primary 1–6 source status (from `NERDC_PRIMARY1_6_SOURCE_STATUS.csv`)
+
+| Class | Source topic/outcome rows | Exact outstanding source rows |
+|---|---:|---|
+| Primary 1 | 13/13 topic-and-outcome rows verified | All 13 remain source inventory only; packages, authenticated subject journeys and owner/student-release approval are still outstanding. |
+| Primary 2 | 11/13 topic-and-outcome rows verified | Nigerian Languages — Igbo; Arabic Language (optional). Other 11 rows are source-verified, not thereby package-approved. |
+| Primary 3 | 0/13 | English Studies; Mathematics; Hausa, Igbo and Yoruba language options; Basic Science; Physical & Health Education; CRS; Islamic Studies; Nigerian History; Social and Citizenship Studies; Cultural & Creative Arts; Arabic (optional). |
+| Primary 4 | 3/16 topic-and-outcome rows verified; Basic Digital Literacy has 23 TOC-only topics | Missing: Hausa, Igbo and Yoruba; Basic Science and Technology; Physical & Health Education; Islamic Studies; Nigerian History; Social and Citizenship Studies; Cultural & Creative Arts; Pre-vocational Studies; French (optional); Arabic (optional). |
+| Primary 5 | 0/16 | English Studies; Mathematics; Hausa, Igbo and Yoruba language options; Basic Science and Technology; Physical & Health Education; Basic Digital Literacy; CRS; Islamic Studies; Nigerian History; Social and Citizenship Studies; Cultural & Creative Arts; Pre-vocational Studies; French (optional); Arabic (optional). |
+| Primary 6 | 0/16 | Same 16 registered subject rows as Primary 5; no grade-specific source rows are verified in this register. |
+
+Primary 4's three topic-and-outcome rows are English Studies (19), Mathematics (22) and CRS (11). Basic Digital Literacy (23) is TOC-only and must not be counted as outcome-complete. Primary 1's 13 source rows include language and religion alternatives; they are not 13 compulsory subjects for every learner. The CSV is the authoritative row-level source-status record.
+
+### Revised secondary source evidence
+
+The current source-discovery register records 14 official NERDC PDF fingerprints and ten secondary document topic/outcome registers, reported as 205 indexed topics. Detailed performance-objective and full lesson-content extraction remains incomplete. JSS1's four fingerprinted documents are English Studies (17), Social and Citizenship Studies (29), CRS (16) and PHE (18). JSS2 has English Studies and Nigerian History fingerprints; the current master source-material audit contains the seven-topic Nigerian History bundle. SS1 has English Language (40), Biology (20) and Digital Technologies (17); SS2 has Visual Arts (22). JSS3 and SS3 do not have a complete revised grade-specific curriculum inventory in the current evidence; app treatment remains examination preparation only.
+
+Two evidence qualifications matter:
+- The 30 November 2026 fingerprint run `46353766330` retrieved 12 of 14 public LMIS URLs as valid PDFs. P1 CCA and P4 CRS public URLs returned 404 in that run; their exact binary hashes are supported separately by owner-uploaded source audit records and committed source bundles, not by those two public-URL fetches.
+- The 24 December 2026 re-fetch attempt in PR #1286 (`51556991217`) timed out on all 14 URL requests with HTTP 000. This is a source-host/network retrieval failure, not a reported hash mismatch. The previous successful evidence remains historical evidence; it is not a new 24 December re-verification.
+
+The source-discovery register records 19 JSS2 English TOC topics, while the current extraction work in PR #1286 uses 20 headings. That discrepancy remains a source-reconciliation item and must be settled against the rendered official PDF before acceptance. JSS1 Social and Citizenship Studies has 29 topic rows carrying five theme-level outcomes; those are not 29 independently extracted performance-objective sets.
+
+### Draft packages present only on closed curriculum branches
+
+The following content was produced in closed, unmerged Agent 1 PRs. It is not part of the current master curriculum runtime and is not student-deliverable:
+
+| Class / subject | Draft evidence | PR disposition / remaining acceptance |
+|---|---|---|
+| JSS2 legacy archive and revised package intake | 14 legacy subject alignments; 381 importer rows plus 11 held PPTX scheme rows; source gaps and anomalies documented. Draft Computer Studies, English Studies and Nigerian History work also exists. | #1235 and #1253 closed unmerged. Legacy rows are not automatically revised-NERDC equivalents; source/subject review and revised package integration remain open. |
+| JSS1 topic evidence and assessments | 88 topic-level evidence rows and 88 practice prompts across English Studies, Mathematics, PHE and Social/Citizenship. | #1263 closed unmerged. The four packages are not thereby approved; evidence and assessment additions are not on master. |
+| SS1 Home Management | 38 lessons/topics; 172 extracted objectives; official October 2025 PDF fingerprint recorded. | #1258 closed unmerged. Complete visual QA, school offering, subject-lead review, safety review, importer compatibility and approval remain open. |
+| SS1 Visual Arts | 22 lessons/topics; 89 extracted objectives; official October 2025 PDF fingerprint recorded. | #1260 closed unmerged. Topic-title/source-page review, visual QA, school offering, safety review and approval remain open. |
+| SS1 Islamic Studies | 21 lessons/topics; 82 objectives. | #1261 closed unmerged; school offering, source-page/title review, subject-lead and package approval remain open. |
+| SS1 Christian Religious Studies | 21 lessons/topics; 74 objectives. | #1261 closed unmerged; school offering, source-page/title review, subject-lead and package approval remain open. |
+| SS1 Nigerian History | 10 lessons/topics; 32 objectives. | #1261 closed unmerged; source cover-series discrepancy, school offering, subject-lead and package approval remain open. |
+
+The five SS1 draft packages above total 112 lesson/topic drafts and 449 extracted objectives. They have no school-term/week assignment where the official source does not specify one. Their existence on closed PR branches is not an integration or approval.
+
+### Current open/closed integration queue
+
+| PR | Current evidence and disposition |
+|---|---|
+| #1284 | Open follow-up branch containing the root-workspace install correction, explicit disposable rate-limit migration step and original-source recovery workflow. No passing exact-head workflow evidence is recorded yet; do not merge on branch contents alone. |
+| #1285 | Open. SS1 Biology authenticated PostgreSQL journey passed 1/1, but dependency security audit remains red with 14 advisories (7 high, 7 moderate). Do not merge until the required security gate is resolved. |
+| #1286 | Open. Primary and junior/SS1 archive jobs passed; official PDF re-fetch failed because all 14 requests timed out (HTTP 000), so the source-audit job was skipped. JSS3 package checks passed. The JSS2 English 19/20 topic discrepancy remains. |
+| #1289 | Open. Primary 5 source gate passed 13/13 unit checks, 1/1 authenticated PostgreSQL delivery test, 1/1 archive-provenance test and backend build. The dependency security workflow is red (7 high, 7 moderate). Six exact matches remain CONTENT_PRESENT, not owner-approved; two unmatched candidates remain withheld. |
+| #1283 | Closed as superseded by #1284/#1289 after its authenticated delivery workflow failed because root-level `tsx` was not installed. |
+| #1290 | Closed as superseded; the newer 12-class register is already on master. |
+| #1235, #1253, #1258, #1261, #1263 | Closed unmerged; their branch-only drafts/evidence are not to be silently treated as master packages. |
+
+### Staging learner verification boundary
+
+The staging student E2E run passed the generic learner journeys for Primary 1–6 and JSS1–3, including class/school isolation. Primary 4 remained correctly source-gated. SS1–SS3 parent-package journeys and the SS3 delivery-gate smoke passed; SS2/SS3 preparation content remained blocked pending source and rights approval. Adaptive practice records, weak-concept targeting and remediation persistence were confirmed in the isolated staging database. These synthetic QA journeys prove route and persistence behavior; they do not certify every real class/subject package or replace the subject-specific acceptance criteria above.
+
+**Release conclusion:** curriculum-wide acceptance is not met. No missing topics, source pages, term mappings, school offerings, subject approvals or student-release approvals are inferred or fabricated by this reconciliation.
