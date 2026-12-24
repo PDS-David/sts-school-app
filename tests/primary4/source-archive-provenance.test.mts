@@ -61,9 +61,30 @@ test('Primary 4 exported topics are checked against fingerprinted original archi
       .filter(([, text]) => normalize(text).includes(needle)) : [])
       .map(([textFile]) => inventory.records.find((item: any) => item.text_file === textFile))
       .filter(Boolean);
-    const uniqueMatches = exactMatches.filter((item: any, index: number, items: any[]) =>
-      items.findIndex(other => other.member === item.member && other.sha256 === item.sha256) === index
-    );
+    // Multiple archive paths are not ambiguous when every matching member has
+    // identical binary and extracted-text fingerprints. Preserve every alias;
+    // never choose one duplicate path arbitrarily.
+    const contentGroups = new Map<string, any[]>();
+    for (const item of exactMatches) {
+      const aliases = contentGroups.get(item.sha256) ?? [];
+      aliases.push(item);
+      contentGroups.set(item.sha256, aliases);
+    }
+    const uniqueMatches = [...contentGroups.entries()].map(([binarySha256, aliases]) => {
+      const extractedTextHashes = new Set(aliases.map(item => extractedHashes.get(item.text_file)));
+      assert.equal(extractedTextHashes.size, 1,
+        'duplicate binary aliases must also yield identical extracted text: ' + row.id);
+      for (const alias of aliases) {
+        assert.ok(normalize(alias.member).includes(normalize(row.term_label)),
+          'every same-byte alias must belong to the exact topic term: ' + row.id + ' / ' + alias.member);
+      }
+      return {
+        sha256: binarySha256,
+        extracted_text_sha256: [...extractedTextHashes][0],
+        archive_member_aliases: aliases.map(item => item.member).sort(),
+        text_files: aliases.map(item => item.text_file).sort(),
+      };
+    });
     const existing = record.source_provenance?.matched === true;
     if (existing) {
       const acceptedMember = inventory.records.find((item: any) =>
@@ -88,15 +109,12 @@ test('Primary 4 exported topics are checked against fingerprinted original archi
       title: row.title, source_file: row.source_file,
       source_file_candidate_count: basenameCandidates.length,
       exact_member_match_count: uniqueMatches.length,
-      exact_member_matches: uniqueMatches.map((item: any) => ({
-        member: item.member, sha256: item.sha256, text_file: item.text_file,
-        extracted_text_sha256: extractedHashes.get(item.text_file),
-      })),
+      exact_member_matches: uniqueMatches,
       existing_verified: existing,
       disposition: existing ? 'ALREADY_VERIFIED' :
         !enoughTextForMatch ? 'SOURCE_REFERENCE_TOO_SHORT_FOR_AUTOMATED_MATCH' :
         uniqueMatches.length === 1 ? 'CANDIDATE_MATCH_REQUIRES_MANIFEST_REVIEW' :
-        uniqueMatches.length > 1 ? 'AMBIGUOUS_MULTIPLE_ORIGINAL_MEMBERS' : 'NO_EXACT_ARCHIVE_TEXT_MATCH',
+        uniqueMatches.length > 1 ? 'AMBIGUOUS_DISTINCT_SOURCE_CONTENT' : 'NO_EXACT_ARCHIVE_TEXT_MATCH',
     });
   }
 
