@@ -103,14 +103,7 @@ function findTopicHeading(lines, title) {
   }).filter(position => position >= 0);
   const columnEnd = objectiveStarts[0] ?? (header ? (header.search(/\bPERFORMANCE\b/i) >= 0 ? header.search(/\bPERFORMANCE\b/i) : header.search(/\bPERFORMAN\b/i)) : -1);
   if (columnEnd <= 0) return -1;
-  const cells = lines.map(line => {
-    const cell = line.slice(0, columnEnd).trim();
-    const objectiveNumber = /\s+\d+\.\s+\S/.exec(line);
-    if (objectiveNumber && objectiveNumber.index >= columnEnd - 4 && objectiveNumber.index <= columnEnd + 2) {
-      return line.slice(0, objectiveNumber.index).trim();
-    }
-    return cell;
-  });
+  const cells = lines.map(line => line.slice(0, columnEnd).trim());
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
     const fragments = [];
@@ -221,7 +214,9 @@ for (const source of sources) {
   if (data.length !== source.count) throw new Error(`${source.id}: CSV has ${data.length} topics; expected ${source.count}`);
   const pdfText = readFileSync(path.join(textDir, `${source.id}.txt`), 'utf8');
   const pdfPages = extractPdfPages(pdfText);
-  const pageAssignments = data.map(row => {
+  const unresolvedTopics = [];
+  const pageAssignments = [];
+  for (const row of data) {
     const topic = row[index.topic];
     const tocPage = row[index.official_page];
     const matchTitle = sourceHeadingMatchFor(source.id, topic, tocPage);
@@ -245,13 +240,20 @@ for (const source of sources) {
       : nextPrintedPageMatches.length === 1 ? nextPrintedPageMatches
       : matchingPages;
     if (selectedPages.length !== 1) {
-      throw new Error(source.id + ': topic "' + topic + '" on TOC page ' + tocPage +
-        ' matched ' + matchingPages.length + ' PDF pages by exact topic-column heading; printed-page matches: ' +
-        printedPageMatches.length + ' exact, ' + previousPrintedPageMatches.length + ' one page earlier, ' +
-        nextPrintedPageMatches.length + ' one page later. Refusing ambiguous or missing mapping.');
+      unresolvedTopics.push({
+        topic,
+        official_page: tocPage,
+        match_title: matchTitle,
+        reason: matchingPages.length === 0 ? 'NO_EXACT_TOPIC_HEADING_MATCH' : 'AMBIGUOUS_TOPIC_HEADING_MATCH',
+        matching_pdf_page_count: matchingPages.length,
+        exact_printed_page_match_count: printedPageMatches.length,
+        previous_printed_page_match_count: previousPrintedPageMatches.length,
+        next_printed_page_match_count: nextPrintedPageMatches.length,
+      });
+      continue;
     }
-    return { row, pageMaterial: selectedPages[0], matchTitle };
-  });
+    pageAssignments.push({ row, pageMaterial: selectedPages[0], matchTitle });
+  }
 
   const pageGroups = new Map();
   for (const assignment of pageAssignments) {
@@ -318,8 +320,11 @@ for (const source of sources) {
     edition: metadata[index.edition],
     source_url: metadata[index.source_url],
     binary_sha256: metadata[index.binary_sha256],
-    extraction_method: 'pdftotext -layout; each TOC topic is mapped to exactly one PDF page by its topic-column heading; all Learning Outcome blocks on that page are retained; shared pages are split at distinct headings; unmatched pages are preserved separately',
-    topic_count: topics.length,
+    extraction_method: 'pdftotext -layout; each mapped TOC topic is assigned only by an exact topic-column heading and unique printed-page match; unresolved topics are recorded separately and never assigned to a page without an exact match; all Learning Outcome blocks on mapped pages are retained',
+    topic_count: data.length,
+    mapped_topic_count: topics.length,
+    unresolved_topic_count: unresolvedTopics.length,
+    unresolved_topics: unresolvedTopics,
     mapped_page_count: mappedPageIndices.size,
     extracted_block_count: extractedBlockCount,
     mapped_block_count: mappedBlockCount,
@@ -329,7 +334,7 @@ for (const source of sources) {
   };
   const outputPath = path.join(outputDir, `${source.id}.json`);
   writeFileSync(outputPath, JSON.stringify(document, null, 2) + '\n');
-  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: topics.length, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: outputPath });
+  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: data.length, mapped_topic_count: topics.length, unresolved_topic_count: unresolvedTopics.length, unresolved_topics: unresolvedTopics, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: outputPath });
 }
 
 writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JSON.stringify({
@@ -337,9 +342,11 @@ writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JS
   generated_at: new Date().toISOString(),
   source_count: audit.length,
   topic_count: audit.reduce((sum, source) => sum + source.topic_count, 0),
+  mapped_topic_count: audit.reduce((sum, source) => sum + source.mapped_topic_count, 0),
+  unresolved_topic_count: audit.reduce((sum, source) => sum + source.unresolved_topic_count, 0),
   extracted_block_count: audit.reduce((sum, source) => sum + source.extracted_block_count, 0),
   mapped_block_count: audit.reduce((sum, source) => sum + source.mapped_block_count, 0),
   unmapped_block_count: audit.reduce((sum, source) => sum + source.unmapped_block_count, 0),
   sources: audit,
 }, null, 2) + '\n');
-console.log(`Generated ${audit.length} source-material files for ${audit.reduce((sum, source) => sum + source.topic_count, 0)} topics.`);
+console.log(`Generated ${audit.length} source-material files for ${audit.reduce((sum, source) => sum + source.topic_count, 0)} topic records: ${audit.reduce((sum, source) => sum + source.mapped_topic_count, 0)} mapped and ${audit.reduce((sum, source) => sum + source.unresolved_topic_count, 0)} unresolved.`);
