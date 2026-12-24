@@ -47,7 +47,8 @@ test('Primary 4 exported topics are checked against fingerprinted original archi
     assert.equal(record.term, row.term_label);
     assert.equal(record.order_index, row.order_index);
     assert.equal(record.title, row.title);
-    const sourceHash = sha256(row.source_reference);
+    const sourceReference = row.source_reference;
+    const sourceHash = sha256(sourceReference);
     assert.equal(sourceHash, record.source_sha256, 'source-reference fingerprint changed for topic ' + row.id);
 
     const needle = normalize(row.source_reference);
