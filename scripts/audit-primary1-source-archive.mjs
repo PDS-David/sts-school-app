@@ -35,6 +35,7 @@ console.log('PRIMARY1_OUTER_ARCHIVE_ENTRIES', JSON.stringify(outerEntries.map(fi
 const tempDir = await mkdtemp(path.join(os.tmpdir(), 'primary1-source-'));
 const unique = new Map();
 const duplicates = [];
+const visualReviewBinaries = [];
 for (const nested of nestedArchives) {
   const nestedBytes = await nested.async('nodebuffer');
   const inner = await JSZip.loadAsync(nestedBytes);
@@ -42,6 +43,7 @@ for (const nested of nestedArchives) {
     if (file.dir || !/\.(doc|docx|docm)$/i.test(file.name)) continue;
     const bytes = await file.async('nodebuffer');
     const digest = sha256(bytes);
+    if (/pry 1 maths\\s+3rd term\\.doc$/i.test(file.name)) visualReviewBinaries.push({ basename: path.basename(file.name), bytes });
     const termArchive = path.basename(nested.name);
     if (unique.has(digest)) {
       duplicates.push({ sha256: digest, first: unique.get(digest).member, duplicate: file.name, archive: termArchive });
@@ -104,6 +106,9 @@ const report = {
   duplicates,
 };
 await mkdir(OUTPUT_DIR, { recursive: true });
+const visualReviewDir = path.join(OUTPUT_DIR, 'source-binaries');
+await mkdir(visualReviewDir, { recursive: true });
+for (const source of visualReviewBinaries) await writeFile(path.join(visualReviewDir, source.basename), source.bytes);
 await writeFile(path.join(OUTPUT_DIR, 'primary1-source-extraction.json'), JSON.stringify(report, null, 2));
 const tableRows = documents.map(doc =>
   '| ' + doc.archive + ' | ' + doc.basename + ' | ' + doc.bytes + ' | ' + doc.sha256 + ' | ' + doc.text_characters + ' |');
