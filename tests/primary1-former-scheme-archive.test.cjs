@@ -29,7 +29,7 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  assert.ok(reconciliation.includes("**First-term English:** 10 source headings vs 2 live rows"));
  assert.ok(reconciliation.includes("**First-term Basic Science:** 9 source headings vs 2 live rows"));
  assert.ok(reconciliation.includes("**First-term CCA:** 5 source headings vs 1 live row"));
- assert.ok(reconciliation.includes("**Second-term Mathematics:** five source headings are now extracted and match the five live rows"));
+ assert.ok(reconciliation.includes("**Second-term Mathematics:** five source headings are extracted and match the five live rows"));
  assert.match(reconciliation,/Third-term PHE:/);
  assert.ok(reconciliation.includes('Both **Democratic Rights** and **Civic Rights** are absent from the live register'));
  assert.match(reconciliation,/Third-term Basic Science:/);
