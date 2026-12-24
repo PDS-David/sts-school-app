@@ -32,6 +32,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   validate-primary4:
@@ -52,3 +53,21 @@ jobs:
         run: npm run audit:primary4 --prefix backend
       - name: Build backend
         run: npm run build --prefix backend
+      - name: Download fingerprinted Primary 4 original archive recovery
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download 51471309708 --repo PDS-David/sts-school-app --name primary4-original-source-recovery-51471309708 --dir "$RUNNER_TEMP/primary4-recovery"
+          test -s "$RUNNER_TEMP/primary4-recovery/inventory/inventory.json"
+          echo "PRIMARY4_RECOVERY_DIR=$RUNNER_TEMP/primary4-recovery" >> "$GITHUB_ENV"
+      - name: Verify Primary 4 source references against original archive members
+        working-directory: backend
+        run: node --import tsx --test ../tests/primary4/source-archive-provenance.test.mts
+      - name: Upload Primary 4 source match report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: primary4-source-match-report-${{ github.run_id }}
+          path: ${{ runner.temp }}/primary4-source-match-report.json
+          if-no-files-found: warn
+          retention-days: 14

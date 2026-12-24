@@ -1098,7 +1098,11 @@ router.get('/topics/:id/assets', requirePerm('topics.read'), async (req, res) =>
   );
   if (!visible[0]) return res.json({ assets: [], attributions: [] });
   const primary4AssetTopic = safePrimary4Topic(visible[0]);
-  if ((user.role === 'student' || user.role === 'parent') && (primary4AssetTopic as any).primary4_delivery?.hide_from_student === true) {
+  const primary4AssetDelivery = resolvePrimary4SourceDelivery(visible[0]);
+  if ((user.role === 'student' || user.role === 'parent') &&
+      ((primary4AssetTopic as any).primary4_delivery?.hide_from_student === true ||
+       primary4AssetDelivery?.kind === 'withheld' ||
+       (primary4AssetDelivery?.kind === 'matched' && primary4AssetDelivery.reviewRequired))) {
     return res.json({ assets: [], attributions: [] });
   }
   if (await studentTopicSequenceLocked(user, visible[0], req.learningAccessPolicy)) return res.json({ assets: [], attributions: [] });
@@ -1196,6 +1200,12 @@ router.get('/assets/:id', requirePerm('topics.read'), async (req, res) => {
     params,
   );
   if (!meta[0] || await studentTopicSequenceLocked(user, meta[0] && { ...meta[0], id: meta[0].topic_id, order_index: meta[0].order_index }, req.learningAccessPolicy)) return res.status(404).json({ error: 'Asset not found' });
+  const primary4AssetDelivery = resolvePrimary4SourceDelivery({ ...meta[0], id: meta[0].topic_id });
+  if ((user.role === 'student' || user.role === 'parent') &&
+      (primary4AssetDelivery?.kind === 'withheld' ||
+       (primary4AssetDelivery?.kind === 'matched' && primary4AssetDelivery.reviewRequired))) {
+    return res.status(404).json({ error: 'Asset not found' });
+  }
   if (meta[0].school_code === 'secondary' && meta[0].class_name === 'SS 1' && meta[0].subject_name === 'Agricultural Science' &&
       !agriculturalScienceAssetDeliverable(meta[0], meta[0])) return res.status(404).json({ error: 'Asset not found' });
   if (meta[0].school_code === 'secondary' && meta[0].class_name === 'SS 1' && meta[0].subject_name === 'Mathematics' &&
@@ -1452,7 +1462,9 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   // Primary 4 lessons are grounded only in source rows whose identity and source_reference hash
   // match the supplied read-only export. Short source notes remain visibly flagged to pupils.
   const primary4Delivery = resolvePrimary4SourceDelivery(topic);
-  if (primary4Delivery && (primary4Delivery.kind === 'withheld' || primary4Delivery.source !== 'primary4-export')) {
+  if (primary4Delivery && (primary4Delivery.kind === 'withheld' ||
+      (primary4Delivery.kind === 'matched' && primary4Delivery.reviewRequired) ||
+      primary4Delivery.source !== 'primary4-export')) {
     await retireStalePrimary4Cache(query, topic.id, primary4Delivery);
     const { rows: freshPrimary4 } = await query(
       'SELECT summary, generated_assessment_id FROM topics WHERE id=$1',
@@ -1460,6 +1472,12 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
     );
     topic.summary = freshPrimary4[0]?.summary ?? null;
     topic.generated_assessment_id = freshPrimary4[0]?.generated_assessment_id ?? null;
+  }
+  if (primary4Delivery?.kind === 'matched' && primary4Delivery.reviewRequired) {
+    return res.status(403).json({
+      error: 'This Primary 4 lesson is unavailable until its source mapping and owner release approval are complete.',
+      code: 'PRIMARY4_OWNER_RELEASE_REQUIRED',
+    });
   }
   if (primary4Delivery?.kind === 'withheld') {
     if (primary4Delivery.hideFromStudent) return res.status(404).json({ error: 'Topic not found' });
@@ -1585,15 +1603,23 @@ router.post('/topics/:id/progress', requirePerm('topics.complete'), requireRole(
   const student = identity.student;
 
   const { rows: topics } = await query(
-    `SELECT id, school_code, class_name, subject_id, term_label, order_index,
+    `SELECT t.*, sub.name AS subject_name,
             (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank
-       FROM topics t WHERE id=$1`,
+       FROM topics t LEFT JOIN subjects sub ON sub.id=t.subject_id WHERE t.id=$1`,
     [req.params.id],
   );
   const topic = topics[0];
   if (!topic) return res.status(404).json({ error: 'Topic not found' });
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
     return res.status(403).json({ error: 'This topic is not available to you' });
+  }
+  const primary4ProgressDelivery = resolvePrimary4SourceDelivery(topic);
+  if (primary4ProgressDelivery?.kind === 'withheld' ||
+      (primary4ProgressDelivery?.kind === 'matched' && primary4ProgressDelivery.reviewRequired)) {
+    return res.status(403).json({
+      error: 'Primary 4 progress cannot be recorded until the source mapping and owner release approval are complete.',
+      code: 'PRIMARY4_OWNER_RELEASE_REQUIRED',
+    });
   }
   if (await studentTopicSequenceLocked(user, topic, req.learningAccessPolicy)) {
     return res.status(403).json({ error: 'This topic is locked. Complete the required preceding topic first.' });
@@ -1769,7 +1795,9 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
   // Primary 4 lessons are grounded only in source rows whose identity and source_reference hash
   // match the supplied read-only export. Short source notes remain visibly flagged to pupils.
   const primary4Delivery = resolvePrimary4SourceDelivery(topic);
-  if (primary4Delivery && (primary4Delivery.kind === 'withheld' || primary4Delivery.source !== 'primary4-export')) {
+  if (primary4Delivery && (primary4Delivery.kind === 'withheld' ||
+      (primary4Delivery.kind === 'matched' && primary4Delivery.reviewRequired) ||
+      primary4Delivery.source !== 'primary4-export')) {
     await retireStalePrimary4Cache(query, topic.id, primary4Delivery);
     const { rows: freshPrimary4 } = await query(
       'SELECT summary, generated_assessment_id FROM topics WHERE id=$1',
@@ -1777,6 +1805,12 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
     );
     topic.summary = freshPrimary4[0]?.summary ?? null;
     topic.generated_assessment_id = freshPrimary4[0]?.generated_assessment_id ?? null;
+  }
+  if (primary4Delivery?.kind === 'matched' && primary4Delivery.reviewRequired) {
+    return res.status(403).json({
+      error: 'This Primary 4 lesson is unavailable until its source mapping and owner release approval are complete.',
+      code: 'PRIMARY4_OWNER_RELEASE_REQUIRED',
+    });
   }
   if (primary4Delivery?.kind === 'withheld') {
     if (primary4Delivery.hideFromStudent) return res.status(404).json({ error: 'Topic not found' });

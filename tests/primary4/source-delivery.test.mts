@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import manifest from '../../backend/src/db/primary4/sourceManifest.json' with { type: 'json' };
 import archiveCorrections from '../../backend/src/db/primary4/researched/archiveLessonCorrections.json' with { type: 'json' };
 import { resolvePrimary4SourceDelivery, safePrimary4Topic, primary4WithdrawnAssessmentIds, primary4AssessmentDeliverable, retireStalePrimary4Cache } from '../../backend/src/utils/primary4Delivery.ts';
@@ -29,6 +31,117 @@ test('approved archive correction takes precedence over the superseded Primary 4
     assert.match(result.text, /Content approval: APPROVED/);
     assert.match(result.text, /Assessment rebuild: VERIFIED/);
   }
+});
+
+test('topic 337 has exact source provenance but remains gated on owner release approval', async () => {
+  const record = manifest.records.find((item: any) => item.id === 337) as any;
+  assert.ok(record?.source_provenance);
+  const source = await readFile(new URL('../fixtures/primary4/topic-337-source-reference.txt', import.meta.url), 'utf8');
+  const excerpt = await readFile(new URL('../fixtures/primary4/topic-337-original-document-excerpt.txt', import.meta.url), 'utf8');
+  const hash = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex');
+  const normalizeSource = (value: string) => value.normalize('NFKC').replace(/\s+/g, ' ').trim().toLocaleLowerCase('en');
+  assert.equal(hash(source), record.source_sha256);
+  assert.equal(hash(source), record.source_provenance.source_reference_sha256);
+  assert.equal(normalizeSource(excerpt).includes(normalizeSource(source)), true,
+    'the complete exported topic source must be present in the extracted original document excerpt');
+  assert.equal(record.source_provenance.archive_sha256, manifest.provenance.original_archive_sha256);
+  assert.equal(record.source_provenance.archive_member_sha256, '16bd62fbe283e7ebed6b78efbd471208ab656ccc3b23302a2047a12000b25a37');
+  assert.equal(record.source_provenance.extracted_text_sha256, 'ac0ab91f1c57e07965f132f29adcffba0df9007ce9a2e8651986119b398fc13b');
+  const topic = {
+    id: record.id, school_code: 'primary', class_name: 'Primary 4',
+    subject_name: record.subject, term_label: record.term, order_index: record.order_index,
+    title: record.title, source_reference: source, source_file: 'PRY 4 Basic Science 2nd term 2.docx',
+    summary: 'old summary', generated_assessment_id: 77,
+  };
+  const result = resolvePrimary4SourceDelivery(topic);
+  assert.equal(result?.kind, 'matched');
+  if (result?.kind === 'matched') {
+    assert.equal(result.source, 'primary4-export');
+    assert.equal(result.sourceHash, record.source_sha256);
+    assert.equal(result.reviewRequired, true);
+    assert.equal(result.reviewFlag, 'CONTENT_PRESENT');
+  }
+  const safe = safePrimary4Topic(topic);
+  assert.equal(safe.source_reference, null);
+  assert.equal(safe.summary, null);
+  assert.equal(safe.generated_assessment_id, null);
+  assert.match(String(safe.description), /awaiting owner release approval/i);
+  assert.equal((safe as any).primary4_delivery.status, 'source-export-match');
+  assert.equal((safe as any).primary4_delivery.source_review_required, true);
+});
+
+test('unverified original archive provenance blocks exported Primary 4 text from student AI grounding', async () => {
+  const record = manifest.records.find((item: any) => item.id === 234) as any;
+  const source = await readFile(new URL('../fixtures/primary4/topic-234-source-reference.txt', import.meta.url), 'utf8');
+  const topic = {
+    id: record.id, school_code: 'primary', class_name: 'Primary 4',
+    subject_name: record.subject, term_label: record.term, order_index: record.order_index,
+    title: record.title, source_reference: source, summary: 'stale summary', generated_assessment_id: 17,
+  };
+  const result = resolvePrimary4SourceDelivery(topic);
+  assert.equal(result?.kind, 'withheld');
+  if (result?.kind === 'withheld') assert.match(result.reason, /archive member has not been independently matched/i);
+  const safe = safePrimary4Topic(topic);
+  assert.equal(safe.source_reference, null);
+  assert.equal(safe.summary, null);
+  assert.equal(safe.generated_assessment_id, null);
+});
+
+test('Basic Science short-source flags remain withheld or use an approved verified correction only', () => {
+  const flagged = (manifest.records as any[]).filter(record => record.subject === 'Basic Science' && record.review_flag !== 'CONTENT_PRESENT');
+  assert.ok(flagged.length > 0);
+  const corrections = new Map((archiveCorrections.corrections as any[]).map(record => [record.topic_id, record]));
+  const hidden = new Set(archiveCorrections.hidden_topic_ids as number[]);
+  for (const record of flagged) {
+    if (hidden.has(record.id)) {
+      const topic = { id: record.id, school_code: 'primary', class_name: 'Primary 4', subject_name: record.subject, term_label: record.term, order_index: record.order_index, title: record.title, source_reference: 'outline only', summary: 'stale', generated_assessment_id: 99 };
+      assert.equal(resolvePrimary4SourceDelivery(topic)?.kind, 'withheld', String(record.id));
+      continue;
+    }
+    const correction = corrections.get(record.id) as any;
+    assert.ok(correction, `Basic Science short-source row ${record.id} lacks an approved replacement or explicit suppression`);
+    assert.equal(correction.content_approval, 'APPROVED', String(record.id));
+    assert.equal(correction.pedagogical_verification, 'VERIFIED', String(record.id));
+    assert.equal(correction.assessment_rebuild_status, 'VERIFIED', String(record.id));
+  }
+});
+
+test('an exact Primary 4 original-source match remains hidden until owner release approval', async () => {
+  const record = manifest.records.find((item: any) => item.id === 337) as any;
+  assert.ok(record);
+  const source = await readFile(new URL('../fixtures/primary4/topic-337-source-reference.txt', import.meta.url), 'utf8');
+  const topic = {
+    id: record.id, school_code: 'primary', class_name: 'Primary 4',
+    subject_name: record.subject, term_label: record.term, order_index: record.order_index,
+    title: record.title, source_reference: source, summary: 'stale lesson', generated_assessment_id: 91,
+  };
+  const delivery = resolvePrimary4SourceDelivery(topic);
+  assert.equal(delivery?.kind, 'matched');
+  if (!delivery || delivery.kind !== 'matched') return;
+  assert.equal(delivery.reviewRequired, true);
+  assert.equal(delivery.reviewFlag, 'CONTENT_PRESENT');
+  const safe = safePrimary4Topic(topic);
+  assert.equal(safe.source_reference, null);
+  assert.equal(safe.summary, null);
+  assert.equal(safe.generated_assessment_id, null);
+  assert.match(String(safe.description), /awaiting owner release approval/i);
+
+  const calls: Array<{ sql: string; params?: unknown[] }> = [];
+  const query = async (sql: string, params?: unknown[]) => {
+    calls.push({ sql, params });
+    if (sql.startsWith('SELECT content_fingerprint')) return { rows: [{ content_fingerprint: delivery.sourceHash }] };
+    if (sql.includes('JOIN assessments a')) return { rows: [{ ...topic, content_fingerprint: delivery.sourceHash }] };
+    return { rows: [{ retired: 1, closed_assessments: 1, updated_topics: 1 }] };
+  };
+  const assessment = await primary4AssessmentDeliverable(query, 91);
+  assert.equal(assessment.ok, false);
+  assert.match(assessment.reason, /withdrawn/i);
+  assert.ok(calls.some(call => call.sql.includes("UPDATE assessments a SET status='closed'")));
+  const retirement = calls.find(call => call.sql.includes('WITH target AS MATERIALIZED'));
+  assert.equal(retirement?.params?.[1], '__withheld__',
+    'a source-matched but unapproved topic must tombstone any existing generated assessment');
+  assert.equal(retirement?.params?.[3], true,
+    'pending owner release must clear cached lesson content');
 });
 
 test('source delivery does not match another class, school, subject, term, title, order or changed body', () => {
