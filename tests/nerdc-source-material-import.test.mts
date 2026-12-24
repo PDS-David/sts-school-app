@@ -295,6 +295,18 @@ test('JSS1 package activation atomically links exact source blocks without assig
   assert.equal(calls.some(call => /UPDATE\s+topics\b|DELETE FROM\s+topics\b/i.test(call.sql)), false);
 });
 
+test('JSS1 subject catalogue migrations support CRS/IRS and Social and Citizenship Studies activation', () => {
+  const seed = readFileSync(new URL('../backend/src/db/seed.ts', import.meta.url), 'utf8');
+  const socialMigration = readFileSync(new URL('../backend/migrations/0037_seed_jss1_social_and_citizenship_studies.sql', import.meta.url), 'utf8');
+  const crsMigration = readFileSync(new URL('../backend/migrations/0038_canonicalize_staged_jss1_crs_package_subject.sql', import.meta.url), 'utf8');
+  assert.match(seed, /'Social and Citizenship Studies'/);
+  assert.match(socialMigration, /INSERT INTO subjects \(school_code, name\)/);
+  assert.match(socialMigration, /'secondary', 'Social and Citizenship Studies'/);
+  assert.match(crsMigration, /subject_name='CRS\/IRS'/);
+  assert.match(crsMigration, /status='STAGED'/);
+  assert.match(crsMigration, /status='ACTIVE'/);
+});
+
 test('the staging importer loads every committed Primary 1-2, Primary 4 and JSS bundle', async () => {
   const sourceDir = fileURLToPath(new URL('../docs/curriculum/nerdc-source-material/', import.meta.url));
   const documents = await readDocuments(sourceDir);
