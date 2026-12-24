@@ -52,4 +52,5 @@ jobs:
       - name: Test Primary 5 source delivery gate and backend build
         run: npm run test:primary5 --prefix backend
       - name: Verify authenticated Primary 5 topic delivery and class isolation
-        run: node --import tsx --test tests/backend-primary5-student-delivery.integration.test.mts
+        working-directory: backend
+        run: node --import tsx --test ../tests/backend-primary5-student-delivery.integration.test.mts
