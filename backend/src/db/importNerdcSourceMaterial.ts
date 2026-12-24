@@ -330,12 +330,13 @@ export function parseArgs(argv: string[]) {
 
 export async function readDocuments(sourceDir: string, requestedSourceIds?: string[]): Promise<SourceDocument[]> {
   const documents: SourceDocument[] = [];
+  const allowedSourceIds = new Set<string>(SOURCES);
+  if (requestedSourceIds?.some(sourceId => !allowedSourceIds.has(sourceId))) {
+    throw new Error('One or more requested source IDs are not in the committed source allowlist.');
+  }
   const sourcesToRead = requestedSourceIds?.length
     ? SOURCES.filter(sourceId => requestedSourceIds.includes(sourceId))
     : SOURCES;
-  if (requestedSourceIds?.some(sourceId => !sourcesToRead.includes(sourceId))) {
-    throw new Error('One or more requested source IDs are not in the committed source allowlist.');
-  }
   for (const sourceId of sourcesToRead) {
     const raw = await readFile(path.join(sourceDir, sourceId + '.json'), 'utf8');
     const doc = JSON.parse(raw) as SourceDocument;
