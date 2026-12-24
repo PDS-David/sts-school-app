@@ -77,6 +77,9 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
   if (sourceId === 'JSS2_ENGLISH' && officialPage === '18' && topic === 'Reading and Appreciating class-appropriate plays') {
     return 'Reading and';
   }
+  if (sourceId === 'JSS2_ENGLISH' && officialPage === '12' && topic === 'Sentence Types (function): Declarative, Interrogative, Imperative (command) and Exclamatory') {
+    return 'Sentence Types';
+  }
   return sourceHeadingFor(sourceId, topic, officialPage);
 }
 
