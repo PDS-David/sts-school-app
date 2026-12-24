@@ -108,6 +108,15 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
 
     // No selected tenant means no jurisdiction record can be accessed.
     assert.equal((await call('GET', '/school-jurisdiction?school_code=primary', null)).status, 400);
+
+    // The global school switcher validates registered schools from the database,
+    // not a hard-coded Primary/Secondary allowlist.
+    await query("INSERT INTO public.schools(code,name) VALUES('jurisdiction-test','Jurisdiction Test School')");
+    response = await call('GET', '/school-jurisdiction', 'jurisdiction-test');
+    assert.equal(response.status, 200);
+    body = await response.json() as any;
+    assert.equal(body.jurisdiction.school_code, 'jurisdiction-test');
+    assert.equal(body.jurisdiction.state_code, null);
     // Missing, malformed and unsupported jurisdiction values fail closed.
     assert.equal((await call('PUT', '/school-jurisdiction', 'primary', { school_code: 'primary', state_code: 'NG-ZZ', source_reference: 'owner-verified-school-record' })).status, 400);
     await assert.rejects(
