@@ -335,12 +335,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: official-nerdc-pdf-fingerprints
-          path: $RUNNER_TEMP/nerdc-pdf-fingerprints.csv
+          path: ${{ runner.temp }}/nerdc-pdf-fingerprints.csv
           if-no-files-found: warn
       - name: Upload extracted official NERDC PDF text
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: official-nerdc-pdf-text
-          path: $RUNNER_TEMP/nerdc-pdf-text/
+          path: ${{ runner.temp }}/nerdc-pdf-text/
           if-no-files-found: warn
