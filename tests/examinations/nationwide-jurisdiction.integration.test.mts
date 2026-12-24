@@ -56,6 +56,9 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
 
     const applied = runMigration('--all');
     assert.match(applied, /Applied 0036 0036_school_state_jurisdictions\\.sql/);
+    process.env.DATABASE_URL = targetUrl;
+    process.env.DATABASE_SSL = 'false';
+    process.env.NODE_ENV = 'test';
     const { pool, query } = await import('../../backend/src/db/pool.js');
     runtimePool = pool;
     const { signAccess } = await import('../../backend/src/utils/jwt.js');
@@ -104,6 +107,11 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
     assert.equal((await call('GET', '/school-jurisdiction?school_code=primary', null)).status, 400);
     // Missing, malformed and unsupported jurisdiction values fail closed.
     assert.equal((await call('PUT', '/school-jurisdiction', 'primary', { school_code: 'primary', state_code: 'NG-ZZ', source_reference: 'owner-verified-school-record' })).status, 400);
+    await assert.rejects(
+      query("INSERT INTO public.school_state_jurisdictions(school_code,state_code) VALUES('primary','NG-ZZ')"),
+      (error: any) => error.code === '23514',
+      'the database constraint rejects unsupported state codes even if API validation is bypassed',
+    );
     assert.equal((await call('PUT', '/school-jurisdiction', 'primary', { state_code: 'NG-LA' })).status, 400);
 
     // Assignment to Primary tenant. It is pending until a separate verification.
@@ -153,16 +161,12 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
     assert.equal(body.jurisdiction.verified_at, null);
     assert.equal(body.jurisdiction.verified_by, null);
 
-    // National exam data remains independent of school state jurisdiction.
-    const national = await query(
-      "SELECT school_code,state_code,verification_status FROM public.school_state_jurisdictions WHERE school_code='primary'",
+    // A state change invalidates the prior state pathway immediately because
+    // the new jurisdiction is pending and must be independently re-verified.
+    const changedRows = await query(
+      "SELECT state_code,verification_status FROM public.school_state_jurisdictions WHERE school_code='primary'",
     );
-    assert.equal(national.rows[0].state_code, 'NG-AB');
-    assert.equal(national.rows[0].verification_status, 'PENDING');
-    const nationalPathwayIsStateBound = await query(
-      "SELECT 'NECO'::text AS authority_id, NULL::text AS state_code",
-    );
-    assert.equal(nationalPathwayIsStateBound.rows[0].state_code, null);
+    assert.deepEqual(changedRows.rows, [{ state_code: 'NG-AB', verification_status: 'PENDING' }]);
 
     const audit = await query(
       `SELECT actor_id, action, entity, entity_id, school_code, metadata
