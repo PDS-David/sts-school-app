@@ -109,7 +109,7 @@ function findTopicHeading(lines, title) {
   const cleanTopicCell = value => {
     let cleaned = value.replace(/\s+(?:able\s+to:|to:)\s*$/i, '').trim();
     if (!/\d$/.test(wanted)) cleaned = cleaned.replace(/\s+\d+\.?\s*$/, '');
-    if (!/\ba$/.test(wanted)) cleaned = cleaned.replace(/\s+a$/i, '');
+    if (!wanted.includes(' a ')) cleaned = cleaned.replace(/\s+a$/i, '');
     return cleaned.trim();
   };
   const cells = lines.map(line => cleanTopicCell(line.slice(0, columnEnd)));
