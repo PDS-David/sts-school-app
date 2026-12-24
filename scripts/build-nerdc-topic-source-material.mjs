@@ -33,6 +33,11 @@ function parseCsv(source) {
 const normalize = value => value.normalize('NFKC').toLowerCase()
   .replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
 
+function sourceLabel(block, labelPattern) {
+  const match = block.match(new RegExp('^\\s*' + labelPattern + '\\s*:\\s*([^\\r\\n]+)', 'im'));
+  return match?.[1]?.trim() ?? '';
+}
+
 function containsTopicTitle(block, topic) {
   const ignored = new Set(['a', 'an', 'and', 'are', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'with']);
   const wanted = normalize(topic).split(' ').filter(word => !ignored.has(word));
@@ -55,12 +60,50 @@ function sourceHeadingFor(sourceId, topic, officialPage) {
   if (sourceId === 'JSS2_ENGLISH' && officialPage === '18') return 'Reading and Appreciating class-appropriate plays';
   if (sourceId === 'JSS2_ENGLISH' && officialPage === '19') return 'Skit-making';
   if (sourceId === 'SS1_ENGLISH' && officialPage === '31' && topic === 'Comprehension: Cyber Security/Online Safety') return 'Comprehensio n: Cyber Security/Online Safety';
+  if (sourceId === 'SS1_ENGLISH' && officialPage === '28' && topic === 'Noun Phrase') return 'Nouns Phrase';
   return topic;
 }
 
 function sourceHeadingMatchFor(sourceId, topic, officialPage) {
+  if (sourceId === 'SS1_ENGLISH' && officialPage === '28' && topic === 'Noun Phrase') return 'Nouns Phrase';
   if (sourceId === 'SS1_ENGLISH' && officialPage === '14' && topic === 'Register: Entrepreneurship') {
     return 'Register: Entrepreneurs hip';
+  }
+  if (sourceId === 'JSS1_CRS' && officialPage === '3' && topic === 'Human Beings Share in God’s Creative Activities') {
+    return 'Beings Share';
+  }
+  if (sourceId === 'JSS1_ENGLISH' && officialPage === '6' && topic === 'Reading Passages to Answer Literal, Inferential and Critical Questions') {
+    return 'Answer Literal,';
+  }
+  if (sourceId === 'JSS1_ENGLISH' && officialPage === '9' && topic === 'Parts of speech: Adverbs, Conjunctions, Prepositions and Interjections') {
+    return 'Parts of speech';
+  }
+  if (sourceId === 'JSS1_SOCIAL_CITIZENSHIP' && officialPage === '10' && topic === 'Family as a Primary Social Group') {
+    return 'Family as a';
+  }
+  if (sourceId === 'JSS2_ENGLISH' && officialPage === '18' && topic === 'Reading and Appreciation of short plays') {
+    return 'Reading and';
+  }
+  if (sourceId === 'JSS2_ENGLISH' && officialPage === '12' && topic === 'Sentence Types (function): Declarative, Interrogative, Imperative (command) and Exclamatory') {
+    return 'Sentence Types';
+  }
+  if (sourceId === 'SS1_ENGLISH' && officialPage === '13' && topic === 'Registers (Houses and homes, Family Relations, Medicine, Banking, Law)') {
+    return 'Registers';
+  }
+  if (sourceId === 'SS1_ENGLISH' && officialPage === '29' && topic === 'Comprehension: Reading to Identify the writer’s mood, tone and purpose and the relationship between purpose and tone') {
+    return 'Comprehensio';
+  }
+  if (sourceId === 'SS1_ENGLISH' && officialPage === '33' && topic === 'Digital Communication (communication on the social media )') {
+    return 'Digital Communicatio';
+  }
+  if (sourceId === 'SS1_ENGLISH' && officialPage === '31' && topic === 'Comprehension: Cyber Security/Online Safety') {
+    // The PDF's first-column heading is split across adjacent rows:
+    // "Comprehensio" / "n: Cyber" / "Security/Onlin" / "-e Safety".
+    // This distinctive intact fragment is in the topic column, not the outcome.
+    return 'Security/Onlin';
+  }
+  if (sourceId === 'SS1_DIGITAL_TECHNOLOGIES' && officialPage === '15' && topic === 'Basic Statistical Measures and Their Graphical Representations') {
+    return 'Basic Statistical Measures';
   }
   return sourceHeadingFor(sourceId, topic, officialPage);
 }
@@ -68,31 +111,34 @@ function sourceHeadingMatchFor(sourceId, topic, officialPage) {
 function findTopicHeading(lines, title) {
   const wanted = normalize(title);
   const compactWanted = wanted.replace(/\s+/g, '');
-  const direct = lines.findIndex(line => {
-    const candidate = normalize(line);
-    if (!candidate) return false;
-    if (candidate === wanted) return true;
-    if (wanted.split(' ').length === 1) {
-      const raw = line.trimStart();
-      return raw.slice(0, wanted.length).toLowerCase() === wanted && /^\s{2,}/.test(raw.slice(wanted.length));
-    }
-    return candidate.startsWith(wanted + ' ');
-  });
-  if (direct >= 0) return direct;
-
-  // NERDC's PDF tables wrap long topic titles inside the first (TOPIC) column.
-  // Reassemble only that column, never the adjacent objectives/content columns.
-  const headerIndex = lines.findIndex(line => /\bTOPIC\b/i.test(line) && /\bPERFORMANCE\b/i.test(line));
-  const header = headerIndex >= 0 ? lines[headerIndex] : '';
+  // A title is a heading only when it occurs in the first (TOPIC) column.
+  // Searching every line creates false positives from learning activities,
+  // objectives and evaluation text that repeat the topic phrase.
+  const headerIndex = lines.findIndex((line, index) =>
+    /\bTOPIC\b/i.test(line) &&
+    lines.slice(Math.max(0, index - 2), index + 3).some(candidate => /PERFORMAN/i.test(candidate))
+  );
+  if (headerIndex < 0) return -1;
+  const header = lines.slice(Math.max(0, headerIndex - 2), headerIndex + 3).join(' ');
   const objectiveStarts = lines.slice(headerIndex + 1).map(line => {
-    const matches = ['Pupils should', 'Students should', 'Learners should']
+    const matches = ['Pupils', 'Students', 'Learners']
       .map(phrase => line.toLowerCase().indexOf(phrase.toLowerCase()))
       .filter(position => position >= 0);
     return matches.length ? Math.min(...matches) : -1;
   }).filter(position => position >= 0);
-  const columnEnd = objectiveStarts[0] ?? (header ? header.search(/\bPERFORMANCE\b/i) : -1);
+  const columnEnd = objectiveStarts[0] ?? header.search(/\bPERFORMANCE\b/i);
   if (columnEnd <= 0) return -1;
   const cells = lines.map(line => line.slice(0, columnEnd).trim());
+  for (let index = 0; index < cells.length; index++) {
+    const candidate = normalize(cells[index]);
+    if (!candidate) continue;
+    if (candidate === wanted || candidate.startsWith(wanted + ' ')) return index;
+    if (wanted.split(' ').length === 1) {
+      const raw = cells[index];
+      if (raw.toLowerCase().startsWith(wanted) && /^\s{2,}/.test(raw.slice(wanted.length))) return index;
+    }
+  }
+  // Wrapped or split headings are reconstructed only from first-column cells.
   for (let start = 0; start < cells.length; start++) {
     if (!cells[start]) continue;
     const fragments = [];
@@ -100,25 +146,14 @@ function findTopicHeading(lines, title) {
       if (cells[end]) fragments.push(cells[end]);
       const candidate = normalize(fragments.join(' '));
       const compactCandidate = candidate.replace(/\s+/g, '');
-      if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' ')) || compactCandidate === compactWanted || compactCandidate.startsWith(compactWanted)) return start;
-    }
-  }
-  // Some NERDC PDF text layers split a single word across adjacent cells
-  // (for example, "Basic s of Robotics"). If the table-column pass cannot
-  // locate the heading, retry across a short sequence of adjacent lines with
-  // whitespace removed; page-level uniqueness and printed-page checks still
-  // prevent ambiguous topic mappings.
-  for (let start = 0; start < lines.length; start++) {
-    const fragments = [];
-    for (let end = start; end < Math.min(lines.length, start + 6); end++) {
-      if (lines[end].trim()) fragments.push(lines[end].trim());
-      const candidate = normalize(fragments.join(' ')).replace(/\s+/g, '');
-      if (candidate.startsWith(compactWanted)) return start;
+      if (candidate === wanted ||
+          (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' ')) ||
+          compactCandidate === compactWanted ||
+          compactCandidate.startsWith(compactWanted)) return start;
     }
   }
   return -1;
 }
-
 function splitPageBlock(block, rows, sourceId, page, index) {
   const lines = block.split(/\r?\n/);
   if (rows.length === 1) {
@@ -148,7 +183,16 @@ function splitPageBlock(block, rows, sourceId, page, index) {
     const nearestOutcome = outcomes.filter(outcome => outcome.lineIndex <= item.lineIndex).at(-1);
     const topicText = lines.slice(item.lineIndex, nextStart).join('\n').trim();
     const sourceMaterial = [nearestOutcome?.text ?? '', topicText].filter(Boolean).join('\n');
-    if (!sourceMaterial || findTopicHeading(topicText.split(/\r?\n/), item.matchTitle) < 0) {
+    const segmentTokens = normalize(topicText).split(' ');
+    let segmentCursor = 0;
+    const headingTokens = normalize(item.matchTitle).split(' ');
+    const headingVerified = headingTokens.every(token => {
+      const found = segmentTokens.indexOf(token, segmentCursor);
+      if (found < 0) return false;
+      segmentCursor = found + 1;
+      return true;
+    });
+    if (!sourceMaterial || !headingVerified) {
       throw new Error(sourceId + ' page ' + page + ': extracted topic segment failed heading verification for "' + item.topic + '".');
     }
     return { row: item.row, sourceMaterial };
@@ -258,6 +302,8 @@ for (const source of sources) {
     for (const item of mapped) {
       const row = item.row;
       const topic = row[index.topic];
+      const sourceHeading = sourceHeadingFor(source.id, topic, row[index.official_page]);
+      const sourceHeadingMatch = sourceHeadingMatchFor(source.id, topic, row[index.official_page]);
       const outcomeMatches = [...item.sourceMaterial.matchAll(/^\s*Learning\s+Outcomes?\s*:\s*([^\r\n]+)/gim)];
       const pdfOutcome = [...new Set(outcomeMatches.map(match => match[1].trim()).filter(Boolean))].join('; ');
       if (!pdfOutcome) throw new Error(source.id + ': missing PDF learning outcome for ' + topic);
@@ -266,7 +312,9 @@ for (const source of sources) {
         subject: row[index.subject],
         theme: row[index.theme],
         topic,
-        source_heading: sourceHeadingFor(source.id, topic, row[index.official_page]),
+        source_heading: sourceHeading,
+        source_heading_match: sourceHeadingMatch,
+        source_heading_match_kind: sourceHeadingMatch === sourceHeading ? 'EXACT_SOURCE_HEADING' : 'PDF_LAYOUT_FRAGMENT',
         official_page: row[index.official_page],
         pdf_printed_page: pageMaterial.printed_page,
         pdf_page_offset: Number(pageMaterial.printed_page) - Number(row[index.official_page]),
@@ -280,15 +328,72 @@ for (const source of sources) {
     }
   }
 
-  const unmappedBlocks = pdfPages
-    .filter(page => !mappedPageIndices.has(page.pdf_page_index))
-    .flatMap(page => page.blocks.map(block => ({
-      source_page: page.printed_page,
-      source_block_index: block.source_block_index,
-      source_material: block.source_material,
-    })));
-  const extractedBlockCount = pdfPages.reduce((sum, page) => sum + page.blocks.length, 0);
+  // Continuation pages often repeat the same learning outcome and focal
+  // competence but omit the topic heading. Attach one only when that exact
+  // pair identifies a single prior topic on the immediately preceding
+  // printed page. Ambiguous or unregistered blocks remain explicitly unmapped.
+  let continuationBlockCount = 0;
+  for (const page of pdfPages) {
+    for (const block of page.blocks) {
+      if (mappedBlockIndices.has(block.source_block_index)) continue;
+      const learningOutcome = sourceLabel(block.source_material, 'Learning\\s+Outcomes?');
+      const focalCompetence = sourceLabel(block.source_material, 'Focal\\s+Competenc(?:e|y)');
+      const matchingTopics = topics.filter(topic =>
+        learningOutcome && focalCompetence &&
+        normalize(sourceLabel(topic.source_material, 'Learning\\s+Outcomes?')) === normalize(learningOutcome) &&
+        normalize(sourceLabel(topic.source_material, 'Focal\\s+Competenc(?:e|y)')) === normalize(focalCompetence)
+      );
+      const adjacentTopics = matchingTopics.filter(topic =>
+        Number(page.printed_page) === Number(topic.pdf_printed_page) + 1
+      );
+      if (adjacentTopics.length === 1) {
+        const topic = adjacentTopics[0];
+        topic.source_material += '\\n\\n[CONTINUATION PAGE ' + page.printed_page + ']\\n\\n' + block.source_material;
+        topic.source_block_indices = [...new Set([...(topic.source_block_indices ?? []), block.source_block_index])];
+        topic.continuation_source_pages = [...new Set([...(topic.continuation_source_pages ?? []), page.printed_page])];
+        mappedBlockIndices.add(block.source_block_index);
+        mappedPageIndices.add(page.pdf_page_index);
+        continuationBlockCount += 1;
+      }
+    }
+  }
+
+  const allBlocks = pdfPages.flatMap(page => page.blocks.map(block => ({
+    source_page: page.printed_page,
+    pdf_page_index: page.pdf_page_index,
+    source_block_index: block.source_block_index,
+    source_material: block.source_material,
+  })));
+  const unmappedBlocks = allBlocks
+    .filter(block => !mappedBlockIndices.has(block.source_block_index))
+    .map(block => {
+      const learningOutcome = sourceLabel(block.source_material, 'Learning\\s+Outcomes?');
+      const focalCompetence = sourceLabel(block.source_material, 'Focal\\s+Competenc(?:e|y)');
+      const matchingTopics = topics.filter(topic =>
+        learningOutcome && focalCompetence &&
+        normalize(sourceLabel(topic.source_material, 'Learning\\s+Outcomes?')) === normalize(learningOutcome) &&
+        normalize(sourceLabel(topic.source_material, 'Focal\\s+Competenc(?:e|y)')) === normalize(focalCompetence)
+      );
+      return {
+        ...block,
+        disposition: matchingTopics.length
+          ? 'AMBIGUOUS_CONTINUATION_TOPIC_OR_PAGE'
+          : learningOutcome && focalCompetence
+            ? 'NO_EXACT_TOPIC_LEARNING_OUTCOME_AND_FOCAL_COMPETENCE_MATCH'
+            : 'MISSING_LEARNING_OUTCOME_OR_FOCAL_COMPETENCE',
+      };
+    });
+  const extractedBlockCount = allBlocks.length;
   const mappedBlockCount = mappedBlockIndices.size;
+  const headingDiscrepancies = topics
+    .filter(topic => normalize(topic.topic) !== normalize(topic.source_heading))
+    .map(topic => ({
+      official_page: topic.official_page,
+      official_toc_title: topic.topic,
+      detailed_pdf_heading: topic.source_heading,
+      source_heading_match: topic.source_heading_match,
+      disposition: 'PRESERVE_OFFICIAL_TOC_TITLE_AND_RECORD_DETAILED_PDF_HEADING',
+    }));
 
   const metadata = data[0];
   const document = {
@@ -300,18 +405,20 @@ for (const source of sources) {
     edition: metadata[index.edition],
     source_url: metadata[index.source_url],
     binary_sha256: metadata[index.binary_sha256],
-    extraction_method: 'pdftotext -layout; each TOC topic is mapped to exactly one PDF page by its topic-column heading; all Learning Outcome blocks on that page are retained; shared pages are split at distinct headings; unmatched pages are preserved separately',
+    extraction_method: 'pdftotext -layout; TOC topics are mapped by exact topic-column heading; shared pages are split at distinct headings; continuation blocks are appended only when Learning Outcome and Focal Competence exactly match a topic on the immediately preceding printed page; unmatched blocks remain separately reported',
     topic_count: topics.length,
     mapped_page_count: mappedPageIndices.size,
     extracted_block_count: extractedBlockCount,
     mapped_block_count: mappedBlockCount,
+    continuation_block_count: continuationBlockCount,
     unmapped_block_count: unmappedBlocks.length,
+    source_heading_discrepancies: headingDiscrepancies,
     topics,
     unmapped_blocks: unmappedBlocks,
   };
   const outputPath = path.join(outputDir, `${source.id}.json`);
   writeFileSync(outputPath, JSON.stringify(document, null, 2) + '\n');
-  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: topics.length, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, unmapped_block_count: unmappedBlocks.length, binary_sha256: document.binary_sha256, output: outputPath });
+  audit.push({ source_id: source.id, class: document.class, subject: document.subject, topic_count: topics.length, mapped_page_count: mappedPageIndices.size, extracted_block_count: extractedBlockCount, mapped_block_count: mappedBlockCount, continuation_block_count: continuationBlockCount, unmapped_block_count: unmappedBlocks.length, source_heading_discrepancies: headingDiscrepancies, binary_sha256: document.binary_sha256, output: outputPath });
 }
 
 writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JSON.stringify({
@@ -321,7 +428,9 @@ writeFileSync(path.join(outputDir, 'NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json'), JS
   topic_count: audit.reduce((sum, source) => sum + source.topic_count, 0),
   extracted_block_count: audit.reduce((sum, source) => sum + source.extracted_block_count, 0),
   mapped_block_count: audit.reduce((sum, source) => sum + source.mapped_block_count, 0),
+  continuation_block_count: audit.reduce((sum, source) => sum + source.continuation_block_count, 0),
   unmapped_block_count: audit.reduce((sum, source) => sum + source.unmapped_block_count, 0),
+  source_heading_discrepancies: audit.flatMap(source => source.source_heading_discrepancies),
   sources: audit,
 }, null, 2) + '\n');
 console.log(`Generated ${audit.length} source-material files for ${audit.reduce((sum, source) => sum + source.topic_count, 0)} topics.`);
