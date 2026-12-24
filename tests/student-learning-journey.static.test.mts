@@ -43,6 +43,8 @@ test('active NERDC JSS1 packages replace legacy topic rows in the student subjec
   assert.match(route, /termPinAllowsTopic\(group\[0\]\.term_label, redeemedTermLabels, termPinEnforced/);
   assert.match(route, /term_label IS NOT DISTINCT FROM \$3/);
   assert.match(route, /superseded_by_active_package/);
+  assert.equal((route.match(/WHERE t\.id=\$1\s+AND NOT/g) ?? []).length, 2);
+  assert.equal((route.match(/term_label IS NOT DISTINCT FROM \$3/g) ?? []).length, 2);
   assert.match(route, /t\.curriculum_source='LEGACY'/);
 });
 
