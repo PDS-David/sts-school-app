@@ -1,0 +1,27 @@
+name: Primary 2 NERDC source bundle integrity
+on:
+  pull_request:
+    paths:
+      - docs/curriculum/nerdc-source-material/P2_CCA.json
+      - docs/curriculum/nerdc-source-material/P2_SOCIAL_CITIZENSHIP_STUDIES.json
+      - tests/p2-nerdc-source-bundles.test.mjs
+      - .github/workflows/p2-nerdc-source-bundles.yml
+  push:
+    branches:
+      - curriculum/p2-source-bundle-extraction-20261224
+    paths:
+      - docs/curriculum/nerdc-source-material/P2_CCA.json
+      - docs/curriculum/nerdc-source-material/P2_SOCIAL_CITIZENSHIP_STUDIES.json
+      - tests/p2-nerdc-source-bundles.test.mjs
+      - .github/workflows/p2-nerdc-source-bundles.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/p2-nerdc-source-bundles.test.mjs
