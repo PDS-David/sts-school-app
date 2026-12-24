@@ -291,7 +291,7 @@ jobs:
             successes=$((successes + 1))
           done < "$manifest"
 
-          hard_failures="$(grep -h -E -o 'NOT_RETRIEVED_HTTP_|HASH_OR_SIZE_MISMATCH' "$report" 2>/dev/null | wc -l | tr -d ' ')"
+          hard_failures="$(( $(grep -h -E -o 'NOT_RETRIEVED_HTTP_|HASH_OR_SIZE_MISMATCH' "$report" 2>/dev/null || true) | wc -l | tr -d ' ' ))"
           [[ "$((successes + unavailable))" -eq 14 && "$hard_failures" -eq 0 && "$total" -eq 14 ]] || {
             echo "Expected 14 verified or network-unavailable official PDFs; verified $successes, unavailable $unavailable, hard failures $hard_failures." >&2
             exit 1
