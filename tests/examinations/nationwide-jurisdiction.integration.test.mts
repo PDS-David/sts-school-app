@@ -39,11 +39,15 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
     try {
       const before = await fixture.query("SELECT code FROM public.schools WHERE code IN ('primary','secondary') ORDER BY code");
       assert.deepEqual(before.rows.map((row: any) => row.code), ['primary', 'secondary']);
-      const beforeJurisdictionTable = await fixture.query("SELECT to_regclass('public.school_state_jurisdictions') AS table_name");
-      assert.equal(beforeJurisdictionTable.rows[0].table_name, null);
+      const freshJurisdictionTable = await fixture.query("SELECT to_regclass('public.school_state_jurisdictions') AS table_name");
+      assert.ok(freshJurisdictionTable.rows[0].table_name, 'fresh schema contains the jurisdiction table');
+      const freshRows = await fixture.query('SELECT school_code FROM public.school_state_jurisdictions');
+      assert.deepEqual(freshRows.rows, [], 'fresh schema does not infer state assignments for seeded schools');
 
-      // Prove migration 0036 is transaction-safe: a simulated interrupted application
-      // rolls back the DDL, after which the real numbered migration runner can recover.
+      // Remove the fresh-schema copy only inside this disposable test database,
+      // then simulate an interrupted numbered migration. Its DDL rolls back and
+      // the real migration runner subsequently recovers by applying 0036.
+      await fixture.query('DROP TABLE public.school_state_jurisdictions');
       const migrationSql = await readFile(new URL('../../backend/migrations/0036_school_state_jurisdictions.sql', import.meta.url), 'utf8');
       await fixture.query('BEGIN');
       await fixture.query(migrationSql);
@@ -70,7 +74,6 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
     const untouched = await query("SELECT school_code FROM public.school_state_jurisdictions ORDER BY school_code");
     assert.deepEqual(untouched.rows, [], 'existing schools remain unassigned after migration');
 
-    const adminId = randomUUID();
     const username = 'jurisdiction-global-admin-' + randomUUID();
     await query(
       `INSERT INTO public.users(username,password_hash,role,full_name,school_code,can_manage_all_schools,is_active,pending_admin_review)
@@ -185,6 +188,8 @@ test('school jurisdiction migration rollback/recovery, authenticated admin endpo
     ]);
     assert.ok(audit.rows.every((row: any) => row.entity_id === row.school_code));
     assert.ok(audit.rows.every((row: any) => row.actor_id === actorId));
+    assert.deepEqual(audit.rows.map((row: any) => row.metadata.state_code), ['NG-LA', 'NG-LA', 'NG-OY', 'NG-OY', 'NG-AB']);
+    assert.deepEqual(audit.rows.map((row: any) => row.metadata.verification_status), ['PENDING', 'VERIFIED', 'PENDING', 'VERIFIED', 'PENDING']);
 
     // Only the explicit test actor has created records; seeded schools still have
     // no invented state jurisdiction until a deliberate assignment is made.
