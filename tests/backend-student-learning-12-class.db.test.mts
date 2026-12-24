@@ -141,7 +141,14 @@ test('authenticated student subject and topic journey is class-isolated across a
         `${student.className}: internal source filenames must not reach the student`);
 
       const ownProgress = await post(`/topics/${student.topicId}/progress`, student.token);
-      assert.equal(ownProgress.status, 200, `${student.className}: own-topic progress can be recorded`);
+      if (student.className === 'Primary 4') {
+        assert.equal(ownProgress.status, 403,
+          'Primary 4 progress remains blocked until source mapping and owner release approval');
+        const blocked = await ownProgress.json() as { code?: string };
+        assert.equal(blocked.code, 'PRIMARY4_OWNER_RELEASE_REQUIRED');
+      } else {
+        assert.equal(ownProgress.status, 200, `${student.className}: own-topic progress can be recorded`);
+      }
     }
 
     for (const [index, student] of students.entries()) {
