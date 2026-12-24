@@ -72,7 +72,7 @@ cd backend
 CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN npm run db:nerdc-source-material -- --apply --activate-package JSS1_CRS,JSS1_PHE,JSS1_SOCIAL_CITIZENSHIP
 ```
 
-The environment confirmation is an execution safeguard for a production database write, not a curriculum-content approval gate. The importer remains read-only unless `--apply` is supplied.
+The environment confirmation is an execution safeguard for any database write, not a curriculum-content approval gate. The importer remains read-only unless `--apply` is supplied.
 
 The command stages only the three requested JSS1 bundles when activation IDs are supplied; it does not stage the other 27 accepted bundles. The generic importer does not activate SS1 English. SS1 English remains on its separate SS1 subject-package delivery path, where the mood/tone/purpose supplement is included and authenticated student-delivery tests cover it. Its first-term package grouping is explicitly provisional because the NERDC source does not specify a term.
 
