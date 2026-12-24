@@ -1462,7 +1462,9 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   // Primary 4 lessons are grounded only in source rows whose identity and source_reference hash
   // match the supplied read-only export. Short source notes remain visibly flagged to pupils.
   const primary4Delivery = resolvePrimary4SourceDelivery(topic);
-  if (primary4Delivery && (primary4Delivery.kind === 'withheld' || primary4Delivery.source !== 'primary4-export')) {
+  if (primary4Delivery && (primary4Delivery.kind === 'withheld' ||
+      (primary4Delivery.kind === 'matched' && primary4Delivery.reviewRequired) ||
+      primary4Delivery.source !== 'primary4-export')) {
     await retireStalePrimary4Cache(query, topic.id, primary4Delivery);
     const { rows: freshPrimary4 } = await query(
       'SELECT summary, generated_assessment_id FROM topics WHERE id=$1',
@@ -1793,7 +1795,9 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
   // Primary 4 lessons are grounded only in source rows whose identity and source_reference hash
   // match the supplied read-only export. Short source notes remain visibly flagged to pupils.
   const primary4Delivery = resolvePrimary4SourceDelivery(topic);
-  if (primary4Delivery && (primary4Delivery.kind === 'withheld' || primary4Delivery.source !== 'primary4-export')) {
+  if (primary4Delivery && (primary4Delivery.kind === 'withheld' ||
+      (primary4Delivery.kind === 'matched' && primary4Delivery.reviewRequired) ||
+      primary4Delivery.source !== 'primary4-export')) {
     await retireStalePrimary4Cache(query, topic.id, primary4Delivery);
     const { rows: freshPrimary4 } = await query(
       'SELECT summary, generated_assessment_id FROM topics WHERE id=$1',
