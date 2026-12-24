@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getStudentSs1Lesson, isStudentDeliverableSs1Lesson, listStudentSs1Lessons, listStudentSs1Assets, readStudentSs1Asset, studentSs1LessonPreview, safeStudentSs1Lesson } from '../../backend/src/db/ss1/studentDelivery.js';
+import { getStudentSs1Lesson, isStudentDeliverableSs1Lesson, isClassroomVerificationPending, listStudentSs1Lessons, listStudentSs1Assets, readStudentSs1Asset, studentSs1LessonPreview, safeStudentSs1Lesson } from '../../backend/src/db/ss1/studentDelivery.js';
 import { studentTopicPreview } from '../../backend/src/utils/jss3Sequence.js';
 import { loadPackages } from '../../backend/src/db/ss1/loader.js';
 import { hasExactOwnerApproval, matchesOwnerApproval } from '../../backend/src/db/ss1/ownerApproval.js';
@@ -64,9 +64,19 @@ test('SS1 student delivery exposes approved implemented lessons without hiding d
   }
 });
 
+test('SS1 deferred classroom verification is surfaced explicitly and never relabelled as verified', () => {
+  const lesson = listStudentSs1Lessons('Biology')[0];
+  assert.ok(lesson, 'the exact owner-approved Biology snapshot must remain available');
+  const deferred = structuredClone(lesson);
+  deferred.state.verification = 'DEFERRED';
+  deferred.state.verification_reference = null;
+  assert.equal(isClassroomVerificationPending(deferred), true);
+  assert.equal(isStudentDeliverableSs1Lesson(deferred), true, 'deferred classroom verification is a visible status, not a false claim of verification');
+  assert.equal(isClassroomVerificationPending(lesson), lesson.state.verification === 'DEFERRED');
+});
+
 test('SS1 student delivery filters by canonical subject name', () => {
   const all = listStudentSs1Lessons();
-  assert.ok(all.some(lesson => lesson.classroom_verification_pending), 'deferred classroom verification must be surfaced rather than silently relabelled');
   const subjects = [...new Set(all.map(lesson => lesson.canonical_subject))];
   for (const subject of subjects) {
     const filtered = listStudentSs1Lessons(subject);
