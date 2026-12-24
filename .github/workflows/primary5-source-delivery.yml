@@ -8,6 +8,8 @@ on:
       - "backend/src/routes/learning.ts"
       - "tests/primary5-source-delivery.test.mts"
       - "tests/backend-primary5-student-delivery.integration.test.mts"
+      - "tests/primary5-source-archive-provenance.test.mts"
+      - "tests/fixtures/primary5/**"
       - "backend/package.json"
       - "backend/package-lock.json"
       - "package.json"
@@ -17,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   primary5-source-delivery:
@@ -55,3 +58,12 @@ jobs:
         run: npm run test:primary5 --prefix backend
       - name: Verify authenticated Primary 5 topic delivery and class isolation
         run: node --import tsx --test tests/backend-primary5-student-delivery.integration.test.mts
+      - name: Download fingerprinted Primary 5 original archive recovery
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download 51469839167 --repo PDS-David/sts-school-app --name primary5-original-source-recovery-51469839167 --dir "$RUNNER_TEMP/primary5-recovery"
+          unzip -q "$RUNNER_TEMP/primary5-recovery/primary5-original-source-recovery-51469839167.zip" -d "$RUNNER_TEMP/primary5-original"
+          echo "PRIMARY5_RECOVERY_DIR=$RUNNER_TEMP/primary5-original" >> "$GITHUB_ENV"
+      - name: Verify real topic text against original archive fingerprints
+        run: node --import tsx --test tests/primary5-source-archive-provenance.test.mts
