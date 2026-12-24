@@ -63,7 +63,7 @@ The generic NERDC importer remains read-only by default. The explicit JSS1 activ
 
 The activation command reads and verifies only those three source bundles, stages them, creates source-linked NERDC topic rows, links each staged topic to its canonical topic row, and marks only those three packages `ACTIVE`. It does not update or delete legacy topic rows. Once a package is active, the student subject/topic queries use its NERDC topics instead of legacy topic rows for that class and subject. Activation is serialized by a transaction-scoped class/subject lock and refuses to replace a different active package.
 
-NERDC does not allocate these JSS1 topics to school terms. The activation path deliberately stores `term_id=NULL` and `term_label=NULL`; it does not invent a term. Existing term-PIN policy is preserved: an unallocated topic is not exempted from the school's term-PIN gate. Topic order follows the verified NERDC source order.
+NERDC does not allocate these JSS1 topics to school terms. The activation path deliberately stores `term_id=NULL` and `term_label=NULL`; it does not invent a term. When term-PIN enforcement is enabled, a term-unassigned topic requires the student to have redeemed at least one valid school term PIN; topics with an explicit term still require that matching PIN. Topic order follows the verified NERDC source order. The sequence gate continues to require passing the preceding topic when that policy is enabled.
 
 Run from the repository root after the migrations have been applied and the database connection points to the intended STS environment:
 
