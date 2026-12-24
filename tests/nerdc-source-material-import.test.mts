@@ -165,12 +165,12 @@ test('NERDC activation creates only source-linked NERDC rows and never overwrite
   const source = readFileSync(new URL('../backend/src/db/importNerdcSourceMaterial.ts', import.meta.url), 'utf8');
   assert.match(source, /INSERT INTO nerdc_curriculum_packages/);
   assert.match(source, /INSERT INTO nerdc_curriculum_topics/);
-  assert.match(source, /INSERT INTO\\s+topics\\b/i);
+  assert.match(source, /INSERT INTO\s+topics\b/i);
   assert.match(source, /curriculum_source, nerdc_package_id/i);
   assert.match(source, /UPDATE nerdc_curriculum_topics SET topic_id/i);
   assert.match(source, /UPDATE nerdc_curriculum_packages SET status='ACTIVE'/i);
-  assert.doesNotMatch(source, /UPDATE\\s+topics\\b/i);
-  assert.doesNotMatch(source, /DELETE FROM\\s+topics\\b/i);
+  assert.doesNotMatch(source, /UPDATE\s+topics\b/i);
+  assert.doesNotMatch(source, /DELETE FROM\s+topics\b/i);
   assert.match(source, /termId: null/);
   assert.match(source, /termLabel: null/);
 });
@@ -218,7 +218,7 @@ test('JSS1 NERDC activation preserves unallocated term status and carries full s
   assert.equal(row.termId, null);
   assert.equal(row.termLabel, null);
   assert.equal(row.orderIndex, 1);
-  assert.match(row.sourceReference, /Official source URL: https:\\/\\/lmis\\.nerdcportals\\.com\\.ng/);
+  assert.match(row.sourceReference, /Official source URL: https:\/\/lmis\.nerdcportals\.com\.ng/);
   assert.match(row.sourceReference, new RegExp(crsDocument.binary_sha256));
   assert.match(row.sourceReference, /Call to Repentance/);
 });
@@ -292,7 +292,7 @@ test('JSS1 package activation atomically links exact source blocks without assig
   assert.equal(insert.params[2], 'JSS 1');
   assert.equal(insert.params[4], 'Call to Repentance');
   assert.equal(insert.params[7], expectedSource);
-  assert.equal(calls.some(call => /UPDATE\\s+topics\\b|DELETE FROM\\s+topics\\b/i.test(call.sql)), false);
+  assert.equal(calls.some(call => /UPDATE\s+topics\b|DELETE FROM\s+topics\b/i.test(call.sql)), false);
 });
 
 test('the staging importer loads every committed Primary 1-2, Primary 4 and JSS bundle', async () => {
