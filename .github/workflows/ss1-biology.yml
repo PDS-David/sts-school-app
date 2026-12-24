@@ -85,6 +85,40 @@ jobs:
           ./node_modules/.bin/tsc --noEmit -p mobile/tsconfig.json
       - name: Bootstrap disposable PostgreSQL assessment schema
         run: npm run db:bootstrap --workspace=backend
+      - name: Verify migration 0037 package-practice progress schema
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $migration_check$
+          BEGIN
+            IF NOT EXISTS (
+              SELECT 1 FROM information_schema.columns
+              WHERE table_schema='public'
+                AND table_name='student_curriculum_lesson_progress'
+                AND column_name='practice_attempts'
+                AND data_type='jsonb'
+            ) THEN
+              RAISE EXCEPTION 'Migration 0037 practice_attempts JSONB column is missing';
+            END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM information_schema.columns
+              WHERE table_schema='public'
+                AND table_name='student_curriculum_lesson_progress'
+                AND column_name='weak_areas'
+                AND data_type='jsonb'
+            ) THEN
+              RAISE EXCEPTION 'Migration 0037 weak_areas JSONB column is missing';
+            END IF;
+            IF (
+              SELECT is_nullable FROM information_schema.columns
+              WHERE table_schema='public'
+                AND table_name='student_curriculum_lesson_progress'
+                AND column_name='completed_at'
+            ) <> 'YES' THEN
+              RAISE EXCEPTION 'Practice-only progress rows must not be forced to complete lessons';
+            END IF;
+          END
+          $migration_check$;
+          SQL
       - name: Biology package tests
         run: node --import tsx --test tests/ss1/biology.package.test.mts
       - name: Apply shared rate-limit schema to disposable test database
