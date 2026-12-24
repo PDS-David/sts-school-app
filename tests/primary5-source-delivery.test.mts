@@ -99,3 +99,37 @@ test('real Primary 5 CCA archive topic is fingerprint-matched and delivered with
   assert.equal(safe.primary5_delivery.status, 'source-match');
   assert.equal(safe.primary5_delivery.review_required, true);
 });
+
+
+const realPrimary5Mappings = [
+  { id: 1, subject: 'Cultural & Creative Arts', term: '1st Term', order_index: 1, title: 'TOPIC: ARTS', source_sha256: '32c056cd4322ed1b6cc0951606b07636af682558b9db1fa59a92817c719820f0', fixture: 'cca-arts-first-term.source.txt' },
+  { id: 34, subject: 'Mathematics', term: '1st Term', order_index: 1, title: 'Reading and Writing numbers up to One million in words And figures', source_sha256: '103da4ff12bcce4e227811da981e3583439f231d377a36df9f833baf30a8e2f5', fixture: 'mathematics-reading-numbers-first-term.source.txt' },
+  { id: 68, subject: 'Basic Science', term: '2nd Term', order_index: 1, title: 'DOMESTIC ANIMALS', source_sha256: '9ff068035c61403fea9a05d967143da2318fd4549b04e4f15ab83356607859e7', fixture: 'basic-science-domestic-animals-second-term.source.txt' },
+  { id: 73, subject: 'Cultural & Creative Arts', term: '2nd Term', order_index: 1, title: 'Modelling', source_sha256: '06af3c29fd8ac25f11908d819cad44e45c58298728aa15ddf65a3884bddea6a1', fixture: 'cca-modelling-second-term.source.txt' },
+  { id: 80, subject: 'Computer Studies', term: '2nd Term', order_index: 1, title: 'Care of the computer', source_sha256: '9df8c375ee78d96103a6b714b135d963e74b3bb1293bb2831d53eb5d1b45884d', fixture: 'computer-studies-care-computer-second-term.source.txt' },
+  { id: 170, subject: 'Social Studies', term: '3rd Term', order_index: 1, title: 'HOUSING', source_sha256: '57f0a95b95e2b1e25b3dd1464b8e461bca796db571e4805b75e2d18ea001312c', fixture: 'social-studies-housing-third-term.source.txt' },
+] as const;
+
+for (const mapping of realPrimary5Mappings) {
+  test(`real Primary 5 ${mapping.subject} / ${mapping.term} topic ${mapping.id} matches its original source fingerprint`, async () => {
+    const source = await readFile(new URL(`./fixtures/primary5/${mapping.fixture}`, import.meta.url), 'utf8');
+    const sourceHash = createHash('sha256').update(source, 'utf8').digest('hex');
+    assert.equal(sourceHash, mapping.source_sha256);
+    const topic = {
+      id: mapping.id, school_code: 'primary', class_name: 'Primary 5',
+      subject_name: mapping.subject, term_label: mapping.term,
+      order_index: mapping.order_index, title: mapping.title,
+      source_reference: source, summary: 'stale cached summary', generated_assessment_id: 99,
+    };
+    const result = resolvePrimary5SourceDelivery(topic);
+    assert.deepEqual(result, {
+      kind: 'matched', topicId: mapping.id, sourceHash,
+      reviewRequired: true, reviewFlag: 'CONTENT_PRESENT',
+    });
+    const safe = safePrimary5Topic(topic);
+    assert.equal(safe.primary5_delivery.status, 'source-match');
+    assert.equal(safe.primary5_delivery.review_required, true);
+    assert.equal(safe.summary, null);
+    assert.equal(safe.generated_assessment_id, null);
+  });
+}
