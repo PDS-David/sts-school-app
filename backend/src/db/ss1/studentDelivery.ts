@@ -18,6 +18,10 @@ const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(moduleDir, '../../../..');
 const normalize = (value: unknown) => String(value ?? '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('en');
 
+export function isClassroomVerificationPending(lesson: SubjectPackage['lessons'][number]): boolean {
+  return lesson.state.verification === 'DEFERRED';
+}
+
 function isStudentDeliverable(lesson: SubjectPackage['lessons'][number]): boolean {
   const state = lesson.state;
   const verificationHasEvidence = state.verification === 'VERIFIED'
@@ -47,7 +51,7 @@ export function listStudentSs1Lessons(subjectName?: string): StudentSs1Lesson[] 
       subject_slug: subjectPackage.subject_slug,
       canonical_subject: subjectPackage.canonical_subject,
       package_status: subjectPackage.package_status,
-      classroom_verification_pending: lesson.state.verification === 'DEFERRED',
+      classroom_verification_pending: isClassroomVerificationPending(lesson),
     }));
   });
 }
