@@ -13,6 +13,12 @@ on:
       - "tests/backend-learning-content-reference-scope.integration.test.mts"
       - "tests/backend-student-learning-12-class.db.test.mts"
       - "tests/backend-ss23-student-delivery.integration.test.mts"
+      - "backend/package.json"
+      - "package.json"
+      - "package-lock.json"
+      - "tests/css-select-domutils-compat.test.cjs"
+      - "tests/backend-dependency-smoke.test.mts"
+      - "scripts/patch-domutils-is-tag.cjs"
       - "docs/curriculum/primary1-completion/**"
       - "docs/curriculum/nerdc-source-material/P1_*.json"
       - "tests/primary1-curriculum-inventory.test.cjs"
@@ -62,6 +68,11 @@ jobs:
           cache: npm
       - name: Install locked workspace dependencies
         run: npm ci --ignore-scripts
+      - name: Verify DOM utility compatibility and dependency audit
+        run: |
+          node --test tests/css-select-domutils-compat.test.cjs
+          node --import tsx --test tests/backend-dependency-smoke.test.mts
+          npm audit --audit-level=high
       - name: Bootstrap disposable PostgreSQL schema
         run: npm run db:bootstrap --workspace=backend
       - name: Reassemble and extract Primary 1 original archive for source evidence tests
