@@ -42,6 +42,20 @@ jobs:
           LAGOS-BECE-2026-GUIDELINES|https://examsboard.lagosstate.gov.ng/Bece.pdf|LAGOS_STATE_BECE_2026_GUIDELINES.pdf
           SOURCES
           sha256sum "$out"/*.pdf > "$out/SHA256SUMS"
+          python - "$out" <<'PY'
+          import hashlib, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          manifest = json.loads(pathlib.Path("docs/curriculum/exam-prep/EXAM_ELIGIBILITY_SOURCE_MANIFEST.json").read_text())
+          for source in manifest["sources"]:
+              path = root / source["local_file"]
+              data = path.read_bytes()
+              actual = hashlib.sha256(data).hexdigest()
+              if len(data) != source["bytes"] or actual != source["sha256"]:
+                  raise SystemExit("Fingerprint mismatch for " + source["source_id"] + ": " + str(len(data)) + " bytes, " + actual)
+              if not data.startswith(b"%PDF"):
+                  raise SystemExit("Not a PDF: " + source["source_id"])
+              print("Verified " + source["source_id"] + " " + str(len(data)) + " " + actual)
+          PY
           echo "Verified official PDF count: $(find "$out" -maxdepth 1 -name '*.pdf' | wc -l)"
       - name: Upload official exam eligibility evidence
         if: success()
