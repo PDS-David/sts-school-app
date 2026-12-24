@@ -59,6 +59,9 @@ test('production migration runner applies the complete PostgreSQL 18 sequence th
     assert.equal(rows.find((row:any)=>row.version==='0014')?.name,'0014_formal_online_examinations.sql');
     assert.equal(rows.find((row:any)=>row.version==='0019')?.name,'0019_pin_auth_sessions.sql');
     assert.equal(rows.find((row:any)=>row.version==='0020')?.name,'0020_pin_gate_only_for_admin_issued_credentials.sql');
+    assert.equal(rows.find((row:any)=>row.version==='0036')?.name,'0036_school_state_jurisdictions.sql');
+    const {rows:jurisdictionTable}=await verifier.query("SELECT to_regclass('public.school_state_jurisdictions') AS table_name");
+    assert.ok(jurisdictionTable[0].table_name,'0036 school jurisdiction table exists after full migration sequence');
     const {rows:objects}=await verifier.query(`
       SELECT to_regclass('public.class_practice_sets') AS practice,
              to_regclass('public.online_exams') AS exams,
