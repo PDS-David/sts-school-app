@@ -39,7 +39,11 @@
     "mobile"
   ],
   "overrides": {
-    "css-select": "5.2.2",
-    "domutils": "4.1.2"
+    "react-native-svg": {
+      "css-select": "5.2.2"
+    },
+    "css-select": {
+      "domutils": "4.1.2"
+    }
   }
 }
