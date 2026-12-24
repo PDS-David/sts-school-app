@@ -270,10 +270,21 @@ async function studentTopicSequenceLocked(user: AuthUser, topic: any, policy?: L
   if (!studentId) return true;
   const { rows: group } = await query(
     `SELECT t.id, t.order_index, (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank
-       FROM topics t
-      WHERE t.school_code=$1 AND t.subject_id=$2 AND t.class_name IS NOT DISTINCT FROM $3
-        AND t.term_label IS NOT DISTINCT FROM $4 AND t.order_index IS NOT NULL
-      ORDER BY COALESCE((to_jsonb(t)->>'sequence_rank')::numeric, t.order_index) NULLS LAST, t.order_index NULLS LAST, t.created_at DESC`,
+        FROM topics t
+        JOIN subjects sub ON sub.id=t.subject_id
+       WHERE t.school_code=$1 AND t.subject_id=$2 AND t.class_name IS NOT DISTINCT FROM $3
+         AND t.term_label IS NOT DISTINCT FROM $4 AND t.order_index IS NOT NULL
+         AND NOT (
+           t.curriculum_source='LEGACY'
+           AND EXISTS (
+             SELECT 1 FROM nerdc_curriculum_packages active_package
+              WHERE active_package.school_code=t.school_code
+                AND active_package.class_name=t.class_name
+                AND active_package.subject_name=sub.name
+                AND active_package.status='ACTIVE'
+           )
+         )
+       ORDER BY COALESCE((to_jsonb(t)->>'sequence_rank')::numeric, t.order_index) NULLS LAST, t.order_index NULLS LAST, t.created_at DESC`,
     [topic.school_code, topic.subject_id, topic.class_name, topic.term_label],
   );
   const ids = group.map((row: any) => row.id);
@@ -291,10 +302,20 @@ async function studentAssessmentTopicLocked(user: AuthUser, assessmentId: string
   if (user.role !== 'student') return false;
   const { rows: linkedTopics } = await query(
     `SELECT t.id, t.school_code, t.subject_id, t.class_name, t.term_label, t.order_index,
-            (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank
-       FROM topics t WHERE t.generated_assessment_id=$1`,
+             (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank,
+             (t.curriculum_source='LEGACY' AND EXISTS (
+               SELECT 1 FROM subjects sub
+               JOIN nerdc_curriculum_packages active_package
+                 ON active_package.school_code=t.school_code
+                AND active_package.class_name=t.class_name
+                AND active_package.subject_name=sub.name
+                AND active_package.status='ACTIVE'
+              WHERE sub.id=t.subject_id
+             )) AS superseded_by_active_package
+        FROM topics t WHERE t.generated_assessment_id=$1`,
     [assessmentId],
   );
+  if (linkedTopics.some((topic: any) => topic.superseded_by_active_package === true)) return true;
   for (const topic of linkedTopics) {
     if (await studentTopicSequenceLocked(user, topic, policy)) return true;
   }
@@ -1333,7 +1354,17 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
   const student = identity.student;
 
-  const { rows: tRows } = await query(`SELECT t.*, sub.name AS subject_name, COALESCE(to_jsonb(t)->>'term_label', term.name) AS curriculum_term_label, term.academic_year AS curriculum_academic_year, to_jsonb(t)->'learning_objectives' AS curriculum_learning_objectives FROM topics t LEFT JOIN subjects sub ON sub.id=t.subject_id LEFT JOIN terms term ON term.id=t.term_id AND term.school_code=t.school_code WHERE t.id=$1`, [req.params.id]);
+  const { rows: tRows } = await query(`SELECT t.*, sub.name AS subject_name, COALESCE(to_jsonb(t)->>'term_label', term.name) AS curriculum_term_label, term.academic_year AS curriculum_academic_year, to_jsonb(t)->'learning_objectives' AS curriculum_learning_objectives FROM topics t LEFT JOIN subjects sub ON sub.id=t.subject_id LEFT JOIN terms term ON term.id=t.term_id AND term.school_code=t.school_code WHERE t.id=$1
+     AND NOT (
+       t.curriculum_source='LEGACY'
+       AND EXISTS (
+         SELECT 1 FROM nerdc_curriculum_packages active_package
+          WHERE active_package.school_code=t.school_code
+            AND active_package.class_name=t.class_name
+            AND active_package.subject_name=sub.name
+            AND active_package.status='ACTIVE'
+       )
+     )`, [req.params.id]);
   const topic = tRows[0];
   if (!topic) return res.status(404).json({ error: 'Topic not found' });
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
@@ -1348,7 +1379,7 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
     // Same resolver as GET /topics (Task 05) so the list and this direct guard cannot disagree.
     const { rows: siblingRows } = await query(
       `SELECT id, order_index, (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank FROM topics t
-       WHERE school_code=$4 AND subject_id=$1 AND class_name=$2 AND term_label=$3 AND order_index IS NOT NULL`,
+       WHERE school_code=$4 AND subject_id=$1 AND class_name=$2 AND term_label IS NOT DISTINCT FROM $3 AND order_index IS NOT NULL`,
       [topic.subject_id, topic.class_name, topic.term_label, topic.school_code],
     );
     const { rows: passRows } = await query(
@@ -1667,7 +1698,17 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
   if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
   const student = identity.student;
 
-  const { rows: tRows } = await query(`SELECT t.*, sub.name AS subject_name, COALESCE(to_jsonb(t)->>'term_label', term.name) AS curriculum_term_label, term.academic_year AS curriculum_academic_year, to_jsonb(t)->'learning_objectives' AS curriculum_learning_objectives FROM topics t LEFT JOIN subjects sub ON sub.id=t.subject_id LEFT JOIN terms term ON term.id=t.term_id AND term.school_code=t.school_code WHERE t.id=$1`, [req.params.id]);
+  const { rows: tRows } = await query(`SELECT t.*, sub.name AS subject_name, COALESCE(to_jsonb(t)->>'term_label', term.name) AS curriculum_term_label, term.academic_year AS curriculum_academic_year, to_jsonb(t)->'learning_objectives' AS curriculum_learning_objectives FROM topics t LEFT JOIN subjects sub ON sub.id=t.subject_id LEFT JOIN terms term ON term.id=t.term_id AND term.school_code=t.school_code WHERE t.id=$1
+     AND NOT (
+       t.curriculum_source='LEGACY'
+       AND EXISTS (
+         SELECT 1 FROM nerdc_curriculum_packages active_package
+          WHERE active_package.school_code=t.school_code
+            AND active_package.class_name=t.class_name
+            AND active_package.subject_name=sub.name
+            AND active_package.status='ACTIVE'
+       )
+     )`, [req.params.id]);
   const topic = tRows[0];
   if (!topic) return res.status(404).json({ error: 'Topic not found' });
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
@@ -1682,7 +1723,7 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
     // Same resolver as GET /topics (Task 05) so the list and this direct guard cannot disagree.
     const { rows: siblingRows } = await query(
       `SELECT id, order_index, (to_jsonb(t)->>'sequence_rank')::numeric AS sequence_rank FROM topics t
-       WHERE school_code=$4 AND subject_id=$1 AND class_name=$2 AND term_label=$3 AND order_index IS NOT NULL`,
+       WHERE school_code=$4 AND subject_id=$1 AND class_name=$2 AND term_label IS NOT DISTINCT FROM $3 AND order_index IS NOT NULL`,
       [topic.subject_id, topic.class_name, topic.term_label, topic.school_code],
     );
     const { rows: passRows } = await query(
