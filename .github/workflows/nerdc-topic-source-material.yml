@@ -1,5 +1,5 @@
 name: NERDC Topic Source Material Extraction
-# Re-runs the full fingerprinted 12-source extraction after JSS1 CRS column-fragment matching.
+# Re-runs the full fingerprinted 12-source extraction and all 16 provenance assertions after wrapped-heading corrections.
 
 on:
   push:
