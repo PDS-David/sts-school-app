@@ -9,7 +9,7 @@ import { requireAuth, requirePerm, requireRole, denyTeacherAccess } from '../mid
 import { resolveViewerClassNames, checkTeacherContentScope } from '../utils/scope.js';
 import { assignedTeacherClasses } from '../utils/studentRosterScope.js';
 import { generate, generateJSON } from '../utils/ai.js';
-import { curriculumLessonCacheKey, getOrGenerateCurriculumLesson } from '../services/curriculumLessonCache.js';
+import { curriculumLessonCacheKey, curriculumLessonContextHash, getOrGenerateCurriculumLesson } from '../services/curriculumLessonCache.js';
 import { buildStudentLearningSubjects } from '../services/studentLearningSubjects.js';
 import { createRedisRateLimitStore } from '../utils/redisRateLimitStore.js';
 import { sendPushToClass } from '../utils/push.js';
@@ -220,6 +220,17 @@ function ss1LessonCacheKey(lesson: any): string {
   return `ss1:${encodeURIComponent(lesson.canonical_subject)}:${encodeURIComponent(lesson.term)}:${encodeURIComponent(String(lesson.id))}`;
 }
 
+function ss1LessonGenerationInput(lesson: any) {
+  return {
+    className: 'SS 1',
+    subject: lesson.canonical_subject,
+    term: lesson.term,
+    topic: lesson.title,
+    objectives: lesson.objectives,
+    sourceMaterial: lesson.body,
+  };
+}
+
 async function packageLessonPracticeProgress(studentId: string, lessonKey: string) {
   try {
     const { rows } = await query(
@@ -406,14 +417,7 @@ router.post('/ss1/lessons/:lessonId/generate', curriculumLessonLimiter, requireP
   try {
     const result = await getOrGenerateCurriculumLesson({
       cacheKey: ss1LessonCacheKey(lesson),
-      input: {
-        className: 'SS 1',
-        subject: lesson.canonical_subject,
-        term: lesson.term,
-        topic: lesson.title,
-        objectives: lesson.objectives,
-        sourceMaterial: lesson.body,
-      },
+      input: ss1LessonGenerationInput(lesson),
       identity: { userId: req.user!.id, role: req.user!.role },
     });
     const safeLesson = {
@@ -444,13 +448,18 @@ router.post('/ss1/lessons/:lessonId/practice', requireRole('student'), requirePe
 
   const cacheKey = ss1LessonCacheKey(lesson);
   const { rows: cachedRows } = await query(
-    `SELECT lesson_json FROM curriculum_generated_lessons
+    `SELECT context_sha256, lesson_json FROM curriculum_generated_lessons
       WHERE cache_key=$1 AND class_name='SS 1' AND subject_name=$2
         AND term_label=$3 AND topic_title=$4
       LIMIT 1`,
     [cacheKey, lesson.canonical_subject, lesson.term, lesson.title],
   );
-  const generatedLesson = cachedRows[0]?.lesson_json;
+  const cachedLesson = cachedRows[0];
+  const expectedContextHash = curriculumLessonContextHash(ss1LessonGenerationInput(lesson));
+  if (!cachedLesson || cachedLesson.context_sha256 !== expectedContextHash) {
+    return res.status(409).json({ error: 'Regenerate the current approved lesson before submitting practice.', code: 'PRACTICE_CONTEXT_STALE' });
+  }
+  const generatedLesson = cachedLesson.lesson_json;
   const questions = generatedLesson?.practice_questions;
   if (!Array.isArray(questions) || questions.length === 0) {
     return res.status(409).json({ error: 'Generate this lesson before submitting practice.', code: 'PRACTICE_NOT_READY' });
