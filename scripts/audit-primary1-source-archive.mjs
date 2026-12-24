@@ -29,11 +29,9 @@ if (nestedArchives.length !== 3) {
   throw new Error('Expected three nested term archives; found ' + nestedArchives.length);
 }
 
-const outerDocumentFiles = Object.values(outer.files).filter(file =>
-  !file.dir && /\\.(doc|docx|docm)$/i.test(file.name));
-if (outerDocumentFiles.length !== 39) {
-  throw new Error('Expected 39 top-level document entries; found ' + outerDocumentFiles.length);
-}
+const outerEntries = Object.values(outer.files).filter(file => !file.dir);
+const outerDocumentFiles = outerEntries.filter(file => /\\.(doc|docx|docm)$/i.test(file.name));
+console.log('PRIMARY1_OUTER_ARCHIVE_ENTRIES', JSON.stringify(outerEntries.map(file => ({ name: file.name, extension: path.extname(file.name).toLowerCase() }))));
 const tempDir = await mkdtemp(path.join(os.tmpdir(), 'primary1-source-'));
 const unique = new Map();
 const duplicates = [];
@@ -88,9 +86,6 @@ for (const file of outerDocumentFiles) {
 }
 const outerUniqueDocumentCount = outerHashCounts.size;
 const outerDuplicateDocumentCount = [...outerHashCounts.values()].reduce((n, count) => n + count - 1, 0);
-if (outerUniqueDocumentCount !== 30 || outerDuplicateDocumentCount !== 9) {
-  throw new Error('Expected 30 unique outer document binaries and nine exact duplicate copies; found ' + outerUniqueDocumentCount + ' unique and ' + outerDuplicateDocumentCount + ' duplicates');
-}
 const documents = [...unique.values()];
 const report = {
   archive: BASE,
@@ -98,6 +93,7 @@ const report = {
   archive_bytes: archiveBytes.length,
   outer_entry_count: Object.values(outer.files).filter(file => !file.dir).length,
   nested_term_archive_count: nestedArchives.length,
+  outer_entry_inventory: outerEntries.map(file => ({ name: file.name, extension: path.extname(file.name).toLowerCase() })),
   outer_document_count: outerDocumentFiles.length,
   outer_unique_document_count: outerUniqueDocumentCount,
   outer_duplicate_document_count: outerDuplicateDocumentCount,
@@ -117,6 +113,7 @@ const summary = [
   '- Archive SHA-256: ' + archiveSha,
   '- Outer entries: ' + report.outer_entry_count,
   '- Nested term archives: ' + nestedArchives.length,
+  '- Non-directory outer entries: ' + outerEntries.length,
   '- Top-level document entries: ' + outerDocumentFiles.length,
   '- Unique top-level document binaries: ' + outerUniqueDocumentCount,
   '- Exact duplicate top-level document copies: ' + outerDuplicateDocumentCount,

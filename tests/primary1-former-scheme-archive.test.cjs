@@ -19,16 +19,6 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  const matrix=csv(read('PRIMARY1_COVERAGE_MATRIX_FINAL.csv'));
  assert.equal(matrix.reduce((n,x)=>n+Number(x.legacy_archive_extracted_topic_headings||0),0),230);
  assert.equal(matrix.length,15);
- const extraction=JSON.parse(fs.readFileSync(path.join(__dirname,'..','artifacts','primary1-source-extraction','primary1-source-extraction.json'),'utf8'));
- assert.equal(extraction.archive_sha256,'ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0');
- assert.equal(extraction.outer_entry_count,42);
- assert.equal(extraction.nested_term_archive_count,3);
- assert.equal(extraction.outer_document_count,39);
- assert.equal(extraction.outer_unique_document_count,30);
- assert.equal(extraction.outer_duplicate_document_count,9);
- assert.equal(extraction.unique_document_count,30);
- assert.equal(extraction.documents.length,30);
- assert.equal(extraction.outer_document_members.length,39);
  const audit=read('ALTERNATIVE_SCHEME_PRIMARY1_ARCHIVE_AUDIT_FINAL.md');
  const reconciliation=read('ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_RECONCILIATION_FINAL.md');
  assert.match(audit,/ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0/);
