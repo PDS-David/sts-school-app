@@ -125,7 +125,7 @@ test('npm start chain: bad PIN_PEPPER stops before any migration; valid pepper t
 
 // ── 0019 onward together, with legacy users present ──────────────────────────
 
-test('migrations 0019 through 0036 apply together, seed canonical secondary subjects, stage NERDC packages, and preserve existing users', async () => {
+test('migrations 0019 through 0037 apply together, seed canonical secondary subjects, stage NERDC packages, and preserve existing users', async () => {
   const db = await createDb();
   try {
     assert.equal(npm('db:bootstrap', db, { NODE_ENV: 'test' }).status, 0);
@@ -133,7 +133,7 @@ test('migrations 0019 through 0036 apply together, seed canonical secondary subj
     assert.equal(npm('db:migrate', db, { NODE_ENV: 'test' }).status, 0);
 
     // Rebuild the pre-Prompt-2 state (migrations 0001-0018 only): remove the
-    // objects added by migrations 0019 and 0025, then seed legacy users.
+    // objects added by migrations 0019, 0025 and 0037, then seed legacy users.
     await withDb(db, async c => {
       await c.query(`
         DROP TRIGGER IF EXISTS users_enforce_pin_state_trg ON users;
@@ -142,6 +142,13 @@ test('migrations 0019 through 0036 apply together, seed canonical secondary subj
         ALTER TABLE users DROP CONSTRAINT IF EXISTS users_pin_hash_version_check;
         ALTER TABLE users DROP COLUMN IF EXISTS must_set_pin, DROP COLUMN IF EXISTS pin_hash_version, DROP COLUMN IF EXISTS pin_set_at;
         DROP TABLE IF EXISTS nerdc_curriculum_topics, nerdc_curriculum_packages CASCADE;
+        ALTER TABLE public.student_curriculum_lesson_progress
+          DROP CONSTRAINT IF EXISTS student_curriculum_practice_attempts_array,
+          DROP CONSTRAINT IF EXISTS student_curriculum_weak_areas_array,
+          DROP COLUMN IF EXISTS practice_attempts,
+          DROP COLUMN IF EXISTS weak_areas,
+          ALTER COLUMN completed_at SET NOT NULL,
+          ALTER COLUMN completed_at SET DEFAULT now();
         DROP TABLE IF EXISTS attendance_calendar_days CASCADE;
         ALTER TABLE attendance DROP COLUMN IF EXISTS last_attendance_date;
         ALTER TABLE topics DROP COLUMN IF EXISTS curriculum_source, DROP COLUMN IF EXISTS nerdc_package_id;
@@ -178,11 +185,11 @@ test('migrations 0019 through 0036 apply together, seed canonical secondary subj
     assert.equal(run.status, 0, `${run.stdout}${run.stderr}`);
     const applied = [...run.stdout.matchAll(/Applied (\d{4})/g)].map(m => m[1]);
     // The ledger is rewound to before 0019, so every later migration is pending too.
-    assert.deepEqual(applied, ['0019', '0020', '0021', '0022', '0023', '0024', '0025', '0026', '0027', '0028', '0029', '0030', '0031', '0032', '0033', '0034', '0035', '0036'], 'all pending authentication, reporting, catalogue, staged-curriculum, teacher-assignment, NULL-score, class-term report, teacher report submission, class-subject, attendance-calendar and school-jurisdiction migrations apply in order');
+    assert.deepEqual(applied, ['0019', '0020', '0021', '0022', '0023', '0024', '0025', '0026', '0027', '0028', '0029', '0030', '0031', '0032', '0033', '0034', '0035', '0036', '0037'], 'all pending authentication, reporting, catalogue, staged-curriculum, teacher-assignment, NULL-score, class-term report, teacher report submission, class-subject, attendance-calendar, school-jurisdiction and package-practice migrations apply in order');
 
     await withDb(db, async c => {
       const versions = await ledger(c);
-      assert.ok(versions.includes('0019') && versions.includes('0020') && versions.includes('0021') && versions.includes('0024') && versions.includes('0025') && versions.includes('0027') && versions.includes('0028') && versions.includes('0029') && versions.includes('0030') && versions.includes('0031') && versions.includes('0032') && versions.includes('0033') && versions.includes('0034') && versions.includes('0035') && versions.includes('0036'));
+      assert.ok(versions.includes('0019') && versions.includes('0020') && versions.includes('0021') && versions.includes('0024') && versions.includes('0025') && versions.includes('0027') && versions.includes('0028') && versions.includes('0029') && versions.includes('0030') && versions.includes('0031') && versions.includes('0032') && versions.includes('0033') && versions.includes('0034') && versions.includes('0035') && versions.includes('0036') && versions.includes('0037'));
       assert.equal((await c.query("SELECT count(*)::int AS n FROM public.subjects WHERE school_code='secondary' AND name IN ('Agricultural Science','Biology','Bookkeeping','Catering Craft','Chemistry','Civic Education','Commerce','Computer Studies','CRS/IRS','Data Processing','Economics','English Language','Financial Accounting','Food and Nutrition','French','Further Mathematics','Geography','Government','Literature-in-English','Mathematics','Physical & Health Education','Physics','Technical Drawing','Yoruba')")).rows[0].n, 24, '0024 inserts all 24 canonical secondary subjects');
       assert.equal((await c.query("SELECT to_regclass('teacher_class_subjects') AS table_name")).rows[0].table_name !== null, true, '0021 teacher subject grants table is installed');
       assert.equal((await c.query("SELECT to_regclass('teacher_report_submissions') AS table_name")).rows[0].table_name !== null, true, '0031 teacher report submission storage is installed');
