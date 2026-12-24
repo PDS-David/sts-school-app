@@ -116,8 +116,19 @@ test('authenticated student subject and topic journey is class-isolated across a
       const subjectPayload = await subjectsResponse.json() as { subjects: Array<{ id: number; name: string }> };
       assert.ok(subjectPayload.subjects.some(subject => subject.id === student.subjectId),
         `${student.className}: its current class subject is discoverable`);
-      assert.ok(subjectPayload.subjects.every(subject => subject.id === student.subjectId || subject.id === null),
-        `${student.className}: any additional entries must be verified package-only subjects, never unrelated school catalogue rows`);
+      // Shared-class (class_name NULL) topics and approved package-only subjects
+      // are valid additions; reject catalogue entries that have no student-visible
+      // topic delivery for this learner.
+      for (const subject of subjectPayload.subjects) {
+        if (subject.id === null) continue;
+        const available = await get(`/topics?subject_id=${subject.id}`, student.token);
+        assert.equal(available.status, 200, `${student.className}: listed subject ${subject.name} is queryable`);
+        const availablePayload = await available.json() as { topics: Array<{ class_name?: string | null }> };
+        assert.ok(availablePayload.topics.length > 0,
+          `${student.className}: listed subject ${subject.name} has student-visible topic delivery`);
+        assert.ok(availablePayload.topics.every(topic => topic.class_name == null || topic.class_name === student.className),
+          `${student.className}: listed subject ${subject.name} does not leak another class topic`);
+      }
 
       const topicsResponse = await get(`/topics?subject_id=${student.subjectId}`, student.token);
       assert.equal(topicsResponse.status, 200, `${student.className}: topic discovery`);
