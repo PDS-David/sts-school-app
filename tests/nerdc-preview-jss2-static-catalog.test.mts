@@ -35,6 +35,31 @@ test('JSS2 preview contains every fingerprinted NERDC subject with a verified co
   assert.equal(totalTopics, 307);
 });
 
+test('every JSS2 trade topic is present in its fingerprint-matched source TOC evidence', async () => {
+  const slots: Record<string, number> = {
+    JSS2_TRADE_SOLAR_PV: 1,
+    JSS2_TRADE_FASHION: 2,
+    JSS2_TRADE_LIVESTOCK: 3,
+    JSS2_TRADE_BEAUTY: 4,
+    JSS2_TRADE_HORTICULTURE: 6,
+  };
+  const words = (value: string) => value.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(/\\s+/).filter(Boolean);
+  for (const item of JSS2_NERDC_PREVIEW.filter(entry => entry.source_id.startsWith('JSS2_TRADE_'))) {
+    const slot = slots[item.source_id];
+    assert.ok(slot, 'unexpected trade source ' + item.source_id);
+    const evidence = await readFile(new URL('../docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_' + slot + '_SOURCE.txt', import.meta.url), 'utf8');
+    assert.match(evidence, /TABLE OF CONTENTS/);
+    const sourceWords = words(evidence);
+    for (const topic of item.topics) {
+      let cursor = -1;
+      for (const word of words(topic.title)) {
+        cursor = sourceWords.indexOf(word, cursor + 1);
+        assert.notEqual(cursor, -1, item.source_id + ' missing source topic: ' + topic.title);
+      }
+    }
+  }
+});
+
 test('JSS2 preview is class-scoped and remains a separate reference-only catalogue', async () => {
   const route = await readFile(new URL('../backend/src/routes/nerdcPreview.ts', import.meta.url), 'utf8');
   assert.match(route, /student\.class_name === 'JSS 2' \|\| student\.class_name === 'JSS2'[\s\S]*?JSS2_NERDC_PREVIEW/);
