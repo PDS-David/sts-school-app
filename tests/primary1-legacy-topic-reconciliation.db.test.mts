@@ -191,7 +191,7 @@ test('Primary 1 legacy source split applies atomically on a disposable database 
     );
     assert.equal(preserved.length, 20);
     assert.ok(preserved.some((row: any) => Number(row.id) === insertedExistingIds[3] && row.title === 'Recognise soil as part of our environment' && Number(row.order_index) === 7));
-    assert.ok(preserved.some((row: any) => Number(row.id) === insertedExistingIds[14] && row.title === 'Define Ruling parties' && Number(row.order_index) === 6));
+    assert.ok(preserved.some((row: any) => Number(row.id) === insertedExistingIds[8] && row.title === 'Define Ruling parties' && Number(row.order_index) === 6));
   } finally {
     client?.release();
     await query('DELETE FROM topics WHERE school_code=$1 AND class_name=$2',[schoolCode,className]);
