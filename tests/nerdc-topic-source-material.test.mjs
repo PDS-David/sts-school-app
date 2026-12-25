@@ -52,6 +52,19 @@ function containsTopicTitle(block, topic) {
       if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '))) return true;
     }
   }
+  // Some source tables wrap long topic names across several physical rows and
+  // vary the first-column width from row to row. Reconstruct the leftmost cell
+  // fragments instead of truncating every row at the first objective column.
+  const leftCells = lines.map(line => line.split(/\\s{2,}/, 1)[0].trim());
+  for (let start = 0; start < leftCells.length; start++) {
+    if (!leftCells[start]) continue;
+    const fragments = [];
+    for (let end = start; end < Math.min(leftCells.length, start + 12); end++) {
+      if (leftCells[end]) fragments.push(leftCells[end]);
+      const candidate = normalize(fragments.join(' '));
+      if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '))) return true;
+    }
+  }
   return false;
 }
 
