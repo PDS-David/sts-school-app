@@ -7,14 +7,15 @@ import {
   PRIMARY1_LEGACY_SOURCE_FILES,
   type Primary1ArchiveExtraction,
 } from './legacySourceManifest.js';
-import { planPrimary1LegacyTopicReconciliation } from './legacyTopicReconciliation.js';
+import { planPrimary1LegacyTopicReconciliation, renderPrimary1LegacyReconciliationSql } from './legacyTopicReconciliation.js';
 
 async function main() {
   const extractionArg = process.argv.find(arg => arg.startsWith('--extraction-json='));
   const outputArg = process.argv.find(arg => arg.startsWith('--out='));
+  const sqlArg = process.argv.find(arg => arg.startsWith('--emit-sql='));
   const extractionPath = extractionArg?.slice('--extraction-json='.length);
   if (!extractionPath) {
-    throw new Error('Usage: cd backend && npx tsx src/db/primary1/reconcileLegacyTopics.ts --extraction-json=/absolute/path/to/primary1-source-extraction.json [--out=/absolute/path/to/plan.json]');
+    throw new Error('Usage: cd backend && npx tsx src/db/primary1/reconcileLegacyTopics.ts --extraction-json=/absolute/path/to/primary1-source-extraction.json [--out=/absolute/path/to/plan.json] [--emit-sql=/absolute/path/to/primary1-legacy-reconciliation.sql]');
   }
 
   const extraction = JSON.parse(readFileSync(resolve(extractionPath), 'utf8')) as Primary1ArchiveExtraction;
@@ -96,6 +97,18 @@ async function main() {
     const outputPath = resolve(outputArg.slice('--out='.length));
     writeFileSync(outputPath, JSON.stringify({ summary, plan }, null, 2) + '\n', 'utf8');
     summary.planFile = outputPath;
+  }
+  if (sqlArg) {
+    const sqlPath = resolve(sqlArg.slice('--emit-sql='.length));
+    const sql = renderPrimary1LegacyReconciliationSql(plan, {
+      schoolCode: 'primary',
+      className: 'Primary 1',
+      expectedClassRowsBefore: 220,
+      expectedClassRowsAfter: 242,
+    });
+    writeFileSync(sqlPath, sql, 'utf8');
+    summary.sqlFile = sqlPath;
+    summary.sqlExecution = 'NOT_EXECUTED';
   }
   process.stdout.write(JSON.stringify(summary, null, 2) + '\n');
 }
