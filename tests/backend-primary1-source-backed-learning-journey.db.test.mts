@@ -273,6 +273,13 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
     assert.equal(practiceGenerationCalls, 1);
     const weakConcept = practicePayload.questions[0].concept;
     assert.ok(weakConcept);
+    const { rows: openRemediationRows } = await query(
+      `SELECT status,accuracy FROM class_practice_remediation_recommendations
+        WHERE student_id=$1 AND topic_id=$2 AND concept=$3`,
+      [studentId, topicId, weakConcept],
+    );
+    assert.equal(openRemediationRows[0]?.status, 'open', 'a 60% concept result creates an open remediation recommendation');
+    assert.equal(Number(openRemediationRows[0]?.accuracy), 0.6);
 
     const secondPracticeResponse = await post(`${started.baseUrl}/class-practice/sets`, {
       topic_id: topicId, class_name: 'Primary 1', subject_id: subjectId,
@@ -311,8 +318,18 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
     };
     assert.ok(progressPayload.concept_performance.some(item =>
       item.topic_id === topicId && item.attempts === 10 && Number(item.accuracy) === 0.8));
-    assert.ok(progressPayload.remediation_recommendations.some(item =>
-      item.topic_id === topicId && item.concept === weakConcept && item.status === 'resolved'));
+    assert.equal(
+      progressPayload.remediation_recommendations.some(item => item.topic_id === topicId && item.concept === weakConcept),
+      false,
+      'resolved remediation recommendations are intentionally omitted from the learner progress response',
+    );
+    const { rows: resolvedRemediationRows } = await query(
+      `SELECT status,accuracy FROM class_practice_remediation_recommendations
+        WHERE student_id=$1 AND topic_id=$2 AND concept=$3`,
+      [studentId, topicId, weakConcept],
+    );
+    assert.equal(resolvedRemediationRows[0]?.status, 'resolved', '100% follow-up practice resolves the persisted recommendation');
+    assert.equal(Number(resolvedRemediationRows[0]?.accuracy), 1);
 
     server.closeAllConnections();
     await new Promise<void>(resolve => server!.close(() => resolve()));
