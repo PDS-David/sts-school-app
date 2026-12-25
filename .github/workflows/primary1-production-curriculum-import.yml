@@ -238,7 +238,10 @@ jobs:
           npm run --silent db:nerdc-source-material --workspace backend -- --class "Primary 2" > "$RUNNER_TEMP/nerdc-primary2-preview-dry-run.json"
           node --input-type=module - "$RUNNER_TEMP/nerdc-primary2-preview-dry-run.json" <<'NODE'
           import fs from 'node:fs';
-          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const raw = fs.readFileSync(process.argv[2], 'utf8');
+          const jsonStart = raw.indexOf('{');
+          if (jsonStart < 0) throw new Error('Primary 2 NERDC command did not emit a JSON report.');
+          const report = JSON.parse(raw.slice(jsonStart));
           if (report.mode !== 'DRY_RUN_READ_ONLY' || !Array.isArray(report.result) || report.result.length !== 11) {
             throw new Error('Expected exactly 11 Primary 2 NERDC reference packages.');
           }
@@ -259,7 +262,10 @@ jobs:
           npm run --silent db:nerdc-source-material --workspace backend -- --class "Primary 2" --apply > "$RUNNER_TEMP/nerdc-primary2-preview-stage.json"
           node --input-type=module - "$RUNNER_TEMP/nerdc-primary2-preview-stage.json" <<'NODE'
           import fs from 'node:fs';
-          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const raw = fs.readFileSync(process.argv[2], 'utf8');
+          const jsonStart = raw.indexOf('{');
+          if (jsonStart < 0) throw new Error('Primary 2 NERDC command did not emit a JSON report.');
+          const report = JSON.parse(raw.slice(jsonStart));
           if (report.mode !== 'STAGE_PACKAGES' || !Array.isArray(report.result) || report.result.length !== 11) {
             throw new Error('Expected all 11 Primary 2 NERDC packages to be processed.');
           }
