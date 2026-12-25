@@ -6,8 +6,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..', 'docs', 'curriculum', 'primary1-completion');
 function csv(text) {
  const rows=[];let row=[],v='',q=false;
- for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'&&text[i+1]==='"'){v+='"';i++;}else if(c==='"')q=false;else v+=c;}else if(c==='"')q=true;else if(c===','){row.push(v);v='';}else if(c==='
-'){row.push(v.replace(/\r$/,''));rows.push(row);row=[];v='';}else v+=c;}
+ for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'&&text[i+1]==='"'){v+='"';i++;}else if(c==='"')q=false;else v+=c;}else if(c==='"')q=true;else if(c===','){row.push(v);v='';}else if(c==='\n'){row.push(v.replace(/\r$/,''));rows.push(row);row=[];v='';}else v+=c;}
  if(v.length||row.length){row.push(v.replace(/\r$/,''));rows.push(row);}
  const [header,...records]=rows;return records.map(r=>Object.fromEntries(header.map((k,i)=>[k,r[i]])));
 }
