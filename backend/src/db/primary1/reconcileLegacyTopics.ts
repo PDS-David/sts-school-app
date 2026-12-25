@@ -120,8 +120,8 @@ async function main() {
     const sqlPath = resolve(sqlArg.slice('--emit-sql='.length));
     const sourceHashComments = PRIMARY1_LEGACY_SOURCE_FILES
       .map(source => `-- Source document SHA256 (${source.basename}): ${source.sha256}`)
-      .join('\\n');
-    const sql = `-- Source archive SHA256: ${PRIMARY1_ARCHIVE_SHA256}\\n${sourceHashComments}\\n` + renderPrimary1LegacyReconciliationSql(plan, {
+      .join('\n');
+    const sql = `-- Source archive SHA256: ${PRIMARY1_ARCHIVE_SHA256}\n${sourceHashComments}\n` + renderPrimary1LegacyReconciliationSql(plan, {
       schoolCode: 'primary',
       className: 'Primary 1',
       expectedClassRowsBefore: 220,
