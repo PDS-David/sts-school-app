@@ -19,7 +19,7 @@ export function isPrimary2MislabelledP6Topic(topic: Primary2TopicIdentity): bool
       topic.term_label !== '3rd Term' ||
       topic.source_file !== 'SOS PRIMARY 2 THIRD TERM.docx') return false;
 
-  const title = String(topic.title ?? '').replace(/\\s+/g, ' ').trim().toLowerCase();
-  return /^primary\\s*6\\b/.test(title) ||
+  const title = String(topic.title ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+  return /^primary\s*6\b/.test(title) ||
     title === 'lagos state universal basic education.';
 }
