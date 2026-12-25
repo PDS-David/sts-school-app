@@ -66,6 +66,9 @@ jobs:
           test "$CONFIRM_DATABASE_NAME" = "sts_school_db_2" || { echo "::error::Database confirmation must be exactly sts_school_db_2"; exit 1; }
           test -n "$DATABASE_URL" || { echo "::error::Missing RENDER_POSTGRES_EXTERNAL_URL production environment secret"; exit 1; }
           case "$DATABASE_URL" in *sslmode=require*) ;; *) echo "::error::Production PostgreSQL URL must include sslmode=require"; exit 1 ;; esac
+          actual_database="$(docker run --rm --env DATABASE_URL postgres:18 psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 -c "SELECT current_database()")"
+          test "$actual_database" = "$CONFIRM_DATABASE_NAME" || { echo "::error::Connected database is $actual_database, not $CONFIRM_DATABASE_NAME"; exit 1; }
+          echo "Connected to confirmed production database: $actual_database" >> "$GITHUB_STEP_SUMMARY"
           [[ "$BACKUP_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::backup_run_id must be a numeric GitHub Actions run ID"; exit 1; }
           case "$OPERATION" in
             preflight-legacy|preflight-nerdc-preview) ;;
