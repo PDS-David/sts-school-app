@@ -70,13 +70,39 @@ test('topic 337 has exact source provenance but remains gated on owner release a
   assert.equal((safe as any).primary4_delivery.source_review_required, true);
 });
 
-test('unverified original archive provenance blocks exported Primary 4 text from student AI grounding', async () => {
+test('verified same-byte archive aliases are matched, while original rows still require owner release approval', async () => {
   const record = manifest.records.find((item: any) => item.id === 234) as any;
   const source = await readFile(new URL('../fixtures/primary4/topic-234-source-reference.txt', import.meta.url), 'utf8');
+  assert.ok(record.source_provenance.archive_member_aliases.length >= 2);
   const topic = {
     id: record.id, school_code: 'primary', class_name: 'Primary 4',
     subject_name: record.subject, term_label: record.term, order_index: record.order_index,
     title: record.title, source_reference: source, summary: 'stale summary', generated_assessment_id: 17,
+  };
+  const result = resolvePrimary4SourceDelivery(topic);
+  assert.equal(result?.kind, 'matched');
+  if (result?.kind !== 'matched') return;
+  assert.equal(result.source, 'primary4-export');
+  assert.equal(result.reviewRequired, true);
+  assert.equal(result.reviewFlag, 'CONTENT_PRESENT');
+  const safe = safePrimary4Topic(topic);
+  assert.equal(safe.source_reference, null);
+  assert.equal(safe.summary, null);
+  assert.equal(safe.generated_assessment_id, null);
+  assert.match(String(safe.description), /awaiting owner release approval/i);
+});
+
+test('unresolved original archive provenance blocks exported Primary 4 text from student AI grounding', async () => {
+  const record = (manifest.records as any[]).find(item => !item.source_provenance);
+  assert.ok(record, 'the unresolved remainder must stay explicitly unmapped');
+  const exported = JSON.parse(await readFile(new URL('../fixtures/primary4/topic-source-export.json', import.meta.url), 'utf8'));
+  const row = exported.rows.find((item: any) => item.id === record.id);
+  assert.ok(row?.source_reference, 'unresolved row must retain its original exported source text for audit');
+  const topic = {
+    id: record.id, school_code: 'primary', class_name: 'Primary 4',
+    subject_name: record.subject, term_label: record.term, order_index: record.order_index,
+    title: record.title, source_reference: row.source_reference, source_file: row.source_file,
+    summary: 'stale summary', generated_assessment_id: 17,
   };
   const result = resolvePrimary4SourceDelivery(topic);
   assert.equal(result?.kind, 'withheld');
