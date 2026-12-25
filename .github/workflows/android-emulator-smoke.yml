@@ -65,15 +65,24 @@ jobs:
           else
             echo 'reactNativeArchitectures=x86_64' >> mobile/android/gradle.properties
           fi
-      - name: Build debug APK
-        timeout-minutes: 25
+      # A release APK embeds the JavaScript bundle. A debug build here includes
+      # expo-dev-client and expects a Metro server, which CI does not run.
+      - name: Build release APK
+        timeout-minutes: 35
         working-directory: mobile/android
-        run: ./gradlew --no-daemon --console=plain --stacktrace assembleDebug
+        run: ./gradlew --no-daemon --console=plain --stacktrace assembleRelease
+      # Without this the emulator falls back to software (TCG) emulation.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo udevadm settle
+          test -r /dev/kvm && test -w /dev/kvm
+          echo "::notice title=Runner::KVM accessible; $(nproc) host CPUs; $(free -m | awk '/^Mem:/ {print $2}') MB RAM"
       - name: Install and launch APK on Android emulator
         timeout-minutes: 45
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 35
           arch: x86_64
@@ -89,7 +98,7 @@ jobs:
         with:
           name: android-emulator-smoke-evidence
           path: |
-            mobile/android/app/build/outputs/apk/debug/app-debug.apk
+            mobile/android/app/build/outputs/apk/release/app-release.apk
             artifacts/android-emulator-*.txt
             artifacts/android-emulator-*.png
           if-no-files-found: warn
