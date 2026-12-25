@@ -1,0 +1,113 @@
+name: Primary 2 legacy curriculum intake
+
+on:
+  push:
+    branches:
+      - curriculum/primary2-completion-20261225
+    paths:
+      - 'docs/curriculum/source-archives/primary/BASIC_TWO-20260507T065903Z-3-001.zip'
+      - 'docs/curriculum/primary1-6/PRIMARY1_6_SOURCE_HASHES.csv'
+      - 'backend/src/db/ingestTopics.ts'
+      - 'backend/src/db/primaryCurriculumResolutions.ts'
+      - '.github/workflows/primary2-legacy-curriculum-intake.yml'
+  pull_request:
+    paths:
+      - 'docs/curriculum/source-archives/primary/BASIC_TWO-20260507T065903Z-3-001.zip'
+      - 'docs/curriculum/primary1-6/PRIMARY1_6_SOURCE_HASHES.csv'
+      - 'backend/src/db/ingestTopics.ts'
+      - 'backend/src/db/primaryCurriculumResolutions.ts'
+      - '.github/workflows/primary2-legacy-curriculum-intake.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: primary2-legacy-intake-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit-primary2-legacy-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify original Primary 2 archive
+        id: archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="docs/curriculum/source-archives/primary/BASIC_TWO-20260507T065903Z-3-001.zip"
+          expected="cbb5aacb7b4477d2b2eb126ade0a2639f1ad26a92a935bd4658322a56e848b9f"
+          actual="$(sha256sum "$archive" | awk '{print $1}')"
+          test "$actual" = "$expected"
+          unzip -t "$archive" > "$RUNNER_TEMP/p2-zip-test.txt"
+          members="$(unzip -Z1 "$archive" | wc -l | tr -d ' ')"
+          test "$members" = "52"
+          {
+            echo "Archive: $archive"
+            echo "SHA-256: $actual"
+            echo "Members: $members"
+            echo "ZIP integrity: PASS"
+            echo
+            unzip -Z1 "$archive"
+          } > "$RUNNER_TEMP/p2-archive-inventory.txt"
+          cat "$RUNNER_TEMP/p2-archive-inventory.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install backend dependencies
+        run: npm install --prefix backend
+
+      - name: Extract and audit Primary 2 source documents (read-only)
+        id: audit
+        shell: bash
+        run: |
+          set -uo pipefail
+          archive="docs/curriculum/source-archives/primary/BASIC_TWO-20260507T065903Z-3-001.zip"
+          tmp="$RUNNER_TEMP/p2-source"
+          mkdir -p "$tmp"
+          unzip -q "$archive" -d "$tmp"
+          root="$tmp/BASIC TWO"
+          test -d "$root"
+          report="$RUNNER_TEMP/p2-ingestion-dry-run.txt"
+          set +e
+          (
+            cd backend
+            node --import tsx src/db/ingestTopics.ts --root "$root" --school-code primary
+          ) 2>&1 | tee "$report"
+          status=${PIPESTATUS[0]}
+          set -e
+          echo "exit_code=$status" >> "$GITHUB_OUTPUT"
+          echo "Parser exit code: $status" >> "$GITHUB_STEP_SUMMARY"
+          echo "The command omitted --yes; it cannot connect to or write to any database." >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      - name: Upload source audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: primary2-legacy-source-audit
+          path: |
+            ${{ runner.temp }}/p2-archive-inventory.txt
+            ${{ runner.temp }}/p2-ingestion-dry-run.txt
+            ${{ runner.temp }}/p2-zip-test.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Require a clean parser audit
+        if: steps.audit.outputs.exit_code != '0'
+        run: |
+          echo "Primary 2 source audit has blockers. Review the uploaded report; no database writes were performed."
+          exit 1
+
+      - name: Run Primary source inventory regression tests
+        working-directory: backend
+        run: node --import tsx --test ../tests/primary1-6-source-inventory.test.mts ../tests/primary-subject-resolutions.test.mts
+
+      - name: Build backend
+        run: npm run build --prefix backend
