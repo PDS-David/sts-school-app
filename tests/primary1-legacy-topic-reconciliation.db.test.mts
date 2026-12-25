@@ -3,8 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
-import { applyPrimarySourceTextResolution, resolvePrimaryParsedTopic } from '../backend/src/db/primaryCurriculumResolutions.js';
-import { parseTopics, type ParsedTopic } from '../backend/src/db/ingestTopics.js';
+import { buildPrimary1PlannedLegacyTopics, type Primary1ArchiveExtraction } from '../backend/src/db/primary1/legacySourceManifest.js';
 import {
   applyPrimary1LegacyTopicReconciliationToDisposableDb,
   planPrimary1LegacyTopicReconciliation,
@@ -16,13 +15,11 @@ after(async () => {
   await pool.end();
 });
 
-const hashes = {
-  english: '59761b3ee5c29a3cb3c0331873117ee0b889e4f3df26375ecb6680e658ddb0a7',
-  science: '71b8be03cc31d2af62acb9511a95e26ea9cc7a7a72dc35feb83d566be7a19219',
-  cca: 'a10e6c04693f1a7a9db26634a7c6ebebb22ffc839d006bde4757574b40ddd338',
-  civic: 'a88d1973976b206379b0c147e53361993bac360ed6b0af56dd8fd7abd9a455d3',
-  technology: '7fd9e6b5fa0b85ceb3b8cc2df2bf8e7eff4b7d4beea86132c22d09cce318a351',
-};
+async function buildPlannedRows(): Promise<Primary1PlannedLegacyTopic[]> {
+  const extractionPath = new URL('../artifacts/primary1-source-extraction/primary1-source-extraction.json', import.meta.url);
+  const extraction = JSON.parse(await readFile(extractionPath, 'utf8')) as Primary1ArchiveExtraction;
+  return buildPrimary1PlannedLegacyTopics(extraction);
+}
 
 async function buildPlannedRows(): Promise<Primary1PlannedLegacyTopic[]> {
   const extractionPath = new URL('../artifacts/primary1-source-extraction/primary1-source-extraction.json', import.meta.url);
@@ -106,7 +103,8 @@ function buildExistingFixtures(): Omit<Primary1ExistingLegacyTopic, 'id'>[] {
 }
 
 test('Primary 1 legacy source split applies atomically on a disposable database only', async () => {
-  const className = `Primary 1 Reconciliation Test ${randomUUID()}`;
+  const suffix = randomUUID();
+  const className = `Primary 1 Reconciliation Test ${suffix}`;
   const schoolCode = 'primary';
   const plannedRows = await buildPlannedRows();
   const fixtures = buildExistingFixtures();
