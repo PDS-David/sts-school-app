@@ -199,12 +199,17 @@ async function main() {
     crossClassDuplicateOwnerDecisionCount: crossClassDuplicateOwnerDecisions.length,
     crossClassDuplicateOwnerDecisions,
     p6LabelledSocialRows,
+    withheldFromP2StudentDelivery: p6LabelledSocialRows.length,
+    expectedStudentVisibleLegacyRows: expected.length - p6LabelledSocialRows.length,
+    mvpScope: 'P2_LEGACY_STUDENT_DELIVERY',
+    mvpReady: mismatches.length === 0 && p6LabelledSocialRows.length === 4,
+    fullSourceCoverage: gaps.length === 0,
     sourceMemberRecords: reconciliation.length,
     canonicalSourceBuckets: canonicalSources.size,
     sourceGaps: gaps.map(row => ({ subject: row.subject, term: row.term, status: row.status })),
     mismatches,
     extraLiveTopicIds: extraIds,
-    status: mismatches.length ? 'FAIL' : 'PASS_WITH_SOURCE_GAPS',
+    status: mismatches.length ? 'FAIL' : 'MVP_READY_WITH_DISCLOSED_SOURCE_GAPS',
     productionReady: false,
   };
   const rendered = JSON.stringify(report, null, 2) + '\n';
