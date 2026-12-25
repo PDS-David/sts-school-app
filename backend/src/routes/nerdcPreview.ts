@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { query } from '../db/pool.js';
+import { P2_NERDC_PREVIEW_A } from '../data/nerdcPreviewP2A.js';
+import { P2_NERDC_PREVIEW_B } from '../data/nerdcPreviewP2B.js';
 import { requireAuth, requirePerm, requireRole, denyTeacherAccess } from '../middleware/auth.js';
 
 const router = Router();
@@ -24,6 +26,29 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
     [student.school_code, student.class_name, 'STAGED'],
   );
   res.set('Cache-Control', 'private, no-store, max-age=0');
+  // The P2 MVP preview is served from the fingerprint-verified source bundles
+  // committed with the app. It does not require production database staging.
+  // If reviewed staged records exist, keep using those; otherwise provide the
+  // same read-only preview directly from the bundled source register.
+  if (rows.length === 0 && student.class_name === 'Primary 2') {
+    const staticPackages = [...P2_NERDC_PREVIEW_A, ...P2_NERDC_PREVIEW_B]
+      .filter(item => item.class_name === student.class_name);
+    return res.json({
+      mode: 'PREVIEW_ONLY',
+      notice: 'These are source-verified NERDC curriculum topics for reference only. They are not the active school curriculum and do not affect lessons, assessments or progress.',
+      class_name: student.class_name,
+      subjects: staticPackages.map((item, index) => ({
+        package_id: -(index + 1),
+        subject_name: item.subject_name,
+        source_id: item.source_id,
+        source_title: item.source_title,
+        edition: item.edition,
+        source_url: item.source_url,
+        source_sha256: item.source_sha256,
+        topics: item.topics,
+      })),
+    });
+  }
   const subjects = rows.reduce((groups: any[], row: any) => {
     let group = groups.find(item => item.subject_name === row.subject_name && item.package_id === Number(row.package_id));
     if (!group) {
