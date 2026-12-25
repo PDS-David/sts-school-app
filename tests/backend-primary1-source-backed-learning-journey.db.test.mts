@@ -114,8 +114,8 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
     studentId = String(studentRows[0].id);
 
     await query(
-      `INSERT INTO topics(id,school_code,subject_id,class_name,title,term_label,source_reference,source_file)
-       VALUES($1,'primary',$2,'Primary 1','ENERGY','3rd Term',$3,'PRY 1 Basci tech. third term.doc')`,
+      `INSERT INTO topics(id,school_code,subject_id,class_name,title,term_label,order_index,source_reference,source_file)
+       VALUES($1,'primary',$2,'Primary 1','ENERGY','3rd Term',1,$3,'PRY 1 Basci tech. third term.doc')`,
       [topicId, subjectId, sourceMaterial],
     );
 
