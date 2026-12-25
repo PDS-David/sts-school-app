@@ -10,7 +10,6 @@ import type { Primary1PlannedLegacyTopic } from './legacyTopicReconciliation.js'
 const SOURCE_FILES = [
   {
     basename: 'PRY 1 ENGLISH IST TERM(1).doc',
-    suffix: '1st Term Basic 1/PRY 1 ENGLISH IST TERM(1).doc',
     subjectName: 'English Language',
     termLabel: '1st Term',
     sha256: '59761b3ee5c29a3cb3c0331873117ee0b889e4f3df26375ecb6680e658ddb0a7',
@@ -18,7 +17,6 @@ const SOURCE_FILES = [
   },
   {
     basename: 'PRY 1 BASIC SCI IST TERM.doc',
-    suffix: '1st Term Basic 1/PRY 1 BASIC SCI IST TERM.doc',
     subjectName: 'Basic Science',
     termLabel: '1st Term',
     sha256: '71b8be03cc31d2af62acb9511a95e26ea9cc7a7a72dc35feb83d566be7a19219',
@@ -26,7 +24,6 @@ const SOURCE_FILES = [
   },
   {
     basename: 'PRY 1 CCA IST TERM.doc',
-    suffix: '1st Term Basic 1/PRY 1 CCA IST TERM.doc',
     subjectName: 'Cultural & Creative Arts',
     termLabel: '1st Term',
     sha256: 'a10e6c04693f1a7a9db26634a7c6ebebb22ffc839d006bde4757574b40ddd338',
@@ -34,7 +31,6 @@ const SOURCE_FILES = [
   },
   {
     basename: 'PRY 1 Civic 3rd term.doc',
-    suffix: '3rd Term Basic 1/PRY 1 Civic 3rd term.doc',
     subjectName: 'Civic Education',
     termLabel: '3rd Term',
     sha256: 'a88d1973976b206379b0c147e53361993bac360ed6b0af56dd8fd7abd9a455d3',
@@ -42,7 +38,6 @@ const SOURCE_FILES = [
   },
   {
     basename: 'PRY 1 Basci tech. third term.doc',
-    suffix: '3rd Term Basic 1/PRY 1 Basci tech. third term.doc',
     subjectName: 'Basic Technology',
     termLabel: '3rd Term',
     sha256: '7fd9e6b5fa0b85ceb3b8cc2df2bf8e7eff4b7d4beea86132c22d09cce318a351',
@@ -103,7 +98,7 @@ async function main() {
   const outputArg = process.argv.find(arg => arg.startsWith('--out='));
   const extractionPath = extractionArg?.slice('--extraction-json='.length);
   if (!extractionPath) {
-    throw new Error('Usage: npx tsx backend/src/db/primary1/reconcileLegacyTopics.ts --extraction-json=/path/to/primary1-source-extraction.json [--out=/path/to/plan.json]');
+    throw new Error('Usage: cd backend && npx tsx src/db/primary1/reconcileLegacyTopics.ts --extraction-json=/absolute/path/to/primary1-source-extraction.json [--out=/absolute/path/to/plan.json]');
   }
 
   const extraction = JSON.parse(readFileSync(resolve(extractionPath), 'utf8')) as Primary1ArchiveExtraction;
