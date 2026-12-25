@@ -67,7 +67,7 @@ const key = (subject: string, term: string, file: string) => [subject, term, fil
 const normalize = (value: string) => value.normalize('NFKC').replace(/\\s+/g, ' ').trim().toLocaleLowerCase('en');
 
 function weekIdentity(value: string): string | null {
-  const match = /^\\s*week\\s*[:.]?\\s*(\\d+(?:\\s*(?:&|and|,|-|\\/)\\s*\\d+)?|one|two|three|four|five|six|seven|eight|nine|ten)\\b?/i.exec(value);
+  const match = /^\\s*week\\s*[:.]?\\s*(\\d+(?:\\s*(?:&|and|,|-|\\/)\\s*\\d+)?|one|two|three|four|five|six|seven|eight|nine|ten)(?=\\b|\\s|$)/i.exec(value);
   if (!match) return null;
   const words: Record<string, string> = { one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10' };
   return match[1].toLowerCase()
