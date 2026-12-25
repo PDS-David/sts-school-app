@@ -124,7 +124,7 @@ test('student NERDC preview returns only staged packages for the authenticated s
       title: 'NERDC Preview Topic One',
       theme: 'Preview theme',
       official_page: '12',
-      pdf_printed_page: null,
+      pdf_printed_page: '12',
       learning_outcome: 'Learner can identify the topic.',
       registered_learning_outcome: 'Learner can identify the topic.',
     }]);
