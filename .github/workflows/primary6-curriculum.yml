@@ -1,0 +1,56 @@
+name: Primary 6 Curriculum MVP Validation
+
+on:
+  pull_request:
+    paths:
+      - 'docs/curriculum/primary6/**'
+      - 'docs/curriculum/source-archives/primary/BASIC_SIX-20260507T065850Z-3-001.zip'
+      - 'docs/curriculum/primary1-6/PRIMARY1_6_SOURCE_HASHES.csv'
+      - 'scripts/verify-primary6-source-archive.py'
+      - 'scripts/inspect-primary6-short-sources.py'
+      - 'docs/curriculum/primary6/P6_SHORT_SOURCE_REFERENCES_20261225.csv'
+      - '.github/workflows/primary6-curriculum.yml'
+  push:
+    branches:
+      - 'release/primary6-*'
+    paths:
+      - 'docs/curriculum/primary6/**'
+      - 'docs/curriculum/source-archives/primary/BASIC_SIX-20260507T065850Z-3-001.zip'
+      - 'docs/curriculum/primary1-6/PRIMARY1_6_SOURCE_HASHES.csv'
+      - 'scripts/verify-primary6-source-archive.py'
+      - 'scripts/inspect-primary6-short-sources.py'
+      - 'docs/curriculum/primary6/P6_SHORT_SOURCE_REFERENCES_20261225.csv'
+      - '.github/workflows/primary6-curriculum.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: primary6-curriculum-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-primary6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify original Primary 6 archive and all registered source hashes
+        run: python scripts/verify-primary6-source-archive.py --report "$RUNNER_TEMP/p6-archive-verification.json"
+      - name: Install legacy Word document text extractor
+        run: sudo apt-get update && sudo apt-get install -y antiword catdoc
+      - name: Inspect every concise Primary 6 source reference against its original document
+        run: python scripts/inspect-primary6-short-sources.py --report "$RUNNER_TEMP/p6-short-source-context.json"
+      - name: Upload Primary 6 verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: primary6-curriculum-verification-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/p6-archive-verification.json
+            ${{ runner.temp }}/p6-short-source-context.json
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "verificationDate": "2026-12-25",
+  "scope": "Primary 6 legacy curriculum, read-only",
+  "database": "sts_school_db_2",
+  "productionWrites": false,
+  "live": {
+    "topicRows": 239,
+    "subjects": 10,
+    "sourceBuckets": 28,
+    "termTotals": {
+      "1st Term": 78,
+      "2nd Term": 83,
+      "3rd Term": 78
+    },
+    "subjectTotals": {
+      "Agricultural Science": 20,
+      "Basic Science and Technology": 22,
+      "Civic Education": 37,
+      "Computer Studies": 23,
+      "Cultural & Creative Arts": 21,
+      "English Language": 24,
+      "Home Economics": 6,
+      "Mathematics": 20,
+      "Physical & Health Education": 31,
+      "Social Studies": 35
+    },
+    "shortSourceReferences": 23,
+    "shortSourceReferenceIds": [
+      709,
+      710,
+      711,
+      713,
+      714,
+      939,
+      940,
+      941,
+      1467,
+      1478,
+      1479,
+      892,
+      903,
+      721,
+      763,
+      764,
+      766,
+      844,
+      847,
+      931,
+      932,
+      933,
+      934
+    ],
+    "rowsWithDescription": 0,
+    "rowsWithSummary": 0,
+    "subjectTermPairs": 27
+  },
+  "sourceGaps": [
+    {
+      "subject": "Agricultural Science",
+      "term": "2nd Term"
+    },
+    {
+      "subject": "Home Economics",
+      "term": "1st Term"
+    },
+    {
+      "subject": "Home Economics",
+      "term": "2nd Term"
+    }
+  ],
+  "notes": [
+    "All values are from read-only production SQL on 2026-12-25.",
+    "The live crosswalk preserves source_file and source_reference values for all topic rows.",
+    "Short source references are queued for exact original-document inspection; no blanket exclusion is applied.",
+    "No production writes, imports, migrations or curriculum activation."
+  ],
+  "sourceReview": {
+    "shortReferenceRowsReviewed": 23,
+    "registeredPrimary6WordDocumentsInspected": 53,
+    "unmatchedTopicIds": [
+      763
+    ],
+    "withheldTopicIds": [
+      763
+    ],
+    "disposition": "Retain topic 763 in the audit database but block student/parent lesson delivery; its title is absent from all 53 registered Primary 6 source documents.",
+    "retainedTopicIds": [
+      709,
+      710,
+      711,
+      713,
+      714,
+      939,
+      940,
+      941,
+      1467,
+      1478,
+      1479,
+      892,
+      903,
+      721,
+      764,
+      766,
+      844,
+      847,
+      931,
+      932,
+      933,
+      934
+    ],
+    "retainedRows": 22,
+    "notes": [
+      "All 22 retained titles/references were located in their registered Primary 6 source documents.",
+      "No generic character-length suppression was applied.",
+      "Some entries are revision, test or examination schedule markers; they remain source-backed schedule entries, not claims of standalone lesson-body completeness."
+    ]
+  }
+}
