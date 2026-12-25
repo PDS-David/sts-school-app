@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import zipfile
 from pathlib import Path
@@ -50,6 +51,7 @@ def main() -> None:
 
     nested_reports = []
     unregistered_nested_documents = []
+unreviewed_nested_members = []
     expected_nested_archives = {
         "BASIC TWO/1st Term Basic 2-20230730T160405Z-001.zip",
         "BASIC TWO/2nd Term Basic 2-20230730T160431Z-001.zip",
@@ -113,7 +115,7 @@ def main() -> None:
                 "unique_unregistered_word_documents": [],
                 "other_members": [],
             }
-            with zipfile.ZipFile(__import__("io").BytesIO(nested_bytes)) as nested:
+            with zipfile.ZipFile(io.BytesIO(nested_bytes)) as nested:
                 bad_member = nested.testzip()
                 if bad_member:
                     raise SystemExit(f"Corrupt nested archive {name}; first bad member: {bad_member}")
@@ -135,11 +137,13 @@ def main() -> None:
                             nested_report["unique_unregistered_word_documents"].append(unique)
                             unregistered_nested_documents.append({"archive": name, **unique})
                     else:
-                        nested_report["other_members"].append({
+                        other = {
                             "member": item.filename,
                             "bytes": item.file_size,
                             "suffix": suffix,
-                        })
+                        }
+                        nested_report["other_members"].append(other)
+                        unreviewed_nested_members.append({"archive": name, **other})
             nested_reports.append(nested_report)
 
     reconciliation = read_csv(args.reconciliation)
@@ -189,9 +193,11 @@ def main() -> None:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(rendered, encoding="utf-8")
     print(rendered, end="")
-    if unregistered_nested_documents:
+    if unregistered_nested_documents or unreviewed_nested_members:
         raise SystemExit(
-            f"Found {len(unregistered_nested_documents)} nested Word documents not covered by the outer source hash register."
+            "Nested archive contents need source-register review: "
+            f"{len(unregistered_nested_documents)} unique Word documents and "
+            f"{len(unreviewed_nested_members)} other members."
         )
 
 
