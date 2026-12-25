@@ -18,6 +18,7 @@ type ManifestRecord = {
     status: string;
     archive_sha256: string;
     archive_member: string;
+    archive_member_aliases?: string[];
     archive_member_sha256: string;
     extracted_text_path: string;
     extracted_text_sha256: string;
@@ -219,6 +220,7 @@ export function resolvePrimary4SourceDelivery(topic: Primary4Topic): Primary4Sou
     proof.status === 'VERIFIED' &&
     proof.archive_sha256 === (manifestData as { provenance: { original_archive_sha256?: string } }).provenance.original_archive_sha256 &&
     proof.archive_member.trim() &&
+    (!proof.archive_member_aliases || proof.archive_member_aliases.includes(proof.archive_member)) &&
     /^[a-f0-9]{64}$/.test(proof.archive_member_sha256) &&
     proof.extracted_text_path.trim() &&
     /^[a-f0-9]{64}$/.test(proof.extracted_text_sha256) &&
