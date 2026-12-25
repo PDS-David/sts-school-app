@@ -54,7 +54,7 @@ function plannedFixture(
 ): Primary1PlannedLegacyTopic {
   return {
     subjectName, termLabel, sourceFile, sourceSha256, sequence, weekLabel, title,
-    sourceReference: `${weekLabel}\\nTopic: ${title}\\n${'Verified source-backed lesson content. '.repeat(8)}`,
+    sourceReference: `${weekLabel}\nTopic: ${title}\n${'Verified source-backed lesson content. '.repeat(8)}`,
   };
 }
 
@@ -98,20 +98,20 @@ function buildPlannedRows(): Primary1PlannedLegacyTopic[] {
 
 function buildExistingFixtures(): Omit<Primary1ExistingLegacyTopic, 'id'>[] {
   const rows = [
-    existingFixture('English Language','1st Term','PRY 1 ENGLISH IST TERM(1).doc',1,'Phonemic awareness 2','Week: 2\\nTopic: Phonemic awareness 2'),
-    existingFixture('English Language','1st Term','PRY 1 ENGLISH IST TERM(1).doc',2,'Phonics 4','Week: 7\\nTopic: Phonics 4'),
-    existingFixture('Basic Science','1st Term','PRY 1 BASIC SCI IST TERM.doc',1,'Observe and identify things in and around the home.','Week: 3\\nTopic: Observation and identification of things in and around the home.'),
-    existingFixture('Basic Science','1st Term','PRY 1 BASIC SCI IST TERM.doc',2,'Recognise soil as part of our environment','Week: 8\\nTopic: Soil as part of our surrounding'),
-    existingFixture('Cultural & Creative Arts','1st Term','PRY 1 CCA IST TERM.doc',1,'Functional arts','Week: 2/3\\nTopic: Functional arts'),
+    existingFixture('English Language','1st Term','PRY 1 ENGLISH IST TERM(1).doc',1,'Phonemic awareness 2','Week: 2\nTopic: Phonemic awareness 2'),
+    existingFixture('English Language','1st Term','PRY 1 ENGLISH IST TERM(1).doc',2,'Phonics 4','Week: 7\nTopic: Phonics 4'),
+    existingFixture('Basic Science','1st Term','PRY 1 BASIC SCI IST TERM.doc',1,'Observe and identify things in and around the home.','Week: 3\nTopic: Observation and identification of things in and around the home.'),
+    existingFixture('Basic Science','1st Term','PRY 1 BASIC SCI IST TERM.doc',2,'Recognise soil as part of our environment','Week: 8\nTopic: Soil as part of our surrounding'),
+    existingFixture('Cultural & Creative Arts','1st Term','PRY 1 CCA IST TERM.doc',1,'Functional arts','Week: 2/3\nTopic: Functional arts'),
     ...Array.from({length:8},(_,index)=>existingFixture(
       'Civic Education','3rd Term','PRY 1 Civic 3rd term.doc',index+1,
       ['why study civic education Duration: 40 minutes','Civic Responsibilities Duration: 40 minutes','How to nurture and sustain democracy Duration: 40 minutes','Define Ruling parties','Importance of Civic Education','importance of civic education Duration: 40 minutes','public health enlightenment Duration: 40 minutes','why study civic education Duration: 40 minutes'][index],
-      `Week ${['Three','Four','Five','Six','Seven','Eight','Nine','Ten'][index]}\\nSource lesson body. ${'Evidence. '.repeat(20)}`,
+      `Week ${['Three','Four','Five','Six','Seven','Eight','Nine','Ten'][index]}\nSource lesson body. ${'Evidence. '.repeat(20)}`,
     )),
     ...[1,2,3,5,6,8,9].map((week,index)=>existingFixture(
       'Basic Technology','3rd Term','PRY 1 Basci tech. third term.doc',index+1,
       ['ENERGY','ENERGY','ENERGY','USES OF LIGHT ENERGY','ENERGY','THINGS THAT PRODUCES ENERGY','SOUND ENERGY'][index],
-      `Week ${week}\\nSource lesson body. ${'Evidence. '.repeat(20)}`,
+      `Week ${week}\nSource lesson body. ${'Evidence. '.repeat(20)}`,
     )),
   ];
   return rows;
