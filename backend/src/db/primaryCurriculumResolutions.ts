@@ -200,8 +200,10 @@ export function applyPrimarySourceTextResolution(basename: string, text: string,
       throw new Error(`Expected exactly one final Generating energy source block in Primary 1 Basic Technology; found ${matches.length}.`);
     }
     const match = matches[0];
+    const start = match.index;
+    if (start === undefined) throw new Error('Unable to locate the verified Generating energy block.');
     const replacement = `${match[1] ?? ''}WEEK 10\\nTOPIC: Generating energy\\nSUBTOPIC: Generating energy`;
-    return text.slice(0, match.index) + replacement + text.slice(match.index! + match[0].length);
+    return text.slice(0, start) + replacement + text.slice(start + match[0].length);
   }
 
   if (basename === '1st termBasicscience4.docx') {
