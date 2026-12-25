@@ -329,7 +329,7 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
       [studentId, topicId, weakConcept],
     );
     assert.equal(resolvedRemediationRows[0]?.status, 'resolved', '100% follow-up practice resolves the persisted recommendation');
-    assert.equal(Number(resolvedRemediationRows[0]?.accuracy), 1);
+    assert.equal(Number(resolvedRemediationRows[0]?.accuracy), 0.8, 'combined 8/10 accuracy is above the 70% remediation threshold');
 
     server.closeAllConnections();
     await new Promise<void>(resolve => server!.close(() => resolve()));
