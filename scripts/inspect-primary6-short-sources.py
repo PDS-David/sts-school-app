@@ -59,7 +59,11 @@ def main():
                 raise SystemExit(f"Expected exactly one source member for {basename}; found {matches}")
             member = matches[0]
             if member not in cache:
-                cache[member] = doc_text(archive.read(member), Path(member).suffix.lower())
+                try:
+                    cache[member] = doc_text(archive.read(member), Path(member).suffix.lower())
+                except subprocess.CalledProcessError as error:
+                    detail = (error.stderr or error.stdout or str(error)).strip()
+                    raise SystemExit(f"Original Word source extraction failed for {member}: {detail}")
             text = cache[member]
             title = norm(row["title"])
             reference = norm(row["source_reference"])
