@@ -194,7 +194,7 @@ export function applyPrimarySourceTextResolution(basename: string, text: string,
     if (sourceHash !== expectedHash) {
       throw new Error(`Primary 1 Basic Technology source hash mismatch: expected ${expectedHash}, received ${sourceHash ?? 'missing'}`);
     }
-    const marker = /(^|\n)[ \t]*Topic:[ \t]*ENERGY[ \t]*\r?\n[ \t]*SUBTOPIC:[ \t]*Generating energy\b/i;
+    const marker = /(^|\n)[ \t]*WEEH[ \t]*10[ \t]*\r?\n[ \t]*Topic:[ \t]*ENERGY[ \t]*\r?\n[ \t]*SUBTOPIC:[ \t]*Generating energy\b/i;
     const matches = [...text.matchAll(new RegExp(marker.source, 'gim'))];
     if (matches.length !== 1) {
       throw new Error(`Expected exactly one final Generating energy source block in Primary 1 Basic Technology; found ${matches.length}.`);
