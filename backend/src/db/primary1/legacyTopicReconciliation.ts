@@ -435,7 +435,7 @@ BEGIN
   END IF;
 END $p1_preflight$;
 
-DO $
+DO $p1_apply$
 DECLARE affected integer;
 BEGIN
   UPDATE topics t
@@ -548,7 +548,7 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Primary 1 reconciliation postflight failed: one or more affected subject/term buckets have incorrect counts.';
   END IF;
-END $$;
+END $p1_apply$;
 
 COMMIT;
 `;
