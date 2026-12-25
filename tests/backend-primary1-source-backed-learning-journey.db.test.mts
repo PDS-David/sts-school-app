@@ -30,7 +30,8 @@ async function startServer(): Promise<{ server: Server; baseUrl: string }> {
 test('authenticated Primary 1 learner journey for live topic 636 is grounded in the original former-scheme source archive', async () => {
   const suffix = randomUUID();
   const username = `p1-source-journey-${suffix}`;
-  const liveTopicId = 636; // Existing live-register row: Primary 1 Basic Technology, third-term ENERGY.\n  const topicId = 2_000_000_000 + Math.floor(Math.random() * 100_000); // Isolated disposable-DB key.
+  const liveTopicId = 636; // Existing live-register row: Primary 1 Basic Technology, third-term ENERGY.
+  const topicId = 2_000_000_000 + Math.floor(Math.random() * 100_000); // Isolated disposable-DB key.
   let studentId: string | undefined;
   let userId: string | undefined;
   let subjectId: number | undefined;
