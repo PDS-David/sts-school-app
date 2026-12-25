@@ -41,7 +41,7 @@
     "test:ss1:biology-journey": "node --import tsx --test ../tests/ss1/biology.authenticated-journey.postgres.integration.test.mts && npm run build",
     "test:primary5": "node --import tsx --test ../tests/primary5-source-reconciliation.test.mts ../tests/primary5-mvp-delivery.test.mts ../tests/primary5-mvp-route-contract.test.mts ../tests/primary3-mvp-route-contract.test.mts",
     "audit:primary5": "node --import tsx src/db/primary5/verifyLegacyCurriculum.ts",
-    "test:primary6": "node --import tsx --test ../tests/primary6-mvp-delivery.test.mts"
+    "test:primary6": "node --import tsx --test ../tests/primary6-mvp-delivery.test.mts ../tests/primary6-live-crosswalk.test.mts"
   },
   "dependencies": {
     "@google/genai": "^1.48.0",
