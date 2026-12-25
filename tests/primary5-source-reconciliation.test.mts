@@ -30,7 +30,7 @@ const crosswalk = parseCsv(readFileSync(new URL('P5_LIVE_TOPIC_SOURCE_CROSSWALK_
 const sources = parseCsv(readFileSync(new URL('P5_SOURCE_RECONCILIATION_20261225.csv', root), 'utf8'));
 const gaps = parseCsv(readFileSync(new URL('P5_SOURCE_GAPS_20261225.csv', root), 'utf8'));
 const short = parseCsv(readFileSync(new URL('P5_SHORT_SOURCE_REFERENCES_20261225.csv', root), 'utf8'));
-const finding = readFileSync(new URL('../inventory-evidence/FINDING-P5-LANGUAGE-INTAKE-001.md', import.meta.url), 'utf8');
+const finding = readFileSync(new URL('../docs/curriculum/inventory-evidence/FINDING-P5-LANGUAGE-INTAKE-001.md', import.meta.url), 'utf8');
 
 test('all 214 live P5 topics have class/subject/term and exact source hash provenance', () => {
   assert.equal(crosswalk.length, 214);
