@@ -53,7 +53,7 @@ function fixtureTopic(
     sequence,
     weekLabel,
     title,
-    sourceReference: `${weekLabel}\\nTopic: ${title}\\n${'Verified source-backed lesson content. '.repeat(8)}`,
+    sourceReference: `${weekLabel}\nTopic: ${title}\n${'Verified source-backed lesson content. '.repeat(8)}`,
   };
 }
 
@@ -110,22 +110,22 @@ function buildPlanInputs() {
   )));
 
   const current: Primary1ExistingLegacyTopic[] = [
-    existing(504, 'English Language', '1st Term', 'PRY 1 ENGLISH IST TERM(1).doc', 1, 'Phonemic awareness 2', 'Week: 2\\nTopic: Phonemic awareness 2'),
-    existing(505, 'English Language', '1st Term', 'PRY 1 ENGLISH IST TERM(1).doc', 2, 'Phonics 4', 'Week: 7\\nTopic: Phonics 4'),
-    existing(482, 'Basic Science', '1st Term', 'PRY 1 BASIC SCI IST TERM.doc', 1, 'Observe and identify things in and around the home.', 'Week: 3\\nTopic: Observation and identification of things in and around the home.'),
-    existing(483, 'Basic Science', '1st Term', 'PRY 1 BASIC SCI IST TERM.doc', 2, 'Recognise soil as part of our environment', 'Week: 8\\nTopic: Soil as part of our surrounding'),
-    existing(494, 'Cultural & Creative Arts', '1st Term', 'PRY 1 CCA IST TERM.doc', 1, 'Functional arts', 'Week: 2/3\\nTopic: Functional arts'),
+    existing(504, 'English Language', '1st Term', 'PRY 1 ENGLISH IST TERM(1).doc', 1, 'Phonemic awareness 2', 'Week: 2\nTopic: Phonemic awareness 2'),
+    existing(505, 'English Language', '1st Term', 'PRY 1 ENGLISH IST TERM(1).doc', 2, 'Phonics 4', 'Week: 7\nTopic: Phonics 4'),
+    existing(482, 'Basic Science', '1st Term', 'PRY 1 BASIC SCI IST TERM.doc', 1, 'Observe and identify things in and around the home.', 'Week: 3\nTopic: Observation and identification of things in and around the home.'),
+    existing(483, 'Basic Science', '1st Term', 'PRY 1 BASIC SCI IST TERM.doc', 2, 'Recognise soil as part of our environment', 'Week: 8\nTopic: Soil as part of our surrounding'),
+    existing(494, 'Cultural & Creative Arts', '1st Term', 'PRY 1 CCA IST TERM.doc', 1, 'Functional arts', 'Week: 2/3\nTopic: Functional arts'),
     ...Array.from({ length: 8 }, (_, index) => existing(
       653 + index, 'Civic Education', '3rd Term', 'PRY 1 Civic 3rd term.doc',
       index + 1,
       ['why study civic education Duration: 40 minutes','Civic Responsibilities Duration: 40 minutes','How to nurture and sustain democracy Duration: 40 minutes','Define Ruling parties','Importance of Civic Education','importance of civic education Duration: 40 minutes','public health enlightenment Duration: 40 minutes','why study civic education Duration: 40 minutes'][index],
-      `Week ${['Three','Four','Five','Six','Seven','Eight','Nine','Ten'][index]}\\nSource lesson body. ${'Evidence. '.repeat(20)}`,
+      `Week ${['Three','Four','Five','Six','Seven','Eight','Nine','Ten'][index]}\nSource lesson body. ${'Evidence. '.repeat(20)}`,
     )),
     ...[1, 2, 3, 5, 6, 8, 9].map((week, index) => existing(
       636 + index, 'Basic Technology', '3rd Term', 'PRY 1 Basci tech. third term.doc',
       index + 1,
       ['ENERGY','ENERGY','ENERGY','USES OF LIGHT ENERGY','ENERGY','THINGS THAT PRODUCES ENERGY','SOUND ENERGY'][index],
-      `Week ${week}\\nSource lesson body. ${'Evidence. '.repeat(20)}`,
+      `Week ${week}\nSource lesson body. ${'Evidence. '.repeat(20)}`,
     )),
   ];
   return { planned, current };
