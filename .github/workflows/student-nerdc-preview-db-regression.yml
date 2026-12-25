@@ -1,9 +1,23 @@
 name: Student NERDC preview database regression
 
 on:
+  pull_request:
+    branches: [master]
+    paths:
+      - "backend/src/index.ts"
+      - "backend/src/routes/nerdcPreview.ts"
+      - "backend/migrations/0038_nerdc_staged_preview_comments.sql"
+      - "mobile/src/screens/student/NerdcPreviewScreen.tsx"
+      - "mobile/src/screens/student/StudentLearningScreen.tsx"
+      - "mobile/src/navigation/StudentTabs.tsx"
+      - "tests/backend-student-nerdc-preview.db.test.mts"
+      - "tests/student-nerdc-preview.contract.test.mts"
+      - "package.json"
+      - "package-lock.json"
   push:
     branches:
       - 'feature/**'
+      - 'release/**'
       - integration/curriculum-release-20261224
       - master
     paths:
