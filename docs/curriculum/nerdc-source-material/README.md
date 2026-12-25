@@ -34,7 +34,7 @@ The staging importer supports 31 fingerprinted packages (466 topics) across Prim
 
 ## Additional committed Primary source JSON outside the generated audit
 
-A fresh read-only inventory of the current repository tree found **25 additional Primary source JSON bundles** that are already committed but are not included in the seven-document generated audit above. These bundles must not be described as missing or as unextracted merely because they were produced by the separate owner-upload extraction workflow rather than by `build-nerdc-topic-source-material.mjs`.
+A fresh read-only inventory of the current P2 release branch found **25 additional Primary source JSON bundles** that are committed in this workstream but are not included in the seven-document generated audit above. These bundles must not be described as missing or as unextracted merely because they were produced by the separate owner-upload extraction workflow rather than by `build-nerdc-topic-source-material.mjs`.
 
 | Class | Source bundle | Topics |
 |---|---|---:|
@@ -68,9 +68,9 @@ A fresh read-only inventory of the current repository tree found **25 additional
 | **Primary 4 subtotal** | **2 bundles** | **41** |
 | **Total additional** | **25 bundles** | **368** |
 
-The inventory was checked directly against each JSON file on `master`. All 368 topic records have a non-empty extracted `source_material` field and a populated PDF/registered learning-outcome field.
+The inventory was checked directly against each JSON file in this P2 release branch. The two new P2 bundles are not in `master` until this PR is merged. All 368 topic records have a non-empty extracted `source_material` field and a populated PDF/registered learning-outcome field.
 The two additional Primary 2 bundles added on 2026-12-24 are `P2_CCA` (18 topics) and `P2_SOCIAL_CITIZENSHIP` (22 topics). Their owner-uploaded September 2025 PDFs are fingerprinted, and the committed per-topic JSON, source-text extraction and TOC registers preserve topic/outcome/page provenance. Their original NERDC portal document numbers/URLs were not supplied; the owner-upload locator is retained. NERDC does not specify school-term allocation. The staging importer accepts both bundles as Primary 2 reference packages; they remain non-active until explicitly staged, and staging does not activate or replace the legacy curriculum.
- The bundles retain September 2025 edition metadata and a source-binary SHA-256. Most record an owner-upload date rather than an original NERDC portal document number/URL; that locator limitation is retained and is not silently converted into a public URL or a claim of independent binary re-hashing.
+The bundles retain September 2025 edition metadata and a source-binary SHA-256. Most record an owner-upload date rather than an original NERDC portal document number/URL; that locator limitation is retained and is not silently converted into a public URL or a claim of independent binary re-hashing.
 
 These 25 bundles are additional to the seven generated-audit documents above (the seven-document audit already includes P1_CCA and P4_CRS). Thus the repository currently contains 32 Primary/JSS/SS1 source JSON documents across the two extraction workflows, not only the seven counted by `NERDC_TOPIC_SOURCE_MATERIAL_AUDIT.json`. The generated audit JSON remains a report of the builder's own output and has deliberately not been falsified or expanded to include files it did not generate.
 
