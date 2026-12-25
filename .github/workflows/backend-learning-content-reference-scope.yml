@@ -5,6 +5,8 @@ on:
     branches: [master, integration/curriculum-release-20261224]
     paths:
       - "backend/src/routes/learning.ts"
+      - "backend/migrations/0038_nerdc_staged_preview_comments.sql"
+      - "tests/backend-student-nerdc-preview.db.test.mts"
       - "backend/src/utils/primary4Delivery.ts"
       - "backend/src/db/primary4/**"
       - "tests/primary4/source-delivery.test.mts"
@@ -121,6 +123,8 @@ jobs:
         run: node scripts/audit-primary1-source-archive.mjs
       - name: Verify Primary 1 NERDC inventory and former-scheme archive reconciliation
         run: node --test tests/primary1-curriculum-inventory.test.cjs tests/primary1-former-scheme-archive.test.cjs
+      - name: Verify staged NERDC preview isolation and school/class scoping
+        run: node --import tsx --test tests/backend-student-nerdc-preview.db.test.mts
       - name: Run learning content, SS23 and 12-class student journey HTTP regressions
         run: node --import tsx --test --test-concurrency=1 tests/backend-learning-content-reference-scope.integration.test.mts tests/backend-ss23-student-delivery.integration.test.mts tests/backend-student-learning-12-class.db.test.mts
       - name: Verify Primary 4 source provenance and authenticated student delivery
