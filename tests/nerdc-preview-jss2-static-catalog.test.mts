@@ -59,8 +59,8 @@ test('every JSS2 preview topic is present in its fingerprint-matched source TOC 
   };
   const words = (value: string) => value.toLowerCase()
     .replace(/[ọ]/g, 'o').replace(/[ẹ]/g, 'e').replace(/[ṣ]/g, 's')
-    .normalize('NFKD').replace(/\\p{M}/gu, '')
-    .replace(/[^a-z0-9]+/g, ' ').trim().split(/\\s+/).filter(Boolean);
+    .normalize('NFKD').replace(/\p{M}/gu, '')
+    .replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
   for (const item of JSS2_NERDC_PREVIEW) {
     let sourcePath: string;
     if (item.source_id.startsWith('JSS2_TRADE_')) {
