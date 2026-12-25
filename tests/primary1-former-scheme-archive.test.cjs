@@ -48,7 +48,7 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  assert.match(reconciliation,/four-occurrence difference is therefore an aggregate structural discrepancy/);
  assert.match(reconciliation,/18 independently identified source lesson blocks/);
  assert.ok(reconciliation.includes("Week Two's **Democratic Rights** block is absent"));
- assert.ok(reconciliation.includes("Week Three's lesson content is **Civic Rights**"));
+ assert.ok(reconciliation.includes("Week Three's objectives and body teach **Civic Rights**"));
  assert.ok(reconciliation.includes("eight source week blocks vs seven live rows"));
  assert.ok(reconciliation.includes("week 10 `Generating energy` lesson"));
  assert.match(reconciliation,/Third-term Basic Science:/);
