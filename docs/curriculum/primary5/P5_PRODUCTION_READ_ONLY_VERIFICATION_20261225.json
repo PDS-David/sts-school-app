@@ -30,7 +30,17 @@
     "sourceFilenameMatches": 207,
     "extensionAliasRows": 7,
     "shortReferences": 3,
-    "shortReferencesDisposition": "Retained: meaningful topic-specific PHE source text, not week-only markers"
+    "shortReferencesDisposition": "Retained: meaningful topic-specific PHE source text, not week-only markers",
+    "shortReferenceDisposition": {
+      "retained": [
+        197
+      ],
+      "withheld": [
+        204,
+        205
+      ],
+      "reason": "Topic 197 has a brief topic-specific outline; topics 204 and 205 contain headings only and are withheld from student delivery."
+    }
   },
   "sourceGaps": [
     {
