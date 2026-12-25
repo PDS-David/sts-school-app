@@ -218,6 +218,8 @@ jobs:
             actualRows: 261,
             matchedRows: 261,
             sourceBuckets: 30,
+            shortSourceReferenceCount: 15,
+            crossClassDuplicateOwnerDecisionCount: 2,
             status: 'PASS_WITH_SOURCE_GAPS',
             productionReady: false,
           };
