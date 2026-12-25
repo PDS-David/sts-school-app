@@ -1,3 +1,5 @@
+import { Buffer } from 'node:buffer';
+
 export type Primary1PlannedLegacyTopic = {
   subjectName: string;
   termLabel: string;
@@ -368,4 +370,266 @@ export async function applyPrimary1LegacyTopicReconciliationToDisposableDb(
     await client.query('ROLLBACK');
     throw error;
   }
+}
+
+
+export type Primary1LegacyReconciliationSqlOptions = {
+  schoolCode: 'primary';
+  className: string;
+  expectedClassRowsBefore: number;
+  expectedClassRowsAfter: number;
+};
+
+/**
+ * Render a reviewable SQL migration from a verified plan. This function never
+ * connects to or writes to a database. The generated SQL has preflight guards,
+ * transactional updates/inserts and postflight row-count assertions.
+ */
+export function renderPrimary1LegacyReconciliationSql(
+  plan: Primary1LegacyReconciliationPlan,
+  options: Primary1LegacyReconciliationSqlOptions,
+): string {
+  if (plan.updates.length !== 20 || plan.inserts.length !== 22 || plan.resultingCount !== 42) {
+    throw new Error('Cannot render SQL unless the verified plan contains exactly 20 updates and 22 inserts.');
+  }
+  if (options.schoolCode !== 'primary') {
+    throw new Error('Primary 1 legacy reconciliation SQL is restricted to the primary school code.');
+  }
+  if (options.className === 'Primary 1') {
+    if (options.expectedClassRowsBefore !== 220 || options.expectedClassRowsAfter !== 242) {
+      throw new Error('Production SQL must guard the verified 220-to-242 Primary 1 topic-row transition.');
+    }
+  } else if (
+    !/^Primary 1 Reconciliation Test [a-f0-9-]{20,}$/i.test(options.className)
+    || options.expectedClassRowsBefore !== 20
+    || options.expectedClassRowsAfter !== 42
+  ) {
+    throw new Error('Non-production SQL is restricted to a uniquely named disposable reconciliation test class with 20-to-42 rows.');
+  }
+
+  const literal = (value: string) => `'${value.replace(/'/g, "''")}'`;
+  const updateJson = Buffer.from(JSON.stringify(plan.updates.map(row => ({
+    id: row.id,
+    subject_name: row.subjectName,
+    term_label: row.termLabel,
+    source_file: row.sourceFile,
+    previous_order_index: row.previousOrderIndex,
+    temporary_order_index: row.temporaryOrderIndex,
+    order_index: row.orderIndex,
+    preserved_title: row.preservedTitle,
+    source_reference: row.sourceReference,
+  }))), 'utf8').toString('base64');
+  const insertJson = Buffer.from(JSON.stringify(plan.inserts.map(row => ({
+    subject_name: row.subjectName,
+    term_label: row.termLabel,
+    source_file: row.sourceFile,
+    order_index: row.orderIndex,
+    title: row.title,
+    source_reference: row.sourceReference,
+    week_label: row.weekLabel,
+    source_sha256: row.sourceSha256,
+  }))), 'utf8').toString('base64');
+  const expectedBuckets = SOURCE_RULES.map(rule =>
+    `(${literal(rule.subject)}, ${literal(rule.term)}, ${literal(rule.file)}, ${rule.planned})`,
+  ).join(',\n      ');
+  const schoolCode = literal(options.schoolCode);
+  const className = literal(options.className);
+
+  return `-- Generated Primary 1 legacy source reconciliation SQL.
+-- Source archive and document hashes were verified by the shared source manifest.
+-- Review this file before execution. The planner itself performs no database writes.
+BEGIN;
+
+CREATE TEMP TABLE _p1_legacy_updates ON COMMIT DROP AS
+SELECT *
+FROM jsonb_to_recordset(
+  convert_from(decode('${updateJson}', 'base64'), 'UTF8')::jsonb
+) AS x(
+  id bigint,
+  subject_name text,
+  term_label text,
+  source_file text,
+  previous_order_index integer,
+  temporary_order_index integer,
+  order_index integer,
+  preserved_title text,
+  source_reference text
+);
+
+CREATE TEMP TABLE _p1_legacy_inserts ON COMMIT DROP AS
+SELECT *
+FROM jsonb_to_recordset(
+  convert_from(decode('${insertJson}', 'base64'), 'UTF8')::jsonb
+) AS x(
+  subject_name text,
+  term_label text,
+  source_file text,
+  order_index integer,
+  title text,
+  source_reference text,
+  week_label text,
+  source_sha256 text
+);
+
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM topics WHERE school_code=${schoolCode} AND class_name=${className}) <> ${options.expectedClassRowsBefore} THEN
+    RAISE EXCEPTION 'Primary 1 reconciliation preflight failed: unexpected class topic-row count.';
+  END IF;
+
+  IF (SELECT count(*) FROM _p1_legacy_updates) <> 20 OR (SELECT count(*) FROM _p1_legacy_inserts) <> 22 THEN
+    RAISE EXCEPTION 'Primary 1 reconciliation preflight failed: plan row counts changed.';
+  END IF;
+
+  IF (
+    SELECT count(*)
+    FROM _p1_legacy_updates u
+    JOIN topics t ON t.id=u.id
+    JOIN subjects s ON s.id=t.subject_id
+    WHERE t.school_code=${schoolCode}
+      AND t.class_name=${className}
+      AND s.school_code=${schoolCode}
+      AND s.name=u.subject_name
+      AND t.term_label=u.term_label
+      AND t.source_file=u.source_file
+      AND t.order_index=u.previous_order_index
+      AND t.title=u.preserved_title
+  ) <> 20 THEN
+    RAISE EXCEPTION 'Primary 1 reconciliation preflight failed: one or more existing rows changed since the plan was created.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM _p1_legacy_updates u
+    JOIN topics t ON t.id=u.id
+    WHERE t.summary IS NOT NULL
+       OR t.generated_assessment_id IS NOT NULL
+       OR EXISTS (SELECT 1 FROM topic_completions c WHERE c.topic_id=t.id)
+       OR EXISTS (SELECT 1 FROM curriculum_generated_lessons l WHERE l.topic_id=t.id)
+  ) THEN
+    RAISE EXCEPTION 'Primary 1 reconciliation blocked: an affected topic has learner history or cached lesson delivery.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM topics t
+    JOIN _p1_legacy_updates u
+      ON t.school_code=${schoolCode}
+     AND t.class_name=${className}
+     AND t.order_index=u.temporary_order_index
+     AND t.id<>u.id
+  ) THEN
+    RAISE EXCEPTION 'Primary 1 reconciliation blocked: temporary order-index collision.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM _p1_legacy_inserts i
+    WHERE NOT EXISTS (
+      SELECT 1 FROM subjects s
+      WHERE s.school_code=${schoolCode} AND s.name=i.subject_name
+    )
+  ) THEN
+    RAISE EXCEPTION 'Primary 1 reconciliation blocked: a required subject is missing.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM _p1_legacy_inserts i
+    JOIN subjects s ON s.school_code=${schoolCode} AND s.name=i.subject_name
+    JOIN topics t ON t.school_code=${schoolCode}
+      AND t.class_name=${className}
+      AND t.subject_id=s.id
+      AND t.term_label=i.term_label
+      AND t.order_index=i.order_index
+  ) THEN
+    RAISE EXCEPTION 'Primary 1 reconciliation blocked: a planned insert order index is already occupied.';
+  END IF;
+END $$;
+
+DO $$
+DECLARE affected integer;
+BEGIN
+  UPDATE topics t
+  SET order_index=u.temporary_order_index
+  FROM _p1_legacy_updates u
+  JOIN subjects s ON s.school_code=${schoolCode} AND s.name=u.subject_name
+  WHERE t.id=u.id
+    AND t.subject_id=s.id
+    AND t.school_code=${schoolCode}
+    AND t.class_name=${className}
+    AND t.term_label=u.term_label
+    AND t.source_file=u.source_file
+    AND t.order_index=u.previous_order_index
+    AND t.title=u.preserved_title;
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 20 THEN
+    RAISE EXCEPTION 'Primary 1 reconciliation stopped: expected to move 20 existing rows, moved %.', affected;
+  END IF;
+
+  UPDATE topics t
+  SET order_index=u.order_index,
+      source_reference=u.source_reference
+  FROM _p1_legacy_updates u
+  JOIN subjects s ON s.school_code=${schoolCode} AND s.name=u.subject_name
+  WHERE t.id=u.id
+    AND t.subject_id=s.id
+    AND t.school_code=${schoolCode}
+    AND t.class_name=${className}
+    AND t.term_label=u.term_label
+    AND t.source_file=u.source_file
+    AND t.order_index=u.temporary_order_index;
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 20 THEN
+    RAISE EXCEPTION 'Primary 1 reconciliation stopped: expected to update 20 source references, updated %.', affected;
+  END IF;
+
+  INSERT INTO topics(
+    school_code, subject_id, class_name, term_label, title,
+    source_reference, order_index, source_file, created_by
+  )
+  SELECT
+    ${schoolCode},
+    (SELECT s.id FROM subjects s WHERE s.school_code=${schoolCode} AND s.name=i.subject_name ORDER BY s.id LIMIT 1),
+    ${className},
+    i.term_label,
+    i.title,
+    i.source_reference,
+    i.order_index,
+    i.source_file,
+    NULL
+  FROM _p1_legacy_inserts i
+  ORDER BY i.subject_name, i.term_label, i.source_file, i.order_index;
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 22 THEN
+    RAISE EXCEPTION 'Primary 1 reconciliation stopped: expected to insert 22 new topics, inserted %.', affected;
+  END IF;
+
+  IF (SELECT count(*) FROM topics WHERE school_code=${schoolCode} AND class_name=${className}) <> ${options.expectedClassRowsAfter} THEN
+    RAISE EXCEPTION 'Primary 1 reconciliation postflight failed: resulting class topic-row count is incorrect.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM (VALUES
+      ${expectedBuckets}
+    ) AS expected(subject_name, term_label, source_file, expected_count)
+    LEFT JOIN (
+      SELECT s.name AS subject_name, t.term_label, t.source_file, count(*)::integer AS actual_count
+      FROM topics t
+      JOIN subjects s ON s.id=t.subject_id
+      WHERE t.school_code=${schoolCode} AND t.class_name=${className}
+      GROUP BY s.name, t.term_label, t.source_file
+    ) actual
+      ON actual.subject_name=expected.subject_name
+     AND actual.term_label=expected.term_label
+     AND actual.source_file=expected.source_file
+    WHERE coalesce(actual.actual_count,0) <> expected.expected_count
+  ) THEN
+    RAISE EXCEPTION 'Primary 1 reconciliation postflight failed: one or more affected subject/term buckets have incorrect counts.';
+  END IF;
+END $$;
+
+COMMIT;
+`;
 }
