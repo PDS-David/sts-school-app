@@ -23,6 +23,7 @@ test('JSS2 preview contains every fingerprinted NERDC subject with a verified co
     assert.ok(manifestRow, 'missing source manifest row for ' + subjectId);
     assert.equal(item.source_url, manifestRow[2]);
     assert.equal(item.source_sha256, manifestRow[4]);
+    if (item.source_id.startsWith('JSS2_TRADE_')) assert.equal(manifestRow[11], 'NO', 'trade candidates must not be silently promoted to reviewer-confirmed');
     const registerRow = registerRows.find(row => row[0] === 'JSS2' && row[1] === subjectId);
     assert.ok(registerRow, 'missing subject register row for ' + subjectId);
     assert.equal(registerRow[5], 'SHA256_VERIFIED_TOC_ONLY');
@@ -33,6 +34,18 @@ test('JSS2 preview contains every fingerprinted NERDC subject with a verified co
     totalTopics += item.topics.length;
   }
   assert.equal(totalTopics, 307);
+});
+
+test('JSS2 missing-source register distinguishes five extracted trade sources from four open listing gaps', async () => {
+  const csv = await readFile(new URL('../docs/curriculum/jss1-jss2-revised/MISSING_SOURCE_REGISTER.csv', import.meta.url), 'utf8');
+  const rows = csv.trim().split(/\\r?\\n/).slice(1).map(line => line.split(','));
+  const rowFor = (id: string) => rows.find(row => row[0] === 'JSS2' && row[1] === id);
+  for (const id of ['TRADE_SOLAR_PV', 'TRADE_FASHION', 'TRADE_LIVESTOCK', 'TRADE_BEAUTY', 'TRADE_HORTICULTURE']) {
+    assert.equal(rowFor(id)?.[8], 'CANDIDATE_TOC_EXTRACTED_REVIEW_PENDING', id);
+  }
+  for (const id of ['IGBO', 'TRADE_HARDWARE_GSM', 'FRENCH', 'ARABIC']) {
+    assert.equal(rowFor(id)?.[8], 'OPEN', id);
+  }
 });
 
 test('every JSS2 trade topic is present in its fingerprint-matched source TOC evidence', async () => {
