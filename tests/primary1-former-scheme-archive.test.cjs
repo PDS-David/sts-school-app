@@ -43,7 +43,7 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  assert.ok(reconciliation.includes("**85** | **82**"));
  assert.ok(reconciliation.includes("**First-term English:** 10 source headings vs 2 live rows"));
  assert.ok(reconciliation.includes("**First-term Basic Science:** 9 source headings vs 2 live rows"));
- assert.ok(reconciliation.includes("**First-term CCA:** 5 source headings vs 1 live row"));
+ assert.match(reconciliation, /\*\*First-term CCA:\*\* the source inventory records five heading occurrences vs one live row/);
  assert.ok(reconciliation.includes("**Second-term Mathematics:** five source headings are extracted and match the five live rows"));
  assert.match(reconciliation,/Third-term PHE:/);
  assert.match(reconciliation,/four-occurrence difference is therefore an aggregate structural discrepancy/);
