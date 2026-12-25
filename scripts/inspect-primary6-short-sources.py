@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Extract original source context around every short Primary 6 topic reference."""
+import argparse
+import csv
+import io
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import zipfile
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE = ROOT / "docs/curriculum/source-archives/primary/BASIC_SIX-20260507T065850Z-3-001.zip"
+REGISTER = ROOT / "docs/curriculum/primary6/P6_SHORT_SOURCE_REFERENCES_20261225.csv"
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def norm(value):
+    return re.sub(r"\s+", " ", value or "").strip()
+
+
+def docx_text(payload):
+    with zipfile.ZipFile(io.BytesIO(payload)) as doc:
+        root = ET.fromstring(doc.read("word/document.xml"))
+    return norm(" ".join(node.text or "" for node in root.iter(W + "t")))
+
+
+def doc_text(payload, suffix):
+    if suffix == ".docx":
+        return docx_text(payload)
+    if not shutil.which("antiword"):
+        raise SystemExit("antiword is required to inspect original .doc files")
+    with tempfile.NamedTemporaryFile(suffix=".doc") as handle:
+        handle.write(payload)
+        handle.flush()
+        result = subprocess.run(["antiword", "-w", "0", handle.name], capture_output=True, text=True, errors="replace", check=True)
+    return norm(result.stdout)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--report", type=Path)
+    args = parser.parse_args()
+    rows = list(csv.DictReader(REGISTER.open(encoding="utf-8-sig", newline="")))
+    with zipfile.ZipFile(ARCHIVE) as archive:
+        names = [name for name in archive.namelist() if name.lower().endswith((".doc", ".docx"))]
+        by_basename = {}
+        for name in names:
+            by_basename.setdefault(name.rsplit("/", 1)[-1], []).append(name)
+        cache = {}
+        output = []
+        for row in rows:
+            basename = row["source_file"]
+            matches = by_basename.get(basename, [])
+            if len(matches) != 1:
+                raise SystemExit(f"Expected exactly one source member for {basename}; found {matches}")
+            member = matches[0]
+            if member not in cache:
+                cache[member] = doc_text(archive.read(member), Path(member).suffix.lower())
+            text = cache[member]
+            title = norm(row["title"])
+            reference = norm(row["source_reference"])
+            candidates = [title, reference]
+            positions = [text.casefold().find(term.casefold()) for term in candidates if len(term) >= 5]
+            positions = [position for position in positions if position >= 0]
+            if positions:
+                position = min(positions)
+                context = text[max(0, position - 160):min(len(text), position + 1100)]
+                match_status = "FOUND"
+            else:
+                context = text[:1000]
+                match_status = "NOT_FOUND_IN_EXTRACTED_TEXT"
+            output.append({
+                "topic_id": int(row["topic_id"]),
+                "subject": row["subject"],
+                "term": row["term"],
+                "title": row["title"],
+                "source_file": basename,
+                "archive_member": member,
+                "source_reference": row["source_reference"],
+                "match_status": match_status,
+                "source_context": context,
+            })
+    report = {"class": "Primary 6", "shortReferenceRows": len(output), "sourceFilesInspected": len(cache), "method": "original DOCX XML text / antiword for original DOC", "productionWrites": False, "rows": output}
+    rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    print(rendered, end="")
+    if args.report:
+        args.report.write_text(rendered, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
