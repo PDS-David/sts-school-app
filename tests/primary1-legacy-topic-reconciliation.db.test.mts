@@ -5,8 +5,8 @@ import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
 import { buildPrimary1PlannedLegacyTopics, type Primary1ArchiveExtraction } from '../backend/src/db/primary1/legacySourceManifest.js';
 import {
-  applyPrimary1LegacyTopicReconciliationToDisposableDb,
   planPrimary1LegacyTopicReconciliation,
+  renderPrimary1LegacyReconciliationSql,
   type Primary1ExistingLegacyTopic,
   type Primary1PlannedLegacyTopic,
 } from '../backend/src/db/primary1/legacyTopicReconciliation.js';
@@ -119,20 +119,32 @@ test('Primary 1 legacy source split applies atomically on a disposable database 
     }
 
     const plan = planPrimary1LegacyTopicReconciliation(existingRows, plannedRows);
-    client = await pool.connect();
-    const result = await applyPrimary1LegacyTopicReconciliationToDisposableDb(client, plan, {
-      authorization: 'DISPOSABLE_TEST_DB_ONLY',
-      schoolCode,
+    assert.equal(plan.updates.length, 20);
+    assert.equal(plan.inserts.length, 22);
+    const sql = renderPrimary1LegacyReconciliationSql(plan, {
+      schoolCode: 'primary',
       className,
+      expectedClassRowsBefore: 20,
+      expectedClassRowsAfter: 42,
     });
-    assert.equal(result.updatedIds.length, 20);
-    assert.equal(result.insertedIds.length, 22);
+    client = await pool.connect();
+    try {
+      await client.query(sql);
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw error;
+    }
 
     const { rows: totals } = await query(
       'SELECT count(*)::int AS count FROM topics WHERE school_code=$1 AND class_name=$2',
       [schoolCode,className],
     );
     assert.equal(Number(totals[0].count), 42);
+    const { rows: newRows } = await query(
+      'SELECT count(*)::int AS count FROM topics WHERE school_code=$1 AND class_name=$2 AND NOT (id = ANY($3::int[]))',
+      [schoolCode,className,insertedExistingIds],
+    );
+    assert.equal(Number(newRows[0].count), 22);
 
     const { rows: preserved } = await query(
       'SELECT id,title,order_index FROM topics WHERE id = ANY($1::int[]) ORDER BY id',
