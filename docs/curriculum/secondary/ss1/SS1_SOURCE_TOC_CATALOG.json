@@ -1,0 +1,429 @@
+{
+  "schema_version": "nerdc-ss1-preview-toc-v1",
+  "note": "Read-only topic index extracted from official NERDC TOC metadata; intentionally excludes lesson-body source_material and does not assign terms.",
+  "sources": [
+    {
+      "source_id": "SS1_ENGLISH",
+      "class": "SS1",
+      "subject": "English Language",
+      "source_title": "NEW REVISED SENIOR SECONDARY SCHOOL CURRICULUM ENGLISH LANGUAGE SSS 1",
+      "edition": "October 2025",
+      "source_url": "https://lmis.nerdcportals.com.ng/sss_1/necurrdc/1.pdf",
+      "binary_sha256": "8aa3b6cbfbc53bb9953d0a5bcc86f736cae2b929280f89bfe40a96f7dd68d709",
+      "topic_count": 40,
+      "topics": [
+        {
+          "topic": "Debate",
+          "theme": "Listening and Speaking",
+          "official_page": "1",
+          "registered_learning_outcome": "Effectively engaging in debates",
+          "pdf_learning_outcome": "Effectively engaging in debates"
+        },
+        {
+          "topic": "Monophthongs",
+          "theme": "Listening and Speaking",
+          "official_page": "2",
+          "registered_learning_outcome": "Identify and distinguish phonetic sounds",
+          "pdf_learning_outcome": "Identify and distinguish phonetic sounds"
+        },
+        {
+          "topic": "Diphthongs",
+          "theme": "Listening and Speaking",
+          "official_page": "3",
+          "registered_learning_outcome": "Identify and distinguish phonetic sounds",
+          "pdf_learning_outcome": "Identify and distinguish phonetic sounds"
+        },
+        {
+          "topic": "Consonants",
+          "theme": "Listening and Speaking",
+          "official_page": "4",
+          "registered_learning_outcome": "Identify and distinguish phonetic sounds",
+          "pdf_learning_outcome": "Identify and distinguish phonetic sounds"
+        },
+        {
+          "topic": "Consonant Clusters",
+          "theme": "Listening and Speaking",
+          "official_page": "5",
+          "registered_learning_outcome": "Identify and distinguish phonetic sounds",
+          "pdf_learning_outcome": "Identify and distinguish phonetic sounds"
+        },
+        {
+          "topic": "Semi-vowels",
+          "theme": "Listening and Speaking",
+          "official_page": "6",
+          "registered_learning_outcome": "Identify and distinguish phonetic sounds",
+          "pdf_learning_outcome": "Identify and distinguish phonetic sounds"
+        },
+        {
+          "topic": "Stress in Two-syllable Words",
+          "theme": "Listening and Speaking",
+          "official_page": "7",
+          "registered_learning_outcome": "Pronounce words appropriately using the right stress",
+          "pdf_learning_outcome": "pronounce words appropriately using the right stress"
+        },
+        {
+          "topic": "Stress in Three-syllable Words",
+          "theme": "Listening and Speaking",
+          "official_page": "8",
+          "registered_learning_outcome": "Pronounce words appropriately using the right stress",
+          "pdf_learning_outcome": "pronounce words appropriately using the right stress"
+        },
+        {
+          "topic": "Stress in Four-syllable Words",
+          "theme": "Listening and Speaking",
+          "official_page": "9",
+          "registered_learning_outcome": "Pronounce words appropriately using the right stress",
+          "pdf_learning_outcome": "pronounce words appropriately using the right stress"
+        },
+        {
+          "topic": "Stress in Connected Speech",
+          "theme": "Listening and Speaking",
+          "official_page": "10",
+          "registered_learning_outcome": "Pronounce words appropriately using the right stress",
+          "pdf_learning_outcome": "Pronounce words appropriately using the right stress"
+        },
+        {
+          "topic": "Intonation",
+          "theme": "Listening and Speaking",
+          "official_page": "11",
+          "registered_learning_outcome": "Convey meanings correctly using intonation",
+          "pdf_learning_outcome": "Convey meanings correctly using intonation"
+        },
+        {
+          "topic": "Registers",
+          "theme": "Vocabulary Development",
+          "official_page": "12",
+          "registered_learning_outcome": "Use a wide range of registers of various fields in speech and writing",
+          "pdf_learning_outcome": "Use a wide range of registers of various fields in speech and writing"
+        },
+        {
+          "topic": "Registers (Houses and homes, Family Relations, Medicine, Banking, Law)",
+          "theme": "Vocabulary Development",
+          "official_page": "13",
+          "registered_learning_outcome": "Use a wide range of registers of various fields in speech and writing",
+          "pdf_learning_outcome": "Use a wide range of registers of various fields in speech and writing"
+        },
+        {
+          "topic": "Register: Entrepreneurship",
+          "theme": "Vocabulary Development",
+          "official_page": "14",
+          "registered_learning_outcome": "Use a wide range of registers of various fields in speech and writing",
+          "pdf_learning_outcome": "Use a wide range of registers of various fields in speech and writing"
+        },
+        {
+          "topic": "Capital Market",
+          "theme": "Vocabulary Development",
+          "official_page": "14",
+          "registered_learning_outcome": "Use a wide range of registers of various fields in speech and writing",
+          "pdf_learning_outcome": "Use a wide range of registers of various fields in speech and writing"
+        },
+        {
+          "topic": "Registers (Journalism, Advertising, Publishing)",
+          "theme": "Vocabulary Development",
+          "official_page": "16",
+          "registered_learning_outcome": "Use a wide range of registers of various fields in speech and writing",
+          "pdf_learning_outcome": "Use a wide range of registers of various fields in speech and writing"
+        },
+        {
+          "topic": "Affixation",
+          "theme": "Vocabulary Development",
+          "official_page": "17",
+          "registered_learning_outcome": "Form and use words with suffixation",
+          "pdf_learning_outcome": "Form and use words with suffixation"
+        },
+        {
+          "topic": "Antonyms and Synonyms",
+          "theme": "Vocabulary Development",
+          "official_page": "18",
+          "registered_learning_outcome": "Use synonyms and antonyms",
+          "pdf_learning_outcome": "Use synonyms and antonyms"
+        },
+        {
+          "topic": "Collocation",
+          "theme": "Vocabulary Development",
+          "official_page": "19",
+          "registered_learning_outcome": "Apply the rules of grammar in speech and writing",
+          "pdf_learning_outcome": "Apply the rules of grammar in speech and writing"
+        },
+        {
+          "topic": "Use of dictionary",
+          "theme": "Grammatical Accuracy",
+          "official_page": "20",
+          "registered_learning_outcome": "Apply the rules of grammar in speech and writing",
+          "pdf_learning_outcome": "Apply the rules of grammar in speech and writing"
+        },
+        {
+          "topic": "Commonly Misspelt Words",
+          "theme": "Grammatical Accuracy",
+          "official_page": "21",
+          "registered_learning_outcome": "Apply the rules of grammar in speech and writing",
+          "pdf_learning_outcome": "Apply the rules of grammar in speech and writing"
+        },
+        {
+          "topic": "Idiomatic Expressions",
+          "theme": "Grammatical Accuracy",
+          "official_page": "22",
+          "registered_learning_outcome": "Apply the rules of grammar in speech and writing",
+          "pdf_learning_outcome": "Apply the rules of grammar in speech and writing"
+        },
+        {
+          "topic": "Phrasal verbs",
+          "theme": "Grammatical Accuracy",
+          "official_page": "23",
+          "registered_learning_outcome": "Apply the rules of grammar in speech and writing",
+          "pdf_learning_outcome": "Apply the rules of grammar in speech and writing"
+        },
+        {
+          "topic": "Adjuncts (adverbs)",
+          "theme": "Grammatical Accuracy",
+          "official_page": "24",
+          "registered_learning_outcome": "Apply the rules of grammar in speech and writing",
+          "pdf_learning_outcome": "Apply the rules of grammar in speech and writing"
+        },
+        {
+          "topic": "Complex Sentence",
+          "theme": "Grammatical Accuracy",
+          "official_page": "25",
+          "registered_learning_outcome": "Apply the rules of grammar in speech and writing",
+          "pdf_learning_outcome": "Apply the rules of grammar in speech and writing"
+        },
+        {
+          "topic": "Nominalization",
+          "theme": "Grammatical Accuracy",
+          "official_page": "26",
+          "registered_learning_outcome": "Apply the rules of grammar in speech and writing",
+          "pdf_learning_outcome": "Apply the rules of grammar in speech and writing"
+        },
+        {
+          "topic": "Phrase, Clause and Sentence",
+          "theme": "Grammatical Accuracy",
+          "official_page": "27",
+          "registered_learning_outcome": "Apply the rules of grammar in speech and writing",
+          "pdf_learning_outcome": "Apply the rules of grammar in speech and writing"
+        },
+        {
+          "topic": "Noun Phrase",
+          "theme": "Grammatical Accuracy",
+          "official_page": "28",
+          "registered_learning_outcome": "Apply the rules of grammar in speech and writing",
+          "pdf_learning_outcome": "Apply the rules of grammar in speech and writing"
+        },
+        {
+          "topic": "Comprehension: Reading to Identify the writer’s mood, tone and purpose and the relationship between purpose and tone",
+          "theme": "Reading",
+          "official_page": "29",
+          "registered_learning_outcome": "Read and comprehend various kinds of texts",
+          "pdf_learning_outcome": "Read and comprehend various kinds of texts"
+        },
+        {
+          "topic": "Reading for summary",
+          "theme": "Reading",
+          "official_page": "30",
+          "registered_learning_outcome": "Read and comprehend various kinds of texts",
+          "pdf_learning_outcome": "Read and comprehend various kinds of texts"
+        },
+        {
+          "topic": "Comprehension: Cyber Security/Online Safety",
+          "theme": "Reading",
+          "official_page": "31",
+          "registered_learning_outcome": "Read and comprehend various kinds of texts",
+          "pdf_learning_outcome": "Read and comprehend various kinds of texts"
+        },
+        {
+          "topic": "Digital Communication (email)",
+          "theme": "Writing",
+          "official_page": "32",
+          "registered_learning_outcome": "Effectively engage in digital communication",
+          "pdf_learning_outcome": "Effectively engage in digital communication"
+        },
+        {
+          "topic": "Digital Communication (communication on the social media )",
+          "theme": "Writing",
+          "official_page": "33",
+          "registered_learning_outcome": "Effectively engage in digital communication",
+          "pdf_learning_outcome": "Effectively engage in digital communication"
+        },
+        {
+          "topic": "Cohesion and Coherence in Writing",
+          "theme": "Writing",
+          "official_page": "34",
+          "registered_learning_outcome": "Effectively engage in various forms of writing",
+          "pdf_learning_outcome": "Effectively engage in various forms of writing"
+        },
+        {
+          "topic": "Narrative Composition",
+          "theme": "Writing",
+          "official_page": "35",
+          "registered_learning_outcome": "Effectively engage in various forms of writing",
+          "pdf_learning_outcome": "Effectively engage in various forms of writing"
+        },
+        {
+          "topic": "Descriptive Essay",
+          "theme": "Writing",
+          "official_page": "37",
+          "registered_learning_outcome": "Effectively engage in various forms of writing",
+          "pdf_learning_outcome": "Effectively engage in various forms of writing"
+        },
+        {
+          "topic": "Expository Essay",
+          "theme": "Writing",
+          "official_page": "38",
+          "registered_learning_outcome": "Effectively engage in various forms of writing",
+          "pdf_learning_outcome": "Effectively engage in various forms of writing"
+        },
+        {
+          "topic": "Speech Writing",
+          "theme": "Writing",
+          "official_page": "39",
+          "registered_learning_outcome": "Effectively engage in various forms of writing",
+          "pdf_learning_outcome": "Effectively engage in various forms of writing"
+        },
+        {
+          "topic": "Formal Letter Writing",
+          "theme": "Writing",
+          "official_page": "40",
+          "registered_learning_outcome": "Effectively engage in various forms of writing",
+          "pdf_learning_outcome": "Effectively engage in various forms of writing"
+        },
+        {
+          "topic": "Informal Letter Writing",
+          "theme": "Writing",
+          "official_page": "41",
+          "registered_learning_outcome": "Effectively engage in various forms of writing",
+          "pdf_learning_outcome": "Effectively engage in various forms of writing"
+        }
+      ]
+    },
+    {
+      "source_id": "SS1_DIGITAL_TECHNOLOGIES",
+      "class": "SS1",
+      "subject": "Digital Technologies",
+      "source_title": "NEW REVISED SENIOR SECONDARY SCHOOL CURRICULUM DIGITAL TECHNOLOGIES SSS 1",
+      "edition": "October 2025",
+      "source_url": "https://lmis.nerdcportals.com.ng/sss_1/necurrdc/4.pdf",
+      "binary_sha256": "9c7f58956e0f6e32c7b4bd073ea5e536765912538bee525bccaee74212852f36",
+      "topic_count": 17,
+      "topics": [
+        {
+          "topic": "Web Development",
+          "theme": "Web Development and Management",
+          "official_page": "1",
+          "registered_learning_outcome": "Demonstrate knowledge and understanding of web development",
+          "pdf_learning_outcome": "Demonstrate knowledge and understanding of web development"
+        },
+        {
+          "topic": "Website Design",
+          "theme": "Web Development and Management",
+          "official_page": "2",
+          "registered_learning_outcome": "Demonstrate knowledge and understanding of web development",
+          "pdf_learning_outcome": "Demonstrate knowledge and understanding of web development"
+        },
+        {
+          "topic": "Website Development technologies I (Cascading Style Sheet)",
+          "theme": "Web Development and Management",
+          "official_page": "3",
+          "registered_learning_outcome": "Create a static website using web development technologies (text-based programming).",
+          "pdf_learning_outcome": "Create a static website using web development technologies (text-based programming)."
+        },
+        {
+          "topic": "Introduction to Digital Marketing and Branding",
+          "theme": "Digital Marketing and Branding",
+          "official_page": "5",
+          "registered_learning_outcome": "Demonstrate basic understanding of digital marketing concepts, online advertisements, and digital brand elements.",
+          "pdf_learning_outcome": "Demonstrate basic understanding of digital marketing concepts, online advertisements, and digital brand elements."
+        },
+        {
+          "topic": "Digital Storytelling & Presentation",
+          "theme": "Digital Storytelling",
+          "official_page": "7",
+          "registered_learning_outcome": "Identify key elements of a compelling digital story.",
+          "pdf_learning_outcome": "Identify key elements of a compelling digital story."
+        },
+        {
+          "topic": "Computational Thinking (CT) for Automation",
+          "theme": "Computational Thinking and Automation",
+          "official_page": "8",
+          "registered_learning_outcome": "Apply computational thinking principles to solve real life problems.",
+          "pdf_learning_outcome": "Apply computational thinking principles to solve real life problems."
+        },
+        {
+          "topic": "Robot Design I (Obstacle-Avoidance Robot)",
+          "theme": "Robotics and Artificial Intelligence",
+          "official_page": "10",
+          "registered_learning_outcome": "Build Autonomous Robots",
+          "pdf_learning_outcome": "Build Autonomous Robots"
+        },
+        {
+          "topic": "Artificial Intelligence (AI) and Image Recognition",
+          "theme": "Robotics and Artificial Intelligence",
+          "official_page": "12",
+          "registered_learning_outcome": "Demonstrate understanding of how artificial intelligence (AI) identifies and learns patterns in images.",
+          "pdf_learning_outcome": "Demonstrate understanding of how artificial intelligence (AI) identifies and learns patterns in images."
+        },
+        {
+          "topic": "Types of Data",
+          "theme": "Data Management and Analytics",
+          "official_page": "14",
+          "registered_learning_outcome": "Evaluate and interpret data",
+          "pdf_learning_outcome": "Evaluate and interpret data"
+        },
+        {
+          "topic": "Basic Statistical Measures and Their Graphical Representations",
+          "theme": "Data Management and Analytics",
+          "official_page": "15",
+          "registered_learning_outcome": "Evaluate and interpret data",
+          "pdf_learning_outcome": "Evaluate and interpret data"
+        },
+        {
+          "topic": "Introduction to Database Management System (I)",
+          "theme": "Database Management and Programming",
+          "official_page": "16",
+          "registered_learning_outcome": "Use software to collect, organize, and manipulate data",
+          "pdf_learning_outcome": "Use software to collect, organize, and manipulate data"
+        },
+        {
+          "topic": "Basics of Python Programming (I)",
+          "theme": "Database Management and Programming",
+          "official_page": "18",
+          "registered_learning_outcome": "Use software to collect, organize, and manipulate data",
+          "pdf_learning_outcome": "Manipulate data programmatically to extract information."
+        },
+        {
+          "topic": "Computer Networks I",
+          "theme": "Computer Networks",
+          "official_page": "20",
+          "registered_learning_outcome": "Manipulate data programmatically to extract information.",
+          "pdf_learning_outcome": "Configure and manage a computer network for efficient data transfer."
+        },
+        {
+          "topic": "Cyber Threat, Safety and Security Measures",
+          "theme": "Cybersecurity and Digital Citizenship",
+          "official_page": "22",
+          "registered_learning_outcome": "Configure and manage a computer network for efficient data transfer.",
+          "pdf_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments."
+        },
+        {
+          "topic": "Digital Citizenship",
+          "theme": "Cybersecurity and Digital Citizenship",
+          "official_page": "24",
+          "registered_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments.",
+          "pdf_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments."
+        },
+        {
+          "topic": "Social Media Networking",
+          "theme": "Cybersecurity and Digital Citizenship",
+          "official_page": "25",
+          "registered_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments.",
+          "pdf_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments."
+        },
+        {
+          "topic": "Cyberspace Relationship and Communication",
+          "theme": "Cybersecurity and Digital Citizenship",
+          "official_page": "26",
+          "registered_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments.",
+          "pdf_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments."
+        }
+      ]
+    }
+  ]
+}
