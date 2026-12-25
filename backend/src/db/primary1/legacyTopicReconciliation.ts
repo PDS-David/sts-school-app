@@ -326,6 +326,8 @@ export async function applyPrimary1LegacyTopicReconciliationToDisposableDb(
          SELECT $1, s.id, $2, $3, $4, $5, $6, $7, NULL
          FROM subjects s
          WHERE s.school_code=$1 AND s.name=$8
+         ORDER BY s.id
+         LIMIT 1
          RETURNING id`,
         [options.schoolCode, options.className, row.termLabel, row.title, row.sourceReference, row.orderIndex, row.sourceFile, row.subjectName],
       );
