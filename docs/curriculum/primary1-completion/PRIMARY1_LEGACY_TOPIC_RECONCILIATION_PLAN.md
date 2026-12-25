@@ -47,7 +47,7 @@ The pure planner in `backend/src/db/primary1/legacyTopicReconciliation.ts`:
 - requires every parsed source block to be accounted for exactly once; and
 - expects 20 existing-row updates plus 22 inserts, for 42 resulting rows across these five buckets.
 
-A read-only production query of the 20 affected rows found no summaries, generated assessments, topic completions or generated lesson caches. This is a snapshot, not permission to write.
+The latest read-only production snapshot still has 220 Primary 1 legacy topic rows across 11 subjects (58 first-term, 80 second-term and 82 third-term). There are currently no Primary 1 NERDC package rows in the production package table; the revised NERDC package remains a repository-side staged artifact. A read-only query of the 20 affected rows found no summaries, generated assessments, topic completions or generated lesson caches. This is a snapshot, not permission to write.
 
 ## What this plan does not do
 
