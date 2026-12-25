@@ -487,6 +487,38 @@ BEGIN
     RAISE EXCEPTION 'Primary 1 reconciliation postflight failed: resulting class topic-row count is incorrect.';
   END IF;
 
+  IF (
+    SELECT count(*)
+    FROM _p1_legacy_updates u
+    JOIN topics t ON t.id=u.id
+    WHERE t.school_code=${schoolCode}
+      AND t.class_name=${className}
+      AND t.order_index=u.order_index
+      AND t.source_reference=u.source_reference
+  ) <> 20 THEN
+    RAISE EXCEPTION 'Primary 1 reconciliation postflight failed: updated source references do not match the verified plan.';
+  END IF;
+
+  IF (
+    SELECT count(*)
+    FROM _p1_legacy_inserts i
+    JOIN subjects s ON s.id=(
+      SELECT s2.id FROM subjects s2
+      WHERE s2.school_code=${schoolCode} AND s2.name=i.subject_name
+      ORDER BY s2.id LIMIT 1
+    )
+    JOIN topics t ON t.subject_id=s.id
+      AND t.school_code=${schoolCode}
+      AND t.class_name=${className}
+      AND t.term_label=i.term_label
+      AND t.source_file=i.source_file
+      AND t.order_index=i.order_index
+      AND t.title=i.title
+      AND t.source_reference=i.source_reference
+  ) <> 22 THEN
+    RAISE EXCEPTION 'Primary 1 reconciliation postflight failed: inserted source topics do not match the verified plan.';
+  END IF;
+
   IF EXISTS (
     SELECT 1
     FROM (VALUES
