@@ -177,13 +177,33 @@ test('Primary 1 source reconciliation plans 22 inserts and 20 safe row updates',
   assert.deepEqual(newScience.map(row => row.orderIndex), [1, 2, 4, 5, 6, 8, 9]);
 });
 
-test('Primary 1 reconciliation refuses to rewrite topics with learner history or cached lessons', () => {
-  const { planned, current } = buildPlanInputs();
-  current[0].completionCount = 1;
-  assert.throws(
-    () => planPrimary1LegacyTopicReconciliation(current, planned),
-    /learner history or cached delivery/,
-  );
+test('Primary 1 reconciliation refuses topics with any learner history, assets or curriculum links', () => {
+  const unsafeFields = [
+    'hasSummary',
+    'generatedAssessmentId',
+    'completionCount',
+    'lessonCacheCount',
+    'practiceSetCount',
+    'practiceAttemptCount',
+    'conceptPerformanceCount',
+    'remediationCount',
+    'topicAssetCount',
+    'questionBankCount',
+    'sequenceAuditCount',
+    'nerdcTopicCount',
+  ] as const;
+
+  for (const field of unsafeFields) {
+    const { planned, current } = buildPlanInputs();
+    if (field === 'hasSummary') current[0][field] = true;
+    else if (field === 'generatedAssessmentId') current[0][field] = 'assessment-1';
+    else current[0][field] = 1;
+    assert.throws(
+      () => planPrimary1LegacyTopicReconciliation(current, planned),
+      /learner history or cached delivery/,
+      `the planner must refuse ${field}`,
+    );
+  }
 });
 
 test('Primary 1 reconciliation refuses a wrong source fingerprint or incomplete source sequence', () => {
