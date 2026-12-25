@@ -44,13 +44,14 @@ async function main() {
   const expected = parseCsv(readFileSync(crosswalkPath, 'utf8'));
   const reconciliation = parseCsv(readFileSync(reconciliationPath, 'utf8'));
   const gaps = parseCsv(readFileSync(gapsPath, 'utf8'));
+  const sourceGapCount: number = gaps.length;
   if (expected.length !== 261 || expected.some(row => row.class_name !== 'Primary 2')) {
     throw new Error('P2 crosswalk must contain exactly 261 Primary 2 topic rows.');
   }
   if (new Set(expected.map(row => row.live_topic_id)).size !== 261) {
     throw new Error('P2 crosswalk contains duplicate live topic IDs.');
   }
-  if (reconciliation.length !== 49 || gaps.length !== 4) {
+  if (reconciliation.length !== 49 || sourceGapCount !== 4) {
     throw new Error('P2 source reconciliation/gap registers have unexpected row counts.');
   }
 
@@ -170,8 +171,8 @@ async function main() {
     sourceGaps: gaps.map(row => ({ subject: row.subject, term: row.term, status: row.status })),
     mismatches,
     extraLiveTopicIds: extraIds,
-    status: mismatches.length ? 'FAIL' : gaps.length ? 'PASS_WITH_SOURCE_GAPS' : 'PASS',
-    productionReady: mismatches.length === 0 && gaps.length === 0,
+    status: mismatches.length ? 'FAIL' : sourceGapCount > 0 ? 'PASS_WITH_SOURCE_GAPS' : 'PASS',
+    productionReady: mismatches.length === 0 && sourceGapCount === 0,
   };
   const rendered = JSON.stringify(report, null, 2) + '\n';
   if (reportPath) writeFileSync(reportPath, rendered, 'utf8');
