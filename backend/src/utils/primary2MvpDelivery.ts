@@ -23,3 +23,10 @@ export function isPrimary2MislabelledP6Topic(topic: Primary2TopicIdentity): bool
   return /^primary\s*6\b/.test(title) ||
     title === 'lagos state universal basic education.';
 }
+
+/** A bare "Revision" row is a placeholder, not the teaching content itself. */
+export function isPrimary2RevisionTopic(topic: Primary2TopicIdentity): boolean {
+  return topic.school_code === 'primary' &&
+    topic.class_name === 'Primary 2' &&
+    String(topic.title ?? '').trim().toLowerCase() === 'revision';
+}
