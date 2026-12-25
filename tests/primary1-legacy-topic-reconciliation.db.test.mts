@@ -133,6 +133,12 @@ test('Primary 1 legacy source split applies atomically on a disposable database 
     try {
       await client.query(sql);
     } catch (error) {
+      const position = Number((error as { position?: string }).position ?? 0);
+      console.error('Primary 1 reconciliation SQL error context:', {
+        message: error instanceof Error ? error.message : String(error),
+        position,
+        snippet: position ? sql.slice(Math.max(0, position - 300), position + 300) : '',
+      });
       await client.query('ROLLBACK').catch(() => undefined);
       throw error;
     }
