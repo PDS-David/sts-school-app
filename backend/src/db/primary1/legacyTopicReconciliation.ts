@@ -242,7 +242,8 @@ export async function applyPrimary1LegacyTopicReconciliationToDisposableDb(
     className: string;
   },
 ): Promise<{ updatedIds: number[]; insertedIds: number[] }> {
-  if (options.authorization !== 'DISPOSABLE_TEST_DB_ONLY'
+  if (process.env.NODE_ENV === 'production'
+    || options.authorization !== 'DISPOSABLE_TEST_DB_ONLY'
     || options.schoolCode !== 'primary'
     || !/^Primary 1 Reconciliation Test [a-f0-9-]{20,}$/i.test(options.className)) {
     throw new Error('Topic reconciliation writes are restricted to a uniquely named disposable Primary 1 test class.');
