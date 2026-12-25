@@ -82,3 +82,14 @@ test('four missing P2 source cells stay explicit blockers, not fabricated curric
     ],
   );
 });
+
+
+test('Primary 2 production verifier is read-only and refuses the wrong production database', () => {
+  const source = readFileSync(new URL('../backend/src/db/primary2/verifyLegacyCurriculum.ts', import.meta.url), 'utf8');
+  assert.match(source, /BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY/);
+  assert.match(source, /sts_school_db_2/);
+  assert.match(source, /productionWrites: false/);
+  assert.doesNotMatch(source, /INSERT INTO\\s+topics\\b/i);
+  assert.doesNotMatch(source, /UPDATE\\s+topics\\b/i);
+  assert.doesNotMatch(source, /DELETE FROM\\s+topics\\b/i);
+});
