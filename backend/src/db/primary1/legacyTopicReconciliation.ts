@@ -365,6 +365,16 @@ BEGIN
     RAISE EXCEPTION 'Primary 1 reconciliation preflight failed: one or more existing rows changed since the plan was created.';
   END IF;
 
+  IF to_regclass('public.question_bank_questions') IS NOT NULL THEN
+    EXECUTE 'SELECT EXISTS (
+      SELECT 1 FROM question_bank_questions q
+      JOIN _p1_legacy_updates u ON u.id=q.topic_id
+    )' INTO has_question_bank_link;
+    IF has_question_bank_link THEN
+      RAISE EXCEPTION 'Primary 1 reconciliation blocked: an affected topic has question-bank questions.';
+    END IF;
+  END IF;
+
   IF EXISTS (
     SELECT 1
     FROM _p1_legacy_updates u
@@ -378,7 +388,6 @@ BEGIN
        OR EXISTS (SELECT 1 FROM class_practice_concept_performance c WHERE c.topic_id=t.id)
        OR EXISTS (SELECT 1 FROM class_practice_remediation_recommendations r WHERE r.topic_id=t.id)
        OR EXISTS (SELECT 1 FROM topic_assets a WHERE a.topic_id=t.id)
-       OR EXISTS (SELECT 1 FROM question_bank_questions q WHERE q.topic_id=t.id)
        OR EXISTS (SELECT 1 FROM topic_sequence_audit a WHERE a.topic_id=t.id)
        OR EXISTS (SELECT 1 FROM nerdc_curriculum_topics n WHERE n.topic_id=t.id)
   ) THEN
