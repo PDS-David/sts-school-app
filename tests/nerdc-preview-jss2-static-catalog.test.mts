@@ -43,8 +43,9 @@ test('JSS2 missing-source register distinguishes five extracted trade sources fr
   for (const id of ['TRADE_SOLAR_PV', 'TRADE_FASHION', 'TRADE_LIVESTOCK', 'TRADE_BEAUTY', 'TRADE_HORTICULTURE']) {
     assert.equal(rowFor(id)?.[8], 'CANDIDATE_TOC_EXTRACTED_REVIEW_PENDING', id);
   }
-  for (const id of ['IGBO', 'TRADE_HARDWARE_GSM', 'FRENCH', 'ARABIC']) {
-    assert.equal(rowFor(id)?.[8], 'OPEN', id);
+  assert.equal(rowFor('TRADE_HARDWARE_GSM')?.[8], 'OPEN', 'the only unresolved JSS2 trade listing slot');
+  for (const id of ['IGBO', 'FRENCH', 'ARABIC']) {
+    assert.equal(rowFor(id)?.[8], 'NOT_LISTED_ON_OFFICIAL_JSS2_SUBJECT_INDEX', id);
   }
 });
 
