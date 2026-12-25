@@ -29,6 +29,14 @@ The source sequence is not always the same as the printed week number. For examp
 
 ## Safety checks
 
+A read-only command-line planner is available at `backend/src/db/primary1/reconcileLegacyTopics.ts`. Run it with a read-only database connection and the extracted nested Primary 1 archive root:
+
+```bash
+npx tsx backend/src/db/primary1/reconcileLegacyTopics.ts --source-root=/path/to/extracted/primary1/archive --out=/tmp/primary1-legacy-plan.json
+```
+
+It verifies the five original binary hashes, parses the source blocks, reads the current topic rows, and emits the proposed 20 updates / 22 inserts. It performs SELECT queries only; `--out` writes a local JSON plan file, not database rows.
+
 The pure planner in `backend/src/db/primary1/legacyTopicReconciliation.ts`:
 
 - requires the exact source fingerprint and expected parsed block count for each file;
