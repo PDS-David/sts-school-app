@@ -51,7 +51,7 @@ def main() -> None:
 
     nested_reports = []
     unregistered_nested_documents = []
-unreviewed_nested_members = []
+    unreviewed_nested_members = []
     expected_nested_archives = {
         "BASIC TWO/1st Term Basic 2-20230730T160405Z-001.zip",
         "BASIC TWO/2nd Term Basic 2-20230730T160431Z-001.zip",
