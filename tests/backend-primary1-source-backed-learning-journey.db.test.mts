@@ -27,10 +27,10 @@ async function startServer(): Promise<{ server: Server; baseUrl: string }> {
   return { server, baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}` };
 }
 
-test('authenticated Primary 1 learner journey is grounded in the original former-scheme source archive', async () => {
+test('authenticated Primary 1 learner journey for live topic 636 is grounded in the original former-scheme source archive', async () => {
   const suffix = randomUUID();
   const username = `p1-source-journey-${suffix}`;
-  const topicId = 900000100 + Math.floor(Math.random() * 100000);
+  const topicId = 636; // Existing live-register row: Primary 1 Basic Technology, third-term ENERGY.
   let studentId: string | undefined;
   let userId: string | undefined;
   let subjectId: number | undefined;
@@ -54,13 +54,13 @@ test('authenticated Primary 1 learner journey is grounded in the original former
     const sourceDocument = extraction.documents.find(item => item.basename === 'PRY 1 Basci tech. third term.doc');
     assert.ok(sourceDocument, 'the original third-term Basic Technology source document is present');
     assert.equal(sourceDocument.sha256, '7fd9e6b5fa0b85ceb3b8cc2df2bf8e7eff4b7d4beea86132c22d09cce318a351');
-    const weekTenStart = sourceDocument.text.search(/WEEH\s*10/i);
-    assert.ok(weekTenStart >= 0, 'the original week 10 block is present');
-    const sourceMaterial = sourceDocument.text.slice(weekTenStart).trim();
-    for (const required of ['Generating energy', 'Chemical - Chemical energy', 'Electrical - Electrical energy', 'Nuclear -', 'Potential -']) {
-      assert.ok(sourceMaterial.includes(required), `original week 10 source material includes ${required}`);
+    const weekTwoStart = sourceDocument.text.search(/WEEK\s*2/i);
+    assert.ok(weekTwoStart > 0, 'the original week 2 boundary is present');
+    const sourceMaterial = sourceDocument.text.slice(0, weekTwoStart).trim();
+    for (const required of ['FORMS OF ENERGY', 'Energy is the ability to do work', 'heat energy', 'light energy', 'sound energy']) {
+      assert.ok(sourceMaterial.includes(required), `original live week 1 source material includes ${required}`);
     }
-    assert.ok(sourceMaterial.length > 500, 'week 10 has substantive source text');
+    assert.ok(sourceMaterial.length > 500, 'week 1 has substantive source text');
 
     const requiredTestMigrations = [
       { relation: 'public.rate_limit_counters', file: '../backend/migrations/0003_rate_limit_counters.sql' },
@@ -105,18 +105,18 @@ test('authenticated Primary 1 learner journey is grounded in the original former
 
     await query(
       `INSERT INTO topics(id,school_code,subject_id,class_name,title,term_label,source_reference,source_file)
-       VALUES($1,'primary',$2,'Primary 1','Generating energy','3rd Term',$3,'PRY 1 Basci tech. third term.doc')`,
+       VALUES($1,'primary',$2,'Primary 1','ENERGY','3rd Term',$3,'PRY 1 Basci tech. third term.doc')`,
       [topicId, subjectId, sourceMaterial],
     );
 
     const generatedLesson = {
-      title: 'Generating energy',
-      introduction: 'Energy can be generated or obtained in different ways. This lesson uses the original Primary 1 source to explain several forms of energy and how they are produced.',
+      title: 'Energy and its forms',
+      introduction: 'Energy is the ability to do work. This lesson uses the original Primary 1 source to explain forms of energy and how they are used in everyday life.',
       sections: [
-        { heading: 'Forms of energy generation', content: 'Chemical energy comes from interactions between atoms and molecules. Electrical energy is associated with the movement of electrons. Heat energy is also called thermal energy and is connected with differences in temperature.' },
-        { heading: 'Other forms of energy', content: 'Gravitational energy is associated with gravity. Light energy is radiant energy, motion energy is also called kinetic energy, nuclear energy can be released by splitting atoms, and potential energy is stored energy.' },
+        { heading: 'Forms of energy', content: 'The source explains that energy is the ability to do work and describes heat energy, light energy and sound energy as forms of energy. Learners connect these forms to everyday activities and familiar examples.' }, 
+        { heading: 'Sources of energy', content: 'The source identifies the Sun as a source of light and heat energy, food as the source of energy for people and animals, gasoline as a vehicle fuel, batteries as a source of electrical energy, wind and gravity as other sources, and heat energy for cooking.' }, 
       ],
-      summary: 'Energy takes different forms. The source describes chemical, electrical, gravitational, heat, light, motion, nuclear and potential energy, with examples of how each form is generated or stored.',
+      summary: 'Energy is the ability to do work. The lesson introduces forms of energy and uses the source examples of the Sun, food, gasoline, batteries, wind, gravity and heat.',
       practice_questions: Array.from({ length: 5 }, (_, index) => ({
         stem: `Which statement correctly describes an energy form in question ${index + 1}?`,
         options: [
@@ -212,16 +212,21 @@ test('authenticated Primary 1 learner journey is grounded in the original former
     };
     assert.equal(lessonPayload.lesson_persisted, true);
     assert.equal(lessonPayload.practice_available, true);
-    assert.equal(lessonPayload.lesson.title, 'Generating energy');
+    assert.equal(lessonPayload.lesson.title, 'Energy and its forms');
     assert.ok(lessonPayload.lesson.sections.length >= 2);
     assert.ok(lessonPrompt.includes('APPROVED CURRICULUM SOURCE MATERIAL'));
-    assert.ok(lessonPrompt.includes('Chemical - Chemical energy'));
-    assert.ok(lessonPrompt.includes('Nuclear -'));
+    assert.ok(lessonPrompt.includes('Energy is the ability to do work'));
+    assert.ok(lessonPrompt.includes('FORMS OF ENERGY'));
     assert.equal(lessonGenerationCalls, 1);
+
+    const completionResponse = await post(`${learningUrl}/topics/${topicId}/progress`);
+    assert.equal(completionResponse.status, 200, 'the authenticated learner can record completion of the source-backed live topic');
+    const completionRows = await query('SELECT id FROM topic_completions WHERE topic_id=$1 AND student_id=$2', [topicId, studentId]);
+    assert.equal(completionRows.rows.length, 1, 'topic completion is persisted for the authenticated Primary 1 learner');
 
     const practiceResponse = await post(`${started.baseUrl}/class-practice/sets`, {
       topic_id: topicId, class_name: 'Primary 1', subject_id: subjectId,
-      subject_name: `P1 Source Journey ${suffix}`, topic_title: 'Generating energy',
+      subject_name: `P1 Source Journey ${suffix}`, topic_title: 'ENERGY',
     });
     assert.equal(practiceResponse.status, 201);
     const practicePayload = await practiceResponse.json() as { set: { id: string }; questions: Array<{ id: string }> };
@@ -273,7 +278,7 @@ test('authenticated Primary 1 learner journey is grounded in the original former
     assert.equal(cachedLesson.status, 200);
     const cachedPayload = await cachedLesson.json() as { lesson_persisted: boolean; lesson: { title: string } };
     assert.equal(cachedPayload.lesson_persisted, true);
-    assert.equal(cachedPayload.lesson.title, 'Generating energy');
+    assert.equal(cachedPayload.lesson.title, 'Energy and its forms');
     assert.equal(lessonGenerationCalls, 1, 'reopening the lesson uses the persisted source-context cache');
   } finally {
     if (server) {
