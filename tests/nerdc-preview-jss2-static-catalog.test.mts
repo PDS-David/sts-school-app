@@ -81,7 +81,7 @@ test('every JSS2 preview topic is present in its fingerprint-matched source TOC 
     const evidence = await readFile(new URL(sourcePath, import.meta.url), 'utf8');
     const sourceWords = words(evidence);
     for (const topic of item.topics) {
-      if (item.source_id === 'JSS2_YORUBA') {
+      if (item.source_id === 'JSS2_YORUBA' && topic.title.startsWith('Ìtàkùn')) {
         assert.ok(sourceWords.join('').includes(words(topic.title).join('')), item.source_id + ' missing source topic: ' + topic.title);
         continue;
       }
