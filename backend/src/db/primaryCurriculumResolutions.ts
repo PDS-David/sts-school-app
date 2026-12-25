@@ -87,7 +87,7 @@ const TOPIC_OVERRIDES = new Map<string, Map<string, string>>([
     ['9', 'Types of soil'],
   ])],
   ['PRY 1 CCA IST TERM.doc', new Map([
-    ['6&8', 'Types of craft'],
+    ['6/8', 'Types of craft'],
   ])],
   // Week 10's source Topic field says ENERGY, while its lesson subtopic is
   // Generating energy. The latter is the actual teachable lesson title.
