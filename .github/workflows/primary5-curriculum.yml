@@ -7,8 +7,11 @@ on:
       - 'docs/curriculum/source-archives/primary/BASIC_FIVE-20260506T172525Z-3-001.zip'
       - 'docs/curriculum/primary1-6/PRIMARY1_6_SOURCE_HASHES.csv'
       - 'backend/src/db/primary5/**'
+      - 'backend/src/utils/primary5MvpDelivery.ts'
+      - 'backend/src/routes/learning.ts'
       - 'backend/package.json'
       - 'tests/primary5-*.test.mts'
+      - 'tests/primary3-mvp-route-contract.test.mts'
       - 'scripts/verify-primary5-source-archive.py'
       - '.github/workflows/primary5-curriculum.yml'
   push:
@@ -19,8 +22,11 @@ on:
       - 'docs/curriculum/source-archives/primary/BASIC_FIVE-20260506T172525Z-3-001.zip'
       - 'docs/curriculum/primary1-6/PRIMARY1_6_SOURCE_HASHES.csv'
       - 'backend/src/db/primary5/**'
+      - 'backend/src/utils/primary5MvpDelivery.ts'
+      - 'backend/src/routes/learning.ts'
       - 'backend/package.json'
       - 'tests/primary5-*.test.mts'
+      - 'tests/primary3-mvp-route-contract.test.mts'
       - 'scripts/verify-primary5-source-archive.py'
       - '.github/workflows/primary5-curriculum.yml'
 
