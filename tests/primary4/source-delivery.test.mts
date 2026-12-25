@@ -32,6 +32,14 @@ test('Primary 4 archive manifest records all exact mappings and keeps unresolved
     'short-source flagged rows remain unresolved unless an approved correction explicitly replaces them');
   assert.equal(manifest.provenance.original_archive_independently_rehashed, false,
     'partial topic mapping must not be misrepresented as full archive-to-topic verification');
+  const approved = (manifest.records as any[]).filter(record => record.review_flag === 'APPROVED_VERIFIED');
+  assert.equal(approved.length, 152);
+  assert.equal(manifest.owner_release_approval.approved_count, 152);
+  assert.deepEqual(approved.map(record => record.id).sort((a,b) => a-b), manifest.owner_release_approval.topic_ids);
+  assert.ok(approved.every(record => record.source_provenance?.matched === true));
+  const shortMatched = manifest.records.find((record: any) => record.id === 313) as any;
+  assert.equal(shortMatched.review_flag, 'SHORT_SOURCE_REVIEW');
+  assert.equal(shortMatched.source_provenance?.matched, true);
 });
 
 test('approved archive correction takes precedence over the superseded Primary 4 export source', () => {
@@ -99,6 +107,30 @@ test('verified same-byte archive aliases in the owner-approved set are delivered
   assert.equal((safe as any).primary4_delivery.source_review_required, false);
 });
 
+test('the matched short-source topic remains withheld after the 152-topic owner release', async () => {
+  const record = manifest.records.find((item: any) => item.id === 313) as any;
+  assert.equal(record.review_flag, 'SHORT_SOURCE_REVIEW');
+  assert.equal(record.source_provenance?.matched, true);
+  assert.equal(manifest.owner_release_approval.topic_ids.includes(313), false);
+  const exported = JSON.parse(await readFile(new URL('../fixtures/primary4/topic-source-export.json', import.meta.url), 'utf8'));
+  const row = exported.rows.find((item: any) => item.id === 313);
+  const topic = {
+    id: record.id, school_code: 'primary', class_name: 'Primary 4',
+    subject_name: record.subject, term_label: record.term, order_index: record.order_index,
+    title: record.title, source_reference: row.source_reference, source_file: row.source_file,
+    summary: 'stale summary', generated_assessment_id: 17,
+  };
+  const delivery = resolvePrimary4SourceDelivery(topic);
+  assert.equal(delivery?.kind, 'matched');
+  if (!delivery || delivery.kind !== 'matched') return;
+  assert.equal(delivery.reviewRequired, true);
+  assert.equal(delivery.reviewFlag, 'SHORT_SOURCE_REVIEW');
+  const safe = safePrimary4Topic(topic);
+  assert.equal(safe.source_reference, null);
+  assert.equal(safe.summary, null);
+  assert.equal(safe.generated_assessment_id, null);
+});
+
 test('unresolved original archive provenance blocks exported Primary 4 text from student AI grounding', async () => {
   const record = (manifest.records as any[]).find(item => !item.source_provenance);
   assert.ok(record, 'the unresolved remainder must stay explicitly unmapped');
@@ -121,7 +153,7 @@ test('unresolved original archive provenance blocks exported Primary 4 text from
 });
 
 test('Basic Science short-source flags remain withheld or use an approved verified correction only', () => {
-  const flagged = (manifest.records as any[]).filter(record => record.subject === 'Basic Science' && record.review_flag !== 'CONTENT_PRESENT');
+  const flagged = (manifest.records as any[]).filter(record => record.subject === 'Basic Science' && ['HIGH_SHORT_SOURCE', 'SHORT_SOURCE_REVIEW'].includes(record.review_flag));
   assert.ok(flagged.length > 0);
   const corrections = new Map((archiveCorrections.corrections as any[]).map(record => [record.topic_id, record]));
   const hidden = new Set(archiveCorrections.hidden_topic_ids as number[]);
@@ -355,7 +387,7 @@ test('every retired Primary 4 outline/merged row matches a known export identity
 });
 
 test('every length-flagged Primary 4 export row is corrected or explicitly suppressed', () => {
-  const flagged = (manifest.records as any[]).filter(record => record.review_flag !== 'CONTENT_PRESENT');
+  const flagged = (manifest.records as any[]).filter(record => ['HIGH_SHORT_SOURCE', 'SHORT_SOURCE_REVIEW'].includes(record.review_flag));
   const corrected = new Set((archiveCorrections.corrections as any[]).map(record => record.topic_id));
   const hidden = new Set(archiveCorrections.hidden_topic_ids as number[]);
   assert.equal(flagged.length, 45);
