@@ -3,7 +3,7 @@ name: Android emulator smoke test
 on:
   workflow_dispatch:
   pull_request:
-    branches: [master, integration/curriculum-release-20261224, 'feature/**']
+    branches: [master, integration/curriculum-release-20261224]
     paths:
       - 'mobile/**'
       - 'package.json'
@@ -16,6 +16,7 @@ on:
       - integration/curriculum-release-20261224
       - qa/android-emulator-aosp-smoke-20261223
       - qa/android-emulator-launch-verify-20261224
+      - 'feature/**'
     paths:
       - 'mobile/**'
       - 'package.json'
