@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isPrimary6UnsubstantiatedTopic } from '../backend/src/utils/primary6MvpDelivery.js';
@@ -24,4 +25,12 @@ test('does not hide another class, subject, term, source file, topic or row with
   assert.equal(isPrimary6UnsubstantiatedTopic({ ...base, source_file: 'PRY 6 MATHS IST TERM.doc' }), false);
   assert.equal(isPrimary6UnsubstantiatedTopic({ ...base, id: 764, title: 'PLACE VALUE', source_reference: 'WEEK 3 PLACE VALUE' }), false);
   assert.equal(isPrimary6UnsubstantiatedTopic({ ...base, source_reference: 'WEEK 2: Binary Numbers — lesson notes and examples' }), false);
+});
+
+test('all student learning read, lesson, asset and completion paths enforce the exact P6 source guard', async () => {
+  const route = await readFile(new URL('../backend/src/routes/learning.ts', import.meta.url), 'utf8');
+  assert.equal((route.match(/isPrimary6UnsubstantiatedTopic/g) || []).length, 7);
+  assert.match(route, /!isPrimary6UnsubstantiatedTopic\(topic\)/);
+  assert.match(route, /!isPrimary6UnsubstantiatedTopic\(row\)/);
+  assert.match(route, /isPrimary6UnsubstantiatedTopic\(visible\[0\]\)/);
 });
