@@ -19,7 +19,7 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  const matrix=csv(read('PRIMARY1_COVERAGE_MATRIX_FINAL.csv'));
  assert.equal(matrix.reduce((n,x)=>n+Number(x.legacy_archive_extracted_topic_headings||0),0),242);
  assert.equal(matrix.length,15);
- const audit=read('ALTERNATIVE_SCHEME_PRIMARY1_ARCHIVE_AUDIT_FINAL.md');
+ const ledger=csv(read('PRIMARY1_LEGACY_GAP_LEDGER.csv'));\n assert.equal(ledger.reduce((n,x)=>n+Number(x.unrepresented_count||0),0),22);\n assert.equal(ledger.filter(x=>x.classification==='CONFIRMED_SOURCE_GAP').length,18);\n assert.equal(ledger.filter(x=>x.classification==='STRUCTURE_REVIEW_REQUIRED').reduce((n,x)=>n+Number(x.unrepresented_count||0),0),4);\n assert.equal(ledger.filter(x=>x.classification==='TITLE_BODY_MISMATCH_REVIEW').reduce((n,x)=>n+Number(x.unrepresented_count||0),0),0);\n assert.ok(ledger.every(x=>/^[a-f0-9]{64}$/.test(x.source_sha256)));\n assert.ok(ledger.some(x=>x.gap_id==='ENG-T1-01' && x.source_heading_or_content==='Phonological Awareness'));\n assert.ok(ledger.some(x=>x.gap_id==='SCI-T1-07' && x.source_position==='Week 10'));\n assert.ok(ledger.some(x=>x.gap_id==='CIVIC-T3-03' && x.source_heading_or_content==='Civic Rights'));\n assert.ok(ledger.some(x=>x.gap_id==='TECH-T3-10' && x.source_heading_or_content==='Generating energy'));\n const cca=ledger.find(x=>x.gap_id==='CCA-T1-STRUCTURE');\n assert.equal(cca.unrepresented_count,'4');\n assert.equal(cca.classification,'STRUCTURE_REVIEW_REQUIRED');\n assert.match(cca.next_action,/Do not invent four lesson titles/);\n const audit=read('ALTERNATIVE_SCHEME_PRIMARY1_ARCHIVE_AUDIT_FINAL.md');
  const reconciliation=read('ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_RECONCILIATION_FINAL.md');
  assert.match(audit,/ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0/);
  assert.match(audit,/ZIP entries: 42/);assert.match(audit,/30 distinct Word document binaries/);
@@ -30,7 +30,7 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  assert.ok(reconciliation.includes("**First-term Basic Science:** 9 source headings vs 2 live rows"));
  assert.ok(reconciliation.includes("**First-term CCA:** 5 source headings vs 1 live row"));
  assert.ok(reconciliation.includes("**Second-term Mathematics:** five source headings are extracted and match the five live rows"));
- assert.match(reconciliation,/Third-term PHE:/);
+ assert.match(reconciliation,/Third-term PHE:/);\n assert.match(reconciliation,/four-occurrence difference is therefore an aggregate structural discrepancy/);\n assert.match(reconciliation,/18 independently identified source lesson blocks/);
  assert.ok(reconciliation.includes("Week Two's **Democratic Rights** block is absent"));
  assert.ok(reconciliation.includes("Week Three's lesson content is **Civic Rights**"));
  assert.ok(reconciliation.includes("eight source week blocks vs seven live rows"));
