@@ -8,7 +8,7 @@ test('JSS2 preview contains every fingerprinted NERDC subject with a verified co
   const register = await readFile(new URL('../docs/curriculum/jss1-jss2-revised/JSS1_JSS2_SUBJECT_REGISTER.csv', import.meta.url), 'utf8');
   const manifestRows = manifest.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
   const registerRows = register.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
-  assert.equal(JSS2_NERDC_PREVIEW.length, 13);
+  assert.equal(JSS2_NERDC_PREVIEW.length, 18);
   const ids = new Set();
   let totalTopics = 0;
   for (const item of JSS2_NERDC_PREVIEW) {
@@ -31,7 +31,7 @@ test('JSS2 preview contains every fingerprinted NERDC subject with a verified co
     assert.ok(item.topics.every(topic => !('source_material' in topic) && !('term_allocation' in topic)));
     totalTopics += item.topics.length;
   }
-  assert.equal(totalTopics, 223);
+  assert.equal(totalTopics, 307);
 });
 
 test('JSS2 preview is class-scoped and remains a separate reference-only catalogue', async () => {
