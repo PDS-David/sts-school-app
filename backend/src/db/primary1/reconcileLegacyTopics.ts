@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { pool, query } from '../pool.js';
 import {
   buildPrimary1PlannedLegacyTopics,
+  PRIMARY1_ARCHIVE_SHA256,
   PRIMARY1_LEGACY_SOURCE_FILES,
   type Primary1ArchiveExtraction,
 } from './legacySourceManifest.js';
@@ -78,6 +79,7 @@ async function main() {
   const summary: Record<string, unknown> = {
     mode: 'READ_ONLY_PLAN',
     productionWrites: false,
+    sourceArchiveSha256: PRIMARY1_ARCHIVE_SHA256,
     sourceFiles: PRIMARY1_LEGACY_SOURCE_FILES.map(source => ({
       basename: source.basename,
       subject: source.subjectName,
@@ -116,7 +118,10 @@ async function main() {
   }
   if (sqlArg) {
     const sqlPath = resolve(sqlArg.slice('--emit-sql='.length));
-    const sql = renderPrimary1LegacyReconciliationSql(plan, {
+    const sourceHashComments = PRIMARY1_LEGACY_SOURCE_FILES
+      .map(source => `-- Source document SHA256 (${source.basename}): ${source.sha256}`)
+      .join('\\n');
+    const sql = `-- Source archive SHA256: ${PRIMARY1_ARCHIVE_SHA256}\\n${sourceHashComments}\\n` + renderPrimary1LegacyReconciliationSql(plan, {
       schoolCode: 'primary',
       className: 'Primary 1',
       expectedClassRowsBefore: 220,
