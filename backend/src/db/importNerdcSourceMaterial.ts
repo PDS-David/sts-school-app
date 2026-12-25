@@ -41,6 +41,8 @@ const SOURCES = [
   'P2_CRS',
   'P2_PHE',
   'P2_BASIC_SCIENCE',
+  'P2_CCA',
+  'P2_SOCIAL_CITIZENSHIP',
   'P4_CRS',
   'P4_ENGLISH',
   'P4_MATHEMATICS',
@@ -129,6 +131,8 @@ const EXPECTED_SOURCE_IDENTITY: Record<SourceId, { class: string; subject: strin
   P2_CRS: { class: 'Primary 2', subject: 'Christian Religious Studies' },
   P2_PHE: { class: 'Primary 2', subject: 'Physical & Health Education' },
   P2_BASIC_SCIENCE: { class: 'Primary 2', subject: 'Basic Science' },
+  P2_CCA: { class: 'Primary 2', subject: 'Cultural & Creative Arts (CCA)' },
+  P2_SOCIAL_CITIZENSHIP: { class: 'Primary 2', subject: 'Social and Citizenship Studies' },
   P4_CRS: { class: 'Primary 4', subject: 'Christian Religious Studies' },
   P4_ENGLISH: { class: 'Primary 4', subject: 'English Studies' },
   P4_MATHEMATICS: { class: 'Primary 4', subject: 'Mathematics' },
@@ -161,6 +165,8 @@ const EXPECTED_SOURCE_SHA256: Record<SourceId, string> = {
   P2_CRS: '5eb92dce6301b13d7f6d70cf80d2e2e2784357e5783733ad2da476a5f8f8efa2',
   P2_PHE: '339943bd9bac6c1675e91011b76b250d673292a6a34f3d7ea8071953f1fdebac',
   P2_BASIC_SCIENCE: '88f3c2eaa8adf7657325ae0d1d90dae7258c303d50cf7eeb7aaa774baac6922c',
+  P2_CCA: '4482028ef5b886f7229d05204fc9228c0bc46f001bd03772f6b11784daa1fed7',
+  P2_SOCIAL_CITIZENSHIP: '3c262baecd0fc25b66b2a6f88c65a004f2826aecbbc60b1101c34dc45b5a12c9',
   P4_CRS: 'e446b1a7c6adae310d520cc4696de4a060a4b9260391ed05e4c3771866e3f3bc',
   P4_ENGLISH: '5178716024e91a9f1b81b474d32724bbc60dbf4ec045940e621a5c3509f6e8a0',
   P4_MATHEMATICS: '88722082b7f69af82cc7a1575488a4fad3917906c30620811037a45a859e7697',
@@ -170,7 +176,7 @@ const EXPECTED_SOURCE_SHA256: Record<SourceId, string> = {
   JSS2_NIGERIAN_HISTORY: 'c38882f938eb5bf2e9ffe31b0496f612270f72d5e3e5fa04b9c15b31ca16f048',
 };
 
-const OWNER_UPLOADED_SOURCE_IDS = new Set<SourceId>(['P1_ENGLISH', 'P1_MATHEMATICS', 'P1_YORUBA', 'P1_IGBO', 'P1_HAUSA', 'P1_BASIC_SCIENCE', 'P1_PHYSICAL_HEALTH_EDUCATION', 'P1_CRS', 'P1_ISLAMIC_STUDIES', 'P1_ARABIC', 'P1_SOCIAL_CITIZENSHIP_STUDIES', 'P1_NIGERIAN_HISTORY', 'P2_ENGLISH', 'P2_MATHEMATICS', 'P2_YORUBA', 'P2_HAUSA', 'P2_NIGERIAN_HISTORY', 'P2_ISLAMIC_STUDIES', 'P2_CRS', 'P2_PHE', 'P2_BASIC_SCIENCE']);
+const OWNER_UPLOADED_SOURCE_IDS = new Set<SourceId>(['P1_ENGLISH', 'P1_MATHEMATICS', 'P1_YORUBA', 'P1_IGBO', 'P1_HAUSA', 'P1_BASIC_SCIENCE', 'P1_PHYSICAL_HEALTH_EDUCATION', 'P1_CRS', 'P1_ISLAMIC_STUDIES', 'P1_ARABIC', 'P1_SOCIAL_CITIZENSHIP_STUDIES', 'P1_NIGERIAN_HISTORY', 'P2_ENGLISH', 'P2_MATHEMATICS', 'P2_YORUBA', 'P2_HAUSA', 'P2_NIGERIAN_HISTORY', 'P2_ISLAMIC_STUDIES', 'P2_CRS', 'P2_PHE', 'P2_BASIC_SCIENCE', 'P2_CCA', 'P2_SOCIAL_CITIZENSHIP']);
 
 export function normalizeCurriculumLabel(value: string): string {
   return value.normalize('NFKC').toLocaleLowerCase('en')
@@ -204,6 +210,8 @@ export function canonicalSubjectName(sourceId: SourceId, sourceSubject: string):
     P1_CRS: 'CRS', P2_CRS: 'CRS',
     P1_ISLAMIC_STUDIES: 'Islamic Studies', P2_ISLAMIC_STUDIES: 'Islamic Studies',
     P1_ARABIC: 'Arabic Language',
+    P2_CCA: 'Cultural & Creative Arts',
+    P2_SOCIAL_CITIZENSHIP: 'Social and Citizenship Studies',
   };
   return canonical[sourceId] ?? sourceSubject;
 }
@@ -295,12 +303,23 @@ export function parseArgs(argv: string[]) {
   const dirIndex = argv.indexOf('--source-dir');
   const sourceDir = dirIndex >= 0 ? argv[dirIndex + 1] : '../docs/curriculum/nerdc-source-material';
   if (!sourceDir || sourceDir.startsWith('--')) throw new Error('--source-dir requires a directory path.');
-  return { apply, sourceDir: path.resolve(process.cwd(), sourceDir) };
+  const classIndex = argv.indexOf('--class');
+  const classFilter = classIndex >= 0 ? argv[classIndex + 1] : undefined;
+  if (classIndex >= 0 && (!classFilter || classFilter.startsWith('--'))) {
+    throw new Error('--class requires an exact supported class label.');
+  }
+  const supportedClasses = new Set(Object.values(EXPECTED_SOURCE_IDENTITY).map(source => source.class));
+  if (classFilter && !supportedClasses.has(classFilter)) {
+    throw new Error('--class must exactly match a supported source class: ' + [...supportedClasses].join(', '));
+  }
+  return { apply, sourceDir: path.resolve(process.cwd(), sourceDir), classFilter };
 }
 
-export async function readDocuments(sourceDir: string): Promise<SourceDocument[]> {
+export async function readDocuments(sourceDir: string, classFilter?: string): Promise<SourceDocument[]> {
   const documents: SourceDocument[] = [];
-  for (const sourceId of SOURCES) {
+  const selectedSources = SOURCES.filter(sourceId => !classFilter || EXPECTED_SOURCE_IDENTITY[sourceId].class === classFilter);
+  if (classFilter && selectedSources.length === 0) throw new Error('No source bundles are configured for class: ' + classFilter);
+  for (const sourceId of selectedSources) {
     const raw = await readFile(path.join(sourceDir, sourceId + '.json'), 'utf8');
     const doc = JSON.parse(raw) as SourceDocument;
     const expected = EXPECTED_SOURCE_IDENTITY[sourceId];
@@ -309,7 +328,10 @@ export async function readDocuments(sourceDir: string): Promise<SourceDocument[]
       doc.source_id !== sourceId ||
       doc.class !== expected.class ||
       doc.subject !== expected.subject ||
-      !(/^https:\/\/lmis\.nerdcportals\.com\.ng\//.test(doc.source_url) || (OWNER_UPLOADED_SOURCE_IDS.has(sourceId) && /^OWNER_UPLOADED_2026-12-19/.test(doc.source_url)) ||
+      !(/^https:\/\/lmis\.nerdcportals\.com\.ng\//.test(doc.source_url) || (OWNER_UPLOADED_SOURCE_IDS.has(sourceId) && (
+        /^OWNER_UPLOADED_2026-12-19/.test(doc.source_url) ||
+        ((sourceId === 'P2_CCA' || sourceId === 'P2_SOCIAL_CITIZENSHIP') && /^OWNER_UPLOADED_2026-12-24/.test(doc.source_url))
+      )) ||
         (sourceId === 'P4_ENGLISH' && doc.source_url === 'OWNER_UPLOADED_2026-12-19 (original portal file number not stated)') ||
         (sourceId === 'P4_MATHEMATICS' && doc.source_url === 'OWNER_UPLOADED_2026-12-22 (original portal file number not stated)')) ||
       doc.binary_sha256 !== EXPECTED_SOURCE_SHA256[sourceId] ||
@@ -386,12 +408,12 @@ async function stageDocuments(client: any, documents: SourceDocument[], apply: b
 }
 
 async function main() {
-  const { apply, sourceDir } = parseArgs(process.argv.slice(2));
+  const { apply, sourceDir, classFilter } = parseArgs(process.argv.slice(2));
   if (apply && process.env.NODE_ENV === 'production' &&
       process.env.CONFIRM_NERDC_SOURCE_IMPORT !== 'I_HAVE_REVIEWED_THE_DRY_RUN') {
     throw new Error('Production staging/activation blocked. Review the dry-run report, then set CONFIRM_NERDC_SOURCE_IMPORT=I_HAVE_REVIEWED_THE_DRY_RUN explicitly.');
   }
-  const documents = await readDocuments(sourceDir);
+  const documents = await readDocuments(sourceDir, classFilter);
   const output = apply
     ? await withTransaction((client: any) => stageDocuments(client, documents, true))
     : await stageDocuments({ query: (sql: string, params: unknown[]) => pool.query(sql, params) }, documents, false);
