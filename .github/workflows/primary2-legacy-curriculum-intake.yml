@@ -15,6 +15,7 @@ on:
   pull_request:
     paths:
       - 'docs/curriculum/source-archives/primary/BASIC_TWO-20260507T065903Z-3-001.zip'
+      - 'docs/curriculum/primary2/**'
       - 'docs/curriculum/primary1-6/PRIMARY1_6_SOURCE_HASHES.csv'
       - 'backend/src/db/ingestTopics.ts'
       - 'backend/src/db/primaryCurriculumResolutions.ts'
