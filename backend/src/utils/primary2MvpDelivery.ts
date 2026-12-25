@@ -25,8 +25,9 @@ export function isPrimary2MislabelledP6Topic(topic: Primary2TopicIdentity): bool
 }
 
 /** A bare "Revision" row is a placeholder, not the teaching content itself. */
-export function isPrimary2RevisionTopic(topic: Primary2TopicIdentity): boolean {
-  return topic.school_code === 'primary' &&
-    topic.class_name === 'Primary 2' &&
-    String(topic.title ?? '').trim().toLowerCase() === 'revision';
+export function isPrimary2SiblingGroundedTopic(topic: Primary2TopicIdentity): boolean {
+  if (topic.school_code !== 'primary' || topic.class_name !== 'Primary 2') return false;
+  const title = String(topic.title ?? '').replace(/\\s+/g, ' ').trim().toLowerCase();
+  return title === 'revision' ||
+    (topic.subject_name === 'Physical & Health Education' && /^:?\\s*practical$/.test(title));
 }
