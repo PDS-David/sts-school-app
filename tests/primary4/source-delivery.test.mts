@@ -45,7 +45,7 @@ test('approved archive correction takes precedence over the superseded Primary 4
   }
 });
 
-test('topic 337 has exact source provenance but remains gated on owner release approval', async () => {
+test('topic 337 has exact source provenance and is released under the owner-approved 152-topic allowlist', async () => {
   const record = manifest.records.find((item: any) => item.id === 337) as any;
   assert.ok(record?.source_provenance);
   const source = await readFile(new URL('../fixtures/primary4/topic-337-source-reference.txt', import.meta.url), 'utf8');
@@ -70,19 +70,16 @@ test('topic 337 has exact source provenance but remains gated on owner release a
   if (result?.kind === 'matched') {
     assert.equal(result.source, 'primary4-export');
     assert.equal(result.sourceHash, record.source_sha256);
-    assert.equal(result.reviewRequired, true);
-    assert.equal(result.reviewFlag, 'CONTENT_PRESENT');
+    assert.equal(result.reviewRequired, false);
+    assert.equal(result.reviewFlag, 'APPROVED_VERIFIED');
   }
   const safe = safePrimary4Topic(topic);
-  assert.equal(safe.source_reference, null);
-  assert.equal(safe.summary, null);
-  assert.equal(safe.generated_assessment_id, null);
-  assert.match(String(safe.description), /awaiting owner release approval/i);
+  assert.equal(safe.source_reference, source);
   assert.equal((safe as any).primary4_delivery.status, 'source-export-match');
-  assert.equal((safe as any).primary4_delivery.source_review_required, true);
+  assert.equal((safe as any).primary4_delivery.source_review_required, false);
 });
 
-test('verified same-byte archive aliases are matched, while original rows still require owner release approval', async () => {
+test('verified same-byte archive aliases in the owner-approved set are delivered to students', async () => {
   const record = manifest.records.find((item: any) => item.id === 234) as any;
   const source = await readFile(new URL('../fixtures/primary4/topic-234-source-reference.txt', import.meta.url), 'utf8');
   assert.ok(record.source_provenance.archive_member_aliases.length >= 2);
@@ -95,13 +92,11 @@ test('verified same-byte archive aliases are matched, while original rows still 
   assert.equal(result?.kind, 'matched');
   if (result?.kind !== 'matched') return;
   assert.equal(result.source, 'primary4-export');
-  assert.equal(result.reviewRequired, true);
-  assert.equal(result.reviewFlag, 'CONTENT_PRESENT');
+  assert.equal(result.reviewRequired, false);
+  assert.equal(result.reviewFlag, 'APPROVED_VERIFIED');
   const safe = safePrimary4Topic(topic);
-  assert.equal(safe.source_reference, null);
-  assert.equal(safe.summary, null);
-  assert.equal(safe.generated_assessment_id, null);
-  assert.match(String(safe.description), /awaiting owner release approval/i);
+  assert.equal(safe.source_reference, source);
+  assert.equal((safe as any).primary4_delivery.source_review_required, false);
 });
 
 test('unresolved original archive provenance blocks exported Primary 4 text from student AI grounding', async () => {
@@ -144,7 +139,7 @@ test('Basic Science short-source flags remain withheld or use an approved verifi
   }
 });
 
-test('an exact Primary 4 original-source match remains hidden until owner release approval', async () => {
+test('an exact Primary 4 original-source match is delivered only when its topic ID is owner-approved', async () => {
   const record = manifest.records.find((item: any) => item.id === 337) as any;
   assert.ok(record);
   const source = await readFile(new URL('../fixtures/primary4/topic-337-source-reference.txt', import.meta.url), 'utf8');
@@ -156,13 +151,11 @@ test('an exact Primary 4 original-source match remains hidden until owner releas
   const delivery = resolvePrimary4SourceDelivery(topic);
   assert.equal(delivery?.kind, 'matched');
   if (!delivery || delivery.kind !== 'matched') return;
-  assert.equal(delivery.reviewRequired, true);
-  assert.equal(delivery.reviewFlag, 'CONTENT_PRESENT');
+  assert.equal(delivery.reviewRequired, false);
+  assert.equal(delivery.reviewFlag, 'APPROVED_VERIFIED');
   const safe = safePrimary4Topic(topic);
-  assert.equal(safe.source_reference, null);
-  assert.equal(safe.summary, null);
-  assert.equal(safe.generated_assessment_id, null);
-  assert.match(String(safe.description), /awaiting owner release approval/i);
+  assert.equal(safe.source_reference, source);
+  assert.equal((safe as any).primary4_delivery.source_review_required, false);
 
   const calls: Array<{ sql: string; params?: unknown[] }> = [];
   const query = async (sql: string, params?: unknown[]) => {
@@ -172,14 +165,11 @@ test('an exact Primary 4 original-source match remains hidden until owner releas
     return { rows: [{ retired: 1, closed_assessments: 1, updated_topics: 1 }] };
   };
   const assessment = await primary4AssessmentDeliverable(query, 91);
-  assert.equal(assessment.ok, false);
-  assert.match(assessment.reason, /withdrawn/i);
-  assert.ok(calls.some(call => call.sql.includes("UPDATE assessments a SET status='closed'")));
+  assert.equal(assessment.ok, true);
+  assert.equal(calls.some(call => call.sql.includes("UPDATE assessments a SET status='closed'")), false);
   const retirement = calls.find(call => call.sql.includes('WITH target AS MATERIALIZED'));
-  assert.equal(retirement?.params?.[1], '__withheld__',
-    'a source-matched but unapproved topic must tombstone any existing generated assessment');
-  assert.equal(retirement?.params?.[3], true,
-    'pending owner release must clear cached lesson content');
+  assert.equal(retirement, undefined,
+    'an owner-approved exact source match must not retire an assessment merely because the topic was previously gated');
 });
 
 test('source delivery does not match another class, school, subject, term, title, order or changed body', () => {
