@@ -28,7 +28,9 @@ class RunnerSuiteRegistryTests(unittest.TestCase):
                 'staging-admin.db': 'creates and drops its own jss3_test_admin_* databases (Task 08 scope)',
                 'backend-student-learning-12-class.db': 'CI-only authenticated student journey regression; uses backend learning-content workflow database',
                 'backend-primary1-all-source-blocks-discovery.db': 'CI-only authenticated Primary 1 source-block discovery; owned by Primary 1 curriculum release workflow',
-                'backend-primary1-source-backed-learning-journey.db': 'CI-only authenticated Primary 1 lesson, practice and progress journey; owned by Primary 1 curriculum release workflow'}
+                'backend-primary1-source-backed-learning-journey.db': 'CI-only authenticated Primary 1 lesson, practice and progress journey; owned by Primary 1 curriculum release workflow',
+                'backend-student-nerdc-preview.db': 'CI-only authenticated student NERDC preview regression; owned by student NERDC preview database workflow',
+                'primary1-legacy-topic-reconciliation.db': 'CI-only transactional Primary 1 legacy reconciliation regression; owned by Primary 1 curriculum release workflow'}
 
     def test_every_db_suite_is_registered_or_excluded(self):
         import re
