@@ -1,9 +1,8 @@
-import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { pool, query } from '../pool.js';
-import { extractText, parseTopics, type ParsedTopic } from '../ingestTopics.js';
+import { parseTopics, type ParsedTopic } from '../ingestTopics.js';
 import { applyPrimarySourceTextResolution, resolvePrimaryParsedTopic } from '../primaryCurriculumResolutions.js';
 import { planPrimary1LegacyTopicReconciliation } from './legacyTopicReconciliation.js';
 import type { Primary1PlannedLegacyTopic } from './legacyTopicReconciliation.js';
@@ -51,42 +50,28 @@ const SOURCE_FILES = [
   },
 ] as const;
 
-function findExactSourceFile(root: string, suffix: string): string {
-  const matches: string[] = [];
-  const visit = (directory: string) => {
-    for (const entry of readdirSync(directory).sort()) {
-      const fullPath = join(directory, entry);
-      const stat = statSync(fullPath);
-      if (stat.isDirectory()) visit(fullPath);
-      else {
-        const relativePath = relative(root, fullPath).replace(/\\/g, '/');
-        if (relativePath.endsWith(suffix)) matches.push(fullPath);
-      }
-    }
-  };
-  visit(root);
-  if (matches.length !== 1) {
-    throw new Error(`Expected exactly one archive member ending in "${suffix}" under ${root}; found ${matches.length}.`);
-  }
-  return matches[0];
-}
+type Primary1ArchiveExtraction = {
+  archive_sha256: string;
+  documents: Array<{ basename: string; sha256: string; text: string }>;
+};
 
-async function buildPlannedSourceRows(sourceRoot: string): Promise<Primary1PlannedLegacyTopic[]> {
+const PRIMARY1_ARCHIVE_SHA256 = 'ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0';
+
+function buildPlannedSourceRows(extraction: Primary1ArchiveExtraction): Primary1PlannedLegacyTopic[] {
+  if (extraction.archive_sha256 !== PRIMARY1_ARCHIVE_SHA256) {
+    throw new Error(`Primary 1 source archive fingerprint mismatch: expected ${PRIMARY1_ARCHIVE_SHA256}, received ${extraction.archive_sha256}.`);
+  }
   const planned: Primary1PlannedLegacyTopic[] = [];
   for (const source of SOURCE_FILES) {
-    const filePath = findExactSourceFile(sourceRoot, source.suffix);
-    const actualHash = createHash('sha256').update(readFileSync(filePath)).digest('hex');
-    if (actualHash !== source.sha256) {
-      throw new Error(`Source fingerprint mismatch for ${source.basename}: expected ${source.sha256}, received ${actualHash}.`);
+    const matches = extraction.documents.filter(document => document.basename === source.basename);
+    if (matches.length !== 1) {
+      throw new Error(`Expected exactly one extracted source document named ${source.basename}; found ${matches.length}.`);
     }
-
-    // First-term English, Basic Science and CCA use their reviewed PDF text
-    // overrides; Civic and Basic Technology use the exact original .doc text
-    // plus the hash-guarded heading normalizations.
-    const extracted = ['PRY 1 ENGLISH IST TERM(1).doc', 'PRY 1 BASIC SCI IST TERM.doc', 'PRY 1 CCA IST TERM.doc'].includes(source.basename)
-      ? ''
-      : await extractText(filePath);
-    const resolvedText = applyPrimarySourceTextResolution(source.basename, extracted, actualHash);
+    const document = matches[0];
+    if (document.sha256 !== source.sha256) {
+      throw new Error(`Source fingerprint mismatch for ${source.basename}: expected ${source.sha256}, received ${document.sha256}.`);
+    }
+    const resolvedText = applyPrimarySourceTextResolution(source.basename, document.text, document.sha256);
     const parsed = parseTopics(resolvedText)
       .map(topic => resolvePrimaryParsedTopic(source.basename, topic))
       .filter((topic): topic is ParsedTopic => topic !== null);
@@ -102,7 +87,7 @@ async function buildPlannedSourceRows(sourceRoot: string): Promise<Primary1Plann
         subjectName: source.subjectName,
         termLabel: source.termLabel,
         sourceFile: source.basename,
-        sourceSha256: actualHash,
+        sourceSha256: document.sha256,
         sequence: index + 1,
         weekLabel: topic.weekLabel,
         title: topic.title,
@@ -114,14 +99,15 @@ async function buildPlannedSourceRows(sourceRoot: string): Promise<Primary1Plann
 }
 
 async function main() {
-  const sourceRootArg = process.argv.find(arg => arg.startsWith('--source-root='));
+  const extractionArg = process.argv.find(arg => arg.startsWith('--extraction-json='));
   const outputArg = process.argv.find(arg => arg.startsWith('--out='));
-  const sourceRoot = sourceRootArg?.slice('--source-root='.length);
-  if (!sourceRoot) {
-    throw new Error('Usage: npx tsx backend/src/db/primary1/reconcileLegacyTopics.ts --source-root=/path/to/extracted/Primary1/archive [--out=/path/to/plan.json]');
+  const extractionPath = extractionArg?.slice('--extraction-json='.length);
+  if (!extractionPath) {
+    throw new Error('Usage: npx tsx backend/src/db/primary1/reconcileLegacyTopics.ts --extraction-json=/path/to/primary1-source-extraction.json [--out=/path/to/plan.json]');
   }
 
-  const plannedRows = await buildPlannedSourceRows(resolve(sourceRoot));
+  const extraction = JSON.parse(readFileSync(resolve(extractionPath), 'utf8')) as Primary1ArchiveExtraction;
+  const plannedRows = buildPlannedSourceRows(extraction);
   const sourceFiles = SOURCE_FILES.map(source => source.basename);
   const { rows } = await query(
     `SELECT
