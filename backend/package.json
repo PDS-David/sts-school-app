@@ -39,7 +39,7 @@
     "test:online-exams": "node --import tsx --test --test-concurrency=1 ../tests/online-exams.contract.test.mts ../tests/online-exams.postgres.integration.test.mts ../tests/online-exams.migration-runner.integration.test.mts",
     "db:nerdc-source-material": "tsx src/db/importNerdcSourceMaterial.ts",
     "test:ss1:biology-journey": "node --import tsx --test ../tests/ss1/biology.authenticated-journey.postgres.integration.test.mts && npm run build",
-    "test:primary5": "node --import tsx --test ../tests/primary5-source-reconciliation.test.mts",
+    "test:primary5": "node --import tsx --test ../tests/primary5-source-reconciliation.test.mts ../tests/primary5-mvp-delivery.test.mts ../tests/primary5-mvp-route-contract.test.mts ../tests/primary3-mvp-route-contract.test.mts",
     "audit:primary5": "node --import tsx src/db/primary5/verifyLegacyCurriculum.ts"
   },
   "dependencies": {
