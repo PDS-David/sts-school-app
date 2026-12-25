@@ -38,7 +38,7 @@ test('JSS2 preview contains every fingerprinted NERDC subject with a verified co
 
 test('JSS2 missing-source register distinguishes five extracted trade sources from four open listing gaps', async () => {
   const csv = await readFile(new URL('../docs/curriculum/jss1-jss2-revised/MISSING_SOURCE_REGISTER.csv', import.meta.url), 'utf8');
-  const rows = csv.trim().split(/\\r?\\n/).slice(1).map(line => line.split(','));
+  const rows = csv.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
   const rowFor = (id: string) => rows.find(row => row[0] === 'JSS2' && row[1] === id);
   for (const id of ['TRADE_SOLAR_PV', 'TRADE_FASHION', 'TRADE_LIVESTOCK', 'TRADE_BEAUTY', 'TRADE_HORTICULTURE']) {
     assert.equal(rowFor(id)?.[8], 'CANDIDATE_TOC_EXTRACTED_REVIEW_PENDING', id);
