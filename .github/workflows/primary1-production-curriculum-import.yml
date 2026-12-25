@@ -40,7 +40,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: production-curriculum-import
+  group: production-postgres-migrations
   cancel-in-progress: false
 
 jobs:
