@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { View, Text, StyleSheet, ScrollView, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, RefreshControl, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../api/client';
 import { Card, Loader, Empty, Btn } from '../../components/UI';
@@ -29,6 +29,7 @@ type PreviewSubject = {
 
 export default function NerdcPreviewScreen() {
   const [subjects, setSubjects] = useState<PreviewSubject[]>([]);
+  const [expandedPackageId, setExpandedPackageId] = useState<number | null>(null);
   const [notice, setNotice] = useState('');
   const [className, setClassName] = useState('');
   const [loading, setLoading] = useState(true);
@@ -88,33 +89,46 @@ export default function NerdcPreviewScreen() {
           </Card>
         )}
 
-        {subjects.map((subject) => (
-          <Card key={subject.package_id} style={styles.subjectCard}>
-            <Text style={styles.subjectTitle}>{subject.subject_name}</Text>
-            <Text style={styles.sourceText}>{subject.source_title} · {subject.edition}</Text>
-            <Text style={styles.countText}>{subject.topics.length} topics · Official source pages shown below</Text>
-            {subject.topics.map((topic) => (
-              <View key={topic.topic_index} style={styles.topic}>
-                <View style={styles.topicHeading}>
-                  <Text style={styles.topicNumber}>{topic.topic_index}.</Text>
-                  <Text style={styles.topicTitle}>{topic.title}</Text>
+        {subjects.map((subject) => {
+          const expanded = expandedPackageId === subject.package_id;
+          return (
+            <Card key={subject.package_id} style={styles.subjectCard}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded }}
+                onPress={() => setExpandedPackageId(expanded ? null : subject.package_id)}
+                style={styles.subjectHeader}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.subjectTitle}>{subject.subject_name}</Text>
+                  <Text style={styles.sourceText}>{subject.source_title} · {subject.edition}</Text>
+                  <Text style={styles.countText}>{subject.topics.length} topics · Official source pages shown below</Text>
                 </View>
-                {!!topic.theme && <Text style={styles.themeText}>Theme: {topic.theme}</Text>}
-                <Text style={styles.outcomeLabel}>Learning outcome</Text>
-                <Text style={styles.bodyText}>{topic.learning_outcome}</Text>
-                {!!topic.registered_learning_outcome && topic.registered_learning_outcome !== topic.learning_outcome && (
-                  <>
-                    <Text style={styles.outcomeLabel}>Registered outcome</Text>
-                    <Text style={styles.bodyText}>{topic.registered_learning_outcome}</Text>
-                  </>
-                )}
-                <Text style={styles.pageText}>
-                  Official page {topic.official_page}{topic.pdf_printed_page ? ' · PDF page ' + topic.pdf_printed_page : ''}
-                </Text>
-              </View>
-            ))}
-          </Card>
-        ))}
+                <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={20} color={Colors.textSub} />
+              </Pressable>
+              {expanded && subject.topics.map((topic) => (
+                <View key={topic.topic_index} style={styles.topic}>
+                  <View style={styles.topicHeading}>
+                    <Text style={styles.topicNumber}>{topic.topic_index}.</Text>
+                    <Text style={styles.topicTitle}>{topic.title}</Text>
+                  </View>
+                  {!!topic.theme && <Text style={styles.themeText}>Theme: {topic.theme}</Text>}
+                  <Text style={styles.outcomeLabel}>Learning outcome</Text>
+                  <Text style={styles.bodyText}>{topic.learning_outcome}</Text>
+                  {!!topic.registered_learning_outcome && topic.registered_learning_outcome !== topic.learning_outcome && (
+                    <>
+                      <Text style={styles.outcomeLabel}>Registered outcome</Text>
+                      <Text style={styles.bodyText}>{topic.registered_learning_outcome}</Text>
+                    </>
+                  )}
+                  <Text style={styles.pageText}>
+                    Official page {topic.official_page}{topic.pdf_printed_page ? ' · PDF page ' + topic.pdf_printed_page : ''}
+                  </Text>
+                </View>
+              ))}
+            </Card>
+          );
+        })}
       </ScrollView>
     </View>
   );
@@ -132,6 +146,7 @@ const styles = StyleSheet.create({
   emptyTitle: { color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '700', marginBottom: Spacing.xs },
   bodyText: { color: Colors.textSub, fontSize: Fonts.sizes.sm, lineHeight: 20 },
   subjectCard: { marginTop: Spacing.md },
+  subjectHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   subjectTitle: { color: Colors.text, fontSize: Fonts.sizes.lg, fontWeight: '700' },
   sourceText: { color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: 3 },
   countText: { color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs },
