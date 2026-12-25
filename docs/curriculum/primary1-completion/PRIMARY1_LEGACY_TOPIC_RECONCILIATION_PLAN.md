@@ -29,6 +29,8 @@ The source sequence is not always the same as the printed week number. For examp
 
 ## Safety checks
 
+The fingerprinted source-block builder in `backend/src/db/primary1/legacySourceManifest.ts` is shared by the read-only command-line planner, the pure reconciliation tests and the disposable-PostgreSQL integration test. This prevents the CLI and test suite from using different source parsing logic.
+
 A read-only command-line planner is available at `backend/src/db/primary1/reconcileLegacyTopics.ts`. Run it after the archive audit has produced the fingerprinted extraction JSON, using a read-only database connection:
 
 ```bash
