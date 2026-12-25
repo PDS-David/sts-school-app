@@ -35,6 +35,23 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  assert.ok(ledger.some(x=>x.gap_id==='CIVIC-T3-02' && x.source_position==='Week 2'));
  assert.ok(ledger.some(x=>x.gap_id==='ENG-T1-02' && x.classification==='BUNDLED_SOURCE_BLOCK'));
  assert.ok(ledger.some(x=>x.gap_id==='SCI-T1-07' && x.classification==='BUNDLED_SOURCE_BLOCK'));
+ for (const [id,title,position] of [
+  ['SCI-T1-03','Types of road outside the school','Week 4/5'],
+  ['SCI-T1-04','Safety along the road','Week 6'],
+  ['SCI-T1-05','Safety across the road','Week 7'],
+ ]) {
+  const row=ledger.find(x=>x.gap_id===id);
+  assert.ok(row, `${title} is recorded as a distinct source block`);
+  assert.equal(row.source_heading_or_content,title);
+  assert.equal(row.source_position,position);
+  assert.equal(row.classification,'BUNDLED_SOURCE_BLOCK');
+ }
+ assert.match(ccaOverride,/Week: 4\\/5/);
+ const basicScienceOverride=fs.readFileSync(path.join(__dirname,'..','backend','src','db','primarySourceTextOverrides.ts'),'utf8');
+ assert.match(basicScienceOverride,/"sourceSha256": "71b8be03cc31d2af62acb9511a95e26ea9cc7a7a72dc35feb83d566be7a19219"/);
+ assert.match(basicScienceOverride,/Week: 4&5/);
+ assert.match(basicScienceOverride,/Week: 6/);
+ assert.match(basicScienceOverride,/Week: 7/);
  assert.ok(ledger.some(x=>x.gap_id==='CIVIC-T3-03' && x.source_heading_or_content==='Civic Rights' && x.classification==='TITLE_BODY_MISMATCH_REVIEW'));
  assert.ok(ledger.some(x=>x.gap_id==='TECH-T3-10' && x.source_heading_or_content==='Generating energy' && x.classification==='BUNDLED_SOURCE_BLOCK'));
  for (const [id,title,position] of [
