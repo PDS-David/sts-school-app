@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isPrimary2MislabelledP6Topic } from '../backend/src/utils/primary2MvpDelivery.js';
+import { isPrimary2MislabelledP6Topic, isPrimary2SiblingGroundedTopic } from '../backend/src/utils/primary2MvpDelivery.js';
 
 const base = {
   school_code: 'primary',
@@ -26,4 +26,11 @@ test('does not hide genuine P2 Social Studies topics or matching titles in other
   assert.equal(isPrimary2MislabelledP6Topic({ ...base, title: 'PRIMARY 6 revision', class_name: 'Primary 6' }), false);
   assert.equal(isPrimary2MislabelledP6Topic({ ...base, title: 'PRIMARY 6 revision', source_file: 'SOCIAL STUDIES PRY 6 THIRD TERM.docx' }), false);
   assert.equal(isPrimary2MislabelledP6Topic({ ...base, title: 'PRIMARY 6 revision', subject_name: 'Civic Education' }), false);
+});
+
+test('identifies generic P2 revision and PHE practical placeholders for sibling-source grounding', () => {
+  assert.equal(isPrimary2SiblingGroundedTopic({ school_code: 'primary', class_name: 'Primary 2', subject_name: 'Mathematics', title: 'Revision' }), true);
+  assert.equal(isPrimary2SiblingGroundedTopic({ school_code: 'primary', class_name: 'Primary 2', subject_name: 'Physical & Health Education', title: ': Practical' }), true);
+  assert.equal(isPrimary2SiblingGroundedTopic({ school_code: 'primary', class_name: 'Primary 2', subject_name: 'Basic Science', title: 'Plants' }), false);
+  assert.equal(isPrimary2SiblingGroundedTopic({ school_code: 'secondary', class_name: 'SS 1', subject_name: 'Physical & Health Education', title: 'Practical' }), false);
 });
