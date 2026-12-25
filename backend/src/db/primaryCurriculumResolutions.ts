@@ -94,6 +94,10 @@ const TOPIC_OVERRIDES = new Map<string, Map<string, string>>([
   ['PRY 1 Basci tech. third term.doc', new Map([
     ['10', 'Generating energy'],
   ])],
+  ['PRY 1 Civic 3rd term.doc', new Map([
+    ['1', 'Why study Civic Education'],
+    ['2', 'Democratic Rights'],
+  ])],
 ]);
 
 const DROP_ORPHAN_WEEKS = new Map<string, Set<string>>([
@@ -170,6 +174,36 @@ export function applyPrimarySourceTextResolution(basename: string, text: string,
     }
     return recoveredSource.text;
   }
+  if (basename === 'PRY 1 Civic 3rd term.doc') {
+    const expectedHash = 'a88d1973976b206379b0c147e53361993bac360ed6b0af56dd8fd7abd9a455d3';
+    if (sourceHash !== expectedHash) {
+      throw new Error(`Primary 1 Civic source hash mismatch: expected ${expectedHash}, received ${sourceHash ?? 'missing'}`);
+    }
+    const weekOne = /^Primary 1 Civic Education Third Term Week one\\b/im;
+    const weekTwo = /^Primary 1 Civic Education Third Term Week Two\\b/im;
+    if (!weekOne.test(text) || !weekTwo.test(text)) {
+      throw new Error('Primary 1 Civic source no longer contains the verified Week one and Week Two headings.');
+    }
+    return text
+      .replace(weekOne, 'WEEK 1')
+      .replace(weekTwo, 'WEEK 2');
+  }
+
+  if (basename === 'PRY 1 Basci tech. third term.doc') {
+    const expectedHash = '7fd9e6b5fa0b85ceb3b8cc2df2bf8e7eff4b7d4beea86132c22d09cce318a351';
+    if (sourceHash !== expectedHash) {
+      throw new Error(`Primary 1 Basic Technology source hash mismatch: expected ${expectedHash}, received ${sourceHash ?? 'missing'}`);
+    }
+    const marker = /(^|\\n)[ \\t]*Topic:[ \\t]*ENERGY[ \\t]*\\r?\\n[ \\t]*SUBTOPIC:[ \\t]*Generating energy\\b/i;
+    const matches = [...text.matchAll(new RegExp(marker.source, 'gim'))];
+    if (matches.length !== 1) {
+      throw new Error(`Expected exactly one final Generating energy source block in Primary 1 Basic Technology; found ${matches.length}.`);
+    }
+    const match = matches[0];
+    const replacement = `${match[1] ?? ''}WEEK 10\\nTOPIC: Generating energy\\nSUBTOPIC: Generating energy`;
+    return text.slice(0, match.index) + replacement + text.slice(match.index! + match[0].length);
+  }
+
   if (basename === '1st termBasicscience4.docx') {
     // The opening section is a short scheme outline. Detailed notes begin at
     // the first doubled marker, e.g. "WEEK: WEEK 1". Keep the lesson section
