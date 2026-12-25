@@ -123,16 +123,36 @@ test('Primary 1 legacy source split applies atomically on a disposable database 
   const plannedRows = buildPlannedRows();
   const fixtures = buildExistingFixtures();
   const subjectNames = [...new Set(fixtures.map(row => row.subjectName))];
-  const { rows: subjects } = await query(
-    'SELECT id, name FROM subjects WHERE school_code=$1 AND name = ANY($2::text[])',
-    [schoolCode, subjectNames],
-  );
-  const subjectIdByName = new Map(subjects.map((row: any) => [row.name, Number(row.id)]));
-  assert.equal(subjectIdByName.size, 5, 'all five source subjects exist in the disposable school fixture');
-
+  const subjectIdByName = new Map<string, number>();
+  const createdSubjectIds: number[] = [];
   const insertedExistingIds: number[] = [];
   let client: Awaited<ReturnType<typeof pool.connect>> | undefined;
   try {
+    for (const [index, subjectName] of subjectNames.entries()) {
+      const { rows: found } = await query(
+        'SELECT id FROM subjects WHERE school_code=$1 AND lower(name)=lower($2) ORDER BY id LIMIT 1',
+        [schoolCode, subjectName],
+      );
+      if (found[0]) {
+        subjectIdByName.set(subjectName, Number(found[0].id));
+      } else {
+        const { rows: created } = await query(
+          'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
+          [schoolCode, subjectName, `P1REC-${suffix.slice(0,8)}-${index}`],
+        );
+        const id = Number(created[0].id);
+        subjectIdByName.set(subjectName, id);
+        createdSubjectIds.push(id);
+      }
+    }
+    assert.equal(subjectIdByName.size, 5, 'all five source subjects are available in the disposable school fixture');
+
+    const { rows: lessonCacheTable } = await query('SELECT to_regclass($1) AS existing', ['public.curriculum_generated_lessons']);
+    if (!lessonCacheTable[0]?.existing) {
+      const migration = await import('node:fs/promises').then(fs => fs.readFile(new URL('../backend/migrations/0007_curriculum_generated_lessons.sql', import.meta.url), 'utf8'));
+      await query(migration);
+    }
+
     const existingRows: Primary1ExistingLegacyTopic[] = [];
     for (const row of fixtures) {
       const { rows } = await query(
@@ -175,5 +195,6 @@ test('Primary 1 legacy source split applies atomically on a disposable database 
   } finally {
     client?.release();
     await query('DELETE FROM topics WHERE school_code=$1 AND class_name=$2',[schoolCode,className]);
+    if (createdSubjectIds.length) await query('DELETE FROM subjects WHERE id = ANY($1::int[])',[createdSubjectIds]);
   }
 });
