@@ -70,7 +70,7 @@ export default function NerdcPreviewScreen() {
             <Text style={styles.noticeTitle}>Reference preview only</Text>
           </View>
           <Text style={styles.noticeText}>
-            {notice || 'These staged NERDC topics are for reference only. They are not the active school curriculum.'}
+            {notice || 'These NERDC topics are for reference only. They are not the active school curriculum.'}
           </Text>
           {!!className && <Text style={styles.classText}>Your class: {className}</Text>}
         </Card>
@@ -84,8 +84,8 @@ export default function NerdcPreviewScreen() {
 
         {!error && subjects.length === 0 && (
           <Card>
-            <Text style={styles.emptyTitle}>No staged NERDC topics found</Text>
-            <Text style={styles.bodyText}>No NERDC preview packages have been staged for your class yet. Your active legacy curriculum remains unchanged.</Text>
+            <Text style={styles.emptyTitle}>No NERDC topics found</Text>
+            <Text style={styles.bodyText}>The NERDC reference catalogue is not yet available for your class. Your active legacy curriculum remains unchanged.</Text>
           </Card>
         )}
 
