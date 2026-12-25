@@ -8,7 +8,8 @@
     "web": "expo start --web",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "postinstall": "node ../scripts/patch-domutils-is-tag.cjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

@@ -5,7 +5,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import JSZip from 'jszip';
-import mammoth from 'mammoth';
+import { createRequire } from 'node:module';
+
+const backendRequire = createRequire(new URL('../../backend/package.json', import.meta.url));
+const mammoth = backendRequire('mammoth');
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { packageSchema } from '../../backend/src/db/ss1/subjectPackageSchema.ts';

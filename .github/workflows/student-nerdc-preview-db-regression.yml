@@ -1,0 +1,108 @@
+name: Student NERDC preview database regression
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - "backend/src/index.ts"
+      - "backend/src/routes/nerdcPreview.ts"
+      - "backend/migrations/0038_nerdc_staged_preview_comments.sql"
+      - "mobile/src/screens/student/NerdcPreviewScreen.tsx"
+      - "mobile/src/screens/student/StudentLearningScreen.tsx"
+      - "mobile/src/navigation/StudentTabs.tsx"
+      - "tests/backend-student-nerdc-preview.db.test.mts"
+      - "tests/student-nerdc-preview.contract.test.mts"
+      - "package.json"
+      - "package-lock.json"
+  push:
+    branches:
+      - 'feature/**'
+      - 'release/**'
+      - integration/curriculum-release-20261224
+      - master
+    paths:
+      - "backend/src/index.ts"
+      - "backend/src/routes/nerdcPreview.ts"
+      - "backend/migrations/0038_nerdc_staged_preview_comments.sql"
+      - "mobile/src/screens/student/NerdcPreviewScreen.tsx"
+      - "mobile/src/screens/student/StudentLearningScreen.tsx"
+      - "mobile/src/navigation/StudentTabs.tsx"
+      - "tests/backend-student-nerdc-preview.db.test.mts"
+      - "tests/student-nerdc-preview.contract.test.mts"
+      - ".github/workflows/student-nerdc-preview-db-regression.yml"
+      - "package.json"
+      - "package-lock.json"
+permissions:
+  contents: read
+
+concurrency:
+  group: student-nerdc-preview-db-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sts_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sts_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/sts_test
+      NODE_ENV: test
+      TERM_PIN_ENFORCED: "false"
+      FREE_LAUNCH_MODE: "true"
+      CURRICULUM_SEQUENCE_ENFORCED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate workflow syntax
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/repo" -w /repo rhysd/actionlint:1.7.7 -color .github/workflows/student-nerdc-preview-db-regression.yml
+      - name: Validate Android emulator workflow syntax
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/repo" -w /repo rhysd/actionlint:1.7.7 -color .github/workflows/android-emulator-smoke.yml
+      - name: Validate controlled production import workflow syntax
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/repo" -w /repo rhysd/actionlint:1.7.7 -color .github/workflows/primary1-production-curriculum-import.yml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.19.0"
+          cache: npm
+      - name: Install locked workspace dependencies
+        run: npm ci --ignore-scripts
+      - name: Apply reviewed dependency postinstall patches
+        run: |
+          npm run postinstall
+          npm run postinstall --workspace=mobile
+      - name: Bootstrap disposable PostgreSQL schema
+        run: npm run db:bootstrap --workspace=backend
+      - name: Verify all pinned NERDC source bundles in read-only dry run
+        run: |
+          npm run db:nerdc-source-material --workspace backend > "$RUNNER_TEMP/nerdc-source-dry-run.json"
+          node --input-type=module - "$RUNNER_TEMP/nerdc-source-dry-run.json" <<'NODE'
+          import fs from 'node:fs';
+          const raw = fs.readFileSync(process.argv[2], 'utf8');
+          const jsonStart = raw.indexOf('{');
+          if (jsonStart < 0) throw new Error('NERDC dry-run did not emit a JSON report.');
+          const report = JSON.parse(raw.slice(jsonStart));
+          if (report.mode !== 'DRY_RUN_READ_ONLY' || !Array.isArray(report.result) || report.result.length !== 29) {
+            throw new Error('Expected all 29 fingerprint-pinned NERDC packages in the source dry run.');
+          }
+          const topicCount = report.result.reduce((sum, row) => sum + Number(row.topic_count || 0), 0);
+          if (topicCount !== 426) throw new Error('Expected 426 verified NERDC topics; found ' + topicCount);
+          const blocked = report.result.filter(row => row.status !== 'ready_to_stage');
+          if (blocked.length) throw new Error('NERDC dry run found a non-ready package: ' + JSON.stringify(blocked));
+          NODE
+      - name: Verify NERDC preview authentication, isolation and no raw source leakage
+        run: node --import tsx --test tests/backend-student-nerdc-preview.db.test.mts
+      - name: Typecheck backend and mobile
+        run: |
+          ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
+          ./node_modules/.bin/tsc --noEmit -p mobile/tsconfig.json
