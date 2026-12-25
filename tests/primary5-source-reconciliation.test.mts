@@ -79,5 +79,5 @@ test('P5 Yoruba/Hausa/Igbo intake remains partial and is not treated as approved
   assert.match(finding, /PARTIAL INTAKE ONLY/);
   assert.match(finding, /PDF absent from supplied ZIP/);
   assert.match(finding, /Full ordered topic\/subtopic extraction/);
-  assert.doesNotMatch(finding, /subject completion/i);
+  assert.match(finding, /NOT SUBJECT COMPLETION/);
 });
