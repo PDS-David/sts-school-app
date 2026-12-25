@@ -70,6 +70,7 @@ test('every JSS2 preview topic is present in its fingerprint-matched source TOC 
     JSS2_TRADE_LIVESTOCK: 3,
     JSS2_TRADE_BEAUTY: 4,
     JSS2_TRADE_HORTICULTURE: 6,
+    JSS2_TRADE_HARDWARE_GSM: 5,
   };
   const words = (value: string) => value.toLowerCase()
     .replace(/[ọ]/g, 'o').replace(/[ẹ]/g, 'e').replace(/[ṣ]/g, 's')
@@ -80,7 +81,7 @@ test('every JSS2 preview topic is present in its fingerprint-matched source TOC 
     if (item.source_id.startsWith('JSS2_TRADE_')) {
       const slot = tradeSlots[item.source_id];
       assert.ok(slot, 'unexpected trade source ' + item.source_id);
-      sourcePath = '../docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_' + slot + '_SOURCE.txt';
+      sourcePath = item.source_id === 'JSS2_TRADE_HARDWARE_GSM' ? '../docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_HARDWARE_GSM_SOURCE.txt' : '../docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_' + slot + '_SOURCE.txt';
     } else {
       const subjectId = item.source_id.replace(/^JSS2_/, '');
       sourcePath = '../docs/curriculum/jss1-jss2-revised/extraction/raw-text/JSS2_' + subjectId + '.txt';
