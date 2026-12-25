@@ -27,8 +27,24 @@
 | Mathematics | 10 | 10 | 5 |
 | Physical & Health Education | 9 | 10 | 9 |
 | Social Studies | 10 | 9 | 19 |
+| **Term totals** | **92** | **79** | **90** |
 
 A dash means the crosswalk has no published rows for that subject/term bucket; it is not a claim that the school has formally decided the subject is not offered in that term. The source archive and original documents must be checked before classifying a gap.
+
+The current source-coverage baseline identifies four P2 source cells with no retained authoritative source document:
+
+- Agricultural Science — First Term
+- Agricultural Science — Second Term
+- Basic Technology — Second Term
+- Home Economics — Third Term
+
+These remain unresolved. Recover the original documents or obtain the owner's explicit confirmation that the subject is not offered in that term. Do not fill them with NERDC topics, copied content from another class, or invented weekly material.
+
+The 49-member source register reconciles to 30 canonical live source buckets (261 published topic rows), 17 byte-identical archive-member aliases and two excluded PHE duplicate files. The member-level verification script `scripts/verify-primary2-source-archive.py` now checks the 52-entry archive, all 49 document hashes, and these reconciliation totals. Its GitHub Actions run is still pending; the earlier run verifies the outer archive SHA and ZIP integrity only.
+
+The P2-specific live verification script `backend/src/db/primary2/verifyLegacyCurriculum.ts` runs a repeatable, read-only database transaction and compares the current P2 rows with the 261-row crosswalk. It verifies IDs, subject, term, order, titles, source filenames, source-reference presence/length and optional metadata. It reports the four source gaps and cannot write to the database. It has not yet been run against production.
+
+**Import decision:** the existing crosswalk already records 261 published P2 legacy topics. Do not re-import these rows or create duplicate topics. The correct next production action is read-only verification. No P2 legacy apply operation is provided while the four source cells remain unresolved; any future additions require source recovery, a reviewed P2-only plan, a fresh verified backup and separate owner approval.
 
 ## Separate NERDC reference curriculum
 
@@ -41,6 +57,6 @@ The revised NERDC Primary 2 source-status register now has **11 topic/outcome-ve
 3. Reconcile every extracted source file, subject, term, topic count, exact duplicate and exclusion against the hash register and live crosswalk.
 4. Review all parser blockers and source anomalies; do not invent missing topics or term assignments.
 5. Produce a source-backed P2 reconciliation report and tests.
-6. Prepare a P2-only guarded import plan; production import remains prohibited until a separate owner approval follows review of the plan and backup evidence.
+6. Run the P2-only read-only production verification; do not re-import the 261 existing rows. Any future write requires source-gap resolution, a reviewed P2-only plan, a fresh verified backup and separate owner approval.
 
 **Status:** intake preparation in progress. No production database writes, migrations, curriculum activation or deployment are part of this workstream.
