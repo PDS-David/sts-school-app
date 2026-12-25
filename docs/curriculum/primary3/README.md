@@ -11,7 +11,7 @@
 
 ## Read-only production baseline
 
-The connected production database `sts_school_db_2` returned **226 Primary 3 topics across 10 subjects**, with no missing source references. Term totals are First 76, Second 72, Third 78. Every live row maps to an exact Primary 3 / subject / term / basename / SHA-256 source entry in the committed archive hash register. The 226-row crosswalk is in `P3_LIVE_TOPIC_SOURCE_CROSSWALK_20261225.csv`; its source-bucket register is `P3_SOURCE_RECONCILIATION_20261225.csv`.
+The connected production database `sts_school_db_2` returned **226 Primary 3 topics across 10 subjects**, with no missing source references. Term totals are First 76, Second 72, Third 78. Every live row maps to an exact Primary 3 / subject / term / basename / SHA-256 source entry in the committed archive hash register. The 226-row crosswalk is in `P3_LIVE_TOPIC_SOURCE_CROSSWALK_20261225.csv`; its source-bucket register is `P3_SOURCE_RECONCILIATION_20261225.csv`, and the two excluded Home Economics duplicate entries are in `P3_SOURCE_EXCLUSIONS_20261225.csv`.
 
 The 43 source-register entries reconcile to 27 unique document hashes. Two Home Economics Second-Term entries are excluded because they are byte-identical to the Primary 4 Home Economics Third-Term source; Primary 3 has no genuine Home Economics source in that archive. No P3 topic is sourced from either excluded file.
 
