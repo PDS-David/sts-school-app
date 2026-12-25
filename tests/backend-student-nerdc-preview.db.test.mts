@@ -5,7 +5,7 @@ import type { Server } from 'node:http';
 import express from 'express';
 import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
-import learningRouter from '../backend/src/routes/learning.js';
+import nerdcPreviewRouter from '../backend/src/routes/nerdcPreview.js';
 import { signAccess } from '../backend/src/utils/jwt.js';
 
 after(async () => {
@@ -90,7 +90,7 @@ test('student NERDC preview returns only staged packages for the authenticated s
 
     const app = express();
     app.use(express.json());
-    app.use('/learning', learningRouter);
+    app.use('/learning/nerdc', nerdcPreviewRouter);
     server = app.listen(0, '127.0.0.1');
     await new Promise<void>((resolve, reject) => {
       server!.once('listening', resolve);
