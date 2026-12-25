@@ -25,7 +25,7 @@ The 42 blocks comprise 20 existing rows that can be mapped to their original sou
 - Keep the Civic title/body discrepancies visible for owner review. The planner preserves existing Civic titles; it does not silently rename them.
 - Keep the revised NERDC package separate and staged. This plan changes only the former-scheme legacy topic records.
 
-The source sequence is not always the same as the printed week number. For example, Basic Science's combined Week 4/5 block is one lesson block; Week 6 and Week 7 are separate lessons. The sequence index follows the source block order, not a fabricated week allocation.
+The source sequence is not always the same as the printed week number. For example, Basic Science's combined Week 4/5 block is one lesson block; Week 6 and Week 7 are separate lessons. The sequence index follows the source block order, not a fabricated week allocation. Basic Technology's original extracted heading is misspelled `WEEH 10`; the source-hash-guarded resolver normalizes that exact marker to `WEEK 10` before splitting the Generating energy block.
 
 ## Safety checks
 
