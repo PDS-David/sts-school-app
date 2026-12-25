@@ -49,7 +49,7 @@ Verification run: [Primary 4 source alias verification](https://github.com/PDS-D
 The owner explicitly authorized release of the 152 content-present original topic records that have exact fingerprinted archive-member provenance. The runtime allowlist is recorded in `sourceManifest.json` as `owner_release_approval.topic_ids`; each of those records is marked `APPROVED_VERIFIED`. Student delivery still requires the exact class, subject, term, order, title, source-reference hash and archive fingerprint to match. This approval does not waive any provenance or identity check.
 
 - **152 topics released**: exact archive match plus content-present source reference.
-- **1 matched topic withheld**: Mathematics, First Term, topic ID 313, flagged `SHORT_SOURCE_REVIEW`.
+- **Mathematics, First Term, topic ID 313** remains excluded from the original-source allowlist because it is flagged `SHORT_SOURCE_REVIEW`; its separately approved archive-correction lesson remains deliverable and takes precedence over the short original export.
 - **95 unresolved topics remain withheld**: ambiguous, unmatched or too short for automated matching.
 - The 16 superseded outline/merged rows remain hidden under the existing suppression rules.
 - No production topic rows were imported, updated or deleted; release is a code-controlled student-delivery authorization only.
