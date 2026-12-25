@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SS1_NERDC_PREVIEW } from '../backend/src/data/nerdcPreviewSS1.js';
 
-test('SS1 read-only preview exposes every topic from the three fingerprint-verified official source bundles', async () => {
+test('SS1 read-only preview exposes every topic from the three fingerprint-verified official TOC records', async () => {
   const fingerprints = await readFile(new URL('../docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv', import.meta.url), 'utf8');
   const fingerprintRows = fingerprints.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
   const toc = JSON.parse(await readFile(new URL('../docs/curriculum/secondary/ss1/SS1_SOURCE_TOC_CATALOG.json', import.meta.url), 'utf8'));
