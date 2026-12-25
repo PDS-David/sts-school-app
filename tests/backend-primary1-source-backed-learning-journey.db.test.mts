@@ -33,7 +33,7 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
   const topicId = 636; // Existing live-register row: Primary 1 Basic Technology, third-term ENERGY.
   let studentId: string | undefined;
   let userId: string | undefined;
-  let subjectId: number | undefined;
+  let subjectId: number | undefined;\n  let createdSubject = false;
   let practiceSetId: string | undefined;
   let server: Server | undefined;
   let aiServer: Server | undefined;
@@ -75,11 +75,20 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
       }
     }
 
-    const { rows: subjectRows } = await query(
-      'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
-      ['primary', `P1 Source Journey ${suffix}`, `P1SJ-${suffix.slice(0, 8)}`],
+    const { rows: existingSubjects } = await query(
+      `SELECT id FROM subjects WHERE school_code=$1 AND lower(name)=lower($2) ORDER BY id LIMIT 1`,
+      ['primary', 'Basic Technology'],
     );
-    subjectId = Number(subjectRows[0].id);
+    if (existingSubjects[0]) {
+      subjectId = Number(existingSubjects[0].id);
+    } else {
+      const { rows: subjectRows } = await query(
+        'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
+        ['primary', 'Basic Technology', `P1BT-${suffix.slice(0, 8)}`],
+      );
+      subjectId = Number(subjectRows[0].id);
+      createdSubject = true;
+    }
 
     const { rows: userRows } = await query(
       `INSERT INTO users(username,password_hash,role,full_name,school_code,assigned_class,is_active,pending_admin_review)
@@ -197,7 +206,7 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
     const subjectsResponse = await get(`${learningUrl}/subjects`);
     assert.equal(subjectsResponse.status, 200);
     const subjectPayload = await subjectsResponse.json() as { subjects: Array<{ id: number; name: string }> };
-    assert.ok(subjectPayload.subjects.some(item => item.id === subjectId));
+    assert.ok(subjectPayload.subjects.some(item => item.id === subjectId && item.name === 'Basic Technology'));
 
     const topicsResponse = await get(`${learningUrl}/topics?subject_id=${subjectId}`);
     assert.equal(topicsResponse.status, 200);
@@ -226,7 +235,7 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
 
     const practiceResponse = await post(`${started.baseUrl}/class-practice/sets`, {
       topic_id: topicId, class_name: 'Primary 1', subject_id: subjectId,
-      subject_name: `P1 Source Journey ${suffix}`, topic_title: 'ENERGY',
+      subject_name: 'Basic Technology', topic_title: 'ENERGY',
     });
     assert.equal(practiceResponse.status, 201);
     const practicePayload = await practiceResponse.json() as { set: { id: string }; questions: Array<{ id: string }> };
@@ -298,7 +307,7 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
       await query('DELETE FROM students WHERE id=$1', [studentId]);
     }
     await query('DELETE FROM topics WHERE id=$1', [topicId]);
-    if (subjectId) await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
+    if (createdSubject && subjectId) await query('DELETE FROM subjects WHERE id=$1', [subjectId]);
     if (userId) await query('DELETE FROM users WHERE id=$1', [userId]);
   }
 });
