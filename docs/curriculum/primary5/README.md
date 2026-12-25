@@ -8,7 +8,7 @@
 - SHA-256: `1cb76583aaa8ecf145e1cd394a3c72be06c34432f625b45c61f6d3af4fe8e4b4`
 - Size: 96,065,143 bytes
 - Prior archive integrity run: GitHub Actions [46352792072](https://github.com/PDS-David/sts-school-app/actions/runs/46352792072) verified all six Primary 1–6 archive fingerprints and ZIP integrity. The Primary 5 archive has 46 ZIP members, 42 Word-document entries, 30 unique Word-document hashes and three nested term archives.
-- The Primary 5 source hash register has 42 document entries. Duplicate entries are aliases, not additional source lessons.
+- The Primary 5 source hash register has 42 registered curriculum-document entries. The ZIP also contains one transient Microsoft Office lock file (`~$Y 5 Maths Ist term.docx`), which is excluded from curriculum parsing and hash matching. Duplicate registered entries are aliases, not additional source lessons.
 
 ## Production baseline — read-only, 25 December 2026
 
