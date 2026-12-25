@@ -178,12 +178,8 @@ jobs:
           npm run db:nerdc-source-material --workspace backend -- --apply > "$RUNNER_TEMP/nerdc-preview-stage.json"
           test -s "$RUNNER_TEMP/nerdc-preview-stage.json"
           docker run --rm --env DATABASE_URL postgres:18 sh -ceu '
-            psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -c "
-              DO \$\$ BEGIN
-                IF EXISTS (SELECT 1 FROM nerdc_curriculum_packages WHERE status <> concat(chr(83),chr(84),chr(65),chr(71),chr(69),chr(68))) THEN
-                  RAISE EXCEPTION ''NERDC preview staging unexpectedly activated or retired a package.'';
-                END IF;
-              END \$\$;"
+            non_staged="$(psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM nerdc_curriculum_packages WHERE status <> concat(chr(83),chr(84),chr(65),chr(71),chr(69),chr(68))")"
+            test "$non_staged" = "0"
             psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 -c "
               SELECT status || chr(124) || class_name || chr(124) || count(*) || chr(124) || sum(topic_count)
               FROM nerdc_curriculum_packages
