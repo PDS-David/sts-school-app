@@ -80,9 +80,27 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
     return groups;
   }, []);
 
+  // For Primary 4, combine any reviewed staged records with the fingerprinted
+  // static reference bundles for subjects that have not yet been staged.
+  if (student.class_name === 'Primary 4') {
+    staticPackages.forEach((item, index) => {
+      if (subjects.some((group: any) => group.source_id === item.source_id || group.subject_name === item.subject_name)) return;
+      subjects.push({
+        package_id: -(100 + index),
+        subject_name: item.subject_name,
+        source_id: item.source_id,
+        source_title: item.source_title,
+        edition: item.edition,
+        source_url: item.source_url,
+        source_sha256: item.source_sha256,
+        topics: item.topics,
+      });
+    });
+  }
+
   return res.json({
     mode: 'PREVIEW_ONLY',
-    notice: 'These are staged NERDC curriculum topics for reference only. They are not the active school curriculum and do not affect lessons, assessments or progress.',
+    notice: 'These are source-verified or reviewed NERDC curriculum topics for reference only. They are not the active school curriculum and do not affect lessons, assessments or progress.',
     class_name: student.class_name,
     subjects,
   });
