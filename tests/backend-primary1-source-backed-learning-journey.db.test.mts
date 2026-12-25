@@ -30,7 +30,7 @@ async function startServer(): Promise<{ server: Server; baseUrl: string }> {
 test('authenticated Primary 1 learner journey for live topic 636 is grounded in the original former-scheme source archive', async () => {
   const suffix = randomUUID();
   const username = `p1-source-journey-${suffix}`;
-  const topicId = 636; // Existing live-register row: Primary 1 Basic Technology, third-term ENERGY.
+  const liveTopicId = 636; // Existing live-register row: Primary 1 Basic Technology, third-term ENERGY.\n  const topicId = 2_000_000_000 + Math.floor(Math.random() * 100_000); // Isolated disposable-DB key.
   let studentId: string | undefined;
   let userId: string | undefined;
   let subjectId: number | undefined;
@@ -55,6 +55,14 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
     const sourceDocument = extraction.documents.find(item => item.basename === 'PRY 1 Basci tech. third term.doc');
     assert.ok(sourceDocument, 'the original third-term Basic Technology source document is present');
     assert.equal(sourceDocument.sha256, '7fd9e6b5fa0b85ceb3b8cc2df2bf8e7eff4b7d4beea86132c22d09cce318a351');
+    const liveRegister = await readFile(new URL('../docs/curriculum/primary1-completion/ALTERNATIVE_SCHEME_PRIMARY1_LIVE_TOPIC_REGISTER.csv', import.meta.url), 'utf8');
+    const liveRegisterRow = liveRegister.split(/\r?\n/).find(line => line.startsWith(`${liveTopicId},`));
+    assert.ok(liveRegisterRow, 'live topic 636 is present in the authoritative Primary 1 source register');
+    const [registeredId, registeredClass, registeredSubject, registeredTerm, registeredOrder, registeredTitle, registeredSourceFile, , registeredSourceSha] = liveRegisterRow.split(',');
+    assert.deepEqual(
+      [registeredId, registeredClass, registeredSubject, registeredTerm, registeredOrder, registeredTitle, registeredSourceFile, registeredSourceSha],
+      ['636', 'Primary 1', 'Basic Technology', '3rd Term', '1', 'ENERGY', 'PRY 1 Basci tech. third term.doc', sourceDocument.sha256],
+    );
     const weekTwoStart = sourceDocument.text.search(/WEEK\s*2/i);
     assert.ok(weekTwoStart > 0, 'the original week 2 boundary is present');
     const sourceMaterial = sourceDocument.text.slice(0, weekTwoStart).trim();
@@ -78,14 +86,14 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
 
     const { rows: existingSubjects } = await query(
       `SELECT id FROM subjects WHERE school_code=$1 AND lower(name)=lower($2) ORDER BY id LIMIT 1`,
-      ['primary', 'Basic Technology'],
+      ['primary', registeredSubject],
     );
     if (existingSubjects[0]) {
       subjectId = Number(existingSubjects[0].id);
     } else {
       const { rows: subjectRows } = await query(
         'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
-        ['primary', 'Basic Technology', `P1BT-${suffix.slice(0, 8)}`],
+        ['primary', registeredSubject, `P1BT-${suffix.slice(0, 8)}`],
       );
       subjectId = Number(subjectRows[0].id);
       createdSubject = true;
@@ -115,8 +123,8 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
 
     await query(
       `INSERT INTO topics(id,school_code,subject_id,class_name,title,term_label,order_index,source_reference,source_file)
-       VALUES($1,'primary',$2,'Primary 1','ENERGY','3rd Term',1,$3,'PRY 1 Basci tech. third term.doc')`,
-      [topicId, subjectId, sourceMaterial],
+       VALUES($1,'primary',$2,'Primary 1',$4,$5,$6,$3,$7)`,
+      [topicId, subjectId, sourceMaterial, registeredTitle, registeredTerm, Number(registeredOrder), registeredSourceFile],
     );
 
     const generatedLesson = {
@@ -207,7 +215,7 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
     const subjectsResponse = await get(`${learningUrl}/subjects`);
     assert.equal(subjectsResponse.status, 200);
     const subjectPayload = await subjectsResponse.json() as { subjects: Array<{ id: number; name: string }> };
-    assert.ok(subjectPayload.subjects.some(item => item.id === subjectId && item.name === 'Basic Technology'));
+    assert.ok(subjectPayload.subjects.some(item => item.id === subjectId && item.name === registeredSubject));
 
     const topicsResponse = await get(`${learningUrl}/topics?subject_id=${subjectId}`);
     assert.equal(topicsResponse.status, 200);
@@ -236,7 +244,7 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
 
     const practiceResponse = await post(`${started.baseUrl}/class-practice/sets`, {
       topic_id: topicId, class_name: 'Primary 1', subject_id: subjectId,
-      subject_name: 'Basic Technology', topic_title: 'ENERGY',
+      subject_name: registeredSubject, topic_title: registeredTitle,
     });
     assert.equal(practiceResponse.status, 201);
     const practicePayload = await practiceResponse.json() as { set: { id: string }; questions: Array<{ id: string }> };
