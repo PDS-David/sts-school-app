@@ -10,9 +10,9 @@ test('JSS2 preview contains every fingerprinted NERDC subject with a verified co
   const verificationRows = verification.trim().split(/\r?\n/).slice(1);
   const manifestRows = manifest.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
   const registerRows = register.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
-  assert.equal(JSS2_NERDC_PREVIEW.length, 18);
-  assert.equal(verificationRows.length, 18, 'all listed JSS2 PDFs must have a verification record');
-  assert.equal(JSS2_NERDC_PREVIEW.filter(item => item.source_id.startsWith('JSS2_TRADE_')).length, 5);
+  assert.equal(JSS2_NERDC_PREVIEW.length, 19);
+  assert.equal(verificationRows.length, 19, 'all listed JSS2 PDFs must have a verification record');
+  assert.equal(JSS2_NERDC_PREVIEW.filter(item => item.source_id.startsWith('JSS2_TRADE_')).length, 6);
   const ids = new Set();
   let totalTopics = 0;
   for (const item of JSS2_NERDC_PREVIEW) {
@@ -40,7 +40,7 @@ test('JSS2 preview contains every fingerprinted NERDC subject with a verified co
     assert.ok(item.topics.every(topic => !('source_material' in topic) && !('term_allocation' in topic)));
     totalTopics += item.topics.length;
   }
-  assert.equal(totalTopics, 307);
+  assert.equal(totalTopics, 322);
 });
 
 test('JSS2 missing-source register distinguishes the one unresolved trade slot from non-listed subject options', async () => {
@@ -50,13 +50,17 @@ test('JSS2 missing-source register distinguishes the one unresolved trade slot f
   for (const id of ['TRADE_SOLAR_PV', 'TRADE_FASHION', 'TRADE_LIVESTOCK', 'TRADE_BEAUTY', 'TRADE_HORTICULTURE']) {
     assert.equal(rowFor(id)?.[8], 'CANDIDATE_TOC_EXTRACTED_REVIEW_PENDING', id);
   }
-  assert.equal(rowFor('TRADE_HARDWARE_GSM')?.[8], 'OPEN', 'the only unresolved JSS2 trade listing slot');
+  assert.equal(rowFor('TRADE_HARDWARE_GSM')?.[8], 'CANDIDATE_TOC_EXTRACTED_REVIEW_PENDING', 'owner-supplied PDF resolves the retrieval gap; review remains pending');
   for (const id of ['IGBO', 'FRENCH', 'ARABIC']) {
     assert.equal(rowFor(id)?.[8], 'NOT_LISTED_ON_OFFICIAL_JSS2_SUBJECT_INDEX', id);
   }
   const slotFiveProbe = await readFile(new URL('../docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_5_PROBE.txt', import.meta.url), 'utf8');
   assert.match(slotFiveProbe, /HTTP status: 200/);
   assert.match(slotFiveProbe, /no directly published PDF returned/);
+  const supplied = JSS2_NERDC_PREVIEW.find(item => item.source_id === 'JSS2_TRADE_HARDWARE_GSM');
+  assert.ok(supplied);
+  assert.equal(supplied.topics.length, 15);
+  assert.equal(supplied.source_sha256, '9d00c227b3d8cd80c91c337379deff5e5501a9f789199d58b1c298ed7c49da52');
 });
 
 test('every JSS2 preview topic is present in its fingerprint-matched source TOC evidence', async () => {
@@ -66,6 +70,7 @@ test('every JSS2 preview topic is present in its fingerprint-matched source TOC 
     JSS2_TRADE_LIVESTOCK: 3,
     JSS2_TRADE_BEAUTY: 4,
     JSS2_TRADE_HORTICULTURE: 6,
+    JSS2_TRADE_HARDWARE_GSM: 5,
   };
   const words = (value: string) => value.toLowerCase()
     .replace(/[ọ]/g, 'o').replace(/[ẹ]/g, 'e').replace(/[ṣ]/g, 's')
@@ -76,7 +81,7 @@ test('every JSS2 preview topic is present in its fingerprint-matched source TOC 
     if (item.source_id.startsWith('JSS2_TRADE_')) {
       const slot = tradeSlots[item.source_id];
       assert.ok(slot, 'unexpected trade source ' + item.source_id);
-      sourcePath = '../docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_' + slot + '_SOURCE.txt';
+      sourcePath = item.source_id === 'JSS2_TRADE_HARDWARE_GSM' ? '../docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_HARDWARE_GSM_SOURCE.txt' : '../docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_' + slot + '_SOURCE.txt';
     } else {
       const subjectId = item.source_id.replace(/^JSS2_/, '');
       sourcePath = '../docs/curriculum/jss1-jss2-revised/extraction/raw-text/JSS2_' + subjectId + '.txt';

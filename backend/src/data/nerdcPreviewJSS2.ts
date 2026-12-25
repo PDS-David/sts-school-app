@@ -2960,5 +2960,151 @@ export const JSS2_NERDC_PREVIEW = [
         "registered_learning_outcome": null
       }
     ]
+  },
+  {
+    "class_name": "JSS 2",
+    "subject_name": "Computer Hardware and GSM Repairs",
+    "source_id": "JSS2_TRADE_HARDWARE_GSM",
+    "source_title": "NEW REVISED BASIC EDUCATION CURRICULUM COMPUTER HARDWARE AND GSM REPAIRS JSS 2",
+    "edition": "September 2025",
+    "source_url": "owner-supplied-file:NERDC-TRADE5-computer hardware-JSS2-curriculum(1).pdf",
+    "source_sha256": "9d00c227b3d8cd80c91c337379deff5e5501a9f789199d58b1c298ed7c49da52",
+    "topics": [
+      {
+        "topic_index": 1,
+        "title": "Computer hardware and software",
+        "theme": "Fundamentals of Computer Hardware and GSM System",
+        "official_page": "1",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 2,
+        "title": "Internal Components of the Computer and Mobile Phone",
+        "theme": "Fundamentals of Computer Hardware and GSM System",
+        "official_page": "3",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 3,
+        "title": "External Components and Peripherals of a Computer",
+        "theme": "Fundamentals of Computer Hardware and GSM System",
+        "official_page": "4",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 4,
+        "title": "Functional Roles and Interactions of Hardware Components",
+        "theme": "Hardware Architecture, Specification, and Compatibility",
+        "official_page": "5",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 5,
+        "title": "Specification and Performance Analysis",
+        "theme": "Hardware Architecture, Specification, and Compatibility",
+        "official_page": "6",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 6,
+        "title": "Mobile phones servicing",
+        "theme": "Servicing of mobile phones",
+        "official_page": "7",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 7,
+        "title": "Mobile Phone Parts Replacement and Repair (I)",
+        "theme": "Servicing of mobile phones",
+        "official_page": "8",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 8,
+        "title": "Mobile Phone Parts Replacement and Repair (II)",
+        "theme": "Servicing of mobile phones",
+        "official_page": "9",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 9,
+        "title": "Mobile Phone Parts Replacement and Repair (III)",
+        "theme": "Servicing of mobile phones",
+        "official_page": "10",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 10,
+        "title": "Idea generation and evaluation in computer hardware and GSM repairs",
+        "theme": "Entrepreneurship in computer hardware and GSM Repairs",
+        "official_page": "11",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 11,
+        "title": "Bookkeeping in computer hardware and GSM repairs",
+        "theme": "Entrepreneurship in computer hardware and GSM Repairs",
+        "official_page": "12",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 12,
+        "title": "Inventory keeping in computer hardware and GSM repairs",
+        "theme": "Entrepreneurship in computer hardware and GSM Repairs",
+        "official_page": "13",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 13,
+        "title": "Budgeting in computer hardware and GSM repairs",
+        "theme": "Entrepreneurship in computer hardware and GSM Repairs",
+        "official_page": "14",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 14,
+        "title": "Enterprise management in computer hardware and GSM repairs",
+        "theme": "Entrepreneurship in computer hardware and GSM Repairs",
+        "official_page": "15",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 15,
+        "title": "Marketing strategies in computer hardware and GSM repair products and services",
+        "theme": "Entrepreneurship in computer hardware and GSM Repairs",
+        "official_page": "16",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      }
+    ]
   }
 ];
