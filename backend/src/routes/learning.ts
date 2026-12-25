@@ -1001,6 +1001,34 @@ router.get('/achievements/me', requireRole('student'), async (req, res) => {
 
 
 
+// Read-only preview of staged NERDC topics. These records are deliberately
+// separate from /subjects and /topics: they cannot enter lesson generation,
+// assessment, completion, sequencing or learner progress until separately activated.
+router.get('/nerdc/catalog', requirePerm('topics.read'), requireRole('student'), async (req, res) => {
+  const identity = await resolveAuthenticatedStudent(req.user!);
+  if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
+  const student = identity.student;
+  const { rows } = await query(
+    'SELECT p.id AS package_id, p.class_name, p.subject_name, p.source_id, p.source_title, p.edition, p.source_url, p.source_sha256, t.topic_index, t.title, t.theme, t.official_page, t.pdf_printed_page, t.learning_outcome, t.registered_learning_outcome FROM nerdc_curriculum_packages p JOIN nerdc_curriculum_topics t ON t.package_id=p.id WHERE p.school_code=$1 AND p.class_name=$2 AND p.status=$3 ORDER BY p.subject_name, p.source_id, t.topic_index',
+    [student.school_code, student.class_name, 'STAGED'],
+  );
+  res.set('Cache-Control', 'private, no-store, max-age=0');
+  const subjects = rows.reduce((groups: any[], row: any) => {
+    let group = groups.find(item => item.subject_name === row.subject_name && item.package_id === Number(row.package_id));
+    if (!group) {
+      group = { package_id: Number(row.package_id), subject_name: row.subject_name, source_id: row.source_id, source_title: row.source_title, edition: row.edition, source_url: row.source_url, source_sha256: row.source_sha256, topics: [] };
+      groups.push(group);
+    }
+    group.topics.push({ topic_index: Number(row.topic_index), title: row.title, theme: row.theme, official_page: row.official_page, pdf_printed_page: row.pdf_printed_page, learning_outcome: row.learning_outcome, registered_learning_outcome: row.registered_learning_outcome });
+    return groups;
+  }, []);
+  return res.json({
+    mode: 'PREVIEW_ONLY',
+    notice: 'These are staged NERDC curriculum topics for reference only. They are not the active school curriculum and do not affect lessons, assessments or progress.',
+    class_name: student.class_name,
+    subjects,
+  });
+});
 // Keep subject discovery aligned with the student topic-delivery projection; the school-wide catalogue is not an availability source.
 router.get('/subjects', requirePerm('topics.read'), requireRole('student'), async (req, res) => {
   const user = req.user!;
