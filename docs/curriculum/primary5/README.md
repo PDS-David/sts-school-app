@@ -39,7 +39,7 @@ These are source gaps, not permission to borrow Primary 3/4/6 material or assign
 
 ## Concise PHE source references
 
-Three Primary 5 Physical & Health Education Third-Term references are shorter than 60 characters (topic IDs 197, 204 and 205). Their stored text contains actual topic-specific source headings/content, including martial arts/judo, ways of taking drugs, and alcohol/tobacco. They are **not** week-only markers and are retained. Do not apply a blanket minimum-character rule that would hide these lessons.
+Three Primary 5 Physical & Health Education Third-Term references are shorter than 60 characters (topic IDs 197, 204 and 205). Topic 197 contains a brief martial-arts/judo outline and remains deliverable. Topics 204 (ways of taking drugs) and 205 (alcohol and tobacco) contain only week/topic headings, with no teachable body; they remain in the audit database but are withheld from student/parent subject discovery, topic lists, lesson, asset and progress endpoints. Do not apply a blanket minimum-character rule: make this narrow decision against the exact two source rows.
 
 ## Separate NERDC language intake
 
