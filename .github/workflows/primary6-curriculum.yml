@@ -36,11 +36,17 @@ jobs:
           python-version: '3.12'
       - name: Verify original Primary 6 archive and all registered source hashes
         run: python scripts/verify-primary6-source-archive.py --report "$RUNNER_TEMP/p6-archive-verification.json"
+      - name: Install legacy Word document text extractor
+        run: sudo apt-get update && sudo apt-get install -y antiword
+      - name: Inspect every concise Primary 6 source reference against its original document
+        run: python scripts/inspect-primary6-short-sources.py --report "$RUNNER_TEMP/p6-short-source-context.json"
       - name: Upload Primary 6 verification evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: primary6-curriculum-verification-${{ github.run_id }}
-          path: ${{ runner.temp }}/p6-archive-verification.json
+          path: |
+            ${{ runner.temp }}/p6-archive-verification.json
+            ${{ runner.temp }}/p6-short-source-context.json
           if-no-files-found: warn
           retention-days: 14
