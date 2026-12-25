@@ -943,7 +943,8 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
   const { rows: rawRows } = await query(sql, params);
   // Keep four P6-labelled records from the byte-identical P2-named Social Studies
   // source in the audit database, but do not expose them as P2 student/parent topics.
-  const deliveryRows = viewerClasses
+  const learnerView = user.role === 'student' || user.role === 'parent';
+  const deliveryRows = learnerView
     ? rawRows.filter((row: any) => !isPrimary2MislabelledP6Topic(row))
     : rawRows;
   // Subject-specific delivery corrections are applied before any topic payload reaches a learner.
