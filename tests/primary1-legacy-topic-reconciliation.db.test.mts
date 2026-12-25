@@ -21,52 +21,6 @@ async function buildPlannedRows(): Promise<Primary1PlannedLegacyTopic[]> {
   return buildPrimary1PlannedLegacyTopics(extraction);
 }
 
-async function buildPlannedRows(): Promise<Primary1PlannedLegacyTopic[]> {
-  const extractionPath = new URL('../artifacts/primary1-source-extraction/primary1-source-extraction.json', import.meta.url);
-  const extraction = JSON.parse(await readFile(extractionPath, 'utf8')) as {
-    archive_sha256: string;
-    documents: Array<{ basename: string; sha256: string; text: string }>;
-  };
-  assert.equal(extraction.archive_sha256, 'ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0');
-
-  const sources = [
-    { file: 'PRY 1 ENGLISH IST TERM(1).doc', subject: 'English Language', term: '1st Term', hash: hashes.english, count: 10 },
-    { file: 'PRY 1 BASIC SCI IST TERM.doc', subject: 'Basic Science', term: '1st Term', hash: hashes.science, count: 9 },
-    { file: 'PRY 1 CCA IST TERM.doc', subject: 'Cultural & Creative Arts', term: '1st Term', hash: hashes.cca, count: 5 },
-    { file: 'PRY 1 Civic 3rd term.doc', subject: 'Civic Education', term: '3rd Term', hash: hashes.civic, count: 10 },
-    { file: 'PRY 1 Basci tech. third term.doc', subject: 'Basic Technology', term: '3rd Term', hash: hashes.technology, count: 8 },
-  ] as const;
-
-  const planned: Primary1PlannedLegacyTopic[] = [];
-  for (const source of sources) {
-    const matches = extraction.documents.filter(document => document.basename === source.file);
-    assert.equal(matches.length, 1, `exactly one extracted source document exists for ${source.file}`);
-    const document = matches[0];
-    assert.equal(document.sha256, source.hash, `original source fingerprint for ${source.file}`);
-    const resolved = applyPrimarySourceTextResolution(source.file, document.text, document.sha256);
-    const parsed = parseTopics(resolved)
-      .map(topic => resolvePrimaryParsedTopic(source.file, topic))
-      .filter((topic): topic is ParsedTopic => topic !== null);
-    assert.equal(parsed.length, source.count, `separate source block count for ${source.file}`);
-
-    parsed.forEach((topic, index) => {
-      assert.ok(topic.title.trim());
-      assert.ok(topic.body.trim().length > 100);
-      planned.push({
-        subjectName: source.subject,
-        termLabel: source.term,
-        sourceFile: source.file,
-        sourceSha256: document.sha256,
-        sequence: index + 1,
-        weekLabel: topic.weekLabel,
-        title: topic.title,
-        sourceReference: topic.body,
-      });
-    });
-  }
-  return planned;
-}
-
 function existingFixture(
   subjectName: string,
   termLabel: string,
