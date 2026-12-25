@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - curriculum/primary2-completion-20261225
+      - fix/primary2-mvp-curriculum-guard-20261225
     paths:
       - 'docs/curriculum/source-archives/primary/BASIC_TWO-20260507T065903Z-3-001.zip'
       - 'docs/curriculum/primary1-6/PRIMARY1_6_SOURCE_HASHES.csv'
@@ -21,6 +22,9 @@ on:
       - 'scripts/verify-primary2-source-archive.py'
       - 'backend/src/db/ingestTopics.ts'
       - 'backend/src/db/primaryCurriculumResolutions.ts'
+      - 'backend/src/routes/learning.ts'
+      - 'backend/src/utils/primary2MvpDelivery.ts'
+      - 'tests/primary2-mvp-delivery.test.mts'
       - '.github/workflows/primary2-legacy-curriculum-intake.yml'
   pull_request:
     paths:
@@ -39,6 +43,9 @@ on:
       - 'docs/curriculum/primary1-6/PRIMARY1_6_SOURCE_HASHES.csv'
       - 'backend/src/db/ingestTopics.ts'
       - 'backend/src/db/primaryCurriculumResolutions.ts'
+      - 'backend/src/routes/learning.ts'
+      - 'backend/src/utils/primary2MvpDelivery.ts'
+      - 'tests/primary2-mvp-delivery.test.mts'
       - '.github/workflows/primary2-legacy-curriculum-intake.yml'
 
 permissions:
@@ -139,7 +146,7 @@ jobs:
 
       - name: Run Primary source inventory regression tests
         working-directory: backend
-        run: node --import tsx --test ../tests/primary1-6-source-inventory.test.mts ../tests/primary-subject-resolutions.test.mts ../tests/primary2-source-reconciliation.test.mts ../tests/primary2-live-crosswalk.test.mts ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts
+        run: node --import tsx --test ../tests/primary1-6-source-inventory.test.mts ../tests/primary-subject-resolutions.test.mts ../tests/primary2-source-reconciliation.test.mts ../tests/primary2-live-crosswalk.test.mts ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts ../tests/primary2-mvp-delivery.test.mts
 
       - name: Build backend
         run: npm run build --prefix backend
