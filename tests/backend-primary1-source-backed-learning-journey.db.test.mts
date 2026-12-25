@@ -224,7 +224,7 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
     const topicsResponse = await get(`${learningUrl}/topics?subject_id=${subjectId}`);
     assert.equal(topicsResponse.status, 200);
     const topicPayload = await topicsResponse.json() as { topics: Array<{ id: number; title: string; source_reference?: string }> };
-    assert.deepEqual(topicPayload.topics.map(item => ({ id: item.id, title: item.title })), [{ id: topicId, title: 'Generating energy' }]);
+    assert.deepEqual(topicPayload.topics.map(item => ({ id: item.id, title: item.title })), [{ id: topicId, title: registeredTitle }]);
     assert.equal('source_reference' in topicPayload.topics[0], false, 'raw source text is not exposed in the student topic list');
 
     const lessonResponse = await post(`${learningUrl}/topics/${topicId}/lesson`);
