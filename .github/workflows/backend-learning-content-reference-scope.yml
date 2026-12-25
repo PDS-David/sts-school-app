@@ -32,6 +32,7 @@ on:
       - "tests/primary1-curriculum-inventory.test.cjs"
       - "tests/primary1-former-scheme-archive.test.cjs"
       - ".github/workflows/backend-learning-content-reference-scope.yml"
+      - '.github/workflows/primary1-production-curriculum-import.yml'
 
 permissions:
   contents: read
@@ -69,6 +70,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Validate controlled production import workflow syntax
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/repo" -w /repo rhysd/actionlint:1.7.7 -color .github/workflows/primary1-production-curriculum-import.yml
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
