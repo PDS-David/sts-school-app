@@ -6,11 +6,8 @@ import { SS1_NERDC_PREVIEW } from '../backend/src/data/nerdcPreviewSS1.js';
 test('SS1 read-only preview exposes every topic from the three fingerprint-verified official source bundles', async () => {
   const fingerprints = await readFile(new URL('../docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv', import.meta.url), 'utf8');
   const fingerprintRows = fingerprints.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
-  const sourcePaths = {
-    SS1_ENGLISH: '../docs/curriculum/nerdc-source-material/SS1_ENGLISH.json',
-    SS1_BIOLOGY: '../docs/curriculum/nerdc-source-material/SS1_BIOLOGY.json',
-    SS1_DIGITAL_TECHNOLOGIES: '../docs/curriculum/nerdc-source-material/SS1_DIGITAL_TECHNOLOGIES.json',
-  } as const;
+  const toc = JSON.parse(await readFile(new URL('../docs/curriculum/secondary/ss1/SS1_SOURCE_TOC_CATALOG.json', import.meta.url), 'utf8'));
+  const sourcePaths = Object.fromEntries(toc.sources.map((source: { source_id: string }) => [source.source_id, source])) as Record<string, any>;
   assert.equal(SS1_NERDC_PREVIEW.length, 3);
   const ids = new Set<string>();
   let total = 0;
@@ -19,9 +16,8 @@ test('SS1 read-only preview exposes every topic from the three fingerprint-verif
     assert.equal(item.edition, 'October 2025');
     assert.ok(!ids.has(item.source_id), 'duplicate SS1 source id ' + item.source_id);
     ids.add(item.source_id);
-    const path = sourcePaths[item.source_id as keyof typeof sourcePaths];
-    assert.ok(path, 'unexpected SS1 source id ' + item.source_id);
-    const source = JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
+    const source = sourcePaths[item.source_id];
+    assert.ok(source, 'unexpected SS1 source id ' + item.source_id);
     assert.equal(item.subject_name, source.subject);
     assert.equal(item.source_title, source.source_title);
     assert.equal(item.source_url, source.source_url);
