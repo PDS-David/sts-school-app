@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import test, { after } from 'node:test';
 import { pool, query } from '../backend/src/db/pool.js';
-import { PRIMARY_SOURCE_TEXT_OVERRIDES } from '../backend/src/db/primarySourceTextOverrides.js';
 import { applyPrimarySourceTextResolution, resolvePrimaryParsedTopic } from '../backend/src/db/primaryCurriculumResolutions.js';
 import { parseTopics, type ParsedTopic } from '../backend/src/db/ingestTopics.js';
 import {
@@ -24,23 +24,50 @@ const hashes = {
   technology: '7fd9e6b5fa0b85ceb3b8cc2df2bf8e7eff4b7d4beea86132c22d09cce318a351',
 };
 
-function overrideRows(file: string, subjectName: string, hash: string): Primary1PlannedLegacyTopic[] {
-  const override = PRIMARY_SOURCE_TEXT_OVERRIDES.get(file);
-  assert.ok(override);
-  const source = applyPrimarySourceTextResolution(file, '', override.sourceSha256);
-  const parsed = parseTopics(source)
-    .map(topic => resolvePrimaryParsedTopic(file, topic))
-    .filter((topic): topic is ParsedTopic => topic !== null);
-  return parsed.map((topic, index) => ({
-    subjectName,
-    termLabel: '1st Term',
-    sourceFile: file,
-    sourceSha256: hash,
-    sequence: index + 1,
-    weekLabel: topic.weekLabel,
-    title: topic.title,
-    sourceReference: topic.body,
-  }));
+async function buildPlannedRows(): Promise<Primary1PlannedLegacyTopic[]> {
+  const extractionPath = new URL('../artifacts/primary1-source-extraction/primary1-source-extraction.json', import.meta.url);
+  const extraction = JSON.parse(await readFile(extractionPath, 'utf8')) as {
+    archive_sha256: string;
+    documents: Array<{ basename: string; sha256: string; text: string }>;
+  };
+  assert.equal(extraction.archive_sha256, 'ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0');
+
+  const sources = [
+    { file: 'PRY 1 ENGLISH IST TERM(1).doc', subject: 'English Language', term: '1st Term', hash: hashes.english, count: 10 },
+    { file: 'PRY 1 BASIC SCI IST TERM.doc', subject: 'Basic Science', term: '1st Term', hash: hashes.science, count: 9 },
+    { file: 'PRY 1 CCA IST TERM.doc', subject: 'Cultural & Creative Arts', term: '1st Term', hash: hashes.cca, count: 5 },
+    { file: 'PRY 1 Civic 3rd term.doc', subject: 'Civic Education', term: '3rd Term', hash: hashes.civic, count: 10 },
+    { file: 'PRY 1 Basci tech. third term.doc', subject: 'Basic Technology', term: '3rd Term', hash: hashes.technology, count: 8 },
+  ] as const;
+
+  const planned: Primary1PlannedLegacyTopic[] = [];
+  for (const source of sources) {
+    const matches = extraction.documents.filter(document => document.basename === source.file);
+    assert.equal(matches.length, 1, `exactly one extracted source document exists for ${source.file}`);
+    const document = matches[0];
+    assert.equal(document.sha256, source.hash, `original source fingerprint for ${source.file}`);
+    const resolved = applyPrimarySourceTextResolution(source.file, document.text, document.sha256);
+    const parsed = parseTopics(resolved)
+      .map(topic => resolvePrimaryParsedTopic(source.file, topic))
+      .filter((topic): topic is ParsedTopic => topic !== null);
+    assert.equal(parsed.length, source.count, `separate source block count for ${source.file}`);
+
+    parsed.forEach((topic, index) => {
+      assert.ok(topic.title.trim());
+      assert.ok(topic.body.trim().length > 100);
+      planned.push({
+        subjectName: source.subject,
+        termLabel: source.term,
+        sourceFile: source.file,
+        sourceSha256: document.sha256,
+        sequence: index + 1,
+        weekLabel: topic.weekLabel,
+        title: topic.title,
+        sourceReference: topic.body,
+      });
+    });
+  }
+  return planned;
 }
 
 function plannedFixture(
@@ -72,30 +99,6 @@ function existingFixture(
   };
 }
 
-function buildPlannedRows(): Primary1PlannedLegacyTopic[] {
-  const planned: Primary1PlannedLegacyTopic[] = [
-    ...overrideRows('PRY 1 ENGLISH IST TERM(1).doc', 'English Language', hashes.english),
-    ...overrideRows('PRY 1 BASIC SCI IST TERM.doc', 'Basic Science', hashes.science),
-    ...overrideRows('PRY 1 CCA IST TERM.doc', 'Cultural & Creative Arts', hashes.cca),
-  ];
-  const civicTitles = [
-    'Why study Civic Education','Democratic Rights',
-    'why study civic education Duration: 40 minutes','Civic Responsibilities Duration: 40 minutes',
-    'How to nurture and sustain democracy Duration: 40 minutes','Ruling parties in Nigeria',
-    'Importance of Civic Education','importance of civic education Duration: 40 minutes',
-    'public health enlightenment Duration: 40 minutes','why study civic education Duration: 40 minutes',
-  ];
-  civicTitles.forEach((title, index) => planned.push(plannedFixture(
-    'Civic Education','3rd Term','PRY 1 Civic 3rd term.doc',hashes.civic,index+1,`Week ${index+1}`,title,
-  )));
-  const technologyWeeks = [1,2,3,5,6,8,9,10];
-  const technologyTitles = ['ENERGY','ENERGY','ENERGY','USES OF LIGHT ENERGY','ENERGY','THINGS THAT PRODUCES ENERGY','SOUND ENERGY','Generating energy'];
-  technologyWeeks.forEach((week,index) => planned.push(plannedFixture(
-    'Basic Technology','3rd Term','PRY 1 Basci tech. third term.doc',hashes.technology,index+1,`Week ${week}`,technologyTitles[index],
-  )));
-  return planned;
-}
-
 function buildExistingFixtures(): Omit<Primary1ExistingLegacyTopic, 'id'>[] {
   const rows = [
     existingFixture('English Language','1st Term','PRY 1 ENGLISH IST TERM(1).doc',1,'Phonemic awareness 2','Week: 2\nTopic: Phonemic awareness 2'),
@@ -120,7 +123,7 @@ function buildExistingFixtures(): Omit<Primary1ExistingLegacyTopic, 'id'>[] {
 test('Primary 1 legacy source split applies atomically on a disposable database only', async () => {
   const className = `Primary 1 Reconciliation Test ${randomUUID()}`;
   const schoolCode = 'primary';
-  const plannedRows = buildPlannedRows();
+  const plannedRows = await buildPlannedRows();
   const fixtures = buildExistingFixtures();
   const subjectNames = [...new Set(fixtures.map(row => row.subjectName))];
   const subjectIdByName = new Map<string, number>();
