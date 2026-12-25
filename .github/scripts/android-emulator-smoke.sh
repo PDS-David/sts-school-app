@@ -129,6 +129,30 @@ if [ "$installed" -ne 1 ] || ! is_app_installed; then
   exit 1
 fi
 
+# TCG software emulation can report boot-complete while Android framework
+# services are still saturating the guest CPUs. Let the system settle before
+# launching the app so a host/guest startup storm is not mistaken for an app
+# startup regression. This is diagnostic stabilization, not a pass condition.
+echo "Waiting for Android framework CPU pressure to settle before app launch..."
+stable_samples=0
+for attempt in $(seq 1 18); do
+  pressure="$(timeout 10s adb shell cat /proc/pressure/cpu 2>/dev/null | awk '/^some / { for (i=1; i<=NF; i++) if ($i ~ /^avg10=/) { sub(/^avg10=/, "", $i); print $i; exit } }' | tr -d '\r')"
+  if [[ "$pressure" =~ ^[0-9]+([.][0-9]+)?$ ]] && awk -v p="$pressure" 'BEGIN { exit !(p <= 35.0) }'; then
+    stable_samples=$((stable_samples + 1))
+    if [ "$stable_samples" -ge 3 ]; then
+      echo "Android CPU pressure settled (avg10=$pressure%)."
+      break
+    fi
+  else
+    stable_samples=0
+    echo "Android CPU pressure remains elevated (avg10=${pressure:-unavailable}%)."
+  fi
+  sleep 5
+done
+if [ "$stable_samples" -lt 3 ]; then
+  echo "::warning::Android CPU pressure did not settle within 90 seconds; continuing so the app-startup/ANR evidence remains visible."
+fi
+
 # Capture the full launch window rather than relying only on Android's
 # circular log buffer, which expired before diagnostics in the prior run.
 adb logcat -c
