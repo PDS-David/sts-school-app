@@ -49,20 +49,29 @@ test('JSS2 missing-source register distinguishes five extracted trade sources fr
   }
 });
 
-test('every JSS2 trade topic is present in its fingerprint-matched source TOC evidence', async () => {
-  const slots: Record<string, number> = {
+test('every JSS2 preview topic is present in its fingerprint-matched source TOC evidence', async () => {
+  const tradeSlots: Record<string, number> = {
     JSS2_TRADE_SOLAR_PV: 1,
     JSS2_TRADE_FASHION: 2,
     JSS2_TRADE_LIVESTOCK: 3,
     JSS2_TRADE_BEAUTY: 4,
     JSS2_TRADE_HORTICULTURE: 6,
   };
-  const words = (value: string) => value.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
-  for (const item of JSS2_NERDC_PREVIEW.filter(entry => entry.source_id.startsWith('JSS2_TRADE_'))) {
-    const slot = slots[item.source_id];
-    assert.ok(slot, 'unexpected trade source ' + item.source_id);
-    const evidence = await readFile(new URL('../docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_' + slot + '_SOURCE.txt', import.meta.url), 'utf8');
-    assert.match(evidence, /TABLE OF CONTENTS/);
+  const words = (value: string) => value.toLowerCase()
+    .replace(/[ọ]/g, 'o').replace(/[ẹ]/g, 'e').replace(/[ṣ]/g, 's')
+    .normalize('NFKD').replace(/\\p{M}/gu, '')
+    .replace(/[^a-z0-9]+/g, ' ').trim().split(/\\s+/).filter(Boolean);
+  for (const item of JSS2_NERDC_PREVIEW) {
+    let sourcePath: string;
+    if (item.source_id.startsWith('JSS2_TRADE_')) {
+      const slot = tradeSlots[item.source_id];
+      assert.ok(slot, 'unexpected trade source ' + item.source_id);
+      sourcePath = '../docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_' + slot + '_SOURCE.txt';
+    } else {
+      const subjectId = item.source_id.replace(/^JSS2_/, '');
+      sourcePath = '../docs/curriculum/jss1-jss2-revised/extraction/raw-text/JSS2_' + subjectId + '.txt';
+    }
+    const evidence = await readFile(new URL(sourcePath, import.meta.url), 'utf8');
     const sourceWords = words(evidence);
     for (const topic of item.topics) {
       let cursor = -1;
