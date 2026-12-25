@@ -38,12 +38,14 @@ async function main() {
   const crosswalkPath = resolve(root, 'docs/curriculum/primary2/P2_LIVE_TOPIC_SOURCE_CROSSWALK_20261225.csv');
   const reconciliationPath = resolve(root, 'docs/curriculum/primary2/P2_LEGACY_SOURCE_RECONCILIATION_20261225.csv');
   const gapsPath = resolve(root, 'docs/curriculum/primary2/P2_LEGACY_SOURCE_GAPS_20261225.csv');
+  const inventoryPath = resolve(root, 'docs/curriculum/primary1-6/PRIMARY1_6_SOURCE_INVENTORY.json');
   const reportArg = process.argv.find(value => value.startsWith('--report='));
   const reportPath = reportArg ? resolve(reportArg.slice('--report='.length)) : undefined;
 
   const expected = parseCsv(readFileSync(crosswalkPath, 'utf8'));
   const reconciliation = parseCsv(readFileSync(reconciliationPath, 'utf8'));
   const gaps = parseCsv(readFileSync(gapsPath, 'utf8'));
+  const sourceInventory = JSON.parse(readFileSync(inventoryPath, 'utf8')) as { crossClassDuplicateGroups: Array<{ status: string; files: Array<{ class: string }> }> };
   if (expected.length !== 261 || expected.some(row => row.class_name !== 'Primary 2')) {
     throw new Error('P2 crosswalk must contain exactly 261 Primary 2 topic rows.');
   }
@@ -69,6 +71,33 @@ async function main() {
   }
   if (bucketCounts.size !== 30 || canonicalSources.size !== 30) {
     throw new Error('Expected exactly 30 canonical P2 source buckets.');
+  }
+
+  const shortSourceReferences = expected
+    .filter(row => Number(row.source_reference_characters) < 60)
+    .map(row => ({
+      topicId: row.live_topic_id,
+      subject: row.live_subject,
+      term: row.term_label,
+      order: Number(row.order_index),
+      title: row.topic_title,
+      sourceFile: row.live_source_file,
+      characters: Number(row.source_reference_characters),
+    }));
+  if (shortSourceReferences.length !== 15) {
+    throw new Error('Expected 15 short P2 source references for explicit review.');
+  }
+  const crossClassDuplicateOwnerDecisions = sourceInventory.crossClassDuplicateGroups.filter(group =>
+    group.status === 'OWNER_DECISION_REQUIRED' && group.files.some(file => file.class === 'Primary 2')
+  );
+  if (crossClassDuplicateOwnerDecisions.length !== 2) {
+    throw new Error('Expected the two documented P2 cross-class duplicate owner decisions to remain unresolved.');
+  }
+  const p6LabelledSocialRows = shortSourceReferences.filter(row =>
+    row.subject === 'Social Studies' && row.sourceFile === 'SOS PRIMARY 2 THIRD TERM.docx'
+  );
+  if (p6LabelledSocialRows.length !== 4) {
+    throw new Error('Expected four short P2 Social Studies rows in the P6-labelled duplicate source stream.');
   }
   for (const [key, count] of bucketCounts) {
     const source = canonicalSources.get(key);
@@ -165,6 +194,11 @@ async function main() {
     matchedRows: expected.length - mismatches.filter(row => row.topicId).length,
     sourceBuckets: bucketCounts.size,
     termCounts,
+    shortSourceReferenceCount: shortSourceReferences.length,
+    shortSourceReferences,
+    crossClassDuplicateOwnerDecisionCount: crossClassDuplicateOwnerDecisions.length,
+    crossClassDuplicateOwnerDecisions,
+    p6LabelledSocialRows,
     sourceMemberRecords: reconciliation.length,
     canonicalSourceBuckets: canonicalSources.size,
     sourceGaps: gaps.map(row => ({ subject: row.subject, term: row.term, status: row.status })),
