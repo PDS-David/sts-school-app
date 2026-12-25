@@ -66,7 +66,7 @@ jobs:
           else
             echo 'reactNativeArchitectures=x86_64' >> mobile/android/gradle.properties
           fi
-      - name: Set Gradle wrapper distribution timeout
+      - name: Pin and verify Gradle wrapper distribution
         working-directory: mobile/android
         run: |
           python - <<'PY'
@@ -78,14 +78,28 @@ jobs:
           match = re.search(r"^distributionUrl=(.+)$", text, re.MULTILINE)
           if not match:
               raise SystemExit("Generated Gradle wrapper has no distributionUrl")
-          print("Gradle distribution:", match.group(1).replace(r"\:", ":"))
-          if re.search(r"^networkTimeout=", text, re.MULTILINE):
-              text = re.sub(r"^networkTimeout=.*$", "networkTimeout=120000", text, flags=re.MULTILINE)
-          else:
-              text = text.rstrip() + "\nnetworkTimeout=120000\n"
+          actual_url = match.group(1).replace(r"\\:", ":")
+          expected_url = "https://services.gradle.org/distributions/gradle-9.3.1-bin.zip"
+          if actual_url != expected_url:
+              raise SystemExit(f"Unreviewed Gradle distribution URL: {actual_url}")
+          print("Verified Gradle distribution URL:", actual_url)
+
+          properties = {
+              "distributionSha256Sum": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
+              "networkTimeout": "120000",
+              "validateDistributionUrl": "true",
+          }
+          for key, value in properties.items():
+              pattern = rf"^{re.escape(key)}=.*$"
+              if re.search(pattern, text, re.MULTILINE):
+                  text = re.sub(pattern, f"{key}={value}", text, flags=re.MULTILINE)
+              else:
+                  text = text.rstrip() + f"\\n{key}={value}\\n"
           path.write_text(text)
-          if not re.search(r"^networkTimeout=120000$", path.read_text(), re.MULTILINE):
-              raise SystemExit("Gradle wrapper networkTimeout was not set")
+          final_text = path.read_text()
+          for key, value in properties.items():
+              if not re.search(rf"^{re.escape(key)}={re.escape(value)}$", final_text, re.MULTILINE):
+                  raise SystemExit(f"Gradle wrapper property {key} was not pinned")
           PY
       # A release APK embeds the JavaScript bundle. A debug build here includes
       # expo-dev-client and expects a Metro server, which CI does not run.
