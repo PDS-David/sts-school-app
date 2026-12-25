@@ -75,8 +75,6 @@ test('importer-supported sources are an explicit subset of the manifest with ide
   const p2CcaToc = parseCsv(read('docs/curriculum/primary1-6/NERDC_PRIMARY2_CCA_TOC.csv'));
   const p2SocialCitizenshipToc = parseCsv(read('docs/curriculum/primary1-6/NERDC_PRIMARY2_SOCIAL_AND_CITIZENSHIP_STUDIES_TOC.csv'));
   const ownerUploadAudit = {
-    P2_CCA: { sha256: p2CcaToc[0].binary_sha256, topics: p2CcaToc.length },
-    P2_SOCIAL_CITIZENSHIP: { sha256: p2SocialCitizenshipToc[0].binary_sha256, topics: p2SocialCitizenshipToc.length },
     ...JSON.parse(read('docs/curriculum/inventory-evidence/P1_OWNER_UPLOAD_BUILD_AUDIT.json')),
     P1_ENGLISH: { sha256: '3a70834c94502d645a53f5ab00737e9492eba15564eb2071e2ead04307843253', topics: 24 }, // Owner-uploaded bundle carries its pinned source PDF fingerprint; no separate audit sidecar exists.
     ...JSON.parse(read('docs/curriculum/inventory-evidence/P1_OWNER_UPLOAD_BUILD_AUDIT_BATCH2.json')),
@@ -85,6 +83,8 @@ test('importer-supported sources are an explicit subset of the manifest with ide
     ...JSON.parse(read('docs/curriculum/inventory-evidence/P2_OWNER_UPLOAD_BUILD_AUDIT_BATCH2.json')),
     ...JSON.parse(read('docs/curriculum/inventory-evidence/OWNER_UPLOAD_BUILD_AUDIT_BATCH3.json')),
     P4_MATHEMATICS: { sha256: p4MathAudit.source_sha256, topics: p4MathAudit.topic_count },
+    P2_CCA: { sha256: p2CcaToc[0].binary_sha256, topics: p2CcaToc.length },
+    P2_SOCIAL_CITIZENSHIP: { sha256: p2SocialCitizenshipToc[0].binary_sha256, topics: p2SocialCitizenshipToc.length },
   };
   let importable = 0;
   for (const id of ids) {
