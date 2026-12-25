@@ -66,7 +66,7 @@ test('migration workflow stays manual-only', () => {
 
 test('Primary 1 curriculum import workflow reads the database URL from the production environment', () => {
   const job = jobBlock(read(CURRICULUM_IMPORT_FILE), 'curriculum-import');
-  assert.match(job, /^ {4}environment: production\\s*$/m);
+  assert.match(job, /^ {4}environment: production\s*$/m);
 });
 
 test('Primary 1 curriculum import workflow stays manual-only', () => {
