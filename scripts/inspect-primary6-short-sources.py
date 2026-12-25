@@ -28,6 +28,24 @@ def docx_text(payload):
     return norm(" ".join(node.text or "" for node in root.iter(W + "t")))
 
 
+def clean_title(value):
+    value = norm(value).strip(" :")
+    words = value.split()
+    for width in range(1, len(words) // 2 + 1):
+        if len(words) == width * 2 and [word.casefold() for word in words[:width]] == [word.casefold() for word in words[width:]]:
+            return " ".join(words[:width])
+    return value
+
+
+def all_positions(text, term):
+    positions = []
+    start = 0
+    while term and (position := text.casefold().find(term.casefold(), start)) >= 0:
+        positions.append(position)
+        start = position + max(1, len(term))
+    return positions
+
+
 def doc_text(payload, suffix):
     # Several legacy files are DOCX ZIP containers with a historical .doc suffix.
     if suffix == ".docx" or payload.startswith(b"PK\x03\x04"):
@@ -66,17 +84,17 @@ def main():
                     detail = (error.stderr or error.stdout or str(error)).strip()
                     raise SystemExit(f"Original Word source extraction failed for {member}: {detail}")
             text = cache[member]
-            title = norm(row["title"])
+            title = clean_title(row["title"])
             reference = norm(row["source_reference"])
-            candidates = [title, reference]
-            positions = [text.casefold().find(term.casefold()) for term in candidates if len(term) >= 5]
-            positions = [position for position in positions if position >= 0]
+            positions = all_positions(text, title) if len(title) >= 5 else []
+            contexts = [
+                text[max(0, position - 180):min(len(text), position + 1000)]
+                for position in positions[:8]
+            ]
             if positions:
-                position = min(positions)
-                context = text[max(0, position - 160):min(len(text), position + 1100)]
                 match_status = "FOUND"
             else:
-                context = text[:1000]
+                contexts = [text[:1000]]
                 match_status = "NOT_FOUND_IN_EXTRACTED_TEXT"
             output.append({
                 "topic_id": int(row["topic_id"]),
@@ -87,7 +105,8 @@ def main():
                 "archive_member": member,
                 "source_reference": row["source_reference"],
                 "match_status": match_status,
-                "source_context": context,
+                "title_occurrences_in_original_source": len(positions),
+                "source_contexts": contexts,
             })
     report = {"class": "Primary 6", "shortReferenceRows": len(output), "sourceFilesInspected": len(cache), "method": "original DOCX XML text / antiword for original DOC", "productionWrites": False, "rows": output}
     rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
