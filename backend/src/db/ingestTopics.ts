@@ -345,7 +345,7 @@ function walk(dir: string, unsupported: string[], errors: Array<{ file: string; 
 }
 
 // ── Text extraction ────────────────────────────────────────────────────────
-async function extractText(filePath: string): Promise<string> {
+export async function extractText(filePath: string): Promise<string> {
   if (/\.(docx|docm)$/i.test(filePath)) {
     if (isJss3EquationSource(filePath)) {
       // JSS3 Mathematics only: mammoth drops Word equations, so rewrite them as text runs first (OB-14).
