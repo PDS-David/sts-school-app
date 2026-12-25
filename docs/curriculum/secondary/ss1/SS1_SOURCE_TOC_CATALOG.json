@@ -3,6 +3,289 @@
   "note": "Read-only topic index extracted from official NERDC TOC metadata; intentionally excludes lesson-body source_material and does not assign terms.",
   "sources": [
     {
+      "source_id": "SS1_BIOLOGY",
+      "class": "SS1",
+      "subject": "Biology",
+      "source_title": "NEW REVISED SENIOR SECONDARY SCHOOL CURRICULUM BIOLOGY SSS 1",
+      "edition": "October 2025",
+      "source_url": "https://lmis.nerdcportals.com.ng/sss_1/necurrdc/6.pdf",
+      "binary_sha256": "7ad0d6d5391e823d618d929267086845ba8bd2742678750a40daa887276a0dbe",
+      "topic_count": 20,
+      "topics": [
+        {
+          "topic": "Laboratory Safety Rules",
+          "theme": "Biology and Scientific Enquiry",
+          "official_page": "1",
+          "registered_learning_outcome": "Correctly observe laboratory safety practices",
+          "pdf_learning_outcome": "Correctly observe laboratory safety practices"
+        },
+        {
+          "topic": "Safety Procedures in the Laboratory",
+          "theme": "Biology and Scientific Enquiry",
+          "official_page": "3",
+          "registered_learning_outcome": "Correctly observe appropriate laboratory safety practices",
+          "pdf_learning_outcome": "Correctly observe appropriate laboratory safety practices"
+        },
+        {
+          "topic": "Laboratory Equipment",
+          "theme": "Biology and Scientific Enquiry",
+          "official_page": "5",
+          "registered_learning_outcome": "Identify basic laboratory equipment",
+          "pdf_learning_outcome": "Identify basic laboratory equipment"
+        },
+        {
+          "topic": "Introduction to ICT in Biology",
+          "theme": "Biology and Scientific Enquiry",
+          "official_page": "7",
+          "registered_learning_outcome": "Utilize Information Communication Technology (ICT) tools to organize and analyze simple biological data",
+          "pdf_learning_outcome": "Utilize Information Communication Technology (ICT) tools to organize and analyze simple biological data"
+        },
+        {
+          "topic": "Biology as a scientific discipline",
+          "theme": "Biology and Scientific Enquiry",
+          "official_page": "9",
+          "registered_learning_outcome": "Demonstrate understanding of biological concepts",
+          "pdf_learning_outcome": "Demonstrate understanding of biological concepts"
+        },
+        {
+          "topic": "Characteristics of Living Things",
+          "theme": "Organization of Life and Biochemical Processes",
+          "official_page": "10",
+          "registered_learning_outcome": "Understanding organization of life",
+          "pdf_learning_outcome": "Understanding organization of life"
+        },
+        {
+          "topic": "Classification of Living Organisms",
+          "theme": "Organization of Life and Biochemical Processes",
+          "official_page": "11",
+          "registered_learning_outcome": "Understanding organization of life",
+          "pdf_learning_outcome": "Understanding organization of life"
+        },
+        {
+          "topic": "Cell Structure and Functions",
+          "theme": "Organization of Life and Biochemical Processes",
+          "official_page": "13",
+          "registered_learning_outcome": "Understanding organization of life",
+          "pdf_learning_outcome": "Understanding organization of life"
+        },
+        {
+          "topic": "Basic Ecological Concepts",
+          "theme": "Society and Environmental Biology",
+          "official_page": "15",
+          "registered_learning_outcome": "Demonstrate knowledge of relationships in an ecosystem and the importance of biodiversity of organisms",
+          "pdf_learning_outcome": "Demonstrate knowledge of relationships in an ecosystem and the importance of biodiversity of organisms"
+        },
+        {
+          "topic": "Feeding Relationships among Organisms",
+          "theme": "Society and Environmental Biology",
+          "official_page": "16",
+          "registered_learning_outcome": "Demonstrate knowledge of relationships in an ecosystem and the importance of biodiversity of organisms",
+          "pdf_learning_outcome": "Demonstrating knowledge of relationships in an ecosystem and the importance of biodiversity of organisms"
+        },
+        {
+          "topic": "Basic Agricultural Practices",
+          "theme": "Society and Environmental Biology",
+          "official_page": "17",
+          "registered_learning_outcome": "Describe simple agricultural practices that improve crop yields",
+          "pdf_learning_outcome": "Describe simple agricultural practices that improve crop yields"
+        },
+        {
+          "topic": "Organic Manure Production",
+          "theme": "Society and Environmental Biology",
+          "official_page": "18",
+          "registered_learning_outcome": "Describe simple agricultural practices that improve crop yields",
+          "pdf_learning_outcome": "Describe simple agricultural practices that improve crop yields"
+        },
+        {
+          "topic": "Pollution",
+          "theme": "Society and Environmental Biology",
+          "official_page": "19",
+          "registered_learning_outcome": "Recognize the impacts of environmental hazards",
+          "pdf_learning_outcome": "Recognize the impacts of environmental hazards"
+        },
+        {
+          "topic": "Conservation",
+          "theme": "Society and Environmental Biology",
+          "official_page": "20",
+          "registered_learning_outcome": "Recognize the impacts of environmental hazards",
+          "pdf_learning_outcome": "Recognize the impacts of environmental hazards."
+        },
+        {
+          "topic": "Misconceptions in Biology",
+          "theme": "Society and Environmental Biology",
+          "official_page": "21",
+          "registered_learning_outcome": "Promoting correction of scientific misconceptions with scientific facts",
+          "pdf_learning_outcome": "Promoting correction of scientific misconceptions with scientific facts"
+        },
+        {
+          "topic": "Introduction to Bioethics",
+          "theme": "Society and Environmental Biology",
+          "official_page": "22",
+          "registered_learning_outcome": "Identify ethical issues in biological research",
+          "pdf_learning_outcome": "Identify ethical issues in biological research"
+        },
+        {
+          "topic": "Applications of Biology in Society",
+          "theme": "Society and Environmental Biology",
+          "official_page": "23",
+          "registered_learning_outcome": "Recognize the critical Roles of Biological Knowledge",
+          "pdf_learning_outcome": "Recognize the critical Roles of Biological Knowledge"
+        },
+        {
+          "topic": "Scientific Collaboration and Communication",
+          "theme": "Society and Environmental Biology",
+          "official_page": "24",
+          "registered_learning_outcome": "Demonstrate teamwork and effective communication skills in group activities",
+          "pdf_learning_outcome": "Demonstrate teamwork and effective communication skills in group activities"
+        },
+        {
+          "topic": "Micro-organisms Around Us",
+          "theme": "Society and Environmental Biology",
+          "official_page": "25",
+          "registered_learning_outcome": "Promote the utilization of biological knowledge in addressing individual and contemporary societal challenges",
+          "pdf_learning_outcome": "Promote the utilization of biological knowledge in addressing individual and contemporary societal challenges"
+        },
+        {
+          "topic": "Common diseases and mode of transmission",
+          "theme": "Health and Diseases",
+          "official_page": "26",
+          "registered_learning_outcome": "Promote the utilization of biological knowledge in addressing individual and contemporary societal challenges",
+          "pdf_learning_outcome": "Promote the utilization of biological knowledge in addressing individual and contemporary societal challenges"
+        }
+      ]
+    },
+    {
+      "source_id": "SS1_DIGITAL_TECHNOLOGIES",
+      "class": "SS1",
+      "subject": "Digital Technologies",
+      "source_title": "NEW REVISED SENIOR SECONDARY SCHOOL CURRICULUM DIGITAL TECHNOLOGIES SSS 1",
+      "edition": "October 2025",
+      "source_url": "https://lmis.nerdcportals.com.ng/sss_1/necurrdc/4.pdf",
+      "binary_sha256": "9c7f58956e0f6e32c7b4bd073ea5e536765912538bee525bccaee74212852f36",
+      "topic_count": 17,
+      "topics": [
+        {
+          "topic": "Web Development",
+          "theme": "Web Development and Management",
+          "official_page": "1",
+          "registered_learning_outcome": "Demonstrate knowledge and understanding of web development",
+          "pdf_learning_outcome": "Demonstrate knowledge and understanding of web development"
+        },
+        {
+          "topic": "Website Design",
+          "theme": "Web Development and Management",
+          "official_page": "2",
+          "registered_learning_outcome": "Demonstrate knowledge and understanding of web development",
+          "pdf_learning_outcome": "Demonstrate knowledge and understanding of web development"
+        },
+        {
+          "topic": "Website Development technologies I (Cascading Style Sheet)",
+          "theme": "Web Development and Management",
+          "official_page": "3",
+          "registered_learning_outcome": "Create a static website using web development technologies (text-based programming).",
+          "pdf_learning_outcome": "Create a static website using web development technologies (text-based programming)."
+        },
+        {
+          "topic": "Introduction to Digital Marketing and Branding",
+          "theme": "Digital Marketing and Branding",
+          "official_page": "5",
+          "registered_learning_outcome": "Demonstrate basic understanding of digital marketing concepts, online advertisements, and digital brand elements.",
+          "pdf_learning_outcome": "Demonstrate basic understanding of digital marketing concepts, online advertisements, and digital brand elements."
+        },
+        {
+          "topic": "Digital Storytelling & Presentation",
+          "theme": "Digital Storytelling",
+          "official_page": "7",
+          "registered_learning_outcome": "Identify key elements of a compelling digital story.",
+          "pdf_learning_outcome": "Identify key elements of a compelling digital story."
+        },
+        {
+          "topic": "Computational Thinking (CT) for Automation",
+          "theme": "Computational Thinking and Automation",
+          "official_page": "8",
+          "registered_learning_outcome": "Apply computational thinking principles to solve real life problems.",
+          "pdf_learning_outcome": "Apply computational thinking principles to solve real life problems."
+        },
+        {
+          "topic": "Robot Design I (Obstacle-Avoidance Robot)",
+          "theme": "Robotics and Artificial Intelligence",
+          "official_page": "10",
+          "registered_learning_outcome": "Build Autonomous Robots",
+          "pdf_learning_outcome": "Build Autonomous Robots"
+        },
+        {
+          "topic": "Artificial Intelligence (AI) and Image Recognition",
+          "theme": "Robotics and Artificial Intelligence",
+          "official_page": "12",
+          "registered_learning_outcome": "Demonstrate understanding of how artificial intelligence (AI) identifies and learns patterns in images.",
+          "pdf_learning_outcome": "Demonstrate understanding of how artificial intelligence (AI) identifies and learns patterns in images."
+        },
+        {
+          "topic": "Types of Data",
+          "theme": "Data Management and Analytics",
+          "official_page": "14",
+          "registered_learning_outcome": "Evaluate and interpret data",
+          "pdf_learning_outcome": "Evaluate and interpret data"
+        },
+        {
+          "topic": "Basic Statistical Measures and Their Graphical Representations",
+          "theme": "Data Management and Analytics",
+          "official_page": "15",
+          "registered_learning_outcome": "Evaluate and interpret data",
+          "pdf_learning_outcome": "Evaluate and interpret data"
+        },
+        {
+          "topic": "Introduction to Database Management System (I)",
+          "theme": "Database Management and Programming",
+          "official_page": "16",
+          "registered_learning_outcome": "Use software to collect, organize, and manipulate data",
+          "pdf_learning_outcome": "Use software to collect, organize, and manipulate data"
+        },
+        {
+          "topic": "Basics of Python Programming (I)",
+          "theme": "Database Management and Programming",
+          "official_page": "18",
+          "registered_learning_outcome": "Use software to collect, organize, and manipulate data",
+          "pdf_learning_outcome": "Manipulate data programmatically to extract information."
+        },
+        {
+          "topic": "Computer Networks I",
+          "theme": "Computer Networks",
+          "official_page": "20",
+          "registered_learning_outcome": "Manipulate data programmatically to extract information.",
+          "pdf_learning_outcome": "Configure and manage a computer network for efficient data transfer."
+        },
+        {
+          "topic": "Cyber Threat, Safety and Security Measures",
+          "theme": "Cybersecurity and Digital Citizenship",
+          "official_page": "22",
+          "registered_learning_outcome": "Configure and manage a computer network for efficient data transfer.",
+          "pdf_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments."
+        },
+        {
+          "topic": "Digital Citizenship",
+          "theme": "Cybersecurity and Digital Citizenship",
+          "official_page": "24",
+          "registered_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments.",
+          "pdf_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments."
+        },
+        {
+          "topic": "Social Media Networking",
+          "theme": "Cybersecurity and Digital Citizenship",
+          "official_page": "25",
+          "registered_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments.",
+          "pdf_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments."
+        },
+        {
+          "topic": "Cyberspace Relationship and Communication",
+          "theme": "Cybersecurity and Digital Citizenship",
+          "official_page": "26",
+          "registered_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments.",
+          "pdf_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments."
+        }
+      ]
+    },
+    {
       "source_id": "SS1_ENGLISH",
       "class": "SS1",
       "subject": "English Language",
@@ -291,137 +574,6 @@
           "official_page": "41",
           "registered_learning_outcome": "Effectively engage in various forms of writing",
           "pdf_learning_outcome": "Effectively engage in various forms of writing"
-        }
-      ]
-    },
-    {
-      "source_id": "SS1_DIGITAL_TECHNOLOGIES",
-      "class": "SS1",
-      "subject": "Digital Technologies",
-      "source_title": "NEW REVISED SENIOR SECONDARY SCHOOL CURRICULUM DIGITAL TECHNOLOGIES SSS 1",
-      "edition": "October 2025",
-      "source_url": "https://lmis.nerdcportals.com.ng/sss_1/necurrdc/4.pdf",
-      "binary_sha256": "9c7f58956e0f6e32c7b4bd073ea5e536765912538bee525bccaee74212852f36",
-      "topic_count": 17,
-      "topics": [
-        {
-          "topic": "Web Development",
-          "theme": "Web Development and Management",
-          "official_page": "1",
-          "registered_learning_outcome": "Demonstrate knowledge and understanding of web development",
-          "pdf_learning_outcome": "Demonstrate knowledge and understanding of web development"
-        },
-        {
-          "topic": "Website Design",
-          "theme": "Web Development and Management",
-          "official_page": "2",
-          "registered_learning_outcome": "Demonstrate knowledge and understanding of web development",
-          "pdf_learning_outcome": "Demonstrate knowledge and understanding of web development"
-        },
-        {
-          "topic": "Website Development technologies I (Cascading Style Sheet)",
-          "theme": "Web Development and Management",
-          "official_page": "3",
-          "registered_learning_outcome": "Create a static website using web development technologies (text-based programming).",
-          "pdf_learning_outcome": "Create a static website using web development technologies (text-based programming)."
-        },
-        {
-          "topic": "Introduction to Digital Marketing and Branding",
-          "theme": "Digital Marketing and Branding",
-          "official_page": "5",
-          "registered_learning_outcome": "Demonstrate basic understanding of digital marketing concepts, online advertisements, and digital brand elements.",
-          "pdf_learning_outcome": "Demonstrate basic understanding of digital marketing concepts, online advertisements, and digital brand elements."
-        },
-        {
-          "topic": "Digital Storytelling & Presentation",
-          "theme": "Digital Storytelling",
-          "official_page": "7",
-          "registered_learning_outcome": "Identify key elements of a compelling digital story.",
-          "pdf_learning_outcome": "Identify key elements of a compelling digital story."
-        },
-        {
-          "topic": "Computational Thinking (CT) for Automation",
-          "theme": "Computational Thinking and Automation",
-          "official_page": "8",
-          "registered_learning_outcome": "Apply computational thinking principles to solve real life problems.",
-          "pdf_learning_outcome": "Apply computational thinking principles to solve real life problems."
-        },
-        {
-          "topic": "Robot Design I (Obstacle-Avoidance Robot)",
-          "theme": "Robotics and Artificial Intelligence",
-          "official_page": "10",
-          "registered_learning_outcome": "Build Autonomous Robots",
-          "pdf_learning_outcome": "Build Autonomous Robots"
-        },
-        {
-          "topic": "Artificial Intelligence (AI) and Image Recognition",
-          "theme": "Robotics and Artificial Intelligence",
-          "official_page": "12",
-          "registered_learning_outcome": "Demonstrate understanding of how artificial intelligence (AI) identifies and learns patterns in images.",
-          "pdf_learning_outcome": "Demonstrate understanding of how artificial intelligence (AI) identifies and learns patterns in images."
-        },
-        {
-          "topic": "Types of Data",
-          "theme": "Data Management and Analytics",
-          "official_page": "14",
-          "registered_learning_outcome": "Evaluate and interpret data",
-          "pdf_learning_outcome": "Evaluate and interpret data"
-        },
-        {
-          "topic": "Basic Statistical Measures and Their Graphical Representations",
-          "theme": "Data Management and Analytics",
-          "official_page": "15",
-          "registered_learning_outcome": "Evaluate and interpret data",
-          "pdf_learning_outcome": "Evaluate and interpret data"
-        },
-        {
-          "topic": "Introduction to Database Management System (I)",
-          "theme": "Database Management and Programming",
-          "official_page": "16",
-          "registered_learning_outcome": "Use software to collect, organize, and manipulate data",
-          "pdf_learning_outcome": "Use software to collect, organize, and manipulate data"
-        },
-        {
-          "topic": "Basics of Python Programming (I)",
-          "theme": "Database Management and Programming",
-          "official_page": "18",
-          "registered_learning_outcome": "Use software to collect, organize, and manipulate data",
-          "pdf_learning_outcome": "Manipulate data programmatically to extract information."
-        },
-        {
-          "topic": "Computer Networks I",
-          "theme": "Computer Networks",
-          "official_page": "20",
-          "registered_learning_outcome": "Manipulate data programmatically to extract information.",
-          "pdf_learning_outcome": "Configure and manage a computer network for efficient data transfer."
-        },
-        {
-          "topic": "Cyber Threat, Safety and Security Measures",
-          "theme": "Cybersecurity and Digital Citizenship",
-          "official_page": "22",
-          "registered_learning_outcome": "Configure and manage a computer network for efficient data transfer.",
-          "pdf_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments."
-        },
-        {
-          "topic": "Digital Citizenship",
-          "theme": "Cybersecurity and Digital Citizenship",
-          "official_page": "24",
-          "registered_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments.",
-          "pdf_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments."
-        },
-        {
-          "topic": "Social Media Networking",
-          "theme": "Cybersecurity and Digital Citizenship",
-          "official_page": "25",
-          "registered_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments.",
-          "pdf_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments."
-        },
-        {
-          "topic": "Cyberspace Relationship and Communication",
-          "theme": "Cybersecurity and Digital Citizenship",
-          "official_page": "26",
-          "registered_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments.",
-          "pdf_learning_outcome": "Evaluate the safety of online content and identify signs of unsafe online behaviors in digital environments."
         }
       ]
     }
