@@ -82,7 +82,9 @@ test('Primary 1 student topic discovery and AI lesson/practice paths retain clas
  assert.match(lesson,/student\.school_code/);
  assert.match(lesson,/getOrGenerateCurriculumLesson/);
  assert.match(lesson,/curriculumTeachingSource\(topic\.source_reference\)/);
- assert.match(lesson,/sourceMaterial: groundingSource/);
+ assert.match(lesson,/sourceMaterial: lessonSourceMaterial/);
+ assert.match(lesson,/const lessonSourceMaterial = p2RevisionTopic/);
+ assert.match(lesson,/groundingSource \|\| topic\.description \|\| null/);
  assert.match(lesson,/generatedLesson\.practice_questions/);
  const subjectsScreen=fs.readFileSync(path.join(__dirname,'..','mobile','src','screens','student','StudentLearningScreen.tsx'),'utf8');
  const topicScreen=fs.readFileSync(path.join(__dirname,'..','mobile','src','screens','SubjectTopicsScreen.tsx'),'utf8');

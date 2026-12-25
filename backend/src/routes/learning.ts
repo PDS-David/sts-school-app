@@ -27,6 +27,7 @@ import { resolveEnglishDelivery, safeEnglishTopic, safeEnglishSupplementTopic, r
 import { listStudentSs1Lessons, getStudentSs1Lesson, listStudentSs1Assets, readStudentSs1Asset, studentSs1LessonPreview, safeStudentSs1Lesson } from '../db/ss1/studentDelivery.js';
 import { listStudentSs23Units, listStudentSs23Subjects, getStudentSs23Unit, listStudentSs23Assets, readStudentSs23Asset, studentSs23UnitPreview, safeStudentSs23Unit, type Ss23ClassName } from '../db/ss23/studentDelivery.js';
 import { resolvePrimary4SourceDelivery, safePrimary4Topic, primary4WithdrawnAssessmentIds, primary4AssessmentDeliverable, retireStalePrimary4Cache } from '../utils/primary4Delivery.js';
+import { isPrimary2MislabelledP6Topic, isPrimary2SiblingGroundedTopic } from '../utils/primary2MvpDelivery.js';
 
 // Term PINs remain available, but enforcement starts only when explicitly enabled.
 // Read per request (value is constant in a running server) so tests can exercise PIN on and off in one process.
@@ -865,6 +866,7 @@ router.get('/subjects', requirePerm('topics.read'), requireRole('student'), asyn
        AND (t.class_name IS NULL OR t.class_name=$2)
   `, [student.school_code, student.class_name]);
   const visibleTopics = rawTopics
+    .filter((topic: any) => !isPrimary2MislabelledP6Topic(topic))
     .map((topic: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(topic))), user.role))))
     .filter((topic: any) => topic.primary4_delivery?.hide_from_student !== true);
   const topicSubjectMap = new Map<number, { id: number; name: string }>();
@@ -939,8 +941,14 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
   sql += " ORDER BY COALESCE((to_jsonb(t)->>'sequence_rank')::numeric, t.order_index) NULLS LAST, t.order_index NULLS LAST, t.created_at DESC";
 
   const { rows: rawRows } = await query(sql, params);
+  // Keep four P6-labelled records from the byte-identical P2-named Social Studies
+  // source in the audit database, but do not expose them as P2 student/parent topics.
+  const learnerView = user.role === 'student' || user.role === 'parent';
+  const deliveryRows = learnerView
+    ? rawRows.filter((row: any) => !isPrimary2MislabelledP6Topic(row))
+    : rawRows;
   // Subject-specific delivery corrections are applied before any topic payload reaches a learner.
-  const projectedRows = rawRows.map((r: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(r))), user.role))));
+  const projectedRows = deliveryRows.map((r: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(r))), user.role))));
   // Retired outline/merged Primary 4 source rows remain visible to staff for audit, but not to students or parents.
   const rows = viewerClasses
     ? projectedRows.filter((r: any) => r.primary4_delivery?.hide_from_student !== true)
@@ -1318,6 +1326,9 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
     return res.status(403).json({ error: 'This topic is not available to you' });
   }
+  if (isPrimary2MislabelledP6Topic(topic)) {
+    return res.status(404).json({ error: 'Topic not found' });
+  }
 
   // Enforce the same lock GET /topics computes for display — without this,
   // a student could bypass the whole PIN/pass-gate scheme by calling this
@@ -1517,6 +1528,31 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
     : delivery?.kind === 'corrected' ? curriculumTeachingSource(delivery.text)
     : curriculumTeachingSource(topic.source_reference);
 
+  // P2 archive revision/practical placeholders contain only short source references.
+  // Ground those lessons in the actual topics and learner-safe source notes from
+  // the same P2 subject/term instead of asking AI to invent what is being revised.
+  const p2RevisionTopic = isPrimary2SiblingGroundedTopic(topic);
+  let p2RevisionGrounding: string | null = null;
+  if (p2RevisionTopic) {
+    const { rows: revisionRows } = await query(
+      `SELECT title, source_reference FROM topics
+        WHERE school_code=$1 AND class_name=$2 AND subject_id=$3
+          AND term_label=$4 AND id<>$5
+        ORDER BY order_index NULLS LAST, id`,
+      [student.school_code, student.class_name, topic.subject_id, topic.term_label, topic.id],
+    );
+    const sections = revisionRows.map((row: any) => {
+      const source = curriculumTeachingSource(row.source_reference);
+      return [`Registered topic: ${row.title}`, source ? source.slice(0, 900) : null].filter(Boolean).join('\n');
+    });
+    p2RevisionGrounding = sections.length
+      ? `Primary 2 ${topic.subject_name} ${topic.term_label} ${String(topic.title).toLowerCase()} lesson. Use only the following registered topics and source notes:\n\n${sections.join('\n\n')}`.slice(0, 9000)
+      : null;
+  }
+  const lessonSourceMaterial = p2RevisionTopic
+    ? p2RevisionGrounding
+    : groundingSource || topic.description || null;
+
   // Generate the teaching lesson from approved curriculum context. Brainee
   // remains a separate tutor/chat experience and is not the lesson author.
   let summary: string | null = null;
@@ -1543,7 +1579,7 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   let lessonPersisted = false;
   try {
     const generated = await getOrGenerateCurriculumLesson({
-      cacheKey: curriculumLessonCacheKey(topic.id, student.school_code, student.class_name),
+      cacheKey: p2RevisionTopic ? `${curriculumLessonCacheKey(topic.id, student.school_code, student.class_name)}:p2-sibling-grounding-v1` : curriculumLessonCacheKey(topic.id, student.school_code, student.class_name),
       topicId: Number(topic.id),
       input: {
         className: student.class_name,
@@ -1551,7 +1587,7 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
         term: topic.curriculum_term_label ? `${topic.curriculum_term_label}${topic.curriculum_academic_year ? ` (${topic.curriculum_academic_year})` : ''}` : 'Term not recorded',
         topic: topic.title,
         objectives,
-        sourceMaterial: groundingSource || topic.description || null,
+        sourceMaterial: lessonSourceMaterial,
       },
       identity: { userId: user.id, role: user.role },
     });
@@ -1613,6 +1649,9 @@ router.post('/topics/:id/progress', requirePerm('topics.complete'), requireRole(
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
     return res.status(403).json({ error: 'This topic is not available to you' });
   }
+  if (isPrimary2MislabelledP6Topic(topic)) {
+    return res.status(404).json({ error: 'Topic not found' });
+  }
   const primary4ProgressDelivery = resolvePrimary4SourceDelivery(topic);
   if (primary4ProgressDelivery?.kind === 'withheld' ||
       (primary4ProgressDelivery?.kind === 'matched' && primary4ProgressDelivery.reviewRequired)) {
@@ -1650,6 +1689,9 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
   if (!topic) return res.status(404).json({ error: 'Topic not found' });
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
     return res.status(403).json({ error: 'This topic is not available to you' });
+  }
+  if (isPrimary2MislabelledP6Topic(topic)) {
+    return res.status(404).json({ error: 'Topic not found' });
   }
 
   // Enforce the same lock GET /topics computes for display — without this,

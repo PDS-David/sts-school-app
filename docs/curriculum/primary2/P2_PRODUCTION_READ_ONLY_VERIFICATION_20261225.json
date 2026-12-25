@@ -47,9 +47,18 @@
   "status": "LIVE_ROWS_MATCH_WITH_SOURCE_REVIEW_BLOCKERS",
   "notes": [
     "The 261 existing Primary 2 legacy topic rows match the source crosswalk exactly; no legacy import is required for these rows.",
-    "Four source cells remain unresolved; no curriculum content was fabricated.",
-    "Fifteen source references are shorter than 60 characters and require review before AI lesson/exercise generation.",
-    "Two cross-class duplicate groups remain OWNER_DECISION_REQUIRED in the shared source inventory.",
-    "No Primary 2 NERDC reference packages are currently staged in production. The separate P2-only staging operation has not been executed."
-  ]
+    "The P2 student/parent delivery projection withholds the four P6-labelled rows embedded in the byte-identical P2/P6 Social Studies source. The database rows remain unchanged for audit.",
+    "Four source cells remain absent. They are explicitly non-blocking for the MVP and remain empty; no curriculum content was fabricated or borrowed from another class.",
+    "Fifteen short source references have an explicit MVP handling policy: four mislabelled P6 rows are withheld; revision/practical placeholders are grounded from registered same-term P2 topics; two short Mathematics shape references remain topic-specific.",
+    "The P2 NERDC reference preview code and 165-topic source bundles are ready, but no P2 NERDC packages are staged in production. NERDC remains separate from the active legacy curriculum.",
+    "No production writes, legacy imports, NERDC staging or curriculum activation were performed."
+  ],
+  "studentVisibleLegacyRows": 257,
+  "withheldMislabelledP6Rows": 4,
+  "mvpStatus": "MVP_READY_WITH_DISCLOSED_SOURCE_GAPS",
+  "mvpReady": true,
+  "fullSourceCoverage": false,
+  "duplicateDisposition": "P2 Mathematics source retained under its explicit P2 class filename; four P6-labelled Social Studies rows withheld from P2 learner delivery.",
+  "shortReferenceDisposition": "Four P6-labelled rows withheld; eight Revision placeholders and one PHE Practical placeholder use same-term P2 sibling source grounding; two concise Mathematics shape references remain topic-specific.",
+  "nerdcPreviewStatus": "CODE_READY_NOT_STAGED"
 }
