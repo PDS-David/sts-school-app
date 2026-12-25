@@ -103,11 +103,14 @@ jobs:
           mapfile -t archives < <(find "$artifact_dir" -type f -name '*.dump.age')
           mapfile -t checksums < <(find "$artifact_dir" -type f -name '*.dump.age.sha256')
           mapfile -t manifests < <(find "$artifact_dir" -type f -name 'manifest.txt')
-          [[ ${#archives[@]} -eq 1 && ${#checksums[@]} -eq 1 && ${#manifests[@]} -eq 1 ]] || { echo "::error::Expected exactly one encrypted dump, checksum and manifest."; exit 1; }
+          mapfile -t restores < <(find "$artifact_dir" -type f -name 'restore-verification.txt')
+          [[ ${#archives[@]} -eq 1 && ${#checksums[@]} -eq 1 && ${#manifests[@]} -eq 1 && ${#restores[@]} -eq 1 ]] || { echo "::error::Expected exactly one encrypted dump, checksum, manifest and disposable-restore report."; exit 1; }
           archive="${archives[0]}"
           [[ -s "$archive" ]] || { echo "::error::Encrypted backup archive is empty."; exit 1; }
           [[ "$(head -n 1 "$archive")" == "age-encryption.org/v1" ]] || { echo "::error::Backup artifact is not age-encrypted."; exit 1; }
           grep -Fxq 'database=sts_school_db_2' "${manifests[0]}" || { echo "::error::Backup manifest names a different database."; exit 1; }
+          grep -Fxq 'disposable_restore=passed' "${manifests[0]}" || { echo "::error::Backup manifest does not record a successful disposable restore."; exit 1; }
+          grep -q '^sts_backup_restore_check|.*PostgreSQL 18' "${restores[0]}" || { echo "::error::Backup artifact does not contain the expected PostgreSQL 18 restore verification."; exit 1; }
           expected="$(awk 'NR==1 {print $1}' "${checksums[0]}")"
           actual="$(sha256sum "$archive" | awk '{print $1}')"
           [[ -n "$expected" && "$expected" == "$actual" ]] || { echo "::error::Encrypted backup SHA-256 verification failed."; exit 1; }
