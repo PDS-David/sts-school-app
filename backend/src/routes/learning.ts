@@ -28,6 +28,7 @@ import { listStudentSs1Lessons, getStudentSs1Lesson, listStudentSs1Assets, readS
 import { listStudentSs23Units, listStudentSs23Subjects, getStudentSs23Unit, listStudentSs23Assets, readStudentSs23Asset, studentSs23UnitPreview, safeStudentSs23Unit, type Ss23ClassName } from '../db/ss23/studentDelivery.js';
 import { resolvePrimary4SourceDelivery, safePrimary4Topic, primary4WithdrawnAssessmentIds, primary4AssessmentDeliverable, retireStalePrimary4Cache } from '../utils/primary4Delivery.js';
 import { isPrimary2MislabelledP6Topic, isPrimary2SiblingGroundedTopic } from '../utils/primary2MvpDelivery.js';
+import { isPrimary3SiblingGroundedTopic, isPrimary3UnsubstantiatedTopic } from '../utils/primary3MvpDelivery.js';
 
 // Term PINs remain available, but enforcement starts only when explicitly enabled.
 // Read per request (value is constant in a running server) so tests can exercise PIN on and off in one process.
@@ -866,7 +867,7 @@ router.get('/subjects', requirePerm('topics.read'), requireRole('student'), asyn
        AND (t.class_name IS NULL OR t.class_name=$2)
   `, [student.school_code, student.class_name]);
   const visibleTopics = rawTopics
-    .filter((topic: any) => !isPrimary2MislabelledP6Topic(topic))
+    .filter((topic: any) => !isPrimary2MislabelledP6Topic(topic) && !isPrimary3UnsubstantiatedTopic(topic))
     .map((topic: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(topic))), user.role))))
     .filter((topic: any) => topic.primary4_delivery?.hide_from_student !== true);
   const topicSubjectMap = new Map<number, { id: number; name: string }>();
@@ -945,7 +946,7 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
   // source in the audit database, but do not expose them as P2 student/parent topics.
   const learnerView = user.role === 'student' || user.role === 'parent';
   const deliveryRows = learnerView
-    ? rawRows.filter((row: any) => !isPrimary2MislabelledP6Topic(row))
+    ? rawRows.filter((row: any) => !isPrimary2MislabelledP6Topic(row) && !isPrimary3UnsubstantiatedTopic(row))
     : rawRows;
   // Subject-specific delivery corrections are applied before any topic payload reaches a learner.
   const projectedRows = deliveryRows.map((r: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(r))), user.role))));
@@ -1326,7 +1327,7 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
     return res.status(403).json({ error: 'This topic is not available to you' });
   }
-  if (isPrimary2MislabelledP6Topic(topic)) {
+  if (isPrimary2MislabelledP6Topic(topic) || isPrimary3UnsubstantiatedTopic(topic)) {
     return res.status(404).json({ error: 'Topic not found' });
   }
 
@@ -1528,10 +1529,10 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
     : delivery?.kind === 'corrected' ? curriculumTeachingSource(delivery.text)
     : curriculumTeachingSource(topic.source_reference);
 
-  // P2 archive revision/practical placeholders contain only short source references.
+  // P2/P3 archive revision placeholders contain only short source references.
   // Ground those lessons in the actual topics and learner-safe source notes from
-  // the same P2 subject/term instead of asking AI to invent what is being revised.
-  const p2RevisionTopic = isPrimary2SiblingGroundedTopic(topic);
+  // the same class, subject and term instead of asking AI to invent what is being revised.
+  const p2RevisionTopic = isPrimary2SiblingGroundedTopic(topic) || isPrimary3SiblingGroundedTopic(topic);
   let p2RevisionGrounding: string | null = null;
   if (p2RevisionTopic) {
     const { rows: revisionRows } = await query(
@@ -1546,7 +1547,7 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
       return [`Registered topic: ${row.title}`, source ? source.slice(0, 900) : null].filter(Boolean).join('\n');
     });
     p2RevisionGrounding = sections.length
-      ? `Primary 2 ${topic.subject_name} ${topic.term_label} ${String(topic.title).toLowerCase()} lesson. Use only the following registered topics and source notes:\n\n${sections.join('\n\n')}`.slice(0, 9000)
+      ? `${student.class_name} ${topic.subject_name} ${topic.term_label} ${String(topic.title).toLowerCase()} lesson. Use only the following registered topics and source notes:\n\n${sections.join('\n\n')}`.slice(0, 9000)
       : null;
   }
   const lessonSourceMaterial = p2RevisionTopic
