@@ -203,7 +203,7 @@ async function main() {
     expectedStudentVisibleLegacyRows: expected.length - p6LabelledSocialRows.length,
     mvpScope: 'P2_LEGACY_STUDENT_DELIVERY',
     mvpReady: mismatches.length === 0 && p6LabelledSocialRows.length === 4,
-    fullSourceCoverage: gaps.length === 0,
+    fullSourceCoverage: Number(gaps.length) === 0,
     sourceMemberRecords: reconciliation.length,
     canonicalSourceBuckets: canonicalSources.size,
     sourceGaps: gaps.map(row => ({ subject: row.subject, term: row.term, status: row.status })),
