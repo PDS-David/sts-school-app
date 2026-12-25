@@ -5,6 +5,7 @@ on:
       - 'docs/curriculum/primary1-completion/**'
       - 'tests/primary1-former-scheme-archive.test.cjs'
       - '.github/workflows/primary1-former-scheme-archive.yml'
+      - '.github/workflows/primary1-production-curriculum-import.yml'
   push:
     branches: [master]
     paths:
@@ -20,3 +21,5 @@ jobs:
         with:
           node-version: 22
       - run: node --test tests/primary1-former-scheme-archive.test.cjs
+      - name: Validate controlled production import workflow syntax
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/repo" -w /repo rhysd/actionlint:1.7.7 -color .github/workflows/primary1-production-curriculum-import.yml
