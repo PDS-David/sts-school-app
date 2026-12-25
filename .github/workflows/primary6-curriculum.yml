@@ -18,6 +18,8 @@ on:
       - 'docs/curriculum/source-archives/primary/BASIC_SIX-20260507T065850Z-3-001.zip'
       - 'docs/curriculum/primary1-6/PRIMARY1_6_SOURCE_HASHES.csv'
       - 'scripts/verify-primary6-source-archive.py'
+      - 'scripts/inspect-primary6-short-sources.py'
+      - 'docs/curriculum/primary6/P6_SHORT_SOURCE_REFERENCES_20261225.csv'
       - '.github/workflows/primary6-curriculum.yml'
 
 permissions:
