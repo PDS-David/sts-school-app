@@ -66,6 +66,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate workflow syntax
         run: docker run --rm -v "$GITHUB_WORKSPACE:/repo" -w /repo rhysd/actionlint:1.7.7 -color .github/workflows/student-nerdc-preview-db-regression.yml
+      - name: Validate Android emulator workflow syntax
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/repo" -w /repo rhysd/actionlint:1.7.7 -color .github/workflows/android-emulator-smoke.yml
       - uses: actions/setup-node@v4
         with:
           node-version: "24.19.0"
