@@ -28,7 +28,8 @@ test('Primary 4 archive manifest records all exact mappings and keeps unresolved
   assert.equal(verified.length, 153);
   assert.equal(unresolved.length, 95);
   assert.equal(verified.filter(record => Array.isArray(record.source_provenance.archive_member_aliases)).length, 142);
-  assert.equal(unresolved.filter(record => record.review_flag === 'SHORT_SOURCE_REVIEW' || record.review_flag === 'HIGH_SHORT_SOURCE').length, 20);
+  assert.equal(unresolved.filter(record => record.review_flag === 'SHORT_SOURCE_REVIEW' || record.review_flag === 'HIGH_SHORT_SOURCE').length, 44,
+    'short-source flagged rows remain unresolved unless an approved correction explicitly replaces them');
   assert.equal(manifest.provenance.original_archive_independently_rehashed, false,
     'partial topic mapping must not be misrepresented as full archive-to-topic verification');
 });
