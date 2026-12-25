@@ -33,7 +33,8 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
   const topicId = 636; // Existing live-register row: Primary 1 Basic Technology, third-term ENERGY.
   let studentId: string | undefined;
   let userId: string | undefined;
-  let subjectId: number | undefined;\n  let createdSubject = false;
+  let subjectId: number | undefined;
+  let createdSubject = false;
   let practiceSetId: string | undefined;
   let server: Server | undefined;
   let aiServer: Server | undefined;
