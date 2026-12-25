@@ -51,7 +51,7 @@ The 49-member source register reconciles to 30 canonical live source buckets (26
 
 The shared PRIMARY1_6_SOURCE_INVENTORY.json still labels the Mathematics and Social Studies cross-class groups OWNER_DECISION_REQUIRED, despite the code-level exclusions above. This P2-only workstream does not rewrite P1/P6 source inventory records. Obtain owner confirmation before changing those shared inventory statuses or declaring the cross-class duplicate decisions fully closed.
 
-The member-level verification script `scripts/verify-primary2-source-archive.py` now checks the 52-entry archive, all 49 document hashes, and these reconciliation totals. Its GitHub Actions run is still pending; the earlier run verifies the outer archive SHA and ZIP integrity only.
+The member-level verification script `scripts/verify-primary2-source-archive.py` checks the 52 outer entries as 49 Word documents plus three nested term archives, verifies all 49 registered document hashes, recursively inventories the nested archives, and compares nested Word-document hashes with the outer source register. Any unregistered nested document or other nested member blocks the audit until it is classified and reconciled. The first CI run confirmed the outer archive SHA and ZIP integrity but exposed the 3 nested archives; the recursive audit is now being rerun.
 
 The P2-specific live verification script `backend/src/db/primary2/verifyLegacyCurriculum.ts` runs a repeatable, read-only database transaction and compares the current P2 rows with the 261-row crosswalk. It verifies IDs, subject, term, order, titles, source filenames, source-reference presence/length and optional metadata. It reports the four source gaps and cannot write to the database. It has not yet been run against production.
 
