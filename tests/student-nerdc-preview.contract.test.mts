@@ -22,8 +22,10 @@ test('student NERDC preview is authenticated, school-scoped, class-scoped and re
   assert.match(handler, /p\.status=\$3/);
   assert.match(handler, /'STAGED'/, 'database-backed preview may only expose staged reference packages');
   assert.match(handler, /student\.class_name === 'Primary 2'/, 'P2 source-verified bundles remain visible without a database staging write');
+  assert.match(handler, /student\.class_name === 'JSS 2' \|\| student\.class_name === 'JSS2'/, 'JSS2 source-verified bundles remain visible without a database staging write');
   assert.match(handler, /P2_NERDC_PREVIEW_A/);
   assert.match(handler, /P2_NERDC_PREVIEW_B/);
+  assert.match(handler, /JSS2_NERDC_PREVIEW/);
   assert.match(handler, /source_sha256: item\.source_sha256/);
   assert.match(handler, /mode: 'PREVIEW_ONLY'/);
   assert.doesNotMatch(handler, /source_material\s*:/, 'raw source text must not be exposed by the catalogue endpoint');
