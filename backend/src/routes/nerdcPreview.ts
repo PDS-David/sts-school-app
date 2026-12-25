@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { query } from '../db/pool.js';
 import { P2_NERDC_PREVIEW_A } from '../data/nerdcPreviewP2A.js';
 import { P2_NERDC_PREVIEW_B } from '../data/nerdcPreviewP2B.js';
+import { P4_NERDC_PREVIEW } from '../data/nerdcPreviewP4.js';
 import { requireAuth, requirePerm, requireRole, denyTeacherAccess } from '../middleware/auth.js';
 
 const router = Router();
@@ -30,9 +31,12 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
   // committed with the app. It does not require production database staging.
   // If reviewed staged records exist, keep using those; otherwise provide the
   // same read-only preview directly from the bundled source register.
-  if (rows.length === 0 && student.class_name === 'Primary 2') {
-    const staticPackages = [...P2_NERDC_PREVIEW_A, ...P2_NERDC_PREVIEW_B]
-      .filter(item => item.class_name === student.class_name);
+  const staticPackages = student.class_name === 'Primary 2'
+    ? [...P2_NERDC_PREVIEW_A, ...P2_NERDC_PREVIEW_B].filter(item => item.class_name === student.class_name)
+    : student.class_name === 'Primary 4'
+      ? [...P4_NERDC_PREVIEW].filter(item => item.class_name === student.class_name)
+      : [];
+  if (rows.length === 0 && staticPackages.length > 0) {
     return res.json({
       mode: 'PREVIEW_ONLY',
       notice: 'These are source-verified NERDC curriculum topics for reference only. They are not the active school curriculum and do not affect lessons, assessments or progress.',
