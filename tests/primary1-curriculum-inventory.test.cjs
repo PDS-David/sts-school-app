@@ -110,7 +110,7 @@ test('original Primary 1 former-scheme ZIP is fingerprinted and final source/liv
  assert.ok(reconciliation.includes("**85** | **82**"));
  assert.ok(reconciliation.includes("**First-term English:** 10 source headings vs 2 live rows"));
  assert.ok(reconciliation.includes("**First-term Basic Science:** 9 source headings vs 2 live rows"));
- assert.match(reconciliation, /\*\*First-term CCA:\*\* the source inventory records five heading occurrences vs one live row/);
+ assert.match(reconciliation, /\*\*First-term CCA:\*\* five source lesson blocks vs one live row/);
  assert.match(reconciliation,/Third-term PHE:/);
  assert.match(reconciliation,/Third-term Basic Science:/);
 });
