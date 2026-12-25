@@ -198,15 +198,9 @@ jobs:
           const unexpected = report.result.filter(row => !['staged', 'already_staged'].includes(row.status));
           if (unexpected.length) throw new Error('NERDC preview staging did not leave every package staged: ' + JSON.stringify(unexpected));
           NODE
-          docker run --rm --env DATABASE_URL postgres:18 sh -ceu '
-            non_staged="$(psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM nerdc_curriculum_packages WHERE status <> concat(chr(83),chr(84),chr(65),chr(71),chr(69),chr(68))")"
-            test "$non_staged" = "0"
-            psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 -c "
-              SELECT status || chr(124) || class_name || chr(124) || count(*) || chr(124) || sum(topic_count)
-              FROM nerdc_curriculum_packages
-              GROUP BY status, class_name
-              ORDER BY status, class_name;"
-          ' > "$RUNNER_TEMP/nerdc-preview-postflight.txt"
+          non_staged="$(docker run --rm --env DATABASE_URL postgres:18 psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM nerdc_curriculum_packages WHERE status <> concat(chr(83),chr(84),chr(65),chr(71),chr(69),chr(68))")"
+          test "$non_staged" = "0"
+          docker run --rm --env DATABASE_URL postgres:18 psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 -c "SELECT status || chr(124) || class_name || chr(124) || count(*) || chr(124) || sum(topic_count) FROM nerdc_curriculum_packages GROUP BY status, class_name ORDER BY status, class_name" > "$RUNNER_TEMP/nerdc-preview-postflight.txt"
           cat "$RUNNER_TEMP/nerdc-preview-postflight.txt" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Apply Primary 1 legacy reconciliation in one guarded transaction
@@ -223,18 +217,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker run --rm --env DATABASE_URL postgres:18 sh -ceu '
-            psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -c "
-              DO \$\$ DECLARE total integer; BEGIN
-                SELECT count(*)::integer INTO total FROM topics WHERE school_code=''primary'' AND class_name=''Primary 1'';
-                IF total <> 242 THEN RAISE EXCEPTION ''Expected 242 Primary 1 topics after import; found %'', total; END IF;
-                IF (SELECT count(*) FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE t.school_code=''primary'' AND t.class_name=''Primary 1'' AND s.name=''English Language'' AND t.term_label=''1st Term'' AND t.source_file=''PRY 1 ENGLISH IST TERM(1).doc'') <> 10 THEN RAISE EXCEPTION ''English source block count mismatch''; END IF;
-                IF (SELECT count(*) FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE t.school_code=''primary'' AND t.class_name=''Primary 1'' AND s.name=''Basic Science'' AND t.term_label=''1st Term'' AND t.source_file=''PRY 1 BASIC SCI IST TERM.doc'') <> 9 THEN RAISE EXCEPTION ''Basic Science source block count mismatch''; END IF;
-                IF (SELECT count(*) FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE t.school_code=''primary'' AND t.class_name=''Primary 1'' AND s.name=''Cultural & Creative Arts'' AND t.term_label=''1st Term'' AND t.source_file=''PRY 1 CCA IST TERM.doc'') <> 5 THEN RAISE EXCEPTION ''CCA source block count mismatch''; END IF;
-                IF (SELECT count(*) FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE t.school_code=''primary'' AND t.class_name=''Primary 1'' AND s.name=''Civic Education'' AND t.term_label=''3rd Term'' AND t.source_file=''PRY 1 Civic 3rd term.doc'') <> 10 THEN RAISE EXCEPTION ''Civic Education source block count mismatch''; END IF;
-                IF (SELECT count(*) FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE t.school_code=''primary'' AND t.class_name=''Primary 1'' AND s.name=''Basic Technology'' AND t.term_label=''3rd Term'' AND t.source_file=''PRY 1 Basci tech. third term.doc'') <> 8 THEN RAISE EXCEPTION ''Basic Technology source block count mismatch''; END IF;
-              END \$\$;"
-          '
+          docker run --rm --env DATABASE_URL postgres:18 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -c "DO \$\$ DECLARE total integer; BEGIN
+            SELECT count(*)::integer INTO total FROM topics WHERE school_code='primary' AND class_name='Primary 1';
+            IF total <> 242 THEN RAISE EXCEPTION 'Expected 242 Primary 1 topics after import; found %', total; END IF;
+            IF (SELECT count(*) FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE t.school_code='primary' AND t.class_name='Primary 1' AND s.name='English Language' AND t.term_label='1st Term' AND t.source_file='PRY 1 ENGLISH IST TERM(1).doc') <> 10 THEN RAISE EXCEPTION 'English source block count mismatch'; END IF;
+            IF (SELECT count(*) FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE t.school_code='primary' AND t.class_name='Primary 1' AND s.name='Basic Science' AND t.term_label='1st Term' AND t.source_file='PRY 1 BASIC SCI IST TERM.doc') <> 9 THEN RAISE EXCEPTION 'Basic Science source block count mismatch'; END IF;
+            IF (SELECT count(*) FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE t.school_code='primary' AND t.class_name='Primary 1' AND s.name='Cultural & Creative Arts' AND t.term_label='1st Term' AND t.source_file='PRY 1 CCA IST TERM.doc') <> 5 THEN RAISE EXCEPTION 'CCA source block count mismatch'; END IF;
+            IF (SELECT count(*) FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE t.school_code='primary' AND t.class_name='Primary 1' AND s.name='Civic Education' AND t.term_label='3rd Term' AND t.source_file='PRY 1 Civic 3rd term.doc') <> 10 THEN RAISE EXCEPTION 'Civic Education source block count mismatch'; END IF;
+            IF (SELECT count(*) FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE t.school_code='primary' AND t.class_name='Primary 1' AND s.name='Basic Technology' AND t.term_label='3rd Term' AND t.source_file='PRY 1 Basci tech. third term.doc') <> 8 THEN RAISE EXCEPTION 'Basic Technology source block count mismatch'; END IF;
+          END \$\$;";
+
 
       - name: Publish controlled import report
         if: always()
