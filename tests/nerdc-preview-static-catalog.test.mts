@@ -52,7 +52,7 @@ test('Primary 4 preview route serves static bundles when unstaged and fills subj
   const route = await readFile(new URL('../backend/src/routes/nerdcPreview.ts', import.meta.url), 'utf8');
   assert.match(route, /student\.class_name === 'Primary 4'[\s\S]*?P4_NERDC_PREVIEW/);
   assert.match(route, /if \(rows\.length === 0 && staticPackages\.length > 0\)/);
-  assert.match(route, /if \(student\.class_name === 'Primary 4'\)[\s\S]*?subjects\.some/);
+  assert.match(route, /if \(student\.class_name === 'Primary 4' \|\| student\.class_name === 'JSS1'\)[\s\S]*?subjects\.some/);
   assert.match(route, /mode: 'PREVIEW_ONLY'/);
   assert.match(route, /do not affect lessons, assessments or progress/);
 });
