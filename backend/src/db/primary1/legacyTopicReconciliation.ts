@@ -337,7 +337,8 @@ FROM jsonb_to_recordset(
   source_sha256 text
 );
 
-DO $$
+DO $
+DECLARE has_question_bank_link boolean := false;
 BEGIN
   IF (SELECT count(*) FROM topics WHERE school_code=${schoolCode} AND class_name=${className}) <> ${options.expectedClassRowsBefore} THEN
     RAISE EXCEPTION 'Primary 1 reconciliation preflight failed: unexpected class topic-row count.';
