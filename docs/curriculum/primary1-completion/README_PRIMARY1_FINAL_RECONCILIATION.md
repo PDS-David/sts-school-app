@@ -8,7 +8,7 @@ This final addendum supersedes earlier preliminary archive counts.
 - Current legacy live snapshot: 220 topic rows. This is a different measure from the 242 archive source headings.
 - The 220-row former-scheme live topic register, including source filename, source hash, term, order and mapping metadata, is `ALTERNATIVE_SCHEME_PRIMARY1_LIVE_TOPIC_REGISTER.csv`.
 - The authoritative term-by-term comparison and remaining discrepancies are in `ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_RECONCILIATION_FINAL.md`.
-- The authoritative former-scheme archive fingerprint and structure are in `ALTERNATIVE_SCHEME_PRIMARY1_ARCHIVE_AUDIT_FINAL.md`.
+- The authoritative former-scheme archive fingerprint and structure are in `ALTERNATIVE_SCHEME_PRIMARY1_ARCHIVE_AUDIT_FINAL.md`.\n- The row-level source-gap dispositions are in `PRIMARY1_LEGACY_GAP_LEDGER.csv`: 18 confirmed missing lesson blocks and four CCA heading occurrences still requiring structural review; no four separate CCA lessons are inferred.
 - The corrected NERDC/legacy category matrix is `PRIMARY1_COVERAGE_MATRIX_FINAL.csv`.
 
 The first-term English, Basic Science and CCA crosswalk gaps; third-term Civic missing lesson blocks and Basic Technology missing week 10 Generating energy block; and mislabelled third-term PHE/Computer Studies document are not silently resolved. Second-term Mathematics and both third-term Basic Science files now have extracted text and are included in the corrected counts. No production content, approval state, database or deployment was changed. Revised NERDC topics remain staged and have not yet been proven in a complete authenticated AI lesson/assessment journey.
