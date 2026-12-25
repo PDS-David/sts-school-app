@@ -1,4 +1,5 @@
 name: Primary 2 legacy curriculum intake
+# Triggered only for isolated P2 source evidence; production writes are never performed.
 
 on:
   push:
@@ -7,12 +8,34 @@ on:
     paths:
       - 'docs/curriculum/source-archives/primary/BASIC_TWO-20260507T065903Z-3-001.zip'
       - 'docs/curriculum/primary1-6/PRIMARY1_6_SOURCE_HASHES.csv'
+      - 'docs/curriculum/primary2/**'
+      - 'docs/curriculum/nerdc-source-material/**'
+      - 'docs/curriculum/primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv'
+      - 'docs/curriculum/primary1-6/NERDC_PRIMARY2_*.csv'
+      - 'backend/src/db/importNerdcSourceMaterial.ts'
+      - 'backend/src/db/primary2/**'
+      - 'tests/primary2-live-crosswalk.test.mts'
+      - 'tests/nerdc-source-material-import.test.mts'
+      - 'tests/nerdc-manifest-and-schema-integrity.test.mts'
+      - 'tests/primary2-source-reconciliation.test.mts'
+      - 'scripts/verify-primary2-source-archive.py'
       - 'backend/src/db/ingestTopics.ts'
       - 'backend/src/db/primaryCurriculumResolutions.ts'
       - '.github/workflows/primary2-legacy-curriculum-intake.yml'
   pull_request:
     paths:
       - 'docs/curriculum/source-archives/primary/BASIC_TWO-20260507T065903Z-3-001.zip'
+      - 'docs/curriculum/primary2/**'
+      - 'docs/curriculum/nerdc-source-material/**'
+      - 'docs/curriculum/primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv'
+      - 'docs/curriculum/primary1-6/NERDC_PRIMARY2_*.csv'
+      - 'backend/src/db/importNerdcSourceMaterial.ts'
+      - 'backend/src/db/primary2/**'
+      - 'tests/primary2-live-crosswalk.test.mts'
+      - 'tests/nerdc-source-material-import.test.mts'
+      - 'tests/nerdc-manifest-and-schema-integrity.test.mts'
+      - 'tests/primary2-source-reconciliation.test.mts'
+      - 'scripts/verify-primary2-source-archive.py'
       - 'docs/curriculum/primary1-6/PRIMARY1_6_SOURCE_HASHES.csv'
       - 'backend/src/db/ingestTopics.ts'
       - 'backend/src/db/primaryCurriculumResolutions.ts'
@@ -60,6 +83,13 @@ jobs:
           } > "$RUNNER_TEMP/p2-archive-inventory.txt"
           cat "$RUNNER_TEMP/p2-archive-inventory.txt" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Verify every archive member against the source hash register
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/verify-primary2-source-archive.py --report "$RUNNER_TEMP/p2-member-hash-report.json" | tee "$RUNNER_TEMP/p2-member-hash-console.txt"
+          cat "$RUNNER_TEMP/p2-member-hash-report.json" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Install backend dependencies
         run: npm install --prefix backend
 
@@ -96,6 +126,8 @@ jobs:
             ${{ runner.temp }}/p2-archive-inventory.txt
             ${{ runner.temp }}/p2-ingestion-dry-run.txt
             ${{ runner.temp }}/p2-zip-test.txt
+            ${{ runner.temp }}/p2-member-hash-report.json
+            ${{ runner.temp }}/p2-member-hash-console.txt
           if-no-files-found: error
           retention-days: 30
 
@@ -107,7 +139,7 @@ jobs:
 
       - name: Run Primary source inventory regression tests
         working-directory: backend
-        run: node --import tsx --test ../tests/primary1-6-source-inventory.test.mts ../tests/primary-subject-resolutions.test.mts
+        run: node --import tsx --test ../tests/primary1-6-source-inventory.test.mts ../tests/primary-subject-resolutions.test.mts ../tests/primary2-source-reconciliation.test.mts ../tests/primary2-live-crosswalk.test.mts ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts
 
       - name: Build backend
         run: npm run build --prefix backend
