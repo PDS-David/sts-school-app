@@ -35,6 +35,6 @@ test('SS2 Visual Arts preview matches every verified official TOC row and PDF fi
 
 test('SS2 Visual Arts catalogue remains a class-scoped reference-only feature', async () => {
   const route = await readFile(new URL('../backend/src/routes/nerdcPreview.ts', import.meta.url), 'utf8');
-  assert.match(route, /student\\.class_name === 'SS2' \\|\\| student\\.class_name === 'SS 2'[\\s\\S]*?SS2_NERDC_PREVIEW/);
+  assert.match(route, /student\.class_name === 'SS2' \|\| student\.class_name === 'SS 2'[\s\S]*?SS2_NERDC_PREVIEW/);
   assert.match(route, /mode: 'PREVIEW_ONLY'/); assert.match(route, /not the active school curriculum/);
 });
