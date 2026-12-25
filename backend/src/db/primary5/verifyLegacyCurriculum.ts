@@ -116,7 +116,7 @@ async function main() {
     sourceBuckets: sources.length, sourceGaps: gaps.length,
     shortSourceReferences: expected.filter(row => Number(row.source_reference_characters) < 60).map(row => ({
       id: row.id, subject: row.subject, term: row.term_label, title: row.title,
-      characters: Number(row.source_reference_characters), disposition: 'retained_topic_specific_source_excerpt',
+      characters: Number(row.source_reference_characters), disposition: row.id === '197' ? 'retained_topic_outline' : 'withheld_heading_only',
     })),
     mismatches, extraTopicIds: extras, productionWrites: false,
   };
