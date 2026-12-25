@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { SS1_NERDC_PREVIEW } from '../backend/src/data/nerdcPreviewSS1.js';
 
 test('SS1 read-only preview exposes every topic from the three fingerprint-verified official source bundles', async () => {
+  const fingerprints = await readFile(new URL('../docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv', import.meta.url), 'utf8');
+  const fingerprintRows = fingerprints.trim().split(/\\r?\\n/).slice(1).map(line => line.split(','));
   const sourcePaths = {
     SS1_ENGLISH: '../docs/curriculum/nerdc-source-material/SS1_ENGLISH.json',
     SS1_BIOLOGY: '../docs/curriculum/nerdc-source-material/SS1_BIOLOGY.json',
@@ -24,6 +26,10 @@ test('SS1 read-only preview exposes every topic from the three fingerprint-verif
     assert.equal(item.source_title, source.source_title);
     assert.equal(item.source_url, source.source_url);
     assert.equal(item.source_sha256, source.binary_sha256);
+    const fingerprint = fingerprintRows.find(row => row[0] === item.source_id);
+    assert.ok(fingerprint, 'missing official PDF fingerprint record for ' + item.source_id);
+    assert.equal(item.source_url, fingerprint[3]);
+    assert.equal(item.source_sha256, fingerprint[5]);
     assert.equal(item.topics.length, source.topic_count);
     for (const [index, topic] of item.topics.entries()) {
       const original = source.topics[index];
