@@ -97,6 +97,17 @@ These replacements are newly authored from the archive topic sequence and source
 
 The 16 superseded rows remain hidden from students/parents but visible to staff for audit: Basic Science First-Term outline/revision/merged rows, CCA First-Term outline/revision/exam, and Home Economics Third-Term outline-only rows.
 
+## Read-only NERDC student preview
+
+The student NERDC preview now has a fingerprinted Primary 4 static fallback for the three source bundles already committed in the NERDC source register:
+
+- Christian Religious Studies: 11 topics.
+- English Studies: 19 topics.
+- Mathematics: 22 topics.
+- Total: **52 source-backed topics**.
+
+The fallback is served only through the student NERDC preview endpoint in `PREVIEW_ONLY` mode. It exposes topic titles, themes, official pages and learning outcomes, but not raw source tables. It does not activate NERDC as the teaching curriculum, allocate terms, create lessons or assessments, or write student progress. If reviewed P4 packages are later staged, staged subjects take precedence and the static catalogue fills only missing subjects.
+
 ## Assessment rebuild behaviour
 
 When a corrected or researched Primary 4 lesson is opened through the learning route:
