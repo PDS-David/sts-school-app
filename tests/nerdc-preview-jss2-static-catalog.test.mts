@@ -6,9 +6,12 @@ import { JSS2_NERDC_PREVIEW } from '../backend/src/data/nerdcPreviewJSS2.js';
 test('JSS2 preview contains every fingerprinted NERDC subject with a verified contents page', async () => {
   const manifest = await readFile(new URL('../docs/curriculum/jss1-jss2-revised/JSS1_JSS2_CANDIDATE_SOURCE_MANIFEST.csv', import.meta.url), 'utf8');
   const register = await readFile(new URL('../docs/curriculum/jss1-jss2-revised/JSS1_JSS2_SUBJECT_REGISTER.csv', import.meta.url), 'utf8');
+  const verification = await readFile(new URL('../docs/curriculum/jss1-jss2-revised/evidence/JSS2_PDF_VERIFICATION.csv', import.meta.url), 'utf8');
+  const verificationRows = verification.trim().split(/\\r?\\n/).slice(1);
   const manifestRows = manifest.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
   const registerRows = register.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
   assert.equal(JSS2_NERDC_PREVIEW.length, 18);
+  assert.equal(verificationRows.length, 18, 'all listed JSS2 PDFs must have a verification record');
   assert.equal(JSS2_NERDC_PREVIEW.filter(item => item.source_id.startsWith('JSS2_TRADE_')).length, 5);
   const ids = new Set();
   let totalTopics = 0;
@@ -23,6 +26,10 @@ test('JSS2 preview contains every fingerprinted NERDC subject with a verified co
     assert.ok(manifestRow, 'missing source manifest row for ' + subjectId);
     assert.equal(item.source_url, manifestRow[2]);
     assert.equal(item.source_sha256, manifestRow[4]);
+    const verifiedPdf = verificationRows.find(line => line.includes(item.source_url) && line.includes(item.source_sha256));
+    assert.ok(verifiedPdf, 'missing downloaded-PDF fingerprint verification for ' + item.source_id);
+    assert.ok(verifiedPdf.includes(',MATCH,'), 'PDF bytes and recorded SHA-256 did not match for ' + item.source_id);
+    assert.ok(verifiedPdf.endsWith(',NOT_APPROVED,NOT_ASSESSED'), 'source review and topic approval must remain explicit for ' + item.source_id);
     if (item.source_id.startsWith('JSS2_TRADE_')) assert.equal(manifestRow[11], 'NO', 'trade candidates must not be silently promoted to reviewer-confirmed');
     const registerRow = registerRows.find(row => row[0] === 'JSS2' && row[1] === subjectId);
     assert.ok(registerRow, 'missing subject register row for ' + subjectId);
