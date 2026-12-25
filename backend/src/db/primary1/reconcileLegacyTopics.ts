@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { pool, query } from '../pool.js';
-import { extractText, parseTopics } from '../ingestTopics.js';
+import { extractText, parseTopics, type ParsedTopic } from '../ingestTopics.js';
 import { applyPrimarySourceTextResolution, resolvePrimaryParsedTopic } from '../primaryCurriculumResolutions.js';
 import { planPrimary1LegacyTopicReconciliation } from './legacyTopicReconciliation.js';
 import type { Primary1PlannedLegacyTopic } from './legacyTopicReconciliation.js';
@@ -89,7 +89,7 @@ async function buildPlannedSourceRows(sourceRoot: string): Promise<Primary1Plann
     const resolvedText = applyPrimarySourceTextResolution(source.basename, extracted, actualHash);
     const parsed = parseTopics(resolvedText)
       .map(topic => resolvePrimaryParsedTopic(source.basename, topic))
-      .filter(topic => topic !== null);
+      .filter((topic): topic is ParsedTopic => topic !== null);
 
     if (parsed.length !== source.expectedBlocks) {
       throw new Error(`Expected ${source.expectedBlocks} source blocks for ${source.basename}; parsed ${parsed.length}.`);
@@ -161,7 +161,7 @@ async function main() {
   }));
 
   const plan = planPrimary1LegacyTopicReconciliation(existingRows, plannedRows);
-  const summary = {
+  const summary: Record<string, unknown> = {
     mode: 'READ_ONLY_PLAN',
     productionWrites: false,
     sourceFiles: SOURCE_FILES.map(source => ({
