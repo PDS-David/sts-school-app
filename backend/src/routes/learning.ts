@@ -1542,10 +1542,10 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
     );
     const sections = revisionRows.map((row: any) => {
       const source = curriculumTeachingSource(row.source_reference);
-      return [`Registered topic: ${row.title}`, source ? source.slice(0, 900) : null].filter(Boolean).join('\\n');
+      return [`Registered topic: ${row.title}`, source ? source.slice(0, 900) : null].filter(Boolean).join('\n');
     });
     p2RevisionGrounding = sections.length
-      ? `Primary 2 ${topic.subject_name} ${topic.term_label} revision. Cover only the following registered topics and source notes:\\n\\n${sections.join('\\n\\n')}`.slice(0, 9000)
+      ? `Primary 2 ${topic.subject_name} ${topic.term_label} revision. Cover only the following registered topics and source notes:\n\n${sections.join('\n\n')}`.slice(0, 9000)
       : null;
   }
   const lessonSourceMaterial = p2RevisionTopic
