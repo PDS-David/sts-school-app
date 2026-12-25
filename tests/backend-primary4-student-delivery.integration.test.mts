@@ -82,7 +82,7 @@ test('authenticated Primary 4 route delivers the 152 owner-approved exact source
              (300,'primary',$3,'Primary 4','1st Term',1,'THE LAND AND THE SOIL','unverified exported source','PRY 4 IST TERM AGRIC.docx','stale summary')`,
       [basicScience[0].id, verifiedSource, agriculture[0].id],
     );
-    const pendingAssetBytes = Buffer.from('primary4 owner approval pending asset');
+    const pendingAssetBytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=', 'base64');
     const pendingAssetHash = createHash('sha256').update(pendingAssetBytes).digest('hex');
     const { rows: pendingAssets } = await query(
       `INSERT INTO topic_assets(topic_id,asset_key,kind,mime,sha256,caption,sort_order,displayed,bytes)
