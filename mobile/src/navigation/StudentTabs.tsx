@@ -19,6 +19,7 @@ import ChatThreadScreen from '../screens/chats/ChatThreadScreen';
 
 import MaterialsScreen from '../screens/MaterialsScreen';
 import SubjectTopicsScreen from '../screens/SubjectTopicsScreen';
+import NerdcPreviewScreen from '../screens/student/NerdcPreviewScreen';
 import TopicDetailScreen from '../screens/TopicDetailScreen';
 import Ss1PackageLessonScreen from '../screens/Ss1PackageLessonScreen';
 import Ss23PackageLessonScreen from '../screens/Ss23PackageLessonScreen';
@@ -58,6 +59,7 @@ function LearningStackNavigator() {
     <LearningStack.Navigator id={undefined} screenOptions={{ headerShown: false }}>
       <LearningStack.Screen name="LearningHome" component={StudentLearningScreen} />
       <LearningStack.Screen name="SubjectTopics" component={SubjectTopicsScreen} options={({ route }: any) => ({ headerShown: true, title: route.params?.subjectName ?? 'Topics', ...stackScreenOptions })} />
+      <LearningStack.Screen name="NerdcPreview" component={NerdcPreviewScreen} options={{ headerShown: true, title: "NERDC Curriculum Preview", ...stackScreenOptions }} />
       <LearningStack.Screen name="FrenchListening" component={FrenchListeningScreen} options={{ headerShown: true, title: "French Listening", ...stackScreenOptions }} />
       <LearningStack.Screen name="TopicDetail" component={TopicDetailScreen} options={({ route }: any) => ({ headerShown: true, title: route.params?.topic?.title ?? 'Topic', ...stackScreenOptions })} />
       <LearningStack.Screen name="Ss1PackageLesson" component={Ss1PackageLessonScreen} options={({ route }: any) => ({ headerShown: true, title: route.params?.lesson?.title ?? 'SS1 Lesson', ...stackScreenOptions })} />

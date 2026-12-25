@@ -51,11 +51,12 @@ test('production migration runner applies the complete PostgreSQL 18 sequence th
     assert.match(incrementalOutput,/Applied 0020 0020_pin_gate_only_for_admin_issued_credentials\.sql/);
     assert.match(incrementalOutput,/Applied 0036 0036_school_state_jurisdictions\.sql/);
     assert.match(incrementalOutput,/Applied 0037 0037_student_curriculum_practice_progress\.sql/);
+    assert.match(incrementalOutput,/Applied 0038 0038_nerdc_staged_preview_comments\.sql/);
 
     verifier=new Client({connectionString:target.toString()});
     await verifier.connect();
     const {rows}=await verifier.query('SELECT version,name FROM public.schema_migrations ORDER BY version');
-    assert.ok(expectedVersions.length>=37&&expectedVersions[0]==='0001'&&expectedVersions.at(-1)==='0037','the numbered sequence now includes migration 0037');
+    assert.ok(expectedVersions.length>=38&&expectedVersions[0]==='0001'&&expectedVersions.at(-1)==='0038','the numbered sequence now includes migration 0038');
     assert.deepEqual(rows.map((row:any)=>row.version),expectedVersions);
     assert.equal(rows.find((row:any)=>row.version==='0013')?.name,'0013_ai_class_practice.sql');
     assert.equal(rows.find((row:any)=>row.version==='0014')?.name,'0014_formal_online_examinations.sql');
@@ -63,6 +64,7 @@ test('production migration runner applies the complete PostgreSQL 18 sequence th
     assert.equal(rows.find((row:any)=>row.version==='0020')?.name,'0020_pin_gate_only_for_admin_issued_credentials.sql');
     assert.equal(rows.find((row:any)=>row.version==='0036')?.name,'0036_school_state_jurisdictions.sql');
     assert.equal(rows.find((row:any)=>row.version==='0037')?.name,'0037_student_curriculum_practice_progress.sql');
+    assert.equal(rows.find((row:any)=>row.version==='0038')?.name,'0038_nerdc_staged_preview_comments.sql');
     const {rows:jurisdictionTable}=await verifier.query("SELECT to_regclass('public.school_state_jurisdictions') AS table_name");
     assert.ok(jurisdictionTable[0].table_name,'0036 school jurisdiction table exists after full migration sequence');
     const {rows:packagePracticeColumns}=await verifier.query(`

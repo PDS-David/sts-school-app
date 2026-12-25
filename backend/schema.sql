@@ -1094,7 +1094,8 @@ ALTER TABLE topics ADD COLUMN IF NOT EXISTS source_file TEXT;
 -- ── Staged NERDC curriculum packages (migration 0025) ─────────────────────────
 -- Verified official source material is stored separately from the existing
 -- source_reference field. Existing legacy topic rows and source text are never
--- overwritten. Staged packages remain hidden until explicit activation.
+-- overwritten. STAGED packages appear only in the separate read-only student
+-- preview; they remain outside active lessons, assessments and progress.
 CREATE TABLE IF NOT EXISTS nerdc_curriculum_packages (
   id SERIAL PRIMARY KEY,
   school_code TEXT NOT NULL REFERENCES schools(code) ON DELETE CASCADE,

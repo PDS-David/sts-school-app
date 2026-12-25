@@ -1,0 +1,75 @@
+name: Student NERDC preview database regression
+
+on:
+  push:
+    branches:
+      - 'feature/**'
+      - integration/curriculum-release-20261224
+      - master
+    paths:
+      - "backend/src/index.ts"
+      - "backend/src/routes/nerdcPreview.ts"
+      - "backend/migrations/0038_nerdc_staged_preview_comments.sql"
+      - "mobile/src/screens/student/NerdcPreviewScreen.tsx"
+      - "mobile/src/screens/student/StudentLearningScreen.tsx"
+      - "mobile/src/navigation/StudentTabs.tsx"
+      - "tests/backend-student-nerdc-preview.db.test.mts"
+      - "tests/student-nerdc-preview.contract.test.mts"
+      - ".github/workflows/student-nerdc-preview-db-regression.yml"
+      - "package.json"
+      - "package-lock.json"
+permissions:
+  contents: read
+
+concurrency:
+  group: student-nerdc-preview-db-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sts_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sts_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/sts_test
+      NODE_ENV: test
+      TERM_PIN_ENFORCED: "false"
+      FREE_LAUNCH_MODE: "true"
+      CURRICULUM_SEQUENCE_ENFORCED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate workflow syntax
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/repo" -w /repo rhysd/actionlint:1.7.7 -color .github/workflows/student-nerdc-preview-db-regression.yml
+      - name: Validate Android emulator workflow syntax
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/repo" -w /repo rhysd/actionlint:1.7.7 -color .github/workflows/android-emulator-smoke.yml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.19.0"
+          cache: npm
+      - name: Install locked workspace dependencies
+        run: npm ci --ignore-scripts
+      - name: Apply reviewed dependency postinstall patches
+        run: |
+          npm run postinstall
+          npm run postinstall --workspace=mobile
+      - name: Bootstrap disposable PostgreSQL schema
+        run: npm run db:bootstrap --workspace=backend
+      - name: Verify NERDC preview authentication, isolation and no raw source leakage
+        run: node --import tsx --test tests/backend-student-nerdc-preview.db.test.mts
+      - name: Typecheck backend and mobile
+        run: |
+          ./node_modules/.bin/tsc --noEmit -p backend/tsconfig.json
+          ./node_modules/.bin/tsc --noEmit -p mobile/tsconfig.json
