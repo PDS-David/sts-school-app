@@ -30,6 +30,7 @@ import { resolvePrimary4SourceDelivery, safePrimary4Topic, primary4WithdrawnAsse
 import { isPrimary2MislabelledP6Topic, isPrimary2SiblingGroundedTopic } from '../utils/primary2MvpDelivery.js';
 import { isPrimary3SiblingGroundedTopic, isPrimary3UnsubstantiatedTopic } from '../utils/primary3MvpDelivery.js';
 import { isPrimary5UnsubstantiatedTopic } from '../utils/primary5MvpDelivery.js';
+import { isPrimary6UnsubstantiatedTopic } from '../utils/primary6MvpDelivery.js';
 
 // Term PINs remain available, but enforcement starts only when explicitly enabled.
 // Read per request (value is constant in a running server) so tests can exercise PIN on and off in one process.
@@ -868,7 +869,7 @@ router.get('/subjects', requirePerm('topics.read'), requireRole('student'), asyn
        AND (t.class_name IS NULL OR t.class_name=$2)
   `, [student.school_code, student.class_name]);
   const visibleTopics = rawTopics
-    .filter((topic: any) => !isPrimary2MislabelledP6Topic(topic) && !isPrimary3UnsubstantiatedTopic(topic) && !isPrimary5UnsubstantiatedTopic(topic))
+    .filter((topic: any) => !isPrimary2MislabelledP6Topic(topic) && !isPrimary3UnsubstantiatedTopic(topic) && !isPrimary5UnsubstantiatedTopic(topic) && !isPrimary6UnsubstantiatedTopic(topic))
     .map((topic: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(topic))), user.role))))
     .filter((topic: any) => topic.primary4_delivery?.hide_from_student !== true);
   const topicSubjectMap = new Map<number, { id: number; name: string }>();
@@ -947,7 +948,7 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
   // source in the audit database, but do not expose them as P2 student/parent topics.
   const learnerView = user.role === 'student' || user.role === 'parent';
   const deliveryRows = learnerView
-    ? rawRows.filter((row: any) => !isPrimary2MislabelledP6Topic(row) && !isPrimary3UnsubstantiatedTopic(row) && !isPrimary5UnsubstantiatedTopic(row))
+    ? rawRows.filter((row: any) => !isPrimary2MislabelledP6Topic(row) && !isPrimary3UnsubstantiatedTopic(row) && !isPrimary5UnsubstantiatedTopic(row) && !isPrimary6UnsubstantiatedTopic(row))
     : rawRows;
   // Subject-specific delivery corrections are applied before any topic payload reaches a learner.
   const projectedRows = deliveryRows.map((r: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(r))), user.role))));
@@ -1107,7 +1108,7 @@ router.get('/topics/:id/assets', requirePerm('topics.read'), async (req, res) =>
        FROM topics t LEFT JOIN subjects s ON s.id=t.subject_id WHERE t.id=$1 AND t.school_code=$2${scope}`, params,
   );
   if (!visible[0]) return res.json({ assets: [], attributions: [] });
-  if (isPrimary2MislabelledP6Topic(visible[0]) || isPrimary3UnsubstantiatedTopic(visible[0]) || isPrimary5UnsubstantiatedTopic(visible[0])) return res.json({ assets: [], attributions: [] });
+  if (isPrimary2MislabelledP6Topic(visible[0]) || isPrimary3UnsubstantiatedTopic(visible[0]) || isPrimary5UnsubstantiatedTopic(visible[0]) || isPrimary6UnsubstantiatedTopic(visible[0])) return res.json({ assets: [], attributions: [] });
   const primary4AssetTopic = safePrimary4Topic(visible[0]);
   const primary4AssetDelivery = resolvePrimary4SourceDelivery(visible[0]);
   if ((user.role === 'student' || user.role === 'parent') &&
@@ -1329,7 +1330,7 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
     return res.status(403).json({ error: 'This topic is not available to you' });
   }
-  if (isPrimary2MislabelledP6Topic(topic) || isPrimary3UnsubstantiatedTopic(topic) || isPrimary5UnsubstantiatedTopic(topic)) {
+  if (isPrimary2MislabelledP6Topic(topic) || isPrimary3UnsubstantiatedTopic(topic) || isPrimary5UnsubstantiatedTopic(topic) || isPrimary6UnsubstantiatedTopic(topic)) {
     return res.status(404).json({ error: 'Topic not found' });
   }
 
