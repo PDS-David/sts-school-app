@@ -55,7 +55,7 @@ function containsTopicTitle(block, topic) {
   // Some source tables wrap long topic names across several physical rows and
   // vary the first-column width from row to row. Reconstruct the leftmost cell
   // fragments instead of truncating every row at the first objective column.
-  const leftCells = lines.map(line => line.split(/\\s{2,}/, 1)[0].trim());
+  const leftCells = lines.map(line => line.split(/\s{2,}/, 1)[0].trim());
   for (let start = 0; start < leftCells.length; start++) {
     if (!leftCells[start]) continue;
     const fragments = [];
