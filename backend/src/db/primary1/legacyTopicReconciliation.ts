@@ -220,3 +220,149 @@ export function planPrimary1LegacyTopicReconciliation(
     resultingCount: expectedPlanned,
   };
 }
+
+
+export type Primary1DisposableReconciliationClient = {
+  query(sql: string, parameters?: unknown[]): Promise<{ rows: Array<Record<string, unknown>>; rowCount: number | null }>;
+};
+
+/**
+ * Apply a prepared plan only to a uniquely named disposable-test class.
+ *
+ * This is deliberately not used by the read-only CLI and refuses the real
+ * "Primary 1" class name. Production migration/import remains a separate,
+ * owner-approved operation.
+ */
+export async function applyPrimary1LegacyTopicReconciliationToDisposableDb(
+  client: Primary1DisposableReconciliationClient,
+  plan: Primary1LegacyReconciliationPlan,
+  options: {
+    authorization: 'DISPOSABLE_TEST_DB_ONLY';
+    schoolCode: string;
+    className: string;
+  },
+): Promise<{ updatedIds: number[]; insertedIds: number[] }> {
+  if (options.authorization !== 'DISPOSABLE_TEST_DB_ONLY'
+    || options.schoolCode !== 'primary'
+    || !/^Primary 1 Reconciliation Test [a-f0-9-]{20,}$/i.test(options.className)) {
+    throw new Error('Topic reconciliation writes are restricted to a uniquely named disposable Primary 1 test class.');
+  }
+  if (plan.updates.length !== 20 || plan.inserts.length !== 22 || plan.resultingCount !== 42) {
+    throw new Error('Refusing to apply a plan that does not contain the audited 20-update / 22-insert Primary 1 split.');
+  }
+
+  await client.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
+  try {
+    const ids = plan.updates.map(row => row.id);
+    const { rows: unsafeRows } = await client.query(
+      `SELECT t.id
+       FROM topics t
+       WHERE t.id = ANY($1::int[])
+         AND t.school_code = $2
+         AND t.class_name = $3
+         AND (
+           t.summary IS NOT NULL
+           OR t.generated_assessment_id IS NOT NULL
+           OR EXISTS (SELECT 1 FROM topic_completions c WHERE c.topic_id=t.id)
+           OR EXISTS (SELECT 1 FROM curriculum_generated_lessons l WHERE l.topic_id=t.id)
+         )`,
+      [ids, options.schoolCode, options.className],
+    );
+    if (unsafeRows.length) {
+      throw new Error('A disposable topic acquired learner history or cached delivery after planning; no changes were committed.');
+    }
+
+    const updatedIds: number[] = [];
+    for (const row of plan.updates) {
+      const moved = await client.query(
+        `UPDATE topics t
+         SET order_index=$1
+         FROM subjects s
+         WHERE t.id=$2
+           AND t.subject_id=s.id
+           AND s.name=$3
+           AND t.school_code=$4
+           AND t.class_name=$5
+           AND t.term_label=$6
+           AND t.source_file=$7
+           AND t.order_index=$8
+         RETURNING t.id`,
+        [row.temporaryOrderIndex, row.id, row.subjectName, options.schoolCode, options.className, row.termLabel, row.sourceFile, row.previousOrderIndex],
+      );
+      if (moved.rows.length !== 1) {
+        throw new Error(`Existing disposable topic ${row.id} changed since planning; no changes were committed.`);
+      }
+    }
+
+    for (const row of plan.updates) {
+      const updated = await client.query(
+        `UPDATE topics t
+         SET order_index=$1, source_reference=$2
+         FROM subjects s
+         WHERE t.id=$3
+           AND t.subject_id=s.id
+           AND s.name=$4
+           AND t.school_code=$5
+           AND t.class_name=$6
+           AND t.term_label=$7
+           AND t.source_file=$8
+           AND t.order_index=$9
+         RETURNING t.id`,
+        [row.orderIndex, row.sourceReference, row.id, row.subjectName, options.schoolCode, options.className, row.termLabel, row.sourceFile, row.temporaryOrderIndex],
+      );
+      if (updated.rows.length !== 1) {
+        throw new Error(`Unable to assign the verified source block to existing topic ${row.id}; no changes were committed.`);
+      }
+      updatedIds.push(row.id);
+    }
+
+    const insertedIds: number[] = [];
+    for (const row of plan.inserts) {
+      const inserted = await client.query(
+        `INSERT INTO topics(
+           school_code, subject_id, class_name, term_label, title,
+           source_reference, order_index, source_file, created_by
+         )
+         SELECT $1, s.id, $2, $3, $4, $5, $6, $7, NULL
+         FROM subjects s
+         WHERE s.school_code=$1 AND s.name=$8
+         RETURNING id`,
+        [options.schoolCode, options.className, row.termLabel, row.title, row.sourceReference, row.orderIndex, row.sourceFile, row.subjectName],
+      );
+      if (inserted.rows.length !== 1) {
+        throw new Error(`Unable to insert the verified source block ${row.sourceFile} / ${row.weekLabel}; no changes were committed.`);
+      }
+      insertedIds.push(Number(inserted.rows[0].id));
+    }
+
+    const buckets = new Map<string, { subjectName: string; termLabel: string; sourceFile: string; expected: number }>();
+    for (const row of [...plan.updates, ...plan.inserts]) {
+      const bucketKey = key(row.subjectName, row.termLabel, row.sourceFile);
+      const current = buckets.get(bucketKey);
+      if (current) current.expected += 1;
+      else buckets.set(bucketKey, { subjectName: row.subjectName, termLabel: row.termLabel, sourceFile: row.sourceFile, expected: 1 });
+    }
+    for (const bucket of buckets.values()) {
+      const { rows: countRows } = await client.query(
+        `SELECT count(*)::int AS count
+         FROM topics t
+         JOIN subjects s ON s.id=t.subject_id
+         WHERE t.school_code=$1
+           AND t.class_name=$2
+           AND s.name=$3
+           AND t.term_label=$4
+           AND t.source_file=$5`,
+        [options.schoolCode, options.className, bucket.subjectName, bucket.termLabel, bucket.sourceFile],
+      );
+      if (Number(countRows[0]?.count) !== bucket.expected) {
+        throw new Error(`Post-reconciliation topic count mismatch for ${bucket.subjectName}; no changes were committed.`);
+      }
+    }
+
+    await client.query('COMMIT');
+    return { updatedIds, insertedIds };
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  }
+}
