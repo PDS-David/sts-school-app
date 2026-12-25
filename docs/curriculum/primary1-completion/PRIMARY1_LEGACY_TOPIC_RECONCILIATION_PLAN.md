@@ -44,7 +44,7 @@ The pure planner in `backend/src/db/primary1/legacyTopicReconciliation.ts`:
 - requires the exact source fingerprint and expected parsed block count for each file;
 - requires the expected current-row count in each affected subject/term bucket;
 - uniquely maps every existing row to one source block;
-- refuses to plan an update if an existing topic has a generated summary, generated assessment, completion history or cached lesson;
+- refuses to plan an update if an existing topic has a summary, generated assessment, completion, cached lesson, practice set/attempt, concept-performance/remediation record, topic asset, question-bank question, sequence-audit record or NERDC topic link;
 - preserves existing topic IDs and titles;
 - requires every parsed source block to be accounted for exactly once; and
 - expects 20 existing-row updates plus 22 inserts, for 42 resulting rows across these five buckets.
