@@ -46,7 +46,6 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
   assert.equal(row.source_position,position);
   assert.equal(row.classification,'BUNDLED_SOURCE_BLOCK');
  }
- assert.ok(ccaOverride.includes('WEEK 4/5'));
  const basicScienceOverride=fs.readFileSync(path.join(__dirname,'..','backend','src','db','primarySourceTextOverrides.ts'),'utf8');
  assert.match(basicScienceOverride,/"sourceSha256": "71b8be03cc31d2af62acb9511a95e26ea9cc7a7a72dc35feb83d566be7a19219"/);
  assert.match(basicScienceOverride,/Week: 4&5/);
@@ -72,6 +71,7 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  assert.match(ccaOverride,/"recoveredWeekBlockCount": 5/);
  assert.match(ccaOverride,/Topic: Meaning of craft/);
  assert.match(ccaOverride,/Topic: Drawing of different craft items/);
+ assert.ok(ccaOverride.includes('WEEK 4/5'));
  const audit=read('ALTERNATIVE_SCHEME_PRIMARY1_ARCHIVE_AUDIT_FINAL.md');
  const reconciliation=read('ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_RECONCILIATION_FINAL.md');
  assert.match(audit,/ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0/);
