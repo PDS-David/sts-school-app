@@ -65,7 +65,26 @@ stop_live_logcat() {
   fi
 }
 
+# Job logs and artifacts live on a separate storage host; annotations expose the
+# same evidence through the GitHub API and on the run summary page.
+annotate() {
+  local level="$1" title="$2" body="${3:-none}"
+  body="${body:0:3500}"
+  body="${body//'%'/'%25'}"
+  body="${body//$'\r'/'%0D'}"
+  body="${body//$'\n'/'%0A'}"
+  echo "::${level} title=${title}::${body}"
+}
+
+launch_output=""
+activity_state=""
+app_pid=""
+ui_text=""
+install_result="not reached"
+
 capture_emulator_diagnostics() {
+  local rc=$?
+  set +e
   stop_live_logcat
   timeout 20s adb devices -l > artifacts/android-emulator-devices.txt 2>&1 || true
   timeout 30s adb logcat -d -t 8000 > artifacts/android-emulator-logcat.txt 2>&1 || true
@@ -73,6 +92,19 @@ capture_emulator_diagnostics() {
   timeout 30s adb shell dumpsys window > artifacts/android-emulator-window.txt 2>&1 || true
   timeout 30s adb shell dumpsys dropbox --print data_app_anr > artifacts/android-emulator-anr.txt 2>&1 || true
   timeout 20s adb shell dumpsys package "$package_name" > artifacts/android-emulator-package.txt 2>&1 || true
+  timeout 30s adb shell dumpsys dropbox --print data_app_crash data_app_native_crash > artifacts/android-emulator-crash.txt 2>&1 || true
+
+  local logs="artifacts/android-emulator-logcat.txt artifacts/android-emulator-logcat-live.txt"
+  annotate notice "Smoke summary" "script_exit=$rc
+install=$install_result
+pid=${app_pid:-none}
+resumed=$activity_state
+launch_output:
+$launch_output"
+  annotate notice "Visible UI text" "$ui_text"
+  annotate notice "App ANR and crash lines" "$(cat $logs 2>/dev/null | grep -E "ANR in ${package_re:-$package_name}|Process: ${package_re:-$package_name}|Process ${package_re:-$package_name} .*has died|FATAL EXCEPTION" | sort -u | head -30)"
+  annotate notice "All ANRs and fatal signals incl system services" "$(cat $logs 2>/dev/null | grep -E "ANR in |Fatal signal|FATAL EXCEPTION" | sort -u | head -30)"
+  return 0
 }
 trap capture_emulator_diagnostics EXIT
 
@@ -103,9 +135,9 @@ if [ "$package_manager_ready" -ne 1 ]; then
   exit 1
 fi
 
-apk_path="mobile/android/app/build/outputs/apk/debug/app-debug.apk"
+apk_path="mobile/android/app/build/outputs/apk/release/app-release.apk"
 if [ ! -s "$apk_path" ]; then
-  echo "Expected debug APK is missing or empty: $apk_path"
+  echo "Expected release APK is missing or empty: $apk_path"
   exit 1
 fi
 
@@ -125,79 +157,171 @@ else
   done
 fi
 if [ "$installed" -ne 1 ] || ! is_app_installed; then
+  install_result="failed"
   echo "APK installation was not confirmed by PackageManager."
   exit 1
+fi
+install_result="confirmed by PackageManager"
+
+# TCG software emulation can report boot-complete while Android framework
+# services are still saturating the guest CPUs. Let the system settle before
+# launching the app so a host/guest startup storm is not mistaken for an app
+# startup regression. This is diagnostic stabilization, not a pass condition.
+# Optional diagnostic only: the shell user may be denied /proc/pressure/cpu by
+# SELinux, and some kernels do not provide it. Nothing here can end the test.
+pressure_value=""
+pressure_reason=""
+read_cpu_pressure() {
+  local out rc=0
+  pressure_value=""
+  out="$(timeout 10s adb shell cat /proc/pressure/cpu 2>&1)" || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    pressure_reason="read failed (exit $rc): ${out:0:200}"
+    return 1
+  fi
+  pressure_value="$(awk '/^some / { for (i=1; i<=NF; i++) if ($i ~ /^avg10=/) { sub(/^avg10=/, "", $i); print $i; exit } }' <<<"${out//$'\r'/}")"
+  if [[ ! "$pressure_value" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+    pressure_reason="empty or unexpected output: ${out:0:200}"
+    return 1
+  fi
+}
+
+echo "Sampling Android CPU pressure before app launch (diagnostic only)..."
+stable_samples=0
+unavailable_samples=0
+for attempt in $(seq 1 18); do
+  if read_cpu_pressure; then
+    echo "Android CPU pressure avg10=$pressure_value%."
+    if awk -v p="$pressure_value" 'BEGIN { exit !(p <= 35.0) }'; then
+      stable_samples=$((stable_samples + 1))
+      if [ "$stable_samples" -ge 3 ]; then break; fi
+    else
+      stable_samples=0
+    fi
+  else
+    stable_samples=0
+    unavailable_samples=$((unavailable_samples + 1))
+    echo "CPU pressure measurement unavailable: $pressure_reason"
+    if [ "$unavailable_samples" -ge 3 ]; then break; fi
+  fi
+  sleep 5
+done
+if [ "$unavailable_samples" -ge 3 ]; then
+  annotate warning "CPU pressure unavailable" "$pressure_reason. Continuing to the launch checks; CPU stability is unknown."
+elif [ "$stable_samples" -lt 3 ]; then
+  annotate warning "CPU pressure elevated" "Last avg10=${pressure_value:-unknown}. Continuing to the launch checks."
 fi
 
 # Capture the full launch window rather than relying only on Android's
 # circular log buffer, which expired before diagnostics in the prior run.
-adb logcat -c
+adb_call shell am force-stop "$package_name"
+adb logcat -c || echo "::warning::Could not clear logcat before launch."
 adb logcat -v threadtime > artifacts/android-emulator-logcat-live.txt 2>&1 &
 logcat_pid=$!
 sleep 2
 
-adb_call shell am force-stop "$package_name"
 echo "Launching the app's declared Expo MainActivity..."
-launch_output=""
-if ! launch_output=$(timeout 180s adb shell am start -W -n "$main_activity" 2>&1); then
+launch_rc=0
+launch_output=$(timeout 180s adb shell am start -W -n "$main_activity" 2>&1) || launch_rc=$?
+if [ "$launch_rc" -eq 124 ]; then
+  echo "::warning::am start -W timed out; launch is decided by the independent checks below."
+elif [ "$launch_rc" -ne 0 ]; then
   printf '%s\n' "$launch_output"
-  echo "Android ActivityManager could not launch $main_activity."
+  echo "Android ActivityManager could not launch $main_activity (exit $launch_rc)."
   exit 1
 fi
 printf '%s\n' "$launch_output"
-if ! printf '%s\n' "$launch_output" | grep -q 'Status: ok'; then
-  echo "ActivityManager did not report a successful activity launch."
+if printf '%s\n' "$launch_output" | grep -Eqi '(^|[[:space:]])Error:|Exception|Unable to resolve'; then
+  echo "ActivityManager reported an explicit launch error."
   exit 1
 fi
+if ! printf '%s\n' "$launch_output" | grep -q 'Status: ok'; then
+  echo "::warning::ActivityManager omitted the optional 'Status: ok' line; the subsequent resumed-activity, process-liveness and app-ANR checks will determine launch success."
+fi
 
-echo "Waiting up to 6 minutes for MainActivity to become the resumed foreground activity..."
-foreground_seen=false
-activity_state=""
-for attempt in $(seq 1 90); do
-  if grep -Fq "ANR in $package_name" artifacts/android-emulator-logcat-live.txt; then
-    echo "Android reported an application-not-responding event for $package_name."
-    grep -F "ANR in $package_name" artifacts/android-emulator-logcat-live.txt | tail -5 || true
+# dumpsys may print the component as pkg/.Name or pkg/pkg.Name. Match the exact
+# launcher component on a resumed-activity line, not two loose substrings.
+package_re="${package_name//./\\.}"
+activity_class="${main_activity#*/}"
+activity_re="${activity_class//./\\.}"
+if [[ "$activity_class" == "$package_name".* ]]; then
+  short_class="${activity_class#"$package_name"}"
+  activity_re="(${activity_re}|${short_class//./\\.})"
+fi
+component_re="${package_re}/${activity_re}([^A-Za-z0-9_.]|\$)"
+
+is_app_resumed() {
+  activity_state="$(timeout 20s adb shell dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity|topResumedActivity' | tail -5 || true)"
+  grep -Eq "$component_re" <<<"$activity_state"
+}
+
+fail_on_app_failure() {
+  local found dropbox
+  found="$(grep -E "ANR in ${package_re}([^A-Za-z0-9_.]|\$)|Process: ${package_re}(,|\$)|Process ${package_re} \(pid [0-9]+\) has died" artifacts/android-emulator-logcat-live.txt | head -5 || true)"
+  dropbox="$(timeout 30s adb shell dumpsys dropbox --print data_app_anr data_app_crash data_app_native_crash 2>/dev/null | grep -E "^Process: ${package_re}([^A-Za-z0-9_.]|\$)" | head -5 || true)"
+  if [ -n "$found$dropbox" ]; then
+    annotate error "STS School ANR or crash" "$found
+$dropbox"
     exit 1
   fi
+}
 
-  activity_state="$(timeout 10s adb shell dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity:|topResumedActivity=' | tail -5 || true)"
-  if [[ "$activity_state" == *"$package_name"* && "$activity_state" == *"MainActivity"* ]]; then
+fail_launch() {
+  annotate error "Launch check failed" "$1"
+  exit 1
+}
+
+echo "Waiting up to 6 minutes for $main_activity to become the resumed foreground activity..."
+foreground_seen=false
+deadline=$((SECONDS + 360))
+while [ "$SECONDS" -lt "$deadline" ]; do
+  fail_on_app_failure
+  if is_app_resumed; then
     foreground_seen=true
     break
   fi
   sleep 4
 done
+[ "$foreground_seen" = true ] || fail_launch "The launcher activity never became the resumed foreground activity."
 
-if [ "$foreground_seen" != true ]; then
-  echo "MainActivity did not become the resumed foreground activity."
-  printf '%s\n' "$activity_state"
-  echo "Application startup diagnostics:"
-  grep -E "$package_name|AndroidRuntime|ReactNativeJS|FATAL EXCEPTION|Fatal signal|ANR in" artifacts/android-emulator-logcat-live.txt | tail -120 || true
-  exit 1
+app_pid="$(timeout 15s adb shell pidof "$package_name" 2>/dev/null | tr -d '\r' || true)"
+[[ "$app_pid" =~ ^[0-9]+$ ]] || fail_launch "No single live app process was found (pidof: ${app_pid:-empty})."
+
+# A foreground activity can still be blank or showing an error. Require the
+# app's own login screen, which only appears once its JavaScript has rendered.
+echo "Waiting up to 3 minutes for the STS School login screen..."
+login_seen=false
+deadline=$((SECONDS + 180))
+while [ "$SECONDS" -lt "$deadline" ]; do
+  fail_on_app_failure
+  if timeout 60s adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; then
+    timeout 30s adb exec-out cat /sdcard/ui.xml > artifacts/android-emulator-ui.txt 2>/dev/null || true
+    ui_text="$(grep -oE 'text="[^"]+"' artifacts/android-emulator-ui.txt | head -30 || true)"
+    if grep -Fq 'text="Sow the Seed Schools"' artifacts/android-emulator-ui.txt && grep -Fq "package=\"$package_name\"" artifacts/android-emulator-ui.txt; then
+      login_seen=true
+      break
+    fi
+  fi
+  sleep 5
+done
+if [ "$login_seen" != true ]; then
+  timeout 30s adb exec-out screencap -p > artifacts/android-emulator-screen.png || true
+  fail_launch "The login screen did not render."
 fi
 
-echo "MainActivity is foreground. Verifying it remains foreground and no app ANR is reported..."
-for attempt in $(seq 1 5); do
-  if grep -Fq "ANR in $package_name" artifacts/android-emulator-logcat-live.txt; then
-    echo "Android reported an application-not-responding event for $package_name."
-    grep -F "ANR in $package_name" artifacts/android-emulator-logcat-live.txt | tail -5 || true
-    exit 1
-  fi
-  if ! timeout 15s adb shell pidof "$package_name" 2>/dev/null | grep -q '[0-9]'; then
-    echo "The Android app process exited after MainActivity became foreground."
-    exit 1
-  fi
-  activity_state="$(timeout 10s adb shell dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity:|topResumedActivity=' | tail -5 || true)"
-  if [[ "$activity_state" != *"$package_name"* || "$activity_state" != *"MainActivity"* ]]; then
-    echo "MainActivity left the foreground during the stability check."
-    printf '%s\n' "$activity_state"
-    exit 1
-  fi
-  sleep 2
+echo "Login screen rendered. Observing foreground stability for at least 60 seconds..."
+deadline=$((SECONDS + 60))
+while [ "$SECONDS" -lt "$deadline" ]; do
+  fail_on_app_failure
+  current_pid="$(timeout 15s adb shell pidof "$package_name" 2>/dev/null | tr -d '\r' || true)"
+  [ "$current_pid" = "$app_pid" ] || fail_launch "App process changed or exited (was $app_pid, now ${current_pid:-none})."
+  is_app_resumed || fail_launch "The launcher activity left the foreground during the stability check."
+  sleep 3
 done
+fail_on_app_failure
 
 echo "Capturing the foreground application screen..."
 timeout 30s adb exec-out screencap -p > artifacts/android-emulator-screen.png || true
 
-echo "Android emulator smoke test passed: MainActivity remained foreground, the app process stayed alive, and no app ANR was reported."
+annotate notice "Smoke test passed" "Login screen rendered; $main_activity stayed foreground for 60s with pid $app_pid; no STS School ANR or crash recorded."
 exit 0
