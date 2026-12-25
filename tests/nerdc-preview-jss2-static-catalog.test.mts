@@ -9,6 +9,7 @@ test('JSS2 preview contains every fingerprinted NERDC subject with a verified co
   const manifestRows = manifest.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
   const registerRows = register.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
   assert.equal(JSS2_NERDC_PREVIEW.length, 18);
+  assert.equal(JSS2_NERDC_PREVIEW.filter(item => item.source_id.startsWith('JSS2_TRADE_')).length, 5);
   const ids = new Set();
   let totalTopics = 0;
   for (const item of JSS2_NERDC_PREVIEW) {
