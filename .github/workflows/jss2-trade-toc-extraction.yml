@@ -39,7 +39,7 @@ jobs:
           while IFS='|' read -r slot subject url expected; do
             pdf="$RUNNER_TEMP/jss2-trades/trade-$slot.pdf"
             txt="$RUNNER_TEMP/jss2-trades/trade-$slot.txt"
-            curl --fail --location --retry 3 --connect-timeout 20 --max-time 120 -A 'Mozilla/5.0' "$url" -o "$pdf"
+            curl --fail --location --retry 5 --retry-all-errors --retry-delay 8 --connect-timeout 90 --max-time 240 -A 'Mozilla/5.0' "$url" -o "$pdf"
             actual="$(sha256sum "$pdf" | awk '{print $1}')"
             if [ "$actual" != "$expected" ]; then
               echo "::error::JSS2 trade $slot fingerprint drift: expected $expected, got $actual"
