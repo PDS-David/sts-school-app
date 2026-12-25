@@ -47,3 +47,12 @@ test('Primary 4 static NERDC preview has three fingerprinted read-only catalogue
     assert.ok(item.topics.every(topic => !('source_material' in topic)), 'raw source tables must not be exposed in the preview');
   }
 });
+
+test('Primary 4 preview route serves static bundles when unstaged and fills subjects missing from partial staging', async () => {
+  const route = await readFile(new URL('../backend/src/routes/nerdcPreview.ts', import.meta.url), 'utf8');
+  assert.match(route, /student\.class_name === 'Primary 4'[\s\S]*?P4_NERDC_PREVIEW/);
+  assert.match(route, /if \(rows\.length === 0 && staticPackages\.length > 0\)/);
+  assert.match(route, /if \(student\.class_name === 'Primary 4'\)[\s\S]*?subjects\.some/);
+  assert.match(route, /mode: 'PREVIEW_ONLY'/);
+  assert.match(route, /do not affect lessons, assessments or progress/);
+});
