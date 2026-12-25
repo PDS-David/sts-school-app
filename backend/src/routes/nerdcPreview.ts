@@ -1,0 +1,62 @@
+import { Router } from 'express';
+import { query } from '../db/pool.js';
+import { requireAuth, requirePerm, requireRole, denyTeacherAccess } from '../middleware/auth.js';
+
+const router = Router();
+router.use(requireAuth, denyTeacherAccess);
+
+// This endpoint is intentionally separate from the active learning routes.
+// STAGED NERDC records are browsable for reference, but are not lesson,
+// assessment, sequencing, completion or learner-progress content.
+router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async (req, res) => {
+  const { rows: studentRows } = await query(
+    'SELECT id, school_code, class_name FROM students WHERE user_id=$1 AND deleted_at IS NULL LIMIT 1',
+    [req.user!.id],
+  );
+  const student = studentRows[0] as { id: string; school_code: string; class_name: string } | undefined;
+  if (!student) return res.status(404).json({ error: 'No active student record for this account.' });
+  if (!req.user?.school_code || student.school_code !== req.user.school_code) {
+    return res.status(403).json({ error: 'Your student account is not correctly linked to its school. Contact the school administrator.' });
+  }
+
+  const { rows } = await query(
+    'SELECT p.id AS package_id, p.class_name, p.subject_name, p.source_id, p.source_title, p.edition, p.source_url, p.source_sha256, t.topic_index, t.title, t.theme, t.official_page, t.pdf_printed_page, t.learning_outcome, t.registered_learning_outcome FROM nerdc_curriculum_packages p JOIN nerdc_curriculum_topics t ON t.package_id=p.id WHERE p.school_code=$1 AND p.class_name=$2 AND p.status=$3 ORDER BY p.subject_name, p.source_id, t.topic_index',
+    [student.school_code, student.class_name, 'STAGED'],
+  );
+  res.set('Cache-Control', 'private, no-store, max-age=0');
+  const subjects = rows.reduce((groups: any[], row: any) => {
+    let group = groups.find(item => item.subject_name === row.subject_name && item.package_id === Number(row.package_id));
+    if (!group) {
+      group = {
+        package_id: Number(row.package_id),
+        subject_name: row.subject_name,
+        source_id: row.source_id,
+        source_title: row.source_title,
+        edition: row.edition,
+        source_url: row.source_url,
+        source_sha256: row.source_sha256,
+        topics: [],
+      };
+      groups.push(group);
+    }
+    group.topics.push({
+      topic_index: Number(row.topic_index),
+      title: row.title,
+      theme: row.theme,
+      official_page: row.official_page,
+      pdf_printed_page: row.pdf_printed_page,
+      learning_outcome: row.learning_outcome,
+      registered_learning_outcome: row.registered_learning_outcome,
+    });
+    return groups;
+  }, []);
+
+  return res.json({
+    mode: 'PREVIEW_ONLY',
+    notice: 'These are staged NERDC curriculum topics for reference only. They are not the active school curriculum and do not affect lessons, assessments or progress.',
+    class_name: student.class_name,
+    subjects,
+  });
+});
+
+export default router;
