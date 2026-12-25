@@ -74,5 +74,16 @@
     "The live crosswalk preserves source_file and source_reference values for all topic rows.",
     "Short source references are queued for exact original-document inspection; no blanket exclusion is applied.",
     "No production writes, imports, migrations or curriculum activation."
-  ]
+  ],
+  "sourceReview": {
+    "shortReferenceRowsReviewed": 23,
+    "registeredPrimary6WordDocumentsInspected": 53,
+    "unmatchedTopicIds": [
+      763
+    ],
+    "withheldTopicIds": [
+      763
+    ],
+    "disposition": "Retain topic 763 in the audit database but block student/parent lesson delivery; its title is absent from all 53 registered Primary 6 source documents."
+  }
 }
