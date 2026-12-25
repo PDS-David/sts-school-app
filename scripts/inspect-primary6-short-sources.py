@@ -55,7 +55,12 @@ def doc_text(payload, suffix):
     with tempfile.NamedTemporaryFile(suffix=".doc") as handle:
         handle.write(payload)
         handle.flush()
-        result = subprocess.run(["antiword", "-w", "0", handle.name], capture_output=True, text=True, errors="replace", check=True)
+        try:
+            result = subprocess.run(["antiword", "-w", "0", handle.name], capture_output=True, text=True, errors="replace", check=True)
+        except subprocess.CalledProcessError as antiword_error:
+            if not shutil.which("catdoc"):
+                raise SystemExit(f"antiword could not read a registered .doc source: {(antiword_error.stderr or antiword_error.stdout or str(antiword_error)).strip()}")
+            result = subprocess.run(["catdoc", handle.name], capture_output=True, text=True, errors="replace", check=True)
     return norm(result.stdout)
 
 
