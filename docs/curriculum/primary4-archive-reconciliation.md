@@ -35,7 +35,7 @@ All 38 lessons have explicit owner approval, pedagogical verification, and asses
 
 A fresh CI run rechecked the recovered original archive and the exact exported source references. The archive SHA-256 remains `69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5`.
 
-- **153 of 248** topic source references now have exact, fingerprinted archive matches.
+- **153 of 248** topic source references have exact, fingerprinted archive matches.
 - The 153 comprise 11 individually verified mappings plus 142 same-byte alias mappings.
 - For each alias mapping, every original archive path is retained. CI confirms the aliases have identical binary SHA-256, identical extracted-text SHA-256, exact term-directory identity, and each contains the complete normalized exported source reference.
 - **95 rows remain intentionally unmapped:** 49 have multiple distinct source binaries, 26 have no exact archive text match, and 20 source references are too short for automated matching. None is assigned an arbitrary archive file.
