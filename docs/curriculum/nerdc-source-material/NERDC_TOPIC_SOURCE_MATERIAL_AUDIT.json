@@ -1,8 +1,8 @@
 {
   "schema_version": "nerdc-topic-source-material-audit-v1",
   "generated_at": "2026-12-23T00:00:00Z",
-  "source_count": 7,
-  "topic_count": 118,
+  "source_count": 8,
+  "topic_count": 134,
   "sources": [
     {
       "source_id": "P1_CCA",
@@ -59,6 +59,14 @@
       "topic_count": 20,
       "binary_sha256": "7ad0d6d5391e823d618d929267086845ba8bd2742678750a40daa887276a0dbe",
       "output": "docs/curriculum/nerdc-source-material/SS1_BIOLOGY.json"
+    },
+    {
+      "source_id": "JSS1_CRS",
+      "class": "JSS1",
+      "subject": "CRS",
+      "topic_count": 16,
+      "binary_sha256": "6c465aa9d01935c6956ac897fd91066aa112a6e94b9e926e9e6c3a91b2995f2b",
+      "output": "docs/curriculum/nerdc-source-material/JSS1_CRS.json"
     }
   ]
 }
