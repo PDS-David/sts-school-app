@@ -1,0 +1,53 @@
+{
+  "class_name": "Primary 3",
+  "generated_at": "2026-12-25",
+  "source_archive": {
+    "filename": "BASIC_THREE-20260507T065900Z-3-001(1).zip",
+    "sha256": "cdc7c24e669cc464b8a8d37389c4f4f997df5446b0162a33f9fefbe8c22b61f3",
+    "bytes": 128711738,
+    "zip_members": 46,
+    "word_document_entries": 43,
+    "unique_word_document_hashes": 27,
+    "nested_term_archives": 3,
+    "archive_integrity_evidence": "GitHub Actions run 46352792072"
+  },
+  "production_read_only": {
+    "database": "sts_school_db_2",
+    "total_topics": 226,
+    "subject_count": 10,
+    "source_file_count": 26,
+    "term_totals": {
+      "1st Term": 76,
+      "2nd Term": 72,
+      "3rd Term": 78
+    },
+    "source_reference_missing": 0,
+    "short_source_reference_count": 2,
+    "exact_source_mapped_topics": 226,
+    "unmatched_topics": 0,
+    "canonical_live_source_buckets": 26,
+    "excluded_misfiled_source_entries": [
+      {
+        "subject": "Home Economics",
+        "term": "2nd Term",
+        "basename": "PRY 3 HOME ECONS 2ND TERM.docx",
+        "sha256": "6a5c128f140c8fa2dddd22364e28068755f9d14176504a45b6adfaaec783bbf3",
+        "reason": "Exact basename exclusion in primaryCurriculumResolutions.ts."
+      },
+      {
+        "subject": "Home Economics",
+        "term": "2nd Term",
+        "basename": "PRY 3 HOME ECONS 2ND TERM_1.docx",
+        "sha256": "6a5c128f140c8fa2dddd22364e28068755f9d14176504a45b6adfaaec783bbf3",
+        "reason": "Exact byte-identical copy of Primary 4 Home Economics Third-Term source; excluded with the canonical P3 misfiled copy."
+      }
+    ]
+  },
+  "known_delivery_dispositions": {
+    "revision_placeholder": "Sibling-grounded from other registered Primary 3 Basic Technology Third-Term source topics; no invented topic material.",
+    "floppy_disk": "Withhold one Computer Studies Third-Term topic whose live source_reference contains only the marker WEEK 9&10 and no teachable source body. Preserve row for audit."
+  },
+  "nerdc_reference": "No verified Primary 3 NERDC source bundles are currently present in the source register; do not fabricate or borrow Primary 1/2/4 content.",
+  "production_writes": false,
+  "legacy_import_required": false
+}
