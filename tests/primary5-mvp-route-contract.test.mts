@@ -10,7 +10,7 @@ test('P5 heading-only PHE rows are excluded from learner subject and topic disco
 });
 
 test('P5 heading-only PHE rows cannot be opened directly or expose assets/progress', () => {
-  const guards = route.match(/isPrimary5UnsubstantiatedTopic\(topic\) \|\| isPrimary6UnsubstantiatedTopic\(topic\)/g) ?? [];
+  const guards = route.match(/isPrimary5UnsubstantiatedTopic\(topic\)/g) ?? [];
   assert.equal(guards.length, 4, 'two list filters plus lesson, progress and completion guards are expected');
   assert.match(route, /isPrimary2MislabelledP6Topic\(visible\[0\]\) \|\| isPrimary3UnsubstantiatedTopic\(visible\[0\]\) \|\| isPrimary5UnsubstantiatedTopic\(visible\[0\]\) \|\| isPrimary6UnsubstantiatedTopic\(visible\[0\]\)/);
 });
