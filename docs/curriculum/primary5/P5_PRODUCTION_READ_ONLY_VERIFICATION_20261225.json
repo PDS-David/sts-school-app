@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "verificationDate": "2026-12-25",
+  "scope": "Primary 5 legacy curriculum, read-only",
+  "database": "sts_school_db_2",
+  "productionWrites": false,
+  "archive": {
+    "filename": "BASIC_FIVE-20260506T172525Z-3-001(1).zip",
+    "sha256": "1cb76583aaa8ecf145e1cd394a3c72be06c34432f625b45c61f6d3af4fe8e4b4",
+    "bytes": 96065143,
+    "zipMembers": 46,
+    "wordDocumentEntries": 42,
+    "uniqueWordDocumentHashes": 30,
+    "nestedTermArchives": 3,
+    "integrityWorkflowRun": 46352792072
+  },
+  "live": {
+    "topicRows": 214,
+    "subjects": 10,
+    "sourceBuckets": 26,
+    "termTotals": {
+      "1st Term": 66,
+      "2nd Term": 74,
+      "3rd Term": 74
+    },
+    "crosswalkMatched": 214,
+    "mismatches": 0,
+    "missing": 0,
+    "extra": 0,
+    "sourceFilenameMatches": 207,
+    "extensionAliasRows": 7,
+    "shortReferences": 3,
+    "shortReferencesDisposition": "Retained: meaningful topic-specific PHE source text, not week-only markers"
+  },
+  "sourceGaps": [
+    {
+      "subject": "Basic Science",
+      "term": "1st Term"
+    },
+    {
+      "subject": "Computer Studies",
+      "term": "3rd Term"
+    },
+    {
+      "subject": "Home Economics",
+      "term": "1st Term"
+    },
+    {
+      "subject": "Home Economics",
+      "term": "2nd Term"
+    },
+    {
+      "subject": "Basic Technology",
+      "term": "1st Term"
+    },
+    {
+      "subject": "Basic Technology",
+      "term": "2nd Term"
+    },
+    {
+      "subject": "Basic Technology",
+      "term": "3rd Term"
+    }
+  ],
+  "languageIntake": {
+    "yoruba": "partial extraction; page-image verification pending",
+    "hausa": "partial extraction; full ordered extraction pending",
+    "igbo": "source PDF absent from supplied ZIP",
+    "nerdcPreviewAvailable": false
+  },
+  "notes": [
+    "No production writes.",
+    "No NERDC staging or activation.",
+    "No placeholder topics created."
+  ]
+}
