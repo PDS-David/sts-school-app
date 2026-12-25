@@ -138,7 +138,7 @@ test('Primary 1 Basic Technology extraction isolates the verified Week 10 Genera
   );
   const parsed = parseTopics(resolved);
   assert.equal(parsed.length, 2);
-  assert.ok(resolved.includes('WEEK 10\\nTOPIC: Generating energy'));
+  assert.ok(resolved.includes('WEEK 10\nTOPIC: Generating energy'));
   assert.ok(!resolved.includes('WEEH 10'));
   assert.equal(parsed[1].weekLabel, 'WEEK 10');
   assert.equal(resolvePrimaryParsedTopic('PRY 1 Basci tech. third term.doc', parsed[1])?.title, 'Generating energy');
