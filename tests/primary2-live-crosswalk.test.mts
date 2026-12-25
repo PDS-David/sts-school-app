@@ -89,7 +89,7 @@ test('Primary 2 production verifier is read-only and refuses the wrong productio
   assert.match(source, /BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY/);
   assert.match(source, /sts_school_db_2/);
   assert.match(source, /productionWrites: false/);
-  assert.doesNotMatch(source, /INSERT INTO\\s+topics\\b/i);
-  assert.doesNotMatch(source, /UPDATE\\s+topics\\b/i);
-  assert.doesNotMatch(source, /DELETE FROM\\s+topics\\b/i);
+  assert.doesNotMatch(source, /INSERT INTO\s+topics\b/i);
+  assert.doesNotMatch(source, /UPDATE\s+topics\b/i);
+  assert.doesNotMatch(source, /DELETE FROM\s+topics\b/i);
 });
