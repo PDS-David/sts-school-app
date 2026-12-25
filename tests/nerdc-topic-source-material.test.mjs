@@ -41,15 +41,16 @@ function containsTopicTitle(block, topic) {
     return matches.length ? Math.min(...matches) : -1;
   }).filter(position => position >= 0);
   const columnEnd = objectiveStarts[0] ?? (header ? header.search(/\bPERFORMANCE\b/i) : -1);
-  if (columnEnd <= 0) return false;
-  const cells = lines.map(line => line.slice(0, columnEnd).trim());
-  for (let start = 0; start < cells.length; start++) {
-    if (!cells[start]) continue;
-    const fragments = [];
-    for (let end = start; end < Math.min(cells.length, start + 8); end++) {
-      if (cells[end]) fragments.push(cells[end]);
-      const candidate = normalize(fragments.join(' '));
-      if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '))) return true;
+  if (columnEnd > 0) {
+    const cells = lines.map(line => line.slice(0, columnEnd).trim());
+    for (let start = 0; start < cells.length; start++) {
+      if (!cells[start]) continue;
+      const fragments = [];
+      for (let end = start; end < Math.min(cells.length, start + 8); end++) {
+        if (cells[end]) fragments.push(cells[end]);
+        const candidate = normalize(fragments.join(' '));
+        if (candidate === wanted || (wanted.split(' ').length > 1 && candidate.startsWith(wanted + ' '))) return true;
+      }
     }
   }
   // Some source tables wrap long topic names across several physical rows and
