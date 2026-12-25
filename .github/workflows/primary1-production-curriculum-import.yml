@@ -1,0 +1,234 @@
+name: Controlled production curriculum imports
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Run a read-only preflight or apply one explicitly approved, non-activating import.
+        required: true
+        type: choice
+        default: preflight-legacy
+        options:
+          - preflight-legacy
+          - apply-legacy
+          - preflight-nerdc-preview
+          - stage-nerdc-preview
+      confirm_database_name:
+        description: Type the exact production database name.
+        required: true
+        type: string
+      backup_run_id:
+        description: Successful GitHub Actions run ID from Render PostgreSQL encrypted backup (not the Render Cron run ID).
+        required: true
+        type: string
+      backup_decryption_verified:
+        description: Confirm you independently downloaded, decrypted and verified the encrypted backup locally.
+        required: true
+        type: boolean
+        default: false
+      legacy_import_confirmation:
+        description: For apply-legacy only, type APPLY_PRIMARY1_LEGACY_IMPORT_220_TO_242.
+        required: false
+        type: string
+      nerdc_preview_confirmation:
+        description: For stage-nerdc-preview only, type STAGE_NERDC_PREVIEW_ONLY_NOT_ACTIVE.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: production-curriculum-import
+  cancel-in-progress: false
+
+jobs:
+  curriculum-import:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      DATABASE_URL: ${{ secrets.RENDER_POSTGRES_EXTERNAL_URL }}
+      NODE_ENV: production
+      OPERATION: ${{ inputs.operation }}
+      CONFIRM_DATABASE_NAME: ${{ inputs.confirm_database_name }}
+      BACKUP_RUN_ID: ${{ inputs.backup_run_id }}
+      BACKUP_DECRYPTION_VERIFIED: ${{ inputs.backup_decryption_verified }}
+      LEGACY_IMPORT_CONFIRMATION: ${{ inputs.legacy_import_confirmation }}
+      NERDC_PREVIEW_CONFIRMATION: ${{ inputs.nerdc_preview_confirmation }}
+    steps:
+      - name: Validate explicit operation, database and backup inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$CONFIRM_DATABASE_NAME" = "sts_school_db_2" || { echo "::error::Database confirmation must be exactly sts_school_db_2"; exit 1; }
+          test -n "$DATABASE_URL" || { echo "::error::Missing RENDER_POSTGRES_EXTERNAL_URL production environment secret"; exit 1; }
+          case "$DATABASE_URL" in *sslmode=require*) ;; *) echo "::error::Production PostgreSQL URL must include sslmode=require"; exit 1 ;; esac
+          [[ "$BACKUP_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::backup_run_id must be a numeric GitHub Actions run ID"; exit 1; }
+          case "$OPERATION" in
+            preflight-legacy|preflight-nerdc-preview) ;;
+            apply-legacy)
+              test "$BACKUP_DECRYPTION_VERIFIED" = "true" || { echo "::error::apply-legacy requires independent local backup decryption and verification"; exit 1; }
+              test "$LEGACY_IMPORT_CONFIRMATION" = "APPLY_PRIMARY1_LEGACY_IMPORT_220_TO_242" || { echo "::error::Legacy import confirmation phrase does not match"; exit 1; }
+              ;;
+            stage-nerdc-preview)
+              test "$BACKUP_DECRYPTION_VERIFIED" = "true" || { echo "::error::stage-nerdc-preview requires independent local backup decryption and verification"; exit 1; }
+              test "$NERDC_PREVIEW_CONFIRMATION" = "STAGE_NERDC_PREVIEW_ONLY_NOT_ACTIVE" || { echo "::error::NERDC staging confirmation phrase does not match"; exit 1; }
+              ;;
+            *) echo "::error::Unsupported operation"; exit 1 ;;
+          esac
+
+      - name: Verify recent successful encrypted PostgreSQL backup artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${BACKUP_RUN_ID}")"
+          [[ "$(jq -r '.path' <<< "$run_json")" == ".github/workflows/render-postgres-backup.yml" ]] || { echo "::error::The supplied run is not the Render PostgreSQL encrypted backup workflow."; exit 1; }
+          [[ "$(jq -r '.status' <<< "$run_json")" == "completed" ]] || { echo "::error::The backup workflow has not completed."; exit 1; }
+          [[ "$(jq -r '.conclusion' <<< "$run_json")" == "success" ]] || { echo "::error::The backup workflow did not succeed."; exit 1; }
+          [[ "$(jq -r '.head_branch' <<< "$run_json")" == "master" ]] || { echo "::error::The backup was not created from master."; exit 1; }
+          created_epoch="$(date -u -d "$(jq -r '.created_at' <<< "$run_json")" +%s)"
+          now_epoch="$(date -u +%s)"
+          (( now_epoch - created_epoch <= 604800 )) || { echo "::error::The encrypted backup is older than seven days; create a fresh backup."; exit 1; }
+          artifact_dir="$RUNNER_TEMP/verified-postgres-backup"
+          mkdir -p "$artifact_dir"
+          gh run download "$BACKUP_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir "$artifact_dir"
+          mapfile -t archives < <(find "$artifact_dir" -type f -name '*.dump.age')
+          mapfile -t checksums < <(find "$artifact_dir" -type f -name '*.dump.age.sha256')
+          mapfile -t manifests < <(find "$artifact_dir" -type f -name 'manifest.txt')
+          [[ ${#archives[@]} -eq 1 && ${#checksums[@]} -eq 1 && ${#manifests[@]} -eq 1 ]] || { echo "::error::Expected exactly one encrypted dump, checksum and manifest."; exit 1; }
+          archive="${archives[0]}"
+          [[ -s "$archive" ]] || { echo "::error::Encrypted backup archive is empty."; exit 1; }
+          [[ "$(head -n 1 "$archive")" == "age-encryption.org/v1" ]] || { echo "::error::Backup artifact is not age-encrypted."; exit 1; }
+          grep -Fxq 'database=sts_school_db_2' "${manifests[0]}" || { echo "::error::Backup manifest names a different database."; exit 1; }
+          expected="$(awk 'NR==1 {print $1}' "${checksums[0]}")"
+          actual="$(sha256sum "$archive" | awk '{print $1}')"
+          [[ -n "$expected" && "$expected" == "$actual" ]] || { echo "::error::Encrypted backup SHA-256 verification failed."; exit 1; }
+          echo "Verified recent encrypted production backup artifact: $(basename "$archive") ($actual)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check out reviewed master source
+        uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked workspace dependencies
+        run: npm ci --include=dev
+
+      - name: Generate fingerprint-verified Primary 1 source extraction
+        if: inputs.operation == 'preflight-legacy' || inputs.operation == 'apply-legacy'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/audit-primary1-source-archive.mjs artifacts/primary1-source-extraction
+          test -s artifacts/primary1-source-extraction/primary1-source-extraction.json
+          test -s artifacts/primary1-source-extraction/primary1-source-extraction-summary.md
+
+      - name: Generate read-only Primary 1 reconciliation plan and guarded SQL
+        if: inputs.operation == 'preflight-legacy' || inputs.operation == 'apply-legacy'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx tsx backend/src/db/primary1/reconcileLegacyTopics.ts \
+            --extraction-json="$GITHUB_WORKSPACE/artifacts/primary1-source-extraction/primary1-source-extraction.json" \
+            --out="$RUNNER_TEMP/primary1-legacy-plan.json" \
+            --emit-sql="$RUNNER_TEMP/primary1-legacy-reconciliation.sql"
+          node --input-type=module - "$RUNNER_TEMP/primary1-legacy-plan.json" <<'NODE'
+          import fs from 'node:fs';
+          const plan = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const expected = {
+            mode: 'READ_ONLY_PLAN',
+            productionWrites: false,
+            existingRows: 20,
+            parsedSourceBlocks: 42,
+            plannedExistingRowUpdates: 20,
+            plannedNewTopicInserts: 22,
+            resultingRowsAcrossAffectedBuckets: 42,
+          };
+          for (const [key, value] of Object.entries(expected)) {
+            if (plan.summary?.[key] !== value) throw new Error('Unexpected Primary 1 plan field ' + key + ': ' + plan.summary?.[key]);
+          }
+          NODE
+          test -s "$RUNNER_TEMP/primary1-legacy-reconciliation.sql"
+
+      - name: Run NERDC preview package dry-run
+        if: inputs.operation == 'preflight-nerdc-preview'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run db:nerdc-source-material --workspace backend > "$RUNNER_TEMP/nerdc-preview-dry-run.json"
+          test -s "$RUNNER_TEMP/nerdc-preview-dry-run.json"
+
+      - name: Stage NERDC packages as PREVIEW ONLY (never activate)
+        if: inputs.operation == 'stage-nerdc-preview'
+        env:
+          CONFIRM_NERDC_SOURCE_IMPORT: I_HAVE_REVIEWED_THE_DRY_RUN
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run db:nerdc-source-material --workspace backend -- --apply > "$RUNNER_TEMP/nerdc-preview-stage.json"
+          test -s "$RUNNER_TEMP/nerdc-preview-stage.json"
+          docker run --rm --env DATABASE_URL postgres:18 sh -ceu '
+            psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -c "
+              DO \$\$ BEGIN
+                IF EXISTS (SELECT 1 FROM nerdc_curriculum_packages WHERE status <> ''STAGED'') THEN
+                  RAISE EXCEPTION ''NERDC preview staging unexpectedly activated or retired a package.'';
+                END IF;
+              END \$\$;"
+            psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 -c "
+              SELECT status || ''|'' || class_name || ''|'' || count(*) || ''|'' || sum(topic_count)
+              FROM nerdc_curriculum_packages
+              GROUP BY status, class_name
+              ORDER BY status, class_name;"
+          ' > "$RUNNER_TEMP/nerdc-preview-postflight.txt"
+          cat "$RUNNER_TEMP/nerdc-preview-postflight.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Apply Primary 1 legacy reconciliation in one guarded transaction
+        if: inputs.operation == 'apply-legacy'
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --env DATABASE_URL \
+            --volume "$RUNNER_TEMP:/import:ro" postgres:18 \
+            sh -ceu 'psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f /import/primary1-legacy-reconciliation.sql'
+
+      - name: Verify Primary 1 production postflight
+        if: inputs.operation == 'apply-legacy'
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --env DATABASE_URL postgres:18 sh -ceu '
+            psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -c "
+              DO \$\$ DECLARE total integer; BEGIN
+                SELECT count(*)::integer INTO total FROM topics WHERE school_code=''primary'' AND class_name=''Primary 1'';
+                IF total <> 242 THEN RAISE EXCEPTION ''Expected 242 Primary 1 topics after import; found %'', total; END IF;
+                IF (SELECT count(*) FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE t.school_code=''primary'' AND t.class_name=''Primary 1'' AND s.name=''English Language'' AND t.term_label=''1st Term'' AND t.source_file=''PRY 1 ENGLISH IST TERM(1).doc'') <> 10 THEN RAISE EXCEPTION ''English source block count mismatch''; END IF;
+                IF (SELECT count(*) FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE t.school_code=''primary'' AND t.class_name=''Primary 1'' AND s.name=''Basic Science'' AND t.term_label=''1st Term'' AND t.source_file=''PRY 1 BASIC SCI IST TERM.doc'') <> 9 THEN RAISE EXCEPTION ''Basic Science source block count mismatch''; END IF;
+                IF (SELECT count(*) FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE t.school_code=''primary'' AND t.class_name=''Primary 1'' AND s.name=''Cultural & Creative Arts'' AND t.term_label=''1st Term'' AND t.source_file=''PRY 1 CCA IST TERM.doc'') <> 5 THEN RAISE EXCEPTION ''CCA source block count mismatch''; END IF;
+                IF (SELECT count(*) FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE t.school_code=''primary'' AND t.class_name=''Primary 1'' AND s.name=''Civic Education'' AND t.term_label=''3rd Term'' AND t.source_file=''PRY 1 Civic 3rd term.doc'') <> 10 THEN RAISE EXCEPTION ''Civic Education source block count mismatch''; END IF;
+                IF (SELECT count(*) FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE t.school_code=''primary'' AND t.class_name=''Primary 1'' AND s.name=''Basic Technology'' AND t.term_label=''3rd Term'' AND t.source_file=''PRY 1 Basci tech. third term.doc'') <> 8 THEN RAISE EXCEPTION ''Basic Technology source block count mismatch''; END IF;
+              END \$\$;"
+          '
+
+      - name: Publish controlled import report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-curriculum-import-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/primary1-legacy-plan.json
+            ${{ runner.temp }}/primary1-legacy-reconciliation.sql
+            ${{ runner.temp }}/nerdc-preview-dry-run.json
+            ${{ runner.temp }}/nerdc-preview-stage.json
+            ${{ runner.temp }}/nerdc-preview-postflight.txt
+          if-no-files-found: ignore
+          retention-days: 30
