@@ -48,6 +48,7 @@ def main() -> int:
             data = archive.read(name)
             actual[name] = sha256(data)
             if name not in expected:
+                print(json.dumps({"unregisteredDocument": name, "sha256": actual[name]}, indent=2))
                 raise SystemExit(f"Unregistered Primary 5 source document: {name}")
             if actual[name] != expected[name]:
                 raise SystemExit(f"Source hash mismatch: {name}")
