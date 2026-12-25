@@ -60,6 +60,6 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  assert.ok(reconciliation.includes('Week 1 **Why study Civic Education** and Week 2 **Democratic Rights** are absent'));
  assert.ok(reconciliation.includes('Week 3 **Civic Rights** is present in live row 653'));
  assert.ok(reconciliation.includes("eight source week blocks vs seven live rows"));
- assert.ok(reconciliation.includes('Week 10 **Generating energy** is present at the end of live row 642's source reference'));
+ assert.ok(reconciliation.includes("Week 10 **Generating energy** is present at the end of live row 642's source reference"));
  assert.match(reconciliation,/Third-term Basic Science:/);
 });
