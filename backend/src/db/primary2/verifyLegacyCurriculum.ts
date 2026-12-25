@@ -29,9 +29,6 @@ function parseCsv(text: string): CsvRow[] {
 }
 
 const truth = (value: string) => value.trim().toLowerCase() === 'true';
-const rowKey = (row: Record<string, unknown>) => [
-  row.class_name, row.live_subject, row.term_label, row.order_index, row.topic_title, row.live_source_file,
-].join('|');
 const sourceBucketKey = (row: CsvRow) => [
   row.live_subject, row.term_label, row.live_source_file, row.master_manifest_source_sha256,
 ].join('|');
