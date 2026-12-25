@@ -27,6 +27,7 @@ import { resolveEnglishDelivery, safeEnglishTopic, safeEnglishSupplementTopic, r
 import { listStudentSs1Lessons, getStudentSs1Lesson, listStudentSs1Assets, readStudentSs1Asset, studentSs1LessonPreview, safeStudentSs1Lesson } from '../db/ss1/studentDelivery.js';
 import { listStudentSs23Units, listStudentSs23Subjects, getStudentSs23Unit, listStudentSs23Assets, readStudentSs23Asset, studentSs23UnitPreview, safeStudentSs23Unit, type Ss23ClassName } from '../db/ss23/studentDelivery.js';
 import { resolvePrimary4SourceDelivery, safePrimary4Topic, primary4WithdrawnAssessmentIds, primary4AssessmentDeliverable, retireStalePrimary4Cache } from '../utils/primary4Delivery.js';
+import { isPrimary2MislabelledP6Topic } from '../utils/primary2MvpDelivery.js';
 
 // Term PINs remain available, but enforcement starts only when explicitly enabled.
 // Read per request (value is constant in a running server) so tests can exercise PIN on and off in one process.
@@ -865,6 +866,7 @@ router.get('/subjects', requirePerm('topics.read'), requireRole('student'), asyn
        AND (t.class_name IS NULL OR t.class_name=$2)
   `, [student.school_code, student.class_name]);
   const visibleTopics = rawTopics
+    .filter((topic: any) => !isPrimary2MislabelledP6Topic(topic))
     .map((topic: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(topic))), user.role))))
     .filter((topic: any) => topic.primary4_delivery?.hide_from_student !== true);
   const topicSubjectMap = new Map<number, { id: number; name: string }>();
@@ -939,8 +941,13 @@ router.get('/topics', requirePerm('topics.read'), async (req, res) => {
   sql += " ORDER BY COALESCE((to_jsonb(t)->>'sequence_rank')::numeric, t.order_index) NULLS LAST, t.order_index NULLS LAST, t.created_at DESC";
 
   const { rows: rawRows } = await query(sql, params);
+  // Keep four P6-labelled records from the byte-identical P2-named Social Studies
+  // source in the audit database, but do not expose them as P2 student/parent topics.
+  const deliveryRows = viewerClasses
+    ? rawRows.filter((row: any) => !isPrimary2MislabelledP6Topic(row))
+    : rawRows;
   // Subject-specific delivery corrections are applied before any topic payload reaches a learner.
-  const projectedRows = rawRows.map((r: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(r))), user.role))));
+  const projectedRows = deliveryRows.map((r: any) => safePrimary4Topic(safeSs1MathematicsTopic(safeEnglishTopic(safeAgriculturalScienceTopic(safeSs1Topic(safeJss3Topic(r))), user.role))));
   // Retired outline/merged Primary 4 source rows remain visible to staff for audit, but not to students or parents.
   const rows = viewerClasses
     ? projectedRows.filter((r: any) => r.primary4_delivery?.hide_from_student !== true)
@@ -1318,6 +1325,9 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
     return res.status(403).json({ error: 'This topic is not available to you' });
   }
+  if (isPrimary2MislabelledP6Topic(topic)) {
+    return res.status(404).json({ error: 'Topic not found' });
+  }
 
   // Enforce the same lock GET /topics computes for display — without this,
   // a student could bypass the whole PIN/pass-gate scheme by calling this
@@ -1613,6 +1623,9 @@ router.post('/topics/:id/progress', requirePerm('topics.complete'), requireRole(
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
     return res.status(403).json({ error: 'This topic is not available to you' });
   }
+  if (isPrimary2MislabelledP6Topic(topic)) {
+    return res.status(404).json({ error: 'Topic not found' });
+  }
   const primary4ProgressDelivery = resolvePrimary4SourceDelivery(topic);
   if (primary4ProgressDelivery?.kind === 'withheld' ||
       (primary4ProgressDelivery?.kind === 'matched' && primary4ProgressDelivery.reviewRequired)) {
@@ -1650,6 +1663,9 @@ router.post('/topics/:id/complete', requirePerm('topics.complete'), async (req, 
   if (!topic) return res.status(404).json({ error: 'Topic not found' });
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
     return res.status(403).json({ error: 'This topic is not available to you' });
+  }
+  if (isPrimary2MislabelledP6Topic(topic)) {
+    return res.status(404).json({ error: 'Topic not found' });
   }
 
   // Enforce the same lock GET /topics computes for display — without this,
