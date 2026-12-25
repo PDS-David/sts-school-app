@@ -29,6 +29,7 @@ const root = new URL('../docs/curriculum/primary3/', import.meta.url);
 const crosswalk = parseCsv(readFileSync(new URL('P3_LIVE_TOPIC_SOURCE_CROSSWALK_20261225.csv', root), 'utf8'));
 const sources = parseCsv(readFileSync(new URL('P3_SOURCE_RECONCILIATION_20261225.csv', root), 'utf8'));
 const short = parseCsv(readFileSync(new URL('P3_SHORT_SOURCE_REFERENCES_20261225.csv', root), 'utf8'));
+const exclusions = parseCsv(readFileSync(new URL('P3_SOURCE_EXCLUSIONS_20261225.csv', root), 'utf8'));
 
 test('all live P3 topics map to exact class/subject/term/source filename and archive fingerprint', () => {
   assert.equal(crosswalk.length, 226);
@@ -73,8 +74,7 @@ test('the two P3 short source references are explicitly dispositioned, without f
 });
 
 test('misfiled Primary 3 Home Economics duplicate sources are excluded and never feed live topics', () => {
-  const excluded = sources.filter(row => row.disposition === 'EXCLUDED_CROSS_CLASS_DUPLICATE');
-  assert.equal(excluded.length, 2);
-  assert.ok(excluded.every(row => row.subject === 'Home Economics'));
+  assert.equal(exclusions.length, 2);
+  assert.ok(exclusions.every(row => row.subject === 'Home Economics' && row.disposition === 'EXCLUDED_CROSS_CLASS_DUPLICATE'));
   assert.ok(!crosswalk.some(row => row.subject === 'Home Economics'));
 });
