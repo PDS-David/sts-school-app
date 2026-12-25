@@ -256,24 +256,58 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
       answers: practicePayload.questions.map(question => ({ question_id: question.id, answer: 'A' })),
     });
     assert.equal(submitResponse.status, 200);
-    const result = await submitResponse.json() as {
+    const firstResult = await submitResponse.json() as {
       submitted: boolean; score: number; total: number; percentage: number;
       results: Array<{ correct: boolean; explanation: string }>;
     };
-    assert.equal(result.submitted, true);
-    assert.equal(result.score, 5);
-    assert.equal(result.total, 5);
-    assert.equal(result.percentage, 100);
-    assert.ok(result.results.every(item => item.correct && item.explanation.length > 10));
+    assert.equal(firstResult.submitted, true);
+    assert.equal(firstResult.score, 3);
+    assert.equal(firstResult.total, 5);
+    assert.equal(firstResult.percentage, 60);
+    assert.equal(firstResult.results.filter(item => item.correct).length, 3);
+    assert.ok(firstResult.results.every(item => item.explanation.length > 10));
     assert.equal(practiceGenerationCalls, 1);
+    const weakConcept = practicePayload.questions[0].concept;
+    assert.ok(weakConcept);
+
+    const secondPracticeResponse = await post(`${started.baseUrl}/class-practice/sets`, {
+      topic_id: topicId, class_name: 'Primary 1', subject_id: subjectId,
+      subject_name: registeredSubject, topic_title: registeredTitle,
+    });
+    assert.equal(secondPracticeResponse.status, 201);
+    const secondPracticePayload = await secondPracticeResponse.json() as {
+      set: { id: string };
+      adapted_to_weak_concepts: Array<{ concept: string; accuracy: number; attempts: number }>;
+      questions: Array<{ id: string; concept: string }>;
+    };
+    const weakTarget = secondPracticePayload.adapted_to_weak_concepts.find(item => item.concept === weakConcept);
+    assert.ok(weakTarget, 'the next practice set explicitly targets the learner weak concept');
+    assert.equal(Number(weakTarget.accuracy), 0.6);
+    assert.equal(weakTarget.attempts, 5);
+    assert.ok(secondPracticePayload.questions.every(item => item.concept === weakConcept));
+    assert.ok(practicePrompts[1].includes(weakConcept), 'weak-area context is included in the next generation prompt');
+    practiceSetId = secondPracticePayload.set.id;
+    const secondSubmitResponse = await post(`${started.baseUrl}/class-practice/sets/${practiceSetId}/submit`, {
+      answers: secondPracticePayload.questions.map(question => ({ question_id: question.id, answer: 'A' })),
+    });
+    assert.equal(secondSubmitResponse.status, 200);
+    const secondResult = await secondSubmitResponse.json() as { submitted: boolean; score: number; total: number; percentage: number };
+    assert.equal(secondResult.submitted, true);
+    assert.equal(secondResult.score, 5);
+    assert.equal(secondResult.total, 5);
+    assert.equal(secondResult.percentage, 100);
+    assert.equal(practiceGenerationCalls, 2);
 
     const progressBeforeRestart = await get(`${started.baseUrl}/class-practice/progress`);
     assert.equal(progressBeforeRestart.status, 200);
     const progressPayload = await progressBeforeRestart.json() as {
       concept_performance: Array<{ topic_id: number; attempts: number; accuracy: number }>;
+      remediation_recommendations: Array<{ topic_id: number; concept: string; status: string; accuracy: number }>;
     };
     assert.ok(progressPayload.concept_performance.some(item =>
-      item.topic_id === topicId && item.attempts === 5 && Number(item.accuracy) === 1));
+      item.topic_id === topicId && item.attempts === 10 && Number(item.accuracy) === 0.8));
+    assert.ok(progressPayload.remediation_recommendations.some(item =>
+      item.topic_id === topicId && item.concept === weakConcept && item.status === 'resolved'));
 
     server.closeAllConnections();
     await new Promise<void>(resolve => server!.close(() => resolve()));
@@ -286,9 +320,10 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
     assert.equal(resumedProgress.status, 200);
     const resumedPayload = await resumedProgress.json() as {
       concept_performance: Array<{ topic_id: number; attempts: number; accuracy: number }>;
+      remediation_recommendations: Array<{ topic_id: number; concept: string; status: string; accuracy: number }>;
     };
     assert.ok(resumedPayload.concept_performance.some(item =>
-      item.topic_id === topicId && item.attempts === 5 && Number(item.accuracy) === 1),
+      item.topic_id === topicId && item.attempts === 10 && Number(item.accuracy) === 0.8),
     'the student can resume and retrieve persisted practice history after reconnecting');
 
     const cachedLesson = await fetch(`${resumed.baseUrl}/learning/topics/${topicId}/lesson`, {
