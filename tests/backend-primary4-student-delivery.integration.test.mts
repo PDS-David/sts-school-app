@@ -44,7 +44,7 @@ async function startServer(): Promise<{ server: Server; baseUrl: string }> {
   return { server, baseUrl: 'http://127.0.0.1:' + port + '/learning' };
 }
 
-test('authenticated Primary 4 route withholds exact source matches until owner release approval', async () => {
+test('authenticated Primary 4 route delivers the 152 owner-approved exact source matches and keeps unresolved topics withheld', async () => {
   await query("INSERT INTO schools(code,name) VALUES('primary','Primary') ON CONFLICT(code) DO NOTHING");
   const rateLimitTable = await query("SELECT to_regclass('public.rate_limit_counters') AS name");
   if (!rateLimitTable.rows[0]?.name) {
@@ -103,48 +103,25 @@ test('authenticated Primary 4 route withholds exact source matches until owner r
     const verified = payload.topics.find(topic => Number(topic.id) === 337);
     assert.ok(verified, 'the authenticated Primary 4 student should receive the verified topic');
     assert.equal(verified.primary4_delivery?.status, 'source-export-match');
-    assert.equal(verified.primary4_delivery?.source_review_required, true,
-      'an exact source match does not grant owner release approval');
-    assert.equal(verified.primary4_delivery?.source_review_flag, 'CONTENT_PRESENT');
-    assert.equal(verified.summary, null, 'cached lesson summary remains hidden pending owner release');
-    assert.equal(verified.generated_assessment_id, null, 'cached assessment reference remains hidden pending owner release');
-    assert.match(String(verified.description), /awaiting owner release approval/i);
+    assert.equal(verified.primary4_delivery?.source_review_required, false,
+      'topic 337 is explicitly included in the 152-topic owner release allowlist');
+    assert.equal(verified.primary4_delivery?.source_review_flag, 'APPROVED_VERIFIED');
+    assert.equal(verified.summary, 'old summary');
+    assert.equal(verified.generated_assessment_id, null);
     assert.equal('source_reference' in verified, false, 'raw teacher source text is not exposed in the student projection');
 
-    const pendingLesson = await fetch(started.baseUrl + '/topics/337/lesson', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + student.token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({}),
-    });
-    assert.equal(pendingLesson.status, 403);
-    const pendingLessonBody = await pendingLesson.json() as { code?: string };
-    assert.equal(pendingLessonBody.code, 'PRIMARY4_OWNER_RELEASE_REQUIRED');
-
-    const pendingLegacyComplete = await fetch(started.baseUrl + '/topics/337/complete', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + student.token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({}),
-    });
-    assert.equal(pendingLegacyComplete.status, 403);
-
-    const pendingProgress = await fetch(started.baseUrl + '/topics/337/progress', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + student.token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({}),
-    });
-    assert.equal(pendingProgress.status, 403);
-    const pendingProgressBody = await pendingProgress.json() as { code?: string };
-    assert.equal(pendingProgressBody.code, 'PRIMARY4_OWNER_RELEASE_REQUIRED');
-
-    const pendingAssetsResponse = await fetch(started.baseUrl + '/topics/337/assets', {
+    const releasedAssetsResponse = await fetch(started.baseUrl + '/topics/337/assets', {
       headers: { Authorization: 'Bearer ' + student.token },
     });
-    assert.equal(pendingAssetsResponse.status, 200);
-    assert.deepEqual((await pendingAssetsResponse.json() as { assets: unknown[] }).assets, []);
-    const pendingAssetBytesResponse = await fetch(started.baseUrl + '/assets/' + pendingAssetId, {
+    assert.equal(releasedAssetsResponse.status, 200);
+    const releasedAssets = (await releasedAssetsResponse.json() as { assets: Array<{ id: number }> }).assets;
+    assert.equal(releasedAssets.length, 1, 'approved topic assets are available to the student');
+    assert.equal(releasedAssets[0].id, pendingAssetId);
+    const releasedAssetBytesResponse = await fetch(started.baseUrl + '/assets/' + pendingAssetId, {
       headers: { Authorization: 'Bearer ' + student.token },
     });
-    assert.equal(pendingAssetBytesResponse.status, 404);
+    assert.equal(releasedAssetBytesResponse.status, 200,
+      'approved topic asset bytes are available after owner release');
 
     const withheld = payload.topics.find(topic => Number(topic.id) === 300);
     assert.ok(withheld, 'unverified topics may remain as navigation metadata');
