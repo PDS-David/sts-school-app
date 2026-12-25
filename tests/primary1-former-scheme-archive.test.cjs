@@ -30,7 +30,7 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  assert.ok(ledger.some(x=>x.gap_id==='ENG-T1-01' && x.source_heading_or_content==='Phonological Awareness'));
  assert.ok(ledger.some(x=>x.gap_id==='SCI-T1-01' && x.classification==='CONFIRMED_SOURCE_GAP'));
  assert.ok(ledger.some(x=>x.gap_id==='SCI-T1-02' && x.classification==='PARTIAL_SOURCE_REFERENCE_REVIEW'));
- assert.ok(ledger.some(x=>x.gap_id==='CCA-T1-01' && x.source_heading_or_content==='Introduction of arts'));
+ assert.ok(ledger.some(x=>x.gap_id==='CCA-T1-01' && x.source_heading_or_content==='Introduction of art'));
  assert.ok(ledger.some(x=>x.gap_id==='CIVIC-T3-01' && x.source_position==='Week 1'));
  assert.ok(ledger.some(x=>x.gap_id==='CIVIC-T3-02' && x.source_position==='Week 2'));
  assert.ok(ledger.some(x=>x.gap_id==='ENG-T1-02' && x.classification==='BUNDLED_SOURCE_BLOCK'));
@@ -70,7 +70,10 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  assert.ok(reconciliation.includes('eight confirmed absent lesson blocks'));
  assert.ok(reconciliation.includes('one partial Basic Science Week 2 source reference'));
  assert.ok(reconciliation.includes('13 source blocks bundled inside existing live rows'));
- assert.ok(reconciliation.includes('four confirmed absent lesson blocks from the CCA source'));
+ assert.ok(reconciliation.includes('Four independently headed blocks are absent from the live source reference'));
+ assert.ok(reconciliation.includes('Week 4/5 **Meaning of craft**'));
+ assert.ok(reconciliation.includes('Week 6/8 **Types of craft**'));
+ assert.ok(reconciliation.includes('Week 9/10 **Drawing of different craft items**'));
  assert.ok(reconciliation.includes('Week 1 **Why study Civic Education** and Week 2 **Democratic Rights** are absent'));
  assert.ok(reconciliation.includes('Week 3 **Civic Rights** is present in live row 653'));
  assert.ok(reconciliation.includes("eight source week blocks vs seven live rows"));
