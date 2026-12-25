@@ -7,12 +7,18 @@ on:
       - "backend/src/routes/learning.ts"
       - "backend/src/utils/primary4Delivery.ts"
       - "backend/src/db/primary4/**"
+      - "backend/src/db/primary1/**"
+      - "backend/src/db/primaryCurriculumResolutions.ts"
+      - "backend/src/db/ingestTopics.ts"
       - "tests/primary4/source-delivery.test.mts"
       - "tests/backend-primary4-student-delivery.integration.test.mts"
       - "tests/fixtures/primary4/**"
       - "tests/backend-learning-content-reference-scope.integration.test.mts"
       - "tests/backend-student-learning-12-class.db.test.mts"
-      - "tests/backend-primary1-source-backed-learning-journey.db.test.mts"
+      - "tests/backend-primary1-source-backed-learning-journey.db.test.mts tests/primary1-legacy-topic-reconciliation.db.test.mts"
+      - "tests/primary1-source-topic-splitting.test.mts"
+      - "tests/primary1-legacy-topic-reconciliation.test.mts"
+      - "tests/primary1-legacy-topic-reconciliation.db.test.mts"
       - "tests/backend-ss23-student-delivery.integration.test.mts"
       - "backend/package.json"
       - "package.json"
@@ -122,6 +128,8 @@ jobs:
         run: node scripts/audit-primary1-source-archive.mjs
       - name: Verify Primary 1 NERDC inventory and former-scheme archive reconciliation
         run: node --test tests/primary1-curriculum-inventory.test.cjs tests/primary1-former-scheme-archive.test.cjs
+      - name: Verify Primary 1 source topic splitting and safe reconciliation plan
+        run: node --import tsx --test tests/primary1-source-topic-splitting.test.mts tests/primary1-legacy-topic-reconciliation.test.mts
       - name: Run learning content, SS23 and 12-class student journey HTTP regressions
         run: node --import tsx --test --test-concurrency=1 tests/backend-learning-content-reference-scope.integration.test.mts tests/backend-ss23-student-delivery.integration.test.mts tests/backend-student-learning-12-class.db.test.mts tests/backend-primary1-source-backed-learning-journey.db.test.mts
       - name: Verify Primary 4 source provenance and authenticated student delivery
