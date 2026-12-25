@@ -393,6 +393,9 @@ BEGIN
       AND t.subject_id=s.id
       AND t.term_label=i.term_label
       AND t.order_index=i.order_index
+    WHERE NOT EXISTS (
+      SELECT 1 FROM _p1_legacy_updates u WHERE u.id=t.id
+    )
   ) THEN
     RAISE EXCEPTION 'Primary 1 reconciliation blocked: a planned insert order index is already occupied.';
   END IF;
