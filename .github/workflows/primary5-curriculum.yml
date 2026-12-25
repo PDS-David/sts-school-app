@@ -1,0 +1,67 @@
+name: Primary 5 Curriculum MVP Validation
+
+on:
+  pull_request:
+    paths:
+      - 'docs/curriculum/primary5/**'
+      - 'docs/curriculum/source-archives/primary/BASIC_FIVE-20260506T172525Z-3-001.zip'
+      - 'docs/curriculum/primary1-6/PRIMARY1_6_SOURCE_HASHES.csv'
+      - 'backend/src/db/primary5/**'
+      - 'backend/src/utils/primary5MvpDelivery.ts'
+      - 'backend/src/routes/learning.ts'
+      - 'backend/package.json'
+      - 'tests/primary5-*.test.mts'
+      - 'tests/primary3-mvp-route-contract.test.mts'
+      - 'scripts/verify-primary5-source-archive.py'
+      - '.github/workflows/primary5-curriculum.yml'
+  push:
+    branches:
+      - 'release/primary5-*'
+    paths:
+      - 'docs/curriculum/primary5/**'
+      - 'docs/curriculum/source-archives/primary/BASIC_FIVE-20260506T172525Z-3-001.zip'
+      - 'docs/curriculum/primary1-6/PRIMARY1_6_SOURCE_HASHES.csv'
+      - 'backend/src/db/primary5/**'
+      - 'backend/src/utils/primary5MvpDelivery.ts'
+      - 'backend/src/routes/learning.ts'
+      - 'backend/package.json'
+      - 'tests/primary5-*.test.mts'
+      - 'tests/primary3-mvp-route-contract.test.mts'
+      - 'scripts/verify-primary5-source-archive.py'
+      - '.github/workflows/primary5-curriculum.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: primary5-curriculum-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-primary5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify original Primary 5 archive and all registered source hashes
+        run: python scripts/verify-primary5-source-archive.py --report "$RUNNER_TEMP/p5-archive-verification.json"
+      - name: Install backend dependencies
+        run: npm install --prefix backend
+      - name: Run Primary 5 source reconciliation tests
+        run: npm run test:primary5 --prefix backend
+      - name: Build backend
+        run: npm run build --prefix backend
+      - name: Upload Primary 5 verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: primary5-curriculum-verification-${{ github.run_id }}
+          path: ${{ runner.temp }}/p5-archive-verification.json
+          if-no-files-found: warn
+          retention-days: 14
