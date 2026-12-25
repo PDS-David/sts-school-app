@@ -23,6 +23,14 @@ export type Primary1ExistingLegacyTopic = {
   generatedAssessmentId: string | null;
   completionCount: number;
   lessonCacheCount: number;
+  practiceSetCount: number;
+  practiceAttemptCount: number;
+  conceptPerformanceCount: number;
+  remediationCount: number;
+  topicAssetCount: number;
+  questionBankCount: number;
+  sequenceAuditCount: number;
+  nerdcTopicCount: number;
 };
 
 export type Primary1LegacyTopicUpdate = {
@@ -164,7 +172,10 @@ export function planPrimary1LegacyTopicReconciliation(
     }
 
     for (const row of existing) {
-      if (row.hasSummary || row.generatedAssessmentId || row.completionCount > 0 || row.lessonCacheCount > 0) {
+      if (row.hasSummary || row.generatedAssessmentId || row.completionCount > 0 || row.lessonCacheCount > 0
+        || row.practiceSetCount > 0 || row.practiceAttemptCount > 0 || row.conceptPerformanceCount > 0
+        || row.remediationCount > 0 || row.topicAssetCount > 0 || row.questionBankCount > 0
+        || row.sequenceAuditCount > 0 || row.nerdcTopicCount > 0) {
         throw new Error(`Existing topic ${row.id} has learner history or cached delivery; manual preservation review is required before changing its source.`);
       }
       const match = findPlannedMatch(row, planned);
@@ -362,6 +373,14 @@ BEGIN
        OR t.generated_assessment_id IS NOT NULL
        OR EXISTS (SELECT 1 FROM topic_completions c WHERE c.topic_id=t.id)
        OR EXISTS (SELECT 1 FROM curriculum_generated_lessons l WHERE l.topic_id=t.id)
+       OR EXISTS (SELECT 1 FROM class_practice_sets p WHERE p.topic_id=t.id)
+       OR EXISTS (SELECT 1 FROM class_practice_attempts a WHERE a.topic_id=t.id)
+       OR EXISTS (SELECT 1 FROM class_practice_concept_performance c WHERE c.topic_id=t.id)
+       OR EXISTS (SELECT 1 FROM class_practice_remediation_recommendations r WHERE r.topic_id=t.id)
+       OR EXISTS (SELECT 1 FROM topic_assets a WHERE a.topic_id=t.id)
+       OR EXISTS (SELECT 1 FROM question_bank_questions q WHERE q.topic_id=t.id)
+       OR EXISTS (SELECT 1 FROM topic_sequence_audit a WHERE a.topic_id=t.id)
+       OR EXISTS (SELECT 1 FROM nerdc_curriculum_topics n WHERE n.topic_id=t.id)
   ) THEN
     RAISE EXCEPTION 'Primary 1 reconciliation blocked: an affected topic has learner history or cached lesson delivery.';
   END IF;
