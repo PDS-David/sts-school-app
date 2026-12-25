@@ -109,8 +109,8 @@ test('Primary 1 Civic extraction restores only its two verified missing week mar
   );
   const parsed = parseTopics(resolved);
   assert.equal(parsed.length, 3);
-  assert.equal(parsed[0].weekLabel, 'Week 1');
-  assert.equal(parsed[1].weekLabel, 'Week 2');
+  assert.equal(parsed[0].weekLabel, 'WEEK 1');
+  assert.equal(parsed[1].weekLabel, 'WEEK 2');
   assert.equal(resolvePrimaryParsedTopic('PRY 1 Civic 3rd term.doc', parsed[0])?.title, 'Why study Civic Education');
   assert.equal(resolvePrimaryParsedTopic('PRY 1 Civic 3rd term.doc', parsed[1])?.title, 'Democratic Rights');
   assert.throws(
