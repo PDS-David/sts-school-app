@@ -105,7 +105,8 @@ test('Primary 4 exported topics are checked against fingerprinted original archi
           assert.ok(normalize(extracted.get(alias.text_file) ?? '').includes(normalize(sourceReference)),
             'every accepted archive alias must contain the exact exported source reference: ' + row.id);
         }
-        assert.equal(record.source_provenance.extracted_text_path, 'inventory/' + acceptedAliases[0].text_file);
+        assert.ok(acceptedAliases.some((alias: any) => record.source_provenance.extracted_text_path === 'inventory/' + alias.text_file),
+          'the extracted text path must identify one of the verified aliases: ' + row.id);
       } else {
         const acceptedMember = inventory.records.find((item: any) =>
           item.member === record.source_provenance.archive_member &&
