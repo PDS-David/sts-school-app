@@ -47,7 +47,7 @@ jobs:
             fi
             pages="$(pdfinfo "$pdf" | awk -F': *' '/^Pages/{print $2}')"
             pdftotext -layout "$pdf" "$txt"
-            SLOT="$slot" SUBJECT="$subject" URL="$url" SHA="$actual" PAGES="$pages" TXT="$txt" OUT="docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_$slot_SOURCE.txt" python3 - <<'PY'
+            SLOT="$slot" SUBJECT="$subject" URL="$url" SHA="$actual" PAGES="$pages" TXT="$txt" OUT="docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_${slot}_SOURCE.txt" python3 - <<'PY'
           import os
           from pathlib import Path
           raw = Path(os.environ["TXT"]).read_text(encoding="utf-8", errors="replace")
