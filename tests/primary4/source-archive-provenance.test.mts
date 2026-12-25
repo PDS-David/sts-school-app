@@ -121,6 +121,20 @@ test('Primary 4 exported topics are checked against fingerprinted original archi
   const matched = report.filter(item => Number(item.exact_member_match_count) === 1);
   const alreadyVerified = report.filter(item => item.existing_verified === true);
   const candidatesRequiringReview = matched.filter(item => item.existing_verified !== true);
+  // Emit compact deterministic alias evidence so the reviewed manifest update can
+  // preserve every same-byte archive path rather than selecting one silently.
+  const aliasCandidates = candidatesRequiringReview.map(item => ({
+    id: item.id,
+    subject: item.subject,
+    term: item.term,
+    order_index: item.order_index,
+    title: item.title,
+    source_file: item.source_file,
+    matches: item.exact_member_matches,
+  }));
+  for (let offset = 0, batch = 1; offset < aliasCandidates.length; offset += 40, batch++) {
+    console.log('[PRIMARY4_ALIAS_EVIDENCE_' + batch + ']', JSON.stringify(aliasCandidates.slice(offset, offset + 40)));
+  }
   assert.deepEqual(alreadyVerified.map(item => item.id).sort((a,b) => Number(a)-Number(b)),
     [220,221,300,303,307,308,309,310,311,313,337],
     'all individually fingerprinted exact source mappings must remain bound to their exact archive member');
