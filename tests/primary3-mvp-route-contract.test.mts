@@ -10,9 +10,9 @@ test('P3 unsubstantiated source row is filtered from subjects and topic lists', 
 });
 
 test('P3 unsubstantiated source row cannot be opened directly or expose assets/progress', () => {
-  const directGuards = route.match(/isPrimary2MislabelledP6Topic\(topic\) \|\| isPrimary3UnsubstantiatedTopic\(topic\) \\|\\| isPrimary5UnsubstantiatedTopic\(topic\)/g) ?? [];
+    const directGuards = route.match(/isPrimary2MislabelledP6Topic\(topic\) \|\| isPrimary3UnsubstantiatedTopic\(topic\) \|\| isPrimary5UnsubstantiatedTopic\(topic\)/g) ?? [];
   assert.equal(directGuards.length, 3, 'lesson, progress and compatibility completion endpoints must all fail closed');
-  assert.match(route, /isPrimary2MislabelledP6Topic\(visible\[0\]\) \|\| isPrimary3UnsubstantiatedTopic\(visible\[0\]\) \\|\\| isPrimary5UnsubstantiatedTopic\(visible\[0\]\)/);
+    assert.match(route, /isPrimary2MislabelledP6Topic\(visible\[0\]\) \|\| isPrimary3UnsubstantiatedTopic\(visible\[0\]\) \|\| isPrimary5UnsubstantiatedTopic\(visible\[0\]\)/);
 });
 
 test('P3 Revision lessons use same-class, same-subject and same-term sibling grounding', () => {
