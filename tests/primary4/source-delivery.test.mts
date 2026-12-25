@@ -107,7 +107,7 @@ test('verified same-byte archive aliases in the owner-approved set are delivered
   assert.equal((safe as any).primary4_delivery.source_review_required, false);
 });
 
-test('the matched short-source topic remains withheld after the 152-topic owner release', async () => {
+test('short-source original topic 313 stays outside the allowlist while its approved correction remains deliverable', async () => {
   const record = manifest.records.find((item: any) => item.id === 313) as any;
   assert.equal(record.review_flag, 'SHORT_SOURCE_REVIEW');
   assert.equal(record.source_provenance?.matched, true);
@@ -123,12 +123,15 @@ test('the matched short-source topic remains withheld after the 152-topic owner 
   const delivery = resolvePrimary4SourceDelivery(topic);
   assert.equal(delivery?.kind, 'matched');
   if (!delivery || delivery.kind !== 'matched') return;
-  assert.equal(delivery.reviewRequired, true);
-  assert.equal(delivery.reviewFlag, 'SHORT_SOURCE_REVIEW');
+  assert.equal(delivery.source, 'archive-correction',
+    'the unapproved short export is replaced by its separately approved correction');
+  assert.equal(delivery.reviewRequired, false);
+  assert.match(delivery.text, /proper fraction/i);
   const safe = safePrimary4Topic(topic);
-  assert.equal(safe.source_reference, null);
+  assert.equal(safe.source_reference, delivery.text);
   assert.equal(safe.summary, null);
   assert.equal(safe.generated_assessment_id, null);
+  assert.equal((safe as any).primary4_delivery.status, 'archive-correction-match');
 });
 
 test('unresolved original archive provenance blocks exported Primary 4 text from student AI grounding', async () => {
