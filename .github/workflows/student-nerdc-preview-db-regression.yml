@@ -10,9 +10,13 @@ on:
       - "backend/src/data/nerdcPreviewP4.ts"
       - "backend/src/data/nerdcPreviewJSS1.ts"
       - "backend/src/data/nerdcPreviewJSS2.ts"
+      - "backend/src/data/nerdcPreviewSS1.ts"
+      - "backend/src/data/nerdcPreviewSS2.ts"
       - "tests/nerdc-preview-static-catalog.test.mts"
       - "tests/nerdc-preview-jss1-static-catalog.test.mts"
       - "tests/nerdc-preview-jss2-static-catalog.test.mts"
+      - "tests/nerdc-preview-ss1-static-catalog.test.mts"
+      - "tests/nerdc-preview-ss2-static-catalog.test.mts"
       - "docs/curriculum/jss1-jss2-revised/JSS1_JSS2_CANDIDATE_SOURCE_MANIFEST.csv"
       - "docs/curriculum/jss1-jss2-revised/JSS1_JSS2_SUBJECT_REGISTER.csv"
       - "backend/migrations/0038_nerdc_staged_preview_comments.sql"
@@ -146,7 +150,7 @@ jobs:
           }
           NODE
       - name: Verify static P2 preview catalogue source coverage
-        run: node --import tsx --test tests/nerdc-preview-static-catalog.test.mts tests/nerdc-preview-jss1-static-catalog.test.mts tests/nerdc-preview-jss2-static-catalog.test.mts tests/student-nerdc-preview.contract.test.mts
+        run: node --import tsx --test tests/nerdc-preview-static-catalog.test.mts tests/nerdc-preview-jss1-static-catalog.test.mts tests/nerdc-preview-jss2-static-catalog.test.mts tests/nerdc-preview-ss1-static-catalog.test.mts tests/nerdc-preview-ss2-static-catalog.test.mts tests/student-nerdc-preview.contract.test.mts
       - name: Verify NERDC preview authentication, isolation and no raw source leakage
         run: node --import tsx --test tests/backend-student-nerdc-preview.db.test.mts
       - name: Typecheck backend and mobile
