@@ -40,7 +40,7 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
  const cca=ledger.find(x=>x.gap_id==='CCA-T1-STRUCTURE');
  assert.equal(cca.unrepresented_count,'3');
  assert.equal(cca.classification,'STRUCTURE_REVIEW_REQUIRED');
- assert.match(cca.next_action,/do not treat examples\/subheadings as three distinct lessons/);
+ assert.match(cca.next_action,/do not invent three lesson titles from examples/);
  const audit=read('ALTERNATIVE_SCHEME_PRIMARY1_ARCHIVE_AUDIT_FINAL.md');
  const reconciliation=read('ALTERNATIVE_SCHEME_PRIMARY1_SOURCE_RECONCILIATION_FINAL.md');
  assert.match(audit,/ef1f88a36002a621357191f7a8d6a3e839c5ac4db021604bcb59f3237ce637b0/);
