@@ -4,6 +4,7 @@ import { P2_NERDC_PREVIEW_A } from '../data/nerdcPreviewP2A.js';
 import { P2_NERDC_PREVIEW_B } from '../data/nerdcPreviewP2B.js';
 import { P4_NERDC_PREVIEW } from '../data/nerdcPreviewP4.js';
 import { JSS1_NERDC_PREVIEW } from '../data/nerdcPreviewJSS1.js';
+import { JSS2_NERDC_PREVIEW } from '../data/nerdcPreviewJSS2.js';
 import { requireAuth, requirePerm, requireRole, denyTeacherAccess } from '../middleware/auth.js';
 
 const router = Router();
@@ -38,7 +39,9 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
       ? [...P4_NERDC_PREVIEW].filter(item => item.class_name === student.class_name)
       : (student.class_name === 'JSS 1' || student.class_name === 'JSS1')
         ? [...JSS1_NERDC_PREVIEW].filter(item => item.class_name === 'JSS 1')
-        : [];
+        : (student.class_name === 'JSS 2' || student.class_name === 'JSS2')
+          ? [...JSS2_NERDC_PREVIEW].filter(item => item.class_name === 'JSS 2')
+          : [];
   if (rows.length === 0 && staticPackages.length > 0) {
     return res.json({
       mode: 'PREVIEW_ONLY',
@@ -83,9 +86,9 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
     return groups;
   }, []);
 
-  // For Primary 4 and JSS1, combine reviewed staged records with fingerprinted
+  // For Primary 4 and JSS1-JSS2, combine reviewed staged records with fingerprinted
   // static reference bundles for subjects that have not yet been staged.
-  if (student.class_name === 'Primary 4' || student.class_name === 'JSS 1' || student.class_name === 'JSS1') {
+  if (student.class_name === 'Primary 4' || student.class_name === 'JSS 1' || student.class_name === 'JSS1' || student.class_name === 'JSS 2' || student.class_name === 'JSS2') {
     staticPackages.forEach((item, index) => {
       if (subjects.some((group: any) => group.source_id === item.source_id || group.subject_name === item.subject_name)) return;
       subjects.push({

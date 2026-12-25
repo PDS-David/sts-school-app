@@ -1,0 +1,135 @@
+name: JSS2 NERDC trade source TOC extraction
+
+on:
+  push:
+    branches: [release/jss2-nerdc-preview-20261225]
+    paths:
+      - ".github/workflows/jss2-trade-toc-extraction.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jss2-trade-toc-extraction
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Install PDF extraction tools
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Probe the unlinked JSS2 trade slot 5 for a directly published PDF
+        shell: bash
+        run: |
+          set -u
+          mkdir -p docs/curriculum/jss1-jss2-revised/extraction/trades
+          url="https://lmis.nerdcportals.com.ng/j2_trades/necurrdc/5.pdf"
+          pdf="$RUNNER_TEMP/jss2-trades/trade-5-probe.pdf"
+          status="$(curl -sS -L --retry 2 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 120 -A 'Mozilla/5.0' -w '%{http_code}' -o "$pdf" "$url" || true)"
+          {
+            echo "# JSS2 trade slot 5 direct-source probe"
+            echo
+            echo "- URL: $url"
+            echo "- HTTP status: ${status:-000}"
+            if [ "$status" = "200" ] && file "$pdf" | grep -qi 'PDF document'; then
+              echo "- Response: PDF document returned."
+              sha="$(sha256sum "$pdf" | awk '{print $1}')"
+              pages="$(pdfinfo "$pdf" | awk -F': *' '/^Pages/{print $2}')"
+              echo "- SHA-256: $sha"
+              echo "- PDF pages: $pages"
+              pdftotext -layout "$pdf" "$RUNNER_TEMP/trade-5.txt"
+              TXT="$RUNNER_TEMP/trade-5.txt" python3 - <<'PY'
+          import os
+          from pathlib import Path
+          pages = Path(os.environ["TXT"]).read_text(encoding="utf-8", errors="replace").split("\f")
+          selected = set(range(min(3, len(pages))))
+          for i, page in enumerate(pages):
+              if "table of contents" in page.lower() or "overview of the content coverage" in page.lower():
+                  selected.add(i)
+          out = []
+          for i in sorted(selected):
+              if pages[i].strip():
+                  out.extend([f"## PDF page {i+1}", "", pages[i].strip(), ""])
+          Path("docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_5_SOURCE.txt").write_text("\n".join(out), encoding="utf-8")
+          PY
+            else
+              echo "- Response: no directly published PDF returned at this path."
+              rm -f "$pdf"
+            fi
+          } > docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_5_PROBE.txt
+          echo "JSS2 trade slot 5 direct probe HTTP status: $status"
+          if [ -f docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_5_SOURCE.txt ]; then echo "A PDF was returned for trade slot 5; cover and TOC still require review."; else echo "No PDF bytes were returned for trade slot 5."; fi
+      - name: Download fingerprint-pinned JSS2 trade sources and extract TOC evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/jss2-trades" docs/curriculum/jss1-jss2-revised/extraction/trades
+          cat > "$RUNNER_TEMP/sources.tsv" <<'EOF'
+          1|Solar Photovoltaic Installation and Maintenance|https://lmis.nerdcportals.com.ng/j2_trades/necurrdc/1.pdf|ee896a1370b6f4a1fcd18ea364a479b92a864acb5839c2bb4702cd515dad816f
+          2|Fashion Design and Garment Making|https://lmis.nerdcportals.com.ng/j2_trades/necurrdc/2.pdf|d7fcfa07cf30b8be9416ea23cbce9ec82b84035f4ed56107f58070ca2038af12
+          3|Livestock Farming|https://lmis.nerdcportals.com.ng/j2_trades/necurrdc/3.pdf|f05720d1aa600fd39f7897d45d137ab2fd4aff1fe2e1a97b86f1e9175a98cf50
+          4|Beauty and Cosmetology|https://lmis.nerdcportals.com.ng/j2_trades/necurrdc/4.pdf|9776dd56ef2a559e7b5c1d6117f301759f9a2554e75927f55986f532f608b236
+          6|Horticulture and Crop Production|https://lmis.nerdcportals.com.ng/j2_trades/necurrdc/6.pdf|eb6731b3136dc7e0369fc2350bc11892d487afb8f470fda869003d25e5f230ce
+          EOF
+          while IFS='|' read -r slot subject url expected; do
+            pdf="$RUNNER_TEMP/jss2-trades/trade-$slot.pdf"
+            txt="$RUNNER_TEMP/jss2-trades/trade-$slot.txt"
+            curl --fail --location --retry 5 --retry-all-errors --retry-delay 8 --connect-timeout 90 --max-time 240 -A 'Mozilla/5.0' "$url" -o "$pdf"
+            actual="$(sha256sum "$pdf" | awk '{print $1}')"
+            if [ "$actual" != "$expected" ]; then
+              echo "::error::JSS2 trade $slot fingerprint drift: expected $expected, got $actual"
+              exit 1
+            fi
+            pages="$(pdfinfo "$pdf" | awk -F': *' '/^Pages/{print $2}')"
+            pdftotext -layout "$pdf" "$txt"
+            SLOT="$slot" SUBJECT="$subject" URL="$url" SHA="$actual" PAGES="$pages" TXT="$txt" OUT="docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_${slot}_SOURCE.txt" python3 - <<'PY'
+          import os
+          from pathlib import Path
+          raw = Path(os.environ["TXT"]).read_text(encoding="utf-8", errors="replace")
+          pages = raw.split("\f")
+          keep = set(range(min(3, len(pages))))
+          for i, page in enumerate(pages):
+              low = page.lower()
+              if "table of contents" in low or "overview of the content coverage" in low:
+                  keep.add(i)
+          lines = [
+              "# JSS2 trade source extraction evidence",
+              "",
+              f"- Subject: {os.environ['SUBJECT']}",
+              f"- Official source URL: {os.environ['URL']}",
+              f"- SHA-256: {os.environ['SHA']}",
+              f"- PDF pages: {os.environ['PAGES']}",
+              "- Edition evidence: read from source cover; September 2025.",
+              "- Scope: cover, contents page(s), and overview page(s) only.",
+              "- Term allocation: not inferred.",
+              "- Curriculum approval: not asserted.",
+              "",
+          ]
+          for i in sorted(keep):
+              page = pages[i].strip()
+              if page:
+                  lines += [f"## PDF page {i+1}", "", page, ""]
+          Path(os.environ["OUT"]).write_text("\n".join(lines), encoding="utf-8")
+          PY
+          done < "$RUNNER_TEMP/sources.tsv"
+      - name: Commit extraction evidence to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/curriculum/jss1-jss2-revised/extraction/trades/
+          if git diff --cached --quiet; then echo "No extraction changes"; exit 0; fi
+          git commit -m "docs(curriculum): extract fingerprint-pinned JSS2 trade TOCs [skip ci]"
+          git fetch origin "${{ github.ref_name }}"
+          git rebase "origin/${{ github.ref_name }}"
+          git push origin "HEAD:refs/heads/${{ github.ref_name }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jss2-trade-toc-evidence
+          path: docs/curriculum/jss1-jss2-revised/extraction/trades/
+          if-no-files-found: error
