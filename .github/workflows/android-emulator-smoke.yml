@@ -3,7 +3,7 @@ name: Android emulator smoke test
 on:
   workflow_dispatch:
   pull_request:
-    branches: [master, integration/curriculum-release-20261224]
+    branches: [master, integration/curriculum-release-20261224, 'feature/**']
     paths:
       - 'mobile/**'
       - 'package.json'
