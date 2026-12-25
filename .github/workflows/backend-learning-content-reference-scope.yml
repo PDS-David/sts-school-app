@@ -15,7 +15,8 @@ on:
       - "tests/fixtures/primary4/**"
       - "tests/backend-learning-content-reference-scope.integration.test.mts"
       - "tests/backend-student-learning-12-class.db.test.mts"
-      - "tests/backend-primary1-source-backed-learning-journey.db.test.mts tests/primary1-legacy-topic-reconciliation.db.test.mts"
+      - "tests/backend-primary1-source-backed-learning-journey.db.test.mts"
+      - "tests/primary1-legacy-topic-reconciliation.db.test.mts"
       - "tests/primary1-source-topic-splitting.test.mts"
       - "tests/primary1-legacy-topic-reconciliation.test.mts"
       - "tests/primary1-legacy-topic-reconciliation.db.test.mts"
@@ -131,7 +132,7 @@ jobs:
       - name: Verify Primary 1 source topic splitting and safe reconciliation plan
         run: node --import tsx --test tests/primary1-source-topic-splitting.test.mts tests/primary1-legacy-topic-reconciliation.test.mts
       - name: Run learning content, SS23 and 12-class student journey HTTP regressions
-        run: node --import tsx --test --test-concurrency=1 tests/backend-learning-content-reference-scope.integration.test.mts tests/backend-ss23-student-delivery.integration.test.mts tests/backend-student-learning-12-class.db.test.mts tests/backend-primary1-source-backed-learning-journey.db.test.mts
+        run: node --import tsx --test --test-concurrency=1 tests/backend-learning-content-reference-scope.integration.test.mts tests/backend-ss23-student-delivery.integration.test.mts tests/backend-student-learning-12-class.db.test.mts tests/backend-primary1-source-backed-learning-journey.db.test.mts tests/primary1-legacy-topic-reconciliation.db.test.mts
       - name: Verify Primary 4 source provenance and authenticated student delivery
         run: node --import tsx --test tests/primary4/source-delivery.test.mts tests/backend-primary4-student-delivery.integration.test.mts
       - name: Run topic asset delivery, school ownership and tamper regressions
