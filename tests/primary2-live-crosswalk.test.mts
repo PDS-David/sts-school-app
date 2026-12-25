@@ -30,6 +30,7 @@ const crosswalk = parseCsv(readFileSync(new URL('P2_LIVE_TOPIC_SOURCE_CROSSWALK_
 const reconciliation = parseCsv(readFileSync(new URL('P2_LEGACY_SOURCE_RECONCILIATION_20261225.csv', root), 'utf8'));
 const gaps = parseCsv(readFileSync(new URL('P2_LEGACY_SOURCE_GAPS_20261225.csv', root), 'utf8'));
 const shortSourceReferences = parseCsv(readFileSync(new URL('P2_SHORT_SOURCE_REFERENCES_20261225.csv', root), 'utf8'));
+const sourceInventory = JSON.parse(readFileSync(new URL('../primary1-6/PRIMARY1_6_SOURCE_INVENTORY.json', root), 'utf8')) as { crossClassDuplicateGroups: Array<{ status: string; files: Array<{ class: string }> }> };
 
 test('P2 published live topics have exact source-file and subject mappings', () => {
   assert.equal(crosswalk.length, 261);
@@ -81,6 +82,13 @@ test('all 30 P2 live source buckets reconcile to one canonical fingerprinted arc
     assert.equal(Number(source.live_topic_count), count, 'source bucket topic count differs for ' + key);
   }
   assert.equal(crosswalk.length, 261);
+});
+
+test('P2 cross-class duplicate source decisions remain explicit owner blockers', () => {
+  const ownerDecisionGroups = sourceInventory.crossClassDuplicateGroups.filter(group =>
+    group.status === 'OWNER_DECISION_REQUIRED' && group.files.some(file => file.class === 'Primary 2')
+  );
+  assert.equal(ownerDecisionGroups.length, 2);
 });
 
 test('four missing P2 source cells stay explicit blockers, not fabricated curriculum', () => {
