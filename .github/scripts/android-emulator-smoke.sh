@@ -103,9 +103,9 @@ if [ "$package_manager_ready" -ne 1 ]; then
   exit 1
 fi
 
-apk_path="mobile/android/app/build/outputs/apk/debug/app-debug.apk"
+apk_path="mobile/android/app/build/outputs/apk/release/app-release.apk"
 if [ ! -s "$apk_path" ]; then
-  echo "Expected debug APK is missing or empty: $apk_path"
+  echo "Expected release APK is missing or empty: $apk_path"
   exit 1
 fi
 
