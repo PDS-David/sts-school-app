@@ -1,8 +1,8 @@
 {
   "schema_version": "nerdc-topic-source-material-audit-v1",
   "generated_at": "2026-12-23T00:00:00Z",
-  "source_count": 10,
-  "topic_count": 191,
+  "source_count": 8,
+  "topic_count": 134,
   "sources": [
     {
       "source_id": "JSS1_CRS",
@@ -67,22 +67,6 @@
       "topic_count": 20,
       "binary_sha256": "7ad0d6d5391e823d618d929267086845ba8bd2742678750a40daa887276a0dbe",
       "output": "docs/curriculum/nerdc-source-material/SS1_BIOLOGY.json"
-    },
-    {
-      "source_id": "SS1_DIGITAL_TECHNOLOGIES",
-      "class": "SS1",
-      "subject": "Digital Technologies",
-      "topic_count": 17,
-      "binary_sha256": "9c7f58956e0f6e32c7b4bd073ea5e536765912538bee525bccaee74212852f36",
-      "output": "docs/curriculum/nerdc-source-material/SS1_DIGITAL_TECHNOLOGIES.json"
-    },
-    {
-      "source_id": "SS1_ENGLISH",
-      "class": "SS1",
-      "subject": "English Language",
-      "topic_count": 40,
-      "binary_sha256": "8aa3b6cbfbc53bb9953d0a5bcc86f736cae2b929280f89bfe40a96f7dd68d709",
-      "output": "docs/curriculum/nerdc-source-material/SS1_ENGLISH.json"
     }
   ]
 }
