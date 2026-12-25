@@ -264,7 +264,7 @@ test('Primary 2 NERDC preview exposes the 40 verified CCA and Social/Citizenship
       const subject = payload.subjects.find(item => item.subject_name === canonicalSubjects[index]);
       assert.ok(subject);
       assert.equal(subject.topics[0].title, document.topics[0].topic);
-      assert.equal(subject.topics.at(-1)?.title, document.topics.at(-1)?.topic);
+      assert.equal(subject.topics[subject.topics.length - 1]?.title, document.topics[document.topics.length - 1]?.topic);
       assert.equal(subject.topics.length, document.topic_count);
       assert.ok(!JSON.stringify(payload).includes(document.topics[0].source_material.slice(0, 80)),
         'student preview must not expose the raw extracted PDF source material');
