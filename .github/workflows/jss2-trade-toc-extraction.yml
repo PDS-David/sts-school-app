@@ -63,6 +63,8 @@ jobs:
               rm -f "$pdf"
             fi
           } > docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_5_PROBE.txt
+          echo "JSS2 trade slot 5 direct probe HTTP status: $status"
+          if [ -f docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_5_SOURCE.txt ]; then echo "A PDF was returned for trade slot 5; cover and TOC still require review."; else echo "No PDF bytes were returned for trade slot 5."; fi
       - name: Download fingerprint-pinned JSS2 trade sources and extract TOC evidence
         shell: bash
         run: |
@@ -123,6 +125,8 @@ jobs:
           git add docs/curriculum/jss1-jss2-revised/extraction/trades/
           if git diff --cached --quiet; then echo "No extraction changes"; exit 0; fi
           git commit -m "docs(curriculum): extract fingerprint-pinned JSS2 trade TOCs [skip ci]"
+          git fetch origin "${{ github.ref_name }}"
+          git rebase "origin/${{ github.ref_name }}"
           git push origin "HEAD:refs/heads/${{ github.ref_name }}"
       - uses: actions/upload-artifact@v4
         with:
