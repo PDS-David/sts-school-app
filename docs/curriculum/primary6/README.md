@@ -8,14 +8,14 @@
 - Archive SHA-256: `59d6cbebc0542f5d6edded151c18499658c101a208fc6c362bec2a2645d2a466`
 - Archive size: 55,517,998 bytes; 56 ZIP entries.
 - The source hash register lists 53 Primary 6 Word-document members, representing 29 distinct document hashes. Duplicate copies are preserved in the register and will not be counted as additional source lessons.
-- The existing production database contains 239 Primary 6 legacy topics across 10 subjects and 27 subject/term/source buckets. This was checked read-only on 25 December 2026.
+- The existing production database contains 239 Primary 6 legacy topics across 10 subjects and 27 subject/term/source buckets. This was checked read-only on 25 December 2026. The three terms contain 78 First-Term, 91 Second-Term and 70 Third-Term topics.
 - The 2025 revised NERDC source-status register still marks all 16 Primary 6 subject/option rows as not retrieved. Legacy Basic Six sources must not be relabelled as revised NERDC material.
 
 ## Existing production shape
 
-The live Primary 6 curriculum has topic rows in all three terms for English Language, Basic Science and Technology, Computer Studies, Cultural & Creative Arts, Mathematics, Physical & Health Education, and Social Studies. Home Economics is represented in Third Term only. Agricultural Science has First and Third Term rows. Civic Education has all three terms.
+The live Primary 6 curriculum has topic rows in all three terms for English Language, Basic Science and Technology, Computer Studies, Cultural & Creative Arts, Mathematics, Physical & Health Education, and Social Studies. Home Economics is represented in Third Term only. Agricultural Science has First and Third Term rows. Civic Education has all three terms. The two incomplete subject/term areas are Agricultural Science — Second Term and Home Economics — First and Second Terms.
 
-This is an inventory, not a claim that every cell is complete or that every short source reference contains a complete lesson. Source gaps and weak/heading-only records must be inspected against the original archive before any student-delivery exclusion is made.
+This is an inventory, not a claim that every cell is complete or that every short source reference contains a complete lesson. Source gaps and weak/heading-only records must be inspected against the original archive before any student-delivery exclusion is made. A read-only database query identified 23 topic rows whose source references are shorter than 60 characters; these are registered in `P6_SHORT_SOURCE_REFERENCES_20261225.csv` for exact source-context inspection. Short length alone is not a reason to hide a topic.
 
 ## Delivery rules
 
