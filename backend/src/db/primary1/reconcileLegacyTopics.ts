@@ -33,7 +33,15 @@ async function main() {
        (t.summary IS NOT NULL) AS has_summary,
        t.generated_assessment_id,
        (SELECT count(*) FROM topic_completions c WHERE c.topic_id=t.id) AS completion_count,
-       (SELECT count(*) FROM curriculum_generated_lessons l WHERE l.topic_id=t.id) AS lesson_cache_count
+       (SELECT count(*) FROM curriculum_generated_lessons l WHERE l.topic_id=t.id) AS lesson_cache_count,
+       (SELECT count(*) FROM class_practice_sets p WHERE p.topic_id=t.id) AS practice_set_count,
+       (SELECT count(*) FROM class_practice_attempts a WHERE a.topic_id=t.id) AS practice_attempt_count,
+       (SELECT count(*) FROM class_practice_concept_performance c WHERE c.topic_id=t.id) AS concept_performance_count,
+       (SELECT count(*) FROM class_practice_remediation_recommendations r WHERE r.topic_id=t.id) AS remediation_count,
+       (SELECT count(*) FROM topic_assets a WHERE a.topic_id=t.id) AS topic_asset_count,
+       (SELECT count(*) FROM question_bank_questions q WHERE q.topic_id=t.id) AS question_bank_count,
+       (SELECT count(*) FROM topic_sequence_audit a WHERE a.topic_id=t.id) AS sequence_audit_count,
+       (SELECT count(*) FROM nerdc_curriculum_topics n WHERE n.topic_id=t.id) AS nerdc_topic_count
      FROM topics t
      JOIN subjects s ON s.id=t.subject_id
      WHERE t.school_code='primary'
@@ -56,6 +64,14 @@ async function main() {
     generatedAssessmentId: row.generated_assessment_id == null ? null : String(row.generated_assessment_id),
     completionCount: Number(row.completion_count),
     lessonCacheCount: Number(row.lesson_cache_count),
+    practiceSetCount: Number(row.practice_set_count),
+    practiceAttemptCount: Number(row.practice_attempt_count),
+    conceptPerformanceCount: Number(row.concept_performance_count),
+    remediationCount: Number(row.remediation_count),
+    topicAssetCount: Number(row.topic_asset_count),
+    questionBankCount: Number(row.question_bank_count),
+    sequenceAuditCount: Number(row.sequence_audit_count),
+    nerdcTopicCount: Number(row.nerdc_topic_count),
   }));
 
   const plan = planPrimary1LegacyTopicReconciliation(existingRows, plannedRows);
