@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25 — Integration branch: repair master sync
+
+- Merge f4dc03bd kept older versions of six files, reverting master changes from #1327 (caused 1 of 107 static tests to fail). Restored them from master; integration-only work is unchanged.
+
 ## [Unreleased] — 2026-11-28 — Teachers can no longer print or export reports
 
 Policy: Operations Admin, Finance Admin and parents may print and export

@@ -171,7 +171,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm run db:nerdc-source-material --workspace backend > "$RUNNER_TEMP/nerdc-preview-dry-run.json"
+          npm run --silent db:nerdc-source-material --workspace backend > "$RUNNER_TEMP/nerdc-preview-dry-run.json"
           test -s "$RUNNER_TEMP/nerdc-preview-dry-run.json"
           node --input-type=module - "$RUNNER_TEMP/nerdc-preview-dry-run.json" <<'NODE'
           import fs from 'node:fs';
@@ -179,6 +179,8 @@ jobs:
           if (report.mode !== 'DRY_RUN_READ_ONLY' || !Array.isArray(report.result) || report.result.length !== 29) {
             throw new Error('Expected a read-only dry-run for all 29 pinned NERDC source packages.');
           }
+          const topicCount = report.result.reduce((sum, row) => sum + Number(row.topic_count || 0), 0);
+          if (topicCount !== 426) throw new Error('Expected 426 source-backed NERDC topics; found ' + topicCount);
           const blocked = report.result.filter(row => !['ready_to_stage', 'already_staged'].includes(row.status));
           if (blocked.length) throw new Error('NERDC source preflight found a conflicting or active package: ' + JSON.stringify(blocked));
           if (report.result.some(row => !Number.isInteger(row.topic_count) || row.topic_count < 1)) {
@@ -193,7 +195,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm run db:nerdc-source-material --workspace backend -- --apply > "$RUNNER_TEMP/nerdc-preview-stage.json"
+          npm run --silent db:nerdc-source-material --workspace backend -- --apply > "$RUNNER_TEMP/nerdc-preview-stage.json"
           test -s "$RUNNER_TEMP/nerdc-preview-stage.json"
           node --input-type=module - "$RUNNER_TEMP/nerdc-preview-stage.json" <<'NODE'
           import fs from 'node:fs';
@@ -201,6 +203,8 @@ jobs:
           if (report.mode !== 'STAGE_PACKAGES' || !Array.isArray(report.result) || report.result.length !== 29) {
             throw new Error('Expected all 29 NERDC packages to be processed.');
           }
+          const topicCount = report.result.reduce((sum, row) => sum + Number(row.topic_count || 0), 0);
+          if (topicCount !== 426) throw new Error('Expected 426 source-backed NERDC topics after staging; found ' + topicCount);
           const unexpected = report.result.filter(row => !['staged', 'already_staged'].includes(row.status));
           if (unexpected.length) throw new Error('NERDC preview staging did not leave every package staged: ' + JSON.stringify(unexpected));
           NODE
