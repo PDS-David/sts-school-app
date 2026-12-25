@@ -77,11 +77,11 @@ jobs:
           match = re.search(r"^distributionUrl=(.+)$", text, re.MULTILINE)
           if not match:
               raise SystemExit("Generated Gradle wrapper has no distributionUrl")
-          print("Gradle distribution:", match.group(1).replace(r"\\:", ":"))
+          print("Gradle distribution:", match.group(1).replace(r"\:", ":"))
           if re.search(r"^networkTimeout=", text, re.MULTILINE):
               text = re.sub(r"^networkTimeout=.*$", "networkTimeout=120000", text, flags=re.MULTILINE)
           else:
-              text = text.rstrip() + "\\nnetworkTimeout=120000\\n"
+              text = text.rstrip() + "\nnetworkTimeout=120000\n"
           path.write_text(text)
           if not re.search(r"^networkTimeout=120000$", path.read_text(), re.MULTILINE):
               raise SystemExit("Gradle wrapper networkTimeout was not set")
