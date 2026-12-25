@@ -70,21 +70,6 @@ async function buildPlannedRows(): Promise<Primary1PlannedLegacyTopic[]> {
   return planned;
 }
 
-function plannedFixture(
-  subjectName: string,
-  termLabel: string,
-  sourceFile: string,
-  sourceSha256: string,
-  sequence: number,
-  weekLabel: string,
-  title: string,
-): Primary1PlannedLegacyTopic {
-  return {
-    subjectName, termLabel, sourceFile, sourceSha256, sequence, weekLabel, title,
-    sourceReference: `${weekLabel}\nTopic: ${title}\n${'Verified source-backed lesson content. '.repeat(8)}`,
-  };
-}
-
 function existingFixture(
   subjectName: string,
   termLabel: string,
