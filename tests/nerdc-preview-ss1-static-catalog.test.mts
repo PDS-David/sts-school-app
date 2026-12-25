@@ -5,7 +5,7 @@ import { SS1_NERDC_PREVIEW } from '../backend/src/data/nerdcPreviewSS1.js';
 
 test('SS1 read-only preview exposes every topic from the three fingerprint-verified official source bundles', async () => {
   const fingerprints = await readFile(new URL('../docs/curriculum/NERDC_OFFICIAL_PDF_FINGERPRINTS.csv', import.meta.url), 'utf8');
-  const fingerprintRows = fingerprints.trim().split(/\\r?\\n/).slice(1).map(line => line.split(','));
+  const fingerprintRows = fingerprints.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
   const sourcePaths = {
     SS1_ENGLISH: '../docs/curriculum/nerdc-source-material/SS1_ENGLISH.json',
     SS1_BIOLOGY: '../docs/curriculum/nerdc-source-material/SS1_BIOLOGY.json',
