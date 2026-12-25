@@ -46,7 +46,7 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
   assert.equal(row.source_position,position);
   assert.equal(row.classification,'BUNDLED_SOURCE_BLOCK');
  }
- assert.match(ccaOverride,/WEEK 4\\/5/);
+ assert.ok(ccaOverride.includes('WEEK 4/5'));
  const basicScienceOverride=fs.readFileSync(path.join(__dirname,'..','backend','src','db','primarySourceTextOverrides.ts'),'utf8');
  assert.match(basicScienceOverride,/"sourceSha256": "71b8be03cc31d2af62acb9511a95e26ea9cc7a7a72dc35feb83d566be7a19219"/);
  assert.match(basicScienceOverride,/Week: 4&5/);
