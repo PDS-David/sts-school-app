@@ -141,6 +141,15 @@ test('migrations 0019 through 0038 apply together, seed canonical secondary subj
         DROP TABLE IF EXISTS auth_sessions, auth_login_lanes, auth_login_attempts CASCADE;
         ALTER TABLE users DROP CONSTRAINT IF EXISTS users_pin_hash_version_check;
         ALTER TABLE users DROP COLUMN IF EXISTS must_set_pin, DROP COLUMN IF EXISTS pin_hash_version, DROP COLUMN IF EXISTS pin_set_at;
+        DELETE FROM public.student_curriculum_lesson_progress;
+        ALTER TABLE public.student_curriculum_lesson_progress
+          DROP CONSTRAINT IF EXISTS student_curriculum_practice_attempts_array,
+          DROP CONSTRAINT IF EXISTS student_curriculum_weak_areas_array;
+        ALTER TABLE public.student_curriculum_lesson_progress
+          DROP COLUMN IF EXISTS practice_attempts,
+          DROP COLUMN IF EXISTS weak_areas,
+          ALTER COLUMN completed_at SET DEFAULT now(),
+          ALTER COLUMN completed_at SET NOT NULL;
         DROP TABLE IF EXISTS nerdc_curriculum_topics, nerdc_curriculum_packages CASCADE;
         DROP TABLE IF EXISTS attendance_calendar_days CASCADE;
         ALTER TABLE attendance DROP COLUMN IF EXISTS last_attendance_date;
