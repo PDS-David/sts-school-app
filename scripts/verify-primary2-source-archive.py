@@ -181,6 +181,7 @@ unreviewed_nested_members = []
         "member_hashes_verified": 49,
         "nested_archive_reports": nested_reports,
         "unregistered_nested_word_documents": unregistered_nested_documents,
+        "unreviewed_nested_members": unreviewed_nested_members,
         "source_dispositions": dispositions,
         "live_topic_rows_reconciled": 261,
         "unresolved_source_cells": [
