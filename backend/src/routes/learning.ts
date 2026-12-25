@@ -1106,6 +1106,7 @@ router.get('/topics/:id/assets', requirePerm('topics.read'), async (req, res) =>
        FROM topics t LEFT JOIN subjects s ON s.id=t.subject_id WHERE t.id=$1 AND t.school_code=$2${scope}`, params,
   );
   if (!visible[0]) return res.json({ assets: [], attributions: [] });
+  if (isPrimary2MislabelledP6Topic(visible[0]) || isPrimary3UnsubstantiatedTopic(visible[0])) return res.json({ assets: [], attributions: [] });
   const primary4AssetTopic = safePrimary4Topic(visible[0]);
   const primary4AssetDelivery = resolvePrimary4SourceDelivery(visible[0]);
   if ((user.role === 'student' || user.role === 'parent') &&
