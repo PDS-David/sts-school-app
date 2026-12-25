@@ -160,8 +160,8 @@ jobs:
           NODE
           test -s "$RUNNER_TEMP/primary1-legacy-reconciliation.sql"
 
-      - name: Run NERDC preview package dry-run
-        if: inputs.operation == 'preflight-nerdc-preview'
+      - name: Run NERDC source-package dry-run before any staging
+        if: inputs.operation == 'preflight-nerdc-preview' || inputs.operation == 'stage-nerdc-preview'
         shell: bash
         run: |
           set -euo pipefail
@@ -180,12 +180,12 @@ jobs:
           docker run --rm --env DATABASE_URL postgres:18 sh -ceu '
             psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -c "
               DO \$\$ BEGIN
-                IF EXISTS (SELECT 1 FROM nerdc_curriculum_packages WHERE status <> ''STAGED'') THEN
+                IF EXISTS (SELECT 1 FROM nerdc_curriculum_packages WHERE status <> $STAGED$) THEN
                   RAISE EXCEPTION ''NERDC preview staging unexpectedly activated or retired a package.'';
                 END IF;
               END \$\$;"
             psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 -c "
-              SELECT status || ''|'' || class_name || ''|'' || count(*) || ''|'' || sum(topic_count)
+              SELECT status || $|$ || class_name || $|$ || count(*) || $|$ || sum(topic_count)
               FROM nerdc_curriculum_packages
               GROUP BY status, class_name
               ORDER BY status, class_name;"
