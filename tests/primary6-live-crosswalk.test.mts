@@ -16,6 +16,8 @@ test('P6 live crosswalk preserves all 239 production rows and exact source misma
   assert.equal(report.live.shortSourceReferences, 23);
   assert.deepEqual(report.sourceReview.unmatchedTopicIds, [763]);
   assert.deepEqual(report.sourceReview.withheldTopicIds, [763]);
+  assert.equal(report.sourceReview.retainedRows, 22);
+  assert.equal(report.sourceReview.retainedTopicIds.length, 22);
   assert.equal(report.productionWrites, false);
 });
 
