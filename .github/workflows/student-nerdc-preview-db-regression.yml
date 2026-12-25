@@ -88,7 +88,10 @@ jobs:
           npm run db:nerdc-source-material --workspace backend > "$RUNNER_TEMP/nerdc-source-dry-run.json"
           node --input-type=module - "$RUNNER_TEMP/nerdc-source-dry-run.json" <<'NODE'
           import fs from 'node:fs';
-          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const raw = fs.readFileSync(process.argv[2], 'utf8');
+          const jsonStart = raw.indexOf('{');
+          if (jsonStart < 0) throw new Error('NERDC dry-run did not emit a JSON report.');
+          const report = JSON.parse(raw.slice(jsonStart));
           if (report.mode !== 'DRY_RUN_READ_ONLY' || !Array.isArray(report.result) || report.result.length !== 29) {
             throw new Error('Expected all 29 fingerprint-pinned NERDC packages in the source dry run.');
           }

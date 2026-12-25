@@ -6,7 +6,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import JSZip from 'jszip';
-import mammoth from 'mammoth';
+import { createRequire } from 'node:module';
+
+const backendRequire = createRequire(new URL('../../backend/package.json', import.meta.url));
+const mammoth = backendRequire('mammoth');
 import { packageSchema } from '../../backend/src/db/ss1/subjectPackageSchema.ts';
 import { applyRules, compilePackages } from '../../backend/src/db/ss1/compiler.ts';
 import { parseTopics, isRegisteredOtherSs1Source } from '../../backend/src/db/ingestTopics.ts';
