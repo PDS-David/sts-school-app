@@ -24,6 +24,45 @@ jobs:
           ref: ${{ github.ref_name }}
       - name: Install PDF extraction tools
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Probe the unlinked JSS2 trade slot 5 for a directly published PDF
+        shell: bash
+        run: |
+          set -u
+          mkdir -p docs/curriculum/jss1-jss2-revised/extraction/trades
+          url="https://lmis.nerdcportals.com.ng/j2_trades/necurrdc/5.pdf"
+          pdf="$RUNNER_TEMP/jss2-trades/trade-5-probe.pdf"
+          status="$(curl -sS -L --retry 2 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 120 -A 'Mozilla/5.0' -w '%{http_code}' -o "$pdf" "$url" || true)"
+          {
+            echo "# JSS2 trade slot 5 direct-source probe"
+            echo
+            echo "- URL: $url"
+            echo "- HTTP status: ${status:-000}"
+            if [ "$status" = "200" ] && file "$pdf" | grep -qi 'PDF document'; then
+              echo "- Response: PDF document returned."
+              sha="$(sha256sum "$pdf" | awk '{print $1}')"
+              pages="$(pdfinfo "$pdf" | awk -F': *' '/^Pages/{print $2}')"
+              echo "- SHA-256: $sha"
+              echo "- PDF pages: $pages"
+              pdftotext -layout "$pdf" "$RUNNER_TEMP/trade-5.txt"
+              TXT="$RUNNER_TEMP/trade-5.txt" python3 - <<'PY'
+          import os
+          from pathlib import Path
+          pages = Path(os.environ["TXT"]).read_text(encoding="utf-8", errors="replace").split("\f")
+          selected = set(range(min(3, len(pages))))
+          for i, page in enumerate(pages):
+              if "table of contents" in page.lower() or "overview of the content coverage" in page.lower():
+                  selected.add(i)
+          out = []
+          for i in sorted(selected):
+              if pages[i].strip():
+                  out.extend([f"## PDF page {i+1}", "", pages[i].strip(), ""])
+          Path("docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_5_SOURCE.txt").write_text("\n".join(out), encoding="utf-8")
+          PY
+            else
+              echo "- Response: no directly published PDF returned at this path."
+              rm -f "$pdf"
+            fi
+          } > docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_5_PROBE.txt
       - name: Download fingerprint-pinned JSS2 trade sources and extract TOC evidence
         shell: bash
         run: |
