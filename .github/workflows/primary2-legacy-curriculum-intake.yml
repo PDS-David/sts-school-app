@@ -13,6 +13,8 @@ on:
       - 'docs/curriculum/primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv'
       - 'docs/curriculum/primary1-6/NERDC_PRIMARY2_*.csv'
       - 'backend/src/db/importNerdcSourceMaterial.ts'
+      - 'backend/src/db/primary2/**'
+      - 'tests/primary2-live-crosswalk.test.mts'
       - 'tests/nerdc-source-material-import.test.mts'
       - 'tests/nerdc-manifest-and-schema-integrity.test.mts'
       - 'tests/primary2-source-reconciliation.test.mts'
@@ -28,6 +30,8 @@ on:
       - 'docs/curriculum/primary1-6/NERDC_PRIMARY1_6_SOURCE_STATUS.csv'
       - 'docs/curriculum/primary1-6/NERDC_PRIMARY2_*.csv'
       - 'backend/src/db/importNerdcSourceMaterial.ts'
+      - 'backend/src/db/primary2/**'
+      - 'tests/primary2-live-crosswalk.test.mts'
       - 'tests/nerdc-source-material-import.test.mts'
       - 'tests/nerdc-manifest-and-schema-integrity.test.mts'
       - 'tests/primary2-source-reconciliation.test.mts'
@@ -135,7 +139,7 @@ jobs:
 
       - name: Run Primary source inventory regression tests
         working-directory: backend
-        run: node --import tsx --test ../tests/primary1-6-source-inventory.test.mts ../tests/primary-subject-resolutions.test.mts ../tests/primary2-source-reconciliation.test.mts ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts
+        run: node --import tsx --test ../tests/primary1-6-source-inventory.test.mts ../tests/primary-subject-resolutions.test.mts ../tests/primary2-source-reconciliation.test.mts ../tests/primary2-live-crosswalk.test.mts ../tests/nerdc-source-material-import.test.mts ../tests/nerdc-manifest-and-schema-integrity.test.mts
 
       - name: Build backend
         run: npm run build --prefix backend
