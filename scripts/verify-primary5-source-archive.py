@@ -70,7 +70,7 @@ def main() -> int:
         phe_contexts = {}
         for heading in ("WAYS OF TAKING DRUGS", "ALCOHOL AND TOBACCO", "MARTIAL ARTS"):
             index = word_text.casefold().find(heading.casefold())
-            phe_contexts[heading] = re.sub(r"\\s+", " ", word_text[index:index + 650]).strip() if index >= 0 else None
+            phe_contexts[heading] = re.sub(r"\s+", " ", word_text[index:index + 650]).strip() if index >= 0 else None
         nested_reports = []
         for name in nested:
             payload = archive.read(name)
