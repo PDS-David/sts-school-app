@@ -13,3 +13,14 @@ This final addendum supersedes earlier preliminary archive counts.
 - The corrected NERDC/legacy category matrix is `PRIMARY1_COVERAGE_MATRIX_FINAL.csv`.
 
 The first-term English, Basic Science, CCA and third-term Civic differences are separated into absent, partial, bundled and title/body-review dispositions; Basic Technology week 10 Generating energy is present but bundled inside live row 642. These are not silently resolved. Second-term Mathematics and both third-term Basic Science files now have extracted text and are included in the corrected counts. A read-only production inspection confirmed the existing source_reference bundles; no production content, approval state, database or deployment was changed. Revised NERDC topics remain staged and have not yet been proven in a complete authenticated AI lesson/assessment journey.
+
+
+## Legacy topic-splitting implementation status
+
+The five affected source files are now fingerprint-pinned in `backend/src/db/primary1/legacySourceManifest.ts`. Their original archive-extracted text resolves to 42 separate lesson blocks: 10 English, 9 Basic Science, 5 CCA, 10 Civic Education and 8 Basic Technology. The no-write reconciliation planner maps 20 existing rows to their own source blocks and prepares 22 new learner-addressable topic rows.
+
+The planner is shared by the read-only CLI and the disposable-PostgreSQL acceptance test. The test consumes the original archive extraction JSON, verifies the outer archive fingerprint and each source-document hash, applies the plan only to a uniquely named disposable test class, and verifies all 42 rows while preserving existing IDs and titles. The CLI performs SELECT queries only and can emit a local plan JSON file; it does not apply changes.
+
+**Production status remains unchanged:** the latest read-only snapshot still contains 220 Primary 1 legacy topic rows across 11 subjects. No Primary 1 NERDC package rows are present in the production package table. No production topic updates, inserts, migrations, content activation or deployment have been performed. The 22-row split remains a prepared and tested plan, not a production delivery.
+
+Accordingly, this reconciliation evidence is stronger, but it is not a production-ready declaration. The production import requires separate owner approval, followed by a fresh read-only inventory and authenticated student-learning acceptance against the resulting source-backed rows. Revised NERDC content remains separately staged; P2 remains on hold.
