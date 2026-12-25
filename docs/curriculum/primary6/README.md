@@ -8,7 +8,7 @@
 - Archive SHA-256: `59d6cbebc0542f5d6edded151c18499658c101a208fc6c362bec2a2645d2a466`
 - Archive size: 55,517,998 bytes; 56 ZIP entries.
 - The source hash register lists 53 Primary 6 Word-document members, representing 29 distinct document hashes. Duplicate copies are preserved in the register and will not be counted as additional source lessons.
-- The existing production database contains 239 Primary 6 legacy topics across 10 subjects and 27 subject/term/source buckets. This was checked read-only on 25 December 2026. The three terms contain 78 First-Term, 83 Second-Term and 78 Third-Term topics.
+- The existing production database contains 239 Primary 6 legacy topics across 10 subjects, 27 subject/term pairs and 28 subject/term/source-file buckets. This was checked read-only on 25 December 2026. The three terms contain 78 First-Term, 83 Second-Term and 78 Third-Term topics.
 - The 2025 revised NERDC source-status register still marks all 16 Primary 6 subject/option rows as not retrieved. Legacy Basic Six sources must not be relabelled as revised NERDC material.
 
 ## Existing production shape
