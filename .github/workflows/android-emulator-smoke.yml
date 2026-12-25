@@ -80,7 +80,7 @@ jobs:
           target: default
           profile: pixel_2
           emulator-boot-timeout: 900
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -no-sim -memory 4096 -cores 4 -gpu swiftshader_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -no-sim -memory 4096 -cores 2 -gpu swiftshader_indirect
           disable-animations: false
           script: bash .github/scripts/android-emulator-smoke.sh
       - name: Upload APK and emulator diagnostics
