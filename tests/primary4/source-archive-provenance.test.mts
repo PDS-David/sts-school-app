@@ -87,22 +87,44 @@ test('Primary 4 exported topics are checked against fingerprinted original archi
     });
     const existing = record.source_provenance?.matched === true;
     if (existing) {
-      const acceptedMember = inventory.records.find((item: any) =>
-        item.member === record.source_provenance.archive_member &&
-        item.sha256 === record.source_provenance.archive_member_sha256
-      );
-      assert.ok(acceptedMember, 'existing Primary 4 verified topic must retain its exact original member identity: ' + row.id);
-      const acceptedText = extracted.get(acceptedMember.text_file);
-      assert.ok(acceptedText, 'accepted original member must have extracted text: ' + row.id);
-      assert.equal(record.source_provenance.extracted_text_sha256,
-        extractedHashes.get(acceptedMember.text_file));
-      const excerpt = await readFile(resolve(repoRoot, record.source_provenance.match_fixture), 'utf8');
+      const aliases = record.source_provenance.archive_member_aliases;
+      if (Array.isArray(aliases)) {
+        assert.ok(aliases.length >= 1, 'verified alias set must not be empty: ' + row.id);
+        assert.equal(record.source_provenance.archive_member, aliases[0],
+          'runtime primary member must be the first deterministic alias: ' + row.id);
+        assert.match(record.source_provenance.match_fixture, /^CI_VERIFIED_ARCHIVE_ALIAS_SET:/);
+        const acceptedAliases = inventory.records.filter((item: any) => aliases.includes(item.member));
+        assert.equal(acceptedAliases.length, aliases.length, 'all aliases must exist in the fingerprinted archive: ' + row.id);
+        for (const alias of acceptedAliases) {
+          assert.equal(alias.sha256, record.source_provenance.archive_member_sha256,
+            'all aliases must have the same binary fingerprint: ' + row.id);
+          assert.ok(normalize(alias.member).includes(normalize(row.term_label)),
+            'all aliases must belong to the exact term: ' + row.id);
+          assert.equal(extractedHashes.get(alias.text_file), record.source_provenance.extracted_text_sha256,
+            'all aliases must have identical extracted-text fingerprints: ' + row.id);
+          assert.ok(normalize(extracted.get(alias.text_file) ?? '').includes(normalize(sourceReference)),
+            'every accepted archive alias must contain the exact exported source reference: ' + row.id);
+        }
+        assert.ok(acceptedAliases.some((alias: any) => record.source_provenance.extracted_text_path === 'inventory/' + alias.text_file),
+          'the extracted text path must identify one of the verified aliases: ' + row.id);
+      } else {
+        const acceptedMember = inventory.records.find((item: any) =>
+          item.member === record.source_provenance.archive_member &&
+          item.sha256 === record.source_provenance.archive_member_sha256
+        );
+        assert.ok(acceptedMember, 'existing Primary 4 verified topic must retain its exact original member identity: ' + row.id);
+        const acceptedText = extracted.get(acceptedMember.text_file);
+        assert.ok(acceptedText, 'accepted original member must have extracted text: ' + row.id);
+        assert.equal(record.source_provenance.extracted_text_sha256,
+          extractedHashes.get(acceptedMember.text_file));
+        const excerpt = await readFile(resolve(repoRoot, record.source_provenance.match_fixture), 'utf8');
+        assert.ok(normalize(sourceReference).includes(normalize(excerpt)) ||
+          normalize(excerpt).includes(normalize(sourceReference)),
+          'approved source-reference fixture must correspond to the exported production source text');
+        assert.ok(normalize(acceptedText).includes(normalize(excerpt)),
+          'accepted original archive member must contain the verified source excerpt');
+      }
       assert.equal(sha256(sourceReference), record.source_provenance.source_reference_sha256);
-      assert.ok(normalize(sourceReference).includes(normalize(excerpt)) ||
-        normalize(excerpt).includes(normalize(sourceReference)),
-        'approved source-reference fixture must correspond to the exported production source text');
-      assert.ok(normalize(acceptedText).includes(normalize(excerpt)),
-        'accepted original archive member must contain the verified source excerpt');
     }
     report.push({
       id: row.id, subject: row.subject, term: row.term_label, order_index: row.order_index,
@@ -121,9 +143,11 @@ test('Primary 4 exported topics are checked against fingerprinted original archi
   const matched = report.filter(item => Number(item.exact_member_match_count) === 1);
   const alreadyVerified = report.filter(item => item.existing_verified === true);
   const candidatesRequiringReview = matched.filter(item => item.existing_verified !== true);
-  assert.deepEqual(alreadyVerified.map(item => item.id).sort((a,b) => Number(a)-Number(b)),
-    [220,221,300,303,307,308,309,310,311,313,337],
+  const originalIndividuallyVerifiedIds = [220,221,300,303,307,308,309,310,311,313,337];
+  assert.ok(originalIndividuallyVerifiedIds.every(id => alreadyVerified.some(item => item.id === id)),
     'all individually fingerprinted exact source mappings must remain bound to their exact archive member');
+  assert.equal(alreadyVerified.length, 153, 'all 153 unique exact source matches must be represented in the verified manifest');
+  assert.equal(candidatesRequiringReview.length, 0, 'all same-byte alias candidates have been explicitly recorded and verified');
   const output = resolve(process.env.RUNNER_TEMP ?? '/tmp', 'primary4-source-match-report.json');
   await writeFile(output, JSON.stringify({
     archive_sha256: inventory.archive_sha256,
