@@ -85,7 +85,7 @@ export default function NerdcPreviewScreen() {
         {!error && subjects.length === 0 && (
           <Card>
             <Text style={styles.emptyTitle}>No staged NERDC topics found</Text>
-            <Text style={styles.bodyText}>There are currently no NERDC preview packages available for your class.</Text>
+            <Text style={styles.bodyText}>No NERDC preview packages have been staged for your class yet. Your active legacy curriculum remains unchanged.</Text>
           </Card>
         )}
 
