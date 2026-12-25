@@ -8,7 +8,7 @@ const preview = await readFile(new URL('../mobile/src/screens/student/NerdcPrevi
 const learning = await readFile(new URL('../mobile/src/screens/student/StudentLearningScreen.tsx', import.meta.url), 'utf8');
 const tabs = await readFile(new URL('../mobile/src/navigation/StudentTabs.tsx', import.meta.url), 'utf8');
 
-test('student NERDC preview is authenticated, school-scoped, class-scoped and STAGED-only', () => {
+test('student NERDC preview is authenticated, school-scoped, class-scoped and reference-only', () => {
   const start = route.indexOf("router.get('/catalog'");
   assert.ok(start >= 0, 'dedicated NERDC preview route must be registered');
   const handler = route.slice(start);
@@ -20,7 +20,11 @@ test('student NERDC preview is authenticated, school-scoped, class-scoped and ST
   assert.match(handler, /p\.school_code=\$1/);
   assert.match(handler, /p\.class_name=\$2/);
   assert.match(handler, /p\.status=\$3/);
-  assert.match(handler, /'STAGED'/);
+  assert.match(handler, /'STAGED'/, 'database-backed preview may only expose staged reference packages');
+  assert.match(handler, /student\.class_name === 'Primary 2'/, 'P2 source-verified bundles remain visible without a database staging write');
+  assert.match(handler, /P2_NERDC_PREVIEW_A/);
+  assert.match(handler, /P2_NERDC_PREVIEW_B/);
+  assert.match(handler, /source_sha256: item\.source_sha256/);
   assert.match(handler, /mode: 'PREVIEW_ONLY'/);
   assert.doesNotMatch(handler, /source_material\s*:/, 'raw source text must not be exposed by the catalogue endpoint');
   assert.match(app, /app\.use\('\/learning\/nerdc', nerdcPreviewRouter\)/);
