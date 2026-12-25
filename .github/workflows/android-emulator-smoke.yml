@@ -78,7 +78,7 @@ jobs:
           match = re.search(r"^distributionUrl=(.+)$", text, re.MULTILINE)
           if not match:
               raise SystemExit("Generated Gradle wrapper has no distributionUrl")
-          actual_url = match.group(1).replace(r"\\:", ":")
+          actual_url = match.group(1).replace(r"\:", ":")
           expected_url = "https://services.gradle.org/distributions/gradle-9.3.1-bin.zip"
           if actual_url != expected_url:
               raise SystemExit(f"Unreviewed Gradle distribution URL: {actual_url}")
@@ -94,7 +94,7 @@ jobs:
               if re.search(pattern, text, re.MULTILINE):
                   text = re.sub(pattern, f"{key}={value}", text, flags=re.MULTILINE)
               else:
-                  text = text.rstrip() + f"\\n{key}={value}\\n"
+                  text = text.rstrip() + f"\n{key}={value}\n"
           path.write_text(text)
           final_text = path.read_text()
           for key, value in properties.items():
