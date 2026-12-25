@@ -9,6 +9,7 @@ const { join } = require('node:path');
 const workflowsDir = join(__dirname, '../.github/workflows');
 const BACKUP_FILE = 'render-postgres-backup.yml';
 const MIGRATION_FILE = 'production-db-migrations.yml';
+const CURRICULUM_IMPORT_FILE = 'primary1-production-curriculum-import.yml';
 const SECRET_NAME = 'RENDER_POSTGRES_EXTERNAL_URL';
 
 const read = (file) => readFileSync(join(workflowsDir, file), 'utf8');
@@ -63,10 +64,19 @@ test('migration workflow stays manual-only', () => {
   assert.deepEqual(triggerEvents(read(MIGRATION_FILE)), ['workflow_dispatch']);
 });
 
+test('Primary 1 curriculum import workflow reads the database URL from the production environment', () => {
+  const job = jobBlock(read(CURRICULUM_IMPORT_FILE), 'curriculum-import');
+  assert.match(job, /^ {4}environment: production\\s*$/m);
+});
+
+test('Primary 1 curriculum import workflow stays manual-only', () => {
+  assert.deepEqual(triggerEvents(read(CURRICULUM_IMPORT_FILE)), ['workflow_dispatch']);
+});
+
 test('only the backup and migration workflows reference the production database URL secret', () => {
   const referencing = readdirSync(workflowsDir)
     .filter((file) => /\.ya?ml$/.test(file))
     .filter((file) => read(file).includes(SECRET_NAME))
     .sort();
-  assert.deepEqual(referencing, [MIGRATION_FILE, BACKUP_FILE].sort());
+  assert.deepEqual(referencing, [MIGRATION_FILE, BACKUP_FILE, CURRICULUM_IMPORT_FILE].sort());
 });
