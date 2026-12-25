@@ -29,6 +29,7 @@ const root = new URL('../docs/curriculum/primary2/', import.meta.url);
 const crosswalk = parseCsv(readFileSync(new URL('P2_LIVE_TOPIC_SOURCE_CROSSWALK_20261225.csv', root), 'utf8'));
 const reconciliation = parseCsv(readFileSync(new URL('P2_LEGACY_SOURCE_RECONCILIATION_20261225.csv', root), 'utf8'));
 const gaps = parseCsv(readFileSync(new URL('P2_LEGACY_SOURCE_GAPS_20261225.csv', root), 'utf8'));
+const shortSourceReferences = parseCsv(readFileSync(new URL('P2_SHORT_SOURCE_REFERENCES_20261225.csv', root), 'utf8'));
 
 test('P2 published live topics have exact source-file and subject mappings', () => {
   assert.equal(crosswalk.length, 261);
@@ -40,6 +41,18 @@ test('P2 published live topics have exact source-file and subject mappings', () 
   assert.ok(crosswalk.every(row => Number(row.source_reference_characters) > 0));
   assert.ok(crosswalk.every(row => row.normalized_term_fk_present === 'false'));
   assert.ok(crosswalk.every(row => row.description_present === 'false' && row.summary_present === 'false'));
+  const shortRows = crosswalk.filter(row => Number(row.source_reference_characters) < 60);
+  assert.equal(shortRows.length, 15);
+  assert.deepEqual(shortSourceReferences, shortRows, 'the short-source review register must exactly match the live crosswalk');
+  const p6LabelledSocialRows = shortRows
+    .filter(row => row.live_subject === 'Social Studies' && row.live_source_file === 'SOS PRIMARY 2 THIRD TERM.docx')
+    .map(row => row.topic_title);
+  assert.deepEqual(p6LabelledSocialRows, [
+    'PRIMARY 6 – Revision on Week 1 and Week 2',
+    'PRIMARY 6 – Revision on Week 3 and Week 4',
+    'PRIMARY 6 – Revision Week 5 and Week 6',
+    'Lagos state universal basic education.',
+  ]);
 
   const byTerm = new Map<string, number>();
   for (const row of crosswalk) byTerm.set(row.term_label, (byTerm.get(row.term_label) ?? 0) + 1);
