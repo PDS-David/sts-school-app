@@ -167,6 +167,18 @@ jobs:
           set -euo pipefail
           npm run db:nerdc-source-material --workspace backend > "$RUNNER_TEMP/nerdc-preview-dry-run.json"
           test -s "$RUNNER_TEMP/nerdc-preview-dry-run.json"
+          node --input-type=module - "$RUNNER_TEMP/nerdc-preview-dry-run.json" <<'NODE'
+          import fs from 'node:fs';
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          if (report.mode !== 'DRY_RUN_READ_ONLY' || !Array.isArray(report.result) || report.result.length !== 29) {
+            throw new Error('Expected a read-only dry-run for all 29 pinned NERDC source packages.');
+          }
+          const blocked = report.result.filter(row => !['ready_to_stage', 'already_staged'].includes(row.status));
+          if (blocked.length) throw new Error('NERDC source preflight found a conflicting or active package: ' + JSON.stringify(blocked));
+          if (report.result.some(row => !Number.isInteger(row.topic_count) || row.topic_count < 1)) {
+            throw new Error('A NERDC source package has no topics.');
+          }
+          NODE
 
       - name: Stage NERDC packages as PREVIEW ONLY (never activate)
         if: inputs.operation == 'stage-nerdc-preview'
@@ -177,6 +189,15 @@ jobs:
           set -euo pipefail
           npm run db:nerdc-source-material --workspace backend -- --apply > "$RUNNER_TEMP/nerdc-preview-stage.json"
           test -s "$RUNNER_TEMP/nerdc-preview-stage.json"
+          node --input-type=module - "$RUNNER_TEMP/nerdc-preview-stage.json" <<'NODE'
+          import fs from 'node:fs';
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          if (report.mode !== 'STAGE_PACKAGES' || !Array.isArray(report.result) || report.result.length !== 29) {
+            throw new Error('Expected all 29 NERDC packages to be processed.');
+          }
+          const unexpected = report.result.filter(row => !['staged', 'already_staged'].includes(row.status));
+          if (unexpected.length) throw new Error('NERDC preview staging did not leave every package staged: ' + JSON.stringify(unexpected));
+          NODE
           docker run --rm --env DATABASE_URL postgres:18 sh -ceu '
             non_staged="$(psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM nerdc_curriculum_packages WHERE status <> concat(chr(83),chr(84),chr(65),chr(71),chr(69),chr(68))")"
             test "$non_staged" = "0"
