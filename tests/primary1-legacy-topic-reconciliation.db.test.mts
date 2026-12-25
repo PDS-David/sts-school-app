@@ -32,6 +32,8 @@ function existingFixture(
   return {
     subjectName, termLabel, sourceFile, orderIndex, title, sourceReference,
     hasSummary: false, generatedAssessmentId: null, completionCount: 0, lessonCacheCount: 0,
+    practiceSetCount: 0, practiceAttemptCount: 0, conceptPerformanceCount: 0, remediationCount: 0,
+    topicAssetCount: 0, questionBankCount: 0, sequenceAuditCount: 0, nerdcTopicCount: 0,
   };
 }
 
