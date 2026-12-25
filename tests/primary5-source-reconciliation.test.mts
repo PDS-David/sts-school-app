@@ -68,11 +68,10 @@ test('all seven absent P5 source cells remain explicitly empty and no other-clas
   assert.ok(!crosswalk.some(row => row.subject === 'Basic Technology'));
 });
 
-test('the three concise PHE references are retained as real topic-specific source material', () => {
+test('P5 PHE concise source references retain the grounded outline and withhold two heading-only rows', () => {
   assert.deepEqual(short.map(row => row.topic_id).sort(), ['197', '204', '205']);
-  assert.ok(short.every(row => row.subject === 'Physical & Health Education'));
-  assert.ok(short.every(row => Number(row.source_reference_characters) >= 28));
-  assert.ok(short.every(row => /martial|ways of taking drugs|alcohol and tobacco/i.test(row.title + ' ' + row.source_file) || row.source_file.includes('PHE')));
+  assert.equal(short.find(row => row.topic_id === '197')?.disposition, 'RETAIN — brief outline with topic-specific subtopics; adequate lesson grounding');
+  assert.ok(['204', '205'].every(id => short.find(row => row.topic_id === id)?.disposition === 'WITHHOLD — heading-only source reference; no teachable body'));
 });
 
 test('P5 Yoruba/Hausa/Igbo intake remains partial and is not treated as approved student curriculum', () => {
