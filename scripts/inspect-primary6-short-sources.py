@@ -30,7 +30,7 @@ def docx_text(payload):
 
 def doc_text(payload, suffix):
     # Several legacy files are DOCX ZIP containers with a historical .doc suffix.
-    if suffix == ".docx" or payload.startswith(b"PK\\x03\\x04"):
+    if suffix == ".docx" or payload.startswith(b"PK\x03\x04"):
         return docx_text(payload)
     if not shutil.which("antiword"):
         raise SystemExit("antiword is required to inspect original .doc files")
