@@ -34,6 +34,7 @@ export type Primary1LegacyTopicUpdate = {
   temporaryOrderIndex: number;
   orderIndex: number;
   preservedTitle: string;
+  previousSourceReference: string;
   sourceReference: string;
   matchedWeekLabel: string;
 };
@@ -181,6 +182,7 @@ export function planPrimary1LegacyTopicReconciliation(
         temporaryOrderIndex: 100000 + row.id,
         orderIndex: match.sequence,
         preservedTitle: row.title,
+        previousSourceReference: row.sourceReference,
         sourceReference: match.sourceReference,
         matchedWeekLabel: match.weekLabel,
       });
@@ -268,6 +270,7 @@ export function renderPrimary1LegacyReconciliationSql(
     temporary_order_index: row.temporaryOrderIndex,
     order_index: row.orderIndex,
     preserved_title: row.preservedTitle,
+    previous_source_reference: row.previousSourceReference,
     source_reference: row.sourceReference,
   }))), 'utf8').toString('base64');
   const insertJson = Buffer.from(JSON.stringify(plan.inserts.map(row => ({
@@ -304,6 +307,7 @@ FROM jsonb_to_recordset(
   temporary_order_index integer,
   order_index integer,
   preserved_title text,
+  previous_source_reference text,
   source_reference text
 );
 
@@ -345,6 +349,7 @@ BEGIN
       AND t.source_file=u.source_file
       AND t.order_index=u.previous_order_index
       AND t.title=u.preserved_title
+      AND t.source_reference IS NOT DISTINCT FROM u.previous_source_reference
   ) <> 20 THEN
     RAISE EXCEPTION 'Primary 1 reconciliation preflight failed: one or more existing rows changed since the plan was created.';
   END IF;
