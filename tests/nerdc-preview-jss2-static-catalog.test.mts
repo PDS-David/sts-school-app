@@ -43,7 +43,7 @@ test('every JSS2 trade topic is present in its fingerprint-matched source TOC ev
     JSS2_TRADE_BEAUTY: 4,
     JSS2_TRADE_HORTICULTURE: 6,
   };
-  const words = (value: string) => value.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(/\\s+/).filter(Boolean);
+  const words = (value: string) => value.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
   for (const item of JSS2_NERDC_PREVIEW.filter(entry => entry.source_id.startsWith('JSS2_TRADE_'))) {
     const slot = slots[item.source_id];
     assert.ok(slot, 'unexpected trade source ' + item.source_id);
