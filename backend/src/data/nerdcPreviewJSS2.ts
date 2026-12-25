@@ -2149,5 +2149,816 @@ export const JSS2_NERDC_PREVIEW = [
         "registered_learning_outcome": null
       }
     ]
+  },
+  {
+    "class_name": "JSS 2",
+    "subject_name": "Solar Photovoltaic Installation and Maintenance",
+    "source_id": "JSS2_TRADE_SOLAR_PV",
+    "source_title": "SOLAR PHOTOVOLTAIC SYSTEM JSS 2",
+    "edition": "September 2025",
+    "source_url": "https://lmis.nerdcportals.com.ng/j2_trades/necurrdc/1.pdf",
+    "source_sha256": "ee896a1370b6f4a1fcd18ea364a479b92a864acb5839c2bb4702cd515dad816f",
+    "topics": [
+      {
+        "topic_index": 1,
+        "title": "Solar Photovoltaics (PV) System Components",
+        "theme": "Solar Photovoltaics Components",
+        "official_page": "1",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 2,
+        "title": "Electrical Power/ Loads (Appliances)",
+        "theme": "Solar Photovoltaics and Electricity Generation",
+        "official_page": "2",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 3,
+        "title": "Electrical Safety precautions",
+        "theme": "Solar Photovoltaics and Electricity Generation",
+        "official_page": "3",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 4,
+        "title": "System Sizing (Battery)",
+        "theme": "Solar Photovoltaics Components and Design",
+        "official_page": "4",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 5,
+        "title": "Inverter categorization",
+        "theme": "Solar Photovoltaics Components and Design",
+        "official_page": "5",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 6,
+        "title": "System Sizing (inverter)",
+        "theme": "Solar Photovoltaics Components and Design",
+        "official_page": "7",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 7,
+        "title": "Solar Module",
+        "theme": "Solar Photovoltaics Components and Design",
+        "official_page": "9",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 8,
+        "title": "Idea Generation and Evaluation in Solar Photovoltaics (PV) Installation and Maintenance",
+        "theme": "Entrepreneurship Mindset Development",
+        "official_page": "11",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 9,
+        "title": "Book-keeping in Solar Photovoltaics (PV) Installation and Maintenance",
+        "theme": "Financial Literacy Skills",
+        "official_page": "13",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 10,
+        "title": "Inventory keeping in Solar Photovoltaics (PV) Installation and Maintenance",
+        "theme": "Financial Literacy Skills",
+        "official_page": "14",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 11,
+        "title": "Budgeting in Solar Photovoltaics (PV) Installation and Maintenance",
+        "theme": "Financial Literacy Skills",
+        "official_page": "15",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 12,
+        "title": "Enterprise Management in Solar Photovoltaics (PV) Installation and Maintenance",
+        "theme": "Enterprise Creation and Management",
+        "official_page": "16",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 13,
+        "title": "Marketing Strategies in Solar Photovoltaics (PV) Installation and Maintenance Products and Services",
+        "theme": "Enterprise Marketing",
+        "official_page": "17",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      }
+    ]
+  },
+  {
+    "class_name": "JSS 2",
+    "subject_name": "Fashion Design and Garment Making",
+    "source_id": "JSS2_TRADE_FASHION",
+    "source_title": "FORMATTED FASHION AND GARMENT MAKING JSS 2",
+    "edition": "September 2025",
+    "source_url": "https://lmis.nerdcportals.com.ng/j2_trades/necurrdc/2.pdf",
+    "source_sha256": "d7fcfa07cf30b8be9416ea23cbce9ec82b84035f4ed56107f58070ca2038af12",
+    "topics": [
+      {
+        "topic_index": 1,
+        "title": "Threading the Sewing Machine",
+        "theme": "Sewing Tools and Equipment",
+        "official_page": "1",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 2,
+        "title": "Techniques and skills in sewing",
+        "theme": "Sewing Tools and Equipment",
+        "official_page": "2",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 3,
+        "title": "Hands-on-Practice",
+        "theme": "Sewing Tools and Equipment",
+        "official_page": "4",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 4,
+        "title": "Basic safety tools in handling sewing",
+        "theme": "Sewing Tools and Equipment",
+        "official_page": "5",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 5,
+        "title": "Identification of different types of fabric",
+        "theme": "Fibres and fabrics identification",
+        "official_page": "6",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 6,
+        "title": "Sketching of simple styles in garment making",
+        "theme": "Sketching, Body measurement and free hand cutting",
+        "official_page": "7",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 7,
+        "title": "Disposal or arrangement of fullness",
+        "theme": "Sketching, Body measurement and free hand cutting",
+        "official_page": "8",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 8,
+        "title": "Drafting pattern for gown garment",
+        "theme": "Cutting with drafted patterns and sewing",
+        "official_page": "9",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 9,
+        "title": "Transferring patterns onto fabrics and assemble",
+        "theme": "Cutting with drafted patterns and sewing",
+        "official_page": "10",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 10,
+        "title": "Garment features",
+        "theme": "Sewing techniques and their uses",
+        "official_page": "11",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 11,
+        "title": "Sewing more advanced garment",
+        "theme": "Cutting with drafted patterns and sewing",
+        "official_page": "12",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 12,
+        "title": "User friendly Software/Apps for sketching in fashion design",
+        "theme": "Digitization in garment making",
+        "official_page": "13",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 13,
+        "title": "Creating digital mood boards",
+        "theme": "Digitization in garment making",
+        "official_page": "14",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 14,
+        "title": "Working with digital pattern drafting software e.g. Inkscape",
+        "theme": "Digitization in garment making",
+        "official_page": "16",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 15,
+        "title": "Drafting a simple A-Line dress pattern",
+        "theme": "Digitization in garment making",
+        "official_page": "17",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 16,
+        "title": "How to Print and assemble the A-Line dress pattern",
+        "theme": "Digitization in garment making",
+        "official_page": "19",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 17,
+        "title": "Building up the digital portfolio",
+        "theme": "Digitization in garment making",
+        "official_page": "20",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      }
+    ]
+  },
+  {
+    "class_name": "JSS 2",
+    "subject_name": "Livestock Farming",
+    "source_id": "JSS2_TRADE_LIVESTOCK",
+    "source_title": "LIVESTOCK FARMING JSS 2",
+    "edition": "September 2025",
+    "source_url": "https://lmis.nerdcportals.com.ng/j2_trades/necurrdc/3.pdf",
+    "source_sha256": "f05720d1aa600fd39f7897d45d137ab2fd4aff1fe2e1a97b86f1e9175a98cf50",
+    "topics": [
+      {
+        "topic_index": 1,
+        "title": "Breed of chicken",
+        "theme": "Poultry",
+        "official_page": "1",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 2,
+        "title": "Poultry house construction",
+        "theme": "Poultry",
+        "official_page": "2",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 3,
+        "title": "Poultry diseases and treatment",
+        "theme": "Poultry",
+        "official_page": "3",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 4,
+        "title": "Finished poultry feeds",
+        "theme": "Poultry",
+        "official_page": "5",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 5,
+        "title": "Marketing of poultry birds",
+        "theme": "Poultry",
+        "official_page": "6",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 6,
+        "title": "Rabbit handling",
+        "theme": "Rabbit",
+        "official_page": "7",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 7,
+        "title": "Rabbit Production Equipment",
+        "theme": "Rabbit",
+        "official_page": "8",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 8,
+        "title": "Rabbit Management Practices",
+        "theme": "Rabbit",
+        "official_page": "9",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 9,
+        "title": "Rabbit Diseases and Parasites",
+        "theme": "Rabbit",
+        "official_page": "10",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 10,
+        "title": "Terminologies and systems of sheep and goat production",
+        "theme": "Sheep and Goat",
+        "official_page": "11",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 11,
+        "title": "Formulation of feed for sheep and goats",
+        "theme": "Sheep and Goat",
+        "official_page": "12",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 12,
+        "title": "Prevention of diseases and pests in sheep and goat production",
+        "theme": "Sheep and Goat",
+        "official_page": "13",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 13,
+        "title": "Management of sheep and goats during the gestation period and parturition",
+        "theme": "Sheep and Goat",
+        "official_page": "14",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 14,
+        "title": "Raising sheep and goats to market weight",
+        "theme": "Sheep and Goat",
+        "official_page": "15",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 15,
+        "title": "Idea Generation and Evaluation in Livestock Production",
+        "theme": "Entrepreneur",
+        "official_page": "16",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 16,
+        "title": "Bookkeeping in Livestock Production",
+        "theme": "Entrepreneur",
+        "official_page": "17",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 17,
+        "title": "Inventory keeping in livestock Production",
+        "theme": "Entrepreneur",
+        "official_page": "18",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 18,
+        "title": "Budgeting in Livestock Production",
+        "theme": "Entrepreneur",
+        "official_page": "19",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 19,
+        "title": "Enterprise Management in Livestock Production",
+        "theme": "Entrepreneur",
+        "official_page": "20",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 20,
+        "title": "Marketing Strategies in Livestock Products and Services",
+        "theme": "Entrepreneur",
+        "official_page": "21",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      }
+    ]
+  },
+  {
+    "class_name": "JSS 2",
+    "subject_name": "Beauty and Cosmetology",
+    "source_id": "JSS2_TRADE_BEAUTY",
+    "source_title": "BEAUTY AND COSMETOLOGY JSS 2",
+    "edition": "September 2025",
+    "source_url": "https://lmis.nerdcportals.com.ng/j2_trades/necurrdc/4.pdf",
+    "source_sha256": "9776dd56ef2a559e7b5c1d6117f301759f9a2554e75927f55986f532f608b236",
+    "topics": [
+      {
+        "topic_index": 1,
+        "title": "Marketing Hair Styling, Makeup Application and Henna Design Products (Good and Services)",
+        "theme": "Enterprise Marketing",
+        "official_page": "1",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 2,
+        "title": "Ethical conduct in makeup application",
+        "theme": "Ethical practices in hair styling, makeup, henna preparation and application",
+        "official_page": "2",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 3,
+        "title": "Hair and scalp problems and Treatment",
+        "theme": "Hair Care Practices",
+        "official_page": "3",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 4,
+        "title": "Production of hair Cream",
+        "theme": "Hair Care Practices",
+        "official_page": "4",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 5,
+        "title": "Creating a Variety of Advanced Hairstyles",
+        "theme": "Hair Care Practices",
+        "official_page": "5",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 6,
+        "title": "Head Tie Styling",
+        "theme": "Hair Care Practices",
+        "official_page": "6",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 7,
+        "title": "Production of Facial Cleanser",
+        "theme": "Facial makeup, pedicure, manicure and henna designs",
+        "official_page": "7",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 8,
+        "title": "Application of Facial Makeup",
+        "theme": "Facial makeup, pedicure, manicure and henna designs",
+        "official_page": "8",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 9,
+        "title": "Preparation of Henna Paste and Designs",
+        "theme": "Preparation, design and application of henna",
+        "official_page": "9",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 10,
+        "title": "Idea Generation and Evaluation in Hair Styling, Makeup Application and Henna design",
+        "theme": "Entrepreneurship in Hair styling, Makeup Application and Henna Design",
+        "official_page": "10",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 11,
+        "title": "Bookkeeping in Hair Styling, Makeup Application and Henna Design",
+        "theme": "Financial Literacy Skills",
+        "official_page": "11",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 12,
+        "title": "Inventory keeping in Hair Styling, Makeup Application and Henna Design",
+        "theme": "Financial Literacy Skills",
+        "official_page": "12",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 13,
+        "title": "Budgeting in Hair Styling, Makeup Application and Henna Design",
+        "theme": "Financial Literacy Skills",
+        "official_page": "13",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 14,
+        "title": "Enterprise Management in Hair Styling, Makeup Application and Henna Design",
+        "theme": "Enterprise Creation and Management in Hair Styling, Makeup Application and Henna Design",
+        "official_page": "14",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 15,
+        "title": "Marketing Strategies in Hair Styling, Makeup Application and Henna Design Products and Services",
+        "theme": "Enterprise Marketing",
+        "official_page": "15",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      }
+    ]
+  },
+  {
+    "class_name": "JSS 2",
+    "subject_name": "Horticulture and Crop Production",
+    "source_id": "JSS2_TRADE_HORTICULTURE",
+    "source_title": "HORTICULTURE AND CROP PRODUCTION JSS 2",
+    "edition": "September 2025",
+    "source_url": "https://lmis.nerdcportals.com.ng/j2_trades/necurrdc/6.pdf",
+    "source_sha256": "eb6731b3136dc7e0369fc2350bc11892d487afb8f470fda869003d25e5f230ce",
+    "topics": [
+      {
+        "topic_index": 1,
+        "title": "Production site and crop selection",
+        "theme": "Good sites for crop production",
+        "official_page": "1",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 2,
+        "title": "Nursery establishment",
+        "theme": "Sowing and planting practices",
+        "official_page": "2",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 3,
+        "title": "Weeding farm",
+        "theme": "Crop management practices",
+        "official_page": "3",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 4,
+        "title": "Idea Generation and Evaluation in Crop Production",
+        "theme": "Entrepreneurship Mindset Development",
+        "official_page": "4",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 5,
+        "title": "Bookkeeping in crop production",
+        "theme": "Entrepreneurship Mindset Development",
+        "official_page": "5",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 6,
+        "title": "Budgeting in crop production",
+        "theme": "Entrepreneurship Mindset Development",
+        "official_page": "6",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 7,
+        "title": "Marketing Strategies in crop produce/products",
+        "theme": "Entrepreneurship Mindset Development",
+        "official_page": "7",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 8,
+        "title": "Preparation of Growth Medium",
+        "theme": "Nursery establishment",
+        "official_page": "8",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 9,
+        "title": "Grafting",
+        "theme": "Vegetative propagation in horticultural crops",
+        "official_page": "9",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 10,
+        "title": "Monitoring of Grafting Success",
+        "theme": "Vegetative propagation in horticultural crops",
+        "official_page": "10",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 11,
+        "title": "Fruits Production",
+        "theme": "Production of vegetables, fruits and ornamental crops",
+        "official_page": "11",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 12,
+        "title": "Post-harvest Management of Fruits",
+        "theme": "Post-harvest management of horticultural crops",
+        "official_page": "12",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 13,
+        "title": "Good Practices in Horticultural Trade",
+        "theme": "Entrepreneurship Mindset Development",
+        "official_page": "13",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 14,
+        "title": "Idea Generation and Evaluation in Horticulture",
+        "theme": "Entrepreneurship Mindset Development",
+        "official_page": "14",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 15,
+        "title": "Bookkeeping in the Horticultural Trade",
+        "theme": "Financial Literacy Skills",
+        "official_page": "15",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 16,
+        "title": "Inventory keeping in Horticulture",
+        "theme": "Financial Literacy Skills",
+        "official_page": "16",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 17,
+        "title": "Budgeting in Horticultural Trade",
+        "theme": "Financial Literacy Skills",
+        "official_page": "17",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 18,
+        "title": "Enterprise Management in Horticulture",
+        "theme": "Enterprise Creation and Management",
+        "official_page": "18",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      },
+      {
+        "topic_index": 19,
+        "title": "Marketing Strategies in Horticultural Products and Services",
+        "theme": "Enterprise Marketing",
+        "official_page": "19",
+        "pdf_printed_page": null,
+        "learning_outcome": null,
+        "registered_learning_outcome": null
+      }
+    ]
   }
 ];
