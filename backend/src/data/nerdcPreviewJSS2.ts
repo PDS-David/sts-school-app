@@ -2069,7 +2069,7 @@ export const JSS2_NERDC_PREVIEW = [
       },
       {
         "topic_index": 8,
-        "title": "Ìwà ọmọlúàbí àti ti ìwà kò tọ́",
+        "title": "Ìwà ọmọlúwàbí àti ti ìwà kò tọ́",
         "theme": "Àṣà",
         "official_page": "8",
         "pdf_printed_page": null,
@@ -2141,7 +2141,7 @@ export const JSS2_NERDC_PREVIEW = [
       },
       {
         "topic_index": 16,
-        "title": "Ìtànkùn ìbánidọ́rẹ̀ẹ́ àti ẹgbẹ́ olólùfẹ́ ìwé kíkà",
+        "title": "Ìtàkùn ìbánidọ́rẹ̀ẹ́ àti ẹgbẹ́ olólùfẹ́ ìwé kíkà",
         "theme": "Ìwé kíkà àti kíkọ",
         "official_page": "16",
         "pdf_printed_page": null,
