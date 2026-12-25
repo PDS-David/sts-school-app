@@ -179,8 +179,8 @@ export function applyPrimarySourceTextResolution(basename: string, text: string,
     if (sourceHash !== expectedHash) {
       throw new Error(`Primary 1 Civic source hash mismatch: expected ${expectedHash}, received ${sourceHash ?? 'missing'}`);
     }
-    const weekOne = /^Primary 1 Civic Education Third Term Week one\\b/im;
-    const weekTwo = /^Primary 1 Civic Education Third Term Week Two\\b/im;
+    const weekOne = /^Primary 1 Civic Education Third Term Week one\b/im;
+    const weekTwo = /^Primary 1 Civic Education Third Term Week Two\b/im;
     if (!weekOne.test(text) || !weekTwo.test(text)) {
       throw new Error('Primary 1 Civic source no longer contains the verified Week one and Week Two headings.');
     }
@@ -194,7 +194,7 @@ export function applyPrimarySourceTextResolution(basename: string, text: string,
     if (sourceHash !== expectedHash) {
       throw new Error(`Primary 1 Basic Technology source hash mismatch: expected ${expectedHash}, received ${sourceHash ?? 'missing'}`);
     }
-    const marker = /(^|\\n)[ \\t]*Topic:[ \\t]*ENERGY[ \\t]*\\r?\\n[ \\t]*SUBTOPIC:[ \\t]*Generating energy\\b/i;
+    const marker = /(^|\n)[ \t]*Topic:[ \t]*ENERGY[ \t]*\r?\n[ \t]*SUBTOPIC:[ \t]*Generating energy\b/i;
     const matches = [...text.matchAll(new RegExp(marker.source, 'gim'))];
     if (matches.length !== 1) {
       throw new Error(`Expected exactly one final Generating energy source block in Primary 1 Basic Technology; found ${matches.length}.`);
@@ -202,7 +202,7 @@ export function applyPrimarySourceTextResolution(basename: string, text: string,
     const match = matches[0];
     const start = match.index;
     if (start === undefined) throw new Error('Unable to locate the verified Generating energy block.');
-    const replacement = `${match[1] ?? ''}WEEK 10\\nTOPIC: Generating energy\\nSUBTOPIC: Generating energy`;
+    const replacement = `${match[1] ?? ''}WEEK 10\nTOPIC: Generating energy\nSUBTOPIC: Generating energy`;
     return text.slice(0, start) + replacement + text.slice(start + match[0].length);
   }
 
