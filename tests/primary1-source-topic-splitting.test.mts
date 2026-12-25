@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PRIMARY_SOURCE_TEXT_OVERRIDES } from '../backend/src/db/primarySourceTextOverrides.js';
 import { applyPrimarySourceTextResolution, resolvePrimaryParsedTopic } from '../backend/src/db/primaryCurriculumResolutions.js';
-import { parseTopics } from '../backend/src/db/ingestTopics.js';
+import { parseTopics, type ParsedTopic } from '../backend/src/db/ingestTopics.js';
 
 test('hash-pinned Primary 1 first-term source overrides recover separate lesson blocks', () => {
   const cases = [
@@ -56,7 +56,7 @@ test('hash-pinned Primary 1 first-term source overrides recover separate lesson 
     const source = applyPrimarySourceTextResolution(item.file, '', override.sourceSha256);
     const parsed = parseTopics(source)
       .map(topic => resolvePrimaryParsedTopic(item.file, topic))
-      .filter((topic): topic is NonNullable<typeof topic> => topic !== null);
+      .filter((topic): topic is ParsedTopic => topic !== null);
 
     assert.equal(override.recoveredWeekBlockCount, item.count, item.file);
     assert.equal(parsed.length, item.count, item.file);
