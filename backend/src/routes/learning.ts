@@ -27,7 +27,7 @@ import { resolveEnglishDelivery, safeEnglishTopic, safeEnglishSupplementTopic, r
 import { listStudentSs1Lessons, getStudentSs1Lesson, listStudentSs1Assets, readStudentSs1Asset, studentSs1LessonPreview, safeStudentSs1Lesson } from '../db/ss1/studentDelivery.js';
 import { listStudentSs23Units, listStudentSs23Subjects, getStudentSs23Unit, listStudentSs23Assets, readStudentSs23Asset, studentSs23UnitPreview, safeStudentSs23Unit, type Ss23ClassName } from '../db/ss23/studentDelivery.js';
 import { resolvePrimary4SourceDelivery, safePrimary4Topic, primary4WithdrawnAssessmentIds, primary4AssessmentDeliverable, retireStalePrimary4Cache } from '../utils/primary4Delivery.js';
-import { isPrimary2MislabelledP6Topic, isPrimary2RevisionTopic } from '../utils/primary2MvpDelivery.js';
+import { isPrimary2MislabelledP6Topic, isPrimary2SiblingGroundedTopic } from '../utils/primary2MvpDelivery.js';
 
 // Term PINs remain available, but enforcement starts only when explicitly enabled.
 // Read per request (value is constant in a running server) so tests can exercise PIN on and off in one process.
@@ -1527,10 +1527,10 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
     : delivery?.kind === 'corrected' ? curriculumTeachingSource(delivery.text)
     : curriculumTeachingSource(topic.source_reference);
 
-  // P2 archive "Revision" rows contain only a short placeholder reference.
+  // P2 archive revision/practical placeholders contain only short source references.
   // Ground those lessons in the actual topics and learner-safe source notes from
   // the same P2 subject/term instead of asking AI to invent what is being revised.
-  const p2RevisionTopic = isPrimary2RevisionTopic(topic);
+  const p2RevisionTopic = isPrimary2SiblingGroundedTopic(topic);
   let p2RevisionGrounding: string | null = null;
   if (p2RevisionTopic) {
     const { rows: revisionRows } = await query(
@@ -1545,7 +1545,7 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
       return [`Registered topic: ${row.title}`, source ? source.slice(0, 900) : null].filter(Boolean).join('\n');
     });
     p2RevisionGrounding = sections.length
-      ? `Primary 2 ${topic.subject_name} ${topic.term_label} revision. Cover only the following registered topics and source notes:\n\n${sections.join('\n\n')}`.slice(0, 9000)
+      ? `Primary 2 ${topic.subject_name} ${topic.term_label} ${String(topic.title).toLowerCase()} lesson. Use only the following registered topics and source notes:\n\n${sections.join('\n\n')}`.slice(0, 9000)
       : null;
   }
   const lessonSourceMaterial = p2RevisionTopic
@@ -1578,7 +1578,7 @@ router.post('/topics/:id/lesson', curriculumLessonLimiter, requirePerm('topics.r
   let lessonPersisted = false;
   try {
     const generated = await getOrGenerateCurriculumLesson({
-      cacheKey: p2RevisionTopic ? `${curriculumLessonCacheKey(topic.id, student.school_code, student.class_name)}:p2-revision-v1` : curriculumLessonCacheKey(topic.id, student.school_code, student.class_name),
+      cacheKey: p2RevisionTopic ? `${curriculumLessonCacheKey(topic.id, student.school_code, student.class_name)}:p2-sibling-grounding-v1` : curriculumLessonCacheKey(topic.id, student.school_code, student.class_name),
       topicId: Number(topic.id),
       input: {
         className: student.class_name,
