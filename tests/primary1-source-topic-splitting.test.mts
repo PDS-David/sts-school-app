@@ -80,7 +80,7 @@ test('Primary 1 Basic Technology Week 10 receives its source-backed lesson title
   const resolved = resolvePrimaryParsedTopic('PRY 1 Basci tech. third term.doc', {
     weekLabel: 'Week 10',
     title: 'ENERGY',
-    body: 'Topic: ENERGY\\nSUBTOPIC: Generating energy',
+    body: 'Topic: ENERGY\nSUBTOPIC: Generating energy',
   });
   assert.equal(resolved?.title, 'Generating energy');
 });
@@ -101,7 +101,7 @@ test('Primary 1 Civic extraction restores only its two verified missing week mar
     'Week Three',
     'Topic: why study civic education Duration: 40 minutes',
     'Content: Civic rights and responsibilities. '.repeat(5),
-  ].join('\\n');
+  ].join('\n');
   const resolved = applyPrimarySourceTextResolution(
     'PRY 1 Civic 3rd term.doc',
     raw,
@@ -129,7 +129,7 @@ test('Primary 1 Basic Technology extraction isolates the verified Week 10 Genera
     'SUBTOPIC: Generating energy',
     'Learning objectives: State how energy can be generated.',
     'Source-backed generating energy lesson content. '.repeat(8),
-  ].join('\\n');
+  ].join('\n');
   const resolved = applyPrimarySourceTextResolution(
     'PRY 1 Basci tech. third term.doc',
     raw,
