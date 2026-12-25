@@ -94,6 +94,8 @@ test('approved subject nomenclature is used without rewriting the PDF source tit
   assert.equal(canonicalSubjectName('P1_CRS', 'Christian Religious Studies'), 'CRS');
   assert.equal(canonicalSubjectName('P2_ISLAMIC_STUDIES', 'Islamic Studies (IRK)'), 'Islamic Studies');
   assert.equal(canonicalSubjectName('P1_ARABIC', 'Arabic Language (Optional)'), 'Arabic Language');
+  assert.equal(canonicalSubjectName('P2_CCA', 'Cultural & Creative Arts (CCA)'), 'Cultural & Creative Arts');
+  assert.equal(canonicalSubjectName('P2_SOCIAL_CITIZENSHIP', 'Social and Citizenship Studies'), 'Social and Citizenship Studies');
   assert.equal(canonicalSubjectName('P4_ENGLISH', 'English Studies'), 'English Studies');
   assert.equal(canonicalSubjectName('JSS1_CRS', 'CRS'), 'CRS');
   assert.equal(canonicalSubjectName('JSS1_ENGLISH', 'English Studies'), 'English Studies');
@@ -153,6 +155,9 @@ test('package activation is rejected until a separate reviewed approval workflow
   );
   assert.equal(parseArgs([]).apply, false, 'default remains read-only');
   assert.equal(parseArgs(['--apply']).apply, true, 'staging writes still require explicit --apply');
+  assert.equal(parseArgs(['--class', 'Primary 2']).classFilter, 'Primary 2');
+  assert.throws(() => parseArgs(['--class', 'Primary 3']), /exactly match a supported source class/);
+  assert.throws(() => parseArgs(['--class']), /requires an exact supported class label/);
 });
 
 
@@ -182,6 +187,8 @@ test('the staging importer loads every committed Primary 1-2, Primary 4 and JSS 
     'P2_CRS',
     'P2_PHE',
     'P2_BASIC_SCIENCE',
+    'P2_CCA',
+    'P2_SOCIAL_CITIZENSHIP',
     'P4_CRS',
     'P4_ENGLISH',
     'P4_MATHEMATICS',
@@ -190,8 +197,8 @@ test('the staging importer loads every committed Primary 1-2, Primary 4 and JSS 
     'JSS1_SOCIAL_CITIZENSHIP',
     'JSS2_NIGERIAN_HISTORY'
   ]);
-  assert.equal(documents.length, 29);
-  assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 426);
+  assert.equal(documents.length, 31);
+  assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 466);
   const p4English = documents.find(item => item.source_id === 'P4_ENGLISH');
   assert.equal(p4English?.topic_count, 19);
   assert.equal(p4English?.topics[0].topic, 'Simple Conversations/dialogues using appropriate modal auxiliaries');
@@ -201,4 +208,18 @@ test('the staging importer loads every committed Primary 1-2, Primary 4 and JSS 
   assert.equal(p4Mathematics?.topics[0].topic, 'Whole Numbers');
   assert.match(p4Mathematics?.topics[0].source_material ?? '', /Counting to million/);
   assert.equal(p4Mathematics?.topics[0].pdf_printed_page, '1');
+});
+
+
+test('Primary 2 staging filter selects only its 11 verified NERDC reference bundles', async () => {
+  const sourceDir = fileURLToPath(new URL('../docs/curriculum/nerdc-source-material/', import.meta.url));
+  const documents = await readDocuments(sourceDir, 'Primary 2');
+  assert.equal(documents.length, 11);
+  assert.equal(documents.reduce((sum, item) => sum + item.topic_count, 0), 165);
+  assert.ok(documents.every(item => item.class === 'Primary 2'));
+  assert.deepEqual(documents.map(item => item.source_id), [
+    'P2_ENGLISH', 'P2_MATHEMATICS', 'P2_YORUBA', 'P2_HAUSA',
+    'P2_NIGERIAN_HISTORY', 'P2_ISLAMIC_STUDIES', 'P2_CRS', 'P2_PHE',
+    'P2_BASIC_SCIENCE', 'P2_CCA', 'P2_SOCIAL_CITIZENSHIP',
+  ]);
 });

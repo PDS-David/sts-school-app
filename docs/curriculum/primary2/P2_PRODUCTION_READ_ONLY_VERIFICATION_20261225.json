@@ -1,0 +1,55 @@
+{
+  "generatedAtUtc": "2026-12-25T16:22:09.260Z",
+  "verificationMethod": "Render Postgres connector read-only query; compared live P2 topic rows against the committed P2 live source crosswalk",
+  "databaseName": "sts_school_db_2",
+  "className": "Primary 2",
+  "expectedRows": 261,
+  "actualRows": 261,
+  "matchedRows": 261,
+  "mismatches": 0,
+  "extraRows": 0,
+  "termCounts": {
+    "1st Term": 92,
+    "2nd Term": 79,
+    "3rd Term": 90
+  },
+  "sourceGaps": [
+    {
+      "subject": "Agricultural Science",
+      "term": "1st Term",
+      "status": "NO_RETAINED_SOURCE_AUTHORITATIVE_SOURCE_RECOVERY_REQUIRED"
+    },
+    {
+      "subject": "Agricultural Science",
+      "term": "2nd Term",
+      "status": "NO_RETAINED_SOURCE_AUTHORITATIVE_SOURCE_RECOVERY_REQUIRED"
+    },
+    {
+      "subject": "Basic Technology",
+      "term": "2nd Term",
+      "status": "NO_RETAINED_SOURCE_AUTHORITATIVE_SOURCE_RECOVERY_REQUIRED"
+    },
+    {
+      "subject": "Home Economics",
+      "term": "3rd Term",
+      "status": "NO_RETAINED_SOURCE_AUTHORITATIVE_SOURCE_RECOVERY_REQUIRED"
+    }
+  ],
+  "shortSourceReferenceCount": 15,
+  "crossClassDuplicateOwnerDecisionCount": 2,
+  "nerdcPackages": {
+    "count": 0,
+    "topicCount": 0,
+    "statuses": []
+  },
+  "productionWrites": false,
+  "productionReady": false,
+  "status": "LIVE_ROWS_MATCH_WITH_SOURCE_REVIEW_BLOCKERS",
+  "notes": [
+    "The 261 existing Primary 2 legacy topic rows match the source crosswalk exactly; no legacy import is required for these rows.",
+    "Four source cells remain unresolved; no curriculum content was fabricated.",
+    "Fifteen source references are shorter than 60 characters and require review before AI lesson/exercise generation.",
+    "Two cross-class duplicate groups remain OWNER_DECISION_REQUIRED in the shared source inventory.",
+    "No Primary 2 NERDC reference packages are currently staged in production. The separate P2-only staging operation has not been executed."
+  ]
+}

@@ -96,9 +96,9 @@ test('Primary 1 and Primary 2 owner-uploaded bundles are reconciled without over
   assert.equal(p2.length, 11);
   assert.equal(status('Primary 2', 'Nigerian Languages (One Nigerian Language)', 'Igbo')?.[7], 'SOURCE_NOT_RETRIEVED');
   assert.equal(status('Primary 2', 'Cultural & Creative Arts (CCA)')?.[7], 'TOPIC_AND_OUTCOME_VERIFIED');
-  assert.equal(status('Primary 2', 'Cultural & Creative Arts (CCA)')?.[12], 'OWNER_UPLOAD_AUDIT_ONLY');
+  assert.equal(status('Primary 2', 'Cultural & Creative Arts (CCA)')?.[12], 'OWNER_UPLOADED_2026-12-24');
   assert.equal(status('Primary 2', 'Social and Citizenship Studies')?.[7], 'TOPIC_AND_OUTCOME_VERIFIED');
-  assert.equal(status('Primary 2', 'Social and Citizenship Studies')?.[12], 'OWNER_UPLOAD_AUDIT_ONLY');
+  assert.equal(status('Primary 2', 'Social and Citizenship Studies')?.[12], 'OWNER_UPLOADED_2026-12-24');
   assert.equal(status('Primary 2', 'Arabic Language (Optional)')?.[7], 'SOURCE_NOT_RETRIEVED');
   for (const row of [...p1, ...p2]) {
     assert.match(row[10], /^[a-f0-9]{64}$/);

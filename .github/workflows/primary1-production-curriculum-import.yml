@@ -13,6 +13,9 @@ on:
           - apply-legacy
           - preflight-nerdc-preview
           - stage-nerdc-preview
+          - preflight-primary2-legacy
+          - preflight-nerdc-preview-primary2
+          - stage-nerdc-preview-primary2
       confirm_database_name:
         description: Type the exact production database name.
         required: true
@@ -32,6 +35,10 @@ on:
         type: string
       nerdc_preview_confirmation:
         description: For stage-nerdc-preview only, type STAGE_NERDC_PREVIEW_ONLY_NOT_ACTIVE.
+        required: false
+        type: string
+      nerdc_primary2_preview_confirmation:
+        description: For stage-nerdc-preview-primary2 only, type STAGE_PRIMARY2_NERDC_PREVIEW_ONLY_NOT_ACTIVE.
         required: false
         type: string
 
@@ -58,6 +65,7 @@ jobs:
       BACKUP_DECRYPTION_VERIFIED: ${{ inputs.backup_decryption_verified }}
       LEGACY_IMPORT_CONFIRMATION: ${{ inputs.legacy_import_confirmation }}
       NERDC_PREVIEW_CONFIRMATION: ${{ inputs.nerdc_preview_confirmation }}
+      NERDC_PRIMARY2_PREVIEW_CONFIRMATION: ${{ inputs.nerdc_primary2_preview_confirmation }}
     steps:
       - name: Validate explicit operation, database and backup inputs
         shell: bash
@@ -71,7 +79,7 @@ jobs:
           echo "Connected to confirmed production database: $actual_database" >> "$GITHUB_STEP_SUMMARY"
           [[ "$BACKUP_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::backup_run_id must be a numeric GitHub Actions run ID"; exit 1; }
           case "$OPERATION" in
-            preflight-legacy|preflight-nerdc-preview) ;;
+            preflight-legacy|preflight-nerdc-preview|preflight-primary2-legacy|preflight-nerdc-preview-primary2) ;;
             apply-legacy)
               test "$BACKUP_DECRYPTION_VERIFIED" = "true" || { echo "::error::apply-legacy requires independent local backup decryption and verification"; exit 1; }
               test "$LEGACY_IMPORT_CONFIRMATION" = "APPLY_PRIMARY1_LEGACY_IMPORT_220_TO_242" || { echo "::error::Legacy import confirmation phrase does not match"; exit 1; }
@@ -79,6 +87,10 @@ jobs:
             stage-nerdc-preview)
               test "$BACKUP_DECRYPTION_VERIFIED" = "true" || { echo "::error::stage-nerdc-preview requires independent local backup decryption and verification"; exit 1; }
               test "$NERDC_PREVIEW_CONFIRMATION" = "STAGE_NERDC_PREVIEW_ONLY_NOT_ACTIVE" || { echo "::error::NERDC staging confirmation phrase does not match"; exit 1; }
+              ;;
+            stage-nerdc-preview-primary2)
+              test "$BACKUP_DECRYPTION_VERIFIED" = "true" || { echo "::error::Primary 2 NERDC staging requires independent local backup decryption and verification"; exit 1; }
+              test "$NERDC_PRIMARY2_PREVIEW_CONFIRMATION" = "STAGE_PRIMARY2_NERDC_PREVIEW_ONLY_NOT_ACTIVE" || { echo "::error::Primary 2 NERDC staging confirmation phrase does not match"; exit 1; }
               ;;
             *) echo "::error::Unsupported operation"; exit 1 ;;
           esac
@@ -176,17 +188,102 @@ jobs:
           node --input-type=module - "$RUNNER_TEMP/nerdc-preview-dry-run.json" <<'NODE'
           import fs from 'node:fs';
           const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-          if (report.mode !== 'DRY_RUN_READ_ONLY' || !Array.isArray(report.result) || report.result.length !== 29) {
-            throw new Error('Expected a read-only dry-run for all 29 pinned NERDC source packages.');
+          if (report.mode !== 'DRY_RUN_READ_ONLY' || !Array.isArray(report.result) || report.result.length !== 31) {
+            throw new Error('Expected a read-only dry-run for all 31 pinned NERDC source packages.');
           }
           const topicCount = report.result.reduce((sum, row) => sum + Number(row.topic_count || 0), 0);
-          if (topicCount !== 426) throw new Error('Expected 426 source-backed NERDC topics; found ' + topicCount);
+          if (topicCount !== 466) throw new Error('Expected 466 source-backed NERDC topics; found ' + topicCount);
           const blocked = report.result.filter(row => !['ready_to_stage', 'already_staged'].includes(row.status));
           if (blocked.length) throw new Error('NERDC source preflight found a conflicting or active package: ' + JSON.stringify(blocked));
           if (report.result.some(row => !Number.isInteger(row.topic_count) || row.topic_count < 1)) {
             throw new Error('A NERDC source package has no topics.');
           }
           NODE
+
+      - name: Verify the Primary 2 legacy live curriculum (read-only)
+        if: inputs.operation == 'preflight-primary2-legacy'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx tsx backend/src/db/primary2/verifyLegacyCurriculum.ts --report="$RUNNER_TEMP/p2-live-verification.json"
+          node --input-type=module - "$RUNNER_TEMP/p2-live-verification.json" <<'NODE'
+          import fs from 'node:fs';
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const expected = {
+            mode: 'READ_ONLY_VERIFICATION',
+            productionWrites: false,
+            database: 'sts_school_db_2',
+            className: 'Primary 2',
+            expectedRows: 261,
+            actualRows: 261,
+            matchedRows: 261,
+            sourceBuckets: 30,
+            shortSourceReferenceCount: 15,
+            crossClassDuplicateOwnerDecisionCount: 2,
+            status: 'PASS_WITH_SOURCE_GAPS',
+            productionReady: false,
+          };
+          for (const [key, value] of Object.entries(expected)) {
+            if (report[key] !== value) throw new Error('Unexpected Primary 2 preflight field ' + key + ': ' + report[key]);
+          }
+          if (!Array.isArray(report.sourceGaps) || report.sourceGaps.length !== 4) {
+            throw new Error('Expected the four documented Primary 2 source gaps to remain visible.');
+          }
+          NODE
+          cat "$RUNNER_TEMP/p2-live-verification.json" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run Primary 2 NERDC-only read-only staging preflight
+        if: inputs.operation == 'preflight-nerdc-preview-primary2' || inputs.operation == 'stage-nerdc-preview-primary2'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run --silent db:nerdc-source-material --workspace backend -- --class "Primary 2" > "$RUNNER_TEMP/nerdc-primary2-preview-dry-run.json"
+          node --input-type=module - "$RUNNER_TEMP/nerdc-primary2-preview-dry-run.json" <<'NODE'
+          import fs from 'node:fs';
+          const raw = fs.readFileSync(process.argv[2], 'utf8');
+          const jsonStart = raw.indexOf('{');
+          if (jsonStart < 0) throw new Error('Primary 2 NERDC command did not emit a JSON report.');
+          const report = JSON.parse(raw.slice(jsonStart));
+          if (report.mode !== 'DRY_RUN_READ_ONLY' || !Array.isArray(report.result) || report.result.length !== 11) {
+            throw new Error('Expected exactly 11 Primary 2 NERDC reference packages.');
+          }
+          const topicCount = report.result.reduce((sum, row) => sum + Number(row.topic_count || 0), 0);
+          if (topicCount !== 165) throw new Error('Expected 165 Primary 2 NERDC topics; found ' + topicCount);
+          const blocked = report.result.filter(row => row.class !== 'Primary 2' || !['ready_to_stage', 'already_staged'].includes(row.status));
+          if (blocked.length) throw new Error('Primary 2 NERDC preflight found a wrong-class or conflicting package: ' + JSON.stringify(blocked));
+          NODE
+          cat "$RUNNER_TEMP/nerdc-primary2-preview-dry-run.json" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stage Primary 2 NERDC packages as PREVIEW ONLY (never activate)
+        if: inputs.operation == 'stage-nerdc-preview-primary2'
+        env:
+          CONFIRM_NERDC_SOURCE_IMPORT: I_HAVE_REVIEWED_THE_DRY_RUN
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run --silent db:nerdc-source-material --workspace backend -- --class "Primary 2" --apply > "$RUNNER_TEMP/nerdc-primary2-preview-stage.json"
+          node --input-type=module - "$RUNNER_TEMP/nerdc-primary2-preview-stage.json" <<'NODE'
+          import fs from 'node:fs';
+          const raw = fs.readFileSync(process.argv[2], 'utf8');
+          const jsonStart = raw.indexOf('{');
+          if (jsonStart < 0) throw new Error('Primary 2 NERDC command did not emit a JSON report.');
+          const report = JSON.parse(raw.slice(jsonStart));
+          if (report.mode !== 'STAGE_PACKAGES' || !Array.isArray(report.result) || report.result.length !== 11) {
+            throw new Error('Expected all 11 Primary 2 NERDC packages to be processed.');
+          }
+          const topicCount = report.result.reduce((sum, row) => sum + Number(row.topic_count || 0), 0);
+          if (topicCount !== 165) throw new Error('Expected 165 Primary 2 NERDC topics after staging; found ' + topicCount);
+          const unexpected = report.result.filter(row => row.class !== 'Primary 2' || !['staged', 'already_staged'].includes(row.status));
+          if (unexpected.length) throw new Error('Primary 2 preview staging did not leave every package staged: ' + JSON.stringify(unexpected));
+          NODE
+          source_ids="'P2_ENGLISH','P2_MATHEMATICS','P2_YORUBA','P2_HAUSA','P2_NIGERIAN_HISTORY','P2_ISLAMIC_STUDIES','P2_CRS','P2_PHE','P2_BASIC_SCIENCE','P2_CCA','P2_SOCIAL_CITIZENSHIP'"
+          staged_count="$(docker run --rm --env DATABASE_URL postgres:18 psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM nerdc_curriculum_packages WHERE school_code='primary' AND class_name='Primary 2' AND source_id IN ($source_ids) AND status='STAGED'")"
+          topic_count="$(docker run --rm --env DATABASE_URL postgres:18 psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 -c "SELECT coalesce(sum(topic_count),0) FROM nerdc_curriculum_packages WHERE school_code='primary' AND class_name='Primary 2' AND source_id IN ($source_ids) AND status='STAGED'")"
+          non_staged="$(docker run --rm --env DATABASE_URL postgres:18 psql "$DATABASE_URL" -X -A -t -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM nerdc_curriculum_packages WHERE school_code='primary' AND class_name='Primary 2' AND source_id IN ($source_ids) AND status <> 'STAGED'")"
+          test "$staged_count" = "11"
+          test "$topic_count" = "165"
+          test "$non_staged" = "0"
+          echo "Primary 2 NERDC preview postflight: $staged_count packages / $topic_count topics; all STAGED, none activated." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Stage NERDC packages as PREVIEW ONLY (never activate)
         if: inputs.operation == 'stage-nerdc-preview'
@@ -200,11 +297,11 @@ jobs:
           node --input-type=module - "$RUNNER_TEMP/nerdc-preview-stage.json" <<'NODE'
           import fs from 'node:fs';
           const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-          if (report.mode !== 'STAGE_PACKAGES' || !Array.isArray(report.result) || report.result.length !== 29) {
-            throw new Error('Expected all 29 NERDC packages to be processed.');
+          if (report.mode !== 'STAGE_PACKAGES' || !Array.isArray(report.result) || report.result.length !== 31) {
+            throw new Error('Expected all 31 NERDC packages to be processed.');
           }
           const topicCount = report.result.reduce((sum, row) => sum + Number(row.topic_count || 0), 0);
-          if (topicCount !== 426) throw new Error('Expected 426 source-backed NERDC topics after staging; found ' + topicCount);
+          if (topicCount !== 466) throw new Error('Expected 466 source-backed NERDC topics after staging; found ' + topicCount);
           const unexpected = report.result.filter(row => !['staged', 'already_staged'].includes(row.status));
           if (unexpected.length) throw new Error('NERDC preview staging did not leave every package staged: ' + JSON.stringify(unexpected));
           NODE
@@ -249,5 +346,8 @@ jobs:
             ${{ runner.temp }}/nerdc-preview-dry-run.json
             ${{ runner.temp }}/nerdc-preview-stage.json
             ${{ runner.temp }}/nerdc-preview-postflight.txt
+            ${{ runner.temp }}/p2-live-verification.json
+            ${{ runner.temp }}/nerdc-primary2-preview-dry-run.json
+            ${{ runner.temp }}/nerdc-primary2-preview-stage.json
           if-no-files-found: ignore
           retention-days: 30
