@@ -44,6 +44,16 @@ A fresh CI run rechecked the recovered original archive and the exact exported s
 
 Verification run: [Primary 4 source alias verification](https://github.com/PDS-David/sts-school-app/actions/runs/51821593733).
 
+## Owner-authorized student release — 25 December 2026
+
+The owner explicitly authorized release of the 152 content-present original topic records that have exact fingerprinted archive-member provenance. The runtime allowlist is recorded in `sourceManifest.json` as `owner_release_approval.topic_ids`; each of those records is marked `APPROVED_VERIFIED`. Student delivery still requires the exact class, subject, term, order, title, source-reference hash and archive fingerprint to match. This approval does not waive any provenance or identity check.
+
+- **152 topics released**: exact archive match plus content-present source reference.
+- **Mathematics, First Term, topic ID 313** remains excluded from the original-source allowlist because it is flagged `SHORT_SOURCE_REVIEW`; its separately approved archive-correction lesson remains deliverable and takes precedence over the short original export.
+- **95 unresolved topics remain withheld**: ambiguous, unmatched or too short for automated matching.
+- The 16 superseded outline/merged rows remain hidden under the existing suppression rules.
+- No production topic rows were imported, updated or deleted; release is a code-controlled student-delivery authorization only.
+
 ## Export/source reconciliation
 
 Each exported topic was compared with the canonical Word document selected by subject and term. Normalized token-presence coverage is a triage measure, not a semantic or pedagogical quality score.

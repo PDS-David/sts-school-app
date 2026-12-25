@@ -76,6 +76,8 @@ type Primary4Topic = {
   [key: string]: unknown;
 };
 
+const ownerReleaseApproval = (manifestData as { owner_release_approval?: { topic_ids?: number[] } }).owner_release_approval;
+const ownerReleasedOriginalTopicIds = new Set<number>(ownerReleaseApproval?.topic_ids ?? []);
 const records = new Map<number, ManifestRecord>(
   (manifestData as { records: ManifestRecord[] }).records.map(record => [record.id, record]),
 );
@@ -247,7 +249,7 @@ export function resolvePrimary4SourceDelivery(topic: Primary4Topic): Primary4Sou
       topicId: topicId!,
       text: source,
       sourceHash,
-      reviewRequired: original.review_flag !== 'APPROVED_VERIFIED',
+      reviewRequired: original.review_flag !== 'APPROVED_VERIFIED' || !ownerReleasedOriginalTopicIds.has(topicId!),
       reviewFlag: original.review_flag,
     };
   }
