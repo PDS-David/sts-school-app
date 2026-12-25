@@ -91,11 +91,29 @@ def main():
                 text[max(0, position - 180):min(len(text), position + 1000)]
                 for position in positions[:8]
             ]
+            alternative_matches = []
+            if not positions:
+                # Search every other registered Primary 6 source document before
+                # treating a topic as an unmatched or misattributed reference.
+                for candidate_member in names:
+                    if candidate_member == member:
+                        continue
+                    if candidate_member not in cache:
+                        cache[candidate_member] = doc_text(archive.read(candidate_member), Path(candidate_member).suffix.lower())
+                    candidate_positions = all_positions(cache[candidate_member], title) if len(title) >= 5 else []
+                    if candidate_positions:
+                        alternative_matches.append({
+                            "archive_member": candidate_member,
+                            "occurrences": len(candidate_positions),
+                            "context": cache[candidate_member][max(0, candidate_positions[0] - 160):candidate_positions[0] + 900],
+                        })
             if positions:
-                match_status = "FOUND"
+                match_status = "FOUND_IN_REGISTERED_SOURCE_FILE"
+            elif alternative_matches:
+                match_status = "FOUND_IN_DIFFERENT_PRIMARY6_SOURCE_FILE"
             else:
                 contexts = [text[:1000]]
-                match_status = "NOT_FOUND_IN_EXTRACTED_TEXT"
+                match_status = "NOT_FOUND_IN_ANY_PRIMARY6_SOURCE_FILE"
             output.append({
                 "topic_id": int(row["topic_id"]),
                 "subject": row["subject"],
@@ -107,6 +125,7 @@ def main():
                 "match_status": match_status,
                 "title_occurrences_in_original_source": len(positions),
                 "source_contexts": contexts,
+                "alternative_source_matches": alternative_matches,
             })
     report = {"class": "Primary 6", "shortReferenceRows": len(output), "sourceFilesInspected": len(cache), "method": "original DOCX XML text / antiword for original DOC", "productionWrites": False, "rows": output}
     rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
