@@ -84,6 +84,36 @@
     "withheldTopicIds": [
       763
     ],
-    "disposition": "Retain topic 763 in the audit database but block student/parent lesson delivery; its title is absent from all 53 registered Primary 6 source documents."
+    "disposition": "Retain topic 763 in the audit database but block student/parent lesson delivery; its title is absent from all 53 registered Primary 6 source documents.",
+    "retainedTopicIds": [
+      709,
+      710,
+      711,
+      713,
+      714,
+      939,
+      940,
+      941,
+      1467,
+      1478,
+      1479,
+      892,
+      903,
+      721,
+      764,
+      766,
+      844,
+      847,
+      931,
+      932,
+      933,
+      934
+    ],
+    "retainedRows": 22,
+    "notes": [
+      "All 22 retained titles/references were located in their registered Primary 6 source documents.",
+      "No generic character-length suppression was applied.",
+      "Some entries are revision, test or examination schedule markers; they remain source-backed schedule entries, not claims of standalone lesson-body completeness."
+    ]
   }
 }
