@@ -137,12 +137,21 @@ test('Primary 1 legacy source split applies atomically on a disposable database 
         subjectIdByName.set(subjectName, Number(found[0].id));
       } else {
         const { rows: created } = await query(
-          'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) RETURNING id',
+          'INSERT INTO subjects(school_code,name,code) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING id',
           [schoolCode, subjectName, `P1REC-${suffix.slice(0,8)}-${index}`],
         );
-        const id = Number(created[0].id);
-        subjectIdByName.set(subjectName, id);
-        createdSubjectIds.push(id);
+        if (created[0]) {
+          const id = Number(created[0].id);
+          subjectIdByName.set(subjectName, id);
+          createdSubjectIds.push(id);
+        } else {
+          const { rows: raced } = await query(
+            'SELECT id FROM subjects WHERE school_code=$1 AND lower(name)=lower($2) ORDER BY id LIMIT 1',
+            [schoolCode, subjectName],
+          );
+          if (!raced[0]) throw new Error(`Unable to resolve disposable subject ${subjectName} after concurrent setup.`);
+          subjectIdByName.set(subjectName, Number(raced[0].id));
+        }
       }
     }
     assert.equal(subjectIdByName.size, 5, 'all five source subjects are available in the disposable school fixture');
