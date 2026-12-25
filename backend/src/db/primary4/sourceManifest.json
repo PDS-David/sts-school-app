@@ -18,11 +18,13 @@
       "extracted_text_documents": 69,
       "extraction_errors": 0
     },
-    "source_to_topic_mapping_status": "PARTIAL",
+    "source_to_topic_mapping_status": "VERIFIED_EXACT_MATCHES_WITH_EXPLICIT_UNRESOLVED_REMAINDER",
     "archive_container_fingerprint_verified": true,
-    "verified_topic_mapping_count": 11,
-    "same_content_alias_candidates": 142,
-    "distinct_content_ambiguities": 49
+    "verified_topic_mapping_count": 153,
+    "same_content_alias_candidates": 0,
+    "distinct_content_ambiguities": 49,
+    "alias_verification_run_id": 51821593733,
+    "alias_verification_run_url": "https://github.com/PDS-David/sts-school-app/actions/runs/51821593733"
   },
   "expected_subjects": [
     "Agricultural Science",
@@ -176,7 +178,24 @@
       "source_sha256": "2ddd68362dd7a716027ed6f0077639640910b0352b5da28e5a29956579dbf9a5",
       "source_chars": 2997,
       "source_words": 440,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI.docx"
+        ],
+        "archive_member_sha256": "f9c35e1f67c00405f81b94570f5173a81febf0f2b58616e9a33eb4487e7204fc",
+        "extracted_text_path": "inventory/41f3976d928c46b9.txt",
+        "extracted_text_sha256": "c20bdf935d84dd1db2c2a8cba5fb584d857b3a2a04c511ea4a3c7bb5c792b5b2",
+        "source_reference_sha256": "2ddd68362dd7a716027ed6f0077639640910b0352b5da28e5a29956579dbf9a5",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 333,
@@ -187,7 +206,24 @@
       "source_sha256": "b5dfc399873aa177105be8c60bc15297d9e6b54cf7b198b1ecc21bd8e3ced6b0",
       "source_chars": 2005,
       "source_words": 304,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI.docx"
+        ],
+        "archive_member_sha256": "f9c35e1f67c00405f81b94570f5173a81febf0f2b58616e9a33eb4487e7204fc",
+        "extracted_text_path": "inventory/41f3976d928c46b9.txt",
+        "extracted_text_sha256": "c20bdf935d84dd1db2c2a8cba5fb584d857b3a2a04c511ea4a3c7bb5c792b5b2",
+        "source_reference_sha256": "b5dfc399873aa177105be8c60bc15297d9e6b54cf7b198b1ecc21bd8e3ced6b0",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 334,
@@ -198,7 +234,24 @@
       "source_sha256": "6bd9a60926bb15a95b3ffbb0cff4b4fcc0d3a410944af5b9f0f76825f0751d66",
       "source_chars": 1394,
       "source_words": 219,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI.docx"
+        ],
+        "archive_member_sha256": "f9c35e1f67c00405f81b94570f5173a81febf0f2b58616e9a33eb4487e7204fc",
+        "extracted_text_path": "inventory/41f3976d928c46b9.txt",
+        "extracted_text_sha256": "c20bdf935d84dd1db2c2a8cba5fb584d857b3a2a04c511ea4a3c7bb5c792b5b2",
+        "source_reference_sha256": "6bd9a60926bb15a95b3ffbb0cff4b4fcc0d3a410944af5b9f0f76825f0751d66",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 335,
@@ -209,7 +262,24 @@
       "source_sha256": "2b457da8bcd29937787d24b1ee416d0743bc4ee66f5d2b33718bb10a517a48ff",
       "source_chars": 2466,
       "source_words": 393,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI.docx"
+        ],
+        "archive_member_sha256": "f9c35e1f67c00405f81b94570f5173a81febf0f2b58616e9a33eb4487e7204fc",
+        "extracted_text_path": "inventory/41f3976d928c46b9.txt",
+        "extracted_text_sha256": "c20bdf935d84dd1db2c2a8cba5fb584d857b3a2a04c511ea4a3c7bb5c792b5b2",
+        "source_reference_sha256": "2b457da8bcd29937787d24b1ee416d0743bc4ee66f5d2b33718bb10a517a48ff",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 336,
@@ -220,7 +290,24 @@
       "source_sha256": "d9e9d5b200e55f93de00870c346d42efae285fadc3c166a6dd22679d6356f133",
       "source_chars": 2022,
       "source_words": 331,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 2ND TERM AGRIC SCI.docx"
+        ],
+        "archive_member_sha256": "f9c35e1f67c00405f81b94570f5173a81febf0f2b58616e9a33eb4487e7204fc",
+        "extracted_text_path": "inventory/41f3976d928c46b9.txt",
+        "extracted_text_sha256": "c20bdf935d84dd1db2c2a8cba5fb584d857b3a2a04c511ea4a3c7bb5c792b5b2",
+        "source_reference_sha256": "d9e9d5b200e55f93de00870c346d42efae285fadc3c166a6dd22679d6356f133",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 404,
@@ -231,7 +318,23 @@
       "source_sha256": "c8a6ffd67a6cd71e2f5e206fa9dc8d346d658f78a00eeeb0ce4de56fad6e0287",
       "source_chars": 1944,
       "source_words": 308,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "aa17e723877538b3095d992f998049ffb82d8194d5c5aed4bfa4b68305f2eeb1",
+        "extracted_text_path": "inventory/26b188e05f3171d1.txt",
+        "extracted_text_sha256": "fcba2746be2f0015076faad0014ad255a7001afb76df476bc808667f594f92bf",
+        "source_reference_sha256": "c8a6ffd67a6cd71e2f5e206fa9dc8d346d658f78a00eeeb0ce4de56fad6e0287",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 405,
@@ -242,7 +345,23 @@
       "source_sha256": "ab6afcad758e33bf87e7927ea8cd1de2728fa9d2c90c445f350e0ee2dfbe3ab8",
       "source_chars": 1770,
       "source_words": 266,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "aa17e723877538b3095d992f998049ffb82d8194d5c5aed4bfa4b68305f2eeb1",
+        "extracted_text_path": "inventory/26b188e05f3171d1.txt",
+        "extracted_text_sha256": "fcba2746be2f0015076faad0014ad255a7001afb76df476bc808667f594f92bf",
+        "source_reference_sha256": "ab6afcad758e33bf87e7927ea8cd1de2728fa9d2c90c445f350e0ee2dfbe3ab8",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 406,
@@ -253,7 +372,23 @@
       "source_sha256": "00665fa2eaf973ca5295adacf0989933b650280b2a45ffcd209915739b1b4127",
       "source_chars": 7502,
       "source_words": 1367,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "aa17e723877538b3095d992f998049ffb82d8194d5c5aed4bfa4b68305f2eeb1",
+        "extracted_text_path": "inventory/26b188e05f3171d1.txt",
+        "extracted_text_sha256": "fcba2746be2f0015076faad0014ad255a7001afb76df476bc808667f594f92bf",
+        "source_reference_sha256": "00665fa2eaf973ca5295adacf0989933b650280b2a45ffcd209915739b1b4127",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 407,
@@ -264,7 +399,23 @@
       "source_sha256": "47eced69a46a1dfd1b73bc48909c56b44c7814dc9eedb3a3de42aa5db7c98116",
       "source_chars": 1663,
       "source_words": 255,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "aa17e723877538b3095d992f998049ffb82d8194d5c5aed4bfa4b68305f2eeb1",
+        "extracted_text_path": "inventory/26b188e05f3171d1.txt",
+        "extracted_text_sha256": "fcba2746be2f0015076faad0014ad255a7001afb76df476bc808667f594f92bf",
+        "source_reference_sha256": "47eced69a46a1dfd1b73bc48909c56b44c7814dc9eedb3a3de42aa5db7c98116",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 408,
@@ -275,7 +426,23 @@
       "source_sha256": "9edb04a7517130bade220c2b53b679e84db972d84e4c35c61e525066d7beb9e0",
       "source_chars": 3227,
       "source_words": 517,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "aa17e723877538b3095d992f998049ffb82d8194d5c5aed4bfa4b68305f2eeb1",
+        "extracted_text_path": "inventory/26b188e05f3171d1.txt",
+        "extracted_text_sha256": "fcba2746be2f0015076faad0014ad255a7001afb76df476bc808667f594f92bf",
+        "source_reference_sha256": "9edb04a7517130bade220c2b53b679e84db972d84e4c35c61e525066d7beb9e0",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 409,
@@ -286,7 +453,23 @@
       "source_sha256": "c8f5118eeca298cc96dd35cf9d4e39ef6493f7f878ffc464400995bb64dec7d6",
       "source_chars": 3034,
       "source_words": 453,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 AGRIC 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "aa17e723877538b3095d992f998049ffb82d8194d5c5aed4bfa4b68305f2eeb1",
+        "extracted_text_path": "inventory/26b188e05f3171d1.txt",
+        "extracted_text_sha256": "fcba2746be2f0015076faad0014ad255a7001afb76df476bc808667f594f92bf",
+        "source_reference_sha256": "c8f5118eeca298cc96dd35cf9d4e39ef6493f7f878ffc464400995bb64dec7d6",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 208,
@@ -509,7 +692,23 @@
       "source_sha256": "6bc1e3c3ddcff255666b5dec9b9ab8661832b29b11ea87fe33eb4ae55ff7f11f",
       "source_chars": 8142,
       "source_words": 1405,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx"
+        ],
+        "archive_member_sha256": "16bd62fbe283e7ebed6b78efbd471208ab656ccc3b23302a2047a12000b25a37",
+        "extracted_text_path": "inventory/352441270629b4bb.txt",
+        "extracted_text_sha256": "ac0ab91f1c57e07965f132f29adcffba0df9007ce9a2e8651986119b398fc13b",
+        "source_reference_sha256": "6bc1e3c3ddcff255666b5dec9b9ab8661832b29b11ea87fe33eb4ae55ff7f11f",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 339,
@@ -520,7 +719,23 @@
       "source_sha256": "d278d3cc2e06d7011a81ad420a519970d6ff22b8fdf7cf31bcbe9974c1dcc70b",
       "source_chars": 3010,
       "source_words": 489,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx"
+        ],
+        "archive_member_sha256": "16bd62fbe283e7ebed6b78efbd471208ab656ccc3b23302a2047a12000b25a37",
+        "extracted_text_path": "inventory/352441270629b4bb.txt",
+        "extracted_text_sha256": "ac0ab91f1c57e07965f132f29adcffba0df9007ce9a2e8651986119b398fc13b",
+        "source_reference_sha256": "d278d3cc2e06d7011a81ad420a519970d6ff22b8fdf7cf31bcbe9974c1dcc70b",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 340,
@@ -531,7 +746,23 @@
       "source_sha256": "0c78f913d23bd5518f795afee2e407ffb92751d4ae99ce6d64cd007a81ee72c9",
       "source_chars": 3023,
       "source_words": 494,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx"
+        ],
+        "archive_member_sha256": "16bd62fbe283e7ebed6b78efbd471208ab656ccc3b23302a2047a12000b25a37",
+        "extracted_text_path": "inventory/352441270629b4bb.txt",
+        "extracted_text_sha256": "ac0ab91f1c57e07965f132f29adcffba0df9007ce9a2e8651986119b398fc13b",
+        "source_reference_sha256": "0c78f913d23bd5518f795afee2e407ffb92751d4ae99ce6d64cd007a81ee72c9",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 341,
@@ -542,7 +773,23 @@
       "source_sha256": "c25ee13474c9dca817981787f6608f3827e8d218639cfc64f8d697cf309e4d95",
       "source_chars": 3509,
       "source_words": 619,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx"
+        ],
+        "archive_member_sha256": "16bd62fbe283e7ebed6b78efbd471208ab656ccc3b23302a2047a12000b25a37",
+        "extracted_text_path": "inventory/352441270629b4bb.txt",
+        "extracted_text_sha256": "ac0ab91f1c57e07965f132f29adcffba0df9007ce9a2e8651986119b398fc13b",
+        "source_reference_sha256": "c25ee13474c9dca817981787f6608f3827e8d218639cfc64f8d697cf309e4d95",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 342,
@@ -553,7 +800,23 @@
       "source_sha256": "ad5ace6258c4ccd92448f4c4bf1b41e3fdbf411f05b83f41496455bdb7c94c66",
       "source_chars": 2102,
       "source_words": 361,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx"
+        ],
+        "archive_member_sha256": "16bd62fbe283e7ebed6b78efbd471208ab656ccc3b23302a2047a12000b25a37",
+        "extracted_text_path": "inventory/352441270629b4bb.txt",
+        "extracted_text_sha256": "ac0ab91f1c57e07965f132f29adcffba0df9007ce9a2e8651986119b398fc13b",
+        "source_reference_sha256": "ad5ace6258c4ccd92448f4c4bf1b41e3fdbf411f05b83f41496455bdb7c94c66",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 343,
@@ -564,7 +827,23 @@
       "source_sha256": "9137a4ede2bb48c517e1661e4f97e406eeff5b98348b523f5089a08d5f851c9e",
       "source_chars": 1874,
       "source_words": 305,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx"
+        ],
+        "archive_member_sha256": "16bd62fbe283e7ebed6b78efbd471208ab656ccc3b23302a2047a12000b25a37",
+        "extracted_text_path": "inventory/352441270629b4bb.txt",
+        "extracted_text_sha256": "ac0ab91f1c57e07965f132f29adcffba0df9007ce9a2e8651986119b398fc13b",
+        "source_reference_sha256": "9137a4ede2bb48c517e1661e4f97e406eeff5b98348b523f5089a08d5f851c9e",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 344,
@@ -575,7 +854,23 @@
       "source_sha256": "8f131f86ad35037ab406220fc9394e47a47485a4ca428d0679e12044b1fe1afe",
       "source_chars": 3600,
       "source_words": 585,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Basic Science 2nd term 2.docx"
+        ],
+        "archive_member_sha256": "16bd62fbe283e7ebed6b78efbd471208ab656ccc3b23302a2047a12000b25a37",
+        "extracted_text_path": "inventory/352441270629b4bb.txt",
+        "extracted_text_sha256": "ac0ab91f1c57e07965f132f29adcffba0df9007ce9a2e8651986119b398fc13b",
+        "source_reference_sha256": "8f131f86ad35037ab406220fc9394e47a47485a4ca428d0679e12044b1fe1afe",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 397,
@@ -586,7 +881,23 @@
       "source_sha256": "4da131588de8a56f752544d9eee3218e0ac3fe828d0f0fa54121614421c4b453",
       "source_chars": 2082,
       "source_words": 300,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx"
+        ],
+        "archive_member_sha256": "3b323fa7ff3c6d9b03f0472c94ffc1b30b261ad764de51fc3804b41ec53fbe08",
+        "extracted_text_path": "inventory/65892e91b8d3c6ac.txt",
+        "extracted_text_sha256": "5967ec6136c4df1987fb4e5352b07e7c4c512c7d94324a9ac478a98fa25466e1",
+        "source_reference_sha256": "4da131588de8a56f752544d9eee3218e0ac3fe828d0f0fa54121614421c4b453",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 398,
@@ -597,7 +908,23 @@
       "source_sha256": "eb73063e1c1922c85e44dc791ca26d246c4171abaa10df81757ea62a31301e9e",
       "source_chars": 2443,
       "source_words": 349,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx"
+        ],
+        "archive_member_sha256": "3b323fa7ff3c6d9b03f0472c94ffc1b30b261ad764de51fc3804b41ec53fbe08",
+        "extracted_text_path": "inventory/65892e91b8d3c6ac.txt",
+        "extracted_text_sha256": "5967ec6136c4df1987fb4e5352b07e7c4c512c7d94324a9ac478a98fa25466e1",
+        "source_reference_sha256": "eb73063e1c1922c85e44dc791ca26d246c4171abaa10df81757ea62a31301e9e",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 399,
@@ -608,7 +935,23 @@
       "source_sha256": "315d6f5e73baf8f8a1b9877500efb0a5b4bb9ec530de96cfeb7e29045b64605c",
       "source_chars": 1971,
       "source_words": 290,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx"
+        ],
+        "archive_member_sha256": "3b323fa7ff3c6d9b03f0472c94ffc1b30b261ad764de51fc3804b41ec53fbe08",
+        "extracted_text_path": "inventory/65892e91b8d3c6ac.txt",
+        "extracted_text_sha256": "5967ec6136c4df1987fb4e5352b07e7c4c512c7d94324a9ac478a98fa25466e1",
+        "source_reference_sha256": "315d6f5e73baf8f8a1b9877500efb0a5b4bb9ec530de96cfeb7e29045b64605c",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 400,
@@ -619,7 +962,23 @@
       "source_sha256": "b77463112e53a24235310b9c9bb2e9ab68bb5c2e1aaf931d66394cbef7581a51",
       "source_chars": 1607,
       "source_words": 251,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx"
+        ],
+        "archive_member_sha256": "3b323fa7ff3c6d9b03f0472c94ffc1b30b261ad764de51fc3804b41ec53fbe08",
+        "extracted_text_path": "inventory/65892e91b8d3c6ac.txt",
+        "extracted_text_sha256": "5967ec6136c4df1987fb4e5352b07e7c4c512c7d94324a9ac478a98fa25466e1",
+        "source_reference_sha256": "b77463112e53a24235310b9c9bb2e9ab68bb5c2e1aaf931d66394cbef7581a51",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 401,
@@ -630,7 +989,23 @@
       "source_sha256": "c5e46240e251055719b4f802cdd0de2f8da85465cec7479063cc9214decc8b1d",
       "source_chars": 2330,
       "source_words": 337,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx"
+        ],
+        "archive_member_sha256": "3b323fa7ff3c6d9b03f0472c94ffc1b30b261ad764de51fc3804b41ec53fbe08",
+        "extracted_text_path": "inventory/65892e91b8d3c6ac.txt",
+        "extracted_text_sha256": "5967ec6136c4df1987fb4e5352b07e7c4c512c7d94324a9ac478a98fa25466e1",
+        "source_reference_sha256": "c5e46240e251055719b4f802cdd0de2f8da85465cec7479063cc9214decc8b1d",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 402,
@@ -641,7 +1016,23 @@
       "source_sha256": "50025e6acb296728a8cbc18deedc0a9ecc18bbbad20c265c1e43cb4370e80dff",
       "source_chars": 2117,
       "source_words": 317,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx"
+        ],
+        "archive_member_sha256": "3b323fa7ff3c6d9b03f0472c94ffc1b30b261ad764de51fc3804b41ec53fbe08",
+        "extracted_text_path": "inventory/65892e91b8d3c6ac.txt",
+        "extracted_text_sha256": "5967ec6136c4df1987fb4e5352b07e7c4c512c7d94324a9ac478a98fa25466e1",
+        "source_reference_sha256": "50025e6acb296728a8cbc18deedc0a9ecc18bbbad20c265c1e43cb4370e80dff",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 403,
@@ -652,7 +1043,23 @@
       "source_sha256": "72ea92cf2ac7b1b21c5f4226807172bc24337ccbe8c04ecbffc02d8152f990c4",
       "source_chars": 2536,
       "source_words": 407,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/BASIC SCIENCE THIRD TERM PRY 4.docx"
+        ],
+        "archive_member_sha256": "3b323fa7ff3c6d9b03f0472c94ffc1b30b261ad764de51fc3804b41ec53fbe08",
+        "extracted_text_path": "inventory/65892e91b8d3c6ac.txt",
+        "extracted_text_sha256": "5967ec6136c4df1987fb4e5352b07e7c4c512c7d94324a9ac478a98fa25466e1",
+        "source_reference_sha256": "72ea92cf2ac7b1b21c5f4226807172bc24337ccbe8c04ecbffc02d8152f990c4",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 252,
@@ -663,7 +1070,23 @@
       "source_sha256": "ec899c8cc039f00f582abee91b38e1d4013df89bcba002b9d32da98faa833efb",
       "source_chars": 1121,
       "source_words": 176,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4  Civic Ist term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/PRY 4  Civic Ist term.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/PRY 4  Civic Ist term.docx"
+        ],
+        "archive_member_sha256": "719d20adb4e2f178cb3163a9168ee249d6de9bb8a091357b21e6bc4c2cfc7b7a",
+        "extracted_text_path": "inventory/bd7aea2669338c81.txt",
+        "extracted_text_sha256": "2876012e9894dca50482b6c0272f960391af70eaaaa5811f041cd8fe2affdc00",
+        "source_reference_sha256": "ec899c8cc039f00f582abee91b38e1d4013df89bcba002b9d32da98faa833efb",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 253,
@@ -674,7 +1097,23 @@
       "source_sha256": "0ad3b1759ac9093224ff2a8a44665bf73945a41ac831848192ef73f5dc81e990",
       "source_chars": 3877,
       "source_words": 657,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4  Civic Ist term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/PRY 4  Civic Ist term.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/PRY 4  Civic Ist term.docx"
+        ],
+        "archive_member_sha256": "719d20adb4e2f178cb3163a9168ee249d6de9bb8a091357b21e6bc4c2cfc7b7a",
+        "extracted_text_path": "inventory/bd7aea2669338c81.txt",
+        "extracted_text_sha256": "2876012e9894dca50482b6c0272f960391af70eaaaa5811f041cd8fe2affdc00",
+        "source_reference_sha256": "0ad3b1759ac9093224ff2a8a44665bf73945a41ac831848192ef73f5dc81e990",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 254,
@@ -784,7 +1223,23 @@
       "source_sha256": "dfac1cf3dffe7d27f4b0d514d2de07238812afc945e1c70f789918184386a01c",
       "source_chars": 6020,
       "source_words": 999,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Civic 2nd term.docx"
+        ],
+        "archive_member_sha256": "b60f6084460c282edbfdda5d85d1121c55d3aa01bf314f33cbf4432ccd6f9703",
+        "extracted_text_path": "inventory/48a258fe147eea2c.txt",
+        "extracted_text_sha256": "bd95853629bf6d867e45775a70da289bbd81d30de7aa67c2f1f6dff3a7958e70",
+        "source_reference_sha256": "dfac1cf3dffe7d27f4b0d514d2de07238812afc945e1c70f789918184386a01c",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 346,
@@ -795,7 +1250,23 @@
       "source_sha256": "18ec0f67d9bbe69bed1c2e9af5b6518e21a0c83f0dee18da4351f1722ce1e860",
       "source_chars": 3332,
       "source_words": 551,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Civic 2nd term.docx"
+        ],
+        "archive_member_sha256": "b60f6084460c282edbfdda5d85d1121c55d3aa01bf314f33cbf4432ccd6f9703",
+        "extracted_text_path": "inventory/48a258fe147eea2c.txt",
+        "extracted_text_sha256": "bd95853629bf6d867e45775a70da289bbd81d30de7aa67c2f1f6dff3a7958e70",
+        "source_reference_sha256": "18ec0f67d9bbe69bed1c2e9af5b6518e21a0c83f0dee18da4351f1722ce1e860",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 347,
@@ -806,7 +1277,23 @@
       "source_sha256": "0f7887ae1abe584847615b82c3ee6bd4970ca75d6e51378e5414a22475f53991",
       "source_chars": 3464,
       "source_words": 582,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Civic 2nd term.docx"
+        ],
+        "archive_member_sha256": "b60f6084460c282edbfdda5d85d1121c55d3aa01bf314f33cbf4432ccd6f9703",
+        "extracted_text_path": "inventory/48a258fe147eea2c.txt",
+        "extracted_text_sha256": "bd95853629bf6d867e45775a70da289bbd81d30de7aa67c2f1f6dff3a7958e70",
+        "source_reference_sha256": "0f7887ae1abe584847615b82c3ee6bd4970ca75d6e51378e5414a22475f53991",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 348,
@@ -817,7 +1304,23 @@
       "source_sha256": "317f8b424da7415fe3651ea375e97be118bed4e7cc97258270c9fb62d6f32962",
       "source_chars": 2769,
       "source_words": 440,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Civic 2nd term.docx"
+        ],
+        "archive_member_sha256": "b60f6084460c282edbfdda5d85d1121c55d3aa01bf314f33cbf4432ccd6f9703",
+        "extracted_text_path": "inventory/48a258fe147eea2c.txt",
+        "extracted_text_sha256": "bd95853629bf6d867e45775a70da289bbd81d30de7aa67c2f1f6dff3a7958e70",
+        "source_reference_sha256": "317f8b424da7415fe3651ea375e97be118bed4e7cc97258270c9fb62d6f32962",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 349,
@@ -828,7 +1331,23 @@
       "source_sha256": "21bd7cd0cb00897f392e77c38e172e2444eaa25df9cbf55f613beb5dd359988e",
       "source_chars": 2291,
       "source_words": 339,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Civic 2nd term.docx"
+        ],
+        "archive_member_sha256": "b60f6084460c282edbfdda5d85d1121c55d3aa01bf314f33cbf4432ccd6f9703",
+        "extracted_text_path": "inventory/48a258fe147eea2c.txt",
+        "extracted_text_sha256": "bd95853629bf6d867e45775a70da289bbd81d30de7aa67c2f1f6dff3a7958e70",
+        "source_reference_sha256": "21bd7cd0cb00897f392e77c38e172e2444eaa25df9cbf55f613beb5dd359988e",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 350,
@@ -839,7 +1358,23 @@
       "source_sha256": "b01bd93545fbcc8cf27027588a08b930c1fca2d7bdcd669f1f0435f8d6ceef9f",
       "source_chars": 1535,
       "source_words": 233,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Civic 2nd term.docx"
+        ],
+        "archive_member_sha256": "b60f6084460c282edbfdda5d85d1121c55d3aa01bf314f33cbf4432ccd6f9703",
+        "extracted_text_path": "inventory/48a258fe147eea2c.txt",
+        "extracted_text_sha256": "bd95853629bf6d867e45775a70da289bbd81d30de7aa67c2f1f6dff3a7958e70",
+        "source_reference_sha256": "b01bd93545fbcc8cf27027588a08b930c1fca2d7bdcd669f1f0435f8d6ceef9f",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 351,
@@ -850,7 +1385,23 @@
       "source_sha256": "6d32278632dc6aed4bfe8bf2999fe800edd3adad280a534e262b561bab6b190d",
       "source_chars": 1586,
       "source_words": 231,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Civic 2nd term.docx"
+        ],
+        "archive_member_sha256": "b60f6084460c282edbfdda5d85d1121c55d3aa01bf314f33cbf4432ccd6f9703",
+        "extracted_text_path": "inventory/48a258fe147eea2c.txt",
+        "extracted_text_sha256": "bd95853629bf6d867e45775a70da289bbd81d30de7aa67c2f1f6dff3a7958e70",
+        "source_reference_sha256": "6d32278632dc6aed4bfe8bf2999fe800edd3adad280a534e262b561bab6b190d",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 352,
@@ -861,7 +1412,23 @@
       "source_sha256": "0e171d6d9ed96035c0f704b73fef6fd695d307f611c3bb43a335c13deac5c7cf",
       "source_chars": 2226,
       "source_words": 324,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Civic 2nd term.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Civic 2nd term.docx"
+        ],
+        "archive_member_sha256": "b60f6084460c282edbfdda5d85d1121c55d3aa01bf314f33cbf4432ccd6f9703",
+        "extracted_text_path": "inventory/48a258fe147eea2c.txt",
+        "extracted_text_sha256": "bd95853629bf6d867e45775a70da289bbd81d30de7aa67c2f1f6dff3a7958e70",
+        "source_reference_sha256": "0e171d6d9ed96035c0f704b73fef6fd695d307f611c3bb43a335c13deac5c7cf",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 416,
@@ -872,7 +1439,23 @@
       "source_sha256": "7fe891683da5357b81681ff94ca3ced838ef1cd24d839a2a690bf7201e778dad",
       "source_chars": 6678,
       "source_words": 1099,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 CIVIC EDU.docx"
+        ],
+        "archive_member_sha256": "8f5bb01627d5fd2dd83c3b6ee34bd3dead485518ac64c77b639ca0cc88b0b453",
+        "extracted_text_path": "inventory/2edbe4d044a43c0e.txt",
+        "extracted_text_sha256": "4c38886005d7831ac3697cbfe18de6582f993de24bb5d59749019a5347311dc6",
+        "source_reference_sha256": "7fe891683da5357b81681ff94ca3ced838ef1cd24d839a2a690bf7201e778dad",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 417,
@@ -883,7 +1466,23 @@
       "source_sha256": "ba5a8a2be40f6c6c1ffcd5f898d56c0620e4e3f3c7be36a6999c13e88f0cb787",
       "source_chars": 3360,
       "source_words": 535,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 CIVIC EDU.docx"
+        ],
+        "archive_member_sha256": "8f5bb01627d5fd2dd83c3b6ee34bd3dead485518ac64c77b639ca0cc88b0b453",
+        "extracted_text_path": "inventory/2edbe4d044a43c0e.txt",
+        "extracted_text_sha256": "4c38886005d7831ac3697cbfe18de6582f993de24bb5d59749019a5347311dc6",
+        "source_reference_sha256": "ba5a8a2be40f6c6c1ffcd5f898d56c0620e4e3f3c7be36a6999c13e88f0cb787",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 418,
@@ -894,7 +1493,23 @@
       "source_sha256": "ef40f8eb48ffd272ca4f3688e4729ac47e414cc5a84bdc052a7641f609af8f41",
       "source_chars": 6887,
       "source_words": 1035,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 CIVIC EDU.docx"
+        ],
+        "archive_member_sha256": "8f5bb01627d5fd2dd83c3b6ee34bd3dead485518ac64c77b639ca0cc88b0b453",
+        "extracted_text_path": "inventory/2edbe4d044a43c0e.txt",
+        "extracted_text_sha256": "4c38886005d7831ac3697cbfe18de6582f993de24bb5d59749019a5347311dc6",
+        "source_reference_sha256": "ef40f8eb48ffd272ca4f3688e4729ac47e414cc5a84bdc052a7641f609af8f41",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 419,
@@ -905,7 +1520,23 @@
       "source_sha256": "56385883954f171423d6cf396afe71756d5682acf072ff10da3e61d34b6195f1",
       "source_chars": 2484,
       "source_words": 408,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 CIVIC EDU.docx"
+        ],
+        "archive_member_sha256": "8f5bb01627d5fd2dd83c3b6ee34bd3dead485518ac64c77b639ca0cc88b0b453",
+        "extracted_text_path": "inventory/2edbe4d044a43c0e.txt",
+        "extracted_text_sha256": "4c38886005d7831ac3697cbfe18de6582f993de24bb5d59749019a5347311dc6",
+        "source_reference_sha256": "56385883954f171423d6cf396afe71756d5682acf072ff10da3e61d34b6195f1",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 420,
@@ -916,7 +1547,23 @@
       "source_sha256": "e2b11d413e632418a98c6056c32315fca38883f3b2a9ac4d0f96a9d4bc0ddb85",
       "source_chars": 2724,
       "source_words": 436,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 CIVIC EDU.docx"
+        ],
+        "archive_member_sha256": "8f5bb01627d5fd2dd83c3b6ee34bd3dead485518ac64c77b639ca0cc88b0b453",
+        "extracted_text_path": "inventory/2edbe4d044a43c0e.txt",
+        "extracted_text_sha256": "4c38886005d7831ac3697cbfe18de6582f993de24bb5d59749019a5347311dc6",
+        "source_reference_sha256": "e2b11d413e632418a98c6056c32315fca38883f3b2a9ac4d0f96a9d4bc0ddb85",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 421,
@@ -927,7 +1574,23 @@
       "source_sha256": "dc607d9f8ce4de5bca8cc50eadbb52362dc145b5552afc909a822f0c7efae671",
       "source_chars": 2769,
       "source_words": 432,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 CIVIC EDU.docx"
+        ],
+        "archive_member_sha256": "8f5bb01627d5fd2dd83c3b6ee34bd3dead485518ac64c77b639ca0cc88b0b453",
+        "extracted_text_path": "inventory/2edbe4d044a43c0e.txt",
+        "extracted_text_sha256": "4c38886005d7831ac3697cbfe18de6582f993de24bb5d59749019a5347311dc6",
+        "source_reference_sha256": "dc607d9f8ce4de5bca8cc50eadbb52362dc145b5552afc909a822f0c7efae671",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 422,
@@ -938,7 +1601,23 @@
       "source_sha256": "a35a1d2c91d911d69f09fb0708a6c5b0045fa72c9007104347f49efeef83f52d",
       "source_chars": 2156,
       "source_words": 350,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 CIVIC EDU.docx"
+        ],
+        "archive_member_sha256": "8f5bb01627d5fd2dd83c3b6ee34bd3dead485518ac64c77b639ca0cc88b0b453",
+        "extracted_text_path": "inventory/2edbe4d044a43c0e.txt",
+        "extracted_text_sha256": "4c38886005d7831ac3697cbfe18de6582f993de24bb5d59749019a5347311dc6",
+        "source_reference_sha256": "a35a1d2c91d911d69f09fb0708a6c5b0045fa72c9007104347f49efeef83f52d",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 423,
@@ -949,7 +1628,23 @@
       "source_sha256": "0dbd145f8386a3a71843403ffdeff78933d57119ab3b68a98021fe0a334b2d65",
       "source_chars": 1913,
       "source_words": 295,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 CIVIC EDU.docx"
+        ],
+        "archive_member_sha256": "8f5bb01627d5fd2dd83c3b6ee34bd3dead485518ac64c77b639ca0cc88b0b453",
+        "extracted_text_path": "inventory/2edbe4d044a43c0e.txt",
+        "extracted_text_sha256": "4c38886005d7831ac3697cbfe18de6582f993de24bb5d59749019a5347311dc6",
+        "source_reference_sha256": "0dbd145f8386a3a71843403ffdeff78933d57119ab3b68a98021fe0a334b2d65",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 424,
@@ -960,7 +1655,23 @@
       "source_sha256": "12edb074278951d6235edf8ac08770614b5e7fbfa3bd5343f45141fed9f30eb1",
       "source_chars": 1631,
       "source_words": 264,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 CIVIC EDU.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 CIVIC EDU.docx"
+        ],
+        "archive_member_sha256": "8f5bb01627d5fd2dd83c3b6ee34bd3dead485518ac64c77b639ca0cc88b0b453",
+        "extracted_text_path": "inventory/2edbe4d044a43c0e.txt",
+        "extracted_text_sha256": "4c38886005d7831ac3697cbfe18de6582f993de24bb5d59749019a5347311dc6",
+        "source_reference_sha256": "12edb074278951d6235edf8ac08770614b5e7fbfa3bd5343f45141fed9f30eb1",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 234,
@@ -971,7 +1682,23 @@
       "source_sha256": "82741bce52db2c84bb6197f0cc57d1509bc59d34f358d6520233f893c2bdb863",
       "source_chars": 2535,
       "source_words": 373,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/IST TERM ICT PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/IST TERM ICT PRY 4.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/IST TERM ICT PRY 4.docx"
+        ],
+        "archive_member_sha256": "b020f1f4cff58c67c629a9943e716cb851537e96be31933fc6e1cc513f9feba0",
+        "extracted_text_path": "inventory/a4fd65d869e526f7.txt",
+        "extracted_text_sha256": "6efdd4bb462fd64efa68d9a971eded24c4fd78e751b95eb07530d022bf018df4",
+        "source_reference_sha256": "82741bce52db2c84bb6197f0cc57d1509bc59d34f358d6520233f893c2bdb863",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 235,
@@ -1015,7 +1742,23 @@
       "source_sha256": "75947a3c4920a7c80f3b7cb051073c726ff3f130ae8f97c20679997ae40b7ff9",
       "source_chars": 1594,
       "source_words": 218,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/IST TERM ICT PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/IST TERM ICT PRY 4.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/IST TERM ICT PRY 4.docx"
+        ],
+        "archive_member_sha256": "b020f1f4cff58c67c629a9943e716cb851537e96be31933fc6e1cc513f9feba0",
+        "extracted_text_path": "inventory/a4fd65d869e526f7.txt",
+        "extracted_text_sha256": "6efdd4bb462fd64efa68d9a971eded24c4fd78e751b95eb07530d022bf018df4",
+        "source_reference_sha256": "75947a3c4920a7c80f3b7cb051073c726ff3f130ae8f97c20679997ae40b7ff9",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 239,
@@ -1026,7 +1769,23 @@
       "source_sha256": "766a4977199b0368d50a9c50c7e6b84f3a006bede0a1b5f01e9a52846aefe1b0",
       "source_chars": 2748,
       "source_words": 422,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/IST TERM ICT PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/IST TERM ICT PRY 4.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/IST TERM ICT PRY 4.docx"
+        ],
+        "archive_member_sha256": "b020f1f4cff58c67c629a9943e716cb851537e96be31933fc6e1cc513f9feba0",
+        "extracted_text_path": "inventory/a4fd65d869e526f7.txt",
+        "extracted_text_sha256": "6efdd4bb462fd64efa68d9a971eded24c4fd78e751b95eb07530d022bf018df4",
+        "source_reference_sha256": "766a4977199b0368d50a9c50c7e6b84f3a006bede0a1b5f01e9a52846aefe1b0",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 240,
@@ -1092,7 +1851,24 @@
       "source_sha256": "04f8263a764a5c1332e580955f5214dd3933725b1896c9b6b02a46b926be34f5",
       "source_chars": 2686,
       "source_words": 420,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 ICT 2nd term.docx"
+        ],
+        "archive_member_sha256": "6e5df7abf372e4e689801579d98b03e58324d2569b9e7ce531b7ea13f4d87b91",
+        "extracted_text_path": "inventory/56540666b68a4e4a.txt",
+        "extracted_text_sha256": "8683b1d0b885b2945299de8d2f675e2fa06af2a47e34f1e8f40453d68d99fea5",
+        "source_reference_sha256": "04f8263a764a5c1332e580955f5214dd3933725b1896c9b6b02a46b926be34f5",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 363,
@@ -1103,7 +1879,24 @@
       "source_sha256": "b0407e69703bc5c72dec8283bd2e4f2b6de4203eac37d937b88e6773802f2ea4",
       "source_chars": 3239,
       "source_words": 490,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 ICT 2nd term.docx"
+        ],
+        "archive_member_sha256": "6e5df7abf372e4e689801579d98b03e58324d2569b9e7ce531b7ea13f4d87b91",
+        "extracted_text_path": "inventory/56540666b68a4e4a.txt",
+        "extracted_text_sha256": "8683b1d0b885b2945299de8d2f675e2fa06af2a47e34f1e8f40453d68d99fea5",
+        "source_reference_sha256": "b0407e69703bc5c72dec8283bd2e4f2b6de4203eac37d937b88e6773802f2ea4",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 364,
@@ -1114,7 +1907,24 @@
       "source_sha256": "3d9b1ba0b7a0a394787820bd75cadd650b134bd22e6cae8420950f6271acea68",
       "source_chars": 3617,
       "source_words": 512,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 ICT 2nd term.docx"
+        ],
+        "archive_member_sha256": "6e5df7abf372e4e689801579d98b03e58324d2569b9e7ce531b7ea13f4d87b91",
+        "extracted_text_path": "inventory/56540666b68a4e4a.txt",
+        "extracted_text_sha256": "8683b1d0b885b2945299de8d2f675e2fa06af2a47e34f1e8f40453d68d99fea5",
+        "source_reference_sha256": "3d9b1ba0b7a0a394787820bd75cadd650b134bd22e6cae8420950f6271acea68",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 365,
@@ -1125,7 +1935,24 @@
       "source_sha256": "8cf19acbfa1de4d48cfcd8300afee514c29656f4d37763a78b2c14f5f581a12b",
       "source_chars": 1813,
       "source_words": 250,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 ICT 2nd term.docx"
+        ],
+        "archive_member_sha256": "6e5df7abf372e4e689801579d98b03e58324d2569b9e7ce531b7ea13f4d87b91",
+        "extracted_text_path": "inventory/56540666b68a4e4a.txt",
+        "extracted_text_sha256": "8683b1d0b885b2945299de8d2f675e2fa06af2a47e34f1e8f40453d68d99fea5",
+        "source_reference_sha256": "8cf19acbfa1de4d48cfcd8300afee514c29656f4d37763a78b2c14f5f581a12b",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 366,
@@ -1136,7 +1963,24 @@
       "source_sha256": "0fadbdf8e22d110b59c6f7f3b8c4dda66fac568b5cdbc903a19dcb6fc0506506",
       "source_chars": 1530,
       "source_words": 227,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 ICT 2nd term.docx"
+        ],
+        "archive_member_sha256": "6e5df7abf372e4e689801579d98b03e58324d2569b9e7ce531b7ea13f4d87b91",
+        "extracted_text_path": "inventory/56540666b68a4e4a.txt",
+        "extracted_text_sha256": "8683b1d0b885b2945299de8d2f675e2fa06af2a47e34f1e8f40453d68d99fea5",
+        "source_reference_sha256": "0fadbdf8e22d110b59c6f7f3b8c4dda66fac568b5cdbc903a19dcb6fc0506506",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 367,
@@ -1147,7 +1991,24 @@
       "source_sha256": "7c80b5a7897e764d091100f1ae9559bcbb7a6314a438fee2ca19017baf756d00",
       "source_chars": 1140,
       "source_words": 167,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 ICT 2nd term.docx"
+        ],
+        "archive_member_sha256": "6e5df7abf372e4e689801579d98b03e58324d2569b9e7ce531b7ea13f4d87b91",
+        "extracted_text_path": "inventory/56540666b68a4e4a.txt",
+        "extracted_text_sha256": "8683b1d0b885b2945299de8d2f675e2fa06af2a47e34f1e8f40453d68d99fea5",
+        "source_reference_sha256": "7c80b5a7897e764d091100f1ae9559bcbb7a6314a438fee2ca19017baf756d00",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 368,
@@ -1158,7 +2019,24 @@
       "source_sha256": "8e4f6be96a3a0f639ae837195c9bfb4a7ac4dffbdac8bbcdc776e8e13e7dc847",
       "source_chars": 1491,
       "source_words": 223,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 ICT 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 ICT 2nd term.docx"
+        ],
+        "archive_member_sha256": "6e5df7abf372e4e689801579d98b03e58324d2569b9e7ce531b7ea13f4d87b91",
+        "extracted_text_path": "inventory/56540666b68a4e4a.txt",
+        "extracted_text_sha256": "8683b1d0b885b2945299de8d2f675e2fa06af2a47e34f1e8f40453d68d99fea5",
+        "source_reference_sha256": "8e4f6be96a3a0f639ae837195c9bfb4a7ac4dffbdac8bbcdc776e8e13e7dc847",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 369,
@@ -1180,7 +2058,23 @@
       "source_sha256": "df902b586708a4b1e845bf4934e6578a1bb82ed9fb02cec860d16853a752198c",
       "source_chars": 1859,
       "source_words": 305,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY4 COMPUTER 3RD TERM.doc",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY4 COMPUTER 3RD TERM.doc",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY4 COMPUTER 3RD TERM.doc"
+        ],
+        "archive_member_sha256": "ab213e257823270dad2087bcc4b9ba3fb928eabe5b608218bc4375b93697eb2d",
+        "extracted_text_path": "inventory/48605ea83dffb391.txt",
+        "extracted_text_sha256": "8001921800dd2608dcdbe69c3cb9d6503cd6ea2478f43d2e0581bfc09ddbc321",
+        "source_reference_sha256": "df902b586708a4b1e845bf4934e6578a1bb82ed9fb02cec860d16853a752198c",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 463,
@@ -1202,7 +2096,23 @@
       "source_sha256": "05d718b7f3605a5fb78f216000a0c27733abfb70cf8e3610c0bf1c3bfe6c7be9",
       "source_chars": 1359,
       "source_words": 222,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY4 COMPUTER 3RD TERM.doc",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY4 COMPUTER 3RD TERM.doc",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY4 COMPUTER 3RD TERM.doc"
+        ],
+        "archive_member_sha256": "ab213e257823270dad2087bcc4b9ba3fb928eabe5b608218bc4375b93697eb2d",
+        "extracted_text_path": "inventory/48605ea83dffb391.txt",
+        "extracted_text_sha256": "8001921800dd2608dcdbe69c3cb9d6503cd6ea2478f43d2e0581bfc09ddbc321",
+        "source_reference_sha256": "05d718b7f3605a5fb78f216000a0c27733abfb70cf8e3610c0bf1c3bfe6c7be9",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 465,
@@ -1213,7 +2123,23 @@
       "source_sha256": "5aa52a624e9f7d6503e0f920689d4283968da0f1cdd94410bfd9eb1b198a8857",
       "source_chars": 1546,
       "source_words": 234,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY4 COMPUTER 3RD TERM.doc",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY4 COMPUTER 3RD TERM.doc",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY4 COMPUTER 3RD TERM.doc"
+        ],
+        "archive_member_sha256": "ab213e257823270dad2087bcc4b9ba3fb928eabe5b608218bc4375b93697eb2d",
+        "extracted_text_path": "inventory/48605ea83dffb391.txt",
+        "extracted_text_sha256": "8001921800dd2608dcdbe69c3cb9d6503cd6ea2478f43d2e0581bfc09ddbc321",
+        "source_reference_sha256": "5aa52a624e9f7d6503e0f920689d4283968da0f1cdd94410bfd9eb1b198a8857",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 466,
@@ -1235,7 +2161,23 @@
       "source_sha256": "a8766bd843488397ec8bf600cc8779f710fe050180c1a67b7e35db932ad8fb62",
       "source_chars": 3059,
       "source_words": 486,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY4 COMPUTER 3RD TERM.doc",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY4 COMPUTER 3RD TERM.doc",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY4 COMPUTER 3RD TERM.doc"
+        ],
+        "archive_member_sha256": "ab213e257823270dad2087bcc4b9ba3fb928eabe5b608218bc4375b93697eb2d",
+        "extracted_text_path": "inventory/48605ea83dffb391.txt",
+        "extracted_text_sha256": "8001921800dd2608dcdbe69c3cb9d6503cd6ea2478f43d2e0581bfc09ddbc321",
+        "source_reference_sha256": "a8766bd843488397ec8bf600cc8779f710fe050180c1a67b7e35db932ad8fb62",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 468,
@@ -1400,7 +2342,24 @@
       "source_sha256": "26ca7871719b09450e51bb4f18597b03c47707d4aea8354582d6aa8389fe1c81",
       "source_chars": 2387,
       "source_words": 338,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4  CCA 2nd term.docx"
+        ],
+        "archive_member_sha256": "34036249b06db9b84ce52049937c0b308b5b75ad8c4344206425dcf2c99d15d0",
+        "extracted_text_path": "inventory/0b52555e0593e917.txt",
+        "extracted_text_sha256": "e4ebb7cd59d0a3875382dc44e9b4da37889f8022efaa2b1a7320fc24296248a9",
+        "source_reference_sha256": "26ca7871719b09450e51bb4f18597b03c47707d4aea8354582d6aa8389fe1c81",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 326,
@@ -1411,7 +2370,24 @@
       "source_sha256": "5c28c1e9f3d050be7fd7e5393569b2d0b990f20d33bb3f6667be0e2b0573f039",
       "source_chars": 2326,
       "source_words": 347,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4  CCA 2nd term.docx"
+        ],
+        "archive_member_sha256": "34036249b06db9b84ce52049937c0b308b5b75ad8c4344206425dcf2c99d15d0",
+        "extracted_text_path": "inventory/0b52555e0593e917.txt",
+        "extracted_text_sha256": "e4ebb7cd59d0a3875382dc44e9b4da37889f8022efaa2b1a7320fc24296248a9",
+        "source_reference_sha256": "5c28c1e9f3d050be7fd7e5393569b2d0b990f20d33bb3f6667be0e2b0573f039",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 327,
@@ -1422,7 +2398,24 @@
       "source_sha256": "62c8d4eec5b8b94d149b61e9ef0464c22ba105a1148c6b7e3fda49d1f2d182da",
       "source_chars": 1426,
       "source_words": 197,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4  CCA 2nd term.docx"
+        ],
+        "archive_member_sha256": "34036249b06db9b84ce52049937c0b308b5b75ad8c4344206425dcf2c99d15d0",
+        "extracted_text_path": "inventory/0b52555e0593e917.txt",
+        "extracted_text_sha256": "e4ebb7cd59d0a3875382dc44e9b4da37889f8022efaa2b1a7320fc24296248a9",
+        "source_reference_sha256": "62c8d4eec5b8b94d149b61e9ef0464c22ba105a1148c6b7e3fda49d1f2d182da",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 328,
@@ -1433,7 +2426,24 @@
       "source_sha256": "1cc4a8625e2995906fbb67e62c2f6b2f920cca4cb9fec647712ad4c0a5d5ecef",
       "source_chars": 1790,
       "source_words": 285,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4  CCA 2nd term.docx"
+        ],
+        "archive_member_sha256": "34036249b06db9b84ce52049937c0b308b5b75ad8c4344206425dcf2c99d15d0",
+        "extracted_text_path": "inventory/0b52555e0593e917.txt",
+        "extracted_text_sha256": "e4ebb7cd59d0a3875382dc44e9b4da37889f8022efaa2b1a7320fc24296248a9",
+        "source_reference_sha256": "1cc4a8625e2995906fbb67e62c2f6b2f920cca4cb9fec647712ad4c0a5d5ecef",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 329,
@@ -1444,7 +2454,24 @@
       "source_sha256": "7d84daa2908f78c4b1cb8e21179a7fa6001515b90e3a845132be40f7814cfa69",
       "source_chars": 2699,
       "source_words": 392,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4  CCA 2nd term.docx"
+        ],
+        "archive_member_sha256": "34036249b06db9b84ce52049937c0b308b5b75ad8c4344206425dcf2c99d15d0",
+        "extracted_text_path": "inventory/0b52555e0593e917.txt",
+        "extracted_text_sha256": "e4ebb7cd59d0a3875382dc44e9b4da37889f8022efaa2b1a7320fc24296248a9",
+        "source_reference_sha256": "7d84daa2908f78c4b1cb8e21179a7fa6001515b90e3a845132be40f7814cfa69",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 330,
@@ -1455,7 +2482,24 @@
       "source_sha256": "1ec938a77eabaf677046de694387932255d1c13a20a53bc5a473a42b885746a7",
       "source_chars": 2464,
       "source_words": 408,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4  CCA 2nd term.docx"
+        ],
+        "archive_member_sha256": "34036249b06db9b84ce52049937c0b308b5b75ad8c4344206425dcf2c99d15d0",
+        "extracted_text_path": "inventory/0b52555e0593e917.txt",
+        "extracted_text_sha256": "e4ebb7cd59d0a3875382dc44e9b4da37889f8022efaa2b1a7320fc24296248a9",
+        "source_reference_sha256": "1ec938a77eabaf677046de694387932255d1c13a20a53bc5a473a42b885746a7",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 331,
@@ -1466,7 +2510,24 @@
       "source_sha256": "d7284572447479d1e593ce7af19f1f85c2104cdaee8b6f2feebab0c81891a8f7",
       "source_chars": 2603,
       "source_words": 451,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4  CCA 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4  CCA 2nd term.docx"
+        ],
+        "archive_member_sha256": "34036249b06db9b84ce52049937c0b308b5b75ad8c4344206425dcf2c99d15d0",
+        "extracted_text_path": "inventory/0b52555e0593e917.txt",
+        "extracted_text_sha256": "e4ebb7cd59d0a3875382dc44e9b4da37889f8022efaa2b1a7320fc24296248a9",
+        "source_reference_sha256": "d7284572447479d1e593ce7af19f1f85c2104cdaee8b6f2feebab0c81891a8f7",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 410,
@@ -1477,7 +2538,23 @@
       "source_sha256": "4d8ee13200785b8b541b2345268b1e0e40fff86c3eb5817b29a3baf196f99d93",
       "source_chars": 3234,
       "source_words": 548,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 CCA RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 CCA RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 CCA RD TERM.docx"
+        ],
+        "archive_member_sha256": "a2dae8f41abf523f75027713edd8406d894b920f03733774004f354fd7f85641",
+        "extracted_text_path": "inventory/98d8a7b9ddec06fc.txt",
+        "extracted_text_sha256": "1bb4d6b8abd22392ebb6dd8c716d246a429e0eb87750e1f9acf3c3bdfb69ccc4",
+        "source_reference_sha256": "4d8ee13200785b8b541b2345268b1e0e40fff86c3eb5817b29a3baf196f99d93",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 411,
@@ -1488,7 +2565,23 @@
       "source_sha256": "b02c3c1410eeb2b25ebfaa85b225945538a46a856b9b3ca7327ac1f80082a6dd",
       "source_chars": 2872,
       "source_words": 425,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 CCA RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 CCA RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 CCA RD TERM.docx"
+        ],
+        "archive_member_sha256": "a2dae8f41abf523f75027713edd8406d894b920f03733774004f354fd7f85641",
+        "extracted_text_path": "inventory/98d8a7b9ddec06fc.txt",
+        "extracted_text_sha256": "1bb4d6b8abd22392ebb6dd8c716d246a429e0eb87750e1f9acf3c3bdfb69ccc4",
+        "source_reference_sha256": "b02c3c1410eeb2b25ebfaa85b225945538a46a856b9b3ca7327ac1f80082a6dd",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 412,
@@ -1499,7 +2592,23 @@
       "source_sha256": "45437b0ee67d100a5aa9367ee2f638f04a34c6246bc4b6f44bbbda621975ef19",
       "source_chars": 1984,
       "source_words": 312,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 CCA RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 CCA RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 CCA RD TERM.docx"
+        ],
+        "archive_member_sha256": "a2dae8f41abf523f75027713edd8406d894b920f03733774004f354fd7f85641",
+        "extracted_text_path": "inventory/98d8a7b9ddec06fc.txt",
+        "extracted_text_sha256": "1bb4d6b8abd22392ebb6dd8c716d246a429e0eb87750e1f9acf3c3bdfb69ccc4",
+        "source_reference_sha256": "45437b0ee67d100a5aa9367ee2f638f04a34c6246bc4b6f44bbbda621975ef19",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 413,
@@ -1510,7 +2619,23 @@
       "source_sha256": "a09ac333605cb07abfef612a729b4e1b72b8d17da7475fa1acb2de1c75299d84",
       "source_chars": 2377,
       "source_words": 304,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 CCA RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 CCA RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 CCA RD TERM.docx"
+        ],
+        "archive_member_sha256": "a2dae8f41abf523f75027713edd8406d894b920f03733774004f354fd7f85641",
+        "extracted_text_path": "inventory/98d8a7b9ddec06fc.txt",
+        "extracted_text_sha256": "1bb4d6b8abd22392ebb6dd8c716d246a429e0eb87750e1f9acf3c3bdfb69ccc4",
+        "source_reference_sha256": "a09ac333605cb07abfef612a729b4e1b72b8d17da7475fa1acb2de1c75299d84",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 414,
@@ -1521,7 +2646,23 @@
       "source_sha256": "7bde7b83dfe7f179ec7a9cb269a5d24ab237b1b5a66fcb5a590ceb6789b26404",
       "source_chars": 2376,
       "source_words": 304,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 CCA RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 CCA RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 CCA RD TERM.docx"
+        ],
+        "archive_member_sha256": "a2dae8f41abf523f75027713edd8406d894b920f03733774004f354fd7f85641",
+        "extracted_text_path": "inventory/98d8a7b9ddec06fc.txt",
+        "extracted_text_sha256": "1bb4d6b8abd22392ebb6dd8c716d246a429e0eb87750e1f9acf3c3bdfb69ccc4",
+        "source_reference_sha256": "7bde7b83dfe7f179ec7a9cb269a5d24ab237b1b5a66fcb5a590ceb6789b26404",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 415,
@@ -1532,7 +2673,23 @@
       "source_sha256": "4fa059cedd536ea22e5a09fadd42a2b5f3ea90313b9ad199b35bc94074cec5ff",
       "source_chars": 2102,
       "source_words": 305,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 CCA RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 CCA RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 CCA RD TERM.docx"
+        ],
+        "archive_member_sha256": "a2dae8f41abf523f75027713edd8406d894b920f03733774004f354fd7f85641",
+        "extracted_text_path": "inventory/98d8a7b9ddec06fc.txt",
+        "extracted_text_sha256": "1bb4d6b8abd22392ebb6dd8c716d246a429e0eb87750e1f9acf3c3bdfb69ccc4",
+        "source_reference_sha256": "4fa059cedd536ea22e5a09fadd42a2b5f3ea90313b9ad199b35bc94074cec5ff",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 291,
@@ -1741,7 +2898,23 @@
       "source_sha256": "44827cea130663494ab6c6df526b0649ecc0e5162757a1d425c9782cb0c68951",
       "source_chars": 990,
       "source_words": 178,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "d6151ae069126c667ecb0eb03af7102044881db41e941fc76fd67eb77c9b819e",
+        "extracted_text_path": "inventory/a1e0be483b668eb3.txt",
+        "extracted_text_sha256": "6f16b87d89552751cae503e6ff6645944e5cc30e10b2569923a3e2af5aa001c8",
+        "source_reference_sha256": "44827cea130663494ab6c6df526b0649ecc0e5162757a1d425c9782cb0c68951",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 426,
@@ -1752,7 +2925,23 @@
       "source_sha256": "feaa94deb3fc5c5852995e0043dc0d70aff684cfa4dbb63174c950304cfc5691",
       "source_chars": 678,
       "source_words": 119,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "d6151ae069126c667ecb0eb03af7102044881db41e941fc76fd67eb77c9b819e",
+        "extracted_text_path": "inventory/a1e0be483b668eb3.txt",
+        "extracted_text_sha256": "6f16b87d89552751cae503e6ff6645944e5cc30e10b2569923a3e2af5aa001c8",
+        "source_reference_sha256": "feaa94deb3fc5c5852995e0043dc0d70aff684cfa4dbb63174c950304cfc5691",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 427,
@@ -1763,7 +2952,23 @@
       "source_sha256": "2bb76c35ec8e32bee6217fed43a761d32e3afa759bcac35fbfc01b6266e9af0a",
       "source_chars": 665,
       "source_words": 108,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "d6151ae069126c667ecb0eb03af7102044881db41e941fc76fd67eb77c9b819e",
+        "extracted_text_path": "inventory/a1e0be483b668eb3.txt",
+        "extracted_text_sha256": "6f16b87d89552751cae503e6ff6645944e5cc30e10b2569923a3e2af5aa001c8",
+        "source_reference_sha256": "2bb76c35ec8e32bee6217fed43a761d32e3afa759bcac35fbfc01b6266e9af0a",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 428,
@@ -1774,7 +2979,23 @@
       "source_sha256": "d7d5b2806ce2394b2f5a7bb21fa28eff48b6b3f2c319814cf4797c9272ee4a19",
       "source_chars": 990,
       "source_words": 178,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "d6151ae069126c667ecb0eb03af7102044881db41e941fc76fd67eb77c9b819e",
+        "extracted_text_path": "inventory/a1e0be483b668eb3.txt",
+        "extracted_text_sha256": "6f16b87d89552751cae503e6ff6645944e5cc30e10b2569923a3e2af5aa001c8",
+        "source_reference_sha256": "d7d5b2806ce2394b2f5a7bb21fa28eff48b6b3f2c319814cf4797c9272ee4a19",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 429,
@@ -1785,7 +3006,23 @@
       "source_sha256": "d758b3ab8f8a6cfc71ec1f7e490fcf19ce125b7db52fee28a47e1abe7329b913",
       "source_chars": 685,
       "source_words": 113,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "d6151ae069126c667ecb0eb03af7102044881db41e941fc76fd67eb77c9b819e",
+        "extracted_text_path": "inventory/a1e0be483b668eb3.txt",
+        "extracted_text_sha256": "6f16b87d89552751cae503e6ff6645944e5cc30e10b2569923a3e2af5aa001c8",
+        "source_reference_sha256": "d758b3ab8f8a6cfc71ec1f7e490fcf19ce125b7db52fee28a47e1abe7329b913",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 430,
@@ -1807,7 +3044,23 @@
       "source_sha256": "281dd4edc036d15ea9362308db70a68e8e48faedb11add042233a2b10b442dac",
       "source_chars": 852,
       "source_words": 139,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 ENGLISH 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "d6151ae069126c667ecb0eb03af7102044881db41e941fc76fd67eb77c9b819e",
+        "extracted_text_path": "inventory/a1e0be483b668eb3.txt",
+        "extracted_text_sha256": "6f16b87d89552751cae503e6ff6645944e5cc30e10b2569923a3e2af5aa001c8",
+        "source_reference_sha256": "281dd4edc036d15ea9362308db70a68e8e48faedb11add042233a2b10b442dac",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 432,
@@ -1939,7 +3192,23 @@
       "source_sha256": "3c119857fcf8e467f92fd6d7001f409af2eeac3e116f222ebc5e1a2f9fcb1c57",
       "source_chars": 3750,
       "source_words": 592,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx"
+        ],
+        "archive_member_sha256": "6a5c128f140c8fa2dddd22364e28068755f9d14176504a45b6adfaaec783bbf3",
+        "extracted_text_path": "inventory/2b6f6962bf8da6cf.txt",
+        "extracted_text_sha256": "12e8f49f54c438e45e5aff02b1ed5e68e798862535ec561ac913900fb66aad61",
+        "source_reference_sha256": "3c119857fcf8e467f92fd6d7001f409af2eeac3e116f222ebc5e1a2f9fcb1c57",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 444,
@@ -1950,7 +3219,23 @@
       "source_sha256": "63847ef8f2c77c2e0b4cf943199af43c14f334845c207fc8ba76c60d7dedd445",
       "source_chars": 4676,
       "source_words": 770,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx"
+        ],
+        "archive_member_sha256": "6a5c128f140c8fa2dddd22364e28068755f9d14176504a45b6adfaaec783bbf3",
+        "extracted_text_path": "inventory/2b6f6962bf8da6cf.txt",
+        "extracted_text_sha256": "12e8f49f54c438e45e5aff02b1ed5e68e798862535ec561ac913900fb66aad61",
+        "source_reference_sha256": "63847ef8f2c77c2e0b4cf943199af43c14f334845c207fc8ba76c60d7dedd445",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 445,
@@ -1961,7 +3246,23 @@
       "source_sha256": "14d325c3a114cc051f3626dc680789d620c95920bb78a92110ad647282d85bb6",
       "source_chars": 3215,
       "source_words": 525,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx"
+        ],
+        "archive_member_sha256": "6a5c128f140c8fa2dddd22364e28068755f9d14176504a45b6adfaaec783bbf3",
+        "extracted_text_path": "inventory/2b6f6962bf8da6cf.txt",
+        "extracted_text_sha256": "12e8f49f54c438e45e5aff02b1ed5e68e798862535ec561ac913900fb66aad61",
+        "source_reference_sha256": "14d325c3a114cc051f3626dc680789d620c95920bb78a92110ad647282d85bb6",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 446,
@@ -1972,7 +3273,23 @@
       "source_sha256": "1535f6e193c72e2f0b83e511ea76081d810df0c998987f2723d1a06ff0b47e17",
       "source_chars": 2312,
       "source_words": 352,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx"
+        ],
+        "archive_member_sha256": "6a5c128f140c8fa2dddd22364e28068755f9d14176504a45b6adfaaec783bbf3",
+        "extracted_text_path": "inventory/2b6f6962bf8da6cf.txt",
+        "extracted_text_sha256": "12e8f49f54c438e45e5aff02b1ed5e68e798862535ec561ac913900fb66aad61",
+        "source_reference_sha256": "1535f6e193c72e2f0b83e511ea76081d810df0c998987f2723d1a06ff0b47e17",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 447,
@@ -1983,7 +3300,23 @@
       "source_sha256": "e3f7d14b9012c537342231916188460463f7c6e6291b0ea335240af813d58f45",
       "source_chars": 2147,
       "source_words": 338,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx"
+        ],
+        "archive_member_sha256": "6a5c128f140c8fa2dddd22364e28068755f9d14176504a45b6adfaaec783bbf3",
+        "extracted_text_path": "inventory/2b6f6962bf8da6cf.txt",
+        "extracted_text_sha256": "12e8f49f54c438e45e5aff02b1ed5e68e798862535ec561ac913900fb66aad61",
+        "source_reference_sha256": "e3f7d14b9012c537342231916188460463f7c6e6291b0ea335240af813d58f45",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 448,
@@ -1994,7 +3327,23 @@
       "source_sha256": "836cf1d7c95b186d713885c31cd3a2328f7ed37495706eeeedc4e0dc25487702",
       "source_chars": 2207,
       "source_words": 354,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx"
+        ],
+        "archive_member_sha256": "6a5c128f140c8fa2dddd22364e28068755f9d14176504a45b6adfaaec783bbf3",
+        "extracted_text_path": "inventory/2b6f6962bf8da6cf.txt",
+        "extracted_text_sha256": "12e8f49f54c438e45e5aff02b1ed5e68e798862535ec561ac913900fb66aad61",
+        "source_reference_sha256": "836cf1d7c95b186d713885c31cd3a2328f7ed37495706eeeedc4e0dc25487702",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 449,
@@ -2005,7 +3354,23 @@
       "source_sha256": "d8b3095616eaecd319e6332cc433569aaf41eb8a78940063ed917ad8115c297e",
       "source_chars": 1738,
       "source_words": 272,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx"
+        ],
+        "archive_member_sha256": "6a5c128f140c8fa2dddd22364e28068755f9d14176504a45b6adfaaec783bbf3",
+        "extracted_text_path": "inventory/2b6f6962bf8da6cf.txt",
+        "extracted_text_sha256": "12e8f49f54c438e45e5aff02b1ed5e68e798862535ec561ac913900fb66aad61",
+        "source_reference_sha256": "d8b3095616eaecd319e6332cc433569aaf41eb8a78940063ed917ad8115c297e",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 450,
@@ -2016,7 +3381,23 @@
       "source_sha256": "58279f8fca8efcb6719ca4fc0df04b1daea8f8c3ccf5dac1d7da7fbf0664e31a",
       "source_chars": 1771,
       "source_words": 272,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx"
+        ],
+        "archive_member_sha256": "6a5c128f140c8fa2dddd22364e28068755f9d14176504a45b6adfaaec783bbf3",
+        "extracted_text_path": "inventory/2b6f6962bf8da6cf.txt",
+        "extracted_text_sha256": "12e8f49f54c438e45e5aff02b1ed5e68e798862535ec561ac913900fb66aad61",
+        "source_reference_sha256": "58279f8fca8efcb6719ca4fc0df04b1daea8f8c3ccf5dac1d7da7fbf0664e31a",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 451,
@@ -2027,7 +3408,23 @@
       "source_sha256": "bd5c0f7d7513fad5d110b87e001f92d0cb8520072888df2ce7047bf71205b742",
       "source_chars": 2362,
       "source_words": 381,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx"
+        ],
+        "archive_member_sha256": "6a5c128f140c8fa2dddd22364e28068755f9d14176504a45b6adfaaec783bbf3",
+        "extracted_text_path": "inventory/2b6f6962bf8da6cf.txt",
+        "extracted_text_sha256": "12e8f49f54c438e45e5aff02b1ed5e68e798862535ec561ac913900fb66aad61",
+        "source_reference_sha256": "bd5c0f7d7513fad5d110b87e001f92d0cb8520072888df2ce7047bf71205b742",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 452,
@@ -2038,7 +3435,23 @@
       "source_sha256": "ff918e189651981522361593f7e299fc1fdb8b2bcccbedd8be6e53774fd6cf90",
       "source_chars": 2377,
       "source_words": 357,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 HOME ECONS RD TERM.docx"
+        ],
+        "archive_member_sha256": "6a5c128f140c8fa2dddd22364e28068755f9d14176504a45b6adfaaec783bbf3",
+        "extracted_text_path": "inventory/2b6f6962bf8da6cf.txt",
+        "extracted_text_sha256": "12e8f49f54c438e45e5aff02b1ed5e68e798862535ec561ac913900fb66aad61",
+        "source_reference_sha256": "ff918e189651981522361593f7e299fc1fdb8b2bcccbedd8be6e53774fd6cf90",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 308,
@@ -2252,7 +3665,24 @@
       "source_sha256": "b16fab2c8de2f1c767c8e2f1668f5de6ccb8f7a016993e20f1f7d877892ba270",
       "source_chars": 4029,
       "source_words": 733,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Maths 2nd term.docx"
+        ],
+        "archive_member_sha256": "53e0661b99e49752189f35c663eaf1d0be0eaef50d2551e36c68363374d8a89f",
+        "extracted_text_path": "inventory/42fcce334b8bd11a.txt",
+        "extracted_text_sha256": "58aa5009c30644609695b65174fe0b3538e4001b3e17cd2d47bc256b1ec0693b",
+        "source_reference_sha256": "b16fab2c8de2f1c767c8e2f1668f5de6ccb8f7a016993e20f1f7d877892ba270",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 373,
@@ -2263,7 +3693,24 @@
       "source_sha256": "7adcd3b3b717793e6ddf8841b52ec2d2af0d7b87835b880c704034719f1a6939",
       "source_chars": 6672,
       "source_words": 1335,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Maths 2nd term.docx"
+        ],
+        "archive_member_sha256": "53e0661b99e49752189f35c663eaf1d0be0eaef50d2551e36c68363374d8a89f",
+        "extracted_text_path": "inventory/42fcce334b8bd11a.txt",
+        "extracted_text_sha256": "58aa5009c30644609695b65174fe0b3538e4001b3e17cd2d47bc256b1ec0693b",
+        "source_reference_sha256": "7adcd3b3b717793e6ddf8841b52ec2d2af0d7b87835b880c704034719f1a6939",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 374,
@@ -2274,7 +3721,24 @@
       "source_sha256": "36790ed7e43e8f1f04a228ae52c55276d51851cd8f1decfa41e6623ad930446b",
       "source_chars": 3786,
       "source_words": 765,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Maths 2nd term.docx"
+        ],
+        "archive_member_sha256": "53e0661b99e49752189f35c663eaf1d0be0eaef50d2551e36c68363374d8a89f",
+        "extracted_text_path": "inventory/42fcce334b8bd11a.txt",
+        "extracted_text_sha256": "58aa5009c30644609695b65174fe0b3538e4001b3e17cd2d47bc256b1ec0693b",
+        "source_reference_sha256": "36790ed7e43e8f1f04a228ae52c55276d51851cd8f1decfa41e6623ad930446b",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 375,
@@ -2285,7 +3749,24 @@
       "source_sha256": "3876988697900d023abb5f453c1c52ef9e43ca42777a536bbea4b1d2b7a76ad3",
       "source_chars": 1971,
       "source_words": 347,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Maths 2nd term.docx"
+        ],
+        "archive_member_sha256": "53e0661b99e49752189f35c663eaf1d0be0eaef50d2551e36c68363374d8a89f",
+        "extracted_text_path": "inventory/42fcce334b8bd11a.txt",
+        "extracted_text_sha256": "58aa5009c30644609695b65174fe0b3538e4001b3e17cd2d47bc256b1ec0693b",
+        "source_reference_sha256": "3876988697900d023abb5f453c1c52ef9e43ca42777a536bbea4b1d2b7a76ad3",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 376,
@@ -2296,7 +3777,24 @@
       "source_sha256": "bbac0a430e801f6481e374a25f92a6472adc76f78e91620339028bf6858d1112",
       "source_chars": 2107,
       "source_words": 318,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Maths 2nd term.docx"
+        ],
+        "archive_member_sha256": "53e0661b99e49752189f35c663eaf1d0be0eaef50d2551e36c68363374d8a89f",
+        "extracted_text_path": "inventory/42fcce334b8bd11a.txt",
+        "extracted_text_sha256": "58aa5009c30644609695b65174fe0b3538e4001b3e17cd2d47bc256b1ec0693b",
+        "source_reference_sha256": "bbac0a430e801f6481e374a25f92a6472adc76f78e91620339028bf6858d1112",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 377,
@@ -2307,7 +3805,24 @@
       "source_sha256": "9ba4d4c18fc343cbb4f6bdc3ba37ec5716913d786e77d5f6d25a28b81d0086d1",
       "source_chars": 1965,
       "source_words": 369,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Maths 2nd term.docx"
+        ],
+        "archive_member_sha256": "53e0661b99e49752189f35c663eaf1d0be0eaef50d2551e36c68363374d8a89f",
+        "extracted_text_path": "inventory/42fcce334b8bd11a.txt",
+        "extracted_text_sha256": "58aa5009c30644609695b65174fe0b3538e4001b3e17cd2d47bc256b1ec0693b",
+        "source_reference_sha256": "9ba4d4c18fc343cbb4f6bdc3ba37ec5716913d786e77d5f6d25a28b81d0086d1",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 378,
@@ -2318,7 +3833,24 @@
       "source_sha256": "8b460ca07f9a0ed96e71dd1ca33f2753c677c5f3ad929ccf1d32c3b63069b227",
       "source_chars": 3032,
       "source_words": 566,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Maths 2nd term.docx"
+        ],
+        "archive_member_sha256": "53e0661b99e49752189f35c663eaf1d0be0eaef50d2551e36c68363374d8a89f",
+        "extracted_text_path": "inventory/42fcce334b8bd11a.txt",
+        "extracted_text_sha256": "58aa5009c30644609695b65174fe0b3538e4001b3e17cd2d47bc256b1ec0693b",
+        "source_reference_sha256": "8b460ca07f9a0ed96e71dd1ca33f2753c677c5f3ad929ccf1d32c3b63069b227",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 379,
@@ -2340,7 +3872,24 @@
       "source_sha256": "9df224d96079f4b850e7a9af511e54a5ff811f5be35d0ea0cc4f082cf6479fc1",
       "source_chars": 3314,
       "source_words": 590,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 Maths 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 Maths 2nd term.docx"
+        ],
+        "archive_member_sha256": "53e0661b99e49752189f35c663eaf1d0be0eaef50d2551e36c68363374d8a89f",
+        "extracted_text_path": "inventory/42fcce334b8bd11a.txt",
+        "extracted_text_sha256": "58aa5009c30644609695b65174fe0b3538e4001b3e17cd2d47bc256b1ec0693b",
+        "source_reference_sha256": "9df224d96079f4b850e7a9af511e54a5ff811f5be35d0ea0cc4f082cf6479fc1",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 453,
@@ -2351,7 +3900,23 @@
       "source_sha256": "d8d1a37b2f76b2115d8854aa050f803ac9f02efd8354368d101ba48900b49ae8",
       "source_chars": 3665,
       "source_words": 693,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "242dddc13c69c2bc6dad69df02aa9fcf2148564fb3acf0933698cb8c9f68f42c",
+        "extracted_text_path": "inventory/0c698ed6a76e7540.txt",
+        "extracted_text_sha256": "e38ced95647a174c0d58feeb06becb5b40046ed6f7946cedceef43e7c39cb071",
+        "source_reference_sha256": "d8d1a37b2f76b2115d8854aa050f803ac9f02efd8354368d101ba48900b49ae8",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 454,
@@ -2362,7 +3927,23 @@
       "source_sha256": "d326faf5725eba2a81d261d6dbac3c2ea2aacaed1083a5fdba2876b46126fd5b",
       "source_chars": 6826,
       "source_words": 1259,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "242dddc13c69c2bc6dad69df02aa9fcf2148564fb3acf0933698cb8c9f68f42c",
+        "extracted_text_path": "inventory/0c698ed6a76e7540.txt",
+        "extracted_text_sha256": "e38ced95647a174c0d58feeb06becb5b40046ed6f7946cedceef43e7c39cb071",
+        "source_reference_sha256": "d326faf5725eba2a81d261d6dbac3c2ea2aacaed1083a5fdba2876b46126fd5b",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 455,
@@ -2373,7 +3954,23 @@
       "source_sha256": "aa45e24c898cedf0b800048910db4ea44a9fefa5a2ddc35f77f8c1a3bc3b5967",
       "source_chars": 4932,
       "source_words": 810,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "242dddc13c69c2bc6dad69df02aa9fcf2148564fb3acf0933698cb8c9f68f42c",
+        "extracted_text_path": "inventory/0c698ed6a76e7540.txt",
+        "extracted_text_sha256": "e38ced95647a174c0d58feeb06becb5b40046ed6f7946cedceef43e7c39cb071",
+        "source_reference_sha256": "aa45e24c898cedf0b800048910db4ea44a9fefa5a2ddc35f77f8c1a3bc3b5967",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 456,
@@ -2384,7 +3981,23 @@
       "source_sha256": "e4d0f8eb44b9fc05cc121e76141a93538be3691569a1ccfe52525ea873fab609",
       "source_chars": 5926,
       "source_words": 1160,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "242dddc13c69c2bc6dad69df02aa9fcf2148564fb3acf0933698cb8c9f68f42c",
+        "extracted_text_path": "inventory/0c698ed6a76e7540.txt",
+        "extracted_text_sha256": "e38ced95647a174c0d58feeb06becb5b40046ed6f7946cedceef43e7c39cb071",
+        "source_reference_sha256": "e4d0f8eb44b9fc05cc121e76141a93538be3691569a1ccfe52525ea873fab609",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 457,
@@ -2395,7 +4008,23 @@
       "source_sha256": "687bfeb2d368ed4c79bc7e20f4b759aa100e11b1c50884822da0484a0de1b905",
       "source_chars": 3042,
       "source_words": 598,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "242dddc13c69c2bc6dad69df02aa9fcf2148564fb3acf0933698cb8c9f68f42c",
+        "extracted_text_path": "inventory/0c698ed6a76e7540.txt",
+        "extracted_text_sha256": "e38ced95647a174c0d58feeb06becb5b40046ed6f7946cedceef43e7c39cb071",
+        "source_reference_sha256": "687bfeb2d368ed4c79bc7e20f4b759aa100e11b1c50884822da0484a0de1b905",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 458,
@@ -2406,7 +4035,23 @@
       "source_sha256": "6028a6de7db3b93d3312490088e26a033732a19b3c19b02cc834b8138db705e3",
       "source_chars": 3721,
       "source_words": 704,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "242dddc13c69c2bc6dad69df02aa9fcf2148564fb3acf0933698cb8c9f68f42c",
+        "extracted_text_path": "inventory/0c698ed6a76e7540.txt",
+        "extracted_text_sha256": "e38ced95647a174c0d58feeb06becb5b40046ed6f7946cedceef43e7c39cb071",
+        "source_reference_sha256": "6028a6de7db3b93d3312490088e26a033732a19b3c19b02cc834b8138db705e3",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 459,
@@ -2417,7 +4062,23 @@
       "source_sha256": "4da45d42907b9e6ef97506ce27af6d5b61beae6c9e5e98f58142521e94d46551",
       "source_chars": 4409,
       "source_words": 727,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "242dddc13c69c2bc6dad69df02aa9fcf2148564fb3acf0933698cb8c9f68f42c",
+        "extracted_text_path": "inventory/0c698ed6a76e7540.txt",
+        "extracted_text_sha256": "e38ced95647a174c0d58feeb06becb5b40046ed6f7946cedceef43e7c39cb071",
+        "source_reference_sha256": "4da45d42907b9e6ef97506ce27af6d5b61beae6c9e5e98f58142521e94d46551",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 460,
@@ -2428,7 +4089,23 @@
       "source_sha256": "b4e5e986f3fd10b176885628d08c2aa2f51b35c1a89ba0e04975f92292108690",
       "source_chars": 3275,
       "source_words": 482,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY 4 MATHEMATICS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "242dddc13c69c2bc6dad69df02aa9fcf2148564fb3acf0933698cb8c9f68f42c",
+        "extracted_text_path": "inventory/0c698ed6a76e7540.txt",
+        "extracted_text_sha256": "e38ced95647a174c0d58feeb06becb5b40046ed6f7946cedceef43e7c39cb071",
+        "source_reference_sha256": "b4e5e986f3fd10b176885628d08c2aa2f51b35c1a89ba0e04975f92292108690",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 461,
@@ -2450,7 +4127,24 @@
       "source_sha256": "b7ab4bf8d764f04f418acdbe5c10974d7b29d8a4a284586b41c0614d7c02a064",
       "source_chars": 2044,
       "source_words": 284,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team.docx",
+          "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team_1.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/PRY 4 PHE ISt  Team.docx"
+        ],
+        "archive_member_sha256": "6d6ee075f4f7e7f2dd7fbc40fd35d7117c47bd4ef983022135a8804e004ea081",
+        "extracted_text_path": "inventory/48e4dd12b59da852.txt",
+        "extracted_text_sha256": "2bc3c1e0efadefbd571e767c8171803c19c2c3f5e14fa36ffeaa6562c2490ec7",
+        "source_reference_sha256": "b7ab4bf8d764f04f418acdbe5c10974d7b29d8a4a284586b41c0614d7c02a064",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 320,
@@ -2461,7 +4155,24 @@
       "source_sha256": "dd4439018c4eea0fa0cfb17304875da6d054b86f3234806a3dff08ed0644aa0c",
       "source_chars": 4809,
       "source_words": 788,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team.docx",
+          "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team_1.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/PRY 4 PHE ISt  Team.docx"
+        ],
+        "archive_member_sha256": "6d6ee075f4f7e7f2dd7fbc40fd35d7117c47bd4ef983022135a8804e004ea081",
+        "extracted_text_path": "inventory/48e4dd12b59da852.txt",
+        "extracted_text_sha256": "2bc3c1e0efadefbd571e767c8171803c19c2c3f5e14fa36ffeaa6562c2490ec7",
+        "source_reference_sha256": "dd4439018c4eea0fa0cfb17304875da6d054b86f3234806a3dff08ed0644aa0c",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 321,
@@ -2472,7 +4183,24 @@
       "source_sha256": "24c5855229b6e2f7912937a1c35cf855ce2794212586df5aebfbe0adb28baced",
       "source_chars": 3746,
       "source_words": 646,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team.docx",
+          "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team_1.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/PRY 4 PHE ISt  Team.docx"
+        ],
+        "archive_member_sha256": "6d6ee075f4f7e7f2dd7fbc40fd35d7117c47bd4ef983022135a8804e004ea081",
+        "extracted_text_path": "inventory/48e4dd12b59da852.txt",
+        "extracted_text_sha256": "2bc3c1e0efadefbd571e767c8171803c19c2c3f5e14fa36ffeaa6562c2490ec7",
+        "source_reference_sha256": "24c5855229b6e2f7912937a1c35cf855ce2794212586df5aebfbe0adb28baced",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 322,
@@ -2483,7 +4211,24 @@
       "source_sha256": "cae72a7adc25557c17441d6726972209b08e6ac3648325b8b6977e25054666ad",
       "source_chars": 3184,
       "source_words": 523,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team.docx",
+          "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team_1.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/PRY 4 PHE ISt  Team.docx"
+        ],
+        "archive_member_sha256": "6d6ee075f4f7e7f2dd7fbc40fd35d7117c47bd4ef983022135a8804e004ea081",
+        "extracted_text_path": "inventory/48e4dd12b59da852.txt",
+        "extracted_text_sha256": "2bc3c1e0efadefbd571e767c8171803c19c2c3f5e14fa36ffeaa6562c2490ec7",
+        "source_reference_sha256": "cae72a7adc25557c17441d6726972209b08e6ac3648325b8b6977e25054666ad",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 323,
@@ -2494,7 +4239,24 @@
       "source_sha256": "8b8dd5e1b8c32399f39365928dbaede1ca1471b7c614ba6da4fd62654f048688",
       "source_chars": 4030,
       "source_words": 624,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team.docx",
+          "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team_1.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/PRY 4 PHE ISt  Team.docx"
+        ],
+        "archive_member_sha256": "6d6ee075f4f7e7f2dd7fbc40fd35d7117c47bd4ef983022135a8804e004ea081",
+        "extracted_text_path": "inventory/48e4dd12b59da852.txt",
+        "extracted_text_sha256": "2bc3c1e0efadefbd571e767c8171803c19c2c3f5e14fa36ffeaa6562c2490ec7",
+        "source_reference_sha256": "8b8dd5e1b8c32399f39365928dbaede1ca1471b7c614ba6da4fd62654f048688",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 324,
@@ -2505,7 +4267,24 @@
       "source_sha256": "f242baace8467e4bab8ef86cae1afc417520dacf43289e53b605b732c0766ec1",
       "source_chars": 5127,
       "source_words": 850,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team.docx",
+          "BASIC FOUR/1st Term Basic 4/PRY 4 PHE ISt  Team_1.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/PRY 4 PHE ISt  Team.docx"
+        ],
+        "archive_member_sha256": "6d6ee075f4f7e7f2dd7fbc40fd35d7117c47bd4ef983022135a8804e004ea081",
+        "extracted_text_path": "inventory/48e4dd12b59da852.txt",
+        "extracted_text_sha256": "2bc3c1e0efadefbd571e767c8171803c19c2c3f5e14fa36ffeaa6562c2490ec7",
+        "source_reference_sha256": "f242baace8467e4bab8ef86cae1afc417520dacf43289e53b605b732c0766ec1",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 381,
@@ -2516,7 +4295,23 @@
       "source_sha256": "ac401d467c72ddb3aacf2fe5a42dd040ec7522e7f0ec4ce5f57f6cfc09b3ee8b",
       "source_chars": 1595,
       "source_words": 214,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 PHE 2nd term 2.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 PHE 2nd term 2.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 PHE 2nd term 2.docx"
+        ],
+        "archive_member_sha256": "3d40576f66401a654aa51f08b5c4f53fc12d6404a790d133e2bbc31295faef62",
+        "extracted_text_path": "inventory/8fe1784d27105f03.txt",
+        "extracted_text_sha256": "e9894ed6f3eee6e76d162d133f676529a1212cafdf330e5750ec5a62ac930972",
+        "source_reference_sha256": "ac401d467c72ddb3aacf2fe5a42dd040ec7522e7f0ec4ce5f57f6cfc09b3ee8b",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 382,
@@ -2527,7 +4322,23 @@
       "source_sha256": "9fbc78d88b9eee761c9a722daa6c33bfc5adb4d8a205fe6345ced853faffe8bb",
       "source_chars": 1932,
       "source_words": 271,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 PHE 2nd term 2.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 PHE 2nd term 2.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 PHE 2nd term 2.docx"
+        ],
+        "archive_member_sha256": "3d40576f66401a654aa51f08b5c4f53fc12d6404a790d133e2bbc31295faef62",
+        "extracted_text_path": "inventory/8fe1784d27105f03.txt",
+        "extracted_text_sha256": "e9894ed6f3eee6e76d162d133f676529a1212cafdf330e5750ec5a62ac930972",
+        "source_reference_sha256": "9fbc78d88b9eee761c9a722daa6c33bfc5adb4d8a205fe6345ced853faffe8bb",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 383,
@@ -2538,7 +4349,23 @@
       "source_sha256": "770347a224b12030ce14d30e879c6d843b6d2806fc78bcbff43f418fc7891d86",
       "source_chars": 1709,
       "source_words": 249,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 PHE 2nd term 2.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 PHE 2nd term 2.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 PHE 2nd term 2.docx"
+        ],
+        "archive_member_sha256": "3d40576f66401a654aa51f08b5c4f53fc12d6404a790d133e2bbc31295faef62",
+        "extracted_text_path": "inventory/8fe1784d27105f03.txt",
+        "extracted_text_sha256": "e9894ed6f3eee6e76d162d133f676529a1212cafdf330e5750ec5a62ac930972",
+        "source_reference_sha256": "770347a224b12030ce14d30e879c6d843b6d2806fc78bcbff43f418fc7891d86",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 384,
@@ -2549,7 +4376,23 @@
       "source_sha256": "4aeac0c31dc5ec4de9acf7240f69c070a049f6244235f26bf351050d2f6f9727",
       "source_chars": 1998,
       "source_words": 292,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 PHE 2nd term 2.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 PHE 2nd term 2.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 PHE 2nd term 2.docx"
+        ],
+        "archive_member_sha256": "3d40576f66401a654aa51f08b5c4f53fc12d6404a790d133e2bbc31295faef62",
+        "extracted_text_path": "inventory/8fe1784d27105f03.txt",
+        "extracted_text_sha256": "e9894ed6f3eee6e76d162d133f676529a1212cafdf330e5750ec5a62ac930972",
+        "source_reference_sha256": "4aeac0c31dc5ec4de9acf7240f69c070a049f6244235f26bf351050d2f6f9727",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 385,
@@ -2560,7 +4403,23 @@
       "source_sha256": "3e2bccf115a5a343469143b04e897bdfab91ccdb701bfa23da177b82531ba12a",
       "source_chars": 3405,
       "source_words": 553,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 PHE 2nd term 2.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 PHE 2nd term 2.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 PHE 2nd term 2.docx"
+        ],
+        "archive_member_sha256": "3d40576f66401a654aa51f08b5c4f53fc12d6404a790d133e2bbc31295faef62",
+        "extracted_text_path": "inventory/8fe1784d27105f03.txt",
+        "extracted_text_sha256": "e9894ed6f3eee6e76d162d133f676529a1212cafdf330e5750ec5a62ac930972",
+        "source_reference_sha256": "3e2bccf115a5a343469143b04e897bdfab91ccdb701bfa23da177b82531ba12a",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 478,
@@ -2582,7 +4441,23 @@
       "source_sha256": "149764ce9d4007cd951afc8a1e4ef9e390e568f7e3b36bb1a6324cdde9f6c3af",
       "source_chars": 1485,
       "source_words": 235,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/THIRD TERM PHYSICAL AND HEALTH EDUCATION PRY FOUR.doc",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/THIRD TERM PHYSICAL AND HEALTH EDUCATION PRY FOUR.doc",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/THIRD TERM PHYSICAL AND HEALTH EDUCATION PRY FOUR.doc"
+        ],
+        "archive_member_sha256": "9b4aa6407af9d0b16fd00f0bbeb7780192fc544a5e7adb755fd8622c4c8733ab",
+        "extracted_text_path": "inventory/673897bb77f4a1d3.txt",
+        "extracted_text_sha256": "7a19b325e009d41cf20164bff13ba8b4420b71566ab2de408ae834cedc8d5fd2",
+        "source_reference_sha256": "149764ce9d4007cd951afc8a1e4ef9e390e568f7e3b36bb1a6324cdde9f6c3af",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 480,
@@ -2615,7 +4490,23 @@
       "source_sha256": "e9ad014b5f319016509c186c5ea78de328401f20680ca0e82fa9f1ecdd285348",
       "source_chars": 5442,
       "source_words": 896,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/IST TERM SOS PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/IST TERM SOS PRY 4.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/IST TERM SOS PRY 4.docx"
+        ],
+        "archive_member_sha256": "49a744eed096fbb39b161c8a9b8faa6adce952dfcb817b25b6c143ea3d4f65d7",
+        "extracted_text_path": "inventory/998a044abbfc9e39.txt",
+        "extracted_text_sha256": "e4671dfd3400e8103b900bda3485e6f348b31fd9459c2b01d496c55d5fc2b302",
+        "source_reference_sha256": "e9ad014b5f319016509c186c5ea78de328401f20680ca0e82fa9f1ecdd285348",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 246,
@@ -2626,7 +4517,23 @@
       "source_sha256": "ac3e69243fbfb5d1671200eef6a59535196639df00578b7fce605c47ac6d230e",
       "source_chars": 4408,
       "source_words": 727,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/IST TERM SOS PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/IST TERM SOS PRY 4.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/IST TERM SOS PRY 4.docx"
+        ],
+        "archive_member_sha256": "49a744eed096fbb39b161c8a9b8faa6adce952dfcb817b25b6c143ea3d4f65d7",
+        "extracted_text_path": "inventory/998a044abbfc9e39.txt",
+        "extracted_text_sha256": "e4671dfd3400e8103b900bda3485e6f348b31fd9459c2b01d496c55d5fc2b302",
+        "source_reference_sha256": "ac3e69243fbfb5d1671200eef6a59535196639df00578b7fce605c47ac6d230e",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 247,
@@ -2637,7 +4544,23 @@
       "source_sha256": "0bbb484447a81fc14c894fd3d91bfca6754ed6cdda7a9d85c6d6e83d2e9a8c09",
       "source_chars": 1549,
       "source_words": 224,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/IST TERM SOS PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/IST TERM SOS PRY 4.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/IST TERM SOS PRY 4.docx"
+        ],
+        "archive_member_sha256": "49a744eed096fbb39b161c8a9b8faa6adce952dfcb817b25b6c143ea3d4f65d7",
+        "extracted_text_path": "inventory/998a044abbfc9e39.txt",
+        "extracted_text_sha256": "e4671dfd3400e8103b900bda3485e6f348b31fd9459c2b01d496c55d5fc2b302",
+        "source_reference_sha256": "0bbb484447a81fc14c894fd3d91bfca6754ed6cdda7a9d85c6d6e83d2e9a8c09",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 248,
@@ -2648,7 +4571,23 @@
       "source_sha256": "421bfa12af840153ff2e7e0d7451970391c2c347de6758d56c889d360347b437",
       "source_chars": 3474,
       "source_words": 570,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/IST TERM SOS PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/IST TERM SOS PRY 4.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/IST TERM SOS PRY 4.docx"
+        ],
+        "archive_member_sha256": "49a744eed096fbb39b161c8a9b8faa6adce952dfcb817b25b6c143ea3d4f65d7",
+        "extracted_text_path": "inventory/998a044abbfc9e39.txt",
+        "extracted_text_sha256": "e4671dfd3400e8103b900bda3485e6f348b31fd9459c2b01d496c55d5fc2b302",
+        "source_reference_sha256": "421bfa12af840153ff2e7e0d7451970391c2c347de6758d56c889d360347b437",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 249,
@@ -2659,7 +4598,23 @@
       "source_sha256": "b2c83119d214b075a765a1d6f77cca2c31425a6f502c263dc23aaf11e604230c",
       "source_chars": 3292,
       "source_words": 515,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/IST TERM SOS PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/IST TERM SOS PRY 4.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/IST TERM SOS PRY 4.docx"
+        ],
+        "archive_member_sha256": "49a744eed096fbb39b161c8a9b8faa6adce952dfcb817b25b6c143ea3d4f65d7",
+        "extracted_text_path": "inventory/998a044abbfc9e39.txt",
+        "extracted_text_sha256": "e4671dfd3400e8103b900bda3485e6f348b31fd9459c2b01d496c55d5fc2b302",
+        "source_reference_sha256": "b2c83119d214b075a765a1d6f77cca2c31425a6f502c263dc23aaf11e604230c",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 250,
@@ -2670,7 +4625,23 @@
       "source_sha256": "0e0632809aef80734a4f72d1808e1ed98295698bfe146c1be1263281ac8a10ef",
       "source_chars": 4862,
       "source_words": 751,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/IST TERM SOS PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/IST TERM SOS PRY 4.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/IST TERM SOS PRY 4.docx"
+        ],
+        "archive_member_sha256": "49a744eed096fbb39b161c8a9b8faa6adce952dfcb817b25b6c143ea3d4f65d7",
+        "extracted_text_path": "inventory/998a044abbfc9e39.txt",
+        "extracted_text_sha256": "e4671dfd3400e8103b900bda3485e6f348b31fd9459c2b01d496c55d5fc2b302",
+        "source_reference_sha256": "0e0632809aef80734a4f72d1808e1ed98295698bfe146c1be1263281ac8a10ef",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 251,
@@ -2681,7 +4652,23 @@
       "source_sha256": "21b901451848b768de336a00ec01e30f7cac196fbc4f157a24c4dbc000913d55",
       "source_chars": 1783,
       "source_words": 277,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/1st Term Basic 4/IST TERM SOS PRY 4.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/1st Term Basic 4/IST TERM SOS PRY 4.docx",
+          "nested/BASIC FOUR/1st Term Basic 4-20230730T160412Z-001.zip__contents/1st Term Basic 4/IST TERM SOS PRY 4.docx"
+        ],
+        "archive_member_sha256": "49a744eed096fbb39b161c8a9b8faa6adce952dfcb817b25b6c143ea3d4f65d7",
+        "extracted_text_path": "inventory/998a044abbfc9e39.txt",
+        "extracted_text_sha256": "e4671dfd3400e8103b900bda3485e6f348b31fd9459c2b01d496c55d5fc2b302",
+        "source_reference_sha256": "21b901451848b768de336a00ec01e30f7cac196fbc4f157a24c4dbc000913d55",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 386,
@@ -2692,7 +4679,24 @@
       "source_sha256": "748b19b5e43dd1ea6f88cef47b4542b11b59918d5a62ac5ac63f03693fb4463b",
       "source_chars": 1292,
       "source_words": 193,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 SOS 2nd term.docx"
+        ],
+        "archive_member_sha256": "d71e7f3a8cf46a9a8f69608397d292e89f27952a93886a58d348ebc6c1171c1d",
+        "extracted_text_path": "inventory/023a720db4d6c50e.txt",
+        "extracted_text_sha256": "bb6ff5e57af51f062ad7216e27a7628609357df6eda4e3228e86e7afd5347f8e",
+        "source_reference_sha256": "748b19b5e43dd1ea6f88cef47b4542b11b59918d5a62ac5ac63f03693fb4463b",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 387,
@@ -2703,7 +4707,24 @@
       "source_sha256": "b10da9264caef77bb61fe6ed836fd15bf0669c1ea87ef9cee374264d6158ca86",
       "source_chars": 1295,
       "source_words": 210,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 SOS 2nd term.docx"
+        ],
+        "archive_member_sha256": "d71e7f3a8cf46a9a8f69608397d292e89f27952a93886a58d348ebc6c1171c1d",
+        "extracted_text_path": "inventory/023a720db4d6c50e.txt",
+        "extracted_text_sha256": "bb6ff5e57af51f062ad7216e27a7628609357df6eda4e3228e86e7afd5347f8e",
+        "source_reference_sha256": "b10da9264caef77bb61fe6ed836fd15bf0669c1ea87ef9cee374264d6158ca86",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 388,
@@ -2714,7 +4735,24 @@
       "source_sha256": "e16990483414eb70a0c1cfc3eb639116906cc5aa5f36c529818c9fda61b19a75",
       "source_chars": 3065,
       "source_words": 479,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 SOS 2nd term.docx"
+        ],
+        "archive_member_sha256": "d71e7f3a8cf46a9a8f69608397d292e89f27952a93886a58d348ebc6c1171c1d",
+        "extracted_text_path": "inventory/023a720db4d6c50e.txt",
+        "extracted_text_sha256": "bb6ff5e57af51f062ad7216e27a7628609357df6eda4e3228e86e7afd5347f8e",
+        "source_reference_sha256": "e16990483414eb70a0c1cfc3eb639116906cc5aa5f36c529818c9fda61b19a75",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 389,
@@ -2725,7 +4763,24 @@
       "source_sha256": "0fc98742116d41396c045bc7ad460a9f3acf22e762b7d1bb73c08dba40eb71b6",
       "source_chars": 3316,
       "source_words": 507,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 SOS 2nd term.docx"
+        ],
+        "archive_member_sha256": "d71e7f3a8cf46a9a8f69608397d292e89f27952a93886a58d348ebc6c1171c1d",
+        "extracted_text_path": "inventory/023a720db4d6c50e.txt",
+        "extracted_text_sha256": "bb6ff5e57af51f062ad7216e27a7628609357df6eda4e3228e86e7afd5347f8e",
+        "source_reference_sha256": "0fc98742116d41396c045bc7ad460a9f3acf22e762b7d1bb73c08dba40eb71b6",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 390,
@@ -2736,7 +4791,24 @@
       "source_sha256": "0c17b17dbfadd22f41cecd2080163a8e4288be240aa9108e7968d9b52e473014",
       "source_chars": 2618,
       "source_words": 424,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 SOS 2nd term.docx"
+        ],
+        "archive_member_sha256": "d71e7f3a8cf46a9a8f69608397d292e89f27952a93886a58d348ebc6c1171c1d",
+        "extracted_text_path": "inventory/023a720db4d6c50e.txt",
+        "extracted_text_sha256": "bb6ff5e57af51f062ad7216e27a7628609357df6eda4e3228e86e7afd5347f8e",
+        "source_reference_sha256": "0c17b17dbfadd22f41cecd2080163a8e4288be240aa9108e7968d9b52e473014",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 391,
@@ -2747,7 +4819,24 @@
       "source_sha256": "4233c03b274025934ac4fab18fa637b82b3983a252d6fc66ae2cfdadc756445d",
       "source_chars": 2343,
       "source_words": 369,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 SOS 2nd term.docx"
+        ],
+        "archive_member_sha256": "d71e7f3a8cf46a9a8f69608397d292e89f27952a93886a58d348ebc6c1171c1d",
+        "extracted_text_path": "inventory/023a720db4d6c50e.txt",
+        "extracted_text_sha256": "bb6ff5e57af51f062ad7216e27a7628609357df6eda4e3228e86e7afd5347f8e",
+        "source_reference_sha256": "4233c03b274025934ac4fab18fa637b82b3983a252d6fc66ae2cfdadc756445d",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 392,
@@ -2758,7 +4847,24 @@
       "source_sha256": "bfcb5f7d4d229ab406d59be4265f53feb5fbad742e3032da6583bb030163d626",
       "source_chars": 3065,
       "source_words": 496,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 SOS 2nd term.docx"
+        ],
+        "archive_member_sha256": "d71e7f3a8cf46a9a8f69608397d292e89f27952a93886a58d348ebc6c1171c1d",
+        "extracted_text_path": "inventory/023a720db4d6c50e.txt",
+        "extracted_text_sha256": "bb6ff5e57af51f062ad7216e27a7628609357df6eda4e3228e86e7afd5347f8e",
+        "source_reference_sha256": "bfcb5f7d4d229ab406d59be4265f53feb5fbad742e3032da6583bb030163d626",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 393,
@@ -2769,7 +4875,24 @@
       "source_sha256": "a550cf9c27b524bc04577623afada3ae51a6dcebf6badddea8798a82cb39c3b3",
       "source_chars": 2604,
       "source_words": 389,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 SOS 2nd term.docx"
+        ],
+        "archive_member_sha256": "d71e7f3a8cf46a9a8f69608397d292e89f27952a93886a58d348ebc6c1171c1d",
+        "extracted_text_path": "inventory/023a720db4d6c50e.txt",
+        "extracted_text_sha256": "bb6ff5e57af51f062ad7216e27a7628609357df6eda4e3228e86e7afd5347f8e",
+        "source_reference_sha256": "a550cf9c27b524bc04577623afada3ae51a6dcebf6badddea8798a82cb39c3b3",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 394,
@@ -2780,7 +4903,24 @@
       "source_sha256": "0f928851665bdeca9414ce519b2023c65a6e6bd5d6e1a6abc4b8ba89f30675ba",
       "source_chars": 6929,
       "source_words": 1170,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 SOS 2nd term.docx"
+        ],
+        "archive_member_sha256": "d71e7f3a8cf46a9a8f69608397d292e89f27952a93886a58d348ebc6c1171c1d",
+        "extracted_text_path": "inventory/023a720db4d6c50e.txt",
+        "extracted_text_sha256": "bb6ff5e57af51f062ad7216e27a7628609357df6eda4e3228e86e7afd5347f8e",
+        "source_reference_sha256": "0f928851665bdeca9414ce519b2023c65a6e6bd5d6e1a6abc4b8ba89f30675ba",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 395,
@@ -2791,7 +4931,24 @@
       "source_sha256": "4bec1d4781b92568ac6669188f97d043d82bdc36ac8b0cb6e025c5edc5d6cece",
       "source_chars": 3673,
       "source_words": 609,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 SOS 2nd term.docx"
+        ],
+        "archive_member_sha256": "d71e7f3a8cf46a9a8f69608397d292e89f27952a93886a58d348ebc6c1171c1d",
+        "extracted_text_path": "inventory/023a720db4d6c50e.txt",
+        "extracted_text_sha256": "bb6ff5e57af51f062ad7216e27a7628609357df6eda4e3228e86e7afd5347f8e",
+        "source_reference_sha256": "4bec1d4781b92568ac6669188f97d043d82bdc36ac8b0cb6e025c5edc5d6cece",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 396,
@@ -2802,7 +4959,24 @@
       "source_sha256": "83dbb638fa24f4db5cb5b8884d819b3fbb5369f55ab9aecee750572e1547a343",
       "source_chars": 4431,
       "source_words": 747,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term.docx",
+          "BASIC FOUR/2nd Term Basic 4/PRY 4 SOS 2nd term_1.docx",
+          "nested/BASIC FOUR/2nd Term Basic 4-20230730T160441Z-001.zip__contents/2nd Term Basic 4/PRY 4 SOS 2nd term.docx"
+        ],
+        "archive_member_sha256": "d71e7f3a8cf46a9a8f69608397d292e89f27952a93886a58d348ebc6c1171c1d",
+        "extracted_text_path": "inventory/023a720db4d6c50e.txt",
+        "extracted_text_sha256": "bb6ff5e57af51f062ad7216e27a7628609357df6eda4e3228e86e7afd5347f8e",
+        "source_reference_sha256": "83dbb638fa24f4db5cb5b8884d819b3fbb5369f55ab9aecee750572e1547a343",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 469,
@@ -2813,7 +4987,23 @@
       "source_sha256": "8c3484864f86758c7170888ecb25515da2f01032398e2cc6f8ebbce379f293dd",
       "source_chars": 6440,
       "source_words": 1077,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "9bbf795290e77f6b801e306dd09b88d13ca765cf0911889a79832d99783e89f7",
+        "extracted_text_path": "inventory/37d7aceeaa5aeb36.txt",
+        "extracted_text_sha256": "8c274c57f5d8d0cefa121d26b3acbf7acf9209083a975e82e6756192b457f246",
+        "source_reference_sha256": "8c3484864f86758c7170888ecb25515da2f01032398e2cc6f8ebbce379f293dd",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 470,
@@ -2824,7 +5014,23 @@
       "source_sha256": "f85e623ad04d9f6b1f9737d8910462e8a4a22f20ba62e47594de44c2542b9f9e",
       "source_chars": 7056,
       "source_words": 1179,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "9bbf795290e77f6b801e306dd09b88d13ca765cf0911889a79832d99783e89f7",
+        "extracted_text_path": "inventory/37d7aceeaa5aeb36.txt",
+        "extracted_text_sha256": "8c274c57f5d8d0cefa121d26b3acbf7acf9209083a975e82e6756192b457f246",
+        "source_reference_sha256": "f85e623ad04d9f6b1f9737d8910462e8a4a22f20ba62e47594de44c2542b9f9e",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 471,
@@ -2835,7 +5041,23 @@
       "source_sha256": "f58d47b6bfe148f68b1b6cfb1ea80553cd607ce64e6b86fbe60c57af39fb26bd",
       "source_chars": 9029,
       "source_words": 1411,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "9bbf795290e77f6b801e306dd09b88d13ca765cf0911889a79832d99783e89f7",
+        "extracted_text_path": "inventory/37d7aceeaa5aeb36.txt",
+        "extracted_text_sha256": "8c274c57f5d8d0cefa121d26b3acbf7acf9209083a975e82e6756192b457f246",
+        "source_reference_sha256": "f58d47b6bfe148f68b1b6cfb1ea80553cd607ce64e6b86fbe60c57af39fb26bd",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 472,
@@ -2846,7 +5068,23 @@
       "source_sha256": "28aec5299bd40141bcbffaf4a5552877cc45ae18b892777091044179e2db49b5",
       "source_chars": 7936,
       "source_words": 1385,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "9bbf795290e77f6b801e306dd09b88d13ca765cf0911889a79832d99783e89f7",
+        "extracted_text_path": "inventory/37d7aceeaa5aeb36.txt",
+        "extracted_text_sha256": "8c274c57f5d8d0cefa121d26b3acbf7acf9209083a975e82e6756192b457f246",
+        "source_reference_sha256": "28aec5299bd40141bcbffaf4a5552877cc45ae18b892777091044179e2db49b5",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 473,
@@ -2857,7 +5095,23 @@
       "source_sha256": "618c06c00ea2db6b501a752789ef1ca114f34f7b27eb0b6a56bb12d6b019dc94",
       "source_chars": 7954,
       "source_words": 1305,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "9bbf795290e77f6b801e306dd09b88d13ca765cf0911889a79832d99783e89f7",
+        "extracted_text_path": "inventory/37d7aceeaa5aeb36.txt",
+        "extracted_text_sha256": "8c274c57f5d8d0cefa121d26b3acbf7acf9209083a975e82e6756192b457f246",
+        "source_reference_sha256": "618c06c00ea2db6b501a752789ef1ca114f34f7b27eb0b6a56bb12d6b019dc94",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 474,
@@ -2868,7 +5122,23 @@
       "source_sha256": "c4b862fd13198ce9e4a66e8f80457bd1ecabdbf8d24a0e771f76a8120dfff9ac",
       "source_chars": 4961,
       "source_words": 794,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "9bbf795290e77f6b801e306dd09b88d13ca765cf0911889a79832d99783e89f7",
+        "extracted_text_path": "inventory/37d7aceeaa5aeb36.txt",
+        "extracted_text_sha256": "8c274c57f5d8d0cefa121d26b3acbf7acf9209083a975e82e6756192b457f246",
+        "source_reference_sha256": "c4b862fd13198ce9e4a66e8f80457bd1ecabdbf8d24a0e771f76a8120dfff9ac",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 475,
@@ -2879,7 +5149,23 @@
       "source_sha256": "7054e441750471fe101b0435ff56d6c90b65f1519b683583de3deee8e44d7725",
       "source_chars": 6055,
       "source_words": 996,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "9bbf795290e77f6b801e306dd09b88d13ca765cf0911889a79832d99783e89f7",
+        "extracted_text_path": "inventory/37d7aceeaa5aeb36.txt",
+        "extracted_text_sha256": "8c274c57f5d8d0cefa121d26b3acbf7acf9209083a975e82e6756192b457f246",
+        "source_reference_sha256": "7054e441750471fe101b0435ff56d6c90b65f1519b683583de3deee8e44d7725",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 476,
@@ -2890,7 +5176,23 @@
       "source_sha256": "9b0f15855b0dc8963805aee4b361e6c7271ee152c3c2197a4401c62ff38ac4b3",
       "source_chars": 4940,
       "source_words": 802,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "9bbf795290e77f6b801e306dd09b88d13ca765cf0911889a79832d99783e89f7",
+        "extracted_text_path": "inventory/37d7aceeaa5aeb36.txt",
+        "extracted_text_sha256": "8c274c57f5d8d0cefa121d26b3acbf7acf9209083a975e82e6756192b457f246",
+        "source_reference_sha256": "9b0f15855b0dc8963805aee4b361e6c7271ee152c3c2197a4401c62ff38ac4b3",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     },
     {
       "id": 477,
@@ -2901,7 +5203,23 @@
       "source_sha256": "d9a0825049d4c4413b95962808296015217a70f1a5cdec4ddeaf7d8b877a9c94",
       "source_chars": 921,
       "source_words": 138,
-      "review_flag": "CONTENT_PRESENT"
+      "review_flag": "CONTENT_PRESENT",
+      "source_provenance": {
+        "status": "VERIFIED",
+        "archive_sha256": "69731806a1c59185a4d5f8f408cb87fb0897778265d654676e134615b88d4da5",
+        "archive_member": "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+        "archive_member_aliases": [
+          "BASIC FOUR/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx",
+          "nested/BASIC FOUR/3rd Term Basic 4-20230730T160508Z-001.zip__contents/3rd Term Basic 4/PRY4 SOS 3RD TERM.docx"
+        ],
+        "archive_member_sha256": "9bbf795290e77f6b801e306dd09b88d13ca765cf0911889a79832d99783e89f7",
+        "extracted_text_path": "inventory/37d7aceeaa5aeb36.txt",
+        "extracted_text_sha256": "8c274c57f5d8d0cefa121d26b3acbf7acf9209083a975e82e6756192b457f246",
+        "source_reference_sha256": "d9a0825049d4c4413b95962808296015217a70f1a5cdec4ddeaf7d8b877a9c94",
+        "match_method": "NORMALIZED_CONTIGUOUS_SUBSTRING",
+        "match_fixture": "CI_VERIFIED_ARCHIVE_ALIAS_SET:51821593733",
+        "matched": true
+      }
     }
   ]
 }
