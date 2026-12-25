@@ -83,6 +83,20 @@ jobs:
           npm run postinstall --workspace=mobile
       - name: Bootstrap disposable PostgreSQL schema
         run: npm run db:bootstrap --workspace=backend
+      - name: Verify all pinned NERDC source bundles in read-only dry run
+        run: |
+          npm run db:nerdc-source-material --workspace backend > "$RUNNER_TEMP/nerdc-source-dry-run.json"
+          node --input-type=module - "$RUNNER_TEMP/nerdc-source-dry-run.json" <<'NODE'
+          import fs from 'node:fs';
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          if (report.mode !== 'DRY_RUN_READ_ONLY' || !Array.isArray(report.result) || report.result.length !== 29) {
+            throw new Error('Expected all 29 fingerprint-pinned NERDC packages in the source dry run.');
+          }
+          const topicCount = report.result.reduce((sum, row) => sum + Number(row.topic_count || 0), 0);
+          if (topicCount !== 426) throw new Error('Expected 426 verified NERDC topics; found ' + topicCount);
+          const blocked = report.result.filter(row => row.status !== 'ready_to_stage');
+          if (blocked.length) throw new Error('NERDC dry run found a non-ready package: ' + JSON.stringify(blocked));
+          NODE
       - name: Verify NERDC preview authentication, isolation and no raw source leakage
         run: node --import tsx --test tests/backend-student-nerdc-preview.db.test.mts
       - name: Typecheck backend and mobile
