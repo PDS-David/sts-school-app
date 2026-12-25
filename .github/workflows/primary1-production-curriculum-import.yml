@@ -171,7 +171,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm run db:nerdc-source-material --workspace backend > "$RUNNER_TEMP/nerdc-preview-dry-run.json"
+          npm run --silent db:nerdc-source-material --workspace backend > "$RUNNER_TEMP/nerdc-preview-dry-run.json"
           test -s "$RUNNER_TEMP/nerdc-preview-dry-run.json"
           node --input-type=module - "$RUNNER_TEMP/nerdc-preview-dry-run.json" <<'NODE'
           import fs from 'node:fs';
@@ -195,7 +195,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm run db:nerdc-source-material --workspace backend -- --apply > "$RUNNER_TEMP/nerdc-preview-stage.json"
+          npm run --silent db:nerdc-source-material --workspace backend -- --apply > "$RUNNER_TEMP/nerdc-preview-stage.json"
           test -s "$RUNNER_TEMP/nerdc-preview-stage.json"
           node --input-type=module - "$RUNNER_TEMP/nerdc-preview-stage.json" <<'NODE'
           import fs from 'node:fs';
