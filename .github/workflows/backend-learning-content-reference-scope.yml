@@ -11,7 +11,8 @@ on:
       - "tests/backend-primary4-student-delivery.integration.test.mts"
       - "tests/fixtures/primary4/**"
       - "tests/backend-learning-content-reference-scope.integration.test.mts"
-      - "tests/backend-student-learning-12-class.db.test.mts"\n      - "tests/backend-primary1-source-backed-learning-journey.db.test.mts"
+      - "tests/backend-student-learning-12-class.db.test.mts
+      - tests/backend-primary1-source-backed-learning-journey.db.test.mts"
       - "tests/backend-ss23-student-delivery.integration.test.mts"
       - "backend/package.json"
       - "package.json"
