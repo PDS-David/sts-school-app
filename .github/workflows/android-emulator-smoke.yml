@@ -65,6 +65,27 @@ jobs:
           else
             echo 'reactNativeArchitectures=x86_64' >> mobile/android/gradle.properties
           fi
+      - name: Set Gradle wrapper distribution timeout
+        working-directory: mobile/android
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("gradle/wrapper/gradle-wrapper.properties")
+          text = path.read_text()
+          match = re.search(r"^distributionUrl=(.+)$", text, re.MULTILINE)
+          if not match:
+              raise SystemExit("Generated Gradle wrapper has no distributionUrl")
+          print("Gradle distribution:", match.group(1).replace(r"\\:", ":"))
+          if re.search(r"^networkTimeout=", text, re.MULTILINE):
+              text = re.sub(r"^networkTimeout=.*$", "networkTimeout=120000", text, flags=re.MULTILINE)
+          else:
+              text = text.rstrip() + "\\nnetworkTimeout=120000\\n"
+          path.write_text(text)
+          if not re.search(r"^networkTimeout=120000$", path.read_text(), re.MULTILINE):
+              raise SystemExit("Gradle wrapper networkTimeout was not set")
+          PY
       # A release APK embeds the JavaScript bundle. A debug build here includes
       # expo-dev-client and expects a Metro server, which CI does not run.
       - name: Build release APK
