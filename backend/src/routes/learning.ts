@@ -1653,7 +1653,7 @@ router.post('/topics/:id/progress', requirePerm('topics.complete'), requireRole(
   if (topic.school_code !== student.school_code || (topic.class_name && topic.class_name !== student.class_name)) {
     return res.status(403).json({ error: 'This topic is not available to you' });
   }
-  if (isPrimary2MislabelledP6Topic(topic) || isPrimary3UnsubstantiatedTopic(topic) || isPrimary5UnsubstantiatedTopic(topic)) {
+  if (isPrimary2MislabelledP6Topic(topic) || isPrimary3UnsubstantiatedTopic(topic) || isPrimary5UnsubstantiatedTopic(topic) || isPrimary6UnsubstantiatedTopic(topic)) {
     return res.status(404).json({ error: 'Topic not found' });
   }
   const primary4ProgressDelivery = resolvePrimary4SourceDelivery(topic);
