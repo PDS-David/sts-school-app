@@ -1,4 +1,5 @@
 name: Primary 2 legacy curriculum intake
+# Triggered only for isolated P2 source evidence; production writes are never performed.
 
 on:
   push:
