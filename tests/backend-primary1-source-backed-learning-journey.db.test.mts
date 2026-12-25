@@ -37,11 +37,13 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
   let subjectId: number | undefined;
   let createdSubject = false;
   let practiceSetId: string | undefined;
+  const practiceSetIds: string[] = [];
   let server: Server | undefined;
   let aiServer: Server | undefined;
   const previousAiServiceUrl = process.env.AI_AGENT_SERVICE_URL;
   let lessonGenerationCalls = 0;
   let practiceGenerationCalls = 0;
+  const practicePrompts: string[] = [];
   let lessonPrompt = '';
 
   try {
@@ -163,6 +165,7 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
           } else if (payload.task === 'generate-questions') {
             practiceGenerationCalls += 1;
             const prompt = String(payload.prompt ?? '');
+            practicePrompts.push(prompt);
             const conceptsMatch = prompt.match(/Allowed concept labels \(use exact labels\):\s*(\[[\s\S]*?\])\s*Weak concepts from this student's previous practice:/);
             const targetsMatch = prompt.match(/Per-concept adaptive targets:\s*(\[[\s\S]*?\])\s*Class:/);
             if (!conceptsMatch || !targetsMatch) throw new Error('Practice prompt omitted verified concepts or adaptive targets.');
@@ -248,12 +251,13 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
       subject_name: registeredSubject, topic_title: registeredTitle,
     });
     assert.equal(practiceResponse.status, 201);
-    const practicePayload = await practiceResponse.json() as { set: { id: string }; questions: Array<{ id: string }> };
+    const practicePayload = await practiceResponse.json() as { set: { id: string }; questions: Array<{ id: string; concept: string }> };
     practiceSetId = practicePayload.set.id;
+    practiceSetIds.push(practiceSetId);
     assert.equal(practicePayload.questions.length, 5);
 
     const submitResponse = await post(`${started.baseUrl}/class-practice/sets/${practiceSetId}/submit`, {
-      answers: practicePayload.questions.map(question => ({ question_id: question.id, answer: 'A' })),
+      answers: practicePayload.questions.map((question, index) => ({ question_id: question.id, answer: index < 3 ? 'A' : 'B' })), 
     });
     assert.equal(submitResponse.status, 200);
     const firstResult = await submitResponse.json() as {
@@ -287,6 +291,7 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
     assert.ok(secondPracticePayload.questions.every(item => item.concept === weakConcept));
     assert.ok(practicePrompts[1].includes(weakConcept), 'weak-area context is included in the next generation prompt');
     practiceSetId = secondPracticePayload.set.id;
+    practiceSetIds.push(practiceSetId);
     const secondSubmitResponse = await post(`${started.baseUrl}/class-practice/sets/${practiceSetId}/submit`, {
       answers: secondPracticePayload.questions.map(question => ({ question_id: question.id, answer: 'A' })),
     });
@@ -345,7 +350,7 @@ test('authenticated Primary 1 learner journey for live topic 636 is grounded in 
     }
     if (previousAiServiceUrl === undefined) delete process.env.AI_AGENT_SERVICE_URL;
     else process.env.AI_AGENT_SERVICE_URL = previousAiServiceUrl;
-    if (practiceSetId) await query('DELETE FROM class_practice_sets WHERE id=$1', [practiceSetId]);
+    for (const setId of practiceSetIds) await query('DELETE FROM class_practice_sets WHERE id=$1', [setId]);
     if (studentId) {
       await query('DELETE FROM topic_completions WHERE topic_id=$1', [topicId]);
       await query('DELETE FROM curriculum_generated_lessons WHERE topic_id=$1', [topicId]);
