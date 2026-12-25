@@ -40,7 +40,18 @@ The current source-coverage baseline identifies four P2 source cells with no ret
 
 These remain unresolved. Recover the original documents or obtain the owner's explicit confirmation that the subject is not offered in that term. Do not fill them with NERDC topics, copied content from another class, or invented weekly material.
 
-The 49-member source register reconciles to 30 canonical live source buckets (261 published topic rows), 17 byte-identical archive-member aliases and two excluded PHE duplicate files. The member-level verification script `scripts/verify-primary2-source-archive.py` now checks the 52-entry archive, all 49 document hashes, and these reconciliation totals. Its GitHub Actions run is still pending; the earlier run verifies the outer archive SHA and ZIP integrity only.
+The 49-member source register reconciles to 30 canonical live source buckets (261 published topic rows), 17 byte-identical archive-member aliases and two excluded PHE duplicate files.
+
+### Duplicate-source handling
+
+- **Same-class duplicates:** 17 byte-identical archive-member aliases are mapped to one canonical source file each. They must not create additional topic rows.
+- **PHE:** the two PRY 2 PHE 3RD TERM.docx copies are excluded because they duplicate the retained Primary 1 PHE Second-Term source. The distinct, correctly named P2 source phe basic two.doc remains the P2 Third-Term source.
+- **Mathematics:** the P2 Third-Term file is byte-identical to PRY 1 MATHS 2ND TERM.doc. Current importer resolution excludes the P1 copy and retains the already-published P2 source.
+- **Social Studies:** the P2 Third-Term SOS PRIMARY 2 THIRD TERM.docx is byte-identical to the two P6 Third-Term copies. Current importer resolution excludes the P6 copies and retains the P2 source; P2 also has a separate, distinct Third-Term source stream.
+
+The shared PRIMARY1_6_SOURCE_INVENTORY.json still labels the Mathematics and Social Studies cross-class groups OWNER_DECISION_REQUIRED, despite the code-level exclusions above. This P2-only workstream does not rewrite P1/P6 source inventory records. Obtain owner confirmation before changing those shared inventory statuses or declaring the cross-class duplicate decisions fully closed.
+
+The member-level verification script `scripts/verify-primary2-source-archive.py` now checks the 52-entry archive, all 49 document hashes, and these reconciliation totals. Its GitHub Actions run is still pending; the earlier run verifies the outer archive SHA and ZIP integrity only.
 
 The P2-specific live verification script `backend/src/db/primary2/verifyLegacyCurriculum.ts` runs a repeatable, read-only database transaction and compares the current P2 rows with the 261-row crosswalk. It verifies IDs, subject, term, order, titles, source filenames, source-reference presence/length and optional metadata. It reports the four source gaps and cannot write to the database. It has not yet been run against production.
 
