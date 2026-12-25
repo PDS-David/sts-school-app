@@ -32,7 +32,7 @@ A dash means the crosswalk has no published rows for that subject/term bucket; i
 
 ## Separate NERDC reference curriculum
 
-The revised NERDC Primary 2 source-status register records 11 topic/outcome-verified subject options (125 topics across nine owner-uploaded bundles, plus separately recovered CCA 18 and Social and Citizenship Studies 22 topic sources) and two options without retrieved source binaries (Igbo and optional Arabic). NERDC does not specify school-term allocation. These records must remain separate from the legacy three-term curriculum and may only be staged as read-only student reference material through the existing NERDC preview mechanism. They must not replace or activate the legacy curriculum.
+The revised NERDC Primary 2 source-status register now has **11 topic/outcome-verified bundles (165 topics)**: nine existing bundles (125 topics) plus the committed `P2_CCA` bundle (18 topics) and `P2_SOCIAL_CITIZENSHIP` bundle (22 topics). Each bundle has per-topic source material, learning outcomes and page provenance. The two source options without retrieved binaries are Igbo and optional Arabic. The required one-Nigerian-language choice is covered by the verified Yoruba and Hausa bundles. NERDC does not specify school-term allocation. The staging importer now supports all 11 P2 bundles and has an exact `--class "Primary 2"` filter so a read-only staging plan or later approved staging operation can be limited to P2. These records remain separate from the legacy three-term curriculum and may only appear through the read-only student NERDC preview after explicit staging; they must not replace or activate the legacy curriculum. No production staging operation has been executed in this work.
 
 ## Acceptance conditions
 
