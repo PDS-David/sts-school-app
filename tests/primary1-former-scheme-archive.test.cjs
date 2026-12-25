@@ -50,9 +50,9 @@ test('final Primary 1 former-scheme archive reconciliation has corrected source 
   assert.equal(row.unrepresented_count,'1');
  }
  const ccaOverride=fs.readFileSync(path.join(__dirname,'..','backend','src','db','primarySourceTextOverrides.ts'),'utf8');
- assert.match(ccaOverride,/sourceSha256: "a10e6c04693f1a7a9db26634a7c6ebebb22ffc839d006bde4757574b40ddd338"/);
- assert.match(ccaOverride,/extractedTextSha256: "e7e0eed1b81ce5bd9579202c30eab9cb0a068394d293cb8abfd8eb0148ff8698"/);
- assert.match(ccaOverride,/recoveredWeekBlockCount: 5/);
+ assert.match(ccaOverride,/"sourceSha256": "a10e6c04693f1a7a9db26634a7c6ebebb22ffc839d006bde4757574b40ddd338"/);
+ assert.match(ccaOverride,/"extractedTextSha256": "e7e0eed1b81ce5bd9579202c30eab9cb0a068394d293cb8abfd8eb0148ff8698"/);
+ assert.match(ccaOverride,/"recoveredWeekBlockCount": 5/);
  assert.match(ccaOverride,/Topic: Meaning of craft/);
  assert.match(ccaOverride,/Topic: Drawing of different craft items/);
  const audit=read('ALTERNATIVE_SCHEME_PRIMARY1_ARCHIVE_AUDIT_FINAL.md');
