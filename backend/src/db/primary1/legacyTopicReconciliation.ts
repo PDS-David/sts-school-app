@@ -337,7 +337,7 @@ FROM jsonb_to_recordset(
   source_sha256 text
 );
 
-DO $
+DO $p1_preflight$
 DECLARE has_question_bank_link boolean := false;
 BEGIN
   IF (SELECT count(*) FROM topics WHERE school_code=${schoolCode} AND class_name=${className}) <> ${options.expectedClassRowsBefore} THEN
@@ -433,9 +433,9 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Primary 1 reconciliation blocked: a planned insert order index is already occupied.';
   END IF;
-END $$;
+END $p1_preflight$;
 
-DO $$
+DO $
 DECLARE affected integer;
 BEGIN
   UPDATE topics t
