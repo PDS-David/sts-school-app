@@ -43,7 +43,7 @@ test('JSS2 preview contains every fingerprinted NERDC subject with a verified co
   assert.equal(totalTopics, 307);
 });
 
-test('JSS2 missing-source register distinguishes five extracted trade sources from four open listing gaps', async () => {
+test('JSS2 missing-source register distinguishes the one unresolved trade slot from non-listed subject options', async () => {
   const csv = await readFile(new URL('../docs/curriculum/jss1-jss2-revised/MISSING_SOURCE_REGISTER.csv', import.meta.url), 'utf8');
   const rows = csv.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
   const rowFor = (id: string) => rows.find(row => row[0] === 'JSS2' && row[1] === id);
@@ -54,6 +54,9 @@ test('JSS2 missing-source register distinguishes five extracted trade sources fr
   for (const id of ['IGBO', 'FRENCH', 'ARABIC']) {
     assert.equal(rowFor(id)?.[8], 'NOT_LISTED_ON_OFFICIAL_JSS2_SUBJECT_INDEX', id);
   }
+  const slotFiveProbe = await readFile(new URL('../docs/curriculum/jss1-jss2-revised/extraction/trades/JSS2_TRADE_5_PROBE.txt', import.meta.url), 'utf8');
+  assert.match(slotFiveProbe, /HTTP status: 200/);
+  assert.match(slotFiveProbe, /no directly published PDF returned/);
 });
 
 test('every JSS2 preview topic is present in its fingerprint-matched source TOC evidence', async () => {
