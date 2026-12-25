@@ -81,6 +81,19 @@ const TOPIC_OVERRIDES = new Map<string, Map<string, string>>([
   ['THIRD TERM PRY 3 COMPUTER PRY   3.doc', new Map([
     ['9&10', 'Floppy Disk/Diskette'],
   ])],
+  // These exact source headings wrap across lines in the verified PDF text
+  // extraction. Normalize only the title; retain the original source block.
+  ['PRY 1 BASIC SCI IST TERM.doc', new Map([
+    ['9', 'Types of soil'],
+  ])],
+  ['PRY 1 CCA IST TERM.doc', new Map([
+    ['6&8', 'Types of craft'],
+  ])],
+  // Week 10's source Topic field says ENERGY, while its lesson subtopic is
+  // Generating energy. The latter is the actual teachable lesson title.
+  ['PRY 1 Basci tech. third term.doc', new Map([
+    ['10', 'Generating energy'],
+  ])],
 ]);
 
 const DROP_ORPHAN_WEEKS = new Map<string, Set<string>>([
