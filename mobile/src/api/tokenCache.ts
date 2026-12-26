@@ -25,7 +25,8 @@ export function createCachedStore(store: KeyValueStore): KeyValueStore {
       const version = versions.get(key);
       const value = await store.get(key);
       // "Not found" is not remembered: the start-up migration may still add it.
-      if (value !== null && versions.get(key) === version) memory.set(key, value);
+      // A save that finished while we were reading is newer than what we read.
+      if (value !== null && !memory.has(key) && versions.get(key) === version) memory.set(key, value);
       const newer = memory.get(key);
       return newer !== undefined ? newer : value;
     },

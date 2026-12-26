@@ -66,3 +66,20 @@ test('a missing token is looked up again, so a later migration is seen', async (
   store.data.set('t', 'migrated');
   assert.equal(await cached.get('t'), 'migrated');
 });
+
+test('a read that started during a save cannot replace the newly saved token', async () => {
+  let stored = 'old';
+  const read = gate();
+  const write = gate();
+  const cached = createCachedStore({
+    async get() { const value = stored; await read.wait; return value; },
+    async set(_key, value) { await write.wait; stored = value; },
+    async remove() {},
+  });
+  const saving = cached.set('t', 'new');
+  const reading = cached.get('t'); // sees the old value, finishes after the save
+  write.open(); await saving;
+  read.open();
+  assert.equal(await reading, 'new');
+  assert.equal(await cached.get('t'), 'new');
+});
