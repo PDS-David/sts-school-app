@@ -12,7 +12,7 @@ type PreviewTopic = {
   theme?: string | null;
   official_page: string;
   pdf_printed_page?: string | null;
-  learning_outcome: string;
+  learning_outcome?: string | null;
   registered_learning_outcome?: string | null;
 };
 
@@ -22,7 +22,7 @@ type PreviewSubject = {
   source_id: string;
   source_title: string;
   edition: string;
-  source_url: string;
+  source_url?: string | null;
   source_sha256: string;
   topics: PreviewTopic[];
 };
@@ -113,8 +113,12 @@ export default function NerdcPreviewScreen() {
                     <Text style={styles.topicTitle}>{topic.title}</Text>
                   </View>
                   {!!topic.theme && <Text style={styles.themeText}>Theme: {topic.theme}</Text>}
-                  <Text style={styles.outcomeLabel}>Learning outcome</Text>
-                  <Text style={styles.bodyText}>{topic.learning_outcome}</Text>
+                  {!!topic.learning_outcome && (
+                    <>
+                      <Text style={styles.outcomeLabel}>Learning outcome</Text>
+                      <Text style={styles.bodyText}>{topic.learning_outcome}</Text>
+                    </>
+                  )}
                   {!!topic.registered_learning_outcome && topic.registered_learning_outcome !== topic.learning_outcome && (
                     <>
                       <Text style={styles.outcomeLabel}>Registered outcome</Text>
