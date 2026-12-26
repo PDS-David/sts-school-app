@@ -377,3 +377,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# PDF text extraction is deterministic; image-only subjects remain explicitly held for OCR.
