@@ -738,13 +738,50 @@ router.post('/nerdc/topics/:sourceId/:topicIndex/assessment', curriculumLessonLi
     }
     const graded = results as NonNullable<(typeof results)[number]>[];
     const score = graded.filter(result => result.correct).length;
+    const percentage = Math.round((score / questions.length) * 100);
+    const missedQuestionIndexes = graded.filter(result => !result.correct).map(result => result.index);
+    const weakAreas = graded.filter(result => !result.correct).map(result => ({
+      question_index: result.index,
+      question: result.stem,
+      explanation: result.explanation,
+      topic_title: match.topic.title,
+    }));
+    const attempt = {
+      score,
+      total: questions.length,
+      percentage,
+      submitted_at: new Date().toISOString(),
+      results: graded,
+      missed_question_indexes: missedQuestionIndexes,
+    };
+    const progressKey = nerdcTopicProgressKey(className, sourceId, topicIndex, match.catalogue.source_sha256);
+    await query(
+      `INSERT INTO student_curriculum_lesson_progress
+         (student_id, lesson_key, class_name, subject_name, term_label, lesson_title, practice_attempts, weak_areas)
+       VALUES ($1,$2,$3,$4,$5,$6,jsonb_build_array($7::jsonb),$8::jsonb)
+       ON CONFLICT (student_id, lesson_key) DO UPDATE SET
+         practice_attempts = COALESCE(student_curriculum_lesson_progress.practice_attempts, '[]'::jsonb) || EXCLUDED.practice_attempts,
+         weak_areas = EXCLUDED.weak_areas`,
+      [
+        identity.student.id,
+        progressKey,
+        className,
+        match.catalogue.subject_name,
+        'Not assigned',
+        match.topic.title,
+        JSON.stringify(attempt),
+        JSON.stringify(weakAreas),
+      ],
+    );
     return res.json({
       ok: true,
       score,
       total: questions.length,
-      percentage: Math.round((score / questions.length) * 100),
+      percentage,
       results: graded,
-      missed_question_indexes: graded.filter(result => !result.correct).map(result => result.index),
+      missed_question_indexes: missedQuestionIndexes,
+      weak_areas: weakAreas,
+      submitted_at: attempt.submitted_at,
       cached_lesson: generated.cached,
     });
   } catch (error: any) {
@@ -772,15 +809,17 @@ router.post('/nerdc/topics/:sourceId/:topicIndex/progress', requireRole('student
   if (!match) return res.status(404).json({ error: 'Topic not found' });
   try {
     // TOC topics have no source-verified term assignment; do not apply a guessed term PIN.
-    const completedAt = await markPackageLessonCompleted(
-      identity.student.id,
-      nerdcTopicProgressKey(className, sourceId, topicIndex, match.catalogue.source_sha256),
-      className,
-      match.catalogue.subject_name,
-      'Not assigned',
-      match.topic.title,
+    const progressKey = nerdcTopicProgressKey(className, sourceId, topicIndex, match.catalogue.source_sha256);
+    const { rows } = await query(
+      `INSERT INTO student_curriculum_lesson_progress
+         (student_id, lesson_key, class_name, subject_name, term_label, lesson_title, completed_at)
+       VALUES ($1,$2,$3,$4,$5,$6,NOW())
+       ON CONFLICT (student_id, lesson_key) DO UPDATE SET
+         completed_at = COALESCE(student_curriculum_lesson_progress.completed_at, NOW())
+       RETURNING completed_at`,
+      [identity.student.id, progressKey, className, match.catalogue.subject_name, 'Not assigned', match.topic.title],
     );
-    return res.json({ completed: true, completed_at: completedAt });
+    return res.json({ completed: true, completed_at: rows[0]?.completed_at ?? null });
   } catch (error: any) {
     if (error?.code === '42P01') {
       return res.status(503).json({ error: 'Curriculum progress storage is not installed. Apply migration 0009 first.' });
