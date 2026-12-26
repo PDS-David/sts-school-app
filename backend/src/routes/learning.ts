@@ -678,6 +678,84 @@ router.post('/nerdc/topics/:sourceId/:topicIndex/lesson', curriculumLessonLimite
   }
 });
 
+router.post('/nerdc/topics/:sourceId/:topicIndex/assessment', curriculumLessonLimiter, requirePerm('topics.read'), requireRole('student'), async (req, res) => {
+  const identity = await resolveAuthenticatedStudent(req.user!);
+  if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
+  if (identity.student.school_code !== 'secondary') return res.status(404).json({ error: 'Topic not found' });
+  const className = normalizeSeniorClassName(identity.student.class_name);
+  if (!className) return res.status(404).json({ error: 'Topic not found' });
+  const viewerClasses = await resolveViewerClassNames(req.user!);
+  if (!Array.isArray(viewerClasses) || !viewerClasses.some(name => normalizeSeniorClassName(name) === className)) {
+    return res.status(404).json({ error: 'Topic not found' });
+  }
+  const sourceId = String(req.params.sourceId ?? '');
+  const topicIndex = Number(req.params.topicIndex);
+  const match = findNerdcStudentTopic(className, sourceId, topicIndex);
+  if (!match) return res.status(404).json({ error: 'Topic not found' });
+  const answers = req.body?.answers;
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers)) {
+    return res.status(400).json({ error: 'Submit one answer selection for every practice question.' });
+  }
+  try {
+    const generated = await getOrGenerateCurriculumLesson({
+      cacheKey: nerdcTopicLessonCacheKey(className, sourceId, topicIndex, match.catalogue.source_sha256),
+      input: {
+        className,
+        subject: match.catalogue.subject_name,
+        term: 'Not assigned',
+        topic: match.topic.title,
+        objectives: [match.topic.learning_outcome ?? match.topic.registered_learning_outcome].filter((value): value is string => typeof value === 'string' && !!value.trim()),
+        sourceMaterial: null,
+        mode: 'INSTRUCTION',
+      },
+      identity: { userId: req.user!.id, role: req.user!.role },
+    });
+    const questions = generated.lesson.practice_questions;
+    const allowed = new Set(questions.map((_, index) => String(index)));
+    if (Object.keys(answers).some(key => !allowed.has(key)) || Object.keys(answers).length !== questions.length) {
+      return res.status(400).json({ error: 'Answer every practice question exactly once.' });
+    }
+    const results = questions.map((question, index) => {
+      const raw = answers[String(index)];
+      const selected = Array.isArray(raw) ? raw : (typeof raw === 'string' ? [raw] : []);
+      const normalized = [...new Set(selected.map(value => String(value).toUpperCase()))];
+      if (!normalized.length || normalized.some(value => !['A', 'B', 'C', 'D'].includes(value))) {
+        return null;
+      }
+      const expected = question.correct_keys;
+      const correct = normalized.length === expected.length && expected.every(key => normalized.includes(key));
+      return {
+        index,
+        stem: question.stem,
+        selected_keys: normalized,
+        correct_keys: expected,
+        correct,
+        explanation: question.explanation,
+      };
+    });
+    if (results.some(result => result === null)) {
+      return res.status(400).json({ error: 'Each answer must select one or more valid options (A–D).' });
+    }
+    const graded = results as NonNullable<(typeof results)[number]>[];
+    const score = graded.filter(result => result.correct).length;
+    return res.json({
+      ok: true,
+      score,
+      total: questions.length,
+      percentage: Math.round((score / questions.length) * 100),
+      results: graded,
+      missed_question_indexes: graded.filter(result => !result.correct).map(result => result.index),
+      cached_lesson: generated.cached,
+    });
+  } catch (error: any) {
+    return res.status(error?.statusCode ?? 502).json({
+      ok: false,
+      error: error?.message ?? 'The topic assessment could not be marked. Please retry.',
+      code: 'CURRICULUM_ASSESSMENT_FAILED',
+    });
+  }
+});
+
 router.post('/nerdc/topics/:sourceId/:topicIndex/progress', requireRole('student'), requirePerm('topics.complete'), async (req, res) => {
   const identity = await resolveAuthenticatedStudent(req.user!);
   if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
