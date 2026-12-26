@@ -81,7 +81,7 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
   if (rows.length === 0 && uniqueStaticPackages.length > 0) {
     return res.json({
       mode: 'PREVIEW_ONLY',
-      notice: 'These are official NERDC topic references. You can generate AI study lessons from listed topics. Contents pages do not assign terms, so no term is guessed; your school's active timetable and assessment sequence remain unchanged.',
+      notice: "These are official NERDC topic references. You can generate AI study lessons from listed topics. Contents pages do not assign terms, so no term is guessed; your school's active timetable and assessment sequence remain unchanged.",
       class_name: student.class_name,
       subjects: uniqueStaticPackages.map((item, index) => withProgress({
         package_id: -(index + 1),
@@ -142,7 +142,7 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
 
   return res.json({
     mode: 'PREVIEW_ONLY',
-    notice: 'These are official NERDC topic references. You can generate AI study lessons from listed topics. Contents pages do not assign terms, so no term is guessed; your school's active timetable and assessment sequence remain unchanged.',
+    notice: "These are official NERDC topic references. You can generate AI study lessons from listed topics. Contents pages do not assign terms, so no term is guessed; your school's active timetable and assessment sequence remain unchanged.",
     class_name: student.class_name,
     subjects,
   });
