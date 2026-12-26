@@ -2767,40 +2767,33 @@ router.post('/assessments/:id/submit', requirePerm('assessments.take'), async (r
 
       // A new submission has no previous answer rows to delete.
 
-      // MCQ rows — final immediately, same as auto_score above.
-      for (const q of qRows) {
-        if (q.type !== 'mcq') continue;
-        const selected = answers[q.question_id] ?? null;
-        const correct = !!selected && q.correct_keys.includes(selected);
-        await client.query(
-          `INSERT INTO submission_answers(submission_id,question_id,question_type,selected_key,max_points,awarded_points,grading_status)
-           VALUES($1,$2,'mcq',$3,$4,$5,'auto')`,
-          [submission.id, q.question_id, selected, q.points, correct ? q.points : 0],
-        );
-      }
-
-      // Essay rows, in the same order as before (MCQ rows first, then essays).
-      for (const g of gradedEssays) {
-        if (g.status === 'auto') {
-          await client.query(
-            `INSERT INTO submission_answers(submission_id,question_id,question_type,answer_text,max_points,awarded_points,grading_status)
-             VALUES($1,$2,'essay',$3,$4,0,'auto')`,
-            [submission.id, g.question_id, g.answer_text, g.points],
-          );
-        } else if (g.status === 'ai_graded') {
-          await client.query(
-            `INSERT INTO submission_answers(submission_id,question_id,question_type,answer_text,max_points,awarded_points,ai_suggested_points,ai_feedback,grading_status)
-             VALUES($1,$2,'essay',$3,$4,$5,$5,$6,'ai_graded')`,
-            [submission.id, g.question_id, g.answer_text, g.points, g.awarded, g.feedback],
-          );
-        } else {
-          await client.query(
-            `INSERT INTO submission_answers(submission_id,question_id,question_type,answer_text,max_points,grading_status)
-             VALUES($1,$2,'essay',$3,$4,'ai_unavailable')`,
-            [submission.id, g.question_id, g.answer_text, g.points],
-          );
-        }
-      }
+      // All answer rows in one statement: MCQ rows first (final immediately, same as
+      // auto_score above), then essays. An essay the AI could not mark keeps awarded_points NULL.
+      const answerRows = [
+        ...qRows.filter(q => q.type === 'mcq').map(q => {
+          const selected = answers[q.question_id] ?? null;
+          const correct = !!selected && q.correct_keys.includes(selected);
+          return { question_id: q.question_id, question_type: 'mcq', selected_key: selected, answer_text: null,
+            max_points: q.points, awarded_points: correct ? q.points : 0,
+            ai_suggested_points: null, ai_feedback: null, grading_status: 'auto' };
+        }),
+        ...gradedEssays.map(g => ({
+          question_id: g.question_id, question_type: 'essay', selected_key: null, answer_text: g.answer_text,
+          max_points: g.points,
+          awarded_points: g.status === 'auto' ? 0 : g.status === 'ai_graded' ? g.awarded : null,
+          ai_suggested_points: g.status === 'ai_graded' ? g.awarded : null,
+          ai_feedback: g.status === 'ai_graded' ? g.feedback : null,
+          grading_status: g.status === 'auto' || g.status === 'ai_graded' ? g.status : 'ai_unavailable',
+        })),
+      ];
+      await client.query(
+        `INSERT INTO submission_answers(submission_id,question_id,question_type,selected_key,answer_text,
+                                        max_points,awarded_points,ai_suggested_points,ai_feedback,grading_status)
+         SELECT $1, r.question_id, r.question_type, r.selected_key, r.answer_text,
+                r.max_points, r.awarded_points, r.ai_suggested_points, r.ai_feedback, r.grading_status
+           FROM jsonb_populate_recordset(NULL::submission_answers, $2::jsonb) AS r`,
+        [submission.id, JSON.stringify(answerRows)],
+      );
 
       const { rows: updated } = await client.query(
         `UPDATE submissions SET total_score=$2, fully_graded=$3 WHERE id=$1 RETURNING *`,

@@ -63,13 +63,15 @@ export async function saveAttendanceBulk(
 ): Promise<void> {
   await withTransaction(async (client) => {
     await assertWithinCurrentDaysOpened(client, entries, termId);
-    for (const entry of entries) {
-      await client.query(
-        `INSERT INTO attendance(student_id,term_id,days_present) VALUES($1,$2,$3)
-         ON CONFLICT(student_id,term_id) DO UPDATE SET days_present=$3`,
-        [entry.student_id, termId, entry.days_present],
-      );
-    }
+    // One statement for the whole batch. If a student is listed twice, the last value wins,
+    // as it did when rows were written one at a time.
+    const latest = new Map(entries.map(e => [e.student_id.toLowerCase(), e.days_present]));
+    await client.query(
+      `INSERT INTO attendance(student_id,term_id,days_present)
+       SELECT v.student_id, $2, v.days_present FROM unnest($1::uuid[], $3::int[]) AS v(student_id, days_present)
+       ON CONFLICT(student_id,term_id) DO UPDATE SET days_present=EXCLUDED.days_present`,
+      [[...latest.keys()], termId, [...latest.values()]],
+    );
   });
 }
 
