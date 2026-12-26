@@ -116,7 +116,7 @@ test('student NERDC preview returns only staged packages for the authenticated s
     };
     assert.equal(payload.mode, 'PREVIEW_ONLY');
     assert.equal(payload.class_name, className);
-    assert.match(payload.notice, /not the active school curriculum/i);
+    assert.match(payload.notice, /active timetable and assessment sequence remain unchanged/i);
     assert.equal(payload.subjects.length, 1, 'active packages and other classes/schools must not leak into the preview');
     assert.equal(payload.subjects[0].package_id, packageIds[0]);
     assert.equal(payload.subjects[0].subject_name, 'English Language');
@@ -255,7 +255,7 @@ test('Primary 2 NERDC preview exposes the 40 verified CCA and Social/Citizenship
     };
     assert.equal(payload.mode, 'PREVIEW_ONLY');
     assert.equal(payload.class_name, className);
-    assert.match(payload.notice, /not the active school curriculum/i);
+    assert.match(payload.notice, /active timetable and assessment sequence remain unchanged/i);
     assert.deepEqual(
       payload.subjects.map(subject => [subject.subject_name, subject.topics.length]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
       [['Cultural & Creative Arts', 18], ['Social and Citizenship Studies', 22]],
