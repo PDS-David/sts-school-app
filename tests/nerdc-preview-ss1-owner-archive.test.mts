@@ -39,5 +39,5 @@ test('SS1 owner archive catalogue remains preview-only and is combined with the 
   const route = await readFile(new URL('../backend/src/routes/nerdcPreview.ts', import.meta.url), 'utf8');
   assert.match(route, /SS1_NERDC_PREVIEW, \.\.\.SS1_OWNER_ARCHIVE_NERDC_PREVIEW/);
   assert.match(route, /mode: 'PREVIEW_ONLY'/);
-  assert.match(route, /not the active school curriculum/);
+  assert.match(route, /active timetable and assessment sequence remain unchanged/);
 });
