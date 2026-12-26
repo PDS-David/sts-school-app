@@ -26,7 +26,7 @@ test('SS1 owner archive adds 27 fingerprinted TOC catalogues to the read-only st
     item.topics.forEach((topic, index) => {
       assert.equal(topic.topic_index, index + 1);
       assert.ok(topic.title.trim().length > 0);
-      assert.ok(/^\\d+$/.test(topic.official_page));
+      assert.ok(/^\d+$/.test(topic.official_page));
       assert.ok(!('term_allocation' in topic));
       assert.ok(!('source_material' in topic));
     });
