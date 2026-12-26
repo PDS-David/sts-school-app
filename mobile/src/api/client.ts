@@ -34,6 +34,7 @@ import { shouldEnqueueOfflineWrite, isAccountSwitchCancellation } from '../offli
 import { replayOutbox } from '../offline/outboxReplay';
 import { isAttendanceRequestResolutionPending } from '../offline/attendanceConflicts';
 import { createBackendReadinessGate } from './backendReadiness';
+import { createTokenRefresher } from './tokenRefresh';
 
 // Kicked off once at module load (not awaited here) and awaited lazily by
 // the request interceptor below, so the very first request — and every
@@ -98,6 +99,15 @@ if (__DEV__) {
 }
 
 const api = axios.create({ baseURL: BASE_URL, timeout: 15000 });
+
+const refreshAccessToken = createTokenRefresher({
+  getAccessToken: () => getSecureItem('access_token'),
+  getRefreshToken: () => getSecureItem('refresh_token'),
+  requestRefresh: async (refreshToken) =>
+    (await axios.post(`${BASE_URL}/auth/refresh`, { refresh_token: refreshToken }, { timeout: 15000 })).data,
+  saveAccessToken: (token) => setSecureItem('access_token', token),
+  saveRefreshToken: (token) => setSecureItem('refresh_token', token),
+});
 
 
 // Render Free services can take about a minute to wake after idle. Probe the
@@ -204,17 +214,9 @@ api.interceptors.response.use(
     ) {
       original._retry = true;
       try {
-        const refresh = await getSecureItem('refresh_token');
-        if (!refresh) throw { __noRefreshToken: true };
-        const { data } = await axios.post(`${BASE_URL}/auth/refresh`, { refresh_token: refresh });
-        await setSecureItem('access_token', data.access_token);
-        // Compatibility with Prompt 2A: session refresh tokens rotate on every
-        // use, so the new one must replace the stored one or the next refresh
-        // would present a spent token. Legacy responses carry none; keep the old.
-        if (typeof data.refresh_token === 'string' && data.refresh_token) {
-          await setSecureItem('refresh_token', data.refresh_token);
-        }
-        original.headers.Authorization = `Bearer ${data.access_token}`;
+        const sentWith = String(original.headers?.Authorization ?? '').replace(/^Bearer /, '') || null;
+        const accessToken = await refreshAccessToken(sentWith);
+        original.headers.Authorization = `Bearer ${accessToken}`;
         return api(original);
       } catch (refreshErr: any) {
         // Only clear the session when the server actually rejected the
