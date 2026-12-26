@@ -813,6 +813,14 @@ router.post('/nerdc/topics/:sourceId/:topicIndex/progress', requireRole('student
   try {
     // TOC topics have no source-verified term assignment; do not apply a guessed term PIN.
     const progressKey = nerdcTopicProgressKey(className, sourceId, topicIndex, match.catalogue.source_sha256);
+    const { rows: attemptRows } = await query(
+      'SELECT practice_attempts FROM student_curriculum_lesson_progress WHERE student_id=$1 AND lesson_key=$2',
+      [identity.student.id, progressKey],
+    );
+    const attempts = Array.isArray(attemptRows[0]?.practice_attempts) ? attemptRows[0].practice_attempts : [];
+    if (attempts.length === 0) {
+      return res.status(409).json({ completed: false, error: 'Complete the topic practice assessment before marking this lesson complete.' });
+    }
     const { rows } = await query(
       `INSERT INTO student_curriculum_lesson_progress
          (student_id, lesson_key, class_name, subject_name, term_label, lesson_title, completed_at)
