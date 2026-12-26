@@ -151,8 +151,6 @@ def parse_topic_rows(page, text: str) -> list[dict]:
             if PAGE_TOKEN.fullmatch(token) and (page_x is None or float(word[0]) >= page_x - 25):
                 page_word = word
                 break
-        if page_word is None and page_x is not None:
-            continue
         upper_x = float(page_word[0]) - 2 if page_word else (page_x - 2 if page_x is not None else float("inf"))
         topic_words = [w for w in row if float(w[0]) >= topic_x - 4 and float(w[0]) < upper_x]
         title = " ".join(str(w[4]) for w in topic_words).strip()
