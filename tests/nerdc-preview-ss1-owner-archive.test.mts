@@ -22,7 +22,7 @@ test('SS1 owner archive adds 27 fingerprinted TOC catalogues to the read-only st
     assert.equal(source.klass, 'SS1');
     assert.equal(source.sha256, item.source_sha256);
     assert.equal(source.edition, item.edition);
-    assert.equal(item.topics.length, (item as any).topics.length);
+    assert.equal(item.topics.length, item.topic_count);
     item.topics.forEach((topic, index) => {
       assert.equal(topic.topic_index, index + 1);
       assert.ok(topic.title.trim().length > 0);
