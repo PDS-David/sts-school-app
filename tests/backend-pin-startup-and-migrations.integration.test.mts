@@ -125,7 +125,7 @@ test('npm start chain: bad PIN_PEPPER stops before any migration; valid pepper t
 
 // ── 0019 onward together, with legacy users present ──────────────────────────
 
-test('migrations 0019 through 0038 apply together, seed canonical secondary subjects, stage NERDC packages, and preserve existing users', async () => {
+test('migrations 0019 through 0039 apply together, seed canonical secondary subjects, stage NERDC packages, and preserve existing users', async () => {
   const db = await createDb();
   try {
     assert.equal(npm('db:bootstrap', db, { NODE_ENV: 'test' }).status, 0);
@@ -187,7 +187,7 @@ test('migrations 0019 through 0038 apply together, seed canonical secondary subj
     assert.equal(run.status, 0, `${run.stdout}${run.stderr}`);
     const applied = [...run.stdout.matchAll(/Applied (\d{4})/g)].map(m => m[1]);
     // The ledger is rewound to before 0019, so every later migration is pending too.
-    assert.deepEqual(applied, ['0019', '0020', '0021', '0022', '0023', '0024', '0025', '0026', '0027', '0028', '0029', '0030', '0031', '0032', '0033', '0034', '0035', '0036', '0037', '0038'], 'all pending authentication, reporting, catalogue, staged-curriculum, teacher-assignment, attendance-calendar, jurisdiction, learner-practice and NERDC preview-comment migrations apply in order');
+    assert.deepEqual(applied, ['0019', '0020', '0021', '0022', '0023', '0024', '0025', '0026', '0027', '0028', '0029', '0030', '0031', '0032', '0033', '0034', '0035', '0036', '0037', '0038', '0039'], 'all pending authentication, reporting, catalogue, staged-curriculum, teacher-assignment, attendance-calendar, jurisdiction, learner-practice and NERDC preview-comment migrations apply in order');
 
     await withDb(db, async c => {
       const versions = await ledger(c);
