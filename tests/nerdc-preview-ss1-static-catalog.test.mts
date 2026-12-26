@@ -49,5 +49,5 @@ test('SS1 catalogue stays a class-scoped reference-only feature', async () => {
   assert.match(route, /student\.class_name === 'SS1' \|\| student\.class_name === 'SS 1'[\s\S]*?SS1_NERDC_PREVIEW/);
   assert.match(route, /student\.class_name === 'SS1' \|\| student\.class_name === 'SS 1'\)/);
   assert.match(route, /mode: 'PREVIEW_ONLY'/);
-  assert.match(route, /not the active school curriculum/);
+  assert.match(route, /active timetable and assessment sequence remain unchanged/);
 });
