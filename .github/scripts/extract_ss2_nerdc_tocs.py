@@ -6,7 +6,7 @@ from pathlib import Path
 import fitz
 ROOT = Path("docs/curriculum/secondary/ss2/nerdc-2025")
 OUT = Path("docs/curriculum/secondary/ss2")
-HEADING = re.compile(r"\b(contents|table\s+of\s+contents|table\s+of\s+content)\b", re.I)
+HEADING = re.compile(r"^\s*(?:TABLE\s+OF\s+CONTENTS?|CONTENTS)\s*$", re.I | re.M)
 
 def main() -> None:
     records = []
