@@ -77,6 +77,9 @@ test('Nerdc topic lesson API generates from topic title only and leaves term una
   assert.match(route, /nerdcTopicProgressKey/);
   assert.match(route, /router\.post\('\/nerdc\/topics\/:sourceId\/:topicIndex\/assessment'/);
   assert.match(route, /missed_question_indexes/);
+  assert.match(route, /practice_attempts/);
+  assert.match(route, /weak_areas/);
+  assert.match(route, /completed_at = COALESCE/);
   const mobile = await readFile(new URL('../mobile/src/screens/student/NerdcPreviewScreen.tsx', import.meta.url), 'utf8');
   assert.match(mobile, /Submit and mark practice/);
   assert.match(mobile, /Retry missed questions/);
