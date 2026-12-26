@@ -580,6 +580,26 @@ router.post('/', requireRole('admin', 'teacher'), async (req, res) => {
   return res.json({ score: result.score });
 });
 
+/**
+ * Within one batch transaction, run each identical locking read once. A class batch repeats the same
+ * subject, term, class, lock and school-maxima reads for every student; the row locks taken by the
+ * first read are held until the transaction ends. Use for SELECTs only.
+ */
+function reuseReads(client: PoolClient): PoolClient {
+  const seen = new Map<string, Promise<unknown>>();
+  return {
+    query: (sql: string, params?: unknown[]) => {
+      const key = JSON.stringify([sql, params ?? []]);
+      let result = seen.get(key);
+      if (!result) {
+        result = client.query(sql, params);
+        seen.set(key, result);
+      }
+      return result;
+    },
+  } as unknown as PoolClient;
+}
+
 // ── POST /scores/bulk  (batch entry for a whole class) ────────────────────────
 router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
   const bodySchema = z.object({
@@ -596,13 +616,14 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
   // rolls back every upsert rather than leaving a partially marked class.
   const result = await withTransaction(async (client) => {
     const authCache = new Map<string, AuthorizationDecision>();
+    const reads = reuseReads(client);
     for (const score of scores) {
-      const scope = await validateScoreWriteScope(client, req.user!, score, authCache);
+      const scope = await validateScoreWriteScope(reads, req.user!, score, authCache);
       if ('error' in scope) {
         return { ok: false as const, status: scope.status, error: scope.error };
       }
 
-      const { rows: schRows } = await client.query(
+      const { rows: schRows } = await reads.query(
         'SELECT ca1_max, ca2_max, exam_max FROM schools WHERE code=$1 FOR SHARE',
         [scope.schoolCode],
       );
@@ -618,22 +639,27 @@ router.post('/bulk', requireRole('admin', 'teacher'), async (req, res) => {
 
     // All batch rows have passed scope and score validation before any write.
 
-    const saved = [];
-    for (const score of scores) {
-      const comps = componentsOf(score);
-      const grade = gradeOf(comps);
-      const { rows } = await client.query(
-        `INSERT INTO scores(student_id,subject_id,term_id,ca1,ca2,exam,grade,teacher_remark,entered_by,updated_at,class_name)
-         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,now(),(SELECT COALESCE((SELECT class_name FROM report_roster_memberships WHERE student_id=$1 AND status='active' ORDER BY joined_at DESC LIMIT 1), class_name) FROM students WHERE id=$1))
-         ON CONFLICT(student_id,subject_id,term_id)
-         DO UPDATE SET ca1=$4,ca2=$5,exam=$6,grade=$7,teacher_remark=$8,entered_by=$9,updated_at=now(),
-                       class_name=COALESCE(scores.class_name, EXCLUDED.class_name)
-         RETURNING *`,
-        [score.student_id, score.subject_id, score.term_id, comps.ca1, comps.ca2, comps.exam,
-         grade, score.teacher_remark ?? null, req.user!.id],
-      );
-      saved.push(rows[0]);
-    }
+    // One statement writes the whole batch; unnest keeps the submitted row order.
+    const comps = scores.map(componentsOf);
+    const { rows: saved } = await client.query(
+      `INSERT INTO scores(student_id,subject_id,term_id,ca1,ca2,exam,grade,teacher_remark,entered_by,updated_at,class_name)
+       SELECT v.student_id, v.subject_id, v.term_id, v.ca1, v.ca2, v.exam, v.grade, v.teacher_remark, $9::uuid, now(),
+              COALESCE((SELECT class_name FROM report_roster_memberships r WHERE r.student_id=v.student_id AND r.status='active' ORDER BY r.joined_at DESC LIMIT 1), st.class_name)
+         FROM unnest($1::uuid[], $2::int[], $3::int[], $4::numeric[], $5::numeric[], $6::numeric[], $7::text[], $8::text[])
+              WITH ORDINALITY AS v(student_id,subject_id,term_id,ca1,ca2,exam,grade,teacher_remark,position)
+         JOIN students st ON st.id=v.student_id
+        ORDER BY v.position
+       ON CONFLICT(student_id,subject_id,term_id)
+       DO UPDATE SET ca1=EXCLUDED.ca1,ca2=EXCLUDED.ca2,exam=EXCLUDED.exam,grade=EXCLUDED.grade,
+                     teacher_remark=EXCLUDED.teacher_remark,entered_by=EXCLUDED.entered_by,updated_at=now(),
+                     class_name=COALESCE(scores.class_name, EXCLUDED.class_name)
+       RETURNING *`,
+      [
+        scores.map(s => s.student_id), scores.map(s => s.subject_id), scores.map(s => s.term_id),
+        comps.map(c => c.ca1), comps.map(c => c.ca2), comps.map(c => c.exam), comps.map(gradeOf),
+        scores.map(s => s.teacher_remark ?? null), req.user!.id,
+      ],
+    );
     return { ok: true as const, saved };
   });
 
