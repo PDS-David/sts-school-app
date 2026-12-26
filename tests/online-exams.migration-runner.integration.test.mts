@@ -56,7 +56,7 @@ test('production migration runner applies the complete PostgreSQL 18 sequence th
     verifier=new Client({connectionString:target.toString()});
     await verifier.connect();
     const {rows}=await verifier.query('SELECT version,name FROM public.schema_migrations ORDER BY version');
-    assert.ok(expectedVersions.length>=38&&expectedVersions[0]==='0001'&&expectedVersions.at(-1)==='0038','the numbered sequence now includes migration 0038');
+    assert.ok(expectedVersions.length>=38&&expectedVersions[0]==='0001'&&expectedVersions.at(-1)==='0039','the numbered sequence now includes migration 0039');
     assert.deepEqual(rows.map((row:any)=>row.version),expectedVersions);
     assert.equal(rows.find((row:any)=>row.version==='0013')?.name,'0013_ai_class_practice.sql');
     assert.equal(rows.find((row:any)=>row.version==='0014')?.name,'0014_formal_online_examinations.sql');
