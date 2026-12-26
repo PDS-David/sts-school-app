@@ -64,7 +64,7 @@ export default function StudentLearningScreen({ navigation }: any) {
             <View style={styles.tileIcon}><Ionicons name="library" size={22} color={Colors.primary} /></View>
             <View style={{ flex: 1 }}>
               <Text style={styles.studyPlanTitle}>NERDC Curriculum Preview</Text>
-              <Text style={styles.studyPlanSub}>Browse staged NERDC topics — reference only, not active lessons</Text>
+              <Text style={styles.studyPlanSub}>Browse official NERDC topics and generate AI study lessons</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={Colors.textSub} />
           </Card>
