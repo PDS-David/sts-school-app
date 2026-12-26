@@ -24,6 +24,7 @@ export const SS1_OWNER_ARCHIVE_NERDC_PREVIEW = [...ownerArchiveA, ...ownerArchiv
   source_url: null,
   edition: item.edition,
   source_sha256: item.source_sha256,
+  topic_count: item.topic_count,
   topics: item.topics.map(([title, official_page], index) => ({
     topic_index: index + 1,
     title,
