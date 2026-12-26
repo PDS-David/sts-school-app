@@ -8,8 +8,6 @@ from __future__ import annotations
 import hashlib, json, re
 from pathlib import Path
 import fitz
-from PIL import Image
-import pytesseract
 
 ROOT = Path("docs/curriculum/secondary/ss2/nerdc-2025")
 OUT = Path("docs/curriculum/secondary/ss2")
@@ -51,11 +49,6 @@ SUBJECTS = {
  "NERDC-VA-SS2-curriculum.pdf": "Visual Arts",
 }
 
-def ocr_page(page) -> str:
-    pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
-    image = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-    return pytesseract.image_to_string(image, config="--psm 6")
-
 def manifest_hashes() -> dict[str, str]:
     manifest = ROOT / "SHA256SUMS"
     values: dict[str, str] = {}
@@ -68,55 +61,24 @@ def manifest_hashes() -> dict[str, str]:
 def toc_pages_for(doc) -> tuple[list[dict], bool]:
     texts = [doc[i].get_text("text", sort=True).strip() for i in range(min(len(doc), 35))]
     heading = next((i for i, value in enumerate(texts) if HEADING.search(value)), None)
-    used_ocr = False
     if heading is None:
-        best_page, best_text, best_score = None, "", 0
-        for i in range(min(len(doc), 22)):
-            ocr = ocr_page(doc[i])
-            score = sum(bool(re.search(r"\s(?:[0-9]{1,3}|[ivxlcdm]{1,8})\s*$", line, re.I)) for line in ocr.splitlines())
-            if HEADING.search(ocr):
-                texts[i] = ocr.strip()
-                heading = i
-                used_ocr = True
-                break
-            if score > best_score:
-                best_page, best_text, best_score = i, ocr, score
-        if heading is None and best_score >= 5 and best_page is not None:
-            texts[best_page] = best_text.strip()
-            heading = best_page
-            used_ocr = True
-        if heading is None:
-            for i in range(8, min(len(doc), 22)):
-                pix = doc[i].get_pixmap(matrix=fitz.Matrix(3, 3), alpha=False)
-                image = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-                ocr = pytesseract.image_to_string(image, config="--psm 4")
-                score = sum(bool(re.search(r"\s(?:[0-9]{1,3}|[ivxlcdm]{1,8})\s*$", line, re.I)) for line in ocr.splitlines())
-                if score >= 5:
-                    texts[i] = ocr.strip()
-                    heading = i
-                    used_ocr = True
-                    break
-    if heading is None:
-        return [], used_ocr
+        return [], False
     selected = []
     for i in range(heading, min(heading + 4, len(doc))):
-        value = texts[i] or doc[i].get_text("text", sort=True).strip()
+        value = texts[i]
         if i > heading and re.search(r"\bCURRICULUM\s+SSS?\s*[123]\b", value, re.I):
             break
         if i == heading or re.search(r"\b(?:PAGE\s+(?:NUMBER|NO\.?)|CLASS\s+LEVEL)\b", value, re.I):
-            if not value and not used_ocr:
-                value = doc[i].get_text("text", sort=True).strip()
             if value:
-                selected.append({"pdf_page": i + 1, "text": value, "ocr": used_ocr and not bool(doc[i].get_text("text").strip())})
+                selected.append({"pdf_page": i + 1, "text": value, "ocr": False})
         elif i > heading and not value.strip():
             continue
         elif i > heading:
-            # A continuation TOC page can omit its heading but retain topic rows.
             if re.search(r"\b(?:TOPIC|TOPICS)\b", value, re.I) and re.search(r"\b(?:PAGE|NUMBER|NO)\b", value, re.I):
                 selected.append({"pdf_page": i + 1, "text": value, "ocr": False})
             else:
                 break
-    return selected, used_ocr
+    return selected, False
 
 def parse_topic_rows(page, text: str) -> list[dict]:
     words = page.get_text("words", sort=True)
@@ -378,7 +340,7 @@ def main() -> None:
             "bytes": len(raw),
             "pdf_pages": len(doc),
             "toc_pdf_pages": [p["pdf_page"] for p in toc_pages],
-            "extraction_method": "OCR" if used_ocr else "TEXT",
+            "extraction_method": "TEXT" if toc_pages else "NO_TEXT",
             "topic_count": len(topics),
             "topics": [{"topic_index": i + 1, **topic} for i, topic in enumerate(topics)],
             "term_allocation": "NOT_ASSIGNED_FROM_TOC",
