@@ -49,3 +49,5 @@ def main() -> None:
         "ocr_required": sum(r["extraction_status"] == "NO_TEXT_OCR_REQUIRED" for r in records)}, indent=2))
 if __name__ == "__main__":
     main()
+
+# Keep the generated catalogue source-only; topic approval remains a separate review step.
