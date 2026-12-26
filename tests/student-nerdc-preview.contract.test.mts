@@ -32,6 +32,8 @@ test('student NERDC catalogue is authenticated, school-scoped and class-scoped w
   assert.match(handler, /SS1_OWNER_ARCHIVE_NERDC_PREVIEW/);
   assert.match(handler, /SS2_OWNER_ARCHIVE_NERDC_PREVIEW/);
   assert.match(handler, /student_curriculum_lesson_progress/);
+  assert.match(handler, /completed_at, practice_attempts, weak_areas/);
+  assert.match(handler, /last_practice/);
   assert.match(handler, /uniqueStaticPackages/);
   assert.match(handler, /source_sha256: item\.source_sha256/);
   assert.match(handler, /mode: 'PREVIEW_ONLY'/);
