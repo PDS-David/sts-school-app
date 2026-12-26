@@ -15,9 +15,9 @@ import { requireAuth, requirePerm, requireRole, denyTeacherAccess } from '../mid
 const router = Router();
 router.use(requireAuth, denyTeacherAccess);
 
-// This endpoint is intentionally separate from the active learning routes.
-// STAGED NERDC records are browsable for reference, but are not lesson,
-// assessment, sequencing, completion or learner-progress content.
+// This endpoint exposes official NERDC topic references, separately from the
+// school's active term sequence. Students may request AI study lessons through
+// the learning router; these references do not activate packages or assign terms.
 router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async (req, res) => {
   const { rows: studentRows } = await query(
     'SELECT id, school_code, class_name FROM students WHERE user_id=$1 AND deleted_at IS NULL LIMIT 1',
