@@ -107,5 +107,5 @@ test('JSS2 preview is class-scoped and remains a separate reference-only catalog
   assert.match(route, /student\.class_name === 'JSS 2' \|\| student\.class_name === 'JSS2'[\s\S]*?JSS2_NERDC_PREVIEW/);
   assert.match(route, /student\.class_name === 'JSS 2' \|\| student\.class_name === 'JSS2'\)/);
   assert.match(route, /mode: 'PREVIEW_ONLY'/);
-  assert.match(route, /not the active school curriculum/);
+  assert.match(route, /active timetable and assessment sequence remain unchanged/);
 });
