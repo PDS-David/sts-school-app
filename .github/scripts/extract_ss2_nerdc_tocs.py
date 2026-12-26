@@ -379,3 +379,5 @@ if __name__ == "__main__":
     main()
 
 # PDF text extraction is deterministic; image-only subjects remain explicitly held for OCR.
+
+# Text-only workflow avoids an OCR system dependency on the release runner.
