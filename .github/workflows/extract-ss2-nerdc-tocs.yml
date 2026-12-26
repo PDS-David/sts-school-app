@@ -9,7 +9,7 @@ permissions:
   contents: write
   pull-requests: read
 concurrency:
-  group: ss2-toc-extract-${{ github.ref }}
+  group: ss2-toc-extract-textonly-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   extract:
