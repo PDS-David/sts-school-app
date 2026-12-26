@@ -22,10 +22,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install OCR engine
-        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
-      - name: Install PDF text and OCR extractors
-        run: python -m pip install --disable-pip-version-check PyMuPDF==1.26.7 pytesseract Pillow
+      - name: Install PDF text extractor
+        run: python -m pip install --disable-pip-version-check PyMuPDF==1.26.7
       - name: Extract front-matter contents pages
         run: python .github/scripts/extract_ss2_nerdc_tocs.py
       - name: Commit extracted source text for review
