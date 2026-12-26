@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createCachedStore } from './tokenCache';
 
 // ── Why this file exists ───────────────────────────────────────────────────
 // access_token and refresh_token used to be stored with plain AsyncStorage,
@@ -20,19 +21,26 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // app's shipped target is Android/iOS via Expo Go / EAS build, not web.
 const isWeb = Platform.OS === 'web';
 
+const secureStore = createCachedStore({
+  get: (key) => SecureStore.getItemAsync(key),
+  set: (key, value) => SecureStore.setItemAsync(key, value),
+  remove: (key) => SecureStore.deleteItemAsync(key),
+});
+
 export async function setSecureItem(key: string, value: string): Promise<void> {
   if (isWeb) { await AsyncStorage.setItem(key, value); return; }
-  await SecureStore.setItemAsync(key, value);
+  await secureStore.set(key, value);
 }
 
 export async function getSecureItem(key: string): Promise<string | null> {
+  // Not cached on web: another browser tab can change the stored token.
   if (isWeb) return AsyncStorage.getItem(key);
-  return SecureStore.getItemAsync(key);
+  return secureStore.get(key);
 }
 
 export async function deleteSecureItem(key: string): Promise<void> {
   if (isWeb) { await AsyncStorage.removeItem(key); return; }
-  await SecureStore.deleteItemAsync(key);
+  await secureStore.remove(key);
 }
 
 // Found live: AuthContext.tsx's logout() called this with zero protection
