@@ -5,12 +5,6 @@ on:
       - 'docs/curriculum/secondary/ss2/nerdc-2025/**'
       - '.github/scripts/extract_ss2_nerdc_tocs.py'
       - '.github/workflows/extract-ss2-nerdc-tocs.yml'
-  pull_request:
-    types: [opened, synchronize, reopened]
-    paths:
-      - 'docs/curriculum/secondary/ss2/nerdc-2025/**'
-      - '.github/scripts/extract_ss2_nerdc_tocs.py'
-      - '.github/workflows/extract-ss2-nerdc-tocs.yml'
 permissions:
   contents: write
   pull-requests: read
@@ -44,4 +38,6 @@ jobs:
             exit 0
           fi
           git commit -m "docs(curriculum): extract SS2 NERDC contents pages"
+          git fetch origin "${BRANCH}"
+          git rebase "origin/${BRANCH}"
           git push origin "HEAD:${BRANCH}"
