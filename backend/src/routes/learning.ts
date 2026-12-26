@@ -785,6 +785,9 @@ router.post('/nerdc/topics/:sourceId/:topicIndex/assessment', curriculumLessonLi
       cached_lesson: generated.cached,
     });
   } catch (error: any) {
+    if (error?.code === '42P01') {
+      return res.status(503).json({ ok: false, error: 'Curriculum progress storage is not installed. Apply migration 0009 first.' });
+    }
     return res.status(error?.statusCode ?? 502).json({
       ok: false,
       error: error?.message ?? 'The topic assessment could not be marked. Please retry.',
