@@ -8,6 +8,8 @@ import { JSS2_NERDC_PREVIEW } from '../data/nerdcPreviewJSS2.js';
 import { SS1_NERDC_PREVIEW } from '../data/nerdcPreviewSS1.js';
 import { SS1_OWNER_ARCHIVE_NERDC_PREVIEW } from '../data/nerdcPreviewSS1OwnerArchive.js';
 import { SS2_NERDC_PREVIEW } from '../data/nerdcPreviewSS2.js';
+import { SS2_OWNER_ARCHIVE_NERDC_PREVIEW } from '../data/nerdcPreviewSS2OwnerArchive.js';
+import { findNerdcStudentTopic, nerdcTopicProgressKey, normalizeSeniorClassName } from '../services/nerdcStudentCatalog.js';
 import { requireAuth, requirePerm, requireRole, denyTeacherAccess } from '../middleware/auth.js';
 
 const router = Router();
@@ -47,14 +49,38 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
           : (student.class_name === 'SS1' || student.class_name === 'SS 1')
             ? [...SS1_NERDC_PREVIEW, ...SS1_OWNER_ARCHIVE_NERDC_PREVIEW].filter(item => item.class_name === 'SS1')
             : (student.class_name === 'SS2' || student.class_name === 'SS 2')
-              ? [...SS2_NERDC_PREVIEW].filter(item => item.class_name === 'SS2')
+              ? [...SS2_NERDC_PREVIEW, ...SS2_OWNER_ARCHIVE_NERDC_PREVIEW].filter(item => item.class_name === 'SS2')
               : [];
+  const seniorClass = normalizeSeniorClassName(student.class_name);
+  const completedKeys = new Set<string>();
+  if (seniorClass) {
+    try {
+      const { rows: progressRows } = await query(
+        'SELECT lesson_key FROM student_curriculum_lesson_progress WHERE student_id=$1 AND class_name=$2',
+        [student.id, seniorClass],
+      );
+      progressRows.forEach((row: any) => completedKeys.add(String(row.lesson_key)));
+    } catch (error: any) {
+      if (error?.code !== '42P01') throw error;
+    }
+  }
+  const withProgress = (item: any) => ({
+    ...item,
+    topics: item.topics.map((topic: any) => {
+      if (!seniorClass) return topic;
+      const match = findNerdcStudentTopic(seniorClass, item.source_id, Number(topic.topic_index));
+      if (!match) return topic;
+      const key = nerdcTopicProgressKey(seniorClass, item.source_id, Number(topic.topic_index), match.catalogue.source_sha256);
+      return { ...topic, completed: completedKeys.has(key) };
+    }),
+  });
+
   if (rows.length === 0 && staticPackages.length > 0) {
     return res.json({
       mode: 'PREVIEW_ONLY',
-      notice: 'These are source-verified NERDC curriculum topics for reference only. They are not the active school curriculum and do not affect lessons, assessments or progress.',
+      notice: 'These are official NERDC topic references. You can generate AI study lessons from listed topics. Contents pages do not assign terms, so no term is guessed; your school's active timetable and assessment sequence remain unchanged.',
       class_name: student.class_name,
-      subjects: staticPackages.map((item, index) => ({
+      subjects: staticPackages.map((item, index) => withProgress({
         package_id: -(index + 1),
         subject_name: item.subject_name,
         source_id: item.source_id,
@@ -63,7 +89,7 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
         source_url: item.source_url,
         source_sha256: item.source_sha256,
         topics: item.topics,
-      })),
+      }))),
     });
   }
   const subjects = rows.reduce((groups: any[], row: any) => {
@@ -98,7 +124,7 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
   if (student.class_name === 'Primary 4' || student.class_name === 'JSS 1' || student.class_name === 'JSS1' || student.class_name === 'JSS 2' || student.class_name === 'JSS2' || student.class_name === 'SS1' || student.class_name === 'SS 1' || student.class_name === 'SS2' || student.class_name === 'SS 2') {
     staticPackages.forEach((item, index) => {
       if (subjects.some((group: any) => group.source_id === item.source_id || group.subject_name === item.subject_name)) return;
-      subjects.push({
+      subjects.push(withProgress({
         package_id: -(100 + index),
         subject_name: item.subject_name,
         source_id: item.source_id,
@@ -107,13 +133,13 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
         source_url: item.source_url,
         source_sha256: item.source_sha256,
         topics: item.topics,
-      });
+      }));
     });
   }
 
   return res.json({
     mode: 'PREVIEW_ONLY',
-    notice: 'These are source-verified or reviewed NERDC curriculum topics for reference only. They are not the active school curriculum and do not affect lessons, assessments or progress.',
+    notice: 'These are official NERDC topic references. You can generate AI study lessons from listed topics. Contents pages do not assign terms, so no term is guessed; your school's active timetable and assessment sequence remain unchanged.',
     class_name: student.class_name,
     subjects,
   });
