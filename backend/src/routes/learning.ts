@@ -648,7 +648,7 @@ router.post('/nerdc/topics/:sourceId/:topicIndex/lesson', curriculumLessonLimite
         subject: match.catalogue.subject_name,
         term: 'Not assigned',
         topic: match.topic.title,
-        objectives: [],
+        objectives: [match.topic.learning_outcome ?? match.topic.registered_learning_outcome].filter((value): value is string => typeof value === 'string' && !!value.trim()),
         sourceMaterial: null,
         mode: 'INSTRUCTION',
       },
