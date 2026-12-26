@@ -51,11 +51,11 @@ test('Nerdc topic lesson API generates from topic title only and leaves term una
   const route = await readFile(new URL('../backend/src/routes/learning.ts', import.meta.url), 'utf8');
   assert.match(route, /router\.post\('\/nerdc\/topics\/:sourceId\/:topicIndex\/lesson'/);
   assert.match(route, /term: 'Not assigned'/);
-  assert.match(route, /objectives: \[\]/);
+  assert.match(route, /objectives: \[match\.topic\.learning_outcome/);
   assert.match(route, /sourceMaterial: null/);
   assert.match(route, /term_allocation: 'NOT_ASSIGNED_FROM_TOC'/);
   assert.match(route, /nerdcTopicProgressKey/);
-  assert.match(route, /router\\.post\\('\\/nerdc\\/topics\\/:sourceId\\/:topicIndex\\/assessment'/);
+  assert.match(route, /router\.post\('\/nerdc\/topics\/:sourceId\/:topicIndex\/assessment'/);
   assert.match(route, /missed_question_indexes/);
   const mobile = await readFile(new URL('../mobile/src/screens/student/NerdcPreviewScreen.tsx', import.meta.url), 'utf8');
   assert.match(mobile, /Submit and mark practice/);
