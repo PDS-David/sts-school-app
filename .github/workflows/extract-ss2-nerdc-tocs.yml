@@ -44,4 +44,4 @@ jobs:
             exit 0
           fi
           git commit -m "docs(curriculum): extract SS2 NERDC contents pages"
-          git push origin "HEAD:\${BRANCH}"
+          git push origin "HEAD:${BRANCH}"
