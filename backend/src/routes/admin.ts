@@ -3,7 +3,7 @@ import { Router } from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
 import { query, withTransaction } from '../db/pool.js';
-import { requireAuth, requireRole } from '../middleware/auth.js';
+import { requireAuth, requireRole, clearLearningAccessPolicyCache } from '../middleware/auth.js';
 import { auditContextFromRequest, auditInTransaction, auditStrict, verifyAuditLogIntegrity, AuditPersistenceError } from '../utils/audit.js';
 import { sendAdminLogEmail } from '../utils/email.js';
 import * as XLSX from 'xlsx';
@@ -136,6 +136,7 @@ router.put('/learning-access-settings', requireGlobalAdmin, async (req, res) => 
     return rows[0];
   });
 
+    clearLearningAccessPolicyCache();
     return res.json({ settings, effective: resolveLearningAccessPolicy(settings) });
   } catch (error: any) {
     if (error?.code === '42P01') return res.status(503).json({ error: 'Learning access settings are not installed. Apply migration 0008 first.' });

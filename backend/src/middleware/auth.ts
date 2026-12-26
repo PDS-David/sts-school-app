@@ -5,6 +5,7 @@ import { query } from '../db/pool.js';
 import { hydrateAuthUser } from '../utils/authClaims.js';
 import type { Role } from '../types/index.js';
 import { resolveLearningAccessPolicy } from '../utils/learningAccessPolicy.js';
+import { shortCache } from '../utils/shortCache.js';
 import { isUuid } from '../utils/authSessions.js';
 import { PENDING_APPROVAL_MESSAGE, PIN_SETUP_REQUIRED_MESSAGE, SESSION_ENDED_MESSAGE } from '../utils/authMessages.js';
 
@@ -50,7 +51,14 @@ function requestKey(req: Request): string {
 }
 
 
-export async function readLearningAccessPolicy() {
+// Read on every signed-in request but rarely changed, so it is kept for 30 seconds. Saving the
+// settings clears it on this server; other server copies catch up within that time. Off under
+// test, where the row is edited directly.
+const accessPolicyCache = shortCache(loadLearningAccessPolicy, () => (process.env.NODE_ENV === 'test' ? 0 : 30_000));
+export const readLearningAccessPolicy = () => accessPolicyCache.get();
+export const clearLearningAccessPolicyCache = () => accessPolicyCache.clear();
+
+async function loadLearningAccessPolicy() {
   try {
     const { rows } = await query(
       `SELECT free_launch_mode, term_pin_enforced, curriculum_sequence_enforced
