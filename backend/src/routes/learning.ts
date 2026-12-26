@@ -25,6 +25,7 @@ import { resolveSs1MathematicsDelivery, safeSs1MathematicsTopic, mathematicsAsse
 import { resolveAgriculturalScienceDelivery, resolveAgriculturalScienceSupplement, resolveAgriculturalScienceSourceProjection, safeAgriculturalScienceTopic, retireStaleAgriculturalScienceCache, retireStaleAgriculturalScienceSupplementCache, retireStaleAgriculturalScienceSourceCache, agriculturalScienceAssessmentDeliverable, agriculturalScienceWithdrawnAssessmentIds, agriculturalScienceAssetDeliverable } from '../utils/ss1AgriculturalScienceDeliveryCorrection.js';
 import { resolveEnglishDelivery, safeEnglishTopic, safeEnglishSupplementTopic, retireStaleEnglishCache, englishAssessmentDeliverable, englishWithdrawnAssessmentIds } from '../utils/ss1EnglishDeliveryCorrection.js';
 import { listStudentSs1Lessons, getStudentSs1Lesson, listStudentSs1Assets, readStudentSs1Asset, studentSs1LessonPreview, safeStudentSs1Lesson } from '../db/ss1/studentDelivery.js';
+import { findNerdcStudentTopic, nerdcTopicLessonCacheKey, nerdcTopicProgressKey, normalizeSeniorClassName } from '../services/nerdcStudentCatalog.js';
 import { listStudentSs23Units, listStudentSs23Subjects, getStudentSs23Unit, listStudentSs23Assets, readStudentSs23Asset, studentSs23UnitPreview, safeStudentSs23Unit, type Ss23ClassName } from '../db/ss23/studentDelivery.js';
 import { resolvePrimary4SourceDelivery, safePrimary4Topic, primary4WithdrawnAssessmentIds, primary4AssessmentDeliverable, retireStalePrimary4Cache } from '../utils/primary4Delivery.js';
 import { isPrimary2MislabelledP6Topic, isPrimary2SiblingGroundedTopic } from '../utils/primary2MvpDelivery.js';
@@ -620,6 +621,94 @@ router.get('/ss23/assets/:assetId', requirePerm('topics.read'), async (req, res)
   if (result.asset.media_type === 'image/svg+xml') res.set('Content-Security-Policy', "default-src 'none'; sandbox");
   res.set('Cache-Control', 'private, no-store, max-age=0');
   return res.send(result.bytes);
+});
+
+// Official SS1/SS2 NERDC TOC topics can be studied without pretending that the TOC
+// assigns a term or changes the school's active sequence. The AI lesson is generated
+// from the established topic title only; no lesson text is copied from the PDF.
+router.post('/nerdc/topics/:sourceId/:topicIndex/lesson', curriculumLessonLimiter, requirePerm('topics.read'), requireRole('student'), async (req, res) => {
+  const identity = await resolveAuthenticatedStudent(req.user!);
+  if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
+  if (identity.student.school_code !== 'secondary') return res.status(404).json({ error: 'Topic not found' });
+  const className = normalizeSeniorClassName(identity.student.class_name);
+  if (!className) return res.status(404).json({ error: 'Topic not found' });
+  const viewerClasses = await resolveViewerClassNames(req.user!);
+  if (!Array.isArray(viewerClasses) || !viewerClasses.some(name => normalizeSeniorClassName(name) === className)) {
+    return res.status(404).json({ error: 'Topic not found' });
+  }
+  const sourceId = String(req.params.sourceId ?? '');
+  const topicIndex = Number(req.params.topicIndex);
+  const match = findNerdcStudentTopic(className, sourceId, topicIndex);
+  if (!match) return res.status(404).json({ error: 'Topic not found' });
+  try {
+    const result = await getOrGenerateCurriculumLesson({
+      cacheKey: nerdcTopicLessonCacheKey(className, sourceId, topicIndex, match.catalogue.source_sha256),
+      input: {
+        className,
+        subject: match.catalogue.subject_name,
+        term: 'Not assigned',
+        topic: match.topic.title,
+        objectives: [],
+        sourceMaterial: null,
+        mode: 'INSTRUCTION',
+      },
+      identity: { userId: req.user!.id, role: req.user!.role },
+    });
+    return res.json({
+      ok: true,
+      lesson: result.lesson,
+      cached: result.cached,
+      curriculum_reference: {
+        class_name: className,
+        subject_name: match.catalogue.subject_name,
+        source_id: match.catalogue.source_id,
+        source_title: match.catalogue.source_title,
+        edition: match.catalogue.edition,
+        source_sha256: match.catalogue.source_sha256,
+        official_page: match.topic.official_page ?? null,
+        term_allocation: 'NOT_ASSIGNED_FROM_TOC',
+      },
+    });
+  } catch (error: any) {
+    return res.status(error?.statusCode ?? 502).json({
+      ok: false,
+      error: error?.message ?? 'A complete lesson could not be generated. Please retry.',
+      code: 'CURRICULUM_LESSON_GENERATION_FAILED',
+    });
+  }
+});
+
+router.post('/nerdc/topics/:sourceId/:topicIndex/progress', requireRole('student'), requirePerm('topics.complete'), async (req, res) => {
+  const identity = await resolveAuthenticatedStudent(req.user!);
+  if ('status' in identity) return res.status(identity.status).json({ error: identity.error });
+  if (identity.student.school_code !== 'secondary') return res.status(404).json({ error: 'Topic not found' });
+  const className = normalizeSeniorClassName(identity.student.class_name);
+  if (!className) return res.status(404).json({ error: 'Topic not found' });
+  const viewerClasses = await resolveViewerClassNames(req.user!);
+  if (!Array.isArray(viewerClasses) || !viewerClasses.some(name => normalizeSeniorClassName(name) === className)) {
+    return res.status(404).json({ error: 'Topic not found' });
+  }
+  const sourceId = String(req.params.sourceId ?? '');
+  const topicIndex = Number(req.params.topicIndex);
+  const match = findNerdcStudentTopic(className, sourceId, topicIndex);
+  if (!match) return res.status(404).json({ error: 'Topic not found' });
+  try {
+    // TOC topics have no source-verified term assignment; do not apply a guessed term PIN.
+    const completedAt = await markPackageLessonCompleted(
+      identity.student.id,
+      nerdcTopicProgressKey(className, sourceId, topicIndex, match.catalogue.source_sha256),
+      className,
+      match.catalogue.subject_name,
+      'Not assigned',
+      match.topic.title,
+    );
+    return res.json({ completed: true, completed_at: completedAt });
+  } catch (error: any) {
+    if (error?.code === '42P01') {
+      return res.status(503).json({ error: 'Curriculum progress storage is not installed. Apply migration 0009 first.' });
+    }
+    throw error;
+  }
 });
 
 // ════════════════════════════════════════════════════════
