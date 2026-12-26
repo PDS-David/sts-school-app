@@ -14,6 +14,7 @@ type PreviewTopic = {
   pdf_printed_page?: string | null;
   learning_outcome?: string | null;
   registered_learning_outcome?: string | null;
+  completed?: boolean;
 };
 
 type PreviewSubject = {
@@ -35,6 +36,15 @@ export default function NerdcPreviewScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [generatingTopicKey, setGeneratingTopicKey] = useState<string | null>(null);
+  const [generatedTopicKey, setGeneratedTopicKey] = useState<string | null>(null);
+  const [generatedLesson, setGeneratedLesson] = useState<any | null>(null);
+  const [generationError, setGenerationError] = useState('');
+  const [generationErrorKey, setGenerationErrorKey] = useState<string | null>(null);
+  const [savingTopicKey, setSavingTopicKey] = useState<string | null>(null);
+  const [progressError, setProgressError] = useState('');
+  const [progressErrorKey, setProgressErrorKey] = useState<string | null>(null);
+  const [revealedQuestions, setRevealedQuestions] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async () => {
     setError('');
@@ -50,6 +60,59 @@ export default function NerdcPreviewScreen() {
       setRefreshing(false);
     }
   }, []);
+
+  const makeTopicKey = (subject: PreviewSubject, topic: PreviewTopic) => `${subject.source_id}:${topic.topic_index}`;
+
+  const generateTopicLesson = async (subject: PreviewSubject, topic: PreviewTopic) => {
+    const key = makeTopicKey(subject, topic);
+    setGeneratingTopicKey(key);
+    setGenerationError('');
+    setGenerationErrorKey(null);
+    setProgressError('');
+    setGeneratedTopicKey(null);
+    setGeneratedLesson(null);
+    setRevealedQuestions({});
+    try {
+      const { data } = await api.post(
+        `/learning/nerdc/topics/${encodeURIComponent(subject.source_id)}/${topic.topic_index}/lesson`,
+        undefined,
+        { timeout: 90_000, _skipOfflineQueue: true } as any,
+      );
+      if (!data?.ok || !data.lesson) throw new Error(data?.error ?? 'The AI lesson could not be generated.');
+      setGeneratedTopicKey(key);
+      setGeneratedLesson(data.lesson);
+    } catch (e: any) {
+      setGenerationError(e?.response?.data?.error ?? e?.message ?? 'The AI lesson could not be generated. Check your connection and retry.');
+      setGenerationErrorKey(key);
+    } finally {
+      setGeneratingTopicKey(null);
+    }
+  };
+
+  const markTopicComplete = async (subject: PreviewSubject, topic: PreviewTopic) => {
+    const key = makeTopicKey(subject, topic);
+    if (topic.completed || savingTopicKey) return;
+    setSavingTopicKey(key);
+    setProgressError('');
+    setProgressErrorKey(null);
+    try {
+      const { data } = await api.post(
+        `/learning/nerdc/topics/${encodeURIComponent(subject.source_id)}/${topic.topic_index}/progress`,
+        undefined,
+        { _skipOfflineQueue: true } as any,
+      );
+      if (!data?.completed) throw new Error('Progress was not confirmed by the server.');
+      setSubjects(current => current.map(item => item.source_id !== subject.source_id ? item : ({
+        ...item,
+        topics: item.topics.map(entry => entry.topic_index === topic.topic_index ? { ...entry, completed: true } : entry),
+      })));
+    } catch (e: any) {
+      setProgressError(e?.response?.data?.error ?? e?.message ?? 'Could not save lesson progress. Reconnect and try again.');
+      setProgressErrorKey(key);
+    } finally {
+      setSavingTopicKey(null);
+    }
+  };
 
   useFocusEffect(useCallback(() => {
     setLoading(true);
@@ -67,10 +130,10 @@ export default function NerdcPreviewScreen() {
         <Card style={styles.noticeCard}>
           <View style={styles.noticeHeading}>
             <Ionicons name="information-circle" size={21} color={Colors.primary} />
-            <Text style={styles.noticeTitle}>Reference preview only</Text>
+            <Text style={styles.noticeTitle}>Official curriculum reference and AI study</Text>
           </View>
           <Text style={styles.noticeText}>
-            {notice || 'These NERDC topics are for reference only. They are not the active school curriculum.'}
+            {notice || 'These are official NERDC topic references. Choose the subjects you study and generate an AI lesson from a listed topic. The source contents pages do not assign terms, so the app will not guess a term or change your school\'s active sequence.'}
           </Text>
           {!!className && <Text style={styles.classText}>Your class: {className}</Text>}
         </Card>
@@ -106,30 +169,83 @@ export default function NerdcPreviewScreen() {
                 </View>
                 <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={20} color={Colors.textSub} />
               </Pressable>
-              {expanded && subject.topics.map((topic) => (
-                <View key={topic.topic_index} style={styles.topic}>
-                  <View style={styles.topicHeading}>
-                    <Text style={styles.topicNumber}>{topic.topic_index}.</Text>
-                    <Text style={styles.topicTitle}>{topic.title}</Text>
+              {expanded && subject.topics.map((topic) => {
+                const key = makeTopicKey(subject, topic);
+                const showLesson = generatedTopicKey === key && !!generatedLesson;
+                return (
+                  <View key={topic.topic_index} style={styles.topic}>
+                    <View style={styles.topicHeading}>
+                      <Text style={styles.topicNumber}>{topic.topic_index}.</Text>
+                      <Text style={styles.topicTitle}>{topic.title}</Text>
+                    </View>
+                    {!!topic.theme && <Text style={styles.themeText}>Theme: {topic.theme}</Text>}
+                    {!!topic.learning_outcome && (
+                      <>
+                        <Text style={styles.outcomeLabel}>Learning outcome</Text>
+                        <Text style={styles.bodyText}>{topic.learning_outcome}</Text>
+                      </>
+                    )}
+                    {!!topic.registered_learning_outcome && topic.registered_learning_outcome !== topic.learning_outcome && (
+                      <>
+                        <Text style={styles.outcomeLabel}>Registered outcome</Text>
+                        <Text style={styles.bodyText}>{topic.registered_learning_outcome}</Text>
+                      </>
+                    )}
+                    <Text style={styles.pageText}>
+                      Official page {topic.official_page || 'not listed'} · Term not assigned by source
+                    </Text>
+                    <Btn
+                      label={topic.completed ? 'Review AI lesson' : 'Generate AI lesson'}
+                      onPress={() => { void generateTopicLesson(subject, topic); }}
+                      loading={generatingTopicKey === key}
+                      disabled={!!generatingTopicKey}
+                      style={{ marginTop: Spacing.sm }}
+                    />
+                    {generationErrorKey === key && !!generationError && <Text style={styles.errorText}>{generationError}</Text>}
+                    {showLesson && (
+                      <View style={styles.generatedLesson}>
+                        <Text style={styles.generatedTitle}>{generatedLesson.title}</Text>
+                        <Text style={styles.bodyText}>{generatedLesson.introduction}</Text>
+                        {generatedLesson.sections?.map((section: any, index: number) => (
+                          <View key={index} style={styles.generatedSection}>
+                            <Text style={styles.outcomeLabel}>{section.heading}</Text>
+                            <Text style={styles.bodyText}>{section.content}</Text>
+                          </View>
+                        ))}
+                        <Text style={styles.outcomeLabel}>Lesson recap</Text>
+                        <Text style={styles.bodyText}>{generatedLesson.summary}</Text>
+                        <Text style={styles.outcomeLabel}>Practice questions</Text>
+                        {generatedLesson.practice_questions?.map((question: any, index: number) => {
+                          const questionKey = `${key}:${index}`;
+                          return (
+                            <View key={questionKey} style={styles.practiceQuestion}>
+                              <Text style={styles.bodyText}>{index + 1}. {question.stem}</Text>
+                              {question.options?.map((option: any) => (
+                                <Text key={option.key} style={styles.optionText}>{option.key}. {option.text}</Text>
+                              ))}
+                              <Pressable onPress={() => setRevealedQuestions(current => ({ ...current, [questionKey]: !current[questionKey] }))}>
+                                <Text style={styles.revealText}>{revealedQuestions[questionKey] ? 'Hide answer' : 'Reveal answer and explanation'}</Text>
+                              </Pressable>
+                              {revealedQuestions[questionKey] && (
+                                <Text style={styles.bodyText}>Correct answer: {question.correct_keys?.join(', ')}. {question.explanation}</Text>
+                              )}
+                            </View>
+                          );
+                        })}
+                        <Btn
+                          label={topic.completed ? 'Lesson completed' : 'Mark lesson complete'}
+                          onPress={() => { void markTopicComplete(subject, topic); }}
+                          loading={savingTopicKey === key}
+                          disabled={!!topic.completed || !!savingTopicKey}
+                          variant={topic.completed ? 'outline' : 'primary'}
+                          style={{ marginTop: Spacing.md }}
+                        />
+                        {progressErrorKey === key && !!progressError && <Text style={styles.errorText}>{progressError}</Text>}
+                      </View>
+                    )}
                   </View>
-                  {!!topic.theme && <Text style={styles.themeText}>Theme: {topic.theme}</Text>}
-                  {!!topic.learning_outcome && (
-                    <>
-                      <Text style={styles.outcomeLabel}>Learning outcome</Text>
-                      <Text style={styles.bodyText}>{topic.learning_outcome}</Text>
-                    </>
-                  )}
-                  {!!topic.registered_learning_outcome && topic.registered_learning_outcome !== topic.learning_outcome && (
-                    <>
-                      <Text style={styles.outcomeLabel}>Registered outcome</Text>
-                      <Text style={styles.bodyText}>{topic.registered_learning_outcome}</Text>
-                    </>
-                  )}
-                  <Text style={styles.pageText}>
-                    Official page {topic.official_page}{topic.pdf_printed_page ? ' · PDF page ' + topic.pdf_printed_page : ''}
-                  </Text>
-                </View>
-              ))}
+                );
+              })}
             </Card>
           );
         })}
@@ -161,4 +277,11 @@ const styles = StyleSheet.create({
   themeText: { color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: 3 },
   outcomeLabel: { color: Colors.text, fontSize: Fonts.sizes.xs, fontWeight: '700', marginTop: Spacing.xs },
   pageText: { color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs },
+  generatedLesson: { marginTop: Spacing.md, padding: Spacing.sm, borderRadius: Radius.md, backgroundColor: Colors.background },
+  generatedTitle: { color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '700', marginBottom: Spacing.xs },
+  generatedSection: { marginTop: Spacing.sm },
+  practiceQuestion: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border, paddingTop: Spacing.sm, marginTop: Spacing.sm },
+  optionText: { color: Colors.text, fontSize: Fonts.sizes.xs, lineHeight: 19, marginLeft: Spacing.sm },
+  revealText: { color: Colors.primary, fontSize: Fonts.sizes.xs, fontWeight: '700', marginTop: Spacing.xs },
+  errorText: { color: Colors.error, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs },
 });
