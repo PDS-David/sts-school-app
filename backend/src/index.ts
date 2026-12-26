@@ -32,6 +32,7 @@ import { startBackupScheduler } from './utils/backup.js';
 import { pool } from './db/pool.js';
 import { installFatalProcessHandlers } from './utils/fatalProcessHandlers.js';
 import { uniqueViolationMessage } from './utils/dbUniqueErrors.js';
+import { compressReplies } from './middleware/compressReplies.js';
 import {
   assertRateLimitPostgresConfigured,
   createPostgresRateLimitStore,
@@ -51,6 +52,7 @@ app.set('trust proxy', 1);
 
 app.use(cors());
 app.use(helmet());
+app.use(compressReplies);
 app.use(express.json({ limit: '5mb' }));
 
 // Rate limiting on auth routes
