@@ -16,7 +16,7 @@
       13
     ],
     "extraction_method": "TEXT",
-    "topic_count": 23,
+    "topic_count": 27,
     "topics": [
       {
         "topic_index": 1,
@@ -155,10 +155,34 @@
         "title": "Anatomy and physiology of farm animals",
         "official_page": "24",
         "source_pdf_page": 13
+      },
+      {
+        "topic_index": 24,
+        "title": "Animal reproduction",
+        "official_page": null,
+        "source_pdf_page": 13
+      },
+      {
+        "topic_index": 25,
+        "title": "Livestock management",
+        "official_page": null,
+        "source_pdf_page": 13
+      },
+      {
+        "topic_index": 26,
+        "title": "Animal nutrition",
+        "official_page": null,
+        "source_pdf_page": 13
+      },
+      {
+        "topic_index": 27,
+        "title": "Entrepreneurship in agriculture",
+        "official_page": null,
+        "source_pdf_page": 13
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_BIOLOGY_SS2_CURRICULUM",
@@ -374,7 +398,7 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_CATERINGNCRAFT_SS2_CURRICULUM",
@@ -476,7 +500,7 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "CLASS_OR_TOPIC_REVIEW_REQUIRED"
+    "status": "CLASS_MISMATCH"
   },
   {
     "source_id": "SS2_NERDC_CHM_SS2_CURRICULUM",
@@ -601,7 +625,7 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_CITIZENSHIP_SS2_CURRICULUM",
@@ -622,7 +646,7 @@
       16
     ],
     "extraction_method": "TEXT",
-    "topic_count": 41,
+    "topic_count": 40,
     "topics": [
       {
         "topic_index": 1,
@@ -662,217 +686,211 @@
       },
       {
         "topic_index": 7,
-        "title": "SSS",
-        "official_page": "2",
-        "source_pdf_page": 14
-      },
-      {
-        "topic_index": 8,
         "title": "Electoral Malpractices and Post-Election Issues",
         "official_page": "12",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 9,
+        "topic_index": 8,
         "title": "Culture of Peace",
         "official_page": "13",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 10,
+        "topic_index": 9,
         "title": "Conflict Analysis",
         "official_page": "14",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 11,
+        "topic_index": 10,
         "title": "Conflict Resolution, Management and Peacebuilding Strategies",
         "official_page": "16",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 12,
+        "topic_index": 11,
         "title": "Local Capacity, Infrastructure and African Indigenous Peace Practices",
         "official_page": "18",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 13,
+        "topic_index": 12,
         "title": "Promoting Intra- and Inter-faith Relationships",
         "official_page": "21",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 14,
+        "topic_index": 13,
         "title": "Civic Participation and Sustainable Development for Peacebuilding",
         "official_page": "23",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 15,
+        "topic_index": 14,
         "title": "Community Initiatives",
         "official_page": "24",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 16,
+        "topic_index": 15,
         "title": "Cultural and Ethical Considerations in Pre-hospital Emergencies",
         "official_page": "25",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 17,
+        "topic_index": 16,
         "title": "Prevention of Atrocity Crimes",
         "official_page": "26",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 18,
+        "topic_index": 17,
         "title": "Creative Credit and Copyright",
         "official_page": "28",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 19,
+        "topic_index": 18,
         "title": "Human Trafficking and Anti-Trafficking Activities",
         "official_page": "29",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 20,
+        "topic_index": 19,
         "title": "Providing Protective Assistance Services for Victims of TIP",
         "official_page": "31",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 21,
+        "topic_index": 20,
         "title": "Social vices: Rape",
         "official_page": "32",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 22,
+        "topic_index": 21,
         "title": "Role of the Community in Crime Prevention",
         "official_page": "33",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 23,
+        "topic_index": 22,
         "title": "Security Situations and Risks",
         "official_page": "34",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 24,
+        "topic_index": 23,
         "title": "National Security Awareness: Subversion",
         "official_page": "35",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 25,
+        "topic_index": 24,
         "title": "Pre-Disaster and Disaster Management",
         "official_page": "36",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 26,
+        "topic_index": 25,
         "title": "Role of Private Sector and Government Agencies in Disaster Management",
         "official_page": "38",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 27,
+        "topic_index": 26,
         "title": "Community preparedness",
         "official_page": "39",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 28,
+        "topic_index": 27,
         "title": "Emergency Response Plan",
         "official_page": "40",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 29,
+        "topic_index": 28,
         "title": "Responding to Asphyxia, Stroke and Heart Attack",
         "official_page": "42",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 30,
+        "topic_index": 29,
         "title": "Basic first aid to Shock and Dehydration Emergencies",
         "official_page": "43",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 31,
+        "topic_index": 30,
         "title": "First Aid to Spine Injury",
         "official_page": "44",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 32,
+        "topic_index": 31,
         "title": "Responding to Pre-hospital Emergencies (Seizure, Heart Attack, Stroke)",
         "official_page": "45",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 33,
+        "topic_index": 32,
         "title": "Basic Regulatory and Ethical Aspects of Pre-hospital Emergencies",
         "official_page": "46",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 34,
+        "topic_index": 33,
         "title": "Cardiopulmonary Resuscitation (CPR)",
         "official_page": "48",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 35,
+        "topic_index": 34,
         "title": "Media and Information Literacy for Peacebuilding",
         "official_page": "49",
         "source_pdf_page": 15
       },
       {
-        "topic_index": 36,
+        "topic_index": 35,
         "title": "Stress Management",
         "official_page": "51",
         "source_pdf_page": 16
       },
       {
-        "topic_index": 37,
+        "topic_index": 36,
         "title": "Personal and Community Hygiene",
         "official_page": "52",
         "source_pdf_page": 16
       },
       {
-        "topic_index": 38,
+        "topic_index": 37,
         "title": "Institutional Arrangements for Pensions",
         "official_page": "53",
         "source_pdf_page": 16
       },
       {
-        "topic_index": 39,
+        "topic_index": 38,
         "title": "Budgeting and Spending Priorities",
         "official_page": "54",
         "source_pdf_page": 16
       },
       {
-        "topic_index": 40,
+        "topic_index": 39,
         "title": "Forecasting",
         "official_page": "55",
         "source_pdf_page": 16
       },
       {
-        "topic_index": 41,
+        "topic_index": 40,
         "title": "Foreign Exchange Market",
         "official_page": "56",
         "source_pdf_page": 16
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_COMMERCE_SS2_CURRICULUM",
@@ -1009,7 +1027,7 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_CRS_SS2_CURRICULUM",
@@ -1028,7 +1046,7 @@
       12
     ],
     "extraction_method": "TEXT",
-    "topic_count": 27,
+    "topic_count": 26,
     "topics": [
       {
         "topic_index": 1,
@@ -1110,91 +1128,85 @@
       },
       {
         "topic_index": 14,
-        "title": "SS",
-        "official_page": "2",
-        "source_pdf_page": 12
-      },
-      {
-        "topic_index": 15,
         "title": "God’s protection of His people",
         "official_page": "15",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 16,
+        "topic_index": 15,
         "title": "Faith in God",
         "official_page": "16",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 17,
+        "topic_index": 16,
         "title": "God’s love for His people",
         "official_page": "17",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 18,
+        "topic_index": 17,
         "title": "Submission to the will of God",
         "official_page": "18",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 19,
+        "topic_index": 18,
         "title": "Religious reformation in Israel",
         "official_page": "19",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 20,
+        "topic_index": 19,
         "title": "Christian religion and social justice",
         "official_page": "20",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 21,
+        "topic_index": 20,
         "title": "Responsible parenthood",
         "official_page": "21",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 22,
+        "topic_index": 21,
         "title": "Obedience and Disobedience",
         "official_page": "22",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 23,
+        "topic_index": 22,
         "title": "Joseph as a leader",
         "official_page": "23",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 24,
+        "topic_index": 23,
         "title": "Moses as a leader",
         "official_page": "24",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 25,
+        "topic_index": 24,
         "title": "Joshua as a leader",
         "official_page": "25",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 26,
+        "topic_index": 25,
         "title": "Deborah as a leader",
         "official_page": "26",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 27,
+        "topic_index": 26,
         "title": "Digital tools for evangelism",
         "official_page": "27",
         "source_pdf_page": 12
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_DIGITALTECH_SS2_CURRICULUM",
@@ -1301,7 +1313,7 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_ECONS_SS2_CURRICULUM",
@@ -1320,7 +1332,7 @@
       11
     ],
     "extraction_method": "TEXT",
-    "topic_count": 25,
+    "topic_count": 24,
     "topics": [
       {
         "topic_index": 1,
@@ -1402,79 +1414,73 @@
       },
       {
         "topic_index": 14,
-        "title": "SS",
-        "official_page": "2",
-        "source_pdf_page": 11
-      },
-      {
-        "topic_index": 15,
         "title": "Insurance",
         "official_page": "14",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 16,
+        "topic_index": 15,
         "title": "Financial Regulatory Agencies",
         "official_page": "15",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 17,
+        "topic_index": 16,
         "title": "Unemployment",
         "official_page": "16",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 18,
+        "topic_index": 17,
         "title": "Industry",
         "official_page": "17",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 19,
+        "topic_index": 18,
         "title": "International Trade",
         "official_page": "18",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 20,
+        "topic_index": 19,
         "title": "Balance of Payment",
         "official_page": "19",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 21,
+        "topic_index": 20,
         "title": "Demand and Supply",
         "official_page": "20",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 22,
+        "topic_index": 21,
         "title": "Market Structure",
         "official_page": "21",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 23,
+        "topic_index": 22,
         "title": "Capital Market",
         "official_page": "22",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 24,
+        "topic_index": 23,
         "title": "Consumer Behavior",
         "official_page": "23",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 25,
-        "title": "Application of ICT Tools in",
+        "topic_index": 24,
+        "title": "Application of ICT Tools in Analyzing Data",
         "official_page": "24",
         "source_pdf_page": 11
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_ENGLISH_SS2_CURRICULUM",
@@ -1510,7 +1516,7 @@
       },
       {
         "topic_index": 3,
-        "title": "Lexical Relations; Hypernyms, Hyponyms, Homonyms and",
+        "title": "Lexical Relations; Hypernyms, Hyponyms, Homonyms and Homophones",
         "official_page": "3",
         "source_pdf_page": 13
       },
@@ -1666,13 +1672,12 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_FA_SS2_CURRICULUM",
-    "class_name": null,
+    "class_name": "SS 2",
     "source_class_numbers": [
-      1,
       2
     ],
     "subject": "Financial Accounting",
@@ -1798,7 +1803,7 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "CLASS_OR_TOPIC_REVIEW_REQUIRED"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_FOOD_NUT_SS2_CURRICULUM",
@@ -1845,7 +1850,7 @@
       },
       {
         "topic_index": 5,
-        "title": "Adapting Meal Plans to Meet Individual",
+        "title": "Adapting Meal Plans to Meet Individual and Family Nutritional Needs",
         "official_page": "8",
         "source_pdf_page": 12
       },
@@ -1881,7 +1886,7 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_FRENCH_SS2_CURRICULUM",
@@ -1900,7 +1905,7 @@
       12
     ],
     "extraction_method": "TEXT",
-    "topic_count": 8,
+    "topic_count": 7,
     "topics": [
       {
         "topic_index": 1,
@@ -1922,37 +1927,31 @@
       },
       {
         "topic_index": 4,
-        "title": "SS",
-        "official_page": "2",
-        "source_pdf_page": 12
-      },
-      {
-        "topic_index": 5,
         "title": "Dire l’heure, les saisons et le temps qu’il fait",
         "official_page": "4",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 6,
+        "topic_index": 5,
         "title": "Dire ses goûts et préférence",
         "official_page": "5",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 7,
+        "topic_index": 6,
         "title": "Raconter des évènements",
         "official_page": "7",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 8,
+        "topic_index": 7,
         "title": "Demander et donner une direction",
         "official_page": "9",
         "source_pdf_page": 12
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_GOEG_SS2_CURRICULUM",
@@ -1971,7 +1970,7 @@
       13
     ],
     "extraction_method": "TEXT",
-    "topic_count": 18,
+    "topic_count": 19,
     "topics": [
       {
         "topic_index": 1,
@@ -2023,67 +2022,73 @@
       },
       {
         "topic_index": 9,
-        "title": "Earth’s External Processes and Landform Development:",
+        "title": "Earth’s External Processes and Landform Development: River Action",
         "official_page": "9",
         "source_pdf_page": 13
       },
       {
         "topic_index": 10,
+        "title": "Earth’s External Processes and Landform Development: Wind Activities",
+        "official_page": "10",
+        "source_pdf_page": 13
+      },
+      {
+        "topic_index": 11,
+        "title": "Earth’s External Processes and Landform Development: Wave Action",
+        "official_page": "11",
+        "source_pdf_page": 13
+      },
+      {
+        "topic_index": 12,
         "title": "Crude Oil and Natural Gas Resources of Nigeria",
         "official_page": "12",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 11,
-        "title": "SS",
-        "official_page": "2",
-        "source_pdf_page": 13
-      },
-      {
-        "topic_index": 12,
+        "topic_index": 13,
         "title": "Agricultural Resources of Nigeria",
         "official_page": "13",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 13,
-        "title": "Solid Minerals Resources of Nigeria: Tin, Coal, Gold,",
+        "topic_index": 14,
+        "title": "Solid Minerals Resources of Nigeria: Tin, Coal, Gold, Limestone, Iron Ore",
         "official_page": "14",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 14,
+        "topic_index": 15,
         "title": "Forest Resources of Nigeria",
         "official_page": "15",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 15,
+        "topic_index": 16,
         "title": "Water Resources of Nigeria: Rivers, Lakes",
         "official_page": "16",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 16,
+        "topic_index": 17,
         "title": "Map Reduction and Enlargement",
         "official_page": "17",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 17,
+        "topic_index": 18,
         "title": "Components of Geographic Information Systems (GIS)",
         "official_page": "18",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 18,
+        "topic_index": 19,
         "title": "Remote Sensing",
         "official_page": "19",
         "source_pdf_page": 13
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_GOVT_SS2_CURRICULUM",
@@ -2102,7 +2107,7 @@
       13
     ],
     "extraction_method": "TEXT",
-    "topic_count": 21,
+    "topic_count": 20,
     "topics": [
       {
         "topic_index": 1,
@@ -2130,109 +2135,103 @@
       },
       {
         "topic_index": 5,
-        "title": "SS",
-        "official_page": "2",
-        "source_pdf_page": 13
-      },
-      {
-        "topic_index": 6,
         "title": "Mass Media",
         "official_page": "7",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 7,
+        "topic_index": 6,
         "title": "Public Opinion",
         "official_page": "9",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 8,
+        "topic_index": 7,
         "title": "Social media",
         "official_page": "10",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 9,
+        "topic_index": 8,
         "title": "Public Corporations",
         "official_page": "12",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 10,
+        "topic_index": 9,
         "title": "Civil Service",
         "official_page": "14",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 11,
+        "topic_index": 10,
         "title": "Civil service Commission",
         "official_page": "15",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 12,
+        "topic_index": 11,
         "title": "Local Government",
         "official_page": "17",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 13,
+        "topic_index": 12,
         "title": "Development of political parties in Nigeria",
         "official_page": "19",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 14,
+        "topic_index": 13,
         "title": "Nigerian federalism and Revenue allocation",
         "official_page": "22",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 15,
+        "topic_index": 14,
         "title": "Minority issues and the creation of states",
         "official_page": "23",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 16,
+        "topic_index": 15,
         "title": "Inter-ethnic rivalry and issue of secession",
         "official_page": "24",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 17,
+        "topic_index": 16,
         "title": "Constitutional Development in Nigeria",
         "official_page": "25",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 18,
+        "topic_index": 17,
         "title": "1999 Nigerian constitution",
         "official_page": "26",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 19,
+        "topic_index": 18,
         "title": "Pre-colonial administration",
         "official_page": "28",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 20,
+        "topic_index": 19,
         "title": "Colonial administration",
         "official_page": "29",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 21,
+        "topic_index": 20,
         "title": "Nationalism",
         "official_page": "30",
         "source_pdf_page": 13
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_HEALTHEDUCATION_SS2_CURRICULUM",
@@ -2442,7 +2441,7 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_HOMEMANGMT_SS2_CURRICULUM",
@@ -2609,7 +2608,7 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_IRS_SS2_CURRICULUM",
@@ -2628,17 +2627,17 @@
       11
     ],
     "extraction_method": "TEXT",
-    "topic_count": 23,
+    "topic_count": 22,
     "topics": [
       {
         "topic_index": 1,
-        "title": "Recitation of the Qur’an: Suratal-Qiyamah,itsmeaning and translation",
+        "title": "Recitation of the Qur’an: Suratal-Qiyamah, its meaning and translation",
         "official_page": "1",
         "source_pdf_page": 11
       },
       {
         "topic_index": 2,
-        "title": "Recitation of Qur’an: Suratal-Mudaththir.",
+        "title": "Recitation of Qur’an: Suratal-Mudaththir",
         "official_page": "2",
         "source_pdf_page": 11
       },
@@ -2692,85 +2691,79 @@
       },
       {
         "topic_index": 11,
-        "title": "SSS",
-        "official_page": "2",
-        "source_pdf_page": 11
-      },
-      {
-        "topic_index": 12,
         "title": "General Principles of Business Contracts in Islam (Uqud)",
         "official_page": "11",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 13,
-        "title": "Jihadin Islam",
+        "topic_index": 12,
+        "title": "Jihad in Islam",
         "official_page": "12",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 14,
+        "topic_index": 13,
         "title": "Islamic Finance",
         "official_page": "13",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 15,
+        "topic_index": 14,
         "title": "Financial Planning in Islam",
         "official_page": "14",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 16,
-        "title": "Islamic Moral Education ll",
+        "topic_index": 15,
+        "title": "Islamic Moral Education II",
         "official_page": "15",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 17,
+        "topic_index": 16,
         "title": "Relevance of Islamic Principles in Decision Making",
         "official_page": "16",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 18,
+        "topic_index": 17,
         "title": "Islamic Social Responsibility",
         "official_page": "17",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 19,
+        "topic_index": 18,
         "title": "Community Engagement in Islam",
         "official_page": "18",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 20,
+        "topic_index": 19,
         "title": "Islamic Social Responsibility and Community Engagement",
         "official_page": "19",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 21,
+        "topic_index": 20,
         "title": "Intellectual Inquiry in Islam",
         "official_page": "20",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 22,
-        "title": "Islamic Principle of Jadal(Argument)",
+        "topic_index": 21,
+        "title": "Islamic Principle of Jadal (Argument)",
         "official_page": "21",
         "source_pdf_page": 11
       },
       {
-        "topic_index": 23,
-        "title": "Importance of mutual trust and cooperation (Al-Ta’awun)among Muslims",
+        "topic_index": 22,
+        "title": "Importance of mutual trust and cooperation (Al-Ta’awun) among Muslims",
         "official_page": "22",
         "source_pdf_page": 11
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_LITNENG_SS2_CURRICULUM",
@@ -2793,13 +2786,13 @@
     "topics": [
       {
         "topic_index": 1,
-        "title": "Robert Bolt’s AManForAllSeasons",
+        "title": "Robert Bolt’s A Man for All Seasons",
         "official_page": "1",
         "source_pdf_page": 11
       },
       {
         "topic_index": 2,
-        "title": "PurpleHibiscus",
+        "title": "Purple Hibiscus",
         "official_page": "2",
         "source_pdf_page": 11
       },
@@ -2817,13 +2810,13 @@
       },
       {
         "topic_index": 5,
-        "title": "QueenAminaby Ahmed Yerima",
+        "title": "Queen Amina by Ahmed Yerima",
         "official_page": "6",
         "source_pdf_page": 11
       },
       {
         "topic_index": 6,
-        "title": "DreamsofTrespass:TalesofaHaremGirlhoodbyFatema Mernissi",
+        "title": "Dreams of Trespass: Tales of a Harem Girlhood by Fatema Mernissi",
         "official_page": "7",
         "source_pdf_page": 11
       },
@@ -2865,7 +2858,7 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_MARKETING_SS2_CURRICULUM",
@@ -3020,7 +3013,7 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_MATHEMATICS_SS2_CURRICULUM",
@@ -3157,7 +3150,7 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_NIGERIANHISTORY_SS2_CURRICULUM",
@@ -3176,47 +3169,70 @@
       12
     ],
     "extraction_method": "TEXT",
-    "topic_count": 5,
+    "topic_count": 9,
     "topics": [
       {
         "topic_index": 1,
+        "title": "The Advent of Islam in Nigeria",
+        "official_page": "1",
+        "source_pdf_page": 12
+      },
+      {
+        "topic_index": 2,
         "title": "The Advent of Christianity in Nigeria",
         "official_page": "2",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 2,
+        "topic_index": 3,
         "title": "The industrial Revolution",
         "official_page": "3",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 3,
+        "topic_index": 4,
+        "title": "Colonialism in Nigeria",
+        "official_page": "4",
+        "source_pdf_page": 12
+      },
+      {
+        "topic_index": 5,
         "title": "Colonialism in Africa",
         "official_page": "5",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 4,
+        "topic_index": 6,
+        "title": "World War I (WWI)",
+        "official_page": "7",
+        "source_pdf_page": 12
+      },
+      {
+        "topic_index": 7,
         "title": "World War II (WWII)",
         "official_page": "8",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 5,
+        "topic_index": 8,
+        "title": "Modern Nationalism in Nigeria",
+        "official_page": "9",
+        "source_pdf_page": 12
+      },
+      {
+        "topic_index": 9,
         "title": "Nationalism and Pan – Africanism in Africa",
         "official_page": "10",
         "source_pdf_page": 12
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_PHY_SS2_CURRICULUM",
-    "class_name": null,
+    "class_name": "SS 2",
     "source_class_numbers": [
-      1,
       2
     ],
     "subject": "Physics",
@@ -3231,11 +3247,11 @@
       14
     ],
     "extraction_method": "TEXT",
-    "topic_count": 39,
+    "topic_count": 38,
     "topics": [
       {
         "topic_index": 1,
-        "title": "Position, Distance and Displacement: The Cartesian",
+        "title": "Position, Distance and Displacement: The Cartesian Coordinate System",
         "official_page": "1",
         "source_pdf_page": 13
       },
@@ -3319,157 +3335,151 @@
       },
       {
         "topic_index": 15,
-        "title": "Heat Energy:",
+        "title": "Heat Energy: Temperature and its measurement II",
         "official_page": "18",
         "source_pdf_page": 13
       },
       {
         "topic_index": 16,
-        "title": "Temperature and its measurement",
-        "official_page": "II",
-        "source_pdf_page": 13
-      },
-      {
-        "topic_index": 17,
         "title": "Heat Energy Measurements I",
         "official_page": "19",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 18,
+        "topic_index": 17,
         "title": "Heat Energy Measurements II",
         "official_page": "21",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 19,
+        "topic_index": 18,
         "title": "Gas Laws",
         "official_page": "23",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 20,
+        "topic_index": 19,
         "title": "Production and Propagation of Waves",
         "official_page": "24",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 21,
+        "topic_index": 20,
         "title": "Types of Waves",
         "official_page": "25",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 22,
+        "topic_index": 21,
         "title": "Properties of Waves",
         "official_page": "26",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 23,
+        "topic_index": 22,
         "title": "Light waves I",
         "official_page": "27",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 24,
+        "topic_index": 23,
         "title": "Light waves II",
         "official_page": "29",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 25,
+        "topic_index": 24,
         "title": "The Human Eye",
         "official_page": "30",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 26,
+        "topic_index": 25,
         "title": "Sound waves",
         "official_page": "31",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 27,
+        "topic_index": 26,
         "title": "Application of Sound Waves",
         "official_page": "32",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 28,
+        "topic_index": 27,
         "title": "Electromagnetic waves",
         "official_page": "33",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 29,
+        "topic_index": 28,
         "title": "Molecular Theory of Matter",
         "official_page": "35",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 30,
+        "topic_index": 29,
         "title": "Concept and properties of light I",
         "official_page": "36",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 31,
+        "topic_index": 30,
         "title": "Concept and properties of light II",
         "official_page": "38",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 32,
+        "topic_index": 31,
         "title": "Application of lenses and mirrors as optical instruments",
         "official_page": "40",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 33,
+        "topic_index": 32,
         "title": "Musical instruments",
         "official_page": "42",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 34,
+        "topic_index": 33,
         "title": "Standard reference temperature",
         "official_page": "44",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 35,
-        "title": "Concept of nuclear energy and its use for generation of",
+        "topic_index": 34,
+        "title": "Concept of nuclear energy and its use for generation of electricity",
         "official_page": "45",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 36,
+        "topic_index": 35,
         "title": "Introduction to Internet and Intranet",
         "official_page": "46",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 37,
-        "title": "Laboratory Use and",
+        "topic_index": 36,
+        "title": "Laboratory Use and Management",
         "official_page": "47",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 38,
+        "topic_index": 37,
         "title": "Introduction to software simulations",
         "official_page": "48",
         "source_pdf_page": 14
       },
       {
-        "topic_index": 39,
+        "topic_index": 38,
         "title": "Software fundamentals and data analysis techniques",
         "official_page": "49",
         "source_pdf_page": 14
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "CLASS_OR_TOPIC_REVIEW_REQUIRED"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_TD_SS2_CURRICULUM",
@@ -3546,7 +3556,7 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_TRADE_COMPUTER_HARDWARE_SS2_CURRICULUM",
@@ -3671,14 +3681,12 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_TRADE_COSMETHOLOGY_SS2_CURRICULUM",
-    "class_name": "SS 2",
-    "source_class_numbers": [
-      2
-    ],
+    "class_name": null,
+    "source_class_numbers": [],
     "subject": "Beauty and Cosmetology",
     "source_title": "New Revised Senior Secondary School Curriculum — Beauty and Cosmetology",
     "edition": "2025 (owner-supplied PDF archive)",
@@ -3686,12 +3694,14 @@
     "sha256": "8959f8460e8ba8f89a8e40686192fd8324571cf33c32dfd7ac0aa0e84f560aa4",
     "bytes": 585663,
     "pdf_pages": 30,
-    "toc_pdf_pages": [],
-    "extraction_method": "TEXT",
+    "toc_pdf_pages": [
+      5
+    ],
+    "extraction_method": "OCR",
     "topic_count": 0,
     "topics": [],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "OCR_OR_TOC_REVIEW_REQUIRED"
+    "status": "CLASS_OR_TOPIC_REVIEW_REQUIRED"
   },
   {
     "source_id": "SS2_NERDC_TRADE_CROP_PRODUCTION_SS2_CURRICULUM",
@@ -3710,7 +3720,7 @@
       12
     ],
     "extraction_method": "TEXT",
-    "topic_count": 15,
+    "topic_count": 14,
     "topics": [
       {
         "topic_index": 1,
@@ -3750,61 +3760,55 @@
       },
       {
         "topic_index": 7,
-        "title": "SS",
-        "official_page": "2",
-        "source_pdf_page": 12
-      },
-      {
-        "topic_index": 8,
         "title": "Grafting and budding",
         "official_page": "7",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 9,
+        "topic_index": 8,
         "title": "Irrigation practice",
         "official_page": "8",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 10,
+        "topic_index": 9,
         "title": "Monitoring and evaluation of crop performance",
         "official_page": "9",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 11,
+        "topic_index": 10,
         "title": "Crop rotation practices",
         "official_page": "10",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 12,
+        "topic_index": 11,
         "title": "Intercropping practice",
         "official_page": "11",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 13,
+        "topic_index": 12,
         "title": "Business plan",
         "official_page": "12",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 14,
+        "topic_index": 13,
         "title": "Operating a business",
         "official_page": "14",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 15,
+        "topic_index": 14,
         "title": "Promoting crop production and horticulture business",
         "official_page": "15",
         "source_pdf_page": 12
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_TRADE1_LIVESTOCK_SS2_CURRICULUM",
@@ -3823,7 +3827,7 @@
       12
     ],
     "extraction_method": "TEXT",
-    "topic_count": 9,
+    "topic_count": 8,
     "topics": [
       {
         "topic_index": 1,
@@ -3851,37 +3855,31 @@
       },
       {
         "topic_index": 5,
-        "title": "SS",
-        "official_page": "2",
-        "source_pdf_page": 12
-      },
-      {
-        "topic_index": 6,
         "title": "Pregnancy in livestock",
         "official_page": "5",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 7,
+        "topic_index": 6,
         "title": "Treatment measures for livestock",
         "official_page": "6",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 8,
+        "topic_index": 7,
         "title": "Business Start-up in Livestock Production",
         "official_page": "7",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 9,
+        "topic_index": 8,
         "title": "Bookkeeping in livestock production",
         "official_page": "8",
         "source_pdf_page": 12
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_TRADE1_SOLAR_SS2_CURRICULUM",
@@ -3900,7 +3898,7 @@
       12
     ],
     "extraction_method": "TEXT",
-    "topic_count": 14,
+    "topic_count": 13,
     "topics": [
       {
         "topic_index": 1,
@@ -3928,67 +3926,61 @@
       },
       {
         "topic_index": 5,
-        "title": "SS",
-        "official_page": "2",
-        "source_pdf_page": 12
-      },
-      {
-        "topic_index": 6,
         "title": "On-site measurement for solar PV installation",
         "official_page": "5",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 7,
+        "topic_index": 6,
         "title": "Shade analysis and sun path chart",
         "official_page": "7",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 8,
+        "topic_index": 7,
         "title": "Electrical drawings for solar PV systems installation",
         "official_page": "10",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 9,
+        "topic_index": 8,
         "title": "Solar PV battery installation",
         "official_page": "11",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 10,
+        "topic_index": 9,
         "title": "Solar PV Battery protection",
         "official_page": "14",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 11,
+        "topic_index": 10,
         "title": "Business Plan",
         "official_page": "15",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 12,
+        "topic_index": 11,
         "title": "Starting a business",
         "official_page": "16",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 13,
+        "topic_index": 12,
         "title": "Operating a business",
         "official_page": "17",
         "source_pdf_page": 12
       },
       {
-        "topic_index": 14,
+        "topic_index": 13,
         "title": "Promoting solar PV system installation and maintenance business",
         "official_page": "18",
         "source_pdf_page": 12
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_TRADE2_FASHION_SS2_CURRICULUM",
@@ -4065,7 +4057,7 @@
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   },
   {
     "source_id": "SS2_NERDC_VA_SS2_CURRICULUM",
@@ -4084,7 +4076,7 @@
       13
     ],
     "extraction_method": "TEXT",
-    "topic_count": 23,
+    "topic_count": 22,
     "topics": [
       {
         "topic_index": 1,
@@ -4130,102 +4122,96 @@
       },
       {
         "topic_index": 8,
-        "title": "SSS",
-        "official_page": "2",
-        "source_pdf_page": 13
-      },
-      {
-        "topic_index": 9,
         "title": "Sculpture",
         "official_page": "13",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 10,
+        "topic_index": 9,
         "title": "Graphics",
         "official_page": "14",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 11,
+        "topic_index": 10,
         "title": "Fundamentals in Traditional Art Forms",
         "official_page": "15",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 12,
+        "topic_index": 11,
         "title": "Indigenous Decorative Motifs",
         "official_page": "17",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 13,
+        "topic_index": 12,
         "title": "Textile Design Approaches",
         "official_page": "19",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 14,
+        "topic_index": 13,
         "title": "Calabash Decoration",
         "official_page": "20",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 15,
+        "topic_index": 14,
         "title": "Carving",
         "official_page": "21",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 16,
+        "topic_index": 15,
         "title": "Traditional Mural and Body Decoration",
         "official_page": "22",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 17,
+        "topic_index": 16,
         "title": "Traditional Craft of Weaving",
         "official_page": "23",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 18,
+        "topic_index": 17,
         "title": "Basketry",
         "official_page": "24",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 19,
+        "topic_index": 18,
         "title": "Emergence of Contemporary Nigerian Arts",
         "official_page": "26",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 20,
+        "topic_index": 19,
         "title": "Ancient Arts of West Africa",
         "official_page": "28",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 21,
+        "topic_index": 20,
         "title": "Ancient Arts of Egypt, East and Southern Africa",
         "official_page": "30",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 22,
+        "topic_index": 21,
         "title": "Digital Portfolio",
         "official_page": "32",
         "source_pdf_page": 13
       },
       {
-        "topic_index": 23,
+        "topic_index": 22,
         "title": "Entrepreneurship Art",
         "official_page": "34",
         "source_pdf_page": 13
       }
     ],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "READY_FOR_MANUAL_TOPIC_REVIEW"
+    "status": "TOC_EXTRACTED_REVIEWED"
   }
 ]
