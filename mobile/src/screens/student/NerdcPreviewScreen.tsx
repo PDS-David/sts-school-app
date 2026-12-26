@@ -10,7 +10,7 @@ type PreviewTopic = {
   topic_index: number;
   title: string;
   theme?: string | null;
-  official_page: string;
+  official_page?: string | null;
   pdf_printed_page?: string | null;
   learning_outcome?: string | null;
   registered_learning_outcome?: string | null;
