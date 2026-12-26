@@ -70,13 +70,32 @@ def toc_pages_for(doc) -> tuple[list[dict], bool]:
     heading = next((i for i, value in enumerate(texts) if HEADING.search(value)), None)
     used_ocr = False
     if heading is None:
+        best_page, best_text, best_score = None, "", 0
         for i in range(min(len(doc), 22)):
             ocr = ocr_page(doc[i])
-            if HEADING.search(ocr):
+            score = sum(bool(re.search(r"\s(?:[0-9]{1,3}|[ivxlcdm]{1,8})\s*$", line, re.I)) for line in ocr.splitlines())
+            if re.search(r"(?:TABLE\s+OF\s+CONTENTS?|CONTENTS)", ocr, re.I):
                 texts[i] = ocr.strip()
                 heading = i
                 used_ocr = True
                 break
+            if score > best_score:
+                best_page, best_text, best_score = i, ocr, score
+        if heading is None and best_score >= 5 and best_page is not None:
+            texts[best_page] = best_text.strip()
+            heading = best_page
+            used_ocr = True
+        if heading is None:
+            for i in range(8, min(len(doc), 22)):
+                pix = doc[i].get_pixmap(matrix=fitz.Matrix(3, 3), alpha=False)
+                image = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+                ocr = pytesseract.image_to_string(image, config="--psm 4")
+                score = sum(bool(re.search(r"\s(?:[0-9]{1,3}|[ivxlcdm]{1,8})\s*$", line, re.I)) for line in ocr.splitlines())
+                if score >= 5:
+                    texts[i] = ocr.strip()
+                    heading = i
+                    used_ocr = True
+                    break
     if heading is None:
         return [], used_ocr
     selected = []
