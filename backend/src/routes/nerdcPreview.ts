@@ -92,7 +92,7 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
         source_url: item.source_url,
         source_sha256: item.source_sha256,
         topics: item.topics,
-      }))),
+      })),
     });
   }
   const subjects = rows.reduce((groups: any[], row: any) => {
