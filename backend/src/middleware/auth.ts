@@ -5,6 +5,7 @@ import { query } from '../db/pool.js';
 import { hydrateAuthUser } from '../utils/authClaims.js';
 import type { Role } from '../types/index.js';
 import { resolveLearningAccessPolicy } from '../utils/learningAccessPolicy.js';
+import { shortCache } from '../utils/shortCache.js';
 import { isUuid } from '../utils/authSessions.js';
 import { PENDING_APPROVAL_MESSAGE, PIN_SETUP_REQUIRED_MESSAGE, SESSION_ENDED_MESSAGE } from '../utils/authMessages.js';
 
@@ -50,19 +51,30 @@ function requestKey(req: Request): string {
 }
 
 
-export async function readLearningAccessPolicy() {
+// The settings row is read on every signed-in request but rarely changed, so the row is kept for
+// 30 seconds. Saving the settings clears it on this server; other server copies catch up within that
+// time. Off under test, where the row is edited directly. Only the row is kept: environment overrides
+// are still applied on each request.
+const accessRowCache = shortCache(loadLearningAccessRow, () => (process.env.NODE_ENV === 'test' ? 0 : 30_000));
+export const clearLearningAccessPolicyCache = () => accessRowCache.clear();
+
+async function loadLearningAccessRow() {
   try {
     const { rows } = await query(
       `SELECT free_launch_mode, term_pin_enforced, curriculum_sequence_enforced
          FROM public.learning_access_settings WHERE id=1`,
     );
-    return resolveLearningAccessPolicy(rows[0] ?? null);
+    return rows[0] ?? null;
   } catch (error: any) {
     // Existing installations remain usable until the additive 0008 migration
     // is applied. Environment flags/defaults preserve the prior behaviour.
-    if (error?.code === '42P01') return resolveLearningAccessPolicy(null);
+    if (error?.code === '42P01') return null;
     throw error;
   }
+}
+
+export async function readLearningAccessPolicy() {
+  return resolveLearningAccessPolicy(await accessRowCache.get());
 }
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
