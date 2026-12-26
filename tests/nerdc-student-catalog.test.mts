@@ -25,6 +25,26 @@ test('SS1 source catalogue exposes all 30 official subject references and 499 TO
   }
 });
 
+test('SS2 source catalogue exposes 29 official subjects and 570 TOC topics', () => {
+  const catalogues = listNerdcStudentCatalogues('SS 2');
+  assert.equal(catalogues.length, 29);
+  assert.equal(catalogues.reduce((sum, item) => sum + item.topics.length, 0), 570);
+  assert.equal(new Set(catalogues.map(item => item.subject_name.toLocaleLowerCase('en'))).size, 29);
+  const visualArts = catalogues.find(item => item.subject_name === 'Visual Arts');
+  assert.equal(visualArts?.topics.length, 22);
+  for (const item of catalogues) {
+    assert.equal(normalizeSeniorClassName(item.class_name), 'SS 2');
+    assert.match(item.source_sha256, /^[a-f0-9]{64}$/i);
+    assert.ok(item.topics.length > 0);
+    assert.equal(new Set(item.topics.map(topic => topic.topic_index)).size, item.topics.length);
+    for (const topic of item.topics) {
+      assert.ok(topic.title.trim());
+      assert.equal('term' in topic, false);
+      assert.equal('term_label' in topic, false);
+    }
+  }
+});
+
 test('topic lookup is class-scoped and source-fingerprint-bound', () => {
   const first = listNerdcStudentCatalogues('SS 1')[0];
   const topic = first.topics[0];
