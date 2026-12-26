@@ -197,6 +197,11 @@ def class_numbers(text: str) -> list[int]:
             found.append(int(value))
     return sorted(set(found))
 
+def rows(values):
+    return [{"title": title, "official_page": page, "source_pdf_page": pdf_page}
+            for title, page, pdf_page in values]
+
+
 def main() -> None:
     manifest = manifest_hashes()
     pdfs = sorted(ROOT.glob("*.pdf"))
