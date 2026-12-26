@@ -8,14 +8,16 @@ import { JSS2_NERDC_PREVIEW } from '../data/nerdcPreviewJSS2.js';
 import { SS1_NERDC_PREVIEW } from '../data/nerdcPreviewSS1.js';
 import { SS1_OWNER_ARCHIVE_NERDC_PREVIEW } from '../data/nerdcPreviewSS1OwnerArchive.js';
 import { SS2_NERDC_PREVIEW } from '../data/nerdcPreviewSS2.js';
+import { SS2_OWNER_ARCHIVE_NERDC_PREVIEW } from '../data/nerdcPreviewSS2OwnerArchive.js';
+import { findNerdcStudentTopic, nerdcTopicProgressKey, normalizeSeniorClassName } from '../services/nerdcStudentCatalog.js';
 import { requireAuth, requirePerm, requireRole, denyTeacherAccess } from '../middleware/auth.js';
 
 const router = Router();
 router.use(requireAuth, denyTeacherAccess);
 
-// This endpoint is intentionally separate from the active learning routes.
-// STAGED NERDC records are browsable for reference, but are not lesson,
-// assessment, sequencing, completion or learner-progress content.
+// This endpoint exposes official NERDC topic references, separately from the
+// school's active term sequence. Students may request AI study lessons through
+// the learning router; these references do not activate packages or assign terms.
 router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async (req, res) => {
   const { rows: studentRows } = await query(
     'SELECT id, school_code, class_name FROM students WHERE user_id=$1 AND deleted_at IS NULL LIMIT 1',
@@ -47,14 +49,54 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
           : (student.class_name === 'SS1' || student.class_name === 'SS 1')
             ? [...SS1_NERDC_PREVIEW, ...SS1_OWNER_ARCHIVE_NERDC_PREVIEW].filter(item => item.class_name === 'SS1')
             : (student.class_name === 'SS2' || student.class_name === 'SS 2')
-              ? [...SS2_NERDC_PREVIEW].filter(item => item.class_name === 'SS2')
+              ? [...SS2_NERDC_PREVIEW, ...SS2_OWNER_ARCHIVE_NERDC_PREVIEW].filter(item => item.class_name === 'SS2')
               : [];
-  if (rows.length === 0 && staticPackages.length > 0) {
+  const uniqueStaticPackages = staticPackages.filter((item, index, all) =>
+    all.findIndex(candidate => String(candidate.subject_name).trim().toLocaleLowerCase('en') === String(item.subject_name).trim().toLocaleLowerCase('en')) === index
+  );
+  const seniorClass = normalizeSeniorClassName(student.class_name);
+  const progressByKey = new Map<string, { completed: boolean; last_practice: any; weak_areas: any[] }>();
+  if (seniorClass) {
+    try {
+      const { rows: progressRows } = await query(
+        'SELECT lesson_key, completed_at, practice_attempts, weak_areas FROM student_curriculum_lesson_progress WHERE student_id=$1 AND class_name=$2',
+        [student.id, seniorClass],
+      );
+      progressRows.forEach((row: any) => {
+        const attempts = Array.isArray(row.practice_attempts) ? row.practice_attempts : [];
+        progressByKey.set(String(row.lesson_key), {
+          completed: !!row.completed_at,
+          last_practice: attempts.length ? attempts[attempts.length - 1] : null,
+          weak_areas: Array.isArray(row.weak_areas) ? row.weak_areas : [],
+        });
+      });
+    } catch (error: any) {
+      if (error?.code !== '42P01') throw error;
+    }
+  }
+  const withProgress = (item: any) => ({
+    ...item,
+    topics: item.topics.map((topic: any) => {
+      if (!seniorClass) return topic;
+      const match = findNerdcStudentTopic(seniorClass, item.source_id, Number(topic.topic_index));
+      if (!match) return topic;
+      const key = nerdcTopicProgressKey(seniorClass, item.source_id, Number(topic.topic_index), match.catalogue.source_sha256);
+      const state = progressByKey.get(key);
+      return {
+        ...topic,
+        completed: !!state?.completed,
+        last_practice: state?.last_practice ?? null,
+        weak_areas: state?.weak_areas ?? [],
+      };
+    }),
+  });
+
+  if (rows.length === 0 && uniqueStaticPackages.length > 0) {
     return res.json({
       mode: 'PREVIEW_ONLY',
-      notice: 'These are source-verified NERDC curriculum topics for reference only. They are not the active school curriculum and do not affect lessons, assessments or progress.',
+      notice: "These are official NERDC topic references. You can generate AI study lessons from listed topics. Contents pages do not assign terms, so no term is guessed; your school's active timetable and assessment sequence remain unchanged.",
       class_name: student.class_name,
-      subjects: staticPackages.map((item, index) => ({
+      subjects: uniqueStaticPackages.map((item, index) => withProgress({
         package_id: -(index + 1),
         subject_name: item.subject_name,
         source_id: item.source_id,
@@ -96,9 +138,9 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
   // For Primary 4, JSS1-JSS2 and SS1-SS2, combine reviewed staged records with fingerprinted
   // static reference bundles for subjects that have not yet been staged.
   if (student.class_name === 'Primary 4' || student.class_name === 'JSS 1' || student.class_name === 'JSS1' || student.class_name === 'JSS 2' || student.class_name === 'JSS2' || student.class_name === 'SS1' || student.class_name === 'SS 1' || student.class_name === 'SS2' || student.class_name === 'SS 2') {
-    staticPackages.forEach((item, index) => {
+    uniqueStaticPackages.forEach((item, index) => {
       if (subjects.some((group: any) => group.source_id === item.source_id || group.subject_name === item.subject_name)) return;
-      subjects.push({
+      subjects.push(withProgress({
         package_id: -(100 + index),
         subject_name: item.subject_name,
         source_id: item.source_id,
@@ -107,13 +149,13 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
         source_url: item.source_url,
         source_sha256: item.source_sha256,
         topics: item.topics,
-      });
+      }));
     });
   }
 
   return res.json({
     mode: 'PREVIEW_ONLY',
-    notice: 'These are source-verified or reviewed NERDC curriculum topics for reference only. They are not the active school curriculum and do not affect lessons, assessments or progress.',
+    notice: "These are official NERDC topic references. You can generate AI study lessons from listed topics. Contents pages do not assign terms, so no term is guessed; your school's active timetable and assessment sequence remain unchanged.",
     class_name: student.class_name,
     subjects,
   });
