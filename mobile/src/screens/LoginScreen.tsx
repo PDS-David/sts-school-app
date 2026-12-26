@@ -166,6 +166,7 @@ export default function LoginScreen({ navigation }: any) {
         </View>
 
         <Text style={styles.footer}>© {new Date().getFullYear()} Sow the Seed Schools, Ibadan</Text>
+        <Text style={styles.producer}>Produced by Pronoia Digital Services, +2348107551000</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -198,5 +199,6 @@ const styles = StyleSheet.create({
   selfClaimLink:    { alignSelf: 'center', marginTop: Spacing.md },
   selfClaimLinkText:{ fontSize: Fonts.sizes.xs, fontWeight: '600', color: Colors.primary, textAlign: 'center' },
   error:      { color: Colors.error, fontSize: Fonts.sizes.sm, marginBottom: Spacing.sm, textAlign: 'center' },
-  footer:     { textAlign: 'center', color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xl, paddingBottom: Spacing.lg },
+  footer:     { textAlign: 'center', color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: Spacing.xl },
+  producer:   { textAlign: 'center', color: Colors.textSub, fontSize: Fonts.sizes.xs, marginTop: 4, paddingBottom: Spacing.lg },
 });

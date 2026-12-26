@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 — Parallel requests no longer sign users out
+
+- When several requests found the access token expired, each renewed it; the server rejected the third onward and the app signed the user out. Renewal is now shared and time-limited.
+- Sign-in screen shows: Produced by Pronoia Digital Services, +2348107551000.
+
 ## [Unreleased] — 2026-11-28 — Teachers can no longer print or export reports
 
 Policy: Operations Admin, Finance Admin and parents may print and export
