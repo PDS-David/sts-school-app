@@ -125,7 +125,7 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
   // For Primary 4, JSS1-JSS2 and SS1-SS2, combine reviewed staged records with fingerprinted
   // static reference bundles for subjects that have not yet been staged.
   if (student.class_name === 'Primary 4' || student.class_name === 'JSS 1' || student.class_name === 'JSS1' || student.class_name === 'JSS 2' || student.class_name === 'JSS2' || student.class_name === 'SS1' || student.class_name === 'SS 1' || student.class_name === 'SS2' || student.class_name === 'SS 2') {
-    staticPackages.forEach((item, index) => {
+    uniqueStaticPackages.forEach((item, index) => {
       if (subjects.some((group: any) => group.source_id === item.source_id || group.subject_name === item.subject_name)) return;
       subjects.push(withProgress({
         package_id: -(100 + index),
