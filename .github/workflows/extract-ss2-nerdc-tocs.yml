@@ -1,5 +1,10 @@
 name: Extract SS2 NERDC contents pages
 on:
+  push:
+    paths:
+      - 'docs/curriculum/secondary/ss2/nerdc-2025/**'
+      - '.github/scripts/extract_ss2_nerdc_tocs.py'
+      - '.github/workflows/extract-ss2-nerdc-tocs.yml'
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
@@ -10,16 +15,15 @@ permissions:
   contents: write
   pull-requests: read
 concurrency:
-  group: ss2-toc-extract-${{ github.event.pull_request.number }}
+  group: ss2-toc-extract-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   extract:
-    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref }}
+          ref: ${{ github.head_ref || github.ref_name }}
           fetch-depth: 1
       - uses: actions/setup-python@v5
         with:
@@ -30,7 +34,7 @@ jobs:
         run: python .github/scripts/extract_ss2_nerdc_tocs.py
       - name: Commit extracted source text for review
         env:
-          BRANCH: ${{ github.event.pull_request.head.ref }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -40,4 +44,4 @@ jobs:
             exit 0
           fi
           git commit -m "docs(curriculum): extract SS2 NERDC contents pages"
-          git push origin "HEAD:${{BRANCH}}"
+          git push origin "HEAD:\${BRANCH}"
