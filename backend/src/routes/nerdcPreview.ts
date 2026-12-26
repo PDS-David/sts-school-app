@@ -6,6 +6,7 @@ import { P4_NERDC_PREVIEW } from '../data/nerdcPreviewP4.js';
 import { JSS1_NERDC_PREVIEW } from '../data/nerdcPreviewJSS1.js';
 import { JSS2_NERDC_PREVIEW } from '../data/nerdcPreviewJSS2.js';
 import { SS1_NERDC_PREVIEW } from '../data/nerdcPreviewSS1.js';
+import { SS1_OWNER_ARCHIVE_NERDC_PREVIEW } from '../data/nerdcPreviewSS1OwnerArchive.js';
 import { SS2_NERDC_PREVIEW } from '../data/nerdcPreviewSS2.js';
 import { requireAuth, requirePerm, requireRole, denyTeacherAccess } from '../middleware/auth.js';
 
@@ -44,7 +45,7 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
         : (student.class_name === 'JSS 2' || student.class_name === 'JSS2')
           ? [...JSS2_NERDC_PREVIEW].filter(item => item.class_name === 'JSS 2')
           : (student.class_name === 'SS1' || student.class_name === 'SS 1')
-            ? [...SS1_NERDC_PREVIEW].filter(item => item.class_name === 'SS1')
+            ? [...SS1_NERDC_PREVIEW, ...SS1_OWNER_ARCHIVE_NERDC_PREVIEW].filter(item => item.class_name === 'SS1')
             : (student.class_name === 'SS2' || student.class_name === 'SS 2')
               ? [...SS2_NERDC_PREVIEW].filter(item => item.class_name === 'SS2')
               : [];
