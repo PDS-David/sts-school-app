@@ -3694,14 +3694,12 @@
     "sha256": "8959f8460e8ba8f89a8e40686192fd8324571cf33c32dfd7ac0aa0e84f560aa4",
     "bytes": 585663,
     "pdf_pages": 30,
-    "toc_pdf_pages": [
-      5
-    ],
-    "extraction_method": "OCR",
+    "toc_pdf_pages": [],
+    "extraction_method": "NO_TEXT",
     "topic_count": 0,
     "topics": [],
     "term_allocation": "NOT_ASSIGNED_FROM_TOC",
-    "status": "CLASS_OR_TOPIC_REVIEW_REQUIRED"
+    "status": "OCR_OR_TOC_REVIEW_REQUIRED"
   },
   {
     "source_id": "SS2_NERDC_TRADE_CROP_PRODUCTION_SS2_CURRICULUM",

@@ -1604,66 +1604,10 @@ Introduction                                                                    
 
 - SHA-256: 8959f8460e8ba8f89a8e40686192fd8324571cf33c32dfd7ac0aa0e84f560aa4
 - PDF pages: 30
-- TOC pages: [5]
+- TOC pages: []
 - Class evidence (TOC): []
 - Class evidence (curriculum heading): []
-- Status: CLASS_OR_TOPIC_REVIEW_REQUIRED
-
-### PDF page 5
-
-FOREWORD Pursuant to these, we came up with several reform initiatives and
-Since Nigeria's return to d two decad . well-defined plans for the education sector including the Migerian
-ince Nigeria's return to democracy Over two decades ago, successive Education Sector Renewal Initiative (NESRI). These initiatives clarify
-administrations have laid emphasis on rejuvenating the education . ae
-. . . . our plans and strategic framework for the actualization of Mr.
-sector for functionality, socioeconomic turnaround, and over all . k ‘ «
-
-. oon . . . . President’s agenda for the education sector. They encapsulate, inter
-national development. This is evident in the various national a . F cape
-devel : licy f ks and . alia, development of learning contents that will lead to the acquisition
-
-evelopment Plans, Policy tramewor! i" an management strategies of functional knowledge, skills, and competencies. Curriculum
-that have been put in place to address issues pertaining to education. . ; A a .
-Th idi biecti F th : 4 polici renewal is a major action point for the realization and achievement of
-
-e overriaing ° ye ve or these prans, Programmes and’ polcies, the goals and objectives of these initiatives. Our vision in this regard
-which are well-laid out, is to reform the education system and ensure a . Aan .
-hat th beneficiari fl ipped with th isite skill is to reform the school curriculum, beginning from the foundational
-that the target ene! tclaries are welequippe wit the requisite sx s level, to adequately prepare our learners for the 21% century world.
-and capabilities for positive impact on society. However, critical The learner preparation, in this context, is broad-based covering
-stakeholders, particularly employers of labour, have expressed . . . . a
-
-i" science, technology, engineering, mathematics, medicine, and value
-concerns about the skill set possessed by many products of the . . Rann oe . we ee
-. reorientation. This will include building foundational skills in literacy
-system. There have also been concerns raised about whether a . ge .
-individual ho hh m ional and numeracy, digital skills development, citizenship and global
-individuals who Mave un ergone our e lucational system are awareness, entrepreneurial competence, and environmental literacy.
-adequately prepared for effective living in the rapidly evolving context
-of the 21st century. There is also the observed learning poverty in the We are delighted to state that the New Revised Basic Education
-system characterized by lack of foundational literacy and numeracy Curriculum (BEC) has adequately covered these issues. The
-skills among a high percentage of learners at the basic education curriculum is founded on the key pillar of preservation of our national
-level. values and heritage even as we strive to produce youths with global
-. . . competitive advantages. The outcome and competency-based
-Consequently, at various educational and economic development fora . a ‘
-. approach and enhanced delivery framework adopted in the design
-and discourses, there have been consistent calls for a total reform of . .
-. . " and development of this new curriculum is to expose our learners to
-the education system for optimal performance. Addressing these and - - ; -
-' oe . a wide range, but interconnected, skill set and knowledge consistent
-other issues, and meet the demands of Nigerians, therefore, informed . fe i "
-e . with the demands of life in the 21% century.
-the definitive education development pathway of the Renewed Hope
-Agenda of President Bola Ahmed Tinubu, GCFR. The agenda is clear We shall therefore pursue, aggressively, its implementation through
-on the need to develop and implement a modern standard curriculum massive teacher training and orientation, provision of requisite
-for the Nigeria education sector. The substance of the agenda is resources and deployment of competent school quality assurance
-further amplified in the Ministerial Deliverables for the Federal Ministry officers. We shall also invigorate and sustain the implementation
-of Education, which mandates, among others, a rapid review of the process through collaborative efforts with the states, communities,
-educational curriculum across all levels of education to align with skills civil society groups, and our development partners.
-needed in the labour market. .
-We are aware that the development of the curriculum followed
-various stages, best practices, and broadened engagement of a range
-iv
+- Status: OCR_OR_TOC_REVIEW_REQUIRED
 
 ## NERDC-TRADE-CROP PRODUCTION-SS2-curriculum.pdf
 
