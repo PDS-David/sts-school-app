@@ -317,12 +317,21 @@ def main() -> None:
         for topic in topics:
             topic["title"] = corrections.get(pdf.name, {}).get(topic["title"], topic["title"])
         if pdf.name == "NERDC-GOEG-SS2-curriculum.pdf":
-            suffixes = ["River Action", "Wind Activities", "Wave Action"]
-            index = 0
+            base = "Earth’s External Processes and Landform Development:"
+            expanded = []
+            inserted = False
             for topic in topics:
-                if topic["title"] == "Earth’s External Processes and Landform Development:":
-                    topic["title"] += " " + suffixes[index]
-                    index += 1
+                if topic["title"] == base:
+                    if not inserted:
+                        expanded.extend(rows([
+                            (base + " River Action", "9", 13),
+                            (base + " Wind Activities", "10", 13),
+                            (base + " Wave Action", "11", 13),
+                        ]))
+                        inserted = True
+                    continue
+                expanded.append(topic)
+            topics = expanded
         if class_conflict:
             status = "CLASS_MISMATCH"
         elif source_class == 2 and topics:
