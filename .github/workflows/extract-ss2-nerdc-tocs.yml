@@ -10,7 +10,7 @@ permissions:
   contents: write
   pull-requests: read
 concurrency:
-  group: ss2-toc-extract-\${{ github.event.pull_request.number }}
+  group: ss2-toc-extract-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
   extract:
@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.event.pull_request.head.ref }}
+          ref: ${{ github.event.pull_request.head.ref }}
           fetch-depth: 1
       - uses: actions/setup-python@v5
         with:
@@ -30,7 +30,7 @@ jobs:
         run: python .github/scripts/extract_ss2_nerdc_tocs.py
       - name: Commit extracted source text for review
         env:
-          BRANCH: \${{ github.event.pull_request.head.ref }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -40,4 +40,4 @@ jobs:
             exit 0
           fi
           git commit -m "docs(curriculum): extract SS2 NERDC contents pages"
-          git push origin "HEAD:\${BRANCH}"
+          git push origin "HEAD:${{BRANCH}}"
