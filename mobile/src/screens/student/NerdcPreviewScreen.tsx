@@ -15,6 +15,8 @@ type PreviewTopic = {
   learning_outcome?: string | null;
   registered_learning_outcome?: string | null;
   completed?: boolean;
+  last_practice?: { score: number; total: number; percentage: number; submitted_at?: string; results?: any[]; missed_question_indexes?: number[] } | null;
+  weak_areas?: { question_index: number; question?: string; explanation?: string; topic_title?: string }[];
 };
 
 type PreviewSubject = {
@@ -90,6 +92,12 @@ export default function NerdcPreviewScreen() {
       if (!data?.ok || !data.lesson) throw new Error(data?.error ?? 'The AI lesson could not be generated.');
       setGeneratedTopicKey(key);
       setGeneratedLesson(data.lesson);
+      if (topic.last_practice) {
+        setAssessmentResult(topic.last_practice);
+        setAssessmentResultKey(key);
+        const previousAnswers = Object.fromEntries((topic.last_practice.results ?? []).map((result: any) => [`${key}:${result.index}`, result.selected_keys ?? []]));
+        setSelectedAnswers(current => ({ ...current, ...previousAnswers }));
+      }
     } catch (e: any) {
       setGenerationError(e?.response?.data?.error ?? e?.message ?? 'The AI lesson could not be generated. Check your connection and retry.');
       setGenerationErrorKey(key);
@@ -122,6 +130,10 @@ export default function NerdcPreviewScreen() {
       if (!data?.ok || !Array.isArray(data.results)) throw new Error(data?.error ?? 'The assessment could not be marked.');
       setAssessmentResult(data);
       setAssessmentResultKey(key);
+      setSubjects(current => current.map(item => item.source_id !== subject.source_id ? item : ({
+        ...item,
+        topics: item.topics.map(entry => entry.topic_index === topic.topic_index ? { ...entry, last_practice: data, weak_areas: data.weak_areas ?? [] } : entry),
+      })));
     } catch (e: any) {
       setAssessmentError(e?.response?.data?.error ?? e?.message ?? 'The assessment could not be marked. Reconnect and retry.');
       setAssessmentErrorKey(key);
@@ -267,6 +279,12 @@ export default function NerdcPreviewScreen() {
                     <Text style={styles.pageText}>
                       Official page {topic.official_page || 'not listed'} · Term not assigned by source
                     </Text>
+                    {!!topic.last_practice && (
+                      <Text style={styles.pageText}>Previous practice: {topic.last_practice.score}/{topic.last_practice.total} ({topic.last_practice.percentage}%)</Text>
+                    )}
+                    {!!topic.weak_areas?.length && (
+                      <Text style={styles.pageText}>Areas to review: {topic.weak_areas.map(area => `Q${area.question_index + 1}`).join(', ')}</Text>
+                    )}
                     <Btn
                       label={topic.completed ? 'Review AI lesson' : 'Generate AI lesson'}
                       onPress={() => { void generateTopicLesson(subject, topic); }}
