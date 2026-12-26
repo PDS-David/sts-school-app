@@ -55,14 +55,21 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
     all.findIndex(candidate => String(candidate.subject_name).trim().toLocaleLowerCase('en') === String(item.subject_name).trim().toLocaleLowerCase('en')) === index
   );
   const seniorClass = normalizeSeniorClassName(student.class_name);
-  const completedKeys = new Set<string>();
+  const progressByKey = new Map<string, { completed: boolean; last_practice: any; weak_areas: any[] }>();
   if (seniorClass) {
     try {
       const { rows: progressRows } = await query(
-        'SELECT lesson_key FROM student_curriculum_lesson_progress WHERE student_id=$1 AND class_name=$2',
+        'SELECT lesson_key, completed_at, practice_attempts, weak_areas FROM student_curriculum_lesson_progress WHERE student_id=$1 AND class_name=$2',
         [student.id, seniorClass],
       );
-      progressRows.forEach((row: any) => completedKeys.add(String(row.lesson_key)));
+      progressRows.forEach((row: any) => {
+        const attempts = Array.isArray(row.practice_attempts) ? row.practice_attempts : [];
+        progressByKey.set(String(row.lesson_key), {
+          completed: !!row.completed_at,
+          last_practice: attempts.length ? attempts[attempts.length - 1] : null,
+          weak_areas: Array.isArray(row.weak_areas) ? row.weak_areas : [],
+        });
+      });
     } catch (error: any) {
       if (error?.code !== '42P01') throw error;
     }
@@ -74,7 +81,13 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
       const match = findNerdcStudentTopic(seniorClass, item.source_id, Number(topic.topic_index));
       if (!match) return topic;
       const key = nerdcTopicProgressKey(seniorClass, item.source_id, Number(topic.topic_index), match.catalogue.source_sha256);
-      return { ...topic, completed: completedKeys.has(key) };
+      const state = progressByKey.get(key);
+      return {
+        ...topic,
+        completed: !!state?.completed,
+        last_practice: state?.last_practice ?? null,
+        weak_areas: state?.weak_areas ?? [],
+      };
     }),
   });
 
