@@ -54,5 +54,5 @@ test('Primary 4 preview route serves static bundles when unstaged and fills subj
   assert.match(route, /if \(rows\.length === 0 && staticPackages\.length > 0\)/);
   assert.match(route, /if \(student\.class_name === 'Primary 4'[\s\S]*?subjects\.some/);
   assert.match(route, /mode: 'PREVIEW_ONLY'/);
-  assert.match(route, /do not affect lessons, assessments or progress/);
+  assert.match(route, /do not activate packages or assign terms/);
 });
