@@ -74,7 +74,7 @@ def toc_pages_for(doc) -> tuple[list[dict], bool]:
         for i in range(min(len(doc), 22)):
             ocr = ocr_page(doc[i])
             score = sum(bool(re.search(r"\s(?:[0-9]{1,3}|[ivxlcdm]{1,8})\s*$", line, re.I)) for line in ocr.splitlines())
-            if re.search(r"(?:TABLE\s+OF\s+CONTENTS?|CONTENTS)", ocr, re.I):
+            if HEADING.search(ocr):
                 texts[i] = ocr.strip()
                 heading = i
                 used_ocr = True
