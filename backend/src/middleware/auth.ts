@@ -51,26 +51,30 @@ function requestKey(req: Request): string {
 }
 
 
-// Read on every signed-in request but rarely changed, so it is kept for 30 seconds. Saving the
-// settings clears it on this server; other server copies catch up within that time. Off under
-// test, where the row is edited directly.
-const accessPolicyCache = shortCache(loadLearningAccessPolicy, () => (process.env.NODE_ENV === 'test' ? 0 : 30_000));
-export const readLearningAccessPolicy = () => accessPolicyCache.get();
-export const clearLearningAccessPolicyCache = () => accessPolicyCache.clear();
+// The settings row is read on every signed-in request but rarely changed, so the row is kept for
+// 30 seconds. Saving the settings clears it on this server; other server copies catch up within that
+// time. Off under test, where the row is edited directly. Only the row is kept: environment overrides
+// are still applied on each request.
+const accessRowCache = shortCache(loadLearningAccessRow, () => (process.env.NODE_ENV === 'test' ? 0 : 30_000));
+export const clearLearningAccessPolicyCache = () => accessRowCache.clear();
 
-async function loadLearningAccessPolicy() {
+async function loadLearningAccessRow() {
   try {
     const { rows } = await query(
       `SELECT free_launch_mode, term_pin_enforced, curriculum_sequence_enforced
          FROM public.learning_access_settings WHERE id=1`,
     );
-    return resolveLearningAccessPolicy(rows[0] ?? null);
+    return rows[0] ?? null;
   } catch (error: any) {
     // Existing installations remain usable until the additive 0008 migration
     // is applied. Environment flags/defaults preserve the prior behaviour.
-    if (error?.code === '42P01') return resolveLearningAccessPolicy(null);
+    if (error?.code === '42P01') return null;
     throw error;
   }
+}
+
+export async function readLearningAccessPolicy() {
+  return resolveLearningAccessPolicy(await accessRowCache.get());
 }
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
