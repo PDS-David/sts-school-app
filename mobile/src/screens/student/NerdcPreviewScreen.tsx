@@ -44,7 +44,12 @@ export default function NerdcPreviewScreen() {
   const [savingTopicKey, setSavingTopicKey] = useState<string | null>(null);
   const [progressError, setProgressError] = useState('');
   const [progressErrorKey, setProgressErrorKey] = useState<string | null>(null);
-  const [revealedQuestions, setRevealedQuestions] = useState<Record<string, boolean>>({});
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string[]>>({});
+  const [assessmentResult, setAssessmentResult] = useState<any | null>(null);
+  const [assessmentResultKey, setAssessmentResultKey] = useState<string | null>(null);
+  const [assessmentSubmittingKey, setAssessmentSubmittingKey] = useState<string | null>(null);
+  const [assessmentError, setAssessmentError] = useState('');
+  const [assessmentErrorKey, setAssessmentErrorKey] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setError('');
@@ -71,7 +76,11 @@ export default function NerdcPreviewScreen() {
     setProgressError('');
     setGeneratedTopicKey(null);
     setGeneratedLesson(null);
-    setRevealedQuestions({});
+    setSelectedAnswers(current => Object.fromEntries(Object.entries(current).filter(([answerKey]) => !answerKey.startsWith(key + ':'))));
+    setAssessmentResult(null);
+    setAssessmentResultKey(null);
+    setAssessmentError('');
+    setAssessmentErrorKey(null);
     try {
       const { data } = await api.post(
         `/learning/nerdc/topics/${encodeURIComponent(subject.source_id)}/${topic.topic_index}/lesson`,
@@ -89,9 +98,73 @@ export default function NerdcPreviewScreen() {
     }
   };
 
+  const submitTopicAssessment = async (subject: PreviewSubject, topic: PreviewTopic) => {
+    const key = makeTopicKey(subject, topic);
+    const questions = generatedLesson?.practice_questions ?? [];
+    const answers: Record<string, string[]> = {};
+    questions.forEach((_: any, index: number) => {
+      answers[String(index)] = selectedAnswers[`${key}:${index}`] ?? [];
+    });
+    if (!questions.length || questions.some((_: any, index: number) => answers[String(index)].length === 0)) {
+      setAssessmentError('Answer every practice question before submitting.');
+      setAssessmentErrorKey(key);
+      return;
+    }
+    setAssessmentSubmittingKey(key);
+    setAssessmentError('');
+    setAssessmentErrorKey(null);
+    try {
+      const { data } = await api.post(
+        `/learning/nerdc/topics/${encodeURIComponent(subject.source_id)}/${topic.topic_index}/assessment`,
+        { answers },
+        { timeout: 90_000, _skipOfflineQueue: true } as any,
+      );
+      if (!data?.ok || !Array.isArray(data.results)) throw new Error(data?.error ?? 'The assessment could not be marked.');
+      setAssessmentResult(data);
+      setAssessmentResultKey(key);
+    } catch (e: any) {
+      setAssessmentError(e?.response?.data?.error ?? e?.message ?? 'The assessment could not be marked. Reconnect and retry.');
+      setAssessmentErrorKey(key);
+    } finally {
+      setAssessmentSubmittingKey(null);
+    }
+  };
+
+  const toggleAnswer = (topicKey: string, questionIndex: number, optionKey: string) => {
+    const key = `${topicKey}:${questionIndex}`;
+    setAssessmentResult(null);
+    setAssessmentResultKey(null);
+    setSelectedAnswers(current => {
+      const existing = current[key] ?? [];
+      const next = existing.includes(optionKey)
+        ? existing.filter(value => value !== optionKey)
+        : [...existing, optionKey];
+      return { ...current, [key]: next };
+    });
+  };
+
+  const retryMissedQuestions = (topicKey: string) => {
+    if (assessmentResultKey !== topicKey || !assessmentResult) return;
+    setSelectedAnswers(current => {
+      const next = { ...current };
+      assessmentResult.results.filter((result: any) => !result.correct).forEach((result: any) => {
+        delete next[`${topicKey}:${result.index}`];
+      });
+      return next;
+    });
+    setAssessmentResult(null);
+    setAssessmentResultKey(null);
+    setAssessmentError('');
+  };
+
   const markTopicComplete = async (subject: PreviewSubject, topic: PreviewTopic) => {
     const key = makeTopicKey(subject, topic);
     if (topic.completed || savingTopicKey) return;
+    if (assessmentResultKey !== key) {
+      setProgressError('Complete the practice questions before marking this lesson complete.');
+      setProgressErrorKey(key);
+      return;
+    }
     setSavingTopicKey(key);
     setProgressError('');
     setProgressErrorKey(null);
@@ -217,26 +290,60 @@ export default function NerdcPreviewScreen() {
                         <Text style={styles.outcomeLabel}>Practice questions</Text>
                         {generatedLesson.practice_questions?.map((question: any, index: number) => {
                           const questionKey = `${key}:${index}`;
+                          const selected = selectedAnswers[questionKey] ?? [];
+                          const result = assessmentResultKey === key
+                            ? assessmentResult?.results?.find((entry: any) => entry.index === index)
+                            : null;
                           return (
                             <View key={questionKey} style={styles.practiceQuestion}>
                               <Text style={styles.bodyText}>{index + 1}. {question.stem}</Text>
                               {question.options?.map((option: any) => (
-                                <Text key={option.key} style={styles.optionText}>{option.key}. {option.text}</Text>
+                                <Pressable
+                                  key={option.key}
+                                  accessibilityRole="checkbox"
+                                  accessibilityState={{ checked: selected.includes(option.key) }}
+                                  onPress={() => toggleAnswer(key, index, option.key)}
+                                  style={[styles.optionRow, selected.includes(option.key) && styles.optionSelected]}
+                                >
+                                  <Text style={[styles.optionText, selected.includes(option.key) && styles.optionSelectedText]}>
+                                    {option.key}. {option.text}
+                                  </Text>
+                                </Pressable>
                               ))}
-                              <Pressable onPress={() => setRevealedQuestions(current => ({ ...current, [questionKey]: !current[questionKey] }))}>
-                                <Text style={styles.revealText}>{revealedQuestions[questionKey] ? 'Hide answer' : 'Reveal answer and explanation'}</Text>
-                              </Pressable>
-                              {revealedQuestions[questionKey] && (
-                                <Text style={styles.bodyText}>Correct answer: {question.correct_keys?.join(', ')}. {question.explanation}</Text>
+                              {!!result && (
+                                <Text style={styles.bodyText}>
+                                  {result.correct ? 'Correct.' : 'Review this answer.'} Correct option(s): {result.correct_keys.join(', ')}. {result.explanation}
+                                </Text>
                               )}
                             </View>
                           );
                         })}
+                        {assessmentErrorKey === key && !!assessmentError && <Text style={styles.errorText}>{assessmentError}</Text>}
+                        <Btn
+                          label="Submit and mark practice"
+                          onPress={() => { void submitTopicAssessment(subject, topic); }}
+                          loading={assessmentSubmittingKey === key}
+                          disabled={!!assessmentSubmittingKey}
+                          style={{ marginTop: Spacing.md }}
+                        />
+                        {assessmentResultKey === key && !!assessmentResult && (
+                          <View style={styles.assessmentSummary}>
+                            <Text style={styles.generatedTitle}>Your score: {assessmentResult.score}/{assessmentResult.total} ({assessmentResult.percentage}%)</Text>
+                            {assessmentResult.missed_question_indexes?.length > 0 && (
+                              <Btn
+                                label="Retry missed questions"
+                                variant="outline"
+                                onPress={() => retryMissedQuestions(key)}
+                                style={{ marginTop: Spacing.xs }}
+                              />
+                            )}
+                          </View>
+                        )}
                         <Btn
                           label={topic.completed ? 'Lesson completed' : 'Mark lesson complete'}
                           onPress={() => { void markTopicComplete(subject, topic); }}
                           loading={savingTopicKey === key}
-                          disabled={!!topic.completed || !!savingTopicKey}
+                          disabled={!!topic.completed || !!savingTopicKey || assessmentResultKey !== key}
                           variant={topic.completed ? 'outline' : 'primary'}
                           style={{ marginTop: Spacing.md }}
                         />
@@ -281,7 +388,10 @@ const styles = StyleSheet.create({
   generatedTitle: { color: Colors.text, fontSize: Fonts.sizes.md, fontWeight: '700', marginBottom: Spacing.xs },
   generatedSection: { marginTop: Spacing.sm },
   practiceQuestion: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border, paddingTop: Spacing.sm, marginTop: Spacing.sm },
-  optionText: { color: Colors.text, fontSize: Fonts.sizes.xs, lineHeight: 19, marginLeft: Spacing.sm },
-  revealText: { color: Colors.primary, fontSize: Fonts.sizes.xs, fontWeight: '700', marginTop: Spacing.xs },
+  optionRow: { borderRadius: Radius.sm, paddingVertical: Spacing.xs, paddingHorizontal: Spacing.sm, marginTop: 4 },
+  optionSelected: { backgroundColor: Colors.primary + '18' },
+  optionText: { color: Colors.text, fontSize: Fonts.sizes.xs, lineHeight: 19 },
+  optionSelectedText: { color: Colors.primary, fontWeight: '700' },
+  assessmentSummary: { marginTop: Spacing.sm, padding: Spacing.sm, borderRadius: Radius.md, backgroundColor: Colors.background },
   errorText: { color: Colors.error, fontSize: Fonts.sizes.xs, marginTop: Spacing.xs },
 });
