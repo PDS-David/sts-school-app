@@ -351,14 +351,30 @@ def main() -> None:
             "term_allocation": "NOT_ASSIGNED_FROM_TOC",
             "status": status,
         })
+        raw_records.append({
+            "filename": pdf.name,
+            "sha256": digest,
+            "pdf_pages": len(doc),
+            "toc_pages": toc_pages,
+            "toc_class_numbers": toc_classes,
+            "content_class_numbers": content_classes,
+            "status": status,
+        })
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "SS2_NERDC_TOPIC_CATALOG.json").write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (OUT / "SS2_TOC_SOURCE_TEXT.json").write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (OUT / "SS2_TOC_SOURCE_TEXT.json").write_text(json.dumps(raw_records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    lines = ["# SS2 NERDC contents-page source text", "", "Raw extracted contents pages with source fingerprints; no lesson bodies or term allocations.", ""]
+    for record in raw_records:
+        lines += [f"## {record['filename']}", "", f"- SHA-256: {record['sha256']}", f"- PDF pages: {record['pdf_pages']}", f"- TOC pages: {[p['pdf_page'] for p in record['toc_pages']]}", f"- Class evidence (TOC): {record['toc_class_numbers']}", f"- Class evidence (curriculum heading): {record['content_class_numbers']}", f"- Status: {record['status']}", ""]
+        for page in record["toc_pages"]:
+            lines += [f"### PDF page {page['pdf_page']}", "", page["text"], ""]
+    (OUT / "SS2_TOC_SOURCE_TEXT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     summary = {
         "pdf_count": len(records),
         "checksum_verified": sum(r["sha256"] == manifest[r["filename"]] for r in records),
-        "ready_for_manual_review": sum(r["status"] == "READY_FOR_MANUAL_TOPIC_REVIEW" for r in records),
+        "toc_extracted_reviewed": sum(r["status"] == "TOC_EXTRACTED_REVIEWED" for r in records),
         "class_mismatch": sum(r["status"] == "CLASS_MISMATCH" for r in records),
+        "class_or_topic_review": sum(r["status"] == "CLASS_OR_TOPIC_REVIEW_REQUIRED" for r in records),
         "ocr_or_toc_review": sum(r["status"] == "OCR_OR_TOC_REVIEW_REQUIRED" for r in records),
         "total_topics": sum(r["topic_count"] for r in records),
     }
