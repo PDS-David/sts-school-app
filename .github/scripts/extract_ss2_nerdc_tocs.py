@@ -159,7 +159,7 @@ def parse_topic_rows(page, text: str) -> list[dict]:
             continue
         if re.fullmatch(r"SSS?\s*(?:[123]|I{1,3})", title, re.I):
             continue
-        if title.lower() in ("foreword", "preface", "introduction", "contents", "page number", "page no"):
+        if title.lower() in ("foreword", "forward", "preface", "introduction", "contents", "page number", "page no"):
             continue
         page_value = str(page_word[4]).strip(" .:") if page_word else None
         if results and results[-1]["title"].lower().endswith((" and", " of", " the", " for", " in")):
@@ -184,6 +184,7 @@ def main() -> None:
     if len(pdfs) != 31 or len(manifest) != 31:
         raise SystemExit(f"Expected 31 PDFs and 31 manifest entries; found {len(pdfs)} PDFs and {len(manifest)} hashes")
     records = []
+    raw_records = []
     for pdf in pdfs:
         raw = pdf.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
@@ -191,18 +192,141 @@ def main() -> None:
             raise SystemExit(f"SHA256SUMS mismatch: {pdf.name}")
         doc = fitz.open(stream=raw, filetype="pdf")
         toc_pages, used_ocr = toc_pages_for(doc)
-        full_evidence = "\n".join([p["text"] for p in toc_pages] + [doc[i].get_text("text", sort=True) for i in range(min(len(doc), 18))])
-        classes = class_numbers(full_evidence)
+        toc_classes = class_numbers("\n".join(p["text"] for p in toc_pages))
+        last_toc_page = max((p["pdf_page"] for p in toc_pages), default=0)
+        content_pages = []
+        for index in range(last_toc_page, min(last_toc_page + 4, len(doc))):
+            page_text = doc[index].get_text("text", sort=True).strip()
+            if re.search(r"\bCURRICULUM\s+SSS?\s*(?:[123]|I{1,3})\b", page_text, re.I):
+                content_pages.append(page_text)
+                break
+        content_classes = class_numbers("\n".join(content_pages))
+        classes = sorted(set(toc_classes + content_classes))
+        class_conflict = bool(toc_classes and content_classes and set(toc_classes).isdisjoint(content_classes))
+        if class_conflict:
+            source_class = None
+        elif len(toc_classes) == 1:
+            source_class = toc_classes[0]
+        elif not toc_classes and len(content_classes) == 1:
+            source_class = content_classes[0]
+        else:
+            source_class = None
+
         topics = []
         for item in toc_pages:
             page = doc[item["pdf_page"] - 1]
-            rows = parse_topic_rows(page, item["text"])
-            for row in rows:
-                if not any(existing["title"].casefold() == row["title"].casefold() for existing in topics):
-                    topics.append({**row, "source_pdf_page": item["pdf_page"]})
-        source_class = classes[0] if len(classes) == 1 else None
-        if source_class == 2 and topics:
-            status = "READY_FOR_MANUAL_TOPIC_REVIEW"
+            for topic in parse_topic_rows(page, item["text"]):
+                if re.fullmatch(r"SSS?\s*(?:[123]|I{1,3})?", topic["title"], re.I):
+                    continue
+                if not any(existing["title"].casefold() == topic["title"].casefold() for existing in topics):
+                    topics.append({**topic, "source_pdf_page": item["pdf_page"]})
+
+        def make_rows(values):
+            return [{"title": title, "official_page": page, "source_pdf_page": pdf_page}
+                    for title, page, pdf_page in values]
+
+        if pdf.name == "NERDC-AGSC-SS2-curriculum.pdf":
+            topics.extend(make_rows([
+                ("Animal reproduction", None, 13),
+                ("Livestock management", None, 13),
+                ("Animal nutrition", None, 13),
+                ("Entrepreneurship in agriculture", None, 13),
+            ]))
+        elif pdf.name == "NERDC-NIGERIANHISTORY-SS2-curriculum.pdf":
+            topics = make_rows([
+                ("The Advent of Islam in Nigeria", "1", 12),
+                ("The Advent of Christianity in Nigeria", "2", 12),
+                ("The industrial Revolution", "3", 12),
+                ("Colonialism in Nigeria", "4", 12),
+                ("Colonialism in Africa", "5", 12),
+                ("World War I (WWI)", "7", 12),
+                ("World War II (WWII)", "8", 12),
+                ("Modern Nationalism in Nigeria", "9", 12),
+                ("Nationalism and Pan – Africanism in Africa", "10", 12),
+            ])
+        elif pdf.name == "NERDC-PHY-SS2-curriculum.pdf":
+            topics = make_rows([
+                ("Position, Distance and Displacement: The Cartesian Coordinate System", "1", 13),
+                ("Scalars and Vectors", "3", 13),
+                ("Speed, Velocity, and Acceleration I", "4", 13),
+                ("Speed, Velocity, and Acceleration II", "5", 13),
+                ("Equation of Uniformly Accelerated Motion", "6", 13),
+                ("Projectile Motion", "7", 13),
+                ("Simple Harmonic Motion (SHM)", "8", 13),
+                ("Laws of motion", "10", 13),
+                ("Equilibrium of Forces I", "11", 13),
+                ("Equilibrium of Forces II", "12", 13),
+                ("Applications of Equilibrium of Forces in Everyday Life", "13", 13),
+                ("Mechanical energy I", "14", 13),
+                ("Mechanical energy II", "15", 13),
+                ("Heat Energy: Temperature and its measurement I", "16", 13),
+                ("Heat Energy: Temperature and its measurement II", "18", 13),
+                ("Heat Energy Measurements I", "19", 13),
+                ("Heat Energy Measurements II", "21", 13),
+                ("Gas Laws", "23", 13),
+                ("Production and Propagation of Waves", "24", 13),
+                ("Types of Waves", "25", 14),
+                ("Properties of Waves", "26", 14),
+                ("Light waves I", "27", 14),
+                ("Light waves II", "29", 14),
+                ("The Human Eye", "30", 14),
+                ("Sound waves", "31", 14),
+                ("Application of Sound Waves", "32", 14),
+                ("Electromagnetic waves", "33", 14),
+                ("Molecular Theory of Matter", "35", 14),
+                ("Concept and properties of light I", "36", 14),
+                ("Concept and properties of light II", "38", 14),
+                ("Application of lenses and mirrors as optical instruments", "40", 14),
+                ("Musical instruments", "42", 14),
+                ("Standard reference temperature", "44", 14),
+                ("Concept of nuclear energy and its use for generation of electricity", "45", 14),
+                ("Introduction to Internet and Intranet", "46", 14),
+                ("Laboratory Use and Management", "47", 14),
+                ("Introduction to software simulations", "48", 14),
+                ("Software fundamentals and data analysis techniques", "49", 14),
+            ])
+
+        corrections = {
+            "NERDC-ENGLISH-SS2-curriculum.pdf": {
+                "Lexical Relations; Hypernyms, Hyponyms, Homonyms and": "Lexical Relations; Hypernyms, Hyponyms, Homonyms and Homophones",
+            },
+            "NERDC-ECONS-SS2-curriculum.pdf": {
+                "Application of ICT Tools in": "Application of ICT Tools in Analyzing Data",
+            },
+            "NERDC-FOOD&NUT-SS2-curriculum.pdf": {
+                "Adapting Meal Plans to Meet Individual": "Adapting Meal Plans to Meet Individual and Family Nutritional Needs",
+            },
+            "NERDC-GOEG-SS2-curriculum.pdf": {
+                "Solid Minerals Resources of Nigeria: Tin, Coal, Gold,": "Solid Minerals Resources of Nigeria: Tin, Coal, Gold, Limestone, Iron Ore",
+            },
+            "NERDC-LITNENG-SS2-curriculum.pdf": {
+                "Robert Bolt’s AManForAllSeasons": "Robert Bolt’s A Man for All Seasons",
+                "PurpleHibiscus": "Purple Hibiscus",
+                "QueenAminaby Ahmed Yerima": "Queen Amina by Ahmed Yerima",
+                "DreamsofTrespass:TalesofaHaremGirlhoodbyFatema Mernissi": "Dreams of Trespass: Tales of a Harem Girlhood by Fatema Mernissi",
+            },
+            "NERDC-IRS-SS2-curriculum.pdf": {
+                "Recitation of the Qur’an: Suratal-Qiyamah,itsmeaning and translation": "Recitation of the Qur’an: Suratal-Qiyamah, its meaning and translation",
+                "Recitation of Qur’an: Suratal-Mudaththir.": "Recitation of Qur’an: Suratal-Mudaththir",
+                "Jihadin Islam": "Jihad in Islam",
+                "Islamic Moral Education ll": "Islamic Moral Education II",
+                "Islamic Principle of Jadal(Argument)": "Islamic Principle of Jadal (Argument)",
+                "Importance of mutual trust and cooperation (Al-Ta’awun)among Muslims": "Importance of mutual trust and cooperation (Al-Ta’awun) among Muslims",
+            },
+        }
+        for topic in topics:
+            topic["title"] = corrections.get(pdf.name, {}).get(topic["title"], topic["title"])
+        if pdf.name == "NERDC-GOEG-SS2-curriculum.pdf":
+            suffixes = ["River Action", "Wind Activities", "Wave Action"]
+            index = 0
+            for topic in topics:
+                if topic["title"] == "Earth’s External Processes and Landform Development:":
+                    topic["title"] += " " + suffixes[index]
+                    index += 1
+        if class_conflict:
+            status = "CLASS_MISMATCH"
+        elif source_class == 2 and topics:
+            status = "TOC_EXTRACTED_REVIEWED"
         elif source_class is not None and source_class != 2:
             status = "CLASS_MISMATCH"
         elif not toc_pages:
