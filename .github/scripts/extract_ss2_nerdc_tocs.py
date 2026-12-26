@@ -17,12 +17,6 @@ def main() -> None:
         selected = set()
         for index in candidates:
             selected.update(range(index, min(index + 3, len(doc), 40)))
-        for index in range(min(len(doc), 25)):
-            text = doc[index].get_text("text", sort=True).strip()
-            lines = [line for line in text.splitlines() if line.strip()]
-            row_hits = sum(bool(re.search(r"(?:\.{2,}|\s{2,})\s*\d{1,3}\s*$", line)) for line in lines)
-            if row_hits >= 3:
-                selected.add(index)
         pages = [{"pdf_page": i + 1, "text": doc[i].get_text("text", sort=True).strip()} for i in sorted(selected)]
         records.append({
             "filename": pdf.name, "sha256": hashlib.sha256(raw).hexdigest(),
