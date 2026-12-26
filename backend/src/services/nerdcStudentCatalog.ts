@@ -24,10 +24,10 @@ export type NerdcStudentPackage = {
   topics: NerdcStudentTopic[];
 };
 
-const normalize = (value: unknown) => String(value ?? '').replace(/\\s+/g, ' ').trim().toLocaleLowerCase('en');
+const normalize = (value: unknown) => String(value ?? '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('en');
 
 export function normalizeSeniorClassName(value: unknown): SeniorClassName | null {
-  const key = normalize(value).replace(/\\s+/g, '');
+  const key = normalize(value).replace(/\s+/g, '');
   if (key === 'ss1') return 'SS 1';
   if (key === 'ss2') return 'SS 2';
   return null;
@@ -67,7 +67,7 @@ export function nerdcTopicProgressKey(
 ): string {
   const digest = createHash('sha256').update([
     className, sourceId, String(topicIndex), sourceSha256.toLowerCase(),
-  ].join('\\0')).digest('hex');
+  ].join('\0')).digest('hex');
   return `nerdc:${digest}`;
 }
 
@@ -77,5 +77,5 @@ export function nerdcTopicLessonCacheKey(
   topicIndex: number,
   sourceSha256: string,
 ): string {
-  return `nerdc:${className.replace(/\\s+/g, '')}:${sourceId}:${topicIndex}:${sourceSha256.slice(0, 16).toLowerCase()}`;
+  return `nerdc:${className.replace(/\s+/g, '')}:${sourceId}:${topicIndex}:${sourceSha256.slice(0, 16).toLowerCase()}`;
 }
