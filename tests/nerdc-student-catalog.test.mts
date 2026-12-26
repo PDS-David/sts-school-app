@@ -80,6 +80,7 @@ test('Nerdc topic lesson API generates from topic title only and leaves term una
   assert.match(route, /practice_attempts/);
   assert.match(route, /weak_areas/);
   assert.match(route, /completed_at = COALESCE/);
+  assert.match(route, /Complete the topic practice assessment before marking this lesson complete/);
   const mobile = await readFile(new URL('../mobile/src/screens/student/NerdcPreviewScreen.tsx', import.meta.url), 'utf8');
   assert.match(mobile, /Submit and mark practice/);
   assert.match(mobile, /Retry missed questions/);
