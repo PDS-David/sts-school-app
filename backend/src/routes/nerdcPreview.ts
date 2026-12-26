@@ -51,6 +51,9 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
             : (student.class_name === 'SS2' || student.class_name === 'SS 2')
               ? [...SS2_NERDC_PREVIEW, ...SS2_OWNER_ARCHIVE_NERDC_PREVIEW].filter(item => item.class_name === 'SS2')
               : [];
+  const uniqueStaticPackages = staticPackages.filter((item, index, all) =>
+    all.findIndex(candidate => String(candidate.subject_name).trim().toLocaleLowerCase('en') === String(item.subject_name).trim().toLocaleLowerCase('en')) === index
+  );
   const seniorClass = normalizeSeniorClassName(student.class_name);
   const completedKeys = new Set<string>();
   if (seniorClass) {
@@ -75,12 +78,12 @@ router.get('/catalog', requirePerm('topics.read'), requireRole('student'), async
     }),
   });
 
-  if (rows.length === 0 && staticPackages.length > 0) {
+  if (rows.length === 0 && uniqueStaticPackages.length > 0) {
     return res.json({
       mode: 'PREVIEW_ONLY',
       notice: 'These are official NERDC topic references. You can generate AI study lessons from listed topics. Contents pages do not assign terms, so no term is guessed; your school's active timetable and assessment sequence remain unchanged.',
       class_name: student.class_name,
-      subjects: staticPackages.map((item, index) => withProgress({
+      subjects: uniqueStaticPackages.map((item, index) => withProgress({
         package_id: -(index + 1),
         subject_name: item.subject_name,
         source_id: item.source_id,
